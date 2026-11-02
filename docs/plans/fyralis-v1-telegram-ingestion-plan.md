@@ -413,6 +413,9 @@ Telegram's platform terms.
 | Auto-delete/TTL fires with exact delete update | restrict the exact message; never preserve disappearing content as current |
 | Protected-content chat/message | block prohibited copy/download/model paths and retain typed policy state |
 | Media download expires/unavailable | park media child; retain message/caption |
+| Safe text/PDF media available | persist a separate child document with exact message/file lineage and grounding-only access before current parent authorization is copied |
+| Parent message/dialog access narrows | issue the same newer restrictive entitlement to every retained media child; visibility-first retrieval must independently recheck parent and child |
+| Context expansion around a visible message | filter all candidate messages and children by current visibility first, then apply bounded reply/topic/album/chronological expansion |
 | Dialog deselected | hide its stored Evidence for that installation without claiming source deletion |
 | Direct-message consent removed | hide all affected DM Evidence immediately |
 | Audience/member mapping narrows | issue newer restrictive entitlements; incomplete membership fails closed |
@@ -562,7 +565,7 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | TG4-local — locally complete | Canonical message documents, dialog/topic Objects and guarded actors | Internal-only documents persist through the sole Evidence ledger, exact dialog/topic `other` Objects bind every inserted section, typed actor assertions remain guarded, replay is idempotent and route/readiness tables stay empty |
 | TG5-local — locally complete | Account/dialog consent, audience entitlements and visible-only multi-account fusion | DMs are account-owner-only after explicit consent; regular dialogs require explicit principal audiences. Missing/disabled/session-revoked/replaced/generation-changed/narrowed authority revokes stored visibility, stale grants cannot restore it, and equivalent account copies fuse only after current visibility filtering |
 | TG6-local — locally complete | Complete lifecycle convergence | Exact custodied message/control facts persist immutable revisions and monotonic per-dimension heads for edits, deletes, migrations, topic state, reactions, media and access. Same-version/different-content conflicts fail closed; exact restrictive facts hide stored Evidence, while absence and ambiguous errors remain inert |
-| TG7-local | Safe media child documents and bounded conversation retrieval | Exact parent lineage, protected/unsupported parked outcomes, reply/topic/neighborhood expansion after visibility |
+| TG7-local — locally complete | Safe media child documents and bounded conversation retrieval | Exact parent/file lineage, protected/unavailable/encrypted/unsupported/empty/OCR/over-limit parked outcomes, separately authorized text/PDF children and bounded reply/topic/album/neighborhood expansion only after current parent/child visibility pass locally; no provider download, route or model behavior |
 | TG8-local | Pinned TDLib adapter, one-account owner process and representative provider-free load | Networkless mock process, ordered update/restart, fair 100-dialog load, resource/secret telemetry; still disabled |
 | TG-test-live | Telegram test-account read qualification | Current terms review plus exact API app/account/dialog/history/rate/session behavior, non-sensitive test content and Think off |
 | TG-company-live | Consented company shadow, only after legal/terms gate | Exact accounts/dialogs/retention/audiences plus counsel-approved continued-consent scope or Telegram exception, parity and revocation, Think off |

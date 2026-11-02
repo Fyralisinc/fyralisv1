@@ -8212,7 +8212,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -8240,7 +8241,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -8719,7 +8721,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -8747,7 +8750,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -12157,7 +12161,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -12185,7 +12190,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -12749,7 +12755,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -12777,7 +12784,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -16775,7 +16783,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -16803,7 +16812,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -17283,7 +17293,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -17311,7 +17322,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -18449,7 +18461,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -18477,7 +18490,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -28259,7 +28273,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -28287,7 +28302,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -28737,7 +28753,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -28765,7 +28782,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -31798,7 +31816,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -31826,7 +31845,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -31933,6 +31953,82 @@
         ],
         "title": "TelegramActorReferenceV1",
         "type": "object"
+      },
+      "TelegramMediaDescriptorV1": {
+        "additionalProperties": false,
+        "properties": {
+          "file_name": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "File Name"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "video",
+              "document",
+              "audio",
+              "voice",
+              "animation",
+              "sticker"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mime Type"
+          },
+          "ordinal": {
+            "minimum": 0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "provider_file_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Provider File Id",
+            "type": "string"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Size Bytes"
+          }
+        },
+        "required": [
+          "ordinal",
+          "provider_file_id",
+          "kind"
+        ],
+        "title": "TelegramMediaDescriptorV1",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -31943,6 +32039,20 @@
         },
         "title": "Actor References",
         "type": "array"
+      },
+      "album_id": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Album Id"
       },
       "authority_digest": {
         "pattern": "^[a-f0-9]{64}$",
@@ -31960,15 +32070,49 @@
         "title": "Grounding Principal Id",
         "type": "string"
       },
+      "has_protected_content": {
+        "title": "Has Protected Content",
+        "type": "boolean"
+      },
+      "media_descriptors": {
+        "items": {
+          "$ref": "#/$defs/TelegramMediaDescriptorV1"
+        },
+        "title": "Media Descriptors",
+        "type": "array"
+      },
+      "message_id": {
+        "minimum": 1,
+        "title": "Message Id",
+        "type": "integer"
+      },
       "occurrence": {
         "$ref": "#/$defs/DocumentOccurrence"
       },
       "primary_object_claim": {
         "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
       },
+      "reply_target_message_id": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reply Target Message Id"
+      },
       "semantic_revision_sha256": {
         "pattern": "^[a-f0-9]{64}$",
         "title": "Semantic Revision Sha256",
+        "type": "string"
+      },
+      "sent_at": {
+        "format": "date-time",
+        "title": "Sent At",
         "type": "string"
       },
       "topic_reference_namespace": {
@@ -32002,12 +32146,689 @@
     "required": [
       "occurrence",
       "primary_object_claim",
+      "message_id",
+      "sent_at",
+      "has_protected_content",
+      "media_descriptors",
       "actor_references",
       "grounding_principal_id",
       "duplicate_fusion_key",
       "semantic_revision_sha256",
       "authority_digest"
     ]
+  },
+  "fyralis.connectors.telegram_media.TelegramMediaCaptureV1": {
+    "$defs": {
+      "TelegramMediaCaptureStateV1": {
+        "enum": [
+          "available",
+          "unavailable",
+          "encrypted"
+        ],
+        "title": "TelegramMediaCaptureStateV1",
+        "type": "string"
+      },
+      "TelegramMediaDescriptorV1": {
+        "additionalProperties": false,
+        "properties": {
+          "file_name": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "File Name"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "video",
+              "document",
+              "audio",
+              "voice",
+              "animation",
+              "sticker"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mime Type"
+          },
+          "ordinal": {
+            "minimum": 0,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "provider_file_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Provider File Id",
+            "type": "string"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Size Bytes"
+          }
+        },
+        "required": [
+          "ordinal",
+          "provider_file_id",
+          "kind"
+        ],
+        "title": "TelegramMediaDescriptorV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "content": {
+        "format": "binary",
+        "title": "Content",
+        "type": "string"
+      },
+      "content_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Sha256",
+        "type": "string"
+      },
+      "descriptor": {
+        "$ref": "#/$defs/TelegramMediaDescriptorV1"
+      },
+      "state": {
+        "$ref": "#/$defs/TelegramMediaCaptureStateV1"
+      }
+    },
+    "required": [
+      "descriptor",
+      "state",
+      "content",
+      "content_sha256"
+    ]
+  },
+  "fyralis.connectors.telegram_media.TelegramMediaDocumentV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "DocumentBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "heading_level": {
+            "anyOf": [
+              {
+                "maximum": 6,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Heading Level"
+          },
+          "kind": {
+            "$ref": "#/$defs/DocumentBlockKind"
+          },
+          "native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Native Block Id"
+          },
+          "parent_native_block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Native Block Id"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "DocumentBlock",
+        "type": "object"
+      },
+      "DocumentBlockKind": {
+        "enum": [
+          "heading",
+          "paragraph",
+          "list_item",
+          "table",
+          "code",
+          "quote",
+          "callout",
+          "separator"
+        ],
+        "title": "DocumentBlockKind",
+        "type": "string"
+      },
+      "DocumentEntitlement": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_group_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Allowed Group Ids",
+            "type": "array"
+          },
+          "allowed_principal_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Allowed Principal Ids",
+            "type": "array"
+          },
+          "capability": {
+            "$ref": "#/$defs/EntitlementCapability"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "source_acl_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Acl Version"
+          },
+          "tenant_visible": {
+            "default": false,
+            "title": "Tenant Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "capability",
+          "observed_at"
+        ],
+        "title": "DocumentEntitlement",
+        "type": "object"
+      },
+      "DocumentOccurrence": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "author_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Locator"
+          },
+          "blocks": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/DocumentBlock"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "document_key": {
+            "minLength": 1,
+            "title": "Document Key",
+            "type": "string"
+          },
+          "entitlement": {
+            "$ref": "#/$defs/DocumentEntitlement"
+          },
+          "is_complete": {
+            "default": true,
+            "title": "Is Complete",
+            "type": "boolean"
+          },
+          "is_deleted": {
+            "default": false,
+            "title": "Is Deleted",
+            "type": "boolean"
+          },
+          "mime_type": {
+            "minLength": 1,
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "predecessor_revision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Predecessor Revision Key"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "revision_key": {
+            "minLength": 1,
+            "title": "Revision Key",
+            "type": "string"
+          },
+          "revision_order": {
+            "minimum": 0,
+            "title": "Revision Order",
+            "type": "integer"
+          },
+          "source_created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Created At"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_locator": {
+            "minLength": 1,
+            "title": "Source Locator",
+            "type": "string"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Updated At"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "document_key",
+          "revision_key",
+          "revision_order",
+          "title",
+          "source_locator",
+          "mime_type",
+          "access",
+          "entitlement",
+          "raw_content_digest"
+        ],
+        "title": "DocumentOccurrence",
+        "type": "object"
+      },
+      "EntitlementCapability": {
+        "enum": [
+          "fine_grained",
+          "coarse_organization",
+          "unavailable"
+        ],
+        "title": "EntitlementCapability",
+        "type": "string"
+      },
+      "SourceGroundedPrimaryObjectClaimV1": {
+        "additionalProperties": false,
+        "description": "Source-native primary relationship, distinct from a literal text mention.",
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "enum": [
+              "project",
+              "repository",
+              "document",
+              "meeting",
+              "other"
+            ],
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "enum": [
+              "jira.project.id",
+              "github.repository.id",
+              "slack.channel.id",
+              "notion.page.id",
+              "google_drive.file.id",
+              "fireflies.transcript.id",
+              "gmail.mailbox_message.identity.v1",
+              "gmail.mailbox_attachment.identity.v1",
+              "google_calendar.event_copy.identity.v1",
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
+            ],
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          },
+          "relationship": {
+            "enum": [
+              "issue_belongs_to_project",
+              "repository_is_primary_subject",
+              "issue_belongs_to_repository",
+              "comment_belongs_to_repository",
+              "pr_targets_repository",
+              "review_belongs_to_repository",
+              "review_comment_belongs_to_repository",
+              "message_belongs_to_channel",
+              "file_shared_in_channel",
+              "document_is_notion_page",
+              "document_is_google_drive_file",
+              "meeting_is_fireflies_transcript",
+              "document_is_gmail_message_occurrence",
+              "document_is_gmail_attachment_occurrence",
+              "document_is_google_calendar_event_copy",
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_kind",
+          "relationship",
+          "object_kind",
+          "reference_namespace",
+          "reference_value"
+        ],
+        "title": "SourceGroundedPrimaryObjectClaimV1",
+        "type": "object"
+      },
+      "TelegramMediaStatusV1": {
+        "enum": [
+          "selected",
+          "protected",
+          "unavailable",
+          "unsupported",
+          "encrypted",
+          "ocr_required",
+          "limit_exceeded",
+          "malformed",
+          "empty"
+        ],
+        "title": "TelegramMediaStatusV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "grounding_principal_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Grounding Principal Id",
+        "type": "string"
+      },
+      "interpretation_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Interpretation Digest",
+        "type": "string"
+      },
+      "media_ordinal": {
+        "minimum": 0,
+        "title": "Media Ordinal",
+        "type": "integer"
+      },
+      "occurrence": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DocumentOccurrence"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "parent_document_key": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Parent Document Key",
+        "type": "string"
+      },
+      "parent_message_id": {
+        "minimum": 1,
+        "title": "Parent Message Id",
+        "type": "integer"
+      },
+      "primary_object_claim": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "provider_file_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Provider File Id",
+        "type": "string"
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reason"
+      },
+      "status": {
+        "$ref": "#/$defs/TelegramMediaStatusV1"
+      }
+    },
+    "required": [
+      "status",
+      "parent_document_key",
+      "parent_message_id",
+      "media_ordinal",
+      "provider_file_id",
+      "grounding_principal_id",
+      "content_digest",
+      "interpretation_digest"
+    ]
+  },
+  "fyralis.connectors.telegram_media.TelegramMediaLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_bytes": {
+        "default": 64000000,
+        "maximum": 1000000000,
+        "minimum": 1,
+        "title": "Max Bytes",
+        "type": "integer"
+      },
+      "max_characters": {
+        "default": 20000000,
+        "maximum": 100000000,
+        "minimum": 1,
+        "title": "Max Characters",
+        "type": "integer"
+      },
+      "max_pdf_page_characters": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Pdf Page Characters",
+        "type": "integer"
+      },
+      "max_pdf_pages": {
+        "default": 5000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Pdf Pages",
+        "type": "integer"
+      }
+    },
+    "required": []
   },
   "fyralis.evaluation.answerability.AnswerabilityBudget": {
     "additionalProperties": false,
@@ -46018,7 +46839,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -46046,7 +46868,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -46484,7 +47307,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -46512,7 +47336,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -46642,7 +47467,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -46670,7 +47496,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -47056,7 +47883,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -47084,7 +47912,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -47197,7 +48026,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -47225,7 +48055,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -48006,7 +48837,8 @@
               "gmail.mailbox_message.identity.v1",
               "gmail.mailbox_attachment.identity.v1",
               "google_calendar.event_copy.identity.v1",
-              "telegram.dialog.identity.v1"
+              "telegram.dialog.identity.v1",
+              "telegram.media.identity.v1"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -48034,7 +48866,8 @@
               "document_is_gmail_message_occurrence",
               "document_is_gmail_attachment_occurrence",
               "document_is_google_calendar_event_copy",
-              "message_belongs_to_telegram_dialog"
+              "message_belongs_to_telegram_dialog",
+              "document_is_telegram_media_occurrence"
             ],
             "title": "Relationship",
             "type": "string"
@@ -48479,7 +49312,8 @@
           "gmail.mailbox_message.identity.v1",
           "gmail.mailbox_attachment.identity.v1",
           "google_calendar.event_copy.identity.v1",
-          "telegram.dialog.identity.v1"
+          "telegram.dialog.identity.v1",
+          "telegram.media.identity.v1"
         ],
         "title": "Reference Namespace",
         "type": "string"
@@ -48507,7 +49341,8 @@
           "document_is_gmail_message_occurrence",
           "document_is_gmail_attachment_occurrence",
           "document_is_google_calendar_event_copy",
-          "message_belongs_to_telegram_dialog"
+          "message_belongs_to_telegram_dialog",
+          "document_is_telegram_media_occurrence"
         ],
         "title": "Relationship",
         "type": "string"

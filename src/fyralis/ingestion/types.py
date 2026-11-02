@@ -144,6 +144,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "document_is_gmail_attachment_occurrence",
         "document_is_google_calendar_event_copy",
         "message_belongs_to_telegram_dialog",
+        "document_is_telegram_media_occurrence",
     ]
     object_kind: Literal["project", "repository", "document", "meeting", "other"]
     reference_namespace: Literal[
@@ -157,6 +158,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "gmail.mailbox_attachment.identity.v1",
         "google_calendar.event_copy.identity.v1",
         "telegram.dialog.identity.v1",
+        "telegram.media.identity.v1",
     ]
     reference_value: NonBlank
 
@@ -218,6 +220,13 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 or self.relationship != "message_belongs_to_telegram_dialog"
             ):
                 raise ValueError("Telegram primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "telegram.media.identity.v1":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_telegram_media_occurrence"
+            ):
+                raise ValueError("Telegram media primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",

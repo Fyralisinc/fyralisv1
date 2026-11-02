@@ -10,6 +10,7 @@ from pydantic import Field, model_validator
 
 from fyralis.connectors.telegram.types import (
     TelegramInstallationConfigV1,
+    TelegramMediaDescriptorV1,
     TelegramMessagePageDossierV1,
     TelegramNormalizedMessageV1,
     telegram_authority_digest_v1,
@@ -63,6 +64,12 @@ class TelegramMessageDocumentV1(Contract):
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
     topic_reference_namespace: Literal["telegram.topic.identity.v1"] | None = None
     topic_reference_value: Annotated[str, Field(min_length=1, max_length=4096)] | None = None
+    message_id: Annotated[int, Field(ge=1)]
+    sent_at: datetime
+    reply_target_message_id: Annotated[int, Field(ge=1)] | None = None
+    album_id: Annotated[str, Field(min_length=1, max_length=4096)] | None = None
+    has_protected_content: bool
+    media_descriptors: tuple[TelegramMediaDescriptorV1, ...]
     actor_references: tuple[TelegramActorReferenceV1, ...]
     grounding_principal_id: Annotated[str, Field(min_length=1, max_length=4096)]
     duplicate_fusion_key: Annotated[str, Field(pattern=r"^telegram-fusion-v1:[a-f0-9]{64}$")]
@@ -108,6 +115,15 @@ class TelegramMessageDocumentV1(Contract):
             != (self.topic_reference_namespace or "none")
             or attributes.get("telegram_topic_reference_value")
             != (self.topic_reference_value or "none")
+            or attributes.get("telegram_reply_target_message_id")
+            != (str(self.reply_target_message_id) if self.reply_target_message_id else "none")
+            or attributes.get("telegram_album_id") != (self.album_id or "none")
+            or attributes.get("telegram_has_protected_content")
+            != ("true" if self.has_protected_content else "false")
+            or attributes.get("telegram_media_descriptor_digest")
+            != _media_descriptor_digest(self.media_descriptors)
+            or int(attributes.get("telegram_message_id", "0")) != self.message_id
+            or self.occurrence.source_created_at != self.sent_at
         ):
             raise ValueError("Telegram occurrence and exact source claims do not match")
         if (self.topic_reference_namespace is None) != (self.topic_reference_value is None):
@@ -116,6 +132,11 @@ class TelegramMessageDocumentV1(Contract):
             topic = _parse_identity(self.topic_reference_value, length=4)
             if topic[:3] != dialog:
                 raise ValueError("Telegram topic and dialog identities do not match")
+        if self.sent_at.tzinfo is None or self.sent_at.utcoffset() is None:
+            raise ValueError("Telegram sent time must be timezone-aware")
+        ordinals = tuple(item.ordinal for item in self.media_descriptors)
+        if ordinals != tuple(range(len(self.media_descriptors))):
+            raise ValueError("Telegram media descriptors must have contiguous ordinals")
         keys = tuple((item.kind, item.provider_id) for item in self.actor_references)
         if keys != tuple(sorted(set(keys))):
             raise ValueError("Telegram actor assertions must be unique and sorted")
@@ -191,6 +212,12 @@ def adapt_telegram_message_v1(
         "telegram_duplicate_fusion_key": duplicate_fusion_key,
         "telegram_installation_generation": str(message.installation_generation),
         "telegram_message_id": str(message.message_id),
+        "telegram_reply_target_message_id": (
+            "none" if message.reply is None else str(message.reply.target_message_id)
+        ),
+        "telegram_album_id": message.album_id or "none",
+        "telegram_has_protected_content": ("true" if message.has_protected_content else "false"),
+        "telegram_media_descriptor_digest": _media_descriptor_digest(message.media),
         "telegram_topic_reference_namespace": _TOPIC_NAMESPACE if topic_reference else "none",
         "telegram_topic_reference_value": topic_reference or "none",
     }
@@ -234,6 +261,14 @@ def adapt_telegram_message_v1(
         primary_object_claim=claim,
         topic_reference_namespace=_TOPIC_NAMESPACE if topic_reference else None,
         topic_reference_value=topic_reference,
+        message_id=message.message_id,
+        sent_at=_instant(message.sent_at),
+        reply_target_message_id=(
+            None if message.reply is None else message.reply.target_message_id
+        ),
+        album_id=message.album_id,
+        has_protected_content=message.has_protected_content,
+        media_descriptors=message.media,
         actor_references=_actors(message),
         grounding_principal_id=grounding_principal,
         duplicate_fusion_key=duplicate_fusion_key,
@@ -313,6 +348,17 @@ def _blocks(message: TelegramNormalizedMessageV1, locator: str) -> tuple[Documen
             )
         )
     return tuple(blocks)
+
+
+def _media_descriptor_digest(values: tuple[TelegramMediaDescriptorV1, ...]) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            [item.model_dump(mode="json") for item in values],
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
 
 
 def _actors(message: TelegramNormalizedMessageV1) -> tuple[TelegramActorReferenceV1, ...]:

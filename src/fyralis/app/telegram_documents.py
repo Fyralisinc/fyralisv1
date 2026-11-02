@@ -9,6 +9,8 @@ from pydantic import Field
 from fyralis.connectors import (
     DocumentNormalizationPolicy,
     TelegramActorReferenceV1,
+    TelegramMediaDocumentV1,
+    TelegramMediaStatusV1,
     TelegramMessageDocumentV1,
     normalize_document,
 )
@@ -32,6 +34,14 @@ _POLICY = DocumentNormalizationPolicy(
     max_native_blocks_per_section=1,
 )
 
+_MEDIA_POLICY = DocumentNormalizationPolicy(
+    policy_id="telegram-media-sections-v1",
+    target_characters=8_000,
+    hard_max_characters=100_000,
+    stable_native_boundaries=True,
+    max_native_blocks_per_section=1,
+)
+
 
 class TelegramMessageProjectionReceiptV1(Contract):
     document: DocumentIngestReceipt
@@ -44,6 +54,15 @@ class TelegramMessageProjectionReceiptV1(Contract):
     actor_references: tuple[TelegramActorReferenceV1, ...]
     semantic_revision_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class TelegramMediaProjectionReceiptV1(Contract):
+    document: DocumentIngestReceipt
+    media_object_id: ObjectId
+    media_object_kind: Literal[ObjectKind.DOCUMENT]
+    media_binding_ids: tuple[str, ...]
+    parent_document_key: str
+    content_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
 
 class TelegramMessageProjectionService:
@@ -192,6 +211,92 @@ class TelegramMessageProjectionService:
         ):
             raise RuntimeError("Telegram source reference did not ground exactly")
         return bound.binding.binding_id
+
+
+class TelegramMediaProjectionService:
+    """Persist one selected media child pending the same explicit access gate as its parent."""
+
+    def __init__(self, evidence: EvidenceLedger, objects: ObjectRegistry) -> None:
+        self._evidence = evidence
+        self._objects = objects
+
+    def project(
+        self,
+        adaptation: TelegramMediaDocumentV1,
+        *,
+        principal: PrincipalContext,
+        command_id: str,
+    ) -> TelegramMediaProjectionReceiptV1:
+        if type(adaptation) is not TelegramMediaDocumentV1:
+            raise TypeError("Telegram media projection requires an exact adaptation")
+        if not command_id.strip():
+            raise ValueError("Telegram media projection command ID cannot be blank")
+        value = TelegramMediaDocumentV1.model_validate(
+            adaptation.model_dump(mode="python"), strict=True
+        )
+        if value.status is not TelegramMediaStatusV1.SELECTED:
+            raise ValueError("parked Telegram media cannot be projected")
+        assert value.occurrence is not None and value.primary_object_claim is not None
+        occurrence = value.occurrence
+        if (
+            principal.tenant_id != occurrence.tenant_id
+            or str(principal.principal_id) != value.grounding_principal_id
+        ):
+            raise ValueError("Telegram media projection principal lacks grounding authority")
+        reference = SourceReferenceInput(
+            source_instance_id=occurrence.source_instance_id,
+            namespace=value.primary_object_claim.reference_namespace,
+            value=value.primary_object_claim.reference_value,
+        )
+        registered = self._objects.register(
+            RegisterObjectRequest(
+                tenant_id=occurrence.tenant_id,
+                kind=ObjectKind.DOCUMENT,
+                canonical_name=f"Telegram media {value.parent_message_id}/{value.media_ordinal}",
+                source_reference=reference,
+            ),
+            _command("telegram-register-media", str(occurrence.tenant_id), reference.value),
+        )
+        prior = self._evidence.prior_document_sections(
+            occurrence.tenant_id,
+            occurrence.source_instance_id,
+            occurrence.document_key,
+            occurrence.predecessor_revision_key,
+        )
+        document = self._evidence.append_document_revision(
+            normalize_document(occurrence, prior_sections=prior, policy=_MEDIA_POLICY), command_id
+        )
+        bindings = []
+        expected = occurrence.title
+        for inserted in document.inserted_evidence:
+            start = inserted.candidate.content.find(expected)
+            if start < 0:
+                raise RuntimeError("Telegram media title is absent from a new section")
+            bound = self._objects.bind(
+                BindEvidenceRequest(
+                    tenant_id=occurrence.tenant_id,
+                    evidence_id=inserted.evidence_id,
+                    mention=Mention(text=expected, start=start, end=start + len(expected)),
+                    resolver_version="telegram-media-source-reference-v1",
+                    principal=principal,
+                    source_reference=reference,
+                ),
+                _command("telegram-bind-media", str(inserted.evidence_id), reference.value),
+            )
+            if (
+                bound.binding.resolution_kind is not ResolutionKind.RESOLVED
+                or bound.binding.object_ids != (registered.object.object_id,)
+            ):
+                raise RuntimeError("Telegram media source reference did not ground exactly")
+            bindings.append(bound.binding.binding_id)
+        return TelegramMediaProjectionReceiptV1(
+            document=document,
+            media_object_id=registered.object.object_id,
+            media_object_kind=ObjectKind.DOCUMENT,
+            media_binding_ids=tuple(bindings),
+            parent_document_key=value.parent_document_key,
+            content_digest=value.content_digest,
+        )
 
 
 def _command(kind: str, *parts: str) -> str:

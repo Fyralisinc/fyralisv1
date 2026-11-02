@@ -433,6 +433,14 @@ from fyralis.connectors.telegram_documents import (
     TelegramMessageDocumentV1,
     adapt_telegram_message_v1,
 )
+from fyralis.connectors.telegram_media import (
+    TelegramMediaCaptureStateV1,
+    TelegramMediaCaptureV1,
+    TelegramMediaDocumentV1,
+    TelegramMediaLimitsV1,
+    TelegramMediaStatusV1,
+    adapt_telegram_media_v1,
+)
 
 __all__ = [
     "GMAIL_READONLY_SCOPE",
@@ -723,6 +731,11 @@ __all__ = [
     "TelegramChatKindV1",
     "TelegramDialogAudienceV1",
     "TelegramInstallationConfigV1",
+    "TelegramMediaCaptureStateV1",
+    "TelegramMediaCaptureV1",
+    "TelegramMediaDocumentV1",
+    "TelegramMediaLimitsV1",
+    "TelegramMediaStatusV1",
     "TelegramMessageDocumentV1",
     "TelegramMessageLifecycleSnapshotV1",
     "TrialFileCustody",
@@ -740,6 +753,7 @@ __all__ = [
     "adapt_notion_data_source_row_tombstone_v1",
     "adapt_notion_document_capture_v1",
     "adapt_notion_page_tombstone_v1",
+    "adapt_telegram_media_v1",
     "adapt_telegram_message_v1",
     "bind_notion_data_source_resource_delivery_v1",
     "bind_notion_resource_delivery_v1",

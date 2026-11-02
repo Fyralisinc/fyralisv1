@@ -5,8 +5,8 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-10-29
-- Telegram TG6-local is complete; no native TDLib runtime, persisted session or provider access
+- Last updated: 2026-11-02
+- Telegram TG7-local is complete; no native TDLib runtime, persisted session or provider access
   exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
   invites.
@@ -38,9 +38,15 @@ dated journey entries are append-only and preserve what happened, including mist
   facts independently for message existence/content/relationships/interactions/media, topic state
   and dialog access/migration/aliases. Same-version/different-content conflicts fail closed; exact
   deletes and revocations restrict already-stored Evidence, while absence and ambiguous errors are
-  inert. Access can no longer bypass lifecycle state. TG7-local media children and bounded
-  conversation retrieval are next. Provider access, session persistence, deployed workers, routes,
-  TDLib and every live/model gate remain absent or closed.
+  inert. Access can no longer bypass lifecycle state. TG7-local now turns only exact available
+  UTF-8 text and text-bearing PDF media into separate internal-only child documents with exact
+  parent and provider-file lineage. Protected, unavailable, encrypted, unsupported, empty,
+  OCR-only and over-limit media park without Evidence. A child receives only the exact current
+  parent audience, and restrictive parent decisions hide retained children. Reply, topic, album
+  and chronological context is bounded and derived only after independent current visibility
+  checks for every message and child. TG8-local's pinned disabled process adapter and
+  provider-free representative load are next. Provider access, session persistence, deployed
+  workers, routes, TDLib and every live/model gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -24267,3 +24273,45 @@ interactions, exact message/topic deletion, dialog revocation/restoration, migra
 unavailable media, generation fencing and same-version conflicts. Ruff, strict Telegram/app mypy,
 architecture, public-contract, migration-bundle, wheel/release and diff gates pass. No live,
 provider, route or model claim is made.
+
+## 2026-11-02 — TG7-local adds safe media children and visibility-first context
+
+TG7 starts with exact media capture and interpretation contracts. A capture must match one media
+descriptor already present on the immutable parent occurrence and must carry bytes matching its
+declared digest. Only available unprotected Telegram documents with bounded UTF-8 text or
+text-bearing PDF content become canonical children. Protected, unavailable, encrypted,
+unsupported, empty, image-only/OCR-required and over-limit outcomes are typed parked results with
+no Evidence. Selected children preserve exact parent message, media ordinal and provider-file
+lineage, enter the existing document Evidence/Object path under grounding-only access, and acquire
+ordinary visibility only by copying one exact current parent access decision.
+
+Conversation context remains a derived read view. The selector first checks every message through
+the current Evidence manifest, establishes one visible anchor, and only then follows explicit reply,
+topic and album coordinates plus a capped chronological neighborhood. It independently checks every
+selected media child, so a visible parent cannot lend access to a hidden child. No context view is
+persisted and no route, retrieval index, model or Think behavior was activated.
+
+Lifecycle accounting:
+
+- Added: exact Telegram media capture/outcome/document contracts, bounded text/PDF interpreter,
+  child projection/access services, visibility-first conversation selector and connector/app tests.
+- Modified: Telegram message adaptations now expose exact message/time/reply/album/protection/media
+  coordinates; the shared source-grounded claim admits one correlated Telegram media-document
+  identity; public exports/snapshot and the two governing plans changed.
+- Superseded: descriptor-only TG3/TG4 handling remains the parent fact but no longer represents
+  safely interpreted media content. It is not a competing child-document path.
+- Retired or deleted: nothing; no prior Telegram media child or conversation-context runtime
+  existed.
+- Preserved: TG1–TG6 authority, custody, canonical message, access/lifecycle state, migrations,
+  historical receipts, downstream retrieval and Think batching.
+- No change: runtime dependencies, schemas/migrations, provider download, TDLib/session processes,
+  deployed workers, Kafka/S3 custody shape, routes, models and Think.
+- Deferred: TG8-local remains the next named provider-free boundary. Live/provider/model work stays
+  behind the existing external terms and consent gates; `todo.md` needs no new cleanup entry.
+
+Validation: pure media/adapter regressions and the full Telegram app selection pass. Projection,
+current child authorization, restrictive revocation and visibility-first context pass against a
+disposable `pgvector/pgvector:pg16` PostgreSQL instance. Architecture, strict changed-source mypy,
+Ruff and regenerated public-contract snapshot checks pass. A first disposable plain PostgreSQL
+attempt remains explicitly non-green because it lacked the repository-required vector extension;
+the pgvector rerun passes. No live/provider/model claim is made.
