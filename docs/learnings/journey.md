@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-02
-- Telegram TG8a-local, TG8b1-native and TG8b2a-adapter are complete; no real persisted Telegram
+- Telegram TG8a-local, TG8b1-native, TG8b2a-adapter and TG8b2b-owner are complete locally; no real persisted Telegram
   session or provider
   access exists. The accepted design uses one official TDLib owner per explicitly consenting user
   account,
@@ -58,8 +58,8 @@ dated journey entries are append-only and preserve what happened, including mist
   TG8b2a now retains exact official replies and selected updates before semantic translation,
   prepares owner-only encrypted-session directories, boots or reuses the current TDLib parameter
   schema, and translates the strict process protocol for dialogs, rich messages, edits and
-  permanent deletions with response ceilings. TG8b2b's executable owner and interactive
-  QR/code/password submission remain owner-authorized local work. Provider access, a real session,
+  permanent deletions with response ceilings. TG8b2b now supplies the strict executable owner and
+  secret-safe QR/phone/code/password command path. Provider access, a real session/restart,
   deployed workers, routes and every live/model gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
@@ -24450,3 +24450,41 @@ Validation: all 64 Telegram tests pass with no skips against an isolated disposa
 `pgvector/pgvector:pg16` database; the container and anonymous volume were removed afterward. Ruff,
 strict changed-source mypy, architecture, public-contract and release checks pass. No network,
 Telegram credential, provider content, model call or production activation is used or claimed.
+
+## 2026-11-02 — TG8b2b closes the local official TDLib owner implementation
+
+The native boundary now has one executable entry point per account rather than an in-process-only
+adapter. It loads only the digest-pinned official library, resolves API/session secrets through the
+already-declared environment references, prepares the private encrypted session root, performs the
+current TDLib parameter bootstrap and serves a strict bounded line-framed process protocol. Its
+handshake identifies the official TDLib version and exact source commit.
+
+Onboarding can request QR authorization or submit a phone number, fallback code and 2FA password.
+Those values are typed as redacted secrets, revealed only while constructing the private process
+request and never written to configuration, handshakes or error output. The same adapter supports
+pre-installation account verification and dialog inventory but refuses history/updates until a
+finalized selected-dialog installation exists.
+
+Lifecycle accounting:
+
+- Added: four typed authorization commands, onboarding client actions, the official owner handshake
+  and line-framed server, a thin executable composition root and provider-free owner/restart tests.
+- Modified: the native adapter accepts either pre-installation authority or finalized installation;
+  only the latter can acquire content. Package exports, Telegram/product plans, DEC-490 and TODO-100
+  changed.
+- Superseded: no deployed runtime. The provider-free mock is now explicitly only a topology fixture;
+  it is not an official-runtime fallback.
+- Retired or deleted: no source or historical artifact. TG8b1's disposable inspection images and
+  two derived `/tmp` exports were removed after validation; images are rebuildable from the lock and
+  the temporary exports are recoverable from desktop trash until emptied.
+- Preserved: TG1–TG8b2a authority/custody/semantic/access behavior, historical payload readers,
+  migrations/receipts and downstream Think batching.
+- No change: database schemas/migrations, runtime dependencies, deployed composition, provider
+  access, routes, indexes, model behavior and Think.
+- Remaining external gate: a real native session/restart requires current Telegram terms approval,
+  a disposable authorized account/API application and explicit live-read scope. Company content and
+  all model use remain separately gated.
+
+Validation: focused authorization/adapter/owner tests, the full Telegram suite against disposable
+PostgreSQL, Ruff, strict changed-source mypy, architecture, contract snapshot and release-input
+checks pass. The runner help path imports cleanly. No Telegram network call or credential is used.

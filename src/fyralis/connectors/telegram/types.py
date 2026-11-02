@@ -500,6 +500,10 @@ def telegram_authority_digest_v1(configuration: TelegramInstallationConfigV1) ->
 
 class TelegramProcessMethodV1(StrEnum):
     AUTHORIZATION_STATE = "authorization_state"
+    REQUEST_QR_AUTHORIZATION = "request_qr_authorization"
+    SET_PHONE_NUMBER = "set_phone_number"
+    SUBMIT_AUTHENTICATION_CODE = "submit_authentication_code"
+    SUBMIT_AUTHENTICATION_PASSWORD = "submit_authentication_password"
     ACCOUNT_IDENTITY = "account_identity"
     DIALOG_PAGE = "dialog_page"
     HISTORY_PAGE = "history_page"
@@ -511,6 +515,9 @@ class TelegramProcessCommandV1(Contract):
     method: TelegramProcessMethodV1
     chat_id: TelegramChatId | None = None
     cursor: NonBlank | None = None
+    phone_number: SecretStr | None = None
+    authentication_code: SecretStr | None = None
+    authentication_password: SecretStr | None = None
 
     @model_validator(mode="after")
     def request_coordinates_match_method(self) -> TelegramProcessCommandV1:
@@ -524,6 +531,14 @@ class TelegramProcessCommandV1(Contract):
             TelegramProcessMethodV1.UPDATE_BATCH,
         }:
             raise ValueError("Telegram process cursor is not valid for this method")
+        secret_coordinates = {
+            TelegramProcessMethodV1.SET_PHONE_NUMBER: self.phone_number,
+            TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_CODE: self.authentication_code,
+            TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_PASSWORD: (self.authentication_password),
+        }
+        for method, secret in secret_coordinates.items():
+            if (self.method is method) != (secret is not None):
+                raise ValueError("Telegram authorization secret does not match process method")
         return self
 
 
@@ -908,6 +923,10 @@ class TelegramMessagePageDossierV1(Contract):
 
 def telegram_process_command_bytes_v1(command: TelegramProcessCommandV1) -> bytes:
     payload = command.model_dump(mode="json", exclude_none=True)
+    for field in ("phone_number", "authentication_code", "authentication_password"):
+        secret = getattr(command, field)
+        if secret is not None:
+            payload[field] = secret.get_secret_value()
     return json.dumps(
         payload,
         ensure_ascii=False,

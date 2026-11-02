@@ -12881,7 +12881,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   build, exported ELF, C ABI, version and bounded correlated JSON transport. TG8b2a preserves exact
   official replies/selected updates before translation and locally proves private encrypted-session
   bootstrap/reuse plus bounded rich-message/edit/delete protocol parity; it does not yet prove an
-  executable owner, interactive authorization or provider behavior.
+  executable owner, interactive authorization or provider behavior. TG8b2b adds the bounded owner
+  entry point and secret-safe QR/phone/code/password command path. Actual Telegram session and
+  provider behavior remain unproved and unauthorized.
 
 ## DEC-20261029-491 — Preserve Telegram message occurrences and derive conversation context
 

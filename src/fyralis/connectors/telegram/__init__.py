@@ -55,6 +55,11 @@ from fyralis.connectors.telegram.tdlib_adapter import (
     TelegramTDLibAdapterError,
     TelegramTDLibProcessAdapterV1,
 )
+from fyralis.connectors.telegram.tdlib_owner import (
+    TelegramTDLibOwnerHandshakeV1,
+    owner_process_bytes_v1,
+    serve_tdlib_owner_v1,
+)
 from fyralis.connectors.telegram.tdlib_session import (
     TDLibSessionBootstrapConfigV1,
     TDLibSessionPathsV1,
@@ -139,6 +144,7 @@ __all__ = [
     "TelegramSelectedDialogV1",
     "TelegramTDLibAdapterError",
     "TelegramTDLibNativeResponseV1",
+    "TelegramTDLibOwnerHandshakeV1",
     "TelegramTDLibProcessAdapterV1",
     "TelegramTDLibRuntimeError",
     "TelegramTDLibSessionError",
@@ -153,9 +159,11 @@ __all__ = [
     "load_tdlib_source_lock_v1",
     "normalize_telegram_lifecycle_updates_v1",
     "normalize_telegram_raw_page_v1",
+    "owner_process_bytes_v1",
     "prepare_tdlib_session_root_v1",
     "qualify_provider_free_telegram_owner_v1",
     "select_telegram_dialogs_v1",
+    "serve_tdlib_owner_v1",
     "telegram_acquisition_installation_v1",
     "telegram_authority_digest_v1",
     "telegram_live_resources_v1",

@@ -126,6 +126,34 @@ def test_authorization_states_are_strict_and_sensitive_prompts_are_redacted() ->
         _client(ScriptedTelegramProcess(json.dumps(incomplete_code).encode())).authorization_state()
 
 
+def test_authorization_actions_send_secrets_only_in_the_process_request() -> None:
+    process = ScriptedTelegramProcess(
+        _fixture("authorization_qr.json"),
+        _fixture("authorization_code.json"),
+        _fixture("authorization_password.json"),
+        _fixture("authorization_qr.json"),
+    )
+    client = _client(process)
+
+    client.request_qr_authorization()
+    client.set_phone_number(SecretStr("+15550100001"))
+    client.submit_authentication_code(SecretStr("12345"))
+    client.submit_authentication_password(SecretStr("synthetic-password"))
+
+    assert process.requests == [
+        b'{"method":"request_qr_authorization","protocol_version":1}',
+        (b'{"method":"set_phone_number","phone_number":"+15550100001","protocol_version":1}'),
+        (
+            b'{"authentication_code":"12345","method":"submit_authentication_code",'
+            b'"protocol_version":1}'
+        ),
+        (
+            b'{"authentication_password":"synthetic-password",'
+            b'"method":"submit_authentication_password","protocol_version":1}'
+        ),
+    ]
+
+
 def test_account_must_be_a_human_and_dialog_inventory_is_bound_to_it() -> None:
     process = ScriptedTelegramProcess(_fixture("account.json"), _fixture("dialogs_page.json"))
     client = _client(process)

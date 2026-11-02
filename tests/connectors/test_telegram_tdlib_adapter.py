@@ -6,6 +6,7 @@ import json
 from collections.abc import Mapping
 
 import pytest
+from pydantic import SecretStr
 
 from fyralis.connectors.telegram.client import TelegramAcquisitionClientV1
 from fyralis.connectors.telegram.custody import telegram_raw_page_bundle_v1
@@ -25,6 +26,7 @@ from fyralis.connectors.telegram.types import (
     TelegramRawPageResponseV1,
     telegram_process_command_bytes_v1,
 )
+from tests.connectors.test_telegram_contracts import _authority
 from tests.connectors.test_telegram_normalization import (
     _bundle,
     _configuration,
@@ -150,6 +152,79 @@ def test_tdlib_adapter_enforces_process_response_ceiling() -> None:
         adapter.exchange(
             telegram_process_command_bytes_v1(
                 TelegramProcessCommandV1(method=TelegramProcessMethodV1.AUTHORIZATION_STATE)
+            )
+        )
+
+
+def test_tdlib_adapter_drives_qr_code_and_password_authorization_actions() -> None:
+    client = ScriptedTDLib(
+        _exact({"@type": "ok"}),
+        _exact(
+            {
+                "@type": "authorizationStateWaitOtherDeviceConfirmation",
+                "link": "tg://login?token=synthetic",
+            }
+        ),
+        _exact({"@type": "ok"}),
+        _exact(
+            {
+                "@type": "authorizationStateReady",
+            }
+        ),
+    )
+    adapter = TelegramTDLibProcessAdapterV1(client, _configuration())
+
+    qr = TelegramAuthorizationResponseV1.model_validate_json(
+        adapter.exchange(
+            telegram_process_command_bytes_v1(
+                TelegramProcessCommandV1(method=TelegramProcessMethodV1.REQUEST_QR_AUTHORIZATION)
+            )
+        ),
+        strict=True,
+    )
+    ready = TelegramAuthorizationResponseV1.model_validate_json(
+        adapter.exchange(
+            telegram_process_command_bytes_v1(
+                TelegramProcessCommandV1(
+                    method=TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_PASSWORD,
+                    authentication_password=SecretStr("synthetic-password"),
+                )
+            )
+        ),
+        strict=True,
+    )
+
+    assert qr.authorization.state == "wait_other_device_confirmation"
+    assert ready.authorization.state == "ready"
+    assert client.requests == [
+        {"@type": "requestQrCodeAuthentication", "other_user_ids": []},
+        {"@type": "getAuthorizationState"},
+        {"@type": "checkAuthenticationPassword", "password": "synthetic-password"},
+        {"@type": "getAuthorizationState"},
+    ]
+
+
+def test_tdlib_adapter_allows_pre_installation_identity_but_not_acquisition() -> None:
+    client = ScriptedTDLib(_exact(_user()))
+    adapter = TelegramTDLibProcessAdapterV1(client, _authority())
+
+    account = TelegramAccountResponseV1.model_validate_json(
+        adapter.exchange(
+            telegram_process_command_bytes_v1(
+                TelegramProcessCommandV1(method=TelegramProcessMethodV1.ACCOUNT_IDENTITY)
+            )
+        ),
+        strict=True,
+    )
+
+    assert account.account.user_id == 501
+    with pytest.raises(TelegramTDLibAdapterError, match="finalized installation"):
+        adapter.exchange(
+            telegram_process_command_bytes_v1(
+                TelegramProcessCommandV1(
+                    method=TelegramProcessMethodV1.HISTORY_PAGE,
+                    chat_id=-100103,
+                )
             )
         )
 

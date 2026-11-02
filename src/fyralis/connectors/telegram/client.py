@@ -4,7 +4,7 @@ import json
 from collections.abc import Callable
 from typing import Protocol, TypeVar, runtime_checkable
 
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 
 from fyralis.foundation import Contract
 
@@ -81,6 +81,41 @@ class TelegramOnboardingClientV1:
             TelegramProcessCommandV1(method=TelegramProcessMethodV1.AUTHORIZATION_STATE),
             TelegramAuthorizationResponseV1,
         )
+        return response.authorization
+
+    def request_qr_authorization(self) -> TelegramAuthorizationStateV1:
+        return self._authorization_action(
+            TelegramProcessCommandV1(method=TelegramProcessMethodV1.REQUEST_QR_AUTHORIZATION)
+        )
+
+    def set_phone_number(self, phone_number: SecretStr) -> TelegramAuthorizationStateV1:
+        return self._authorization_action(
+            TelegramProcessCommandV1(
+                method=TelegramProcessMethodV1.SET_PHONE_NUMBER,
+                phone_number=phone_number,
+            )
+        )
+
+    def submit_authentication_code(self, code: SecretStr) -> TelegramAuthorizationStateV1:
+        return self._authorization_action(
+            TelegramProcessCommandV1(
+                method=TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_CODE,
+                authentication_code=code,
+            )
+        )
+
+    def submit_authentication_password(self, password: SecretStr) -> TelegramAuthorizationStateV1:
+        return self._authorization_action(
+            TelegramProcessCommandV1(
+                method=TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_PASSWORD,
+                authentication_password=password,
+            )
+        )
+
+    def _authorization_action(
+        self, command: TelegramProcessCommandV1
+    ) -> TelegramAuthorizationStateV1:
+        response, _ = self._request(command, TelegramAuthorizationResponseV1)
         return response.authorization
 
     def verify_account_identity(self) -> TelegramAccountIdentityV1:

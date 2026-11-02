@@ -2,9 +2,9 @@
 
 - **Date:** 2026-10-29
 - **Status:** TG0 accepted, TG1–TG8a-local provider-free work, TG8b1's exact official TDLib
-  supply-chain/ABI qualification and TG8b2a's native adapter/session core are complete. TG8b2b's
-  executable owner and interactive authorization path remain local work. Telegram provider access,
-  a real persisted session and every model route remain closed
+  supply-chain/ABI qualification, TG8b2a's native adapter/session core and TG8b2b's executable
+  owner/interactive authorization implementation are complete locally. Telegram provider access, a
+  real persisted session/restart qualification and every model route remain closed
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
 - **Governing product plan:**
@@ -574,7 +574,7 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | TG8a-local — locally complete | Governed one-account owner process and representative provider-free load | A digest-pinned networkless mock process stays long-lived, fails closed on timeout/crash, exercises ordered restart and fair 100-dialog load with resource telemetry, and composes update-first shared custody/cursor recovery. It explicitly proves neither official TDLib nor provider behavior |
 | TG8b1-native — locally complete | Exact official TDLib source/build/distribution pin and bounded JSON ABI | The owner approved the official native direction on 2026-11-02. Commit `4c6377aa7386c39217878a9a56d581922ad37ca4`, its archive, Debian build image, Linux AMD64 target and locally built `libtdjson.so` are digest-pinned. A cold Docker build and exported ELF/C-ABI/version probe pass; correlated send/receive is size-, timeout- and update-buffer-bounded. This proves no provider or session behavior |
 | TG8b2a-adapter — locally complete | Exact native-response adapter and encrypted-session core | Official TDLib replies/selected updates are retained byte-for-byte with independent digests before semantic translation. Private encrypted-session directories, parameter bootstrap/reuse, strict process commands, response ceilings, selected-dialog filtering and native message/edit/delete translation pass without provider access. The old provider-free payload schemas remain only for historical fixtures/readers |
-| TG8b2b-owner — owner-authorized, implementation pending | Long-lived executable owner and interactive authorization path | Put the pinned binding, session bootstrap and TG8b2a adapter behind one process per account; drive QR/code/password inputs without logging secrets; prove actual process restart against the same encrypted session root. The provider-free mock then remains a topology fixture only and is never a production fallback |
+| TG8b2b-owner — locally complete | Long-lived executable owner and interactive authorization path | One official owner entry point resolves secret references only in-process, loads the pinned library, prepares/reuses the private encrypted session root and serves strict bounded line-framed commands. QR, phone/code fallback and password actions cross only the private process pipe and are never serialized into configuration or errors. Provider-free loop restart and logical session-root reuse pass; actual native session restart remains a TG-test-live provider fact. The old mock remains a topology fixture only, never a production fallback |
 | TG-test-live | Telegram test-account read qualification | Current terms review plus exact API app/account/dialog/history/rate/session behavior, non-sensitive test content and Think off |
 | TG-company-live | Consented company shadow, only after legal/terms gate | Exact accounts/dialogs/retention/audiences plus counsel-approved continued-consent scope or Telegram exception, parity and revocation, Think off |
 | TG-think | Separately approved bounded model qualification | Exact permitted scope, egress/model/cost cap and quality comparison |
@@ -602,8 +602,8 @@ The requesting project/change owner approved items 1–6 as the local architectu
 authorizing implementation on 2026-10-29, then approved a Fyralis-built official TDLib boundary on
 2026-11-02. TG8b1 pins and locally qualifies that native supply chain and ABI; it does not approve
 provider access, live capture, participant consent, legal interpretation, semantic/vector indexing,
-model egress or Think. TG8b2a qualifies only the native adapter/session core and TG8b2b remains a
-provider-free executable-owner boundary. The external terms
+model egress or Think. TG8b2a qualifies the native adapter/session core and TG8b2b locally qualifies
+the executable-owner/interactive-command implementation without creating a real session. The external terms
 and consent decision in item 5 remains mandatory before every later live or model gate.
 
 ## 16. Deliberately excluded from initial V1 certification

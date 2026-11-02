@@ -23,6 +23,7 @@ from .types import (
     TelegramDialogPageResponseV1,
     TelegramDialogV1,
     TelegramInstallationConfigV1,
+    TelegramOnboardingAuthorityV1,
     TelegramProcessCommandV1,
     TelegramProcessMethodV1,
     TelegramRawPageResponseV1,
@@ -44,20 +45,33 @@ class TelegramTDLibProcessAdapterV1:
     def __init__(
         self,
         client: TDLibAdapterPortV1,
-        configuration: TelegramInstallationConfigV1,
+        configuration: TelegramInstallationConfigV1 | TelegramOnboardingAuthorityV1,
     ) -> None:
         self._client = client
-        self._configuration = TelegramInstallationConfigV1.model_validate(
-            configuration.model_dump(mode="python"), strict=True
-        )
-        self._selected_chat_ids = {item.chat_id for item in self._configuration.selected_dialogs}
+        self._expected_account_user_id: int | None
+        self._selected_chat_ids: set[int]
+        if isinstance(configuration, TelegramInstallationConfigV1):
+            self._configuration: TelegramInstallationConfigV1 | TelegramOnboardingAuthorityV1 = (
+                TelegramInstallationConfigV1.model_validate(
+                    configuration.model_dump(mode="python"), strict=True
+                )
+            )
+            self._expected_account_user_id = configuration.expected_account_user_id
+            self._selected_chat_ids = {item.chat_id for item in configuration.selected_dialogs}
+        else:
+            self._configuration = TelegramOnboardingAuthorityV1.model_validate(
+                configuration.model_dump(mode="python"), strict=True
+            )
+            self._expected_account_user_id = None
+            self._selected_chat_ids = set()
+        self._verified_account_user_id: int | None = None
         self._chats: dict[int, dict[str, object]] = {}
         self._users: dict[int, dict[str, object]] = {}
 
     def __repr__(self) -> str:
         return (
             "TelegramTDLibProcessAdapterV1("
-            f"account_user_id={self._configuration.expected_account_user_id}, "
+            f"account_user_id={self._expected_account_user_id}, "
             "credentials=**********)"
         )
 
@@ -65,6 +79,13 @@ class TelegramTDLibProcessAdapterV1:
         command = _process_command(request)
         if command.method is TelegramProcessMethodV1.AUTHORIZATION_STATE:
             response = self._authorization_state()
+        elif command.method in {
+            TelegramProcessMethodV1.REQUEST_QR_AUTHORIZATION,
+            TelegramProcessMethodV1.SET_PHONE_NUMBER,
+            TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_CODE,
+            TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_PASSWORD,
+        }:
+            response = self._authorization_action(command)
         elif command.method is TelegramProcessMethodV1.ACCOUNT_IDENTITY:
             response = self._account_identity()
         elif command.method is TelegramProcessMethodV1.DIALOG_PAGE:
@@ -77,6 +98,36 @@ class TelegramTDLibProcessAdapterV1:
         if len(response) > self._configuration.limits.max_process_response_bytes:
             raise TelegramTDLibAdapterError("TDLib process response exceeded configured limit")
         return response
+
+    def _authorization_action(self, command: TelegramProcessCommandV1) -> bytes:
+        if command.method is TelegramProcessMethodV1.REQUEST_QR_AUTHORIZATION:
+            payload: dict[str, object] = {
+                "@type": "requestQrCodeAuthentication",
+                "other_user_ids": [],
+            }
+        elif command.method is TelegramProcessMethodV1.SET_PHONE_NUMBER:
+            assert command.phone_number is not None
+            payload = {
+                "@type": "setAuthenticationPhoneNumber",
+                "phone_number": command.phone_number.get_secret_value(),
+                "settings": None,
+            }
+        elif command.method is TelegramProcessMethodV1.SUBMIT_AUTHENTICATION_CODE:
+            assert command.authentication_code is not None
+            payload = {
+                "@type": "checkAuthenticationCode",
+                "code": command.authentication_code.get_secret_value(),
+            }
+        else:
+            assert command.authentication_password is not None
+            payload = {
+                "@type": "checkAuthenticationPassword",
+                "password": command.authentication_password.get_secret_value(),
+            }
+        result, _ = self._request(command.method.value, payload)
+        if result.get("@type") != "ok":
+            raise TelegramTDLibAdapterError("TDLib rejected an authorization action")
+        return self._authorization_state()
 
     def _authorization_state(self) -> bytes:
         state, _ = self._request("getAuthorizationState", {"@type": "getAuthorizationState"})
@@ -132,8 +183,12 @@ class TelegramTDLibProcessAdapterV1:
     def _account_identity(self) -> bytes:
         user, _ = self._request("getMe", {"@type": "getMe"})
         account = _account(user)
-        if account.user_id != self._configuration.expected_account_user_id:
+        if (
+            self._expected_account_user_id is not None
+            and account.user_id != self._expected_account_user_id
+        ):
             raise TelegramTDLibAdapterError("TDLib account identity changed")
+        self._verified_account_user_id = account.user_id
         self._users[account.user_id] = user
         return _canonical_bytes(
             TelegramAccountResponseV1(
@@ -176,7 +231,7 @@ class TelegramTDLibProcessAdapterV1:
         response = TelegramDialogPageResponseV1(
             protocol_version=1,
             method=TelegramProcessMethodV1.DIALOG_PAGE,
-            account_user_id=self._configuration.expected_account_user_id,
+            account_user_id=self._account_user_id(),
             request_cursor=cursor,
             next_cursor=None if complete else f"dialogs:{next_offset}",
             complete=complete,
@@ -186,6 +241,8 @@ class TelegramTDLibProcessAdapterV1:
         return _canonical_bytes(response.model_dump(mode="json"))
 
     def _history_page(self, chat_id: int, cursor: str | None) -> bytes:
+        if not isinstance(self._configuration, TelegramInstallationConfigV1):
+            raise TelegramTDLibAdapterError("TDLib history requires a finalized installation")
         if chat_id not in self._selected_chat_ids:
             raise TelegramTDLibAdapterError("TDLib history dialog is not selected")
         from_message_id = _cursor_offset(cursor, prefix="before")
@@ -222,7 +279,7 @@ class TelegramTDLibProcessAdapterV1:
         response = TelegramRawPageResponseV1(
             protocol_version=1,
             method=TelegramProcessMethodV1.HISTORY_PAGE,
-            account_user_id=self._configuration.expected_account_user_id,
+            account_user_id=self._account_user_id(),
             chat_id=chat_id,
             chat_ids=(),
             request_cursor=cursor,
@@ -235,6 +292,8 @@ class TelegramTDLibProcessAdapterV1:
         return _canonical_bytes(response.model_dump(mode="json"))
 
     def _update_batch(self, cursor: str | None) -> bytes:
+        if not isinstance(self._configuration, TelegramInstallationConfigV1):
+            raise TelegramTDLibAdapterError("TDLib updates require a finalized installation")
         messages: list[dict[str, object]] = []
         events: list[dict[str, object]] = []
         native: list[TelegramTDLibNativeResponseV1] = []
@@ -319,7 +378,7 @@ class TelegramTDLibProcessAdapterV1:
         response = TelegramRawPageResponseV1(
             protocol_version=1,
             method=TelegramProcessMethodV1.UPDATE_BATCH,
-            account_user_id=self._configuration.expected_account_user_id,
+            account_user_id=self._account_user_id(),
             chat_id=None,
             chat_ids=tuple(sorted(touched_chats)),
             request_cursor=cursor,
@@ -330,6 +389,12 @@ class TelegramTDLibProcessAdapterV1:
             provider_payload_sha256=hashlib.sha256(provider_raw).hexdigest(),
         )
         return _canonical_bytes(response.model_dump(mode="json"))
+
+    def _account_user_id(self) -> int:
+        account_user_id = self._expected_account_user_id or self._verified_account_user_id
+        if account_user_id is None:
+            raise TelegramTDLibAdapterError("TDLib account identity is not verified")
+        return account_user_id
 
     def _ensure_chat(self, chat_id: int) -> list[TelegramTDLibNativeResponseV1]:
         if chat_id in self._chats:
