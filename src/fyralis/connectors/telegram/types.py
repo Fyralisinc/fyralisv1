@@ -180,6 +180,22 @@ class TelegramDialogPageV1(Contract):
         return self
 
 
+class TelegramTDLibNativeResponseV1(Contract):
+    operation: NonBlank
+    raw_base64: Base64Payload
+    raw_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def raw_digest_matches_bytes(self) -> TelegramTDLibNativeResponseV1:
+        try:
+            raw = base64.b64decode(self.raw_base64, validate=True)
+        except (ValueError, binascii.Error) as error:
+            raise ValueError("Telegram native response is not valid base64") from error
+        if hashlib.sha256(raw).hexdigest() != self.raw_sha256:
+            raise ValueError("Telegram native response digest does not match bytes")
+        return self
+
+
 class TelegramOnboardingLimitsV1(Contract):
     max_dialogs_per_page: Annotated[int, Field(ge=1, le=100_000)] = 10_000
     max_history_items_per_page: Annotated[int, Field(ge=1, le=100_000)] = 1_000
@@ -531,6 +547,9 @@ class TelegramDialogPageResponseV1(Contract):
     next_cursor: NonBlank | None
     complete: bool
     dialogs: tuple[TelegramDialogV1, ...]
+    native_responses: Annotated[
+        tuple[TelegramTDLibNativeResponseV1, ...], Field(max_length=100_000)
+    ] = ()
 
     def to_page(
         self,

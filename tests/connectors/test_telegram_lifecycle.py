@@ -29,20 +29,30 @@ from tests.connectors.test_telegram_normalization import (
 NOW = datetime(2026, 10, 29, 18, 0, tzinfo=UTC)
 
 
-def _lifecycle_bundle(events: list[dict[str, object]]) -> bytes:
+def _lifecycle_bundle(
+    events: list[dict[str, object]], *, messages: list[object] | None = None
+) -> bytes:
     configuration = _configuration()
-    provider = {
+    provider: dict[str, object] = {
         "events": events,
         "schema_version": "telegram-selected-lifecycle-page-v1",
         "transport_sequence": "updates:lifecycle:31",
     }
+    if messages is not None:
+        provider.update(
+            {
+                "messages": messages,
+                "native_responses": [],
+                "schema_version": "telegram-selected-native-page-v2",
+            }
+        )
     provider_raw = _canonical(provider)
     process = {
         "account_user_id": configuration.expected_account_user_id,
         "chat_id": None,
         "chat_ids": sorted({int(item["chat_id"]) for item in events}),
         "complete": True,
-        "item_count": len(events),
+        "item_count": len(events) + len(messages or []),
         "method": "update_batch",
         "next_cursor": None,
         "protocol_version": 1,
@@ -66,6 +76,29 @@ def _lifecycle_bundle(events: list[dict[str, object]]) -> bytes:
             "schema_version": "telegram-raw-page-v1",
         }
     )
+
+
+def test_native_update_page_can_carry_messages_and_exact_lifecycle_controls() -> None:
+    event = {
+        "chat_id": -100103,
+        "dimension": "existence",
+        "lifecycle_state": "deleted",
+        "related_chat_id": None,
+        "resource_id": 7999,
+        "resource_kind": "message",
+    }
+    messages = _provider()["messages"]
+    assert isinstance(messages, list)
+    bundle = _lifecycle_bundle([event], messages=messages)
+
+    dossier = normalize_telegram_raw_page_v1(bundle, _configuration())
+    mutations = normalize_telegram_lifecycle_updates_v1(
+        bundle, _configuration(), collection_version=31
+    )
+
+    assert len(dossier.messages) == 3
+    assert len(mutations) == 1
+    assert mutations[0].resource_id == 7999
 
 
 def _mutation(

@@ -12878,7 +12878,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: current official user-history, authorization, bot-privacy and TDLib documentation plus
   the donor architecture audit recorded in `fyralis-v1-telegram-ingestion-plan.md`; TG8b1 pins
   official commit `4c6377aa7386c39217878a9a56d581922ad37ca4` and locally proves its Linux AMD64
-  build, exported ELF, C ABI, version and bounded correlated JSON transport.
+  build, exported ELF, C ABI, version and bounded correlated JSON transport. TG8b2a preserves exact
+  official replies/selected updates before translation and locally proves private encrypted-session
+  bootstrap/reuse plus bounded rich-message/edit/delete protocol parity; it does not yet prove an
+  executable owner, interactive authorization or provider behavior.
 
 ## DEC-20261029-491 — Preserve Telegram message occurrences and derive conversation context
 

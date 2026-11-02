@@ -3,6 +3,21 @@
 This is the curated record of reusable lessons established by implementation and testing. It is not
 an activity log. Add or revise an entry only when evidence changes what future work should do.
 
+## LRN-20261102-168 — Preserve provider bytes before native adapters assign meaning
+
+A native client response and its normalized message are different records. Message semantics must
+remain stable when transport-only TDLib fields change, while custody must still retain the exact
+reply or selected update that justified the translation. Storing only the adapter result would make
+later parser corrections and provider disputes unverifiable.
+
+Future guardrail: every native connector adapter must retain exact bounded provider bytes with a
+verified digest before semantic translation. Volatile native bytes belong to custody lineage, not
+the stable content/relationship revision. Filtering must occur at the authorized source coordinate:
+Telegram discards unselected-dialog updates before either native custody or semantic projection.
+
+Evidence: `TelegramTDLibNativeResponseV1`, the `telegram-selected-native-page-v2` replay path and
+the TDLib adapter normalization/lifecycle regressions.
+
 ## LRN-20260809-001 — Executable contracts expose semantic ambiguity early
 
 Defining strict public values before persistence forced ambiguous concepts to become explicit:

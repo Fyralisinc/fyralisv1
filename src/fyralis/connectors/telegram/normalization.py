@@ -46,6 +46,10 @@ _BUNDLE_FIELDS = frozenset(
     }
 )
 _PROVIDER_FIELDS = frozenset({"messages", "schema_version", "transport_sequence"})
+_NATIVE_PROVIDER_FIELDS = frozenset(
+    {"events", "messages", "native_responses", "schema_version", "transport_sequence"}
+)
+_NATIVE_RESPONSE_FIELDS = frozenset({"operation", "raw_base64", "raw_sha256"})
 _MESSAGE_FIELDS = frozenset(
     {
         "album_id",
@@ -680,19 +684,51 @@ def normalize_telegram_raw_page_v1(
         custody_kind,
         authority_digest,
     ) = _replay_telegram_raw_bundle_v1(raw_bundle, configuration, limits=limits)
+    provider_value = _closed_json(provider_raw, label="provider payload")
+    schema_version = provider_value.get("schema_version")
+    native = schema_version == "telegram-selected-native-page-v2"
     provider = _exact(
-        _closed_json(provider_raw, label="provider payload"),
-        _PROVIDER_FIELDS,
+        provider_value,
+        _NATIVE_PROVIDER_FIELDS if native else _PROVIDER_FIELDS,
         label="provider payload",
     )
-    if provider["schema_version"] != "telegram-selected-message-page-v1":
+    if schema_version not in {
+        "telegram-selected-message-page-v1",
+        "telegram-selected-native-page-v2",
+    }:
         raise TelegramNormalizationError("unsupported provider payload version")
     _text(provider["transport_sequence"], label="transport sequence", maximum=4096)
+    raw_events: list[object] = []
+    if native:
+        raw_events = _array(
+            provider["events"],
+            label="lifecycle event",
+            maximum=selected_limits.max_messages_per_page,
+        )
+        native_responses = _array(
+            provider["native_responses"], label="native response", maximum=100_000
+        )
+        for raw_response in native_responses:
+            response = _exact(
+                raw_response,
+                _NATIVE_RESPONSE_FIELDS,
+                label="native response",
+            )
+            _text(response["operation"], label="native operation", maximum=128)
+            exact_raw = _decode(
+                response["raw_base64"],
+                label="native response base64",
+                maximum=selected_limits.max_provider_payload_bytes,
+            )
+            if hashlib.sha256(exact_raw).hexdigest() != response["raw_sha256"]:
+                raise TelegramNormalizationError("native response digest mismatch")
     raw_messages = _array(
         provider["messages"], label="message", maximum=selected_limits.max_messages_per_page
     )
-    if len(raw_messages) != process.item_count:
+    if len(raw_messages) + len(raw_events) != process.item_count:
         raise TelegramNormalizationError("provider item count does not match process response")
+    if custody_kind == "history" and raw_events:
+        raise TelegramNormalizationError("history page contains lifecycle controls")
     messages = tuple(
         sorted(
             (
@@ -715,7 +751,9 @@ def normalize_telegram_raw_page_v1(
         raise TelegramNormalizationError("message belongs to an unselected dialog")
     if custody_kind == "history" and any(item.chat_id != process.chat_id for item in messages):
         raise TelegramNormalizationError("history message belongs to another dialog")
-    if custody_kind == "updates" and {item.chat_id for item in messages} != set(process.chat_ids):
+    if custody_kind == "updates" and not {item.chat_id for item in messages} <= set(
+        process.chat_ids
+    ):
         raise TelegramNormalizationError("update dialog coordinates do not match messages")
     revisions = [
         {

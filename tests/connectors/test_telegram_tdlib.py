@@ -121,7 +121,9 @@ def test_tdlib_client_correlates_response_and_preserves_unsolicited_update(
     binding = TDLibJsonBindingV1(library, _pin(library))
     client = TDLibJsonClientV1(binding, max_response_bytes=1024, max_buffered_updates=2)
 
-    assert client.request({"@type": "getMe"}, timeout_seconds=1) == {
+    exact = client.request_exact({"@type": "getMe"}, timeout_seconds=1)
+    assert exact.raw == b'{"@client_id":17,"@extra":"fyralis:17:1","@type":"ok"}'
+    assert exact.value == {
         "@client_id": 17,
         "@extra": "fyralis:17:1",
         "@type": "ok",

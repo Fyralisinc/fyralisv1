@@ -8,6 +8,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -40,6 +41,12 @@ class TDLibNativePinV1(Contract):
     source_commit: Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
     expected_version: Annotated[str, Field(pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$")]
     target_platform: Literal["linux/amd64"]
+
+
+@dataclass(frozen=True, slots=True)
+class TDLibExactResponseV1:
+    value: dict[str, object]
+    raw: bytes
 
 
 def load_tdlib_source_lock_v1(path: Path) -> TDLibSourceLockV1:
@@ -159,7 +166,7 @@ class TDLibJsonClientV1:
         self._client_id = binding.create_client_id()
         self._max_response_bytes = max_response_bytes
         self._max_buffered_updates = max_buffered_updates
-        self._updates: deque[dict[str, object]] = deque()
+        self._updates: deque[TDLibExactResponseV1] = deque()
         self._request_sequence = 0
         self._lock = threading.Lock()
 
@@ -173,6 +180,14 @@ class TDLibJsonClientV1:
         *,
         timeout_seconds: float,
     ) -> dict[str, object]:
+        return self.request_exact(payload, timeout_seconds=timeout_seconds).value
+
+    def request_exact(
+        self,
+        payload: Mapping[str, object],
+        *,
+        timeout_seconds: float,
+    ) -> TDLibExactResponseV1:
         if not 0 < timeout_seconds <= 60:
             raise ValueError("TDLib request timeout is invalid")
         value = dict(payload)
@@ -192,7 +207,7 @@ class TDLibJsonClientV1:
                 response = self._receive_object(remaining)
                 if response is None:
                     raise TelegramTDLibRuntimeError("TDLib request timed out")
-                extra = response.get("@extra")
+                extra = response.value.get("@extra")
                 if extra == token:
                     return response
                 if extra is not None:
@@ -202,17 +217,21 @@ class TDLibJsonClientV1:
                 self._updates.append(response)
 
     def poll_update(self, *, timeout_seconds: float) -> dict[str, object] | None:
+        response = self.poll_update_exact(timeout_seconds=timeout_seconds)
+        return None if response is None else response.value
+
+    def poll_update_exact(self, *, timeout_seconds: float) -> TDLibExactResponseV1 | None:
         if not 0 <= timeout_seconds <= 60:
             raise ValueError("TDLib update timeout is invalid")
         with self._lock:
             if self._updates:
                 return self._updates.popleft()
             response = self._receive_object(timeout_seconds)
-            if response is not None and "@extra" in response:
+            if response is not None and "@extra" in response.value:
                 raise TelegramTDLibRuntimeError("TDLib returned an unclaimed command response")
             return response
 
-    def _receive_object(self, timeout_seconds: float) -> dict[str, object] | None:
+    def _receive_object(self, timeout_seconds: float) -> TDLibExactResponseV1 | None:
         raw = self._binding.receive(timeout_seconds)
         if raw is None:
             return None
@@ -224,7 +243,7 @@ class TDLibJsonClientV1:
             raise TelegramTDLibRuntimeError("TDLib returned malformed JSON") from error
         if response.get("@client_id") != self._client_id:
             raise TelegramTDLibRuntimeError("TDLib response client identity changed")
-        return response
+        return TDLibExactResponseV1(value=response, raw=raw)
 
 
 def _tdlib_request_bytes(value: Mapping[str, object]) -> bytes:

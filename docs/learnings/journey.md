@@ -6,7 +6,8 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-02
-- Telegram TG8a-local and TG8b1-native are complete; no persisted Telegram session or provider
+- Telegram TG8a-local, TG8b1-native and TG8b2a-adapter are complete; no real persisted Telegram
+  session or provider
   access exists. The accepted design uses one official TDLib owner per explicitly consenting user
   account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
@@ -54,9 +55,12 @@ dated journey entries are append-only and preserve what happened, including mist
   commit `4c6377aa7386c39217878a9a56d581922ad37ca4`, the exact source archive and digest,
   Debian build image, Linux AMD64 target and locally built `libtdjson.so`. A cold Docker build,
   exported ELF/dependency inspection, C-ABI/version probe and bounded correlated JSON client pass.
-  TG8b2 exact-response custody, encrypted session and process-protocol translation remain
-  owner-authorized but incomplete. Provider access, deployed workers, routes and every live/model
-  gate remain absent or closed.
+  TG8b2a now retains exact official replies and selected updates before semantic translation,
+  prepares owner-only encrypted-session directories, boots or reuses the current TDLib parameter
+  schema, and translates the strict process protocol for dialogs, rich messages, edits and
+  permanent deletions with response ceilings. TG8b2b's executable owner and interactive
+  QR/code/password submission remain owner-authorized local work. Provider access, a real session,
+  deployed workers, routes and every live/model gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -24405,3 +24409,44 @@ in 1,928 seconds after the authorized cleanup; cached artifact export succeeds, 
 expected Linux AMD64 and pinned runtime dependency families, and the actual exported library passes
 the digest and TDLib `1.8.69` ABI probe. This is local native qualification only, not provider,
 session, production-capacity or model evidence.
+
+## 2026-11-02 — TG8b2a qualifies exact native translation and encrypted-session preparation
+
+TG8b2a keeps the already pinned official TDLib boundary and adds the smallest provider-free adapter
+core around it. The correlated client now exposes each parsed response together with its exact bytes.
+The process adapter retains those bytes and verified digests before translating selected dialogs,
+history and updates into the existing closed process protocol. It preserves rich text, media
+descriptors, replies, forwards, reactions, topic/album/TTL facts, edits and permanent deletions;
+unselected-dialog updates are discarded before custody. Native transport volatility changes raw
+lineage without changing stable message semantic revisions.
+
+Session setup accepts secrets only as in-memory `SecretStr` values, prepares owner-only `0700`
+database/file directories, supplies the current TDLib parameter schema including the database
+encryption key and reuses the same private root after a logical restart. Unsupported authorization
+states, symlinks, wrong ownership/mode, duplicate process fields, malformed native facts, digest
+substitution and oversized process responses fail closed. No real Telegram session is created.
+
+Lifecycle accounting:
+
+- Added: exact native-response contract, official-response adapter, private encrypted-session
+  bootstrap/reuse boundary, provider-free adapter/session tests and one unified native page schema.
+- Modified: the TDLib client returns exact bytes alongside parsed values; message and lifecycle
+  replay accept the unified native page while keeping stable semantic revisions independent of raw
+  volatility; package exports and Telegram/product status records changed.
+- Superseded: TG8b2 is split into this completed adapter/session core and TG8b2b's pending executable
+  owner plus interactive authorization. No active deployed path is superseded.
+- Retired or deleted: no runtime code. The provider-free message/lifecycle payload schemas remain
+  read-only compatibility paths for historical fixtures and tests; TG8b2b owns their removal from
+  production-candidate composition while preserved artifacts remain readable.
+- Preserved: the provider-free mock as a topology fixture only, exact historical migrations and
+  receipts, TG1–TG8 semantics/access/media/custody behavior and unchanged downstream Think batching.
+- No change: schemas/migrations, runtime dependencies, deployed composition, provider access,
+  semantic/vector indexes, model behavior and Think.
+- Remaining: TG8b2b must create one executable TDLib owner per account, submit QR/code/password
+  authorization inputs without logging secrets and prove actual process restart over the encrypted
+  session root. Live/provider/legal/model gates remain separate and closed.
+
+Validation: all 64 Telegram tests pass with no skips against an isolated disposable
+`pgvector/pgvector:pg16` database; the container and anonymous volume were removed afterward. Ruff,
+strict changed-source mypy, architecture, public-contract and release checks pass. No network,
+Telegram credential, provider content, model call or production activation is used or claimed.

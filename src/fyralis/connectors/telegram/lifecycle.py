@@ -16,9 +16,12 @@ from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 from .errors import TelegramAcquisitionError
 from .normalization import (
+    _NATIVE_PROVIDER_FIELDS,
+    _NATIVE_RESPONSE_FIELDS,
     _array,
     _chat_id,
     _closed_json,
+    _decode,
     _exact,
     _integer,
     _replay_telegram_raw_bundle_v1,
@@ -365,20 +368,50 @@ def normalize_telegram_lifecycle_updates_v1(
     )
     if custody_kind != "updates":
         raise TelegramAcquisitionError("Telegram lifecycle controls require an exact update batch")
+    provider_value = _closed_json(provider_raw, label="lifecycle provider payload")
+    schema_version = provider_value.get("schema_version")
+    native = schema_version == "telegram-selected-native-page-v2"
     provider = _exact(
-        _closed_json(provider_raw, label="lifecycle provider payload"),
-        _LIFECYCLE_PROVIDER_FIELDS,
+        provider_value,
+        _NATIVE_PROVIDER_FIELDS if native else _LIFECYCLE_PROVIDER_FIELDS,
         label="lifecycle provider payload",
     )
-    if provider["schema_version"] != "telegram-selected-lifecycle-page-v1":
+    if schema_version not in {
+        "telegram-selected-lifecycle-page-v1",
+        "telegram-selected-native-page-v2",
+    }:
         raise TelegramAcquisitionError("unsupported Telegram lifecycle payload version")
     _text(provider["transport_sequence"], label="transport sequence", maximum=4096)
+    raw_messages: list[object] = []
+    if native:
+        raw_messages = _array(
+            provider["messages"],
+            label="message",
+            maximum=selected_limits.max_messages_per_page,
+        )
+        native_responses = _array(
+            provider["native_responses"], label="native response", maximum=100_000
+        )
+        for raw_response in native_responses:
+            response = _exact(
+                raw_response,
+                _NATIVE_RESPONSE_FIELDS,
+                label="native response",
+            )
+            _text(response["operation"], label="native operation", maximum=128)
+            exact_raw = _decode(
+                response["raw_base64"],
+                label="native response base64",
+                maximum=selected_limits.max_provider_payload_bytes,
+            )
+            if hashlib.sha256(exact_raw).hexdigest() != response["raw_sha256"]:
+                raise TelegramAcquisitionError("native response digest mismatch")
     raw_events = _array(
         provider["events"],
         label="lifecycle event",
         maximum=selected_limits.max_messages_per_page,
     )
-    if len(raw_events) != process.item_count:
+    if len(raw_events) + len(raw_messages) != process.item_count:
         raise TelegramAcquisitionError(
             "Telegram lifecycle item count does not match process response"
         )
@@ -426,6 +459,10 @@ def normalize_telegram_lifecycle_updates_v1(
             raise TelegramAcquisitionError("invalid Telegram lifecycle event semantics") from error
         mutations.append(mutation)
     touched_chats = {item.chat_id for item in mutations}
+    for raw_message in raw_messages:
+        if type(raw_message) is not dict:
+            raise TelegramAcquisitionError("invalid native update message")
+        touched_chats.add(_chat_id(raw_message.get("chat_id"), label="message chat ID"))
     if touched_chats != set(process.chat_ids):
         raise TelegramAcquisitionError(
             "Telegram lifecycle update dialog coordinates do not match events"

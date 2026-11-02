@@ -133,6 +133,38 @@ def test_rich_messages_preserve_typed_semantics_and_split_revisions() -> None:
     )
 
 
+def test_native_tdlib_response_custody_does_not_change_message_semantics() -> None:
+    original = normalize_telegram_raw_page_v1(_bundle(), _configuration())
+    provider = _provider()
+    native = b'{"@client_id":17,"@extra":"fyralis:17:4","@type":"messages"}'
+    provider.update(
+        {
+            "events": [],
+            "native_responses": [
+                {
+                    "operation": "getChatHistory",
+                    "raw_base64": base64.b64encode(native).decode(),
+                    "raw_sha256": hashlib.sha256(native).hexdigest(),
+                }
+            ],
+            "schema_version": "telegram-selected-native-page-v2",
+        }
+    )
+
+    native_dossier = normalize_telegram_raw_page_v1(_bundle(provider), _configuration())
+
+    assert [item.semantic_revision_sha256 for item in native_dossier.messages] == [
+        item.semantic_revision_sha256 for item in original.messages
+    ]
+    assert native_dossier.provider_payload_sha256 != original.provider_payload_sha256
+
+    native_responses = provider["native_responses"]
+    assert isinstance(native_responses, list)
+    native_responses[0]["raw_sha256"] = "0" * 64
+    with pytest.raises(TelegramNormalizationError, match="native response digest"):
+        normalize_telegram_raw_page_v1(_bundle(provider), _configuration())
+
+
 def test_history_and_live_overlap_have_equal_semantics_despite_raw_volatility() -> None:
     first = normalize_telegram_raw_page_v1(_bundle(), _configuration())
     changed = _provider()

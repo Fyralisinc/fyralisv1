@@ -42,6 +42,7 @@ from fyralis.connectors.telegram.qualification import (
     qualify_provider_free_telegram_owner_v1,
 )
 from fyralis.connectors.telegram.tdlib import (
+    TDLibExactResponseV1,
     TDLibJsonBindingV1,
     TDLibJsonClientV1,
     TDLibNativePinV1,
@@ -49,6 +50,17 @@ from fyralis.connectors.telegram.tdlib import (
     TelegramTDLibRuntimeError,
     load_tdlib_native_pin_v1,
     load_tdlib_source_lock_v1,
+)
+from fyralis.connectors.telegram.tdlib_adapter import (
+    TelegramTDLibAdapterError,
+    TelegramTDLibProcessAdapterV1,
+)
+from fyralis.connectors.telegram.tdlib_session import (
+    TDLibSessionBootstrapConfigV1,
+    TDLibSessionPathsV1,
+    TelegramTDLibSessionError,
+    bootstrap_tdlib_session_v1,
+    prepare_tdlib_session_root_v1,
 )
 from fyralis.connectors.telegram.types import (
     TelegramAccountIdentityV1,
@@ -71,6 +83,7 @@ from fyralis.connectors.telegram.types import (
     TelegramProcessMethodV1,
     TelegramRawResourcePageV1,
     TelegramSelectedDialogV1,
+    TelegramTDLibNativeResponseV1,
     finalize_telegram_installation_v1,
     select_telegram_dialogs_v1,
     telegram_authority_digest_v1,
@@ -83,9 +96,12 @@ __all__ = [
     "ProviderFreeTelegramProcessHandshakeV1",
     "ProviderFreeTelegramProcessPinV1",
     "ProviderFreeTelegramProcessTransportV1",
+    "TDLibExactResponseV1",
     "TDLibJsonBindingV1",
     "TDLibJsonClientV1",
     "TDLibNativePinV1",
+    "TDLibSessionBootstrapConfigV1",
+    "TDLibSessionPathsV1",
     "TDLibSourceLockV1",
     "TelegramAccountIdentityV1",
     "TelegramAcquisitionClientV1",
@@ -121,7 +137,12 @@ __all__ = [
     "TelegramProcessTransportV1",
     "TelegramRawResourcePageV1",
     "TelegramSelectedDialogV1",
+    "TelegramTDLibAdapterError",
+    "TelegramTDLibNativeResponseV1",
+    "TelegramTDLibProcessAdapterV1",
     "TelegramTDLibRuntimeError",
+    "TelegramTDLibSessionError",
+    "bootstrap_tdlib_session_v1",
     "capture_telegram_dialog_page_v1",
     "capture_telegram_history_page_v1",
     "capture_telegram_update_batch_v1",
@@ -132,6 +153,7 @@ __all__ = [
     "load_tdlib_source_lock_v1",
     "normalize_telegram_lifecycle_updates_v1",
     "normalize_telegram_raw_page_v1",
+    "prepare_tdlib_session_root_v1",
     "qualify_provider_free_telegram_owner_v1",
     "select_telegram_dialogs_v1",
     "telegram_acquisition_installation_v1",
