@@ -6,6 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-02
+- A single implemented-source live-qualification handoff now inventories the nine current connector
+  packages and gives an external tester the credential, custody/replay, import, lifecycle,
+  retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
+  and GitHub live commands from the still-required thin live runners for Drive, Gmail, Calendar and
+  Fireflies, and from Telegram's native owner versus pending governed live composition. It also
+  records that expedited Slack/Notion and Jira snapshot trials do not prove continuous access or
+  deletion convergence. No credential, provider call, model call or runtime behavior changed.
 - Telegram TG8a-local, TG8b1-native, TG8b2a-adapter and TG8b2b-owner are complete locally; no real persisted Telegram
   session or provider
   access exists. The accepted design uses one official TDLib owner per explicitly consenting user
@@ -24488,3 +24495,31 @@ Lifecycle accounting:
 Validation: focused authorization/adapter/owner tests, the full Telegram suite against disposable
 PostgreSQL, Ruff, strict changed-source mypy, architecture, contract snapshot and release-input
 checks pass. The runner help path imports cleanly. No Telegram network call or credential is used.
+
+## 2026-11-02 — implemented-source live qualification handoff is consolidated
+
+One operator-facing runbook now covers only the nine implemented connectors: Slack, Notion, Jira
+Cloud, GitHub Cloud, Drive, Gmail, Calendar, Fireflies and Telegram. It identifies the source's
+actual implementation, human credential/scope inputs, existing command or missing thin live runner,
+provider-off replay and lifecycle expectations, source-specific retrieval tests, expected outcomes
+and stop conditions. Cross-source checks cover exact Calendar/Drive links, labelled
+Calendar/Fireflies hypotheses, Gmail parent/attachment visibility, source-grounded identities,
+GitHub exact-snapshot code retrieval and visibility-first Fireflies/Telegram context.
+
+Lifecycle accounting:
+
+- Added: one versioned live-source qualification runbook and content-free result template.
+- Modified: the current-position and journey records only.
+- Superseded: no source-specific plan or runbook; the new document is the index and common gate.
+- Retired or deleted: nothing.
+- Preserved: all connector code, migrations, tests, proof artifacts, source-specific runbooks and
+  historical receipts.
+- No change: schemas, dependencies, deployed composition, credentials, provider/model access,
+  routing, retrieval semantics or Think.
+- Remaining: the external tester must qualify real provider facts. Drive, Gmail, Calendar and
+  Fireflies first need minimal tested live runners; Telegram needs governed native composition and
+  a real terms/account/session gate. Slack/Notion and Jira snapshot limitations remain explicit.
+
+Validation: every referenced repository path exists, all documented command entry points import and
+render help, Markdown links resolve locally, and `git diff --check` passes. No external provider,
+credential, company content, database or model was used.
