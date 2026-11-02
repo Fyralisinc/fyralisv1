@@ -1,0 +1,6 @@
+{
+  "expected_version": "1.8.69",
+  "library_sha256": "b7731d9aaeada9eee6877edae046ba81e477cd7845e5c632868342db7b479b41",
+  "source_commit": "4c6377aa7386c39217878a9a56d581922ad37ca4",
+  "target_platform": "linux/amd64"
+}

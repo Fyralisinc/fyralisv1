@@ -6,8 +6,9 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-02
-- Telegram TG8a-local is complete; no native TDLib runtime, persisted session or provider access
-  exists. The accepted design uses one official TDLib owner per explicitly consenting user account,
+- Telegram TG8a-local and TG8b1-native are complete; no persisted Telegram session or provider
+  access exists. The accepted design uses one official TDLib owner per explicitly consenting user
+  account,
   automatic regular-cloud-dialog discovery and one bulk policy review rather than chat-by-chat bot
   invites.
   Canonical message occurrences retain authorship, edits, reply/topic/forward/album/media and
@@ -49,9 +50,13 @@ dated journey entries are append-only and preserve what happened, including mist
   100-dialog load telemetry. Its governed worker prioritizes selected update batches, leases
   dialog history independently, records exact custody before cursor progress and replays a durable
   post-custody attempt without provider refetch. It deliberately does not derive semantic
-  lifecycle order from independent acquisition cursor versions. TG8b's exact official TDLib
-  source/build dependency is pending named owner approval. Provider access, session persistence,
-  deployed workers, routes and every live/model gate remain absent or closed.
+  lifecycle order from independent acquisition cursor versions. TG8b1 now pins official TDLib
+  commit `4c6377aa7386c39217878a9a56d581922ad37ca4`, the exact source archive and digest,
+  Debian build image, Linux AMD64 target and locally built `libtdjson.so`. A cold Docker build,
+  exported ELF/dependency inspection, C-ABI/version probe and bounded correlated JSON client pass.
+  TG8b2 exact-response custody, encrypted session and process-protocol translation remain
+  owner-authorized but incomplete. Provider access, deployed workers, routes and every live/model
+  gate remain absent or closed.
 - Google Calendar CAL8-local is complete. Each exact
   credential subject owns independent CalendarList work; each explicitly selected calendar owns
   independent Events and readable-ACL synchronization. The disabled installation contract now
@@ -24360,3 +24365,43 @@ post-prepare intent reuse and post-custody replay. Database-backed tests use dis
 `pgvector/pgvector:pg16`. Ruff, strict
 changed-source mypy, architecture, public-contract and release checks pass. No provider, native
 TDLib, production-capacity or model claim is made.
+
+## 2026-11-02 — TG8b1 pins and executes the official native TDLib boundary
+
+The requesting project/change owner authorized Fyralis to build the official library rather than
+adopt an opaque prebuilt or reimplement Telegram's protocol. TG8b1 pins official TDLib commit
+`4c6377aa7386c39217878a9a56d581922ad37ca4`, the 5,901,194-byte source archive and SHA-256,
+one digest-pinned Debian image, exact build packages, Linux AMD64 and the `tdjson` CMake target. The
+locally exported 49,184,728-byte `libtdjson.so` has SHA-256
+`b7731d9aaeada9eee6877edae046ba81e477cd7845e5c632868342db7b479b41`, is an x86-64 ELF and
+reports TDLib `1.8.69` through the real JSON C ABI.
+
+The Python boundary verifies the library bytes and target before loading it, probes the native
+version, assigns one native client identity, serializes calls, correlates replies with private
+`@extra` tokens, buffers unsolicited updates and fails closed on client substitution, malformed or
+oversized responses, buffer overflow and timeout. It does not create a Telegram session, send
+credentials, contact Telegram or translate the Fyralis process protocol. The latter is TG8b2.
+
+Lifecycle accounting:
+
+- Added: exact source and native-artifact pins, one controlled Docker build, the official JSON ABI
+  binding/client and focused build/runtime tests.
+- Modified: Telegram package exports, DEC-490, the Telegram/product plans and current-position/TODO
+  records now distinguish native supply-chain proof from process/session-adapter proof.
+- Superseded: the former single TG8b gate is split into completed TG8b1 and open TG8b2. No runtime
+  producer or consumer is superseded yet.
+- Retired or deleted: unused Docker images and build cache were pruned with owner approval after the
+  first build failed for lack of disk space. They are recoverable by pulling/rebuilding; containers
+  and volumes were preserved. No connector code or evidence was removed.
+- Preserved: the provider-free mock as a topology/test fixture, TG1–TG8 exact custody, semantics,
+  lifecycle/access/media behavior, historical migrations/receipts and downstream Think batching.
+- No change: runtime dependencies, schemas/migrations, deployed composition, session persistence,
+  provider access, routes, indexes, model behavior and Think.
+- Remaining: TG8b2 must preserve exact native responses, encrypt session state, translate the
+  library-neutral process protocol and prove restart/limits before any provider test.
+
+Validation: focused native/build tests, Ruff and strict mypy pass. A real cold Docker build succeeds
+in 1,928 seconds after the authorized cleanup; cached artifact export succeeds, `file`/`ldd` show the
+expected Linux AMD64 and pinned runtime dependency families, and the actual exported library passes
+the digest and TDLib `1.8.69` ABI probe. This is local native qualification only, not provider,
+session, production-capacity or model evidence.

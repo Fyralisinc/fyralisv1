@@ -12859,8 +12859,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20261029-490 — Connect Telegram user accounts once through a TDLib boundary
 
 - Status: accepted as the local architectural direction by the requesting project/change owner on
-  2026-10-29. TG1-local contracts are authorized and complete; native TDLib and provider use are
-  not authorized.
+  2026-10-29. The same owner authorized the Fyralis-built official TDLib native boundary on
+  2026-11-02. Telegram provider use, live sessions and model routes remain unauthorized.
 - Context: the Bot API requires a bot to be added to chats, can be restricted by privacy mode and
   cannot page arbitrary prior history. Telegram has no organization-wide administrator grant. The
   donor used Telethon, pasted serialized sessions and proposed two authorizations per account, but
@@ -12876,7 +12876,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and no installation can claim company-wide coverage. TG1 must prove the port/authorization
   contract without adding TDLib; TG8 is the first proposed native-runtime boundary.
 - Evidence: current official user-history, authorization, bot-privacy and TDLib documentation plus
-  the donor architecture audit recorded in `fyralis-v1-telegram-ingestion-plan.md`.
+  the donor architecture audit recorded in `fyralis-v1-telegram-ingestion-plan.md`; TG8b1 pins
+  official commit `4c6377aa7386c39217878a9a56d581922ad37ca4` and locally proves its Linux AMD64
+  build, exported ELF, C ABI, version and bounded correlated JSON transport.
 
 ## DEC-20261029-491 — Preserve Telegram message occurrences and derive conversation context
 

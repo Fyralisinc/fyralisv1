@@ -1,9 +1,9 @@
 # Fyralis V1 Telegram ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** TG0 accepted and TG1–TG8a-local provider-free contracts, custody, semantics, access,
-  lifecycle, safe media/context and governed owner-process qualification complete; no official
-  TDLib runtime, Telegram provider access, session persistence or model route is authorized
+- **Status:** TG0 accepted, TG1–TG8a-local provider-free work and TG8b1's exact official TDLib
+  supply-chain/ABI qualification are complete; TG8b2's process/session adapter is owner-authorized
+  but incomplete. Telegram provider access, session persistence and every model route remain closed
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
 - **Governing product plan:**
@@ -571,7 +571,8 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | TG6-local — locally complete | Complete lifecycle convergence | Exact custodied message/control facts persist immutable revisions and monotonic per-dimension heads for edits, deletes, migrations, topic state, reactions, media and access. Same-version/different-content conflicts fail closed; exact restrictive facts hide stored Evidence, while absence and ambiguous errors remain inert |
 | TG7-local — locally complete | Safe media child documents and bounded conversation retrieval | Exact parent/file lineage, protected/unavailable/encrypted/unsupported/empty/OCR/over-limit parked outcomes, separately authorized text/PDF children and bounded reply/topic/album/neighborhood expansion only after current parent/child visibility pass locally; no provider download, route or model behavior |
 | TG8a-local — locally complete | Governed one-account owner process and representative provider-free load | A digest-pinned networkless mock process stays long-lived, fails closed on timeout/crash, exercises ordered restart and fair 100-dialog load with resource telemetry, and composes update-first shared custody/cursor recovery. It explicitly proves neither official TDLib nor provider behavior |
-| TG8b-native — pending owner approval | Exact official TDLib source/build/distribution pin and production process adapter | Approve one exact official source commit and Fyralis-owned build/distribution boundary, then prove session encryption, restart, limits and adapter parity without provider access. No third-party prebuilt or implicit native dependency is allowed |
+| TG8b1-native — locally complete | Exact official TDLib source/build/distribution pin and bounded JSON ABI | The owner approved the official native direction on 2026-11-02. Commit `4c6377aa7386c39217878a9a56d581922ad37ca4`, its archive, Debian build image, Linux AMD64 target and locally built `libtdjson.so` are digest-pinned. A cold Docker build and exported ELF/C-ABI/version probe pass; correlated send/receive is size-, timeout- and update-buffer-bounded. This proves no provider or session behavior |
+| TG8b2-adapter — owner-authorized, implementation pending | Production owner-process adapter and encrypted session boundary | Preserve exact native TDLib responses before semantic translation; prove authorization/session encryption, process restart, selected-dialog-only parity and resource limits without provider access. The provider-free mock is then retired as a topology fixture, never retained as a production fallback |
 | TG-test-live | Telegram test-account read qualification | Current terms review plus exact API app/account/dialog/history/rate/session behavior, non-sensitive test content and Think off |
 | TG-company-live | Consented company shadow, only after legal/terms gate | Exact accounts/dialogs/retention/audiences plus counsel-approved continued-consent scope or Telegram exception, parity and revocation, Think off |
 | TG-think | Separately approved bounded model qualification | Exact permitted scope, egress/model/cost cap and quality comparison |
@@ -596,11 +597,11 @@ route.
    session only if a controlled live test proves a concrete liveness failure.
 
 The requesting project/change owner approved items 1–6 as the local architectural direction by
-authorizing implementation on 2026-10-29. This does not approve a native TDLib dependency,
+authorizing implementation on 2026-10-29, then approved a Fyralis-built official TDLib boundary on
+2026-11-02. TG8b1 pins and locally qualifies that native supply chain and ABI; it does not approve
 provider access, live capture, participant consent, legal interpretation, semantic/vector indexing,
-model egress or Think. TG8a proves the topology only with a provider-free mock. The exact native
-TDLib source/build dependency is the separate TG8b owner decision. The external terms and consent
-decision in item 5 remains mandatory before those later gates.
+model egress or Think. TG8b2 remains a provider-free implementation boundary. The external terms
+and consent decision in item 5 remains mandatory before every later live or model gate.
 
 ## 16. Deliberately excluded from initial V1 certification
 
