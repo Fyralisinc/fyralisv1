@@ -12980,3 +12980,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   cross-process rejection; raw object identity remains the durable fail-closed backstop.
 - Evidence: grouped-webhook and saturated-annotation fixtures plus tamper, stale/future, replay,
   partial-publish, conflicting-content and generation-fence tests.
+
+## DEC-20261103-496 — Separate Grafana occurrence identity, semantic content and delivery order
+
+- Status: accepted for GF3-local under the requesting project/change owner's authorization to
+  continue the accepted Grafana plan on 2026-11-03. Evidence, lifecycle persistence, model use and
+  production remain later gates.
+- Context: grouped alert retries can change sampled numeric values without changing the attributed
+  alert claim. Grafana annotations have stable IDs but no portable monotonic edit revision, and App
+  Platform transport metadata can change without a configuration semantic edit.
+- Decision: identify an alert occurrence by organization, selected rule UID, fingerprint and
+  normalized start time; exclude sampled values from its attributed-content digest; keep lifecycle
+  and trusted delivery revision separate; and make resolved terminal for that occurrence. Identify
+  annotations by organization and annotation ID while ordering semantic edits by the local
+  custodied poll revision. Normalize operational resources to selected secret-free descriptors and
+  hash semantic provider detail without exposing it; exclude transport metadata from that digest.
+- Consequences: repeat, correction, stale and equal-revision conflict outcomes are deterministic
+  without persistence. GF6 still owns durable heads and reconciliation; GF7 owns the typed context
+  map and query relationships. GF3 creates no Evidence or Think work.
+- Evidence: immutable default-webhook/annotation/current-configuration fixtures and focused
+  timezone, sampled-value, terminal lifecycle, conflict, poll-edit and raw-volatility tests.

@@ -6,14 +6,16 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1/GF2-local now bind one disabled-by-default installation to an exact organization,
+- Grafana GF1–GF3-local now bind one disabled-by-default installation to an exact organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
   in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
   exact app/legacy configuration pages, recursively split capped annotation windows, S3/Kafka-port
-  duplicate/partial-publish restart and installation-generation fencing. Normalization, Evidence,
-  Objects, lifecycle, context maps, telemetry queries, deployed workers, provider access and Think
-  remain absent.
+  duplicate/partial-publish restart and installation-generation fencing. Verified deliveries and
+  complete raw pages deterministically normalize into exact alert occurrences, annotation
+  revisions and secret-free operational-resource revisions with stable repeat/stale/conflict
+  classification. Evidence, Objects, lifecycle persistence, context maps, telemetry queries,
+  deployed workers, provider access and Think remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -24847,3 +24849,38 @@ Lifecycle accounting:
 Validation: focused Grafana acquisition/custody/contracts and architecture checks pass; Ruff and
 strict mypy pass for the changed Python surface. Current official Grafana webhook and annotation
 documentation was rechecked. No endpoint, credential, database, model call or Think path was used.
+
+## 2026-11-03 — Grafana GF3-local adds deterministic semantic revisions without Evidence
+
+GF3 consumes only a verified webhook delivery or an authority-bound complete raw page. Default
+Grafana webhook groups split into exact alert occurrences identified by organization, selected rule
+UID, fingerprint and normalized start time. Same-origin generator, dashboard and panel coordinates
+are resolved against the installation selection. Sampled numeric values remain solely in raw
+custody, so changing them does not create semantic churn. A resolved occurrence cannot be reopened
+by a later firing delivery; lower revisions are stale and equal revisions with different semantics
+conflict.
+
+Annotation revisions use organization plus provider annotation ID, with semantic content separated
+from the local custodied poll revision. Saturated pages cannot normalize. Configuration pages emit
+only selected folder, dashboard and rule descriptors plus a digest of semantically relevant
+provider detail. Transport metadata such as resourceVersion does not move that digest, while rule,
+dashboard or query detail changes do. No raw provider object, rule query body or secret-like value
+is exposed by the normalized resource contract.
+
+Lifecycle accounting:
+
+- Added: Grafana alert/annotation/resource revision contracts, deterministic normalizers,
+  repeat/stale/conflict classifiers and immutable default-webhook/annotation fixtures.
+- Modified: public connector contracts, snapshots, current position and the Grafana boundary table.
+- Superseded: GF2's explicit raw-only/no-normalization state; GF2 custody remains unchanged.
+- Retired or deleted: nothing; no compatibility path, persistence or donor import was added.
+- Preserved: raw custody, every existing Evidence/Object/access/readiness writer, schemas and
+  migrations, retrieval/model paths, Think batching and all other connectors.
+- No change: dependencies, database state, production composition, credentials, provider access,
+  Evidence semantics, model behavior or Think.
+- Remaining: GF4 owns canonical Evidence and exact source Objects. GF6/GF7 later own persisted
+  lifecycle and the complete operational context map; these pure GF3 revisions do neither.
+
+Validation: all focused Grafana contracts, custody, acquisition, normalization, architecture and
+public-snapshot checks pass with Ruff and strict mypy. No provider, credential, database, model or
+Think path was used.

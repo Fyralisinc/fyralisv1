@@ -1,9 +1,9 @@
 # Fyralis V1 Grafana ingestion plan
 
 - **Date:** 2026-11-03
-- **Status:** GF0 accepted for local/provider-free implementation direction; GF1-local and
-  GF2-local implemented; provider access, normalization, Evidence, telemetry query, model route
-  and production operation remain unauthorized
+- **Status:** GF0 accepted for local/provider-free implementation direction; GF1-local through
+  GF3-local implemented; provider access, Evidence, telemetry query, model route and production
+  operation remain unauthorized
 - **Target:** Grafana OSS, Grafana Enterprise and Grafana Cloud as a company operational-signal and
   bounded operational-context source
 - **Governing product plan:**
@@ -760,7 +760,7 @@ production capacity.
 | GF0 — accepted local direction | This source architecture, operation matrix, context design and proof sequence | Accepted by the requesting project/change owner for local/provider-free implementation on 2026-11-03; no external authority |
 | GF1-local — implemented | Disabled installation, exact authority/capability profile and strict read-only mock client | Version/org verification, `/apis` versus supported legacy profile, bounded pages, rate/error handling, selection; no webhook/custody/Evidence |
 | GF2-local — implemented | Exact signed webhook plus configuration/annotation raw custody through shared S3/Kafka ports | Exact `timestamp + ":" + body` HMAC, freshness and signed-payload replay binding; grouped-body custody; app/legacy page and recursively split annotation-window custody; duplicate/partial-publish restart and generation fencing; provider-free raw only |
-| GF3-local | Deterministic alert, annotation and operational-resource normalization | Stable occurrence identities/revisions, repeat/out-of-order/conflict behavior, annotation edits and secret-free configuration semantics; no Evidence |
+| GF3-local — implemented | Deterministic alert, annotation and operational-resource normalization | Stable occurrence identities/revisions, sampled-value-insensitive repeats, terminal resolved ordering, equal-revision conflicts, annotation edit revisions and secret-free semantic configuration digests; no Evidence |
 | GF4-local | Canonical alert/annotation Evidence and exact source Objects | Durable pending Evidence/receipt and exact occurrence grounding; no access or READY claim |
 | GF5-local | Installation/resource audience and current fail-closed authorization | Narrowing/deselection/disconnect/generation changes hide stored Evidence; unknown access fails closed |
 | GF6-local | Complete alert/config/annotation lifecycle and reconciliation | Exact transitions/deletions/moves, ambiguous absence inert, webhook/poll convergence and restart proof; no telemetry query |

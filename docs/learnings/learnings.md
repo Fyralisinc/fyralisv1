@@ -7807,3 +7807,14 @@ Future guardrail: model saturation explicitly for every capped, cursorless API. 
 response, split the requested range deterministically and stop fail-closed if the provider still
 fills the minimum slice. Allow overlap and downstream stable-identity deduplication rather than
 inventing completeness from item count.
+
+## LRN-20261103-INGESTION-189 — Transport revision and semantic revision are different facts
+
+Grafana App Platform metadata can advance when a resource is rewritten even if the selected
+semantic configuration is unchanged. Alert retry payloads can likewise contain different sampled
+values while making the same attributed claim. Hashing the full provider object would turn both
+forms of transport churn into false company-state revisions.
+
+Future guardrail: define a source-specific semantic projection before hashing. Preserve exact raw
+bytes and trusted delivery/poll order separately, exclude named volatile fields, and prove with a
+fixture that volatility does not change the semantic digest while a material source edit does.

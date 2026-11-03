@@ -25740,6 +25740,157 @@
     },
     "required": []
   },
+  "fyralis.connectors.grafana.types.GrafanaAlertOccurrenceV1": {
+    "$defs": {
+      "GrafanaAlertLifecycleV1": {
+        "enum": [
+          "firing",
+          "resolved"
+        ],
+        "title": "GrafanaAlertLifecycleV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "annotations": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Annotations",
+        "type": "object"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "dashboard_uid": {
+        "anyOf": [
+          {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Dashboard Uid"
+      },
+      "dashboard_url": {
+        "title": "Dashboard Url",
+        "type": "string"
+      },
+      "delivery_revision": {
+        "minimum": 1,
+        "title": "Delivery Revision",
+        "type": "integer"
+      },
+      "ends_at": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Ends At",
+        "type": "string"
+      },
+      "fingerprint": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Fingerprint",
+        "type": "string"
+      },
+      "generator_url": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Generator Url",
+        "type": "string"
+      },
+      "labels": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Labels",
+        "type": "object"
+      },
+      "lifecycle": {
+        "$ref": "#/$defs/GrafanaAlertLifecycleV1"
+      },
+      "occurrence_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Occurrence Id",
+        "type": "string"
+      },
+      "organization_id": {
+        "minimum": 1,
+        "title": "Organization Id",
+        "type": "integer"
+      },
+      "panel_id": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Panel Id"
+      },
+      "panel_url": {
+        "title": "Panel Url",
+        "type": "string"
+      },
+      "rule_uid": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Rule Uid",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "grafana-alert-occurrence-v1",
+        "default": "grafana-alert-occurrence-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "semantic_revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Semantic Revision Digest",
+        "type": "string"
+      },
+      "starts_at": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Starts At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "organization_id",
+      "rule_uid",
+      "fingerprint",
+      "starts_at",
+      "occurrence_id",
+      "lifecycle",
+      "ends_at",
+      "labels",
+      "annotations",
+      "generator_url",
+      "dashboard_url",
+      "panel_url",
+      "dashboard_uid",
+      "panel_id",
+      "delivery_revision",
+      "content_digest",
+      "semantic_revision_digest"
+    ]
+  },
   "fyralis.connectors.grafana.types.GrafanaAlertRuleReferenceV1": {
     "additionalProperties": false,
     "properties": {
@@ -25777,6 +25928,181 @@
       "title",
       "folder_uid",
       "rule_group"
+    ]
+  },
+  "fyralis.connectors.grafana.types.GrafanaAnnotationRevisionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "alert_id": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Alert Id"
+      },
+      "alert_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Alert Name"
+      },
+      "annotation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Annotation Id",
+        "type": "string"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "dashboard_uid": {
+        "anyOf": [
+          {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Dashboard Uid"
+      },
+      "new_state": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "New State"
+      },
+      "occurrence_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Occurrence Id",
+        "type": "string"
+      },
+      "organization_id": {
+        "minimum": 1,
+        "title": "Organization Id",
+        "type": "integer"
+      },
+      "panel_id": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Panel Id"
+      },
+      "poll_revision": {
+        "minimum": 1,
+        "title": "Poll Revision",
+        "type": "integer"
+      },
+      "previous_state": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Previous State"
+      },
+      "schema_version": {
+        "const": "grafana-annotation-revision-v1",
+        "default": "grafana-annotation-revision-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "tags": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Tags",
+        "type": "array"
+      },
+      "text": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Text",
+        "type": "string"
+      },
+      "time_end_milliseconds": {
+        "minimum": 0,
+        "title": "Time End Milliseconds",
+        "type": "integer"
+      },
+      "time_milliseconds": {
+        "minimum": 0,
+        "title": "Time Milliseconds",
+        "type": "integer"
+      },
+      "user_id": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "User Id"
+      },
+      "user_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "User Name"
+      }
+    },
+    "required": [
+      "organization_id",
+      "annotation_id",
+      "occurrence_id",
+      "time_milliseconds",
+      "time_end_milliseconds",
+      "text",
+      "tags",
+      "dashboard_uid",
+      "panel_id",
+      "user_id",
+      "user_name",
+      "alert_id",
+      "alert_name",
+      "new_state",
+      "previous_state",
+      "poll_revision",
+      "content_digest"
     ]
   },
   "fyralis.connectors.grafana.types.GrafanaAnnotationScopeV1": {
@@ -26247,6 +26573,117 @@
       "expected_organization_name",
       "api_profile",
       "expected_major_version"
+    ]
+  },
+  "fyralis.connectors.grafana.types.GrafanaOperationalResourceRevisionV1": {
+    "$defs": {
+      "GrafanaOperationalResourceKindV1": {
+        "enum": [
+          "alert_rule",
+          "dashboard",
+          "folder"
+        ],
+        "title": "GrafanaOperationalResourceKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "annotations": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Annotations",
+        "type": "object"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "folder_uid": {
+        "anyOf": [
+          {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Folder Uid"
+      },
+      "kind": {
+        "$ref": "#/$defs/GrafanaOperationalResourceKindV1"
+      },
+      "labels": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Labels",
+        "type": "object"
+      },
+      "organization_id": {
+        "minimum": 1,
+        "title": "Organization Id",
+        "type": "integer"
+      },
+      "poll_revision": {
+        "minimum": 1,
+        "title": "Poll Revision",
+        "type": "integer"
+      },
+      "provider_detail_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Provider Detail Digest",
+        "type": "string"
+      },
+      "rule_group": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Rule Group"
+      },
+      "schema_version": {
+        "const": "grafana-operational-resource-revision-v1",
+        "default": "grafana-operational-resource-revision-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Title",
+        "type": "string"
+      },
+      "uid": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Uid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "organization_id",
+      "kind",
+      "uid",
+      "title",
+      "folder_uid",
+      "rule_group",
+      "labels",
+      "annotations",
+      "provider_detail_digest",
+      "poll_revision",
+      "content_digest"
     ]
   },
   "fyralis.connectors.grafana.types.GrafanaRawPageV1": {

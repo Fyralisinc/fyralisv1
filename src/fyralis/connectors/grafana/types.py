@@ -311,3 +311,93 @@ class GrafanaVerifiedWebhookV1(Contract):
         if hashlib.sha256(self.raw_body).hexdigest() != self.raw_digest:
             raise ValueError("Grafana verified webhook body digest does not match bytes")
         return self
+
+
+class GrafanaAlertLifecycleV1(StrEnum):
+    FIRING = "firing"
+    RESOLVED = "resolved"
+
+
+class GrafanaAlertRevisionDispositionV1(StrEnum):
+    ADVANCE = "advance"
+    CONFLICT = "conflict"
+    DUPLICATE = "duplicate"
+    STALE = "stale"
+
+
+class GrafanaAnnotationRevisionDispositionV1(StrEnum):
+    ADVANCE = "advance"
+    CONFLICT = "conflict"
+    DUPLICATE = "duplicate"
+    STALE = "stale"
+
+
+class GrafanaAlertOccurrenceV1(Contract):
+    schema_version: Literal["grafana-alert-occurrence-v1"] = "grafana-alert-occurrence-v1"
+    organization_id: PositiveInteger
+    rule_uid: ProviderUid
+    fingerprint: NonBlank
+    starts_at: NonBlank
+    occurrence_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    lifecycle: GrafanaAlertLifecycleV1
+    ends_at: NonBlank
+    labels: dict[str, str]
+    annotations: dict[str, str]
+    generator_url: NonBlank
+    dashboard_url: str
+    panel_url: str
+    dashboard_uid: ProviderUid | None
+    panel_id: Annotated[int, Field(ge=0)] | None
+    delivery_revision: PositiveInteger
+    content_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    semantic_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class GrafanaAnnotationRevisionV1(Contract):
+    schema_version: Literal["grafana-annotation-revision-v1"] = "grafana-annotation-revision-v1"
+    organization_id: PositiveInteger
+    annotation_id: NonBlank
+    occurrence_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    time_milliseconds: Annotated[int, Field(ge=0)]
+    time_end_milliseconds: Annotated[int, Field(ge=0)]
+    text: NonBlank
+    tags: tuple[str, ...]
+    dashboard_uid: ProviderUid | None
+    panel_id: Annotated[int, Field(ge=0)] | None
+    user_id: Annotated[int, Field(ge=0)] | None
+    user_name: str | None
+    alert_id: Annotated[int, Field(ge=0)] | None
+    alert_name: str | None
+    new_state: str | None
+    previous_state: str | None
+    poll_revision: PositiveInteger
+    content_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def interval_is_increasing(self) -> GrafanaAnnotationRevisionV1:
+        if self.time_end_milliseconds < self.time_milliseconds:
+            raise ValueError("Grafana annotation interval ends before it starts")
+        return self
+
+
+class GrafanaOperationalResourceKindV1(StrEnum):
+    ALERT_RULE = "alert_rule"
+    DASHBOARD = "dashboard"
+    FOLDER = "folder"
+
+
+class GrafanaOperationalResourceRevisionV1(Contract):
+    schema_version: Literal["grafana-operational-resource-revision-v1"] = (
+        "grafana-operational-resource-revision-v1"
+    )
+    organization_id: PositiveInteger
+    kind: GrafanaOperationalResourceKindV1
+    uid: ProviderUid
+    title: NonBlank
+    folder_uid: ProviderUid | None
+    rule_group: str | None
+    labels: dict[str, str]
+    annotations: dict[str, str]
+    provider_detail_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    poll_revision: PositiveInteger
+    content_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
