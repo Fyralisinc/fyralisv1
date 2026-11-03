@@ -8,9 +8,13 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import AwareDatetime, Field, JsonValue, field_validator, model_validator
+from pydantic import AwareDatetime, Field, JsonValue, SecretStr, field_validator, model_validator
 
-from fyralis.connectors.mcp import McpCapturedExchangeV1, McpInstallationAuthorityV1
+from fyralis.connectors.mcp import (
+    McpCapturedExchangeV1,
+    McpInstallationAuthorityV1,
+    McpToolCatalogV1,
+)
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 from .types import canonical_notion_object_id
@@ -270,6 +274,28 @@ class NotionMcpPageSnapshotV1(Contract):
         return self
 
 
+class NotionMcpObservationV1(Contract):
+    schema_version: Literal["notion-mcp-observation-v1"] = "notion-mcp-observation-v1"
+    category: NotionMcpCategory
+    tool_name: NonBlank
+    stable_id: NonBlank
+    parent_id: NonBlank | None = None
+    connected_source_type: NonBlank | None = None
+    payload: dict[str, JsonValue]
+    semantic_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def digest_matches_semantic_payload(self) -> NotionMcpObservationV1:
+        if _observation_digest(self.category, self.payload) != self.semantic_digest:
+            raise ValueError("Notion MCP observation digest does not match its semantic payload")
+        if (
+            self.category is NotionMcpCategory.CONNECTED_SOURCES
+            and self.connected_source_type is None
+        ):
+            raise ValueError("connected-source observations require their source type")
+        return self
+
+
 class NotionMcpCycleManifestV1(Contract):
     schema_version: Literal["notion-mcp-cycle-manifest-v1"] = "notion-mcp-cycle-manifest-v1"
     tenant_id: TenantId
@@ -317,8 +343,10 @@ class NotionMcpCycleManifestV1(Contract):
 
 
 class NotionMcpRunResultV1(Contract):
+    catalog: McpToolCatalogV1
     manifest: NotionMcpCycleManifestV1
     snapshots: tuple[NotionMcpPageSnapshotV1, ...]
+    observations: tuple[NotionMcpObservationV1, ...] = ()
     exchanges: tuple[McpCapturedExchangeV1, ...]
 
     @field_validator("snapshots")
@@ -333,10 +361,33 @@ class NotionMcpRunResultV1(Contract):
             sorted(values, key=lambda item: (item.resource.kind.value, item.resource.resource_id))
         )
 
+    @field_validator("observations")
+    @classmethod
+    def observations_are_canonical(
+        cls, values: tuple[NotionMcpObservationV1, ...]
+    ) -> tuple[NotionMcpObservationV1, ...]:
+        keys = [
+            (item.category.value, item.tool_name, item.parent_id or "", item.stable_id)
+            for item in values
+        ]
+        if len(keys) != len(set(keys)):
+            raise ValueError("Notion MCP run contains duplicate observations")
+        return tuple(
+            sorted(
+                values,
+                key=lambda item: (
+                    item.category.value,
+                    item.tool_name,
+                    item.parent_id or "",
+                    item.stable_id,
+                ),
+            )
+        )
+
 
 class NotionMcpOAuthTokensV1(Contract):
-    access_token: NonBlank
-    refresh_token: NonBlank
+    access_token: SecretStr
+    refresh_token: SecretStr
     token_type: Literal["Bearer", "bearer"]
     expires_at: datetime
     client_id: NonBlank
@@ -349,3 +400,36 @@ class NotionMcpOAuthTokensV1(Contract):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("Notion OAuth token expiry must be timezone-aware")
         return value
+
+
+def notion_observation_digest_v1(
+    category: NotionMcpCategory, payload: dict[str, JsonValue]
+) -> str:
+    return _observation_digest(category, payload)
+
+
+def _observation_digest(
+    category: NotionMcpCategory, payload: dict[str, JsonValue]
+) -> str:
+    semantic: JsonValue = payload
+    if category is NotionMcpCategory.FILES:
+        semantic = _without_temporary_urls(payload)
+    raw = json.dumps(
+        semantic,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _without_temporary_urls(value: JsonValue) -> JsonValue:
+    if isinstance(value, dict):
+        return {
+            key: _without_temporary_urls(item)
+            for key, item in value.items()
+            if key.casefold() not in {"url", "download_url", "signed_url", "expiry_time"}
+        }
+    if isinstance(value, list):
+        return [_without_temporary_urls(item) for item in value]
+    return value

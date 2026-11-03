@@ -10,12 +10,17 @@ from fyralis.connectors.mcp import (
     McpToolDefinitionV1,
 )
 from fyralis.connectors.notion.mcp_ingestion import NotionMcpIngestionV1
+from fyralis.connectors.notion.mcp_replay import (
+    custody_notion_mcp_run_v1,
+    replay_notion_mcp_run_v1,
+)
 from fyralis.connectors.notion.mcp_types import (
     NotionMcpAuthProfile,
     NotionMcpCategory,
     NotionMcpInstallationAuthorityV1,
     NotionMcpResourceKind,
 )
+from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 
 NOW = datetime(2026, 11, 3, 12, tzinfo=UTC)
 PARENT = "11111111-1111-1111-1111-111111111111"
@@ -182,6 +187,20 @@ def test_oauth_discovery_exhausts_cursors_and_reaches_stable_fixed_point() -> No
     assert coverage[NotionMcpCategory.PAGES].disposition == "complete"
     assert coverage[NotionMcpCategory.DATABASES].item_count == 1
     assert len(result.manifest.exchange_digests) == len(result.exchanges)
+
+    replay = asyncio.run(replay_notion_mcp_run_v1(_authority(catalog), result))
+    assert replay.manifest.digest == result.manifest.digest
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+    receipts = custody_notion_mcp_run_v1(
+        _authority(catalog), result, objects=objects, broker=broker
+    )
+    retry_receipts = custody_notion_mcp_run_v1(
+        _authority(catalog), result, objects=objects, broker=broker
+    )
+    assert receipts == retry_receipts
+    assert objects.write_count == len(receipts)
+    assert broker.publish_count == len(receipts)
 
 
 def test_wrong_oauth_principal_fails_before_content_discovery() -> None:

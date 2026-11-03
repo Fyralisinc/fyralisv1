@@ -27,6 +27,7 @@ from .mcp_results import (
     notion_result_object_v1,
     notion_tool_access_v1,
 )
+from .mcp_surfaces import collect_notion_mcp_surfaces_v1
 from .mcp_types import (
     NotionMcpCategory,
     NotionMcpCoverageDisposition,
@@ -171,6 +172,16 @@ class NotionMcpIngestionV1:
                 reason=None if stable and truncation_complete else page_reason,
             )
 
+        surfaces = await collect_notion_mcp_surfaces_v1(
+            session,
+            catalog,
+            tuple(resources.values()),
+            self._authority.discovery_policy,
+            self._authority.approved_connected_source_types,
+        )
+        for item in surfaces.coverage:
+            coverage[item.category] = item
+
         exchanges = tuple(session.exchanges)
         manifest = NotionMcpCycleManifestV1(
             tenant_id=self._authority.tenant_id,
@@ -189,8 +200,10 @@ class NotionMcpIngestionV1:
             coverage=tuple(coverage.values()),
         )
         return NotionMcpRunResultV1(
+            catalog=catalog,
             manifest=manifest,
             snapshots=tuple(snapshots.values()),
+            observations=surfaces.observations,
             exchanges=exchanges,
         )
 
@@ -320,6 +333,19 @@ class NotionMcpIngestionV1:
                     or value.content_digest != opening.content_digest
                 ):
                     changed = True
+                if value.truncated:
+                    if value.unknown_block_count != len(value.unknown_block_ids):
+                        truncation_complete = False
+                    for block_id in value.unknown_block_ids:
+                        block = NotionMcpResourceReferenceV1(
+                            kind=NotionMcpResourceKind.BLOCK,
+                            resource_id=block_id,
+                            parent_id=value.resource.resource_id,
+                        )
+                        block_key = (block.kind, block.resource_id)
+                        if block_key not in resources:
+                            resources[block_key] = block
+                            pending.append(block)
                 for disclosed in value.disclosed_references:
                     disclosed_key = (disclosed.kind, disclosed.resource_id)
                     if disclosed_key not in resources:

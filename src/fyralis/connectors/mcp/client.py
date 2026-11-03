@@ -32,8 +32,9 @@ class StreamableHttpMcpClientV1:
     def __init__(
         self,
         authority: McpInstallationAuthorityV1,
-        credential: McpRuntimeCredentialV1,
+        credential: McpRuntimeCredentialV1 | None = None,
         *,
+        auth: httpx2.Auth | None = None,
         timeout_seconds: float = 30,
         client_factory: Callable[..., httpx2.AsyncClient] = httpx2.AsyncClient,
     ) -> None:
@@ -41,8 +42,11 @@ class StreamableHttpMcpClientV1:
             raise McpIngestionError("MCP installation is disabled")
         if timeout_seconds <= 0 or timeout_seconds > 300:
             raise ValueError("MCP timeout must be between zero and 300 seconds")
+        if (credential is None) == (auth is None):
+            raise ValueError("MCP client requires exactly one credential or OAuth provider")
         self._authority = authority
         self._credential = credential
+        self._auth = auth
         self._timeout_seconds = timeout_seconds
         self._client_factory = client_factory
 
@@ -53,12 +57,10 @@ class StreamableHttpMcpClientV1:
         )
 
     async def discover(self) -> McpToolCatalogV1:
-        headers = {
-            "Authorization": f"Bearer {self._credential.bearer_token.get_secret_value()}"
-        }
+        client_options = self._client_options()
         try:
             async with (
-                self._client_factory(headers=headers, timeout=self._timeout_seconds) as http_client,
+                self._client_factory(**client_options) as http_client,
                 streamable_http_client(
                     self._authority.server_url,
                     http_client=http_client,
@@ -71,12 +73,10 @@ class StreamableHttpMcpClientV1:
             raise McpIngestionError("MCP discovery failed") from error
 
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
-        headers = {
-            "Authorization": f"Bearer {self._credential.bearer_token.get_secret_value()}"
-        }
+        client_options = self._client_options()
         try:
             async with (
-                self._client_factory(headers=headers, timeout=self._timeout_seconds) as http_client,
+                self._client_factory(**client_options) as http_client,
                 streamable_http_client(
                     self._authority.server_url,
                     http_client=http_client,
@@ -102,6 +102,16 @@ class StreamableHttpMcpClientV1:
                 dict[str, JsonValue], result.model_dump(mode="json", by_alias=True)
             ),
         )
+
+    def _client_options(self) -> dict[str, object]:
+        options: dict[str, object] = {"timeout": self._timeout_seconds}
+        if self._credential is not None:
+            options["headers"] = {
+                "Authorization": f"Bearer {self._credential.bearer_token.get_secret_value()}"
+            }
+        else:
+            options["auth"] = self._auth
+        return options
 
 
 async def _negotiate(session: ClientSession, mode: str) -> tuple[str, str, str]:
