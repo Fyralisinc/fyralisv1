@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Notion now has a pure shared-envelope adapter for one already-normalized document section. It
+  derives exact page/data-source scope from the persisted typed authority and reproduces the
+  existing document section candidate bytes without adding metadata or registering a singleton
+  route. Producer V3, complete-document grouping and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -25767,3 +25771,31 @@ Fresh disposable PostgreSQL tests prove both authority kinds, restart/idempotenc
 scope conflict, cross-tenant denial, migrations, RLS and least privilege. Static architecture,
 typing, lint and release contracts pass. No provider, credential, model or production service was
 used. `todo.md` is unchanged because TODO-20261103-121 already owns the separate V3 migration.
+
+## 2026-11-03 — Notion gains a byte-compatible pure section adapter
+
+The existing document store already owns stable section identities, canonical Evidence bytes and
+one aggregate route per complete document revision. The shared ingestion adapter therefore verifies
+one normalized Notion section without changing those bytes or admitting it to the singleton
+Evidence coordinator.
+
+Lifecycle accounting:
+
+- Added: trusted Notion section-authority types, deterministic derivation from both persisted
+  authority families, one pure section adapter, public contract snapshots and focused tests.
+- Modified: the shared adapter rejection vocabulary and public ingestion exports.
+- Superseded: nothing in the active document path. The new contract replaces only the assumption
+  that Notion could reuse the singleton adapter without a compatibility proof.
+- Preserved: exact document section attributes/digests, aggregate document routes, page Object
+  bindings, data-source lineage in document metadata, V2 raw readers and historical evidence.
+- Retired or deleted: nothing. No adapter was registered and no compatibility path was activated.
+- No change: schemas, migrations, provider calls, raw producers, Kafka/S3 topics, document storage,
+  Object resolution, authorization, deployment, models or Think.
+- Remaining: emit complete V3 Notion document section sets from timestamped custody and coordinate
+  them through the existing aggregate document authority before registering a full source row.
+
+Provider-free tests prove exact candidate-byte parity for selected pages and data-source rows,
+trusted access/allowlist enforcement, reserved-namespace rejection and semantic conflict rejection.
+Architecture, public contracts, wire/command regressions, Notion document adapters, typing and lint
+pass. Database-backed authority tests are skipped when local PostgreSQL is absent; their fresh-
+database proof remains in the preceding authority boundary. No live provider or model was used.

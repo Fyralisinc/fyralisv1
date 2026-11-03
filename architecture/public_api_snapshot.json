@@ -48092,6 +48092,8 @@
           "primary_repository_access_not_accepted",
           "primary_channel_not_allowlisted",
           "primary_channel_access_not_accepted",
+          "primary_notion_resource_not_allowlisted",
+          "primary_notion_resource_access_not_accepted",
           "primary_object_claim_mismatch",
           "access_assertion_mismatch",
           "reserved_attribute_namespace_collision",
@@ -53871,6 +53873,185 @@
     },
     "required": [
       "project_id",
+      "access"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedNotionAuthorityV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "TrustedNotionResourceAccessV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "resource_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "access"
+        ],
+        "title": "TrustedNotionResourceAccessV1",
+        "type": "object"
+      },
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "accepted_resource_access": {
+        "items": {
+          "$ref": "#/$defs/TrustedNotionResourceAccessV1"
+        },
+        "title": "Accepted Resource Access",
+        "type": "array"
+      },
+      "allowed_resource_ids": {
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Allowed Resource Ids",
+        "type": "array"
+      },
+      "authority_kind": {
+        "enum": [
+          "pages",
+          "data_sources"
+        ],
+        "title": "Authority Kind",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "workspace_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Workspace Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation",
+      "workspace_id",
+      "authority_kind",
+      "allowed_resource_ids",
+      "accepted_resource_access"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedNotionResourceAccessV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "resource_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "resource_id",
       "access"
     ]
   },

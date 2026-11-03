@@ -11,7 +11,12 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.connectors import NotionDataSourceAuthorityV1, NotionInstallationAuthorityV1
-from fyralis.ingestion import AuthorityAssertionV1
+from fyralis.ingestion import (
+    AuthorityAssertionV1,
+    TrustedNotionAuthorityV1,
+    TrustedNotionResourceAccessV1,
+    TrustedSourceAuthorityV1,
+)
 
 ConnectionFactory = Callable[[], Connection[Any]]
 NotionAuthorityV1 = NotionInstallationAuthorityV1 | NotionDataSourceAuthorityV1
@@ -34,6 +39,36 @@ def notion_authority_digest_v1(authority: NotionAuthorityV1) -> str:
     kind, value = _validated(authority)
     encoded = _canonical_bytes({"authority": value, "authority_kind": kind})
     return hashlib.sha256(encoded).hexdigest()
+
+
+def trusted_notion_authority_v1(authority: NotionAuthorityV1) -> TrustedNotionAuthorityV1:
+    """Derive the narrower section-adapter authority from the persisted source contract."""
+
+    kind, _payload = _validated(authority)
+    if isinstance(authority, NotionInstallationAuthorityV1):
+        resources = tuple(
+            TrustedNotionResourceAccessV1(resource_id=item.page_id, access=item.access)
+            for item in authority.selected_pages
+        )
+    else:
+        resources = tuple(
+            TrustedNotionResourceAccessV1(resource_id=item.data_source_id, access=item.access)
+            for item in authority.selected_data_sources
+        )
+    return TrustedNotionAuthorityV1(
+        installation=TrustedSourceAuthorityV1(
+            active=authority.enabled,
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            source_type="notion",
+        ),
+        workspace_id=authority.workspace_id,
+        authority_kind=kind,
+        allowed_resource_ids=tuple(item.resource_id for item in resources),
+        accepted_resource_access=resources,
+    )
 
 
 class PostgresNotionInstallationAuthorityStore:

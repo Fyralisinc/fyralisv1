@@ -8015,3 +8015,13 @@ while storing untagged JSON makes replay ambiguous.
 Future guardrail: model each family as a logical acquisition installation, include its closed kind
 in the canonical authority digest and permit only the credential reference—not scope or generation—
 to be shared. Introduce a composite contract only when one atomic operation demonstrably requires it.
+
+## LRN-20261103-INGESTION-208 — A shared envelope must not silently replace aggregate semantics
+
+A provider-neutral envelope can carry one document section, but the existing document authority
+commits a complete manifest and releases one aggregate route. Reusing a singleton Evidence
+coordinator would be wire-compatible while changing transaction, routing and canonical metadata.
+
+Future guardrail: first prove that a new adapter reproduces existing candidate bytes exactly, then
+keep it unregistered until the complete aggregate boundary is preserved. Treat source assertions
+used only to select trusted authority as wire metadata, not as new canonical Evidence attributes.

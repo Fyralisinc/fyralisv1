@@ -9,6 +9,7 @@ from fyralis.app.notion_installation_authority import (
     NotionAuthorityUnavailable,
     PostgresNotionInstallationAuthorityStore,
     notion_authority_digest_v1,
+    trusted_notion_authority_v1,
 )
 from fyralis.connectors import (
     NotionDataSourceAuthorityV1,
@@ -142,3 +143,17 @@ def test_notion_authority_load_is_current_tenant_and_kind_fenced(connection_fact
     with pytest.raises(NotionAuthorityConflict, match="kind"):
         store.load_pages(_assertion(authority))
     assert store.load_data_sources(_assertion(authority)) == authority
+
+
+@pytest.mark.parametrize(
+    ("authority", "kind", "resource_id"),
+    ((_pages(), "pages", "page-atlas"), (_data_sources(), "data_sources", "data-source-atlas")),
+)
+def test_notion_authority_derives_exact_section_scope(authority, kind, resource_id) -> None:
+    trusted = trusted_notion_authority_v1(authority)
+
+    assert trusted.installation.source_type == "notion"
+    assert trusted.authority_kind == kind
+    assert trusted.allowed_resource_ids == (resource_id,)
+    assert trusted.accepted_resource_access[0].resource_id == resource_id
+    assert trusted.accepted_resource_access[0].access.tenant_id == authority.tenant_id

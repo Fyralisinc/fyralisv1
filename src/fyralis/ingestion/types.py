@@ -434,6 +434,55 @@ class TrustedSlackAuthorityV1(Contract):
         return self
 
 
+class TrustedNotionResourceAccessV1(Contract):
+    resource_id: NonBlank
+    access: AccessLabel
+
+    @field_validator("resource_id")
+    @classmethod
+    def normalize_resource_id(cls, value: str) -> str:
+        return unicodedata.normalize("NFC", value)
+
+
+class TrustedNotionAuthorityV1(Contract):
+    """Reloaded selected-page or selected-data-source scope for Notion sections."""
+
+    installation: TrustedSourceAuthorityV1
+    workspace_id: NonBlank
+    authority_kind: Literal["pages", "data_sources"]
+    allowed_resource_ids: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
+    accepted_resource_access: tuple[TrustedNotionResourceAccessV1, ...]
+
+    @field_validator("allowed_resource_ids")
+    @classmethod
+    def resources_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("trusted Notion resource IDs must be unique")
+        return tuple(sorted(normalized))
+
+    @field_validator("accepted_resource_access")
+    @classmethod
+    def accepted_resources_are_unique_and_sorted(
+        cls, values: tuple[TrustedNotionResourceAccessV1, ...]
+    ) -> tuple[TrustedNotionResourceAccessV1, ...]:
+        identifiers = [value.resource_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("accepted Notion resource access must be unique")
+        return tuple(sorted(values, key=lambda value: value.resource_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_installation(self) -> "TrustedNotionAuthorityV1":
+        if self.installation.source_type != "notion":
+            raise ValueError("trusted Notion authority requires Notion source type")
+        for item in self.accepted_resource_access:
+            if item.resource_id not in self.allowed_resource_ids:
+                raise ValueError("accepted Notion resource access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted Notion access must match installation tenant")
+        return self
+
+
 class TrustedGrafanaAuthorityV1(Contract):
     """Reloaded Grafana installation scope before current audience qualification."""
 

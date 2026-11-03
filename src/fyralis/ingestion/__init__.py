@@ -4,6 +4,7 @@ from fyralis.ingestion.api import (
     GrafanaAdapterResultV1,
     JiraAdapterResultV1,
     JiraSnapshotAdapterV1,
+    NotionAdapterResultV1,
     RejectedNormalizedEnvelopeV1,
     SlackAdapterResultV1,
 )
@@ -33,6 +34,7 @@ from fyralis.ingestion.jira import (
     SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1,
     adapt_jira_snapshot_v1,
 )
+from fyralis.ingestion.notion import adapt_notion_document_section_v1
 from fyralis.ingestion.observation import (
     JiraCommentObservationPayloadV2,
     JiraIssueObservationPayloadV2,
@@ -108,6 +110,8 @@ from fyralis.ingestion.types import (
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
     TrustedJiraProjectAccessV1,
+    TrustedNotionAuthorityV1,
+    TrustedNotionResourceAccessV1,
     TrustedSlackAuthorityV1,
     TrustedSlackChannelAccessV1,
     TrustedSourceAuthorityV1,
@@ -168,6 +172,7 @@ __all__ = [
     "NormalizedObservationV1",
     "NormalizedObservationV2",
     "NormalizedRecordKindV1",
+    "NotionAdapterResultV1",
     "NotionBlockObservationV1",
     "NotionDocumentObservationPayloadV1",
     "PipelineDeliveryOutcomeV1",
@@ -189,6 +194,8 @@ __all__ = [
     "TrustedGrafanaAuthorityV1",
     "TrustedJiraAuthorityV1",
     "TrustedJiraProjectAccessV1",
+    "TrustedNotionAuthorityV1",
+    "TrustedNotionResourceAccessV1",
     "TrustedSlackAuthorityV1",
     "TrustedSlackChannelAccessV1",
     "TrustedSourceAuthorityV1",
@@ -196,6 +203,7 @@ __all__ = [
     "adapt_github_snapshot_v1",
     "adapt_grafana_snapshot_v1",
     "adapt_jira_snapshot_v1",
+    "adapt_notion_document_section_v1",
     "adapt_slack_snapshot_v1",
     "adapt_trial_jira_evidence_v2",
     "adapt_trial_notion_document_v1",

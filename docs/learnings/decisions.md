@@ -13488,3 +13488,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   one workspace credential reference. Future normalization must request the exact expected kind.
 - Evidence: both-kind restart/idempotence, kind mismatch, same-generation conflict, cross-tenant
   denial, migration, RLS and least-privilege tests pass on a fresh disposable database.
+
+## DEC-20261103-520 — Preserve document-section canonical bytes at the Notion envelope boundary
+
+- Status: accepted for the provider-free C17-backbone-notion-adapter-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Notion V3 production,
+  aggregate document coordination, deployment, provider access and Think remain unapproved.
+- Context: the existing document authority already derives stable section Evidence and one aggregate
+  document route. Applying the ordinary new-source adapter rule of appending `source_primary_*`
+  attributes would change candidate digests for already-known Notion sections; sending sections
+  through the singleton coordinator would also destroy aggregate document transaction semantics.
+- Decision: add a pure Notion section adapter that accepts the shared envelope and exact reloaded
+  page/data-source authority, but reproduces the existing four document-section attributes exactly.
+  Keep the typed page claim as a separate adapted result for later trusted grounding. For data-source
+  rows, consume `notion_data_source_id` only as a verified wire authority assertion and exclude it
+  from the canonical section candidate. Do not register the adapter with the singleton coordinator.
+- Consequences: envelope and command compatibility can be proven without changing Evidence IDs or
+  creating a parallel document runtime. A later boundary must emit complete section sets and invoke
+  the existing aggregate document authority before Notion can become an admitted V3 source row.
+- Evidence: page and data-source tests prove exact canonical candidate-byte parity, trusted access,
+  allowlist rejection, reserved-namespace rejection and content/section identity conflict handling.
