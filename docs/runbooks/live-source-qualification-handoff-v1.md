@@ -52,7 +52,7 @@ physical-call ceiling.
 | GitHub Cloud | App-scoped work Evidence plus exact-commit CocoIndex code chunks, minimal structural graph, PR overlays and bounded hybrid code retrieval | `run_github_live_qualification.py`, `run_github_company_trial.py` | Private live repository and downstream retrieval exercised; qualify every approved repository |
 | Google Drive | Inventory, changes, permissions, Docs/Sheets/text/PDF custody, structured projection, lifecycle and access | no live handoff runner yet | Provider-free path and mixed-format load are complete; first task is a thin real-Google qualification runner |
 | Gmail | Full sync/history, messages, threads, attachments, access/lifecycle, contextual retrieval and governed worker | `run_gmail_live_qualification.py` for one user-OAuth mailbox | Provider-free capture/replay runner and GM1-local through GM8-local complete; first real-Google qualification remains |
-| Google Calendar | Calendar/event/ACL custody, recurring series, exceptions, access/lifecycle and bounded linked context | no live handoff runner yet | CAL1-local through CAL8-local complete; first real-Google qualification remains |
+| Google Calendar | Calendar/event/ACL custody, recurring series, exceptions, access/lifecycle and bounded linked context | `run_google_calendar_live_qualification.py` for one user-OAuth subject | Provider-free capture/replay runner and CAL1-local through CAL8-local complete; first real-Google qualification remains |
 | Fireflies | Transcript index/window capture, attributed utterances, provider analysis, access/lifecycle and meeting retrieval | `run_fireflies_live_qualification.py` | Provider-free capture/replay runner and FF1-local through FF8-local complete; first provider qualification remains |
 | Telegram | Human-account dialog/message history and updates, media, lifecycle, visibility-first conversation context and pinned official TDLib owner process | `run_telegram_live_qualification.py` after one-time owner authorization | Provider-free live-runner composition and TG1-local through TG8b2b-owner complete; real native authorization/session/restart and provider semantics remain |
 
@@ -338,10 +338,11 @@ provider watch notifications are only wake-ups.
 
 ### First live qualification
 
-Add the minimal live runner around the tested client/governed worker and qualify it first against an
-injected provider. Use approved calendars containing timed/all-day events, recurrence, exception,
-cancellation, move, visibility change, attendees, a Drive attachment and a meeting corresponding to
-a Fireflies transcript. Exercise Events, CalendarList and ACL token expiry independently.
+Use the tested read-only runner in
+`docs/runbooks/google-calendar-live-qualification-v1.md`. Use approved calendars containing
+timed/all-day events, recurrence, exception, cancellation, move, visibility change, attendees, a
+Drive attachment and a meeting corresponding to a Fireflies transcript. Exercise Events,
+CalendarList and ACL token expiry independently.
 
 Confirm exact master/exception reconstruction, current ACL filtering and lifecycle convergence.
 Drive context is included only through an exact authorized file reference. A Fireflies meeting match

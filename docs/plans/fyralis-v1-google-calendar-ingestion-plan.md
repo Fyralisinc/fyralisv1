@@ -415,6 +415,7 @@ claim.
 | CAL6-local — locally complete | CalendarList/Events/ACL convergence and exact lifecycle | Three independent token-expiry resyncs, cancellation/move/access matrix, crash replay and absence ambiguity |
 | CAL7-local — locally complete | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
 | CAL8-local — locally complete | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
+| CAL-live-runner — locally complete | Protected one-subject user-OAuth snapshot, exact local custody and provider-off replay | Injected-provider CalendarList/Events/ACL capture and byte-identical replay without token/client |
 | CAL-live | Approved live Google Calendar shadow | Exact organization, subjects, selected calendars, OAuth/DWD, scopes, ACL limits, quotas, event types and lifecycle with Think off |
 | CAL-think | Separately approved bounded model qualification | Exact subject/calendar/event scope, egress/model/cost ceiling and quality comparison |
 

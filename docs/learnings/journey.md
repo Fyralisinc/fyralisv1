@@ -26,11 +26,16 @@ dated journey entries are append-only and preserve what happened, including mist
   checkpointed, and sealed bytes deterministically normalize with provider-off replay. Domain-wide
   subject token minting, continuous History/watch operation, filtered convergence, Evidence/Think
   and production remain separate gates.
+- Google Calendar now has a protected one-command user-OAuth snapshot runner. One exact configured
+  subject captures CalendarList plus Events and readable ACL pages for every selected calendar into
+  independent restartable custody. Sealed Events bytes deterministically normalize and replay with
+  no token or client. Domain-wide subject token minting, incremental sync/watch operation,
+  ACL-expanded access, Evidence/Think and production remain separate gates.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
-  and GitHub live commands from the still-required thin live runners for Drive, Gmail, Calendar and
-  Fireflies, and from Telegram's native owner versus pending governed live composition. It also
+  and GitHub trial commands, the Gmail, Calendar and Fireflies snapshot runners, Drive's still
+  required thin runner, and Telegram's native owner versus pending governed live composition. It also
   records that expedited Slack/Notion and Jira snapshot trials do not prove continuous access or
   deletion convergence. No credential, provider call, model call or runtime behavior changed.
 - Telegram TG8a-local, TG8b1-native, TG8b2a-adapter and TG8b2b-owner are complete locally; no real persisted Telegram
@@ -24651,3 +24656,34 @@ Validation: runner, Gmail custody and normalization tests pass. Governed acquisi
 push tests pass against an isolated disposable PostgreSQL instance, which was removed afterward;
 the opt-in representative load was not rerun. Ruff, strict mypy, architecture and contract
 snapshots pass. No Google credential, provider content, model or Think path was used.
+
+## 2026-11-03 — Google Calendar gains a one-command user-OAuth snapshot runner
+
+The Calendar handoff now composes the existing strict client, authority-bound raw-page bundle and
+event normalizer into protected restartable trial custody. It accepts only an enabled one-subject
+user-OAuth installation with the exact three read-only scopes. CalendarList and every selected
+calendar's Events and readable ACL collection advance independently only after exact custody. The
+sealed capture normalizes without Google, and `--replay-only` requires no token or client and
+reproduces the content-free receipt.
+
+Lifecycle accounting:
+
+- Added: Calendar live-qualification command, injected-provider capture/replay test and operator
+  runbook.
+- Modified: the Calendar plan and consolidated handoff now identify the locally complete runner.
+- Superseded: the handoff instruction to build a thin runner before live qualification.
+- Retired or deleted: nothing.
+- Preserved: CAL1–CAL8 governed collection sync, lifecycle/access/retrieval behavior, raw topic,
+  migrations/receipts and downstream Think batching.
+- No change: runtime dependencies, schemas/migrations, Evidence, watch/public endpoints, deployed
+  workers, models or Think.
+- Remaining: real user-OAuth qualification; DWD subject-aware token brokering; incremental
+  sync-token expiry, watch registration/renewal, quotas and provider lifecycle remain CAL-live and
+  deployment gates.
+
+Validation: runner, Calendar custody and normalization tests pass. Governed acquisition and
+lifecycle cases pass against an isolated disposable pgvector/PostgreSQL instance, which was
+removed afterward. The first generic PostgreSQL image failed migrations because it lacked the
+required vector extension; no Calendar test ran under that image, and the pgvector rerun was green.
+Ruff, strict mypy, architecture and contract snapshots pass. No Google credential, provider
+content, model or Think path was used.
