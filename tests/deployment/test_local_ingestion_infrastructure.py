@@ -11,9 +11,6 @@ STACK = ROOT / "deploy" / "local" / "ingestion"
 
 KAFKA_IMAGE = "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f"
 MINIO_IMAGE = "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
-MINIO_CLIENT_IMAGE = (
-    "minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727"
-)
 SOURCES = ("github", "google_drive", "grafana", "jira", "notion", "slack")
 STAGES = ("raw", "normalized", "control", "dlq")
 
@@ -55,7 +52,7 @@ def test_local_stack_uses_immutable_images_explicit_storage_and_loopback_ports()
     assert services["kafka"]["image"] == KAFKA_IMAGE
     assert services["kafka-init"]["image"] == KAFKA_IMAGE
     assert services["minio"]["image"] == MINIO_IMAGE
-    assert services["minio-init"]["image"] == MINIO_CLIENT_IMAGE
+    assert services["minio-init"]["image"] == MINIO_IMAGE
     for service in services.values():
         assert re.fullmatch(r"[^:]+/[^@]+@sha256:[a-f0-9]{64}", service["image"])
 

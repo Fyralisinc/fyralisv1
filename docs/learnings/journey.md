@@ -14,7 +14,9 @@ dated journey entries are append-only and preserve what happened, including mist
   the credential-free S3 SDK configuration and close partial or complete resource stacks safely.
   This factory remains absent from the CLI and Helm. The role runtime closes its owned resources
   after either clean termination or an escaping worker failure, without adding retries or
-  acknowledgement behavior. One
+  acknowledgement behavior. The disposable Kafka/MinIO stack now uses the one pinned MinIO image
+  for both server and client initialization; its 28 adapter/worker checks pass and all resources
+  are removed afterward. One
   provider-free run dispatches Jira and Grafana raw deliveries through the same admitted inventory,
   and another selects Jira's canonical capability and commits its declared durable pending-
   grounding outcome. Concrete adapter/environment construction and CLI activation remain absent.
@@ -25487,3 +25489,26 @@ volume afterward. The complete service selection remains explicitly non-green: t
 `minio/mc` helper image cannot be pulled from its repository, and local PostgreSQL is unavailable,
 so MinIO and PostgreSQL opt-in cases did not run. No provider credential or model was used.
 `todo.md` records the newly observed local-stack repair instead of hiding it.
+
+## 2026-11-03 — Disposable MinIO initialization no longer depends on a removed image
+
+The concrete-adapter gate exposed that Docker Hub no longer served the separately pinned
+`minio/mc` helper image. The already-pinned MinIO server image contains the exact `mc` binary needed
+by the one-shot initializer, so local composition now reuses that image instead of adding a new
+registry, tag or digest.
+
+Lifecycle accounting:
+
+- Modified: the `minio-init` compose service and its exact immutable-image contract test.
+- Superseded and retired: the unavailable standalone `minio/mc` helper image reference.
+- Added or deleted: no service, volume, credential, schema, migration, runtime path or application
+  dependency.
+- Preserved: the MinIO server pin, synthetic external credentials, loopback ports, versioned bucket,
+  Kafka manifest, disabled application roles and all production gates.
+- Cleanup: the disposable containers, network and Kafka/MinIO volumes were removed after the gate;
+  TODO-20261103-120 is completed.
+
+Validation: six local-stack contract checks pass. The complete pinned stack starts; the initializer
+creates and versions the raw bucket; and all 28 selected S3, Kafka and raw-normalizer checks pass
+with no skips. `docker compose ps -a` is empty after teardown. This is local dependency proof, not
+production object-storage qualification.

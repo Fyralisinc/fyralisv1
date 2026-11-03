@@ -13321,3 +13321,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   normalized/control subscriptions, separate transport credentials, invalid/missing identities and
   SASL values, per-connection database URL resolution, reverse cleanup and partial-construction
   rollback.
+
+## DEC-20261103-512 — Reuse the pinned MinIO server image for local bucket initialization
+
+- Status: accepted for the local disposable-stack repair under the requesting project/change
+  owner's standing local/provider-free authorization on 2026-11-03. No production image or
+  deployment approval is claimed.
+- Context: Docker Hub no longer served the separately pinned `minio/mc` helper, so a clean local
+  stack could not reach S3 qualification. The already-required immutable MinIO server image ships
+  `mc RELEASE.2025-08-13`, including the alias, bucket-create and version commands used by the init
+  service.
+- Decision: run the existing one-shot init command with the same digest-pinned MinIO server image.
+  Do not introduce a floating tag, alternate registry, locally built helper or second image pin.
+- Consequences: the local stack has one fewer supply-chain artifact and works from its recorded
+  immutable images. Server and initializer still run as separate services with the same credentials
+  and lifecycle. This does not select a production object store or qualify production recovery.
+- Evidence: exact compose contracts pass; the full stack creates a versioned bucket; 28 S3/Kafka/
+  raw-normalizer checks pass; and teardown removes every container, network and volume.

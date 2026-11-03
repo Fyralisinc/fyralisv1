@@ -7939,3 +7939,13 @@ and could leak resources when configuration fails.
 Future guardrail: validate role identity, release, resource ceiling and execution gate before any
 secret callback or external client constructor. Keep secrets out of durable configuration objects,
 and prove disabled composition cannot even invoke their loaders.
+
+## LRN-20261103-INGESTION-201 — A helper image is a supply-chain dependency
+
+The object-store server remained pullable while a separate client-helper repository disappeared,
+which broke the whole disposable gate before application tests ran. The helper looked operationally
+minor but carried its own registry availability and immutable identity.
+
+Future guardrail: minimize independent runtime images. When an already-required immutable image
+contains the exact bounded tool, prefer reusing it in a separate one-shot service and prove its
+command/version plus complete teardown. Never repair an unavailable pin with a floating tag.
