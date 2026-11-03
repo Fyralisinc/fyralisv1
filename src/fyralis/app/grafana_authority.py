@@ -11,6 +11,8 @@ from fyralis.app.authorization import (
 )
 from fyralis.connectors import (
     GrafanaInstallationConfigV1,
+    GrafanaLifecycleResourceKindV1,
+    GrafanaLifecycleStateV1,
     grafana_authority_digest_v1,
 )
 from fyralis.foundation import Clock
@@ -129,6 +131,57 @@ class GrafanaAuthorizationProjectorV1:
                 source_item_key=candidate.source_item_key,
                 authority_version=authority_version,
                 lifecycle_state="active",
+            )
+        )
+
+    def apply_deleted_annotation(
+        self,
+        configuration: GrafanaInstallationConfigV1,
+        adapted: AdaptedEvidenceCommandV1,
+        lifecycle: GrafanaLifecycleStateV1,
+        *,
+        authority_version: int,
+    ) -> None:
+        config = GrafanaInstallationConfigV1.model_validate(
+            configuration.model_dump(mode="python"), strict=True
+        )
+        command = AdaptedEvidenceCommandV1.model_validate(
+            adapted.model_dump(mode="python"), strict=True
+        )
+        state = GrafanaLifecycleStateV1.model_validate(
+            lifecycle.model_dump(mode="python"), strict=True
+        )
+        attributes = dict(command.candidate.attributes)
+        if (
+            authority_version < 1
+            or state.tenant_id != config.tenant_id
+            or state.source_instance_id != config.source_instance_id
+            or state.connector_installation_id != config.connector_installation_id
+            or state.installation_generation != config.installation_generation
+            or state.resource_kind is not GrafanaLifecycleResourceKindV1.ANNOTATION
+            or state.lifecycle_state != "deleted"
+            or state.resource_id != attributes.get("grafana_annotation_id")
+            or command.candidate.source_item_key
+            != f"grafana:annotation:{attributes.get('grafana_occurrence_id')}"
+        ):
+            raise ValueError("Grafana deleted annotation differs from accepted Evidence")
+        self._authorization.record_primary_lifecycle(
+            PrimaryLifecycleAuthorizationV1(
+                tenant_id=config.tenant_id,
+                source_instance_id=config.source_instance_id,
+                reference_namespace=command.primary_object_claim.reference_namespace,
+                reference_value=command.primary_object_claim.reference_value,
+                authority_version=authority_version,
+                lifecycle_state="removed",
+            )
+        )
+        self._authorization.record_item_lifecycle(
+            ItemLifecycleAuthorizationV1(
+                tenant_id=config.tenant_id,
+                source_instance_id=config.source_instance_id,
+                source_item_key=command.candidate.source_item_key,
+                authority_version=authority_version,
+                lifecycle_state="deleted",
             )
         )
 

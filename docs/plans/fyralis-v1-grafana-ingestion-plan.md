@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-03
 - **Status:** GF0 accepted for local/provider-free implementation direction; GF1-local through
-  GF5-local implemented; provider access, lifecycle reconciliation, telemetry query, model route and
+  GF6-local implemented; provider access, context maps, telemetry query, model route and
   production operation remain unauthorized
 - **Target:** Grafana OSS, Grafana Enterprise and Grafana Cloud as a company operational-signal and
   bounded operational-context source
@@ -763,7 +763,7 @@ production capacity.
 | GF3-local — implemented | Deterministic alert, annotation and operational-resource normalization | Stable occurrence identities/revisions, sampled-value-insensitive repeats, terminal resolved ordering, equal-revision conflicts, annotation edit revisions and secret-free semantic configuration digests; no Evidence |
 | GF4-local — implemented | Canonical alert/annotation Evidence and exact source Objects | Durable pending Evidence/receipt, replay/conflict handling and exact occurrence grounding use shared writers; a non-user pending compartment and unset readiness decision make no access or READY claim |
 | GF5-local — implemented | Installation/resource audience and current fail-closed authorization | Explicit rule/dashboard/organization-annotation audiences can release an exact occurrence only after current authority passes; narrowing/deselection/disconnect/generation changes hide stored Evidence and unknown access fails closed |
-| GF6-local | Complete alert/config/annotation lifecycle and reconciliation | Exact transitions/deletions/moves, ambiguous absence inert, webhook/poll convergence and restart proof; no telemetry query |
+| GF6-local — implemented | Complete alert/config/annotation lifecycle and reconciliation | Generation-fenced immutable heads retain exact webhook/poll transitions, terminal alert resolution, confirmed annotation deletion and resource moves/deletions; ambiguous absence is inert and restart replay is idempotent; no telemetry query |
 | GF7-local | Deterministic operational context map and authorized config retrieval | Exact nodes/edges/current heads, access-first traversal and quality fixtures; no generic graph database |
 | GF8a-local | Trusted retrieval request and exact config/runbook context | Model cannot select tenant/origin/query; visible alert resolves only to authorized current map context |
 | GF8b-local | Disabled-by-default bounded Prometheus/Mimir query profile | Saved-query-only execution, variable/time/cardinality/byte ceilings, exact query snapshot custody and no Evidence/Think trigger |

@@ -7845,3 +7845,13 @@ custody marker trusted and source-specific, exclude it from the final required a
 both current visibility and an explicit authorized head for reads. Never treat a marker alone as a
 read bypass, and prove that narrowing, disablement and authority-generation drift hide retained
 Evidence without mutating its canonical bytes.
+
+## LRN-20261103-INGESTION-192 — Complete inventory absence is still not an exact deletion fact
+
+A complete bounded Grafana response proves what that authorized query returned, but not why a prior
+resource is missing. Selection, permissions and provider behavior can all produce absence. Treating
+that gap as deletion would retire context or hide Evidence without a source-grounded event.
+
+Future guardrail: persist observed current revisions and separately report missing identities, but
+advance a deleted lifecycle head only from a typed exact provider deletion fact. Keep same-version
+conflicts fail-closed and installation generations isolated.

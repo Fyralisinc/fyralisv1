@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF5-local now bind one disabled-by-default installation to an exact organization,
+- Grafana GF1–GF6-local now bind one disabled-by-default installation to an exact organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
   in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
@@ -20,7 +20,9 @@ dated journey entries are append-only and preserve what happened, including mist
   custody distinct from reader access. Explicit current alert-rule, dashboard and organization
   annotation audiences can now release exact grounded occurrences, while missing access,
   narrowing, deselection, disconnect and authority/generation drift hide retained Evidence
-  immediately. Lifecycle reconciliation, context maps, telemetry queries, deployed workers,
+  immediately. Immutable generation-fenced lifecycle heads now converge verified alert webhooks and
+  custodied annotation/configuration polls, keep resolution terminal, preserve exact moves and
+  deletions, and leave ambiguous absence inert. Context maps, telemetry queries, deployed workers,
   provider access and Think remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
@@ -24971,3 +24973,29 @@ Validation: focused GF5 and shared authorization tests pass against disposable P
 Grafana, ingestion, Evidence and grounding regressions pass with their declared skips. Ruff, strict
 mypy, architecture policy and public-contract snapshots pass. No provider, credential, model call,
 Think activation, migration or production runtime was used.
+
+## 2026-11-03 — Grafana GF6-local persists exact lifecycle without absence inference
+
+GF6 maps verified alert occurrences and custodied annotation/configuration revisions into one strict
+lifecycle contract. A new connector-runtime migration retains immutable revisions and one monotonic
+head per installation generation and exact resource. Alert resolution is terminal; equal-version
+content conflicts fail closed; higher-version semantic repeats and restart replay are duplicates;
+dashboard/rule parent changes are durable moves. Exact provider deletion is the only deletion basis.
+Inventory absence is reported as unconfirmed and writes no lifecycle fact. An exact annotation
+deletion also retires its shared primary/item authorization heads, hiding retained Evidence.
+
+Lifecycle accounting:
+
+- Added: Grafana lifecycle contracts/builders, reconciliation plan, PostgreSQL revision/head tables,
+  exact annotation-deletion authorization projection and provider-free tests.
+- Modified: connector exports, migration manifest, public snapshot, Grafana plan and learning records.
+- Superseded: GF3's in-memory-only revision classification; its normalized contracts remain inputs.
+- Retired or deleted: nothing; no compatibility path or alternate Evidence writer was introduced.
+- Preserved: all prior migrations and receipts, canonical Evidence, downstream batching, retrieval,
+  model behavior, Think and every other connector.
+- No change: dependencies, provider access, context maps, telemetry, workers or production runtime.
+- Remaining: GF7 owns the typed operational context map and authorized configuration retrieval.
+
+Validation: focused lifecycle and authorization suites pass against disposable pgvector PostgreSQL;
+strict source typing, Ruff, architecture and public-contract checks pass. No provider, credential,
+model call or Think activation was used.

@@ -25699,6 +25699,457 @@
       "access_ceiling"
     ]
   },
+  "fyralis.connectors.grafana.lifecycle.GrafanaLifecycleMutationV1": {
+    "$defs": {
+      "GrafanaLifecycleResourceKindV1": {
+        "enum": [
+          "alert_occurrence",
+          "annotation",
+          "folder",
+          "dashboard",
+          "alert_rule"
+        ],
+        "title": "GrafanaLifecycleResourceKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "enum": [
+          "verified_webhook",
+          "custodied_poll",
+          "exact_provider_event"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "collection_version": {
+        "minimum": 1,
+        "title": "Collection Version",
+        "type": "integer"
+      },
+      "fact_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Fact Digest",
+        "type": "string"
+      },
+      "lifecycle_state": {
+        "enum": [
+          "firing",
+          "resolved",
+          "active",
+          "deleted"
+        ],
+        "title": "Lifecycle State",
+        "type": "string"
+      },
+      "parent_uid": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Uid"
+      },
+      "resource_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "resource_kind": {
+        "$ref": "#/$defs/GrafanaLifecycleResourceKindV1"
+      }
+    },
+    "required": [
+      "resource_kind",
+      "resource_id",
+      "collection_version",
+      "lifecycle_state",
+      "basis",
+      "fact_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.lifecycle.GrafanaLifecycleReconciliationPlanV1": {
+    "$defs": {
+      "GrafanaLifecycleMutationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "enum": [
+              "verified_webhook",
+              "custodied_poll",
+              "exact_provider_event"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "collection_version": {
+            "minimum": 1,
+            "title": "Collection Version",
+            "type": "integer"
+          },
+          "fact_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Fact Digest",
+            "type": "string"
+          },
+          "lifecycle_state": {
+            "enum": [
+              "firing",
+              "resolved",
+              "active",
+              "deleted"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "parent_uid": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Uid"
+          },
+          "resource_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_kind": {
+            "$ref": "#/$defs/GrafanaLifecycleResourceKindV1"
+          }
+        },
+        "required": [
+          "resource_kind",
+          "resource_id",
+          "collection_version",
+          "lifecycle_state",
+          "basis",
+          "fact_digest"
+        ],
+        "title": "GrafanaLifecycleMutationV1",
+        "type": "object"
+      },
+      "GrafanaLifecycleResourceKindV1": {
+        "enum": [
+          "alert_occurrence",
+          "annotation",
+          "folder",
+          "dashboard",
+          "alert_rule"
+        ],
+        "title": "GrafanaLifecycleResourceKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "mutations": {
+        "items": {
+          "$ref": "#/$defs/GrafanaLifecycleMutationV1"
+        },
+        "title": "Mutations",
+        "type": "array"
+      },
+      "unconfirmed_missing": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Unconfirmed Missing",
+        "type": "array"
+      }
+    },
+    "required": [
+      "mutations",
+      "unconfirmed_missing"
+    ]
+  },
+  "fyralis.connectors.grafana.lifecycle.GrafanaLifecycleStateReceiptV1": {
+    "$defs": {
+      "GrafanaLifecycleResourceKindV1": {
+        "enum": [
+          "alert_occurrence",
+          "annotation",
+          "folder",
+          "dashboard",
+          "alert_rule"
+        ],
+        "title": "GrafanaLifecycleResourceKindV1",
+        "type": "string"
+      },
+      "GrafanaLifecycleStateV1": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "enum": [
+              "verified_webhook",
+              "custodied_poll",
+              "exact_provider_event"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "collection_version": {
+            "minimum": 1,
+            "title": "Collection Version",
+            "type": "integer"
+          },
+          "connector_installation_id": {
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "fact_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Fact Digest",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "lifecycle_state": {
+            "enum": [
+              "firing",
+              "resolved",
+              "active",
+              "deleted"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "parent_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Uid"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_kind": {
+            "$ref": "#/$defs/GrafanaLifecycleResourceKindV1"
+          },
+          "revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision Digest",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "transition_kind": {
+            "enum": [
+              "advanced",
+              "moved"
+            ],
+            "title": "Transition Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "resource_kind",
+          "resource_id",
+          "collection_version",
+          "lifecycle_state",
+          "transition_kind",
+          "basis",
+          "fact_digest",
+          "parent_uid",
+          "revision_digest",
+          "observed_at"
+        ],
+        "title": "GrafanaLifecycleStateV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "current": {
+        "$ref": "#/$defs/GrafanaLifecycleStateV1"
+      },
+      "disposition": {
+        "enum": [
+          "advanced",
+          "moved",
+          "duplicate",
+          "stale"
+        ],
+        "title": "Disposition",
+        "type": "string"
+      }
+    },
+    "required": [
+      "current",
+      "disposition"
+    ]
+  },
+  "fyralis.connectors.grafana.lifecycle.GrafanaLifecycleStateV1": {
+    "$defs": {
+      "GrafanaLifecycleResourceKindV1": {
+        "enum": [
+          "alert_occurrence",
+          "annotation",
+          "folder",
+          "dashboard",
+          "alert_rule"
+        ],
+        "title": "GrafanaLifecycleResourceKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "enum": [
+          "verified_webhook",
+          "custodied_poll",
+          "exact_provider_event"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "collection_version": {
+        "minimum": 1,
+        "title": "Collection Version",
+        "type": "integer"
+      },
+      "connector_installation_id": {
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "fact_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Fact Digest",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "lifecycle_state": {
+        "enum": [
+          "firing",
+          "resolved",
+          "active",
+          "deleted"
+        ],
+        "title": "Lifecycle State",
+        "type": "string"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "parent_uid": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Parent Uid"
+      },
+      "resource_id": {
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "resource_kind": {
+        "$ref": "#/$defs/GrafanaLifecycleResourceKindV1"
+      },
+      "revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Revision Digest",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "transition_kind": {
+        "enum": [
+          "advanced",
+          "moved"
+        ],
+        "title": "Transition Kind",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "resource_kind",
+      "resource_id",
+      "collection_version",
+      "lifecycle_state",
+      "transition_kind",
+      "basis",
+      "fact_digest",
+      "parent_uid",
+      "revision_digest",
+      "observed_at"
+    ]
+  },
   "fyralis.connectors.grafana.types.GrafanaAcquisitionLimitsV1": {
     "additionalProperties": false,
     "properties": {

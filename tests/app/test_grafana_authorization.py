@@ -6,7 +6,10 @@ from fyralis.app.authorization import AuthorizationCoordinator
 from fyralis.app.grafana_authority import GrafanaAuthorizationProjectorV1
 from fyralis.app.grounding import ExactGroundingWorker
 from fyralis.connectors.grafana import (
+    GrafanaLifecycleMutationV1,
+    GrafanaLifecycleResourceKindV1,
     GrafanaResourceAudienceV1,
+    PostgresGrafanaLifecycleState,
     trusted_grafana_authority_v1,
 )
 from fyralis.evidence import EvidenceLedger
@@ -227,3 +230,50 @@ def test_missing_resource_audience_fails_closed(connection_factory) -> None:
     )
 
     assert decision.decision == "ACCESS_PARKED"
+
+
+def test_exact_deleted_annotation_hides_retained_evidence(connection_factory) -> None:
+    configuration = _configuration(
+        resource_audiences=(
+            GrafanaResourceAudienceV1(
+                resource_kind="dashboard",
+                resource_uid="dashboard-checkout",
+                required_compartments=frozenset({"operations"}),
+            ),
+        )
+    )
+    adapted, work_id, _route_id, evidence_id, ledger = _seed(
+        connection_factory, configuration, _annotation_envelope
+    )
+    projector = GrafanaAuthorizationProjectorV1(connection_factory, clock=FrozenClock(NOW))
+    projector.apply(configuration, adapted, authority_version=1)
+    lifecycle = PostgresGrafanaLifecycleState(connection_factory)
+    lifecycle.register_configuration(configuration, now=NOW)
+    deleted = lifecycle.apply(
+        configuration,
+        GrafanaLifecycleMutationV1(
+            resource_kind=GrafanaLifecycleResourceKindV1.ANNOTATION,
+            resource_id="501",
+            collection_version=12,
+            lifecycle_state="deleted",
+            basis="exact_provider_event",
+            fact_digest="d" * 64,
+            parent_uid="dashboard-checkout",
+        ),
+        observed_at=NOW,
+    ).current
+
+    projector.apply_deleted_annotation(configuration, adapted, deleted, authority_version=2)
+    operations = _principal("operations")
+
+    assert (
+        AuthorizationCoordinator(connection_factory, clock=FrozenClock(NOW))
+        .evaluate(
+            tenant_id=TenantId("tenant-synthetic"),
+            grounding_work_id=work_id,
+            principal=operations,
+        )
+        .decision
+        == "ACCESS_PARKED"
+    )
+    assert ledger.get(TenantId("tenant-synthetic"), evidence_id, operations) is None

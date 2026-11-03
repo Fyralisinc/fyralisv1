@@ -13046,3 +13046,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL GF5 tests for pre-authorization hiding, explicit alert/dashboard
   release, narrowing, deselection, disconnect, generation fencing, restoration and missing-audience
   failure, plus shared authorization and Evidence-ledger regressions.
+
+## DEC-20261103-499 — Persist only exact Grafana lifecycle facts and never infer deletion from absence
+
+- Status: accepted for GF6-local under the requesting project/change owner's standing authorization
+  to continue the accepted Grafana plan on 2026-11-03. Provider access, context retrieval, telemetry,
+  deployed composition, model egress and Think remain later gates.
+- Context: webhook revisions and bounded polls have different ordering, while a missing annotation or
+  configuration item may mean filtering, pagination, permissions or transient provider behavior.
+- Decision: persist one immutable, installation-generation-fenced revision journal and monotonic head
+  per exact alert occurrence, annotation or selected configuration resource. Alert resolution is
+  terminal. Same-version/different-content conflicts fail closed; semantic repeats and restart replay
+  are idempotent. Parent changes are durable moves. Deletion requires an exact provider event;
+  complete-inventory absence is reported but creates no mutation. Exact annotation deletion projects
+  into the shared lifecycle authorization controls so retained Evidence is hidden.
+- Consequences: GF7 can build current context only from proven heads, without interpreting list
+  absence. Configuration deletions retain history but create no new Evidence or Think work.
+- Evidence: disposable-PostgreSQL GF6 tests covering webhook/poll mapping, terminal resolution,
+  correction, move, exact deletion, ambiguity, conflict, generation fencing and restart replay.
