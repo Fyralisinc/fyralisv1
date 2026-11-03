@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- GF0 now proposes, but does not yet authorize, Grafana as a company operational-signal source.
+  The documentation separates exact Grafana-managed alert transitions and selected annotations from
+  a deterministic operational context map and disabled-by-default bounded telemetry retrieval.
+  Metrics/logs/traces remain in their source backends; Cloud-only IRM/SLO capabilities, provider
+  access, code, schemas, models and Think are unchanged pending owner review.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -24731,3 +24736,37 @@ for changed code. Architecture and contract snapshots pass. All database-backed 
 against an isolated disposable pgvector/PostgreSQL instance, which was removed afterward. The
 opt-in representative mixed-content load gate also passes. No Google credential, provider content,
 model or Think path was used.
+
+## 2026-11-03 — proposed Grafana source architecture separates signals from operational context
+
+GF0 documents Grafana as a proposed company operational source without importing the donor's
+generic annotation/webhook path. The portable core treats exact Grafana-managed firing/resolved
+transitions and selected annotations as attributed signals. Selected folders, dashboards, panels,
+alert rules, data sources and saved queries form a small versioned operational context map rather
+than ordinary Think-triggering Evidence. Metrics, logs and traces remain in their existing
+backends; an authorized retrieval may later execute only a current pre-approved saved query through
+Grafana under hard time, response and concurrency limits.
+
+The plan keeps Grafana Cloud IRM/SLO and historical alert state as optional capability packs,
+requires exact-body HMAC with a timestamp for live notifications, states that webhook notification
+groups/repeats are not canonical events, and fails closed on incomplete rule identity or access.
+It proposes a typed manifest before any generic graph database and a Prometheus/Mimir query profile
+before separately justified Loki, Tempo or plugin support.
+
+Lifecycle accounting:
+
+- Added: one documentation-only Grafana source architecture and staged provider-free/live proof
+  sequence.
+- Modified: the product execution plan and current-position/journey record identify GF0 as
+  proposed, not selected or complete.
+- Superseded: no active V1 path. The donor's shallow generic Grafana source remains read-only audit
+  material and is proposed for replacement only if GF0 is accepted.
+- Retired or deleted: nothing.
+- Preserved: every existing connector, schema, migration, receipt, Evidence/Object/access/readiness
+  writer, retrieval route, Think batcher and Fyralis operator-observability Grafana deployment.
+- No change: source code, dependencies, configuration, tests, credentials, provider access,
+  production infrastructure, model behavior and Think.
+
+Validation: official current Grafana documentation was reconciled with the proposed contracts,
+repository-local links resolve, Markdown structure and whitespace checks pass, and the complete
+documentation diff was reviewed. No provider, credential, telemetry, database or model was used.

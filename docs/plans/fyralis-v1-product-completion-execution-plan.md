@@ -785,6 +785,14 @@ Current Telegram API/content terms also make legal/provider-terms review and exa
 a hard prerequisite for any live Telegram-to-Think route. The complete proposed gate sequence is in
 [`fyralis-v1-telegram-ingestion-plan.md`](fyralis-v1-telegram-ingestion-plan.md).
 
+GF0 now proposes Grafana as an additional operational source, pending project/change-owner review.
+The portable core separates alert/annotation Evidence from a small exact operational context map
+and from disabled-by-default bounded telemetry retrieval. It deliberately does not ingest whole
+metric/log/trace stores, infer a CMDB from labels or require Grafana Cloud-only IRM/SLO features.
+The proposed source, access, lifecycle, context and proof sequence is in
+[`fyralis-v1-grafana-ingestion-plan.md`](fyralis-v1-grafana-ingestion-plan.md). GF0 is documentation
+only and does not yet select or authorize a Grafana implementation boundary.
+
 Each selected source receives its own contract, fixtures, operation/access matrix, mock/load gate,
 approved live shadow, and local commit. A donor connector or generic REST fetcher is audit material,
 not evidence that the source is complete. Full-system P8 tests use the selected expanded set, not
@@ -1498,6 +1506,7 @@ fetchers or manifests alone do not meet this gate.
 | TG8b1-native — locally complete | Official TDLib supply chain and bounded JSON ABI | Exact official commit/archive, Debian image, Linux AMD64 target and locally built library are pinned; cold build, ELF/dependency, version and correlated bounded send/receive probes pass without provider access |
 | TG8b2a-adapter — locally complete | Official TDLib exact-response adapter/session core | Preserve official native reply/update bytes before translation; prove private encrypted-session bootstrap/reuse, strict bounded process translation, selected-dialog filtering and rich message/edit/delete parity locally without provider access |
 | TG8b2b-owner — locally complete | Official TDLib executable owner and interactive authorization | One strict line-framed owner resolves referenced secrets only inside the process, loads the pinned library, reuses the private encrypted session root and drives QR/phone/code/password actions without secret logging. Provider-free loop restart and logical session-root reuse pass; real native session restart is reserved for the separately approved provider test |
+| GF0 — proposed | Grafana operational-signal and bounded-context architecture | Grafana-managed alert transitions and annotations are separated from a deterministic operational context map and saved-query-only telemetry snapshots; pending owner review, with no source code/provider/model authority |
 | C17B…N | Remaining owner-selected additional V1 source rows | Same complete source certification factory; expanded set fixed before P8 |
 | C18 | Object-resolution semantic hardening | Governed aliases, ambiguity, merge/split/correction, quality and load matrix |
 | C19 | Observability, load, backup/PITR, recovery, N/N-1 | Exact expanded-source release-candidate operational gate |
