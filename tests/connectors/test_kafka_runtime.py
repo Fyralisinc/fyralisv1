@@ -67,7 +67,14 @@ class FakeProducer:
             raise BufferError
         self.requests.append(values)
         self.pending.append(
-            (values["on_delivery"], FakeProducedMessage(values["topic"], values["key"]))
+            (
+                values["on_delivery"],
+                FakeProducedMessage(
+                    values["topic"],
+                    values["key"],
+                    partition=values.get("partition", 2),
+                ),
+            )
         )
 
     def poll(self, _timeout: float) -> int:
@@ -252,6 +259,37 @@ def test_publish_returns_only_callback_confirmed_broker_metadata() -> None:
         "failed_deliveries": 0,
         "queue_full_retries": 1,
     }
+
+
+def test_raw_publish_can_pin_distinct_capture_keys_to_one_trusted_partition() -> None:
+    client = FakeProducer()
+    publisher = KafkaConfirmedPublisher(_config(topic_partitions=7), producer=client)
+
+    first = publisher.publish_confirmed(
+        stream_name=RAW_TOPIC,
+        message_key="a" * 64,
+        partition_key="c" * 64,
+        message=MESSAGE,
+    )
+    second = publisher.publish_confirmed(
+        stream_name=RAW_TOPIC,
+        message_key="b" * 64,
+        partition_key="c" * 64,
+        message=MESSAGE,
+    )
+
+    expected_partition = int("c" * 64, 16) % 7
+    assert first.message_key != second.message_key
+    assert first.partition == second.partition == expected_partition
+    assert client.requests[0]["partition"] == expected_partition
+    assert client.requests[1]["partition"] == expected_partition
+    with pytest.raises(KafkaAdapterError, match="partition key"):
+        publisher.publish_confirmed(
+            stream_name=RAW_TOPIC,
+            message_key=KEY,
+            partition_key="not-a-digest",
+            message=MESSAGE,
+        )
 
 
 def test_kafka_readiness_checks_are_bounded_and_require_owned_topics() -> None:
@@ -539,6 +577,37 @@ def test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift() ->
     wrong_replicas = FakeAdmin(set(all_ingestion_topics_v1()), replica_count=2)
     with pytest.raises(KafkaTopicDrift, match="replication"):
         provision_ingestion_topics_v1(_config(), admin=wrong_replicas)
+
+
+@pytest.mark.skipif(
+    os.environ.get("FYRALIS_KAFKA_INTEGRATION") != "1",
+    reason="set FYRALIS_KAFKA_INTEGRATION=1 with the disposable local broker",
+)
+def test_disposable_kafka_partition_affinity_keeps_unique_records_ordered_together() -> None:
+    configuration = _config(
+        bootstrap_servers=os.environ.get("FYRALIS_KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092"),
+        publish_timeout_seconds=10,
+    )
+    provision_ingestion_topics_v1(configuration)
+    publisher = KafkaConfirmedPublisher(configuration)
+    try:
+        first = publisher.publish_confirmed(
+            stream_name=RAW_TOPIC,
+            message_key="1" * 64,
+            partition_key="c" * 64,
+            message=b'{"capture":1}',
+        )
+        second = publisher.publish_confirmed(
+            stream_name=RAW_TOPIC,
+            message_key="2" * 64,
+            partition_key="c" * 64,
+            message=b'{"capture":2}',
+        )
+        assert first.message_key != second.message_key
+        assert first.partition == second.partition
+        assert second.offset == first.offset + 1
+    finally:
+        publisher.close()
 
 
 @pytest.mark.skipif(

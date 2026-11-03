@@ -694,7 +694,11 @@ class NotionGovernedAcquisitionWorker:
                 self.after_stage("capture_prepared")
             if attempt.receipt is None:
                 receipt = capture_raw_page_v3(
-                    command, page, objects=self.objects, broker=self.broker
+                    command,
+                    page,
+                    objects=self.objects,
+                    broker=self.broker,
+                    partition_key=_partition_key(self.installation, resource),
                 )
                 self.state.record_custody(self.installation, lease, command, receipt, now=now)
             if self.after_stage is not None:
@@ -1054,6 +1058,31 @@ def _capture_id(
         separators=(",", ":"),
     ).encode()
     return hashlib.sha256(basis).hexdigest()[:32]
+
+
+def _partition_key(
+    installation: AcquisitionInstallationV1,
+    resource: AcquisitionResourceV1,
+) -> str:
+    if resource.resource_id.startswith("data_source/"):
+        aggregate_kind = "data_source"
+        aggregate_id = _parse_data_source_resource(resource.resource_id)[0]
+    else:
+        aggregate_kind = "page"
+        aggregate_id = _parse_resource(resource.resource_id)[0]
+    basis = json.dumps(
+        {
+            "aggregate_id": aggregate_id,
+            "aggregate_kind": aggregate_kind,
+            "connector_installation_id": installation.connector_installation_id,
+            "generation": installation.installation_generation,
+            "source_instance_id": installation.source_instance_id,
+            "tenant_id": installation.tenant_id,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    return hashlib.sha256(basis).hexdigest()
 
 
 def _parse_resource(value: str) -> tuple[str, int | None, str | None]:

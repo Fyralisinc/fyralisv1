@@ -8025,3 +8025,15 @@ coordinator would be wire-compatible while changing transaction, routing and can
 Future guardrail: first prove that a new adapter reproduces existing candidate bytes exactly, then
 keep it unregistered until the complete aggregate boundary is preserved. Treat source assertions
 used only to select trusted authority as wire metadata, not as new canonical Evidence attributes.
+
+## LRN-20261103-INGESTION-209 — Idempotency identity and aggregate ordering are different keys
+
+A unique capture key is appropriate for object identity, duplicate detection and audit, but hashing
+every capture independently across Kafka partitions destroys the relative order required to build a
+multi-page aggregate. Forcing the entire source topic onto one partition restores order by removing
+useful parallelism.
+
+Future guardrail: keep the immutable capture identity as the broker record key and introduce a
+separate trusted partition-affinity key only when a proven aggregate requires it. Derive affinity
+from tenant-isolated installation authority plus the smallest complete aggregate identity, validate
+it strictly and retain the broker-confirmed partition and offset as delivery evidence.

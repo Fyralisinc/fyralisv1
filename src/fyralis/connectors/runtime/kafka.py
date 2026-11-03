@@ -205,12 +205,20 @@ class KafkaConfirmedPublisher:
         _check_topics_ready(self._producer, self._configuration, topics)
 
     def publish_confirmed(
-        self, *, stream_name: str, message_key: str, message: bytes
+        self,
+        *,
+        stream_name: str,
+        message_key: str,
+        message: bytes,
+        partition_key: str | None = None,
     ) -> RawBrokerReceiptV1:
         if stream_name not in _topics_for_stage("raw"):
             raise KafkaAdapterError("Kafka raw broker requires a raw topic")
         topic, partition, offset, digest = self._publish(
-            stream_name=stream_name, message_key=message_key, message=message
+            stream_name=stream_name,
+            message_key=message_key,
+            message=message,
+            partition_key=partition_key,
         )
         return RawBrokerReceiptV1(
             stream_name=topic,
@@ -245,12 +253,20 @@ class KafkaConfirmedPublisher:
         )
 
     def _publish(
-        self, *, stream_name: str, message_key: str, message: bytes
+        self,
+        *,
+        stream_name: str,
+        message_key: str,
+        message: bytes,
+        partition_key: str | None = None,
     ) -> tuple[str, int, int, str]:
         self._publish_attempts += 1
         try:
             result = self._publish_once(
-                stream_name=stream_name, message_key=message_key, message=message
+                stream_name=stream_name,
+                message_key=message_key,
+                message=message,
+                partition_key=partition_key,
             )
         except KafkaAdapterError:
             self._failed_deliveries += 1
@@ -259,7 +275,12 @@ class KafkaConfirmedPublisher:
         return result
 
     def _publish_once(
-        self, *, stream_name: str, message_key: str, message: bytes
+        self,
+        *,
+        stream_name: str,
+        message_key: str,
+        message: bytes,
+        partition_key: str | None = None,
     ) -> tuple[str, int, int, str]:
         if self._closed:
             raise KafkaAdapterError("Kafka publisher is closed")
@@ -269,6 +290,11 @@ class KafkaConfirmedPublisher:
             character not in "0123456789abcdef" for character in message_key
         ):
             raise KafkaAdapterError("Kafka message key is invalid")
+        if partition_key is not None and (
+            len(partition_key) != 64
+            or any(character not in "0123456789abcdef" for character in partition_key)
+        ):
+            raise KafkaAdapterError("Kafka partition key is invalid")
         if not isinstance(message, bytes) or len(message) > self._configuration.max_message_bytes:
             raise KafkaAdapterError("Kafka message exceeds the configured boundary")
 
@@ -280,12 +306,21 @@ class KafkaConfirmedPublisher:
         deadline = time.monotonic() + self._configuration.publish_timeout_seconds
         while True:
             try:
-                self._producer.produce(
-                    topic=stream_name,
-                    key=message_key.encode("ascii"),
-                    value=message,
-                    on_delivery=delivered,
-                )
+                if partition_key is None:
+                    self._producer.produce(
+                        topic=stream_name,
+                        key=message_key.encode("ascii"),
+                        value=message,
+                        on_delivery=delivered,
+                    )
+                else:
+                    self._producer.produce(
+                        topic=stream_name,
+                        key=message_key.encode("ascii"),
+                        value=message,
+                        partition=(int(partition_key, 16) % self._configuration.topic_partitions),
+                        on_delivery=delivered,
+                    )
                 break
             except BufferError:
                 self._queue_full_retries += 1

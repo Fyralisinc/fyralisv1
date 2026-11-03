@@ -8,9 +8,11 @@ dated journey entries are append-only and preserve what happened, including mist
 - Last updated: 2026-11-03
 - Notion governed page, data-source and attachment capture now writes timestamped V3 custody. The
   first prepared acquisition time and next-eligibility intent survive retry; both document delivery
-  binders accept current V3 plus historical V2. Its pure shared-envelope section adapter still
-  reproduces existing candidate bytes and remains unregistered. Complete-document section emission,
-  aggregate commit, source-row admission and deployed composition remain absent.
+  binders accept current V3 plus historical V2. Every page family or selected data-source family now
+  receives one trusted Kafka partition-affinity key while each capture keeps its unique idempotency
+  key, preserving scalable aggregate order across the three-partition topic. Its pure shared-envelope
+  section adapter remains unregistered. Complete-document reconstruction, aggregate commit,
+  source-row admission and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -25832,3 +25834,33 @@ skipped because `FYRALIS_NOTION_DATABASE_LOAD=1` was not set. The service and da
 afterward. Architecture, public contracts, strict typing, lint and diff checks pass. No provider
 credential, external service, model or production infrastructure was used. `learnings.md` is
 unchanged because the reusable retry rule is already recorded by LRN-204.
+
+## 2026-11-03 — Notion aggregate order no longer depends on a partition-zero fake
+
+The existing Notion inventory requires all pages in a complete document or data-source-row capture
+to share one Kafka partition and comparable offsets. The real raw topic has three partitions, but
+generic custody used each unique capture identity as the partitioning key; the in-memory broker
+always returned partition zero and hid the mismatch.
+
+Lifecycle accounting:
+
+- Added: one optional strict partition-affinity argument at the raw broker boundary, deterministic
+  Kafka partition selection, partition-aware fake offsets and page/data-source affinity tests.
+- Modified: Notion V3 custody now derives affinity from trusted tenant, source, installation,
+  generation and the selected page or data-source family.
+- Superseded: the accidental assumption that a unique idempotency key also supplies aggregate
+  ordering. Capture identity remains unchanged and authoritative for object/message identity.
+- Preserved: V1/V2 custody behavior, default V3 behavior for every other source, raw message bytes,
+  object keys, receipt validation, topic partition count and broker-confirmed partition/offsets.
+- Retired or deleted: no schema, migration, receipt, topic or historical compatibility path.
+- No change: Notion provider requests, aggregate reconstruction, canonical document writes, access,
+  Objects, route release, deployed composition, models or Think.
+- Remaining: consume the now-co-partitioned V3 family into a complete cursor/revision-consistent
+  document set and invoke the existing aggregate document transaction exactly once.
+
+Focused raw-custody and Kafka regressions pass, including two distinct record keys confirmed on one
+partition at consecutive offsets by a disposable three-partition Kafka broker. Twenty-four governed
+Notion page/data-source worker tests pass against fresh disposable pgvector/PostgreSQL. Both services
+and their volumes are removed afterward. Architecture, public contracts, strict runtime/Notion
+typing, scoped formatting and lint pass. No provider credential, model or production infrastructure
+was used.

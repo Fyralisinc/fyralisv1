@@ -13529,3 +13529,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: fresh disposable pgvector/PostgreSQL tests prove prepare-before-custody restart,
   post-custody restart, exact timestamp/schedule reuse, page/data-source pagination, attachment
   custody and V2/V3 binder compatibility across the complete Notion regression suite.
+
+## DEC-20261103-522 — Separate raw capture identity from Notion aggregate partition affinity
+
+- Status: accepted for the provider-free C17-backbone-notion-affinity-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Complete document
+  reconstruction, aggregate commit, deployed Kafka qualification and Think remain unapproved.
+- Context: Notion inventory requires metadata, descendants and attachments for one page—or query,
+  row and property resources for one selected data source—to share an ordered delivery partition.
+  The configured raw topic has three partitions, while generic custody previously used each unique
+  capture identity as the Kafka key. Local partition-zero fakes therefore concealed that related
+  resources could scatter across production partitions. Making the entire topic single-partitioned
+  would preserve order by sacrificing tenant and document parallelism.
+- Decision: retain the unique capture identity as the Kafka record/message key and raw-object key.
+  Add an optional strict 64-hex partition-affinity key to the raw broker boundary. The Kafka adapter
+  maps it deterministically onto the configured partition count while leaving the record key
+  unchanged. Notion derives the key only from trusted tenant, source, installation, generation and
+  either selected page ID or selected data-source ID. Other sources keep existing partitioning.
+- Consequences: captures remain independently idempotent and auditable, while every resource needed
+  for one Notion aggregate is ordered together without serializing unrelated pages, data sources or
+  tenants. The confirmed receipt remains authoritative for actual partition/offset. This boundary
+  does not itself reconstruct an aggregate or change canonical Evidence behavior.
+- Evidence: unit and disposable three-partition Kafka tests prove distinct record keys map to one
+  requested partition at consecutive offsets and reject malformed affinity. Raw-custody tests prove
+  receipt identity remains capture-specific. Fresh PostgreSQL worker tests prove all selected-page
+  descendants and all query/row descendants of one selected data source receive one non-null key.

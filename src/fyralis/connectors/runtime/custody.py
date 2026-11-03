@@ -46,7 +46,12 @@ class RawObjectStore(Protocol):
 
 class RawBroker(Protocol):
     def publish_confirmed(
-        self, *, stream_name: str, message_key: str, message: bytes
+        self,
+        *,
+        stream_name: str,
+        message_key: str,
+        message: bytes,
+        partition_key: str | None = None,
     ) -> RawBrokerReceiptV1: ...
 
 
@@ -168,6 +173,7 @@ def capture_raw_page_v3(
     *,
     objects: RawObjectStore,
     broker: RawBroker,
+    partition_key: str | None = None,
 ) -> RawCustodyReceiptV3:
     digest = hashlib.sha256(page.raw_response).hexdigest()
     if page.installation_generation != command.installation_generation:
@@ -196,6 +202,7 @@ def capture_raw_page_v3(
         stream_name=command.stream_name,
         message_key=identity_digest,
         message=message,
+        partition_key=partition_key,
     )
     if (
         broker_receipt.stream_name != command.stream_name

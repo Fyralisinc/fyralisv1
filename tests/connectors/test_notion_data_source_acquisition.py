@@ -25,12 +25,35 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
+    RawBrokerReceiptV1,
     RawCaptureMessageV3,
 )
 from fyralis.foundation import AccessLabel
 from tests.connectors.test_source_http import mock_source
 
 NOW = datetime(2026, 10, 1, 18, 0, tzinfo=UTC)
+
+
+class RecordingRawBroker(InMemoryRawBroker):
+    def __init__(self) -> None:
+        super().__init__(partition_count=7)
+        self.partition_keys: list[str | None] = []
+
+    def publish_confirmed(
+        self,
+        *,
+        stream_name: str,
+        message_key: str,
+        message: bytes,
+        partition_key: str | None = None,
+    ) -> RawBrokerReceiptV1:
+        self.partition_keys.append(partition_key)
+        return super().publish_confirmed(
+            stream_name=stream_name,
+            message_key=message_key,
+            message=message,
+            partition_key=partition_key,
+        )
 
 
 def _authority(*, generation: int = 4) -> NotionDataSourceAuthorityV1:
@@ -650,7 +673,7 @@ def test_governed_data_source_custodies_query_rows_and_nested_blocks(
                 continue
             state.register_resource(resource, now=NOW)
         objects = InMemoryRawObjectStore()
-        broker = InMemoryRawBroker()
+        broker = RecordingRawBroker()
         worker = NotionGovernedAcquisitionWorker(
             state=state,
             installation=installation,
@@ -694,6 +717,8 @@ def test_governed_data_source_custodies_query_rows_and_nested_blocks(
         "notion_data_source_block_children",
         "notion_data_source_page_metadata",
     )
+    assert len(set(broker.partition_keys)) == 1
+    assert broker.partition_keys[0] is not None
     assert all(objects.read(item.object_key) for item in messages)
 
 

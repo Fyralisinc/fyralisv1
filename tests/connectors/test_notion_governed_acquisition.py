@@ -24,6 +24,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
+    RawBrokerReceiptV1,
     RawCaptureMessageV3,
 )
 from fyralis.foundation import AccessLabel
@@ -31,6 +32,28 @@ from tests.connectors.test_source_http import mock_source
 
 NOW = datetime(2026, 10, 1, 16, 0, tzinfo=UTC)
 FIXTURES = Path(__file__).parent / "fixtures" / "notion" / "trial_v1"
+
+
+class RecordingRawBroker(InMemoryRawBroker):
+    def __init__(self) -> None:
+        super().__init__(partition_count=7)
+        self.partition_keys: list[str | None] = []
+
+    def publish_confirmed(
+        self,
+        *,
+        stream_name: str,
+        message_key: str,
+        message: bytes,
+        partition_key: str | None = None,
+    ) -> RawBrokerReceiptV1:
+        self.partition_keys.append(partition_key)
+        return super().publish_confirmed(
+            stream_name=stream_name,
+            message_key=message_key,
+            message=message,
+            partition_key=partition_key,
+        )
 
 
 def _fixture(name: str) -> bytes:
@@ -129,7 +152,7 @@ def test_governed_notion_custodies_complete_nested_block_pagination(connection_f
         for resource in notion_selected_page_resources_v1(installation, authority=authority):
             state.register_resource(resource, now=NOW)
         objects = InMemoryRawObjectStore()
-        broker = InMemoryRawBroker()
+        broker = RecordingRawBroker()
         worker = NotionGovernedAcquisitionWorker(
             state=state,
             installation=installation,
@@ -171,6 +194,8 @@ def test_governed_notion_custodies_complete_nested_block_pagination(connection_f
     assert tuple(item.captured_at for item in messages) == tuple(
         NOW + timedelta(microseconds=step) for step in range(4)
     )
+    assert len(set(broker.partition_keys)) == 1
+    assert broker.partition_keys[0] is not None
     assert all(objects.read(item.object_key) for item in messages)
 
 

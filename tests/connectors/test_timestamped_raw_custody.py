@@ -40,13 +40,17 @@ def _page() -> Page:
     return Page(7, content, hashlib.sha256(content).hexdigest())
 
 
-def _command(*, captured_at: datetime) -> RawCaptureCommandV3:
+def _command(
+    *,
+    captured_at: datetime,
+    capture_id: str = "0123456789abcdef0123456789abcdef",
+) -> RawCaptureCommandV3:
     return RawCaptureCommandV3(
         tenant_id=TenantId("tenant-timestamped-custody"),
         source_instance_id=SourceInstanceId("jira:synthetic"),
         connector_installation_id="installation-synthetic",
         installation_generation=7,
-        capture_id="0123456789abcdef0123456789abcdef",
+        capture_id=capture_id,
         captured_at=captured_at,
         ingress_kind="jira_issues",
         resource_kind="jira_project_issues",
@@ -74,6 +78,39 @@ def test_v3_custody_preserves_one_canonical_acquisition_timestamp() -> None:
     assert raw_broker_message_bytes_v3(receipt) == broker.messages[0]
     assert deserialize_raw_capture_message(broker.messages[0]) == message
     assert objects.write_count == broker.publish_count == 1
+
+
+def test_v3_custody_separates_capture_identity_from_partition_affinity() -> None:
+    instant = datetime(2026, 11, 3, 9, 15, tzinfo=UTC)
+    first = _command(captured_at=instant)
+    second = _command(
+        captured_at=instant + timedelta(microseconds=1),
+        capture_id="fedcba9876543210fedcba9876543210",
+    )
+    broker = InMemoryRawBroker(partition_count=7)
+    objects = InMemoryRawObjectStore()
+
+    first_receipt = capture_raw_page_v3(
+        first,
+        _page(),
+        objects=objects,
+        broker=broker,
+        partition_key="c" * 64,
+    )
+    second_receipt = capture_raw_page_v3(
+        second,
+        _page(),
+        objects=objects,
+        broker=broker,
+        partition_key="c" * 64,
+    )
+
+    assert first_receipt.broker_receipt.message_key == raw_capture_identity_digest_v3(first)
+    assert second_receipt.broker_receipt.message_key == raw_capture_identity_digest_v3(second)
+    assert first_receipt.broker_receipt.message_key != second_receipt.broker_receipt.message_key
+    assert first_receipt.broker_receipt.partition == second_receipt.broker_receipt.partition
+    assert first_receipt.broker_receipt.offset == 0
+    assert second_receipt.broker_receipt.offset == 1
 
 
 def test_v3_capture_timestamp_is_strict_and_not_part_of_capture_identity() -> None:
