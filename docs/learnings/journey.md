@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF7-local now bind one disabled-by-default installation to an exact organization,
+- Grafana GF1–GF8a-local now bind one disabled-by-default installation to an exact organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
   in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
@@ -27,7 +27,10 @@ dated journey entries are append-only and preserve what happened, including mist
   references and explicit configured audiences. It derives only exact folder containment and
   rule-to-dashboard/panel-coordinate links, then filters access before bounded traversal. Query
   bodies, data sources, saved-query execution, deployed workers, provider access and Think remain
-  absent.
+  absent. Trusted application code can now accept only already-resolved visible Evidence IDs,
+  verify their immutable authority fence, derive the exact map origin without caller-selected
+  provider coordinates and return access-filtered configuration plus inert credential-free
+  runbook coordinates. No model tool or Think wiring exists.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -25041,3 +25044,37 @@ Validation: focused GF7 and broader Grafana contract/normalization/lifecycle/aut
 tests pass against disposable pgvector PostgreSQL with no skips. Ruff, strict source mypy,
 architecture boundaries and public-contract snapshots pass. No provider, credential, model call,
 migration or Think activation was used.
+
+## 2026-11-03 — Grafana GF8a-local derives context origins from currently visible Evidence
+
+GF8a adds one trusted application resolver above the GF7 manifest. The strict request carries only
+canonical Evidence IDs after model-visible handles have been resolved by the existing runtime. It
+cannot carry a tenant, source, installation, node, query, time range or result limit. The resolver
+reads each item through ordinary current Evidence visibility, verifies its source/organization and
+immutable Grafana authority fence, derives the alert-rule or annotation dashboard/panel origin from
+canonical attributes, and invokes GF7 access-first traversal with a trusted fixed ceiling.
+
+Runbook annotations may be returned only as inert untrusted coordinates after current node access.
+Malformed URLs and URLs containing userinfo, query strings, fragments or control characters are
+omitted and never fetched.
+
+Lifecycle accounting:
+
+- Added: the strict context-need/origin/runbook/result contracts, trusted resolver and focused
+  current-visibility, authority-drift, origin-derivation and request-injection tests.
+- Modified: the governing plan and current implementation record mark GF8a complete locally.
+- Superseded: the GF7 state where callers had to supply a map node directly. The GF7 pure traversal
+  remains the sole context selector and is not duplicated.
+- Retired or deleted: nothing; no model tool, provider client, query executor or compatibility path
+  was introduced.
+- Preserved: canonical Evidence, current authorization, lifecycle heads, manifest semantics,
+  downstream batching, migrations, every other connector and Think.
+- No change: database schema, dependencies, provider access, telemetry, workers, model prompts or
+  production configuration.
+- Remaining: GF8b owns typed saved-query capture, qualified Prometheus/Mimir execution and exact
+  query snapshot custody. Handle-to-ID composition remains with the existing trusted runtime and
+  is not a new Grafana model surface.
+
+Validation: focused GF8a plus all Grafana connector/app/adapter and architecture tests pass against
+disposable pgvector PostgreSQL with no skips. Ruff, strict source mypy and public-contract checks
+pass. No provider, credential, model call, migration or Think activation was used.

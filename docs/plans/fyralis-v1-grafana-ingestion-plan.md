@@ -416,6 +416,16 @@ Trusted Fyralis code then:
 
 No arbitrary model-generated PromQL, LogQL, SQL, TraceQL, URL or plugin payload is executed.
 
+GF8a-local implements steps 1–3 for configuration context only. Its strict internal request accepts
+only one to sixteen canonical Evidence IDs after the existing runtime has resolved any issued model
+handles; it accepts no tenant, source, installation, node, query, time range or result-limit field.
+Trusted application code reads every Evidence item through current visibility, verifies its
+immutable Grafana authority fence against the current installation, derives the rule/dashboard/
+panel origin from canonical attributes and traverses the authorized GF7 manifest under a trusted
+fixed ceiling. Credential-free absolute runbook URLs may be returned as inert untrusted coordinates;
+they are never fetched, and userinfo, query strings, fragments and malformed/control-bearing URLs
+are excluded. Steps 4–10 remain GF8b work and no model/Think wiring exists in GF8a.
+
 ### 9.2 Qualified query kinds
 
 The first executable query profile should be **Prometheus/Mimir range metrics**, because alert and
@@ -775,7 +785,7 @@ production capacity.
 | GF5-local — implemented | Installation/resource audience and current fail-closed authorization | Explicit rule/dashboard/organization-annotation audiences can release an exact occurrence only after current authority passes; narrowing/deselection/disconnect/generation changes hide stored Evidence and unknown access fails closed |
 | GF6-local — implemented | Complete alert/config/annotation lifecycle and reconciliation | Generation-fenced immutable heads retain exact webhook/poll transitions, terminal alert resolution, confirmed annotation deletion and resource moves/deletions; ambiguous absence is inert and restart replay is idempotent; no telemetry query |
 | GF7-local — implemented | Deterministic operational context map and authorized config retrieval | Lifecycle-verified folder/dashboard/rule heads, exact panel coordinates, authority-bound custody references, access-first bounded traversal and quality fixtures; no generic graph database or query inference |
-| GF8a-local | Trusted retrieval request and exact config/runbook context | Model cannot select tenant/origin/query; visible alert resolves only to authorized current map context |
+| GF8a-local — implemented | Trusted retrieval request and exact config/runbook context | Strict Evidence-ID-only internal request; current visibility and authority derive exact origin before authorized traversal; inert credential-free runbook coordinates only; no model wiring or query execution |
 | GF8b-local | Disabled-by-default bounded Prometheus/Mimir query profile | Saved-query-only execution, variable/time/cardinality/byte ceilings, exact query snapshot custody and no Evidence/Think trigger |
 | GF8c-later | Individually justified Loki, Tempo or additional data-source profiles | Separate redaction/access/load gates for each current product need; not required for GF8b |
 | GF9-local | Governed provider-free worker, recovery and representative load | End-to-end raw-to-authorized Evidence plus context retrieval, content-free load receipt and zero accidental Think/model calls |

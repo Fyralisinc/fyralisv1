@@ -13085,3 +13085,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic ordering, custody/generation/head validation, access-first traversal,
   bounds, move replacement, deletion rejection and no-query-inference tests plus Grafana and
   architecture regressions.
+
+## DEC-20261103-501 — Derive Grafana context origin from visible Evidence, never caller coordinates
+
+- Status: accepted for GF8a-local under the requesting project/change owner's standing authorization
+  to continue the accepted Grafana plan on 2026-11-03. Query execution, model wiring, provider
+  access, deployed operation and Think remain later gates.
+- Context: GF7 traversal accepts a node ID, but exposing that selector to a model or external caller
+  would allow probing unrelated rules, dashboards or panels even when the caller cited legitimate
+  Evidence.
+- Decision: the trusted application request accepts only canonical Evidence IDs after existing
+  runtime handle resolution. Read every item through current principal visibility, verify its exact
+  Grafana source, organization and immutable authority fence, then derive the current rule,
+  dashboard or panel origin from canonical adapter attributes. Keep the traversal ceiling in
+  trusted configuration. Return runbook links only as access-filtered inert coordinates and omit
+  credential-bearing or ambiguous URL forms.
+- Consequences: a caller may identify which already-issued Evidence motivates context, but cannot
+  select tenant/provider coordinates or execute a query. Organization-wide annotations without an
+  exact dashboard remain unsupported rather than gaining guessed context. GF8b can consume this
+  trusted origin but must add its own typed saved-query and telemetry controls.
+- Evidence: request extra-field rejection, visible alert and annotation derivation, runbook
+  sanitization, current-access denial and installation-generation authority-drift tests.

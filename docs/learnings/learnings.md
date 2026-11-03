@@ -7866,3 +7866,14 @@ Future guardrail: emit context edges only from typed provider-grounded identifie
 available after normalization. When richer relationships are needed, extend raw replay into a
 secret-reviewed typed contract and prove it with fixtures before adding the edge. Never reverse-
 engineer structure from a hash, title, label or naming convention.
+
+## LRN-20261103-INGESTION-194 — Evidence citation is not authority to choose provider coordinates
+
+A visible Evidence item may legitimately motivate extra context, but accepting a dashboard, panel
+or query alongside that citation would let the caller escape the Evidence's exact source scope.
+Checking the Evidence only after provider selection would be too late.
+
+Future guardrail: resolve issued handles to canonical Evidence inside trusted runtime code, read the
+Evidence through current visibility first, verify its immutable source authority, and derive every
+provider coordinate from canonical attributes. Keep limits and query templates trusted rather than
+request-selectable, and filter any related topology before traversal.
