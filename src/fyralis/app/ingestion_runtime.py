@@ -66,6 +66,35 @@ class PostgresConnectionFactoryV1:
             connect_timeout=self.connect_timeout_seconds,
         )
 
+    def check_ready(self) -> None:
+        with self() as connection:
+            if connection.execute("SELECT 1").fetchone() != (1,):
+                raise RuntimeError("PostgreSQL readiness check failed")
+
+
+@dataclass
+class _StartupDependencyReadinessV1:
+    checks: tuple[Callable[[], None], ...]
+    ready: bool = False
+
+    def __call__(self) -> bool:
+        if self.ready:
+            return True
+        try:
+            for check in self.checks:
+                check()
+        except Exception:
+            return False
+        self.ready = True
+        return True
+
+
+def _combined_readiness(
+    operational_readiness: Callable[[], bool],
+    dependencies: _StartupDependencyReadinessV1,
+) -> Callable[[], bool]:
+    return lambda: operational_readiness() and dependencies()
+
 
 def compose_concrete_raw_normalizer_role_process(
     environment: Mapping[str, str],
@@ -104,6 +133,18 @@ def compose_concrete_raw_normalizer_role_process(
             ),
         )
         resources.callback(publisher.close)
+        output_topics = tuple(
+            ingestion_topic_v1(stage, source)
+            for source in capabilities.sources
+            for stage in ("normalized", "control", "dlq")
+        )
+        dependencies = _StartupDependencyReadinessV1(
+            (
+                consumer.check_ready,
+                objects.check_ready,
+                lambda: publisher.check_ready(topics=output_topics),
+            )
+        )
         return compose_raw_normalizer_role_process(
             environment,
             capabilities=capabilities,
@@ -112,7 +153,7 @@ def compose_concrete_raw_normalizer_role_process(
             broker=KafkaNormalizationBroker(publisher),
             shutdown_requested=shutdown_requested,
             idle_wait=idle_wait,
-            readiness=readiness,
+            readiness=_combined_readiness(readiness, dependencies),
             close=resources.close,
         )
     except BaseException:
@@ -154,19 +195,23 @@ def compose_concrete_evidence_coordinator_role_process(
             ),
         )
         resources.callback(consumer.close)
+        connect = PostgresConnectionFactoryV1(
+            database_url,
+            connect_timeout_seconds=configuration.database_connect_timeout_seconds,
+        )
+        dependencies = _StartupDependencyReadinessV1(
+            (consumer.check_ready, connect.check_ready)
+        )
         return compose_evidence_coordinator_role_process(
             environment,
             capabilities=capabilities,
             consumer=consumer,
-            connect=PostgresConnectionFactoryV1(
-                database_url,
-                connect_timeout_seconds=configuration.database_connect_timeout_seconds,
-            ),
+            connect=connect,
             clock=clock,
             cluster_id=configuration.cluster_id,
             shutdown_requested=shutdown_requested,
             idle_wait=idle_wait,
-            readiness=readiness,
+            readiness=_combined_readiness(readiness, dependencies),
             close=resources.close,
         )
     except BaseException:

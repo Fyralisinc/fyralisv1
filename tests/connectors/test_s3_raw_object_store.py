@@ -14,6 +14,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     RawCaptureCommandV1,
     RawCustodyConflict,
+    RawCustodyError,
     RawObjectIntegrityError,
     RawObjectMissing,
     RawObjectPermissionDenied,
@@ -88,6 +89,11 @@ class FakeS3Client:
             "Metadata": stored["Metadata"],
         }
 
+    def head_bucket(self, **values: Any) -> dict[str, object]:
+        self.calls.append(("head-bucket", values))
+        self._fail()
+        return {"ResponseMetadata": {"HTTPStatusCode": 200}}
+
 
 def _configuration(**updates: object) -> S3RawObjectStoreConfig:
     values: dict[str, object] = {
@@ -111,6 +117,19 @@ def test_s3_configuration_is_strict_and_insecure_transport_requires_local_opt_in
         _configuration(server_side_encryption="aws:kms")
     with pytest.raises(ValidationError, match="only valid"):
         _configuration(server_side_encryption="AES256", kms_key_id="not-valid-here")
+
+
+def test_readiness_checks_the_configured_bucket_without_leaking_provider_details() -> None:
+    client = FakeS3Client()
+    store = S3RawObjectStore(_configuration(), client=client)
+
+    store.check_ready()
+
+    assert client.calls == [("head-bucket", {"Bucket": "fyralis-v1-raw"})]
+    client.failure = RuntimeError("provider response contained synthetic-secret")
+    with pytest.raises(RawCustodyError, match="raw object store request failed") as failed:
+        store.check_ready()
+    assert "synthetic-secret" not in str(failed.value)
 
 
 def test_create_is_conditional_and_verifies_content_metadata_and_encryption() -> None:
@@ -235,6 +254,7 @@ def test_missing_permissions_and_timeout_have_typed_content_free_failures() -> N
 def test_disposable_minio_create_duplicate_conflict_and_verified_read() -> None:
     store = S3RawObjectStore(_configuration())
     try:
+        store.check_ready()
         receipt = store.put_if_absent(KEY, BODY, DIGEST)
         assert receipt.content_digest == DIGEST
         assert store.put_if_absent(KEY, BODY, DIGEST) == receipt

@@ -201,6 +201,9 @@ class KafkaConfirmedPublisher:
             producer = Producer(values)
         self._producer = producer
 
+    def check_ready(self, *, topics: tuple[str, ...]) -> None:
+        _check_topics_ready(self._producer, self._configuration, topics)
+
     def publish_confirmed(
         self, *, stream_name: str, message_key: str, message: bytes
     ) -> RawBrokerReceiptV1:
@@ -403,6 +406,9 @@ class KafkaManualConsumer:
         self._consumer = consumer
         self._consumer.subscribe(list(topics), on_assign=self._on_assign, on_revoke=self._on_revoke)
 
+    def check_ready(self) -> None:
+        _check_topics_ready(self._consumer, self._configuration, tuple(sorted(self._topics)))
+
     def _on_assign(self, consumer: Any, partitions: Iterable[Any]) -> None:
         assigned = list(partitions)
         keys = {(item.topic, item.partition) for item in assigned}
@@ -576,6 +582,33 @@ def _topic_partition(topic: str, partition: int, offset: int) -> Any:
     except ImportError as error:  # pragma: no cover - packaging boundary
         raise KafkaAdapterError("Kafka runtime dependency is unavailable") from error
     return TopicPartition(topic, partition, offset)
+
+
+def _check_topics_ready(
+    client: Any,
+    configuration: KafkaRuntimeConfig,
+    topics: tuple[str, ...],
+) -> None:
+    allowed = set(all_ingestion_topics_v1())
+    if (
+        not topics
+        or len(topics) != len(set(topics))
+        or any(topic not in allowed for topic in topics)
+    ):
+        raise KafkaAdapterError("Kafka readiness topics are invalid")
+    try:
+        metadata = client.list_topics(timeout=configuration.admin_timeout_seconds)
+        available = set(metadata.topics)
+    except Exception as error:
+        raise KafkaAdapterError("Kafka readiness check failed") from error
+    if set(topics) - available:
+        raise KafkaTopicDrift("Kafka required topic is unavailable")
+    for topic in topics:
+        topic_error = getattr(metadata.topics[topic], "error", None)
+        if callable(topic_error):
+            topic_error = topic_error()
+        if topic_error is not None:
+            raise KafkaTopicDrift("Kafka required topic is unavailable")
 
 
 def provision_ingestion_topics_v1(

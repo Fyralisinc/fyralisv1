@@ -142,6 +142,9 @@ def test_raw_runtime_constructs_exact_source_topics_and_closes_in_reverse_order(
         def poll(self) -> None:
             return None
 
+        def check_ready(self) -> None:
+            return None
+
         def commit(self, _receipt: object) -> None:
             raise AssertionError("no delivery was polled")
 
@@ -154,6 +157,9 @@ def test_raw_runtime_constructs_exact_source_topics_and_closes_in_reverse_order(
 
         def read(self, _key: str) -> bytes:
             raise AssertionError("no delivery was polled")
+
+        def check_ready(self) -> None:
+            return None
 
         def close(self) -> None:
             events.append("close-objects")
@@ -169,6 +175,9 @@ def test_raw_runtime_constructs_exact_source_topics_and_closes_in_reverse_order(
 
         def close(self) -> None:
             events.append("close-publisher")
+
+        def check_ready(self, *, topics: tuple[str, ...]) -> None:
+            assert topics
 
     monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
     monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", Objects)
@@ -296,6 +305,118 @@ def test_postgres_factory_reads_secret_at_connection_time_and_applies_timeout(
     ]
 
 
+def test_postgres_readiness_executes_bounded_query_and_closes_connection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[object] = []
+
+    class Result:
+        def fetchone(self) -> tuple[int]:
+            events.append("fetch")
+            return (1,)
+
+    class Connection:
+        def __enter__(self) -> Connection:
+            events.append("enter")
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            events.append("close")
+
+        def execute(self, statement: str) -> Result:
+            events.append(("execute", statement))
+            return Result()
+
+    monkeypatch.setattr(
+        "fyralis.app.ingestion_runtime.psycopg.connect",
+        lambda *_args, **_kwargs: Connection(),
+    )
+    factory = PostgresConnectionFactoryV1(
+        lambda: "postgresql://synthetic@db/fyralis", connect_timeout_seconds=7
+    )
+
+    factory.check_ready()
+
+    assert events == ["enter", ("execute", "SELECT 1"), "fetch", "close"]
+
+
+def test_raw_runtime_recovers_dependency_readiness_and_latches_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[str] = []
+    consumer_attempts = iter((False, True))
+
+    class Consumer:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def check_ready(self) -> None:
+            events.append("consumer-ready")
+            if not next(consumer_attempts):
+                raise RuntimeError("broker unavailable")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    class Objects:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def check_ready(self) -> None:
+            events.append("objects-ready")
+
+        def close(self) -> None:
+            events.append("close-objects")
+
+    class Publisher:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def check_ready(self, *, topics: tuple[str, ...]) -> None:
+            assert topics == (
+                ingestion_topic_v1("normalized", "jira"),
+                ingestion_topic_v1("control", "jira"),
+                ingestion_topic_v1("dlq", "jira"),
+            )
+            events.append("publisher-ready")
+
+        def close(self) -> None:
+            events.append("close-publisher")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", Objects)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaConfirmedPublisher", Publisher)
+    monkeypatch.setattr(
+        "fyralis.app.ingestion_runtime.KafkaNormalizationBroker", lambda publisher: publisher
+    )
+
+    process = compose_concrete_raw_normalizer_role_process(
+        _environment(RuntimeRole.RAW_NORMALIZER, enabled=True),
+        capabilities=_capabilities(),
+        configuration=_raw_configuration(),
+        raw_transport_password=lambda: "raw-secret",
+        normalized_transport_password=lambda: "normalized-secret",
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "dependencies_unready"
+    assert process.probe(ProbeKind.READY).status == "ready"
+    assert process.probe(ProbeKind.READY).status == "ready"
+    process.run()
+
+    assert events == [
+        "consumer-ready",
+        "consumer-ready",
+        "objects-ready",
+        "publisher-ready",
+        "close-publisher",
+        "close-objects",
+        "close-consumer",
+    ]
+
+
 def test_evidence_runtime_subscribes_to_normalized_and_control_only(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -322,6 +443,9 @@ def test_evidence_runtime_subscribes_to_normalized_and_control_only(
             )
 
         def poll(self) -> None:
+            return None
+
+        def check_ready(self) -> None:
             return None
 
         def commit_durable(self, _receipt: object) -> None:
@@ -356,6 +480,59 @@ def test_evidence_runtime_subscribes_to_normalized_and_control_only(
             ("normalized", "control"),
             "normalized-secret",
         ),
+        "close-consumer",
+    ]
+
+
+def test_evidence_runtime_requires_kafka_and_database_before_ready(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[str] = []
+
+    class Consumer:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def check_ready(self) -> None:
+            events.append("kafka-ready")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    class Database:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def check_ready(self) -> None:
+            events.append("database-ready")
+            if events.count("database-ready") == 1:
+                raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.PostgresConnectionFactoryV1", Database)
+
+    process = compose_concrete_evidence_coordinator_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=True),
+        capabilities=_capabilities(),
+        configuration=_evidence_configuration(),
+        normalized_transport_password=lambda: "normalized-secret",
+        database_url=lambda: "postgresql://synthetic@db/fyralis",
+        clock=lambda: datetime(2026, 11, 3, tzinfo=UTC),
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "dependencies_unready"
+    assert process.probe(ProbeKind.READY).status == "ready"
+    assert process.probe(ProbeKind.READY).status == "ready"
+    process.run()
+
+    assert events == [
+        "kafka-ready",
+        "database-ready",
+        "kafka-ready",
+        "database-ready",
         "close-consumer",
     ]
 

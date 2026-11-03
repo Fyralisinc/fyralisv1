@@ -79,6 +79,14 @@ class FakeProducer:
     def flush(self, _timeout: float) -> int:
         return self.flush_remaining
 
+    def list_topics(self, *, timeout: float) -> object:
+        assert timeout == 30
+        return type(
+            "Metadata",
+            (),
+            {"topics": {topic: object() for topic in all_ingestion_topics_v1()}},
+        )()
+
 
 class FakeConsumedMessage(FakeProducedMessage):
     def __init__(
@@ -132,6 +140,14 @@ class FakeConsumer:
 
     def close(self) -> None:
         self.closed = True
+
+    def list_topics(self, *, timeout: float) -> object:
+        assert timeout == 30
+        return type(
+            "Metadata",
+            (),
+            {"topics": {topic: object() for topic in all_ingestion_topics_v1()}},
+        )()
 
 
 def _config(**updates: object) -> KafkaRuntimeConfig:
@@ -236,6 +252,34 @@ def test_publish_returns_only_callback_confirmed_broker_metadata() -> None:
         "failed_deliveries": 0,
         "queue_full_retries": 1,
     }
+
+
+def test_kafka_readiness_checks_are_bounded_and_require_owned_topics() -> None:
+    producer = FakeProducer()
+    publisher = KafkaConfirmedPublisher(_config(), producer=producer)
+    publisher.check_ready(topics=(NORMALIZED_TOPIC,))
+
+    consumer_client = FakeConsumer()
+    consumer = KafkaManualConsumer(
+        _config(), topics=(RAW_TOPIC,), group_id="normalizer-jira", consumer=consumer_client
+    )
+    consumer.check_ready()
+
+    producer.list_topics = lambda **_values: type("Metadata", (), {"topics": {}})()
+    with pytest.raises(KafkaTopicDrift, match="required topic"):
+        publisher.check_ready(topics=(NORMALIZED_TOPIC,))
+
+    consumer_client.list_topics = lambda **_values: type("Metadata", (), {"topics": {}})()
+    with pytest.raises(KafkaTopicDrift, match="required topic"):
+        consumer.check_ready()
+
+    producer.list_topics = lambda **_values: type(
+        "Metadata",
+        (),
+        {"topics": {NORMALIZED_TOPIC: type("Topic", (), {"error": object()})()}},
+    )()
+    with pytest.raises(KafkaTopicDrift, match="required topic"):
+        publisher.check_ready(topics=(NORMALIZED_TOPIC,))
 
 
 def test_publish_failure_timeout_and_shutdown_are_typed_and_content_free() -> None:
@@ -515,6 +559,8 @@ def test_disposable_kafka_confirmed_publish_manual_consume_and_commit() -> None:
         group_id="fyralis-c3-integration",
     )
     try:
+        publisher.check_ready(topics=(RAW_TOPIC, NORMALIZED_TOPIC))
+        consumer.check_ready()
         published = publisher.publish_confirmed(
             stream_name=RAW_TOPIC,
             message_key=KEY,

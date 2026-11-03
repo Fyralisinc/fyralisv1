@@ -7982,3 +7982,14 @@ failure immediately after preparation still rebuilt a conflicting command.
 Future guardrail: persist every value that defines a prepared capture before external custody and
 reload that exact command plus cursor intent on retry. Provider refetch may be necessary before raw
 custody exists, but it must complete the already-prepared identity rather than invent a new one.
+
+## LRN-20261103-INGESTION-205 — Lazy client construction is not dependency readiness
+
+Kafka, S3 and PostgreSQL client constructors can succeed without opening a usable broker, bucket or
+database path. Treating construction as readiness lets a process advertise ready before its first
+real operation, while probing on every item would turn availability checks into throughput work.
+
+Future guardrail: prove exact owned dependencies with bounded startup probes, retry while startup is
+closed and latch only after the complete set succeeds. Let later I/O failures escape to process
+supervision so a replacement process reruns the gate; do not add a per-delivery health round trip or
+an outer retry policy.

@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- The two concrete ingestion process factories now stay unready until bounded startup checks prove
+  their exact owned Kafka topics plus, respectively, the configured raw bucket or a fresh
+  PostgreSQL `SELECT 1`. A failed check retries without exposing provider detail; one complete
+  success latches for that process lifetime so no readiness round trip enters the delivery hot
+  path. The separately injected operational gate remains dynamic, runtime failures still escape to
+  supervision and CLI/Helm composition remains absent.
 - Jira's governed acquisition worker and sole admitted full-path capability now use raw custody V3.
   The producer persists one acquisition timestamp before custody, restart reuses that timestamp and
   next-eligibility intent, the raw normalizer reloads exact typed authority and derives
@@ -25624,3 +25630,33 @@ custodied-before-cursor restart, stable capture time, durable typed-authority re
 Evidence custody and exact pending-outcome replay. Jira normalization/reconciliation/coordinator,
 architecture and public-contract regressions, strict typing and scoped lint pass. The disposable
 database/container is removed. No live provider, real credential, model or Think path was used.
+
+## 2026-11-03 — Concrete ingestion readiness now proves owned dependencies
+
+The concrete process factories previously forwarded a caller readiness callback after constructing
+lazy Kafka, S3 and PostgreSQL clients. Construction could succeed while the actual broker topics,
+bucket or database were unavailable. Each enabled process now combines that dynamic operational
+gate with bounded checks of only its owned dependencies. Failed checks return unready and retry; a
+complete successful set latches for the lifetime of that process so no control-plane call enters the
+delivery hot path.
+
+Lifecycle accounting:
+
+- Added: public bounded readiness methods on the existing Kafka consumer/publisher and S3 raw store,
+  a PostgreSQL `SELECT 1` check and a private startup dependency gate in concrete composition.
+- Modified: the raw process checks exact input/output topics plus its configured bucket; the
+  Evidence process checks exact input topics plus a fresh database connection before advertising
+  ready. Focused adapter and composition tests cover failure, recovery and latching.
+- Superseded: caller-only readiness inside these two concrete factories. The injected operational
+  callback remains dynamic and is still required.
+- Preserved: adapter delivery behavior, worker durability/acknowledgement, rotating credential
+  loaders, resource cleanup, historical contracts and every disabled-default activation gate.
+- Retired or deleted: nothing; no compatibility lane or feature flag was introduced.
+- No change: schemas, migrations, provider clients, source capabilities, CLI/Helm wiring, role
+  grants, credentials, Object/readiness persistence, routes, model calls or Think.
+- Remaining: deployment composition and production infrastructure qualification stay in C19-C21.
+
+Validation: focused Kafka, S3 and concrete-process tests pass, including exact topic/bucket scope,
+content-free dependency failures, retry-to-success, startup latching and reverse-order cleanup.
+Strict typing and scoped lint pass. No provider, credential, model or production service was used.
+`todo.md` did not change because no new cleanup or deferral was created.

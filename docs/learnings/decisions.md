@@ -13404,3 +13404,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   instead of silently crossing custody versions. No deployed process receives this capability yet.
 - Evidence: provider-free crash tests cover failure immediately after prepare and after custody;
   full raw-to-Evidence replay reaches the same durable pending-grounding outcome after restart.
+
+## DEC-20261103-516 — Probe concrete ingestion dependencies once per process start
+
+- Status: accepted for the provider-free C17-backbone-readiness-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. Deployment binding and production
+  infrastructure remain unapproved.
+- Context: Kafka, S3 and PostgreSQL clients are lazy. Constructing them proved configuration shape
+  and resource ownership but did not prove that the broker topics, raw bucket or database were
+  reachable. Conversely, repeating remote metadata and bucket checks before every delivery would
+  put control-plane round trips in the ingestion hot path.
+- Decision: each concrete ingestion process performs bounded, content-free startup checks against
+  only its owned resources. The raw normalizer checks its exact input topics, configured bucket and
+  exact output topics; the Evidence coordinator checks its exact input topics and `SELECT 1` over a
+  fresh bounded PostgreSQL connection. Failed checks leave readiness closed and retry. One complete
+  success latches for that process lifetime, while the separately injected operational gate remains
+  dynamic. Runtime I/O errors continue to escape for process supervision, whose replacement process
+  repeats every dependency check.
+- Consequences: readiness now reflects real startup dependencies without adding per-message network
+  calls or a second retry policy. This is not continuous dependency monitoring; adapter failures are
+  the runtime outage signal. No CLI, Helm, role grant, schema, source, provider or Think path changes.
+- Evidence: focused tests prove bounded calls, exact topic and bucket scope, content-free failures,
+  retry-to-success, post-success latching, rotating database credentials and reverse-order cleanup.
