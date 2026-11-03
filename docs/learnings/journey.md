@@ -6,11 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- GF0 now proposes, but does not yet authorize, Grafana as a company operational-signal source.
-  The documentation separates exact Grafana-managed alert transitions and selected annotations from
-  a deterministic operational context map and disabled-by-default bounded telemetry retrieval.
-  Metrics/logs/traces remain in their source backends; Cloud-only IRM/SLO capabilities, provider
-  access, code, schemas, models and Think are unchanged pending owner review.
+- Grafana GF1-local now provides a disabled-by-default installation contract and strict read-only
+  discovery client for one exact tenant/source/installation generation, organization, namespace,
+  selected resource set and named API profile. Sanitized mock profiles cover Grafana 12/13 stable
+  `/apis` folder/dashboard inventory plus the still-supported alert provisioning read, and Grafana
+  11 legacy paginated folder/dashboard search. Authority/capability digests, page/item/request/byte
+  bounds, retry handling, secret-safe errors and scoped architecture guards are proven locally.
+  Webhooks, custody, Evidence, Objects, lifecycle, context maps, telemetry queries, retrieval,
+  provider access and Think remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -24770,3 +24773,40 @@ Lifecycle accounting:
 Validation: official current Grafana documentation was reconciled with the proposed contracts,
 repository-local links resolve, Markdown structure and whitespace checks pass, and the complete
 documentation diff was reviewed. No provider, credential, telemetry, database or model was used.
+
+## 2026-11-03 — Grafana GF1-local pins authority and read-only API profiles
+
+The first executable Grafana boundary is deliberately smaller than an ingestion path. An immutable
+disabled-by-default configuration binds tenant, source instance, connector installation,
+generation, exact HTTPS origin, expected organization, API namespace, named server profile and
+explicit folder/dashboard/alert-rule selections. A strict client verifies health/version and the
+current organization before reading any inventory. Grafana 12/13 uses the current stable `/apis`
+folder and dashboard routes; Grafana 11 uses its bounded legacy list/search routes. The alert-rule
+inventory remains an explicit read-only capability of both tested profiles.
+
+The shared HTTP client gained only the missing bounded JSON-array response shape required by
+Grafana's documented legacy endpoints. Duplicate JSON fields, non-array responses, unknown
+authority fields, version/organization mismatch, conflicting resource identities, missing selected
+resources, repeated cursors, page/item/request/response bounds and malformed provider data all fail
+closed without response bodies or secrets in errors.
+
+Lifecycle accounting:
+
+- Added: the `fyralis.connectors.grafana` GF1 contracts/client/errors, immutable Grafana 11/12
+  fixtures, mock-server contracts and a scoped connector architecture fixture.
+- Modified: shared source HTTP gained a JSON-array GET result; connector public exports and
+  architecture policy include Grafana; the accepted Grafana plan records GF1 completion.
+- Superseded: GF0's proposed status and the assumption that no Grafana source code exists.
+- Retired or deleted: nothing. No donor Grafana implementation was copied or imported.
+- Preserved: all existing source runtimes, raw custody, schemas/migrations, Evidence/Object/access
+  writers, retrieval routes, Think batching and Fyralis's own operator Grafana deployment.
+- No change: runtime dependencies, database state, Kafka/S3 composition, credentials, provider
+  access, production infrastructure, model behavior or Think.
+- Remaining: GF2 and later boundaries own webhooks/poll custody, normalization, Evidence, access,
+  lifecycle, operational context and telemetry retrieval. Live qualification remains an external
+  gate.
+
+Validation: focused Grafana contracts and architecture tests pass; Ruff and strict mypy pass for
+the changed Python surface. The current stable `/apis` v1 folder/dashboard routes and legacy alert
+provisioning compatibility were checked against current official Grafana documentation. No real
+Grafana installation, credential, telemetry, database, model call or Think path was used.

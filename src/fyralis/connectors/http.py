@@ -63,6 +63,11 @@ class SourceJsonResponseV1(Contract):
     payload: dict[str, object]
 
 
+class SourceJsonArrayResponseV1(Contract):
+    raw: bytes
+    payload: list[object]
+
+
 class SourceBinaryResponseV1(Contract):
     raw: bytes
     content_type: Annotated[str, Field(min_length=1, pattern=r"\S")]
@@ -105,6 +110,24 @@ def _closed_json_object(raw: bytes) -> dict[str, object]:
         raise SourceMalformedResponse("source returned malformed JSON") from error
     if type(value) is not dict:
         raise SourceMalformedResponse("source returned a non-object JSON response")
+    return value
+
+
+def _closed_json_array(raw: bytes) -> list[object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise SourceMalformedResponse("source returned malformed JSON") from error
+    if type(value) is not list:
+        raise SourceMalformedResponse("source returned a non-array JSON response")
     return value
 
 
@@ -156,6 +179,18 @@ class SourceHttpClient:
         query: Mapping[str, str | int | Sequence[str | int]] | None = None,
     ) -> SourceBinaryResponseV1:
         return self._request_raw("GET", path, query=query, accept="application/octet-stream")
+
+    def get_array(
+        self,
+        path: str,
+        *,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
+    ) -> SourceJsonArrayResponseV1:
+        response = self._request_raw("GET", path, query=query, accept="application/json")
+        return SourceJsonArrayResponseV1(
+            raw=response.raw,
+            payload=_closed_json_array(response.raw),
+        )
 
     def post_json(
         self,

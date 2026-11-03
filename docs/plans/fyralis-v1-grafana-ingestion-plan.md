@@ -1,8 +1,9 @@
 # Fyralis V1 Grafana ingestion plan
 
 - **Date:** 2026-11-03
-- **Status:** GF0 proposed pending project/change-owner review; no Grafana source code, provider
-  access, telemetry query, model route or production claim is authorized by this document
+- **Status:** GF0 accepted for local/provider-free implementation direction and GF1-local
+  implemented; provider access, custody, Evidence, telemetry query, model route and production
+  operation remain unauthorized
 - **Target:** Grafana OSS, Grafana Enterprise and Grafana Cloud as a company operational-signal and
   bounded operational-context source
 - **Governing product plan:**
@@ -756,8 +757,8 @@ production capacity.
 
 | Boundary | Smallest deliverable | Gate |
 | --- | --- | --- |
-| GF0 — proposed | This source architecture, operation matrix, context design and proof sequence | Project/change-owner review; documentation only |
-| GF1-local | Disabled installation, exact authority/capability profile and strict read-only mock client | Version/org verification, `/apis` versus supported legacy profile, bounded pages, rate/error handling, selection; no webhook/custody/Evidence |
+| GF0 — accepted local direction | This source architecture, operation matrix, context design and proof sequence | Accepted by the requesting project/change owner for local/provider-free implementation on 2026-11-03; no external authority |
+| GF1-local — implemented | Disabled installation, exact authority/capability profile and strict read-only mock client | Version/org verification, `/apis` versus supported legacy profile, bounded pages, rate/error handling, selection; no webhook/custody/Evidence |
 | GF2-local | Exact signed webhook plus configuration/annotation raw custody through shared S3/Kafka | HMAC timestamp/replay, grouped delivery, page/time-slice custody, duplicate/partial restart and generation fencing; raw only |
 | GF3-local | Deterministic alert, annotation and operational-resource normalization | Stable occurrence identities/revisions, repeat/out-of-order/conflict behavior, annotation edits and secret-free configuration semantics; no Evidence |
 | GF4-local | Canonical alert/annotation Evidence and exact source Objects | Durable pending Evidence/receipt and exact occurrence grounding; no access or READY claim |
@@ -776,7 +777,7 @@ Every boundary is one reviewable local commit. Tests precede the smallest code. 
 pulled forward because its file is nearby. In particular, GF1 must not create speculative graph,
 telemetry, incident, SLO or model infrastructure.
 
-## 18. Proposed defaults requiring owner review
+## 18. Accepted local defaults; external gates remain
 
 1. **Portable core.** Recommend Grafana-managed alerts, annotations and operational configuration;
    keep IRM/SLO/data-source-managed alerts as optional packs.
@@ -798,9 +799,9 @@ telemetry, incident, SLO or model infrastructure.
    batching; repeat deliveries, config changes and telemetry snapshots do not independently trigger
    Think.
 
-Approval of GF0 would authorize these as implementation direction for local/provider-free
-boundaries only. It would not authorize a live Grafana read, company telemetry, model egress,
-production deployment or Think activation.
+The requesting project/change owner authorized implementation from this plan on 2026-11-03. That
+accepts these defaults only as local/provider-free implementation direction. It does not authorize
+a live Grafana read, company telemetry, model egress, production deployment or Think activation.
 
 ## 19. Deliberately excluded from initial V1 certification
 

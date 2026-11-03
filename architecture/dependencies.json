@@ -90,6 +90,12 @@
       "fyralis.workflows",
       "fyralis.app"
     ],
+    "connectors/grafana": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
     "connectors/telegram": [
       "fyralis.evidence",
       "fyralis.objects",

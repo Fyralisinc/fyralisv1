@@ -12938,3 +12938,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   version is larger. TG8a adds no competing lifecycle writer or accidental second architecture.
 - Evidence: disposable-PostgreSQL tests cover update-first acquisition, independently leased
   history, post-custody crash/replay and one-write/one-publish idempotence.
+
+## DEC-20261103-494 — Separate Grafana signals, configuration context and bounded telemetry
+
+- Status: accepted by the requesting project/change owner for local/provider-free implementation
+  direction on 2026-11-03. Live provider access, company telemetry, model egress, production
+  deployment and Think remain separate unauthorized gates.
+- Context: Grafana is both an alert/annotation source and an operational view over independently
+  governed metric, log and trace backends. Flattening every webhook loses exact rule/configuration
+  context, while copying broad telemetry into canonical Evidence would create high-volume duplicate
+  truth and unsafe query authority.
+- Decision: treat exact Grafana-managed alert transitions and selected annotations as the portable
+  signal plane; maintain selected folders, dashboards, panels, rules, data-source descriptors and
+  saved queries as a deterministic typed operational context map; and permit telemetry only through
+  later disabled-by-default, saved-query-only bounded retrieval profiles. Use one explicitly pinned
+  API profile per installation and require exact server-major, organization, namespace, selection
+  and capability verification before acquisition.
+- Consequences: GF1 implements only disabled installation authority and bounded read-only discovery
+  for the current `/apis` profile and Grafana 11 legacy profile. It does not create raw custody,
+  Evidence, Objects, lifecycle state, context maps, telemetry queries, retrieval routes or Think
+  behavior. Cloud-only IRM/SLO and extra data-source query kinds remain optional later packs.
+- Evidence: `fyralis-v1-grafana-ingestion-plan.md`, immutable sanitized Grafana 11/12 fixtures,
+  strict mock-server tests and the scoped connector architecture guard.

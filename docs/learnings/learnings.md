@@ -7784,3 +7784,15 @@ Future guardrail: keep acquisition cursor advancement, raw custody and semantic 
 as distinct contracts. Replay the exact prepared custody intent after a crash instead of
 recomputing time-dependent fields, and assign lifecycle order only from trusted provider facts or a
 separately specified ordered delivery boundary.
+
+## LRN-20261103-INGESTION-187 — Provider-free fixtures must pin current documented routes
+
+The first Grafana mock used a beta route version that resembled adjacent App Platform APIs but was
+not the current stable folder/dashboard route. A mock can be internally perfect and still prove the
+wrong integration when its endpoint contract is inferred rather than checked at implementation
+time.
+
+Future guardrail: before sealing provider fixtures, reconcile every route version, pagination shape
+and response identity with current primary provider documentation. Keep older deployments in a
+separate named profile instead of silently falling back or mixing route assumptions. Treat a live
+qualification as a distinct gate even when current provider-free contracts pass.
