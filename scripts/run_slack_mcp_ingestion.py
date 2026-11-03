@@ -349,7 +349,9 @@ async def _inventory(configuration: LocalSlackMcpConfigV1) -> None:
     )
 
 
-async def _ingest(configuration: LocalSlackMcpConfigV1) -> None:
+async def _ingest(
+    configuration: LocalSlackMcpConfigV1, *, threads_only: bool = False
+) -> None:
     if configuration.expected_tool_catalog_digest is None:
         raise RuntimeError("run discover and pin expected_tool_catalog_digest before ingestion")
     database_url = os.environ.get("FYRALIS_DATABASE_URL")
@@ -393,72 +395,80 @@ async def _ingest(configuration: LocalSlackMcpConfigV1) -> None:
     thread_count = 0
     try:
         for channel in configuration.channels:
-            observed_at = datetime.now(UTC)
-            channel_plan = slack_mcp_channel_plan_v1(
-                mcp_authority,
-                configuration.tools,
-                channel_id=channel.channel_id,
-                observed_at=observed_at,
-            )
-            pacer.wait()
-            channel_receipt = await capture_mcp_tool_call_v1(
-                mcp_authority,
-                channel_plan,
-                client,
-                objects=objects,
-                broker=broker,
-            )
-            observations.record(
-                slack_mcp_observation_v1(
+            if threads_only:
+                roots = _stored_channel_roots(
+                    connect,
+                    objects,
+                    configuration=configuration,
+                    channel_id=channel.channel_id,
+                )
+            else:
+                observed_at = datetime.now(UTC)
+                channel_plan = slack_mcp_channel_plan_v1(
                     mcp_authority,
-                    workspace_id=configuration.workspace_id,
-                    receipt=channel_receipt,
+                    configuration.tools,
+                    channel_id=channel.channel_id,
+                    observed_at=observed_at,
                 )
-            )
-            channel_raw = objects.read_verified(
-                channel_receipt.custody.object_receipt.object_key,
-                expected_digest=channel_receipt.exchange_digest,
-            )
-            try:
-                channel_native = slack_mcp_native_page_v1(
-                    deserialize_mcp_exchange_v1(channel_raw),
-                    expected_channel_id=channel.channel_id,
-                    expected_thread_timestamp=None,
+                pacer.wait()
+                channel_receipt = await capture_mcp_tool_call_v1(
+                    mcp_authority,
+                    channel_plan,
+                    client,
+                    objects=objects,
+                    broker=broker,
                 )
-                roots = slack_thread_roots_v1(channel_native)
-                normalized_count += _normalize_and_append(
-                    channel_receipt,
-                    channel_raw,
-                    slack_authority=slack_authority,
-                    trusted_authority=trusted_authority,
-                    descriptor=descriptor,
-                    versions=versions,
-                    ledger=ledger,
+                observations.record(
+                    slack_mcp_observation_v1(
+                        mcp_authority,
+                        workspace_id=configuration.workspace_id,
+                        receipt=channel_receipt,
+                    )
                 )
-                observations.set_status(
-                    tenant_id=configuration.tenant_id,
-                    source_instance_id=configuration.source_instance_id,
-                    capture_id=channel_receipt.capture_id,
-                    status="normalized",
+                channel_raw = objects.read_verified(
+                    channel_receipt.custody.object_receipt.object_key,
+                    expected_digest=channel_receipt.exchange_digest,
                 )
-            except SlackMcpShapeError as error:
-                observations.set_status(
-                    tenant_id=configuration.tenant_id,
-                    source_instance_id=configuration.source_instance_id,
-                    capture_id=channel_receipt.capture_id,
-                    status="unsupported_shape",
-                    detail=str(error),
-                )
-                continue
-            except Exception as error:
-                observations.set_status(
-                    tenant_id=configuration.tenant_id,
-                    source_instance_id=configuration.source_instance_id,
-                    capture_id=channel_receipt.capture_id,
-                    status="rejected",
-                    detail=str(error)[:1024],
-                )
-                raise
+                try:
+                    channel_native = slack_mcp_native_page_v1(
+                        deserialize_mcp_exchange_v1(channel_raw),
+                        expected_channel_id=channel.channel_id,
+                        expected_thread_timestamp=None,
+                    )
+                    roots = slack_thread_roots_v1(channel_native)
+                    normalized_count += _normalize_and_append(
+                        channel_receipt,
+                        channel_raw,
+                        slack_authority=slack_authority,
+                        trusted_authority=trusted_authority,
+                        descriptor=descriptor,
+                        versions=versions,
+                        ledger=ledger,
+                    )
+                    observations.set_status(
+                        tenant_id=configuration.tenant_id,
+                        source_instance_id=configuration.source_instance_id,
+                        capture_id=channel_receipt.capture_id,
+                        status="normalized",
+                    )
+                except SlackMcpShapeError as error:
+                    observations.set_status(
+                        tenant_id=configuration.tenant_id,
+                        source_instance_id=configuration.source_instance_id,
+                        capture_id=channel_receipt.capture_id,
+                        status="unsupported_shape",
+                        detail=str(error),
+                    )
+                    continue
+                except Exception as error:
+                    observations.set_status(
+                        tenant_id=configuration.tenant_id,
+                        source_instance_id=configuration.source_instance_id,
+                        capture_id=channel_receipt.capture_id,
+                        status="rejected",
+                        detail=str(error)[:1024],
+                    )
+                    raise
 
             for root in roots:
                 thread_observed_at = datetime.now(UTC)
@@ -544,6 +554,46 @@ async def _ingest(configuration: LocalSlackMcpConfigV1) -> None:
         broker.close()
         objects.close()
     print(json.dumps({"normalized_messages": normalized_count, "projected_threads": thread_count}))
+
+
+async def _ingest_threads(configuration: LocalSlackMcpConfigV1) -> None:
+    await _ingest(configuration, threads_only=True)
+
+
+def _stored_channel_roots(
+    connect: Callable[[], psycopg.Connection[tuple[object, ...]]],
+    objects: S3RawObjectStore,
+    *,
+    configuration: LocalSlackMcpConfigV1,
+    channel_id: str,
+) -> tuple[str, ...]:
+    with connect() as connection:
+        row = connection.execute(
+            """
+            SELECT raw_object_key, exchange_digest
+            FROM connector_runtime.slack_mcp_observations
+            WHERE tenant_id=%s AND source_instance_id=%s
+              AND resource_kind='slack_mcp_channel_history' AND resource_id=%s
+              AND normalization_status='normalized'
+            ORDER BY observed_at DESC, capture_id DESC
+            LIMIT 1
+            """,
+            (
+                configuration.tenant_id,
+                configuration.source_instance_id,
+                f"channel/{channel_id}/mcp/history",
+            ),
+        ).fetchone()
+    if row is None:
+        return ()
+    raw_object_key, exchange_digest = str(row[0]), str(row[1])
+    raw = objects.read_verified(raw_object_key, expected_digest=exchange_digest)
+    native = slack_mcp_native_page_v1(
+        deserialize_mcp_exchange_v1(raw),
+        expected_channel_id=channel_id,
+        expected_thread_timestamp=None,
+    )
+    return slack_thread_roots_v1(native)
 
 
 async def _replay(configuration: LocalSlackMcpConfigV1) -> None:
@@ -790,7 +840,9 @@ def _normalize_delivery_and_append(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Discover or ingest Slack through Slack MCP")
-    parser.add_argument("command", choices=("discover", "inventory", "ingest", "replay"))
+    parser.add_argument(
+        "command", choices=("discover", "inventory", "ingest", "threads", "replay")
+    )
     parser.add_argument("--config", type=Path, required=True)
     return parser
 
@@ -802,6 +854,7 @@ def main() -> None:
         "discover": _discover,
         "inventory": _inventory,
         "ingest": _ingest,
+        "threads": _ingest_threads,
         "replay": _replay,
     }
     try:

@@ -7816,3 +7816,13 @@ lose the evidence that motivated the parser.
 Future guardrail: retain the credential-free exchange and its original broker delivery, then replay
 that lineage through a catalog/server-bound parser and the existing semantic path. Require the
 original resource authority separately; raw content must never grant itself public/private access.
+
+## LRN-20261103-INGESTION-190 — MCP catalog capability and application call authority are separate
+
+An additive provider grant can expose many more MCP tools and change the complete catalog digest
+without changing the ingestion use case. Ignoring that drift is unsafe, but treating every catalog
+tool as callable is also unnecessary.
+
+Future guardrail: pin every accepted complete catalog explicitly, then intersect it with a narrow
+installation-owned tool allowlist and resource inventory. Provider capability never expands Fyralis
+action authority automatically; DM/MPIM rejection remains upstream of content custody.

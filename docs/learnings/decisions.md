@@ -13007,7 +13007,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   adapter and Evidence ledger. Replay requires an explicit acquisition-time channel authority and
   never rediscovers or assumes private access.
 - Consequences: the six retained channel calls now yield 116 canonical message heads with original
-  raw lineage. Five roots are discoverable, but no reply or membership is invented without a
-  custodied `slack_read_thread` result. Cursor, file and edit/delete parity stay open.
+  raw lineage. Five subsequently custodied thread calls add 13 reply heads and five complete
+  projections. Cursor, file and edit/delete parity stay open.
 - Evidence: qualified rendered parser/rejection tests, original six Kafka/S3 capture replay,
-  normalized observation counts and PostgreSQL canonical-head counts by channel.
+  five thread captures/replay, normalized observation counts and PostgreSQL canonical-head/member
+  counts.
+
+## DEC-20261103-498 — Accept the approved broad Slack grant but keep runtime call authority narrow
+
+- Status: implemented and live-qualified on `feature/slack-mcp-ingestion` by explicit user choice.
+- Context: Slack restored an additive 30-scope user grant and exposed a broader MCP catalog. The
+  user explicitly chose to use that grant. Automatically trusting the expanded catalog would make
+  write/search/DM tools callable even though ingestion targets only public/private channels.
+- Decision: explicitly pin the broad catalog digest as a second qualified Slack MCP 1.0.0 rendering
+  contract, while retaining the existing source installation allowlist containing only
+  `slack_read_channel` and `slack_read_thread`. Inventory requests only public/private channels and
+  rejects every IM/MPIM result. The broad token is held only in the bounded live process.
+- Consequences: thread hydration can run under the user's existing grant without enabling broad
+  Fyralis behavior. Catalog drift still fails closed; a tool present in Slack's catalog is not
+  callable unless it is also in Fyralis authority. Credential least privilege is weaker than the
+  preferred four-scope grant, but resource and action authority remain narrow.
+- Evidence: broad catalog discovery, zero channel refetch in thread-only mode, five read-thread
+  calls, 13 canonical reply heads, five projections and zero DM/MPIM observations.

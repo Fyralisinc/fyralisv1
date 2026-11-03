@@ -4,8 +4,9 @@
 - Branch: `feature/slack-mcp-ingestion`, based on `feature/ingestion-via-mcp` at `5249a4c5`.
 - Status: live OAuth, catalog discovery, public/private inventory, raw channel custody and
   catalog-bound rendered-message promotion are qualified locally. Replaying the six immutable
-  captures produced 116 current canonical Evidence heads. Five thread roots are known, but reply
-  Evidence/projections still require live `slack_read_thread` captures.
+  captures produced 116 current canonical Evidence heads. A user-approved broad grant then
+  custodied all five `slack_read_thread` results; replay added 13 reply heads and five complete
+  projections. PostgreSQL now contains 129 current Slack Evidence heads and 18 thread members.
 
 ## How Slack follows the MCP pipeline
 
@@ -85,8 +86,8 @@ segment is preserved as Evidence content, but those additions are not promoted i
 typed attributes until their exact schemas and lifecycle semantics are proven.
 
 The current implementation reaches canonical message identity/text/authorship for the qualified
-channel rendering. It does not yet claim complete thread replies, native signed edit/delete parity
-or separately downloaded file bytes. Those remain later exact-evidence gates.
+channel and thread renderings. It does not yet claim cursor-bearing pagination, native signed
+edit/delete parity or separately downloaded file bytes. Those remain later exact-evidence gates.
 
 ## Completeness and polling
 
@@ -150,9 +151,9 @@ Preserved deliberately:
 
 Still gated by exact evidence:
 
-- cursor-bearing rendered pages, live thread results, native file-byte parity, edit/delete event
-  replacement and typed promotion of hydrated/reaction/permalink fields. Native producers remain
-  authoritative until each explicit parity gate passes.
+- cursor-bearing rendered pages, native file-byte parity, edit/delete event replacement and typed
+  promotion of hydrated/reaction/permalink fields. Native producers remain authoritative until
+  each explicit parity gate passes.
 
 The first live qualification observed catalog
 `c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53`, protocol
@@ -163,6 +164,10 @@ timestamps, author IDs, reaction/file/thread labels and a terminal pagination se
 observed, but no output schema, cursor-bearing page or live thread result was qualified. The
 catalog/server-bound parser now accepts exactly that complete rendering and rejects drift. Replay
 of the original Kafka deliveries and verified MinIO objects normalized all six observations into
-116 canonical source items/current Evidence heads across the six channels. The five advertised
-thread roots remain ordinary canonical messages until live thread replies are captured; no thread
-membership was inferred from reply counts alone.
+116 canonical source items/current Evidence heads across the six channels. The approved broad
+grant exposed catalog
+`962462e2ef515403deb0c051ff42c090a6a7cb7aefa846ecec525ba2f0a8d747`; Fyralis still invoked only
+the configured read-thread tool and rejected DM/MPIM discovery. Five exact thread calls were
+custodied. Their separately qualified thread rendering uses explicit parent/reply markers and the
+terminal sentence `There are no more messages in this thread.` Replay normalized 13 replies and
+projected five complete threads, producing 129 canonical heads and 18 thread members total.

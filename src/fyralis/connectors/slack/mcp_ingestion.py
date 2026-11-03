@@ -22,7 +22,10 @@ ConnectionFactory = Callable[[], Connection[Any]]
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 _SLACK_TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
 _SLACK_RENDERED_CATALOG_DIGESTS = frozenset(
-    {"c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53"}
+    {
+        "c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53",
+        "962462e2ef515403deb0c051ff42c090a6a7cb7aefa846ecec525ba2f0a8d747",
+    }
 )
 _RENDERED_CHANNEL = re.compile(r"^Channel: (?P<name>.+) \((?P<id>[A-Z0-9-]+)\)$")
 _RENDERED_MESSAGE = re.compile(
@@ -30,7 +33,13 @@ _RENDERED_MESSAGE = re.compile(
 )
 _RENDERED_TIMESTAMP = re.compile(r"^Message TS: (?P<ts>[0-9]{1,20}\.[0-9]{1,10})$")
 _RENDERED_THREAD = re.compile(r"^Thread: (?P<count>[0-9]+) replies \(latest: .+\)$")
+_RENDERED_THREAD_COUNT = re.compile(r"^=== THREAD REPLIES \((?P<count>[0-9]+) total\) ===$")
+_RENDERED_REPLY = re.compile(
+    r"^--- Reply (?P<position>[0-9]+) of (?P<count>[0-9]+) ---$"
+)
+_RENDERED_THREAD_AUTHOR = re.compile(r"^From: .+ \((?P<id>[A-Z][A-Z0-9-]+)\)$")
 _TERMINAL_PAGINATION = "There are no more messages available.\n"
+_TERMINAL_THREAD_PAGINATION = "There are no more messages in this thread.\n"
 
 
 class SlackMcpShapeError(ValueError):
@@ -301,10 +310,21 @@ def _rendered_message_list(
         raise SlackMcpShapeError("Slack MCP rendered envelope changed shape")
     rendered = outer.get("messages")
     pagination = outer.get("pagination_info")
-    if not isinstance(rendered, str) or pagination != _TERMINAL_PAGINATION:
+    expected_pagination = (
+        _TERMINAL_THREAD_PAGINATION
+        if expected_thread_timestamp is not None
+        else _TERMINAL_PAGINATION
+    )
+    if not isinstance(rendered, str) or pagination != expected_pagination:
         raise SlackMcpShapeError("Slack MCP rendered page is not complete")
     if "\r" in rendered:
         raise SlackMcpShapeError("Slack MCP rendered messages contain unsupported line endings")
+    if expected_thread_timestamp is not None:
+        return _rendered_thread_messages(
+            rendered,
+            expected_channel_id=expected_channel_id,
+            expected_thread_timestamp=expected_thread_timestamp,
+        )
     lines = rendered.split("\n")
     if len(lines) < 4:
         raise SlackMcpShapeError("Slack MCP rendered message list is incomplete")
@@ -366,6 +386,104 @@ def _rendered_message_list(
     if expected_thread_timestamp is not None and expected_thread_timestamp not in timestamps:
         raise SlackMcpShapeError("Slack MCP rendered thread omitted its root")
     return tuple(messages)
+
+
+def _rendered_thread_messages(
+    rendered: str,
+    *,
+    expected_channel_id: str,
+    expected_thread_timestamp: str,
+) -> tuple[dict[str, JsonValue], ...]:
+    lines = rendered.split("\n")
+    if len(lines) < 10 or lines[0] != "=== THREAD PARENT MESSAGE ===":
+        raise SlackMcpShapeError("Slack MCP rendered thread parent is malformed")
+    replies_at = next(
+        (index for index, line in enumerate(lines) if _RENDERED_THREAD_COUNT.fullmatch(line)),
+        None,
+    )
+    if replies_at is None:
+        raise SlackMcpShapeError("Slack MCP rendered thread reply boundary is missing")
+    parent = _rendered_thread_item(
+        lines[1:replies_at],
+        expected_channel_id=expected_channel_id,
+        expected_thread_timestamp=expected_thread_timestamp,
+        is_parent=True,
+    )
+    count_match = _RENDERED_THREAD_COUNT.fullmatch(lines[replies_at])
+    if count_match is None:
+        raise SlackMcpShapeError("Slack MCP rendered thread reply count is malformed")
+    expected_count = int(count_match.group("count"))
+    position = replies_at + 1
+    while position < len(lines) and lines[position] == "":
+        position += 1
+    replies: list[dict[str, JsonValue]] = []
+    for expected_position in range(1, expected_count + 1):
+        if position >= len(lines):
+            raise SlackMcpShapeError("Slack MCP rendered thread omitted a reply")
+        marker = _RENDERED_REPLY.fullmatch(lines[position])
+        if (
+            marker is None
+            or int(marker.group("position")) != expected_position
+            or int(marker.group("count")) != expected_count
+        ):
+            raise SlackMcpShapeError("Slack MCP rendered thread reply order is malformed")
+        item_start = position + 1
+        next_position = len(lines)
+        for candidate in range(item_start, len(lines)):
+            if _RENDERED_REPLY.fullmatch(lines[candidate]) is not None:
+                next_position = candidate
+                break
+        replies.append(
+            _rendered_thread_item(
+                lines[item_start:next_position],
+                expected_channel_id=expected_channel_id,
+                expected_thread_timestamp=expected_thread_timestamp,
+                is_parent=False,
+            )
+        )
+        position = next_position
+        while position < len(lines) and lines[position] == "":
+            position += 1
+    if position != len(lines):
+        raise SlackMcpShapeError("Slack MCP rendered thread has trailing content")
+    messages = (parent, *replies)
+    timestamps = [cast(str, message["ts"]) for message in messages]
+    if len(timestamps) != len(set(timestamps)):
+        raise SlackMcpShapeError("Slack MCP rendered thread repeats a message timestamp")
+    return messages
+
+
+def _rendered_thread_item(
+    lines: list[str],
+    *,
+    expected_channel_id: str,
+    expected_thread_timestamp: str,
+    is_parent: bool,
+) -> dict[str, JsonValue]:
+    while lines and lines[-1] == "":
+        lines.pop()
+    if len(lines) < 4:
+        raise SlackMcpShapeError("Slack MCP rendered thread item is incomplete")
+    author = _RENDERED_THREAD_AUTHOR.fullmatch(lines[0])
+    timestamp = _RENDERED_TIMESTAMP.fullmatch(lines[2])
+    if author is None or not lines[1].startswith("Time: ") or timestamp is None:
+        raise SlackMcpShapeError("Slack MCP rendered thread item metadata is malformed")
+    raw_text = "\n".join(lines[3:]).strip()
+    if not raw_text:
+        raise SlackMcpShapeError("Slack MCP rendered thread item has no attributable content")
+    message_timestamp = timestamp.group("ts")
+    if is_parent != (message_timestamp == expected_thread_timestamp):
+        raise SlackMcpShapeError("Slack MCP rendered thread parent identity changed")
+    message: dict[str, JsonValue] = {
+        "type": "message",
+        "channel": expected_channel_id,
+        "ts": message_timestamp,
+        "text": raw_text,
+        "user": author.group("id"),
+    }
+    if not is_parent:
+        message["thread_ts"] = expected_thread_timestamp
+    return message
 
 
 def slack_thread_roots_v1(native_page: bytes) -> tuple[str, ...]:

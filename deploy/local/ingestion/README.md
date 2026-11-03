@@ -115,6 +115,16 @@ Calls are paced at no more than 48 per minute by default, below Slack's document
 50+-calls/minute read-channel/read-thread limit. `Retry-After` remains authoritative when the MCP
 server applies a narrower limit.
 
+To hydrate thread roots already present in normalized channel observations without refetching
+channel history, run:
+
+```bash
+uv run python scripts/run_slack_mcp_ingestion.py threads --config /tmp/slack-mcp.json
+```
+
+This reuses only qualified stored roots, calls the configured `slack_read_thread` tool, custodies
+each reply result and then creates reply Evidence plus complete thread membership projections.
+
 If a newly qualified parser must be applied to already custodied calls, use an explicit channel
 authority snapshot from the original acquisition and replay the immutable Kafka/S3 lineage without
 calling Slack again:
@@ -167,8 +177,10 @@ ORDER BY thread.channel_id, thread.root_timestamp, member.message_timestamp;
 Slack documents its MCP output as human-readable. Fyralis accepts rendered text only for an
 explicitly qualified Slack server version and complete tool-catalog digest. The parser requires the
 exact JSON wrapper, channel authority, labelled message timestamps, author IDs and terminal
-pagination observed for that catalog. Any drift or ambiguity remains `unsupported_shape`; an LLM
-is never used to manufacture message identity.
+channel/thread pagination observed for that catalog. Any drift or ambiguity remains
+`unsupported_shape`; an LLM is never used to manufacture message identity. A broad Slack grant may
+expose many tools, but this runner's call authority remains limited to the configured read-channel
+and read-thread names and its inventory still rejects IM/MPIM resources.
 
 ## pgAdmin
 

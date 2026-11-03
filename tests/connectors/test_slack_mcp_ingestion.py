@@ -103,7 +103,11 @@ def _rendered_exchange(text: str, *, thread: bool = False) -> McpCapturedExchang
                     "text": json.dumps(
                         {
                             "messages": text,
-                            "pagination_info": "There are no more messages available.\n",
+                            "pagination_info": (
+                                "There are no more messages in this thread.\n"
+                                if thread
+                                else "There are no more messages available.\n"
+                            ),
                         }
                     ),
                 }
@@ -298,13 +302,17 @@ def test_slack_mcp_qualified_rendered_thread_assigns_reply_parent() -> None:
     exchange = _rendered_exchange(
         "\n".join(
             (
-                "Channel: #synthetic-release (C-ALLOWED)",
-                "",
-                "=== Message from Root Person (U-ROOT) at 2026-11-03 10:00:00 UTC === ",
+                "=== THREAD PARENT MESSAGE ===",
+                "From: Root Person <root@example.test> (U-ROOT)",
+                "Time: 2026-11-03 10:00:00 UTC",
                 f"Message TS: {ROOT}",
                 "Thread root",
                 "",
-                "=== Message from Reply Person (U-REPLY) at 2026-11-03 10:00:01 UTC === ",
+                "=== THREAD REPLIES (1 total) ===",
+                "",
+                "--- Reply 1 of 1 ---",
+                "From: Reply Person <reply@example.test> (U-REPLY)",
+                "Time: 2026-11-03 10:00:01 UTC",
                 f"Message TS: {REPLY}",
                 "Thread reply",
             )

@@ -11,18 +11,21 @@ dated journey entries are append-only and preserve what happened, including mist
   negotiates Streamable HTTP, exhausts tool discovery, binds allowlisted calls to source authority,
   optionally pins the complete catalog and retains the bounded credential-free exchange through
   raw custody V2. Slack reuses its existing governed normalizer, trusted adapter and Evidence
-  identity only when structured `ts`/`text` facts exist; human-readable-only results are retained
-  as unsupported observations. Complete thread reads add ordered root/reply projections that
-  reference current source items without duplicating content. Local digest-pinned PostgreSQL and
+  identity only when exact structured or explicitly catalog-qualified rendered identity/text facts
+  exist; other human-readable results remain unsupported. Complete thread reads add ordered
+  root/reply projections that reference current source items without duplicating content. Local
+  digest-pinned PostgreSQL and
   pgAdmin composition, credential discovery/inventory/ingestion commands and inspection SQL are
   ready. One user OAuth grant now automatically inventories visible public/private channels,
   rejects DMs before custody and derives a compartment per private channel. Live Slack MCP 1.0.0
   discovery, six-channel inventory and exact raw custody are qualified. Its JSON-wrapped rendering
   is now accepted only under the exact qualified server/catalog contract. Replay of the original
   Kafka deliveries and verified MinIO objects promoted all six observations into 116 canonical
-  current Evidence heads across six channels while retaining their raw lineage. Five roots are
-  known, but no reply Evidence or thread projection is invented because no live thread result was
-  captured. Cursor/thread/file and lifecycle parity remain resumed in TODO-20261103-101.
+  current Evidence heads across six channels while retaining their raw lineage. An explicitly
+  approved broad grant is separately catalog-pinned but intersected with Fyralis's two read-tool
+  allowlist and public/private-only inventory. Five live thread calls added 13 canonical reply
+  heads and five complete projections. PostgreSQL now contains 129 current Slack heads and 18
+  thread members. Cursor/file and lifecycle parity remain resumed in TODO-20261103-101.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24674,3 +24677,41 @@ Validation: the parser accepts all six retained live channel shapes, yielding 11
 roots without printing message bodies. Immutable replay reports six observations and 116 normalized
 messages. PostgreSQL reports six normalized observations, 116 current source-item heads distributed
 5/32/5/12/57/5 across the six channels, and zero thread projections for the uncaptured replies.
+
+## 2026-11-03 — live Slack thread replies reach canonical Evidence and projections
+
+The user explicitly approved their existing broad additive Slack grant. Discovery exposed a new
+complete catalog digest, but Fyralis did not inherit its broad actions: the installation authority
+still permits only `slack_read_channel` and `slack_read_thread`, and inventory still requests only
+public/private channels while rejecting IM/MPIM resources. A new thread-only command reuses roots
+from qualified normalized channel observations, avoiding a channel-history refetch whose rendered
+metadata could conflict with an already admitted message revision.
+
+All five roots were read through MCP and entered raw custody. Slack's thread rendering differs from
+channel history: it has explicit parent, reply-count, ordered-reply and per-item author/time/message
+timestamp markers plus a thread-specific terminal pagination sentence. The first strict pass parked
+all five as `unsupported_shape`; inspecting only their label grammar showed the exact difference.
+The versioned parser now accepts that catalog-bound shape, requires the requested root, exact reply
+count/order, unique timestamps and terminal thread pagination, and assigns each reply the requested
+`thread_ts`. Immutable replay normalized 13 replies and projected all five complete threads.
+
+Lifecycle accounting:
+
+- Added: thread-only hydration, cross-qualified-catalog root reuse, exact rendered thread parsing,
+  thread terminal-pagination qualification and live five-thread proof.
+- Modified: the approved Slack catalog set, runner command surface, channel/thread result tests,
+  11 observation statuses, canonical Evidence/thread state and operating/architecture records.
+- Superseded: the assumption that the channel and thread tools share one rendered grammar; each now
+  has its own exact qualified contract.
+- Retired or deleted: no source data, schema, migration, producer or historical evidence. The live
+  token existed only in one bounded shell session and was unset when calls completed.
+- Preserved: public/private-only inventory, DM/MPIM rejection, two-tool runtime allowlist, original
+  Kafka/S3 lineage, native edit/delete/file authority and all six channel observations.
+- No change: production deployment, retrieval, model behavior or Think.
+- Remaining: cursor-bearing continuation, file reads, typed hydrated fields and native lifecycle
+  overlap remain resumed under TODO-20261103-101.
+
+Validation: five thread observations are `normalized`; PostgreSQL contains 129 source items/current
+heads, five `evidence.slack_threads` rows and 18 members comprising five roots plus 13 replies. The
+member counts are 2, 4, 3, 3 and 6, matching each custodied thread response. Focused parser/static,
+PostgreSQL and broader Slack regression checks pass; no message body or token is printed or stored.
