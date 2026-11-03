@@ -23,6 +23,7 @@ from fyralis.evidence import (
 from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
 from fyralis.ingestion.github import adapt_github_snapshot_v1
+from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
 from fyralis.ingestion.outcomes import (
     EvidenceStoredPendingGroundingV1,
@@ -35,6 +36,7 @@ from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
     TrustedGitHubAuthorityV1,
+    TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
     TrustedSlackAuthorityV1,
 )
@@ -42,7 +44,10 @@ from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_w
 
 ConnectionFactory = Callable[[], Connection[Any]]
 TrustedCoordinatorAuthorityV1 = (
-    TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1 | TrustedSlackAuthorityV1
+    TrustedJiraAuthorityV1
+    | TrustedGitHubAuthorityV1
+    | TrustedSlackAuthorityV1
+    | TrustedGrafanaAuthorityV1
 )
 
 
@@ -124,13 +129,27 @@ class IngestionCoordinator:
             source_type="slack",
         )
 
+    def coordinate_grafana_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedGrafanaAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="grafana",
+        )
+
     def _coordinate_v1(
         self,
         delivery: NormalizedDeliveryV1,
         *,
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
-        source_type: Literal["jira", "github", "slack"],
+        source_type: Literal["jira", "github", "slack", "grafana"],
     ) -> IngestionDeliveryOutcomeV1:
         try:
             envelope = deserialize_normalized_envelope(delivery.envelope_bytes)
@@ -161,10 +180,16 @@ class IngestionCoordinator:
                 authority=cast(TrustedGitHubAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
-        else:
+        elif source_type == "slack":
             adapted = adapt_slack_snapshot_v1(
                 envelope,
                 authority=cast(TrustedSlackAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        else:
+            adapted = adapt_grafana_snapshot_v1(
+                envelope,
+                authority=cast(TrustedGrafanaAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
         if isinstance(adapted, RejectedNormalizedEnvelopeV1):

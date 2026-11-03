@@ -34,6 +34,7 @@ JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description"]
 TICKET_EVIDENCE_KIND_V1: Final = EvidenceKind.TICKET
 MESSAGE_EVIDENCE_KIND_V1: Final = EvidenceKind.MESSAGE
 DOCUMENT_EVIDENCE_KIND_V1: Final = EvidenceKind.DOCUMENT
+EVENT_EVIDENCE_KIND_V1: Final = EvidenceKind.EVENT
 FULL_SNAPSHOT_TOTAL_ORDER_V1: Final = RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
 
 
@@ -145,6 +146,8 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "document_is_google_calendar_event_copy",
         "message_belongs_to_telegram_dialog",
         "document_is_telegram_media_occurrence",
+        "alert_is_grafana_occurrence",
+        "annotation_is_grafana_occurrence",
     ]
     object_kind: Literal["project", "repository", "document", "meeting", "other"]
     reference_namespace: Literal[
@@ -159,6 +162,8 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "google_calendar.event_copy.identity.v1",
         "telegram.dialog.identity.v1",
         "telegram.media.identity.v1",
+        "grafana.alert.occurrence.identity.v1",
+        "grafana.annotation.identity.v1",
     ]
     reference_value: NonBlank
 
@@ -227,6 +232,17 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 or self.relationship != "document_is_telegram_media_occurrence"
             ):
                 raise ValueError("Telegram media primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "grafana.alert.occurrence.identity.v1":
+            if self.object_kind != "other" or self.relationship != "alert_is_grafana_occurrence":
+                raise ValueError("Grafana alert primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "grafana.annotation.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "annotation_is_grafana_occurrence"
+            ):
+                raise ValueError("Grafana annotation primary Object claim fields do not match")
             return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",
@@ -415,6 +431,32 @@ class TrustedSlackAuthorityV1(Contract):
                 raise ValueError("trusted Slack channel access must match installation tenant")
             if item.conversation_kind != "public_channel" and not item.access.required_compartments:
                 raise ValueError("trusted restricted Slack access must be non-empty")
+        return self
+
+
+class TrustedGrafanaAuthorityV1(Contract):
+    """Reloaded Grafana installation scope before current audience qualification."""
+
+    installation: TrustedSourceAuthorityV1
+    organization_id: PositiveInteger
+    authority_digest: Sha256Hex
+    selected_dashboard_uids: tuple[NonBlank, ...]
+    selected_alert_rule_uids: tuple[NonBlank, ...]
+
+    @field_validator("selected_dashboard_uids", "selected_alert_rule_uids")
+    @classmethod
+    def resources_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("trusted Grafana resource UIDs must be unique")
+        return tuple(sorted(normalized))
+
+    @model_validator(mode="after")
+    def authority_is_bound_to_grafana(self) -> "TrustedGrafanaAuthorityV1":
+        if self.installation.source_type != "grafana":
+            raise ValueError("trusted Grafana authority requires Grafana source type")
+        if not self.selected_dashboard_uids and not self.selected_alert_rule_uids:
+            raise ValueError("trusted Grafana authority requires a selected resource")
         return self
 
 

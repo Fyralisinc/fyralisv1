@@ -9,6 +9,13 @@ from fyralis.connectors.grafana.errors import (
     GrafanaAuthenticationError,
     GrafanaMalformedResponse,
 )
+from fyralis.connectors.grafana.evidence import (
+    GRAFANA_ALERT_NAMESPACE_V1,
+    GRAFANA_ANNOTATION_NAMESPACE_V1,
+    normalize_grafana_alert_evidence_v1,
+    normalize_grafana_annotation_evidence_v1,
+    trusted_grafana_authority_v1,
+)
 from fyralis.connectors.grafana.normalization import (
     classify_grafana_alert_revision_v1,
     classify_grafana_annotation_revision_v1,
@@ -48,6 +55,8 @@ from fyralis.connectors.grafana.webhook import (
 )
 
 __all__ = [
+    "GRAFANA_ALERT_NAMESPACE_V1",
+    "GRAFANA_ANNOTATION_NAMESPACE_V1",
     "GrafanaAccessOrExistenceUnknown",
     "GrafanaAcquisitionError",
     "GrafanaAcquisitionLimitsV1",
@@ -82,8 +91,11 @@ __all__ = [
     "classify_grafana_annotation_revision_v1",
     "grafana_annotation_scope_resource_id_v1",
     "grafana_authority_digest_v1",
+    "normalize_grafana_alert_evidence_v1",
+    "normalize_grafana_annotation_evidence_v1",
     "normalize_grafana_annotation_page_v1",
     "normalize_grafana_configuration_page_v1",
     "normalize_grafana_webhook_v1",
+    "trusted_grafana_authority_v1",
     "verify_grafana_webhook_v1",
 ]

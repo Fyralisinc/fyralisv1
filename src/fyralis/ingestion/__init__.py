@@ -1,6 +1,7 @@
 from fyralis.ingestion.api import (
     AdapterRejectionReasonV1,
     GitHubAdapterResultV1,
+    GrafanaAdapterResultV1,
     JiraAdapterResultV1,
     JiraSnapshotAdapterV1,
     RejectedNormalizedEnvelopeV1,
@@ -26,6 +27,7 @@ from fyralis.ingestion.coordinator import (
     IngestionCoordinatorError,
 )
 from fyralis.ingestion.github import adapt_github_snapshot_v1
+from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
 from fyralis.ingestion.jira import (
     JIRA_DESCRIPTION_NATIVE_SIGNAL_TYPE_V1,
     SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1,
@@ -76,6 +78,7 @@ from fyralis.ingestion.trial_adapter import (
 )
 from fyralis.ingestion.types import (
     DOCUMENT_EVIDENCE_KIND_V1,
+    EVENT_EVIDENCE_KIND_V1,
     FULL_SNAPSHOT_TOTAL_ORDER_V1,
     MESSAGE_EVIDENCE_KIND_V1,
     TICKET_EVIDENCE_KIND_V1,
@@ -102,6 +105,7 @@ from fyralis.ingestion.types import (
     SourceGroundedPrimaryObjectClaimV1,
     TrustedGitHubAuthorityV1,
     TrustedGitHubRepositoryAccessV1,
+    TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
     TrustedJiraProjectAccessV1,
     TrustedSlackAuthorityV1,
@@ -117,6 +121,7 @@ from fyralis.ingestion.wire import (
 __all__ = [
     "APPEND_COMMAND_DOMAIN_V1",
     "DOCUMENT_EVIDENCE_KIND_V1",
+    "EVENT_EVIDENCE_KIND_V1",
     "FULL_SNAPSHOT_TOTAL_ORDER_V1",
     "JIRA_DESCRIPTION_NATIVE_SIGNAL_TYPE_V1",
     "MESSAGE_EVIDENCE_KIND_V1",
@@ -143,6 +148,7 @@ __all__ = [
     "EvidenceSnapshotPayloadV1",
     "EvidenceStoredPendingGroundingV1",
     "GitHubAdapterResultV1",
+    "GrafanaAdapterResultV1",
     "IngestionCoordinator",
     "IngestionCoordinatorError",
     "IngestionDeliveryOutcomeV1",
@@ -180,6 +186,7 @@ __all__ = [
     "TrialSourceAuthorityAssertionV1",
     "TrustedGitHubAuthorityV1",
     "TrustedGitHubRepositoryAccessV1",
+    "TrustedGrafanaAuthorityV1",
     "TrustedJiraAuthorityV1",
     "TrustedJiraProjectAccessV1",
     "TrustedSlackAuthorityV1",
@@ -187,6 +194,7 @@ __all__ = [
     "TrustedSourceAuthorityV1",
     "UnboundQuarantinedDeliveryV1",
     "adapt_github_snapshot_v1",
+    "adapt_grafana_snapshot_v1",
     "adapt_jira_snapshot_v1",
     "adapt_slack_snapshot_v1",
     "adapt_trial_jira_evidence_v2",

@@ -13000,3 +13000,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   map and query relationships. GF3 creates no Evidence or Think work.
 - Evidence: immutable default-webhook/annotation/current-configuration fixtures and focused
   timezone, sampled-value, terminal lifecycle, conflict, poll-edit and raw-volatility tests.
+
+## DEC-20261103-497 — Store Grafana Evidence behind an authority-bound non-user access fence
+
+- Status: accepted for GF4-local under the requesting project/change owner's authorization to
+  continue the accepted Grafana plan on 2026-11-03. Current audience authorization, READY release,
+  provider access, production composition, model egress and Think remain later gates.
+- Context: canonical Evidence custody must precede Object resolution and current authorization, but
+  GF4 has no approved end-user audience contract. An empty arrival compartment would look
+  tenant-visible and could become an accidental authorization claim if later wiring were wrong.
+- Decision: derive one deterministic non-user pending compartment from the trusted Grafana
+  authority digest, require the producer assertion to match it exactly, and retain the existing
+  unset route-readiness decision. Reuse the sole Evidence coordinator and let its exact grounding
+  worker deterministically register the intrinsic alert/annotation occurrence Object; grounding
+  may stop only at pending authorization. GF5 may admit an internal route principal to this custody
+  fence only after current explicit selected-resource audiences pass; it must not grant the fence
+  compartment to an end user or treat the fence as the audience itself.
+- Consequences: exact alert and annotation Evidence can be durably acknowledged, replayed and
+  grounded without granting any principal visibility. A changed installation selection changes the
+  authority digest and therefore cannot inherit the old pending assertion silently. The fence is
+  not a real customer audience and must never be exposed as one.
+- Evidence: GF4 adapter substitution tests plus disposable-PostgreSQL receipt, replay, conflict,
+  Object-grounding and unset-readiness tests.

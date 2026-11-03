@@ -27,6 +27,7 @@ from fyralis.objects import (
     Mention,
     ObjectKind,
     ObjectRegistry,
+    RegisterObjectRequest,
     ResolutionKind,
     SourceReferenceInput,
     exact_grounding_matches,
@@ -210,19 +211,31 @@ class ExactGroundingWorker:
             "QUARANTINED": 0,
             "RETRYABLE_FAILURE": 0,
         }
+        preparation_errors: dict[str, Exception] = {}
+        for lease in leases:
+            if lease.source_grounding_policy_version != "grafana-occurrence-v1":
+                continue
+            try:
+                self._provision_grafana_occurrence(lease)
+            except Exception as error:
+                preparation_errors[lease.grounding_work_id] = error
         catalogs = {
             tenant_id: self._catalog_candidates(TenantId(tenant_id))
             for tenant_id in sorted({lease.tenant_id for lease in leases})
         }
-        with ThreadPoolExecutor(max_workers=min(self._max_workers, len(leases) or 1)) as executor:
-            decisions = executor.map(
-                lambda lease: self._run_one(
-                    lease,
-                    catalogs[lease.tenant_id][0],
-                    catalogs[lease.tenant_id][1],
-                ),
-                leases,
+
+        def decide(lease: GroundingWorkLease) -> str:
+            error = preparation_errors.get(lease.grounding_work_id)
+            if error is not None:
+                return self._record_failure(lease, error)
+            return self._run_one(
+                lease,
+                catalogs[lease.tenant_id][0],
+                catalogs[lease.tenant_id][1],
             )
+
+        with ThreadPoolExecutor(max_workers=min(self._max_workers, len(leases) or 1)) as executor:
+            decisions = executor.map(decide, leases)
         for decision in decisions:
             counts[decision] += 1
         return GroundingBatchResult(
@@ -231,6 +244,42 @@ class ExactGroundingWorker:
             identity_parked=counts["IDENTITY_PARKED"],
             quarantined=counts["QUARANTINED"],
             retryable_failure=counts["RETRYABLE_FAILURE"],
+        )
+
+    def _provision_grafana_occurrence(self, lease: GroundingWorkLease) -> None:
+        claim = SourceGroundedPrimaryObjectClaimV1.model_validate(
+            lease.primary_object_claim, strict=True
+        )
+        if (
+            claim.object_kind != ObjectKind.OTHER.value
+            or claim.reference_namespace
+            not in {
+                "grafana.alert.occurrence.identity.v1",
+                "grafana.annotation.identity.v1",
+            }
+            or claim.reference_value != lease.captured_primary_reference
+        ):
+            raise GroundingContractError("Grafana intrinsic primary claim is inconsistent")
+        label = "alert" if claim.reference_namespace.startswith("grafana.alert.") else "annotation"
+        digest = hashlib.sha256(claim.reference_value.encode()).hexdigest()[:16]
+        self._objects.register(
+            RegisterObjectRequest(
+                tenant_id=TenantId(lease.tenant_id),
+                kind=ObjectKind.OTHER,
+                canonical_name=f"Grafana {label} occurrence {digest}",
+                source_reference=SourceReferenceInput(
+                    source_instance_id=SourceInstanceId(lease.source_instance_id),
+                    namespace=claim.reference_namespace,
+                    value=claim.reference_value,
+                ),
+            ),
+            _stable_id(
+                "grafana-register-occurrence-v1",
+                lease.tenant_id,
+                lease.source_instance_id,
+                claim.reference_namespace,
+                claim.reference_value,
+            ),
         )
 
     def redrive(
@@ -324,13 +373,20 @@ class ExactGroundingWorker:
         claim = SourceGroundedPrimaryObjectClaimV1.model_validate(
             lease.primary_object_claim, strict=True
         )
-        expected_claim_contract = {
-            "jira-project-v1": ("jira.project.id", "project"),
-            "github-repository-v1": ("github.repository.id", "repository"),
-            "slack-channel-v1": ("slack.channel.id", "other"),
-            "google-drive-file-v1": ("google_drive.file.id", "document"),
+        expected_claim_contracts = {
+            "jira-project-v1": {("jira.project.id", "project")},
+            "github-repository-v1": {("github.repository.id", "repository")},
+            "slack-channel-v1": {("slack.channel.id", "other")},
+            "google-drive-file-v1": {("google_drive.file.id", "document")},
+            "grafana-occurrence-v1": {
+                ("grafana.alert.occurrence.identity.v1", "other"),
+                ("grafana.annotation.identity.v1", "other"),
+            },
         }.get(lease.source_grounding_policy_version)
-        if expected_claim_contract != (claim.reference_namespace, claim.object_kind):
+        if (
+            expected_claim_contracts is None
+            or (claim.reference_namespace, claim.object_kind) not in expected_claim_contracts
+        ):
             raise GroundingContractError("primary claim violates the source grounding policy")
         if claim.reference_value != lease.captured_primary_reference:
             raise GroundingContractError(
@@ -423,6 +479,7 @@ class ExactGroundingWorker:
             "jira-project-v1": ("jira:user:", "jira.user.account_id"),
             "github-repository-v1": ("github:user:", "github.user.id"),
             "slack-channel-v1": ("slack:user:", "slack.user.id"),
+            "grafana-occurrence-v1": ("grafana:user:", "grafana.user.id"),
         }
         selected = policies.get(lease.source_grounding_policy_version)
         if selected is None:

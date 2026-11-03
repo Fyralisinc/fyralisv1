@@ -297,6 +297,8 @@ from fyralis.connectors.google_drive import (
     resolve_google_drive_membership_v1,
 )
 from fyralis.connectors.grafana import (
+    GRAFANA_ALERT_NAMESPACE_V1,
+    GRAFANA_ANNOTATION_NAMESPACE_V1,
     GrafanaAccessOrExistenceUnknown,
     GrafanaAcquisitionError,
     GrafanaAcquisitionLimitsV1,
@@ -331,9 +333,12 @@ from fyralis.connectors.grafana import (
     classify_grafana_annotation_revision_v1,
     grafana_annotation_scope_resource_id_v1,
     grafana_authority_digest_v1,
+    normalize_grafana_alert_evidence_v1,
+    normalize_grafana_annotation_evidence_v1,
     normalize_grafana_annotation_page_v1,
     normalize_grafana_configuration_page_v1,
     normalize_grafana_webhook_v1,
+    trusted_grafana_authority_v1,
     verify_grafana_webhook_v1,
 )
 from fyralis.connectors.http import (
@@ -488,6 +493,8 @@ __all__ = [
     "GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_LIST_READONLY_SCOPE",
     "GOOGLE_CALENDAR_READONLY_SCOPES",
+    "GRAFANA_ALERT_NAMESPACE_V1",
+    "GRAFANA_ANNOTATION_NAMESPACE_V1",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
     "AcquisitionResourceV1",
@@ -889,6 +896,8 @@ __all__ = [
     "normalize_google_drive_document_custody_v1",
     "normalize_google_drive_mixed_file_custody_v1",
     "normalize_google_drive_sheet_response_v1",
+    "normalize_grafana_alert_evidence_v1",
+    "normalize_grafana_annotation_evidence_v1",
     "normalize_grafana_annotation_page_v1",
     "normalize_grafana_configuration_page_v1",
     "normalize_grafana_webhook_v1",
@@ -923,6 +932,7 @@ __all__ = [
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
     "telegram_authority_digest_v1",
+    "trusted_grafana_authority_v1",
     "validate_fireflies_api_url",
     "validate_gmail_api_url",
     "validate_google_calendar_api_url",

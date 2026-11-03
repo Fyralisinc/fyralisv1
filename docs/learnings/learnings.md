@@ -7818,3 +7818,15 @@ forms of transport churn into false company-state revisions.
 Future guardrail: define a source-specific semantic projection before hashing. Preserve exact raw
 bytes and trusted delivery/poll order separately, exclude named volatile fields, and prove with a
 fixture that volatility does not change the semantic digest while a material source edit does.
+
+## LRN-20261103-INGESTION-190 — Pending custody needs a non-user access identity
+
+Canonical custody may intentionally happen before current audience resolution, but an empty
+compartment is already a visibility statement rather than “unknown access.” Relying only on a later
+worker to remain unwired makes a local ordering assumption carry security meaning.
+
+Future guardrail: when a source must durably store Evidence before it can establish current user
+audiences, bind arrival access to an authority-derived compartment that no end user receives and
+keep route readiness unset. Require the later authorization boundary to prove current access
+explicitly before admitting its internal route principal to the custody fence; never reinterpret
+the fence itself as a customer audience.

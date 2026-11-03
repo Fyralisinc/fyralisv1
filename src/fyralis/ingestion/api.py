@@ -39,6 +39,7 @@ class RejectedNormalizedEnvelopeV1(Contract):
 JiraAdapterResultV1 = AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1
 GitHubAdapterResultV1 = AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1
 SlackAdapterResultV1 = AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1
+GrafanaAdapterResultV1 = AdaptedEvidenceCommandV1 | RejectedNormalizedEnvelopeV1
 
 
 class JiraSnapshotAdapterV1(Protocol):

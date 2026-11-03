@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF3-local now bind one disabled-by-default installation to an exact organization,
+- Grafana GF1–GF4-local now bind one disabled-by-default installation to an exact organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
   in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
@@ -14,8 +14,12 @@ dated journey entries are append-only and preserve what happened, including mist
   duplicate/partial-publish restart and installation-generation fencing. Verified deliveries and
   complete raw pages deterministically normalize into exact alert occurrences, annotation
   revisions and secret-free operational-resource revisions with stable repeat/stale/conflict
-  classification. Evidence, Objects, lifecycle persistence, context maps, telemetry queries,
-  deployed workers, provider access and Think remain absent.
+  classification. Exact alert and annotation occurrences now pass through the shared normalized
+  envelope, trusted adapter, canonical Evidence ledger and exact grounding worker. Durable receipts
+  stop at `EVIDENCE_STORED_PENDING_GROUNDING`; a deterministic non-user pending compartment and
+  unset readiness decision prevent visibility before GF5. Current audience authorization,
+  lifecycle reconciliation, context maps, telemetry queries, deployed workers, provider access and
+  Think remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -24884,3 +24888,41 @@ Lifecycle accounting:
 Validation: all focused Grafana contracts, custody, acquisition, normalization, architecture and
 public-snapshot checks pass with Ruff and strict mypy. No provider, credential, database, model or
 Think path was used.
+
+## 2026-11-03 — Grafana GF4-local stores exact occurrences but cannot release them
+
+GF4 converts only already-normalized alert and annotation occurrences into the existing strict
+normalized envelope. The consumer reloads exact tenant/source/installation generation,
+organization, selected rule/dashboard IDs and authority digest before accepting the envelope. It
+reconstructs the exact occurrence coordinate, rejects claim, generation or access substitution,
+derives the command under trusted authority and reuses the sole canonical Evidence ledger and
+ingestion coordinator.
+
+Alert primary Objects use organization/rule/fingerprint/start coordinates; annotation primary
+Objects use organization/provider-annotation coordinates. The existing exact grounding worker
+deterministically registers these intrinsic occurrence Objects before resolving either namespace
+and guarded Grafana user IDs. Until GF5 supplies current configured audiences, every candidate
+carries a deterministic authority-bound non-user pending compartment.
+The durable delivery outcome remains `EVIDENCE_STORED_PENDING_GROUNDING`, and grounding can advance
+only to `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`; no route-readiness decision is written.
+
+Lifecycle accounting:
+
+- Added: Grafana Evidence-envelope builders, trusted Grafana adapter authority, exact occurrence
+  claim namespaces, coordinator entry point and provider-free custody/grounding tests.
+- Modified: the shared source-grounded claim union and exact grounding policy now admit only the
+  two Grafana occurrence contracts; public exports and contract snapshots include them.
+- Superseded: GF3's explicit no-Evidence state. GF3 normalized contracts remain the only producer
+  input and are not duplicated.
+- Retired or deleted: nothing; no compatibility path or alternate Evidence writer was introduced.
+- Preserved: all migrations, the shared ledger/coordinator/readiness schema, downstream batching,
+  every other connector, raw custody, retrieval/model paths and Think.
+- No change: dependencies, database schema, provider credentials/access, deployed composition,
+  current authorization, lifecycle reconciliation, context maps, telemetry or model behavior.
+- Remaining: GF5 must establish current resource audiences and prove narrowing/disconnect/generation
+  revocation before any Grafana route may become READY. GF6 and later retain their planned scopes.
+
+Validation: focused Grafana normalization/Evidence/custody/acquisition tests, shared ingestion and
+Evidence regressions, architecture guards and public snapshots pass. Disposable PostgreSQL proves
+durable pending receipts, exact replay, conflict quarantine and exact Object grounding. Ruff and
+strict mypy pass. No provider, credential, model call or Think path was used.
