@@ -13780,3 +13780,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   conflict, cross-tenant failure, disable behavior and digest parity with the existing GitHub
   capture configuration. The full-path test reaches durable pending grounding from V3 custody, and
   migration/RLS/database-role tests pass.
+
+## DEC-20261103-534 — Admit Notion through its aggregate document authority
+
+- Status: accepted for the provider-free C17-backbone-notion-admission-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Live Notion, deployed
+  operation, entitlement-policy selection, route release, models and Think remain unapproved.
+- Context: pages and data-source rows already reach the sole document Evidence/Object transaction,
+  but callers still supplied typed authority directly. Registering Notion with the singleton
+  envelope coordinator would violate DEC-520 and DEC-531 by committing sections independently and
+  losing manifest, Object-binding and per-row lineage semantics. Persisted Notion authority also
+  does not contain enough information to invent a tenant-wide document entitlement.
+- Decision: admit one narrow aggregate capability. It must match the generic acquisition
+  installation to an exact authority assertion, reload the persisted `pages` or `data_sources`
+  authority kind, reject inactive and unselected resources before any authorization lookup, and
+  delegate only to the existing page or row aggregate service. Keep current entitlements and the
+  projection principal behind injected trusted loaders with no permissive default.
+- Consequences: orchestration has one closed, authority-reloading Notion entry point without a
+  second canonical writer or a false singleton-Evidence outcome. A later provider-free runtime gate
+  must bind durable authorization inputs and prove restart/failure; a deployed or live gate must
+  separately select and qualify the real entitlement policy.
+- Evidence: focused tests prove exact page/data-source dispatch, authority reload before access,
+  row entitlements remaining separate from source authority, identity mismatch rejection before
+  storage access, mismatched loaded-authority rejection and inactive-authority rejection before
+  authorization or projection.

@@ -45,13 +45,16 @@ dated journey entries are append-only and preserve what happened, including mist
   bounded by the two newest query-cycle starts, excluding the new cycle itself. A local application
   service replays that closed window, requires exact entitlement coverage for every returned row
   and projects each verified row through the existing aggregate Evidence/Object transaction with
-  automatic first/update/replay lineage. Source-row admission and deployed composition remain
-  absent.
+  automatic first/update/replay lineage. One closed aggregate capability now validates the generic
+  installation against its authority assertion, reloads exactly the page or data-source authority
+  kind, rejects inactive or unselected resources before authorization lookup and delegates only to
+  those existing aggregate services. Authorization remains an injected trusted input; no default
+  tenant-wide entitlement or deployed composition exists.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
-  referenced by both logical installations without duplicating its secret. No Notion producer,
-  canonical Evidence capability, provider or deployed runtime is activated.
+  referenced by both logical installations without duplicating its secret. Governed V3 acquisition
+  and the aggregate capability remain provider-free and unbound from a deployed runtime.
 - Slack's governed poll/file producer and signed-event custody now emit timestamped V3 raw
   messages. Poll retries retain the first prepared acquisition time and next-eligibility intent;
   signed events retain the verified request time. The sole current Slack capability reloads the
@@ -26301,3 +26304,42 @@ absent frozen artifact bundles; this boundary does not relabel it. No provider c
 service, model call or production infrastructure was used. `decisions.md` and `learnings.md` are
 unchanged because the test confirms the already accepted shared composition and existing
 acknowledgement-before-offset lesson rather than introducing a new decision or reusable lesson.
+
+## 2026-11-03 — Notion entered the application through its aggregate document capability
+
+Notion now has one closed application entry point for both selected pages and selected data
+sources. It verifies that the generic acquisition installation and authority assertion name the
+same tenant, source instance, logical installation and generation, reloads the exact persisted
+authority kind, and rejects inactive or unselected resources before asking for authorization. It
+then delegates to the already-proven page or row aggregate service.
+
+The capability deliberately does not join `StaticIngestionCapabilitiesV1`: that registry invokes
+the singleton Evidence coordinator one envelope at a time, while Notion's accepted architecture
+commits a complete document manifest, its sections, its page Object bindings and its one pending
+document route through the existing aggregate transaction. Document entitlements and the projection
+principal remain injected trusted inputs with no tenant-wide default.
+
+Lifecycle accounting:
+
+- Added: one aggregate Notion application capability, authority/authorization ports and focused
+  page/data-source/fail-closed tests.
+- Modified: the C17 boundary table, current implementation position, architectural decision and V3
+  migration deferral record.
+- Superseded: direct caller-supplied typed authority as the application admission boundary; the
+  underlying page and row services remain the sole aggregate projectors.
+- Preserved: document candidate bytes, manifests, Objects, lineage, V3 custody, historical V1/V2
+  receipts, migrations, pending routes and every existing entitlement rule.
+- Retired or deleted: nothing. No compatibility writer or second capability registry was added.
+- No change: provider acquisition behavior, credential handling, deployed workers, entitlement
+  policy, route release, models or Think.
+- Remaining: bind a durable trusted authorization source and prove full provider-free
+  acknowledgement/restart behavior without inventing a permissive policy; live provider and access
+  semantics remain separate gates.
+
+The 200-test Notion application/connector, aggregate Evidence and shared-acquisition selection
+passes 190 tests against a fresh disposable PostgreSQL/pgvector database. Nine separately
+configured C4 endpoint tests and the opt-in 11,301-row load gate skip explicitly. Architecture,
+public contracts, release inputs, affected-file Ruff formatting/lint and strict mypy over 378 source
+files pass. No provider credential, external service, model call or production infrastructure was
+used. `learnings.md` is unchanged because this boundary applies the already-recorded
+aggregate-authority rule rather than producing a new reusable lesson.
