@@ -74,7 +74,9 @@ describe("continue reading with Ask", () => {
   it("keeps hundreds of linked goals out of the default news card and reveals them in bounded groups", async () => {
     const { user } = setup(true);
     await screen.findByRole("region", { name: "Where things stand" });
-    await user.click(screen.getByRole("button", { name: "Company updates" }));
+    await user.click(
+      screen.getAllByRole("button", { name: "Company updates" })[0],
+    );
     const disclosure = await screen.findByText("Why this matters to 400 Goals");
     const card = disclosure.closest("article")!;
     expect(
@@ -83,7 +85,7 @@ describe("continue reading with Ask", () => {
     await user.click(disclosure);
     expect(
       within(card).getByText(
-        /These completion checks use this exact State version/,
+        /These completion checks cite this version of the update/,
       ),
     ).toBeVisible();
     await waitFor(() =>
@@ -118,7 +120,7 @@ describe("continue reading with Ask", () => {
     });
     const summary = position.querySelector("[data-ask-passage]")!.textContent!;
     const explain = within(position).getByRole("button", {
-      name: /Explain more/,
+      name: /Read assessment detail|Ask a follow-up/,
     });
     await user.click(explain);
     const conversation = within(position).getByRole("region", {
@@ -129,11 +131,11 @@ describe("continue reading with Ask", () => {
     expect(
       fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
     ).toHaveLength(0);
-    expect(explain).toHaveFocus();
-    expect(within(conversation).getByText(/More context/)).toBeVisible();
+    expect(within(conversation).queryByText(/More context/)).toBeNull();
     const input = within(conversation).getByRole("textbox", {
       name: "Follow up about this goal",
     });
+    expect(input).toHaveFocus();
     await user.type(input, "Why is this still open?{Enter}");
     await within(conversation).findByRole("article", {
       name: "Why is this still open?",
@@ -149,9 +151,11 @@ describe("continue reading with Ask", () => {
     expect(body.mode).toBe("auto");
     expect(body.message_text).toBe("Why is this still open?");
     expect(body.goal_version_id).toBe("atlas-v1");
-    expect(body.question).toContain(summary);
+    expect(body.question.replace(/\s+/g, " ")).toContain(
+      summary.replace(/\s+/g, " "),
+    );
     expect(body.question).toContain("not independent evidence");
-    expect(screen.queryByRole("region", { name: "Ask result" })).toBeNull();
+    expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
     await user.type(input, "Explain that more simply{Enter}");
     await waitFor(() =>
       expect(within(conversation).queryByRole("status")).toBeNull(),
@@ -164,10 +168,14 @@ describe("continue reading with Ask", () => {
     );
     await user.type(input, "Keep this question");
     await user.click(
-      within(position).getByRole("button", { name: /Show less/ }),
+      within(position).getByRole("button", {
+        name: /Show less|Close conversation/,
+      }),
     );
     await user.click(
-      within(position).getByRole("button", { name: /Explain more/ }),
+      within(position).getByRole("button", {
+        name: /Read assessment detail|Ask a follow-up/,
+      }),
     );
     expect(input).toHaveValue("Keep this question");
     expect(within(conversation).getAllByRole("article")).toHaveLength(2);
@@ -185,7 +193,9 @@ describe("continue reading with Ask", () => {
       name: "Where things stand",
     });
     await user.click(
-      within(position).getByRole("button", { name: /Explain more/ }),
+      within(position).getByRole("button", {
+        name: /Read assessment detail|Ask a follow-up/,
+      }),
     );
     let conversation = within(position).getByRole("region", {
       name: "Conversation about this goal",
@@ -213,7 +223,9 @@ describe("continue reading with Ask", () => {
       "Keep my next thought",
     );
     await user.click(
-      within(position).getByRole("button", { name: /Show less/ }),
+      within(position).getByRole("button", {
+        name: /Show less|Close conversation/,
+      }),
     );
     await act(async () => {
       useUI.getState().selectGoal("growth");
@@ -225,7 +237,9 @@ describe("continue reading with Ask", () => {
       name: "Where things stand",
     });
     await user.click(
-      within(returned).getByRole("button", { name: /Explain more/ }),
+      within(returned).getByRole("button", {
+        name: /Read assessment detail|Ask a follow-up/,
+      }),
     );
     conversation = within(returned).getByRole("region", {
       name: "Conversation about this goal",
@@ -269,14 +283,16 @@ describe("continue reading with Ask", () => {
       "The original still needs verification.",
     );
     expect(within(conversation).queryByRole("status")).toBeNull();
-    expect(screen.queryByRole("region", { name: "Ask result" })).toBeNull();
+    expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
     await user.click(
       within(conversation).getByRole("button", { name: "Team update ↗" }),
     );
     const source = await screen.findByRole("dialog", {
       name: "Original source",
     });
-    await user.click(within(source).getByRole("button", { name: "Close source" }));
+    await user.click(
+      within(source).getByRole("button", { name: "Close source" }),
+    );
     expect(
       within(conversation).getByRole("textbox", {
         name: "Follow up about this goal",
@@ -290,7 +306,9 @@ describe("continue reading with Ask", () => {
       name: "Where things stand",
     });
     await user.click(
-      within(position).getByRole("button", { name: /Explain more/ }),
+      within(position).getByRole("button", {
+        name: /Read assessment detail|Ask a follow-up/,
+      }),
     );
     const conversation = within(position).getByRole("region", {
       name: "Conversation about this goal",
@@ -458,7 +476,9 @@ describe("continue reading with Ask", () => {
       return original(input, init);
     });
     await user.click(
-      within(position).getByRole("button", { name: /Explain more/ }),
+      within(position).getByRole("button", {
+        name: /Read assessment detail|Ask a follow-up/,
+      }),
     );
     let conversation = within(position).getByRole("region", {
       name: "Conversation about this goal",
@@ -476,10 +496,14 @@ describe("continue reading with Ask", () => {
       name: "Retry saving this update",
     });
     await user.click(
-      within(position).getByRole("button", { name: /Show less/ }),
+      within(position).getByRole("button", {
+        name: /Show less|Close conversation/,
+      }),
     );
     await user.click(
-      within(position).getByRole("button", { name: /Explain more/ }),
+      within(position).getByRole("button", {
+        name: /Read assessment detail|Ask a follow-up/,
+      }),
     );
     conversation = within(position).getByRole("region", {
       name: "Conversation about this goal",
@@ -518,10 +542,12 @@ describe("continue reading with Ask", () => {
     ).toHaveTextContent(message);
   });
 
-  it("opens a single newest-first feed with filters, sources, history and contextual Ask", async () => {
+  it("opens a single feed with stable reading order, filters, sources, history and contextual Ask", async () => {
     const { user } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
-    await user.click(screen.getByRole("button", { name: "Company updates" }));
+    await user.click(
+      screen.getAllByRole("button", { name: "Company updates" })[0],
+    );
     const feed = await screen.findByRole("feed", {
       name: "Company updates feed",
     });
@@ -532,16 +558,12 @@ describe("continue reading with Ask", () => {
       .getAllByRole("article")
       .map((article) => article.querySelector("time")!.dateTime);
     expect(dates).toEqual([...dates].sort().reverse());
-    await user.click(
-      screen.getByRole("button", { name: "Company developments" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Company records" }));
     await waitFor(() =>
       expect(
         within(feed)
           .getAllByRole("article")
-          .every((article) =>
-            article.textContent?.includes("Company development"),
-          ),
+          .every((article) => !article.textContent?.includes("Goal update")),
       ).toBe(true),
     );
     const item = within(feed).getAllByRole("article")[0];
@@ -549,6 +571,9 @@ describe("continue reading with Ask", () => {
       within(item).getByRole("button", { name: /Ask about this/ }),
     );
     const dialog = await screen.findByRole("dialog", { name: "Ask Fyralis" });
+    await user.click(
+      within(dialog).getByText("Read selected context", { exact: true }),
+    );
     expect(dialog.querySelector("blockquote")).toBeVisible();
     expect(
       within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),
@@ -578,4 +603,30 @@ describe("continue reading with Ask", () => {
     expect(selectedPassage(box, selection)).toBeUndefined();
     box.remove();
   });
+});
+
+it("keeps a long original message available without making it the answer-page headline", async () => {
+  const { user, fetch } = setup();
+  await screen.findByRole("region", { name: "Where things stand" });
+  await user.click(screen.getByRole("button", { name: /Ask about this goal/ }));
+  const message =
+    "From the newest company records you can read, what is the most consequential recent development? Explain why it matters, distinguish reported progress from unresolved readiness, and state the source dates so I do not confuse old records with today.";
+  await user.type(
+    screen.getByRole("textbox", { name: "Ask Fyralis" }),
+    message + "{Enter}",
+  );
+  const answer = await screen.findByRole("main", { name: "Ask result" });
+  expect(
+    within(answer).getByRole("heading", { level: 1, name: "Ask Fyralis" }),
+  ).toBeVisible();
+  const original = within(answer).getByText(message, { selector: "p" });
+  expect(original).not.toBeVisible();
+  await user.click(within(answer).getByText("Your message", { exact: true }));
+  expect(original).toBeVisible();
+  expect(original.textContent).toBe(message);
+  expect(
+    fetch.mock.calls.filter(
+      ([path, init]) => String(path) === "/api/ask" && init?.method === "POST",
+    ),
+  ).toHaveLength(1);
 });

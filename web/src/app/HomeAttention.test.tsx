@@ -1,4 +1,4 @@
-import {screen, within, waitFor } from "@testing-library/react";
+import { screen, within, waitFor } from "@testing-library/react";
 import { renderProduct as render } from "../test/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -78,18 +78,24 @@ describe("Home makes supported intervention directly available", () => {
         <PersonalGoalHome data={data} {...events} />
       </GoalDraftProvider>,
     );
-    const open = screen.getByRole("button", { name: "Reply: Check Legal approval." });
+    const open = screen.getByRole("button", {
+      name: "Review confirmation: Check Legal approval.",
+    });
     await user.click(open);
     await user.click(screen.getByText("More context"));
     expect(
-      within(screen.getByRole("region", { name: "Context for this step" })).getByText(
-        "The launch exception still needs Legal approval.",
-      ),
+      within(
+        screen.getByRole("region", { name: "Context for this step" }),
+      ).getByText("The launch exception still needs Legal approval."),
     ).toBeVisible();
-    expect(within(screen.getByRole("dialog", { name: "Request details" })).getByText(
-      "Check Legal approval.", { selector: "strong" },
-    )).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Read original update 1 ↗" }));
+    expect(
+      within(
+        screen.getByRole("dialog", { name: "Review confirmation" }),
+      ).getByText("Check Legal approval.", { selector: "strong" }),
+    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Read original update 1 ↗" }),
+    );
     expect(events.onOpenSource).toHaveBeenCalledWith("atlas-legal-review");
     await user.click(screen.getByText("Draft a message"));
     expect(screen.getByLabelText("What to check")).toHaveValue(
@@ -120,21 +126,27 @@ describe("Home makes supported intervention directly available", () => {
     const user = userEvent.setup();
     const view = render(<PersonalGoalHome data={data} {...events} />);
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Legal approval." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Legal approval.",
+      }),
     );
     view.rerender(<PersonalGoalHome data={data} {...events} failed />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Reply: Check Legal approval." }),
+      screen.queryByRole("button", {
+        name: "Review confirmation: Check Legal approval.",
+      }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(events.onRetry).toHaveBeenCalledOnce();
     view.rerender(<PersonalGoalHome data={data} {...events} />);
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Legal approval." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Legal approval.",
+      }),
     );
     expect(
-      screen.getByRole("dialog", { name: "Request details" }),
+      screen.getByRole("dialog", { name: "Review confirmation" }),
     ).toBeVisible();
   });
   it("shows decision input and affected goal without hiding other checks on that goal", async () => {
@@ -149,7 +161,8 @@ describe("Home makes supported intervention directly available", () => {
         name: "Atlas is live for enterprise customers",
       }),
     );
-    expect(requests.getByText(fixtureWaiting[0].why)).toBeVisible();
+    expect(requests.queryByText(fixtureWaiting[0].why)).toBeNull();
+    expect(requests.getByRole("heading", { level: 2 })).toBeVisible();
     expect(requests.queryByText("Decision context")).toBeNull();
     await user.click(
       requests.getByRole("button", {
@@ -165,23 +178,28 @@ describe("Home makes supported intervention directly available", () => {
     expect(events.onOpenDecision).toHaveBeenCalledWith(
       fixtureWaiting[0].item_id,
     );
+    await user.click(requests.getByText(/Other requests/));
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Rollback verification." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Rollback verification.",
+      }),
     );
     await user.click(screen.getByText("More context"));
     const condition = data.core!.items[0].gap.conditions.find(
       (item) => item.label === "Rollback verification",
     )!;
     expect(condition.status).toBe("unknown");
-    expect(within(screen.getByRole("region", { name: "Context for this step" })).getByText(
-      condition.summary,
-    )).toBeVisible();
+    expect(
+      within(
+        screen.getByRole("region", { name: "Context for this step" }),
+      ).getByText(condition.summary),
+    ).toBeVisible();
     await user.click(screen.getByText("Draft a message"));
     expect(screen.getByLabelText("What to check")).toHaveValue(
       "atlas-gap-1:condition:2",
     );
   });
-  it("loads company context only on request and limits current personal actions to supported assessments", async () => {
+  it("offers saved company assessments when personal connections are empty without inventing personal actions", async () => {
     const data = records();
     const item = data.core!.items[0];
     const company = {
@@ -198,25 +216,24 @@ describe("Home makes supported intervention directly available", () => {
         {...handlers()}
       />,
     );
-    expect(
-      screen.queryByRole("region", { name: "Company assessments" }),
-    ).not.toBeInTheDocument();
     expect(onReadCompanyContext).not.toHaveBeenCalled();
     await userEvent
       .setup()
-      .click(screen.getByText("Explore company assessments"));
-    expect(onReadCompanyContext).toHaveBeenCalledOnce();
+      .click(screen.getByText("Browse saved company context", { exact: true }));
+    await waitFor(() => expect(onReadCompanyContext).toHaveBeenCalledOnce());
     expect(
-      screen.queryByRole("button", { name: /Reply:/ }),
+      screen.queryByRole("button", { name: /Review confirmation:/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Company assessments" }),
+      screen.getByRole("group", { name: "Saved company assessments" }),
     ).toBeVisible();
     expect(
-      screen.getByText(/1 goal in the records loaded so far/),
+      screen.getByRole("button", { name: "Explore company goals →" }),
     ).toBeVisible();
     expect(
-      screen.getByText("Company context · your involvement is not established"),
+      screen.getByText(
+        "Company records, shown without a personal priority ranking.",
+      ),
     ).toBeVisible();
     for (const freshness of ["stale", "unavailable", "unassessed"] as const)
       expect(
@@ -228,6 +245,69 @@ describe("Home makes supported intervention directly available", () => {
           },
         }),
       ).toEqual([]);
+  });
+  it.each(["loading", "failed"])(
+    "does not mistake a %s personal read for missing connections",
+    (state) => {
+      render(
+        <PersonalGoalHome
+          {...handlers()}
+          loading={state === "loading"}
+          failed={state === "failed"}
+          companyRecords={fixtureCompany}
+        />,
+      );
+      expect(
+        screen.queryByRole("region", { name: "Saved company assessments" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(
+          /Your personal goal connections haven’t been established yet/,
+        ),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole(state === "failed" ? "alert" : "status"),
+      ).toHaveTextContent(
+        state === "failed"
+          ? "Your personal goals couldn’t be loaded"
+          : "Reading your goal connections",
+      );
+    },
+  );
+  it("explains an empty company fallback when saved assessments belong to earlier Goal versions", async () => {
+    const data = records();
+    const item = data.core!.items[0];
+    render(
+      <PersonalGoalHome
+        {...handlers()}
+        data={{ ...data, core: { ...data.core!, items: [] } }}
+        companyRecords={{
+          ...fixtureCompany,
+          goal_index: { ...fixtureCompany.goal_index, goals: [item.goal] },
+          goal_gaps: [
+            {
+              goal_id: item.goal.goal_id,
+              gap: { ...item.gap, goal_version_id: "earlier-goal-version" },
+            },
+          ],
+        }}
+      />,
+    );
+    await userEvent
+      .setup()
+      .click(screen.getByText("Browse saved company context", { exact: true }));
+    const context = within(
+      screen.getByRole("group", { name: "Saved company assessments" }),
+    );
+    expect(
+      context.getByText(
+        "No saved assessments are available in these loaded records.",
+      ),
+    ).toBeVisible();
+    expect(context.getAllByRole("button")).toHaveLength(1);
+    expect(
+      context.getByRole("button", { name: "Explore company goals →" }),
+    ).toBeVisible();
   });
   it("keeps owned but unassigned checks out of personal attention and retires resolved interventions", () => {
     const data = records();
@@ -256,15 +336,23 @@ describe("Home makes supported intervention directly available", () => {
     const region = screen.getByRole("region", {
       name: "Ways to move your goals forward",
     });
-    expect(within(region).getAllByRole("article")).toHaveLength(6);
+    expect(within(region).getAllByRole("article")).toHaveLength(3);
     await userEvent.setup().click(
       screen.getByRole("button", {
-        name: "Show 2 more goals",
+        name: "Show 3 more",
       }),
     );
+    expect(within(region).getAllByRole("article")).toHaveLength(6);
+    await waitFor(() =>
+      expect(
+        within(
+          within(region).getAllByRole("heading", { level: 2 })[3],
+        ).getByRole("button"),
+      ).toHaveFocus(),
+    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Show 2 more" }));
     expect(within(region).getAllByRole("article")).toHaveLength(8);
-    await waitFor(() => expect(
-      screen.getByRole("button", { name: "Open Controlled goal 6" }),
-    ).toHaveFocus());
   });
 });

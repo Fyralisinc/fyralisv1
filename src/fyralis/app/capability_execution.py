@@ -5,9 +5,23 @@ from collections.abc import Callable
 from typing import Any
 
 from psycopg import Connection
-from pydantic import Field
+from pydantic import Field, model_validator
 
-from fyralis.execution import WorkFrame, WorkInput, WorkRequest, WorkService
+from fyralis.app.demonstrations import DemonstrationBasis
+from fyralis.execution.preparation_validation import PreparationSchemaValidation, validate_preparation
+from fyralis.execution import (
+    BoundStep,
+    CapabilityBindingRef,
+    LiteralValue,
+    PreparationTemplate,
+    QualifiedStep,
+    SlotValue,
+    WorkFrame,
+    WorkInput,
+    WorkRequest,
+    WorkService,
+    bound_step_key,
+)
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop import (
     CapabilityReference,
@@ -16,12 +30,22 @@ from fyralis.semantic_loop import (
     GoalVersion,
     PostgresCapabilityStore,
 )
-from fyralis.tools import ToolDispatcher, ToolRef
+from fyralis.tools import ToolDescription, ToolDispatcher, ToolRef
 
 
 class StepTool(Contract):
     step_key: str = Field(min_length=1, max_length=200)
     tool: ToolRef
+    capability_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    capability_version: int | None = Field(
+        default=None, ge=1, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def qualified(self) -> "StepTool":
+        if (self.capability_id is None) != (self.capability_version is None):
+            raise ValueError("Pin both the child capability identity and version")
+        return self
 
 
 class CapabilityExecutionBinding(Contract):
@@ -29,6 +53,27 @@ class CapabilityExecutionBinding(Contract):
     version: int = Field(ge=1)
     step_tools: tuple[StepTool, ...] = Field(min_length=1, max_length=100)
     demonstrations: tuple[EvidenceId, ...] = Field(min_length=1, max_length=32)
+    format_version: int | None = Field(
+        default=None, ge=1, le=1, exclude_if=lambda value: value is None
+    )
+    preparation: PreparationTemplate | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    demonstration_bases: tuple[DemonstrationBasis, ...] = Field(
+        default=(), max_length=32, exclude_if=lambda value: not value
+    )
+
+    @model_validator(mode="after")
+    def versioned_preparation(self) -> "CapabilityExecutionBinding":
+        if self.format_version is None and (
+            self.preparation is not None
+            or self.demonstration_bases
+            or any(item.capability_id is not None for item in self.step_tools)
+        ):
+            raise ValueError("Extended binding data requires its explicit format_version")
+        if len(set(self.demonstrations)) != len(self.demonstrations):
+            raise ValueError("Demonstration references must be unique")
+        return self
 
 
 class CapabilityExecutionService:
@@ -46,10 +91,100 @@ class CapabilityExecutionService:
             [PrincipalContext, PrincipalContext, CapabilityReference], None
         ]
         | None = None,
+        demonstration_basis: Callable[[PrincipalContext, EvidenceId], DemonstrationBasis]
+        | None = None,
+        authorize_demonstration_basis: Callable[[PrincipalContext, DemonstrationBasis], bool]
+        | None = None,
+        demonstration_basis_is_current: Callable[[PrincipalContext, DemonstrationBasis], bool]
+        | None = None,
     ):
         self.connect, self.capabilities, self.work, self.tools = connect, capabilities, work, tools
         self.authorize, self.read_demonstration = authorize, read_demonstration
         self.capability_reader, self.disclose_capability = capability_reader, disclose_capability
+        self.demonstration_basis = demonstration_basis
+        self.authorize_demonstration_basis = authorize_demonstration_basis
+        self.demonstration_basis_is_current = demonstration_basis_is_current
+
+    def bound_steps(
+        self,
+        principal: PrincipalContext,
+        binding: CapabilityExecutionBinding,
+        *,
+        current: bool = True,
+    ) -> tuple[BoundStep, ...]:
+        """Flatten exact supported leaf steps; opaque keys retain their canonical identity."""
+        qualified: list[QualifiedStep] = []
+        visiting: set[CapabilityReference] = set()
+
+        def visit(reference: CapabilityReference) -> None:
+            if reference in visiting:
+                raise ValueError("Executable capability composition contains a cycle")
+            visiting.add(reference)
+            view = (
+                self._current(principal, reference.capability_id)
+                if current
+                else self._version(principal, reference)
+            )
+            if (
+                view.record.version != reference.version
+                or view.record.status != "active"
+                or (current and view.needs_review)
+            ):
+                raise PermissionError("The exact composed capability requires current review")
+            for step in view.record.definition.steps:
+                if step.component is not None:
+                    visit(step.component)
+                else:
+                    value = QualifiedStep(
+                        capability_id=reference.capability_id,
+                        capability_version=reference.version,
+                        local_step_key=step.key,
+                    )
+                    if value not in qualified:
+                        qualified.append(value)
+            visiting.remove(reference)
+
+        visit(binding.capability)
+        tools: dict[QualifiedStep, list[ToolRef]] = {}
+        for item in binding.step_tools:
+            step = QualifiedStep(
+                capability_id=item.capability_id or binding.capability.capability_id,
+                capability_version=item.capability_version or binding.capability.version,
+                local_step_key=item.step_key,
+            )
+            if step not in qualified:
+                raise ValueError("Execution tool must name an exact composed leaf step")
+            tools.setdefault(step, []).append(item.tool)
+        if len(qualified) > 12 or any(step not in tools for step in qualified):
+            raise ValueError("Narrow the ability or bind every required leaf within twelve steps")
+        return tuple(
+            BoundStep(**step.model_dump(), key=bound_step_key(step), tools=tuple(tools[step]))
+            for step in qualified
+        )
+
+    _schema_at = staticmethod(PreparationSchemaValidation.schema_at)
+    _schema_compatible = staticmethod(PreparationSchemaValidation.schema_compatible)
+
+    def _validate_preparation(
+        self,
+        principal: PrincipalContext,
+        binding: CapabilityExecutionBinding,
+        *,
+        current: bool,
+        available: dict[ToolRef, ToolDescription] | None = None,
+    ) -> None:
+        template = binding.preparation
+        if template is None:
+            return
+        steps = self.bound_steps(principal, binding, current=current)
+        if available is None:
+            available = {
+                description.tool: description
+                for description in self.tools.discover(
+                    principal, refs=frozenset(item.tool for item in binding.step_tools)
+                )
+            }
+        validate_preparation(template=template, steps=steps, available=available)
 
     def _current(self, principal: PrincipalContext, capability_id: str) -> CapabilityView:
         origin = self.capability_reader(principal)
@@ -100,15 +235,57 @@ class CapabilityExecutionService:
         ):
             raise PermissionError("Reassess the capability before execution")
         steps = {step.key for step in view.record.definition.steps}
-        tools = {tool.tool for tool in self.tools.discover(principal)}
-        if any(item.step_key not in steps or item.tool not in tools for item in binding.step_tools):
+        available = {
+            tool.tool: tool
+            for tool in self.tools.discover(
+                principal, refs=frozenset(item.tool for item in binding.step_tools)
+            )
+        }
+        if any(
+            item.tool not in available
+            or (binding.preparation is None and item.step_key not in steps)
+            for item in binding.step_tools
+        ):
             raise ValueError(
                 "Bind existing capability steps to currently available exact tool versions"
             )
         for evidence_id in binding.demonstrations:
             self.read_demonstration(principal, evidence_id)
+        if binding.demonstration_bases:
+            if self.authorize_demonstration_basis is None or not all(
+                self.authorize_demonstration_basis(principal, basis)
+                for basis in binding.demonstration_bases
+            ):
+                raise PermissionError("The complete demonstration basis is no longer accessible")
+            if current and (
+                self.demonstration_basis_is_current is None
+                or not all(
+                    self.demonstration_basis_is_current(principal, basis)
+                    for basis in binding.demonstration_bases
+                )
+            ):
+                raise PermissionError("A demonstration correction requires execution review")
+        if binding.preparation is not None:
+            self._validate_preparation(principal, binding, current=current, available=available)
 
-    def publish(self, principal: PrincipalContext, binding: CapabilityExecutionBinding) -> None:
+    def publish(
+        self, principal: PrincipalContext, binding: CapabilityExecutionBinding
+    ) -> CapabilityExecutionBinding:
+        if binding.format_version == 1 and not binding.demonstration_bases:
+            if self.demonstration_basis is None:
+                raise PermissionError(
+                    "New bindings require their native demonstration basis reader"
+                )
+            binding = binding.model_copy(
+                update={
+                    "demonstration_bases": tuple(
+                        dict.fromkeys(
+                            self.demonstration_basis(principal, ref)
+                            for ref in binding.demonstrations
+                        )
+                    )
+                }
+            )
         self._validate(principal, binding)
         key = (
             str(principal.tenant_id),
@@ -129,7 +306,7 @@ class CapabilityExecutionService:
             if prior and prior[0] == binding.version:
                 if prior[1] != binding.model_dump_json() or prior[2]:
                     raise ValueError("Published binding version is immutable or retired")
-                return
+                return binding
             if binding.version != (prior[0] + 1 if prior else 1):
                 raise ValueError("Publish the next binding version")
             conn.execute(
@@ -139,11 +316,17 @@ class CapabilityExecutionService:
                 "VALUES (%s,%s,%s,%s,%s,%s)",
                 (*key, binding.version, binding.model_dump_json()),
             )
+        return binding
 
     def read(
-        self, principal: PrincipalContext, capability: CapabilityReference, version: int
+        self,
+        principal: PrincipalContext,
+        capability: CapabilityReference,
+        version: int,
+        *,
+        current: bool = True,
     ) -> CapabilityExecutionBinding:
-        return self._read(principal, capability, version, current=True)
+        return self._read(principal, capability, version, current=current)
 
     def _read(
         self,
@@ -250,6 +433,42 @@ class CapabilityExecutionService:
                 result.append(GoalNextExecutionRef(capability=ref, binding_version=row[0]))
         return tuple(result)
 
+    def preparation_options(
+        self, principal: PrincipalContext
+    ) -> tuple[tuple[CapabilityBindingRef, str], ...]:
+        """Bounded operational candidates; every name crosses native disclosure/currentness."""
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT capability_id,capability_version,max(binding_version) "
+                "FROM tool_execution.capability_bindings WHERE tenant_id=%s AND principal_id=%s "
+                "AND NOT retired GROUP BY capability_id,capability_version "
+                "ORDER BY capability_id,capability_version LIMIT 65",
+                (str(principal.tenant_id), str(principal.principal_id)),
+            ).fetchall()
+        if len(rows) > 64:
+            raise ValueError("Narrow the authorized company capability population")
+        choices = []
+        for identity, version, binding_version in rows:
+            reference = CapabilityReference(capability_id=identity, version=version)
+            try:
+                binding = self.read(principal, reference, binding_version)
+                if binding.preparation is None:
+                    continue
+                view = self._current(principal, identity)
+            except PermissionError:
+                continue
+            choices.append(
+                (
+                    CapabilityBindingRef(
+                        capability_id=identity,
+                        capability_version=version,
+                        binding_version=binding_version,
+                    ),
+                    view.record.definition.name,
+                )
+            )
+        return tuple(choices)
+
     def submit(
         self,
         principal: PrincipalContext,
@@ -288,7 +507,22 @@ class CapabilityExecutionService:
             or not set(request.tools) <= {item.tool for item in binding.step_tools}
         ):
             raise ValueError("Work must pin its capability and permitted execution tools")
-        view = self._current(principal, capability.capability_id)
+        return self.preparation_inputs(principal, binding)
+
+    def preparation_inputs(
+        self,
+        principal: PrincipalContext,
+        binding: CapabilityExecutionBinding,
+        *,
+        current: bool = True,
+    ) -> tuple[WorkInput, ...]:
+        self._validate(principal, binding, current=current)
+        capability = binding.capability
+        view = (
+            self._current(principal, capability.capability_id)
+            if current
+            else self._version(principal, capability)
+        )
         context = WorkInput(
             key="procedure",
             kind="capability",

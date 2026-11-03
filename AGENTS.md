@@ -131,3 +131,38 @@ this lineage cleanup. See `docs/plans/alpen-continuation-database-retention-2026
 
 Do not make empty documentation edits merely to satisfy this checklist. Preserve history in dated
 entries and decision/TODO status changes rather than deleting it.
+
+
+## Consolidation and incoming-behavior preservation
+
+Before merging, cherry-picking or consolidating a branch or saved working tree, inventory its
+independent fixes, optimizations and substantive regression assertions against the actual incoming
+revision. For each affected behavior, name the retained implementation, the proven current
+replacement, or an explicit retirement reason and remaining gap. Include producers, consumers,
+composition roots, transaction/recovery boundaries and declared test gates. Preserve dirty work
+without treating one snapshot as a complete ordering of all independent changes.
+
+Do not use blanket `--ours`, whole-directory restoration or a newer snapshot/prompt version as
+proof that incoming behavior is superseded. Resolve independent behavior deliberately, including
+cleanly merged changes that a directory restoration would overwrite. Commit ancestry, a successful
+merge, equal selected snapshots and passing tests remaining after deleted coverage do not prove
+behavior preservation.
+
+Check that declared current test paths and selected pytest nodes exist and that meaningful prior
+assertions survive in identified replacements. Run `make consolidation-check` before the affected
+current/assimilation gate. Maintain `scripts/consolidation_guarantees.json` when replacing its
+named implementation or assertion targets; a renamed test requires an explicit behavior mapping,
+not removal of the tripwire. This focused inventory is not a claim to cover every future change.
+
+When consolidation affects context preparation, reuse, graph discovery, batching or other
+computational work, preserve exact fresh/reused results, fresh authority checks, invalidation,
+failed-transaction behavior and bounded work-count assertions. Use an authorized existing-data
+scale/performance comparison for the affected complete operation before claiming latency is
+preserved; tiny fixtures and an output-size limit do not bound accumulated-history work. Record
+unexecuted scale/live gates honestly. These requirements do not authorize company/model calls,
+allowance increases, data copies, paused-run resumption or changing frozen runtimes.
+
+If a checkout does not yet contain this gate, state that fact and perform the equivalent incoming
+implementation, assertion and test-target checks; absence is not a passing result. Carry the
+checker, manifest and gate wiring when consolidating their affected behavior. Updating instructions
+alone does not promote runtime code into another checkout.

@@ -100,6 +100,7 @@ it("waits for provider evidence while keeping steering available", async () => {
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Use the existing review thread" },
   });
+  fireEvent.click(screen.getByText("Change the approach", { exact: true }));
   fireEvent.click(screen.getByRole("button", { name: "Update direction" }));
   await waitFor(() =>
     expect(api.controlWork).toHaveBeenCalledWith(
@@ -152,6 +153,54 @@ it("renders the confirmed artifact and reconciles stopped work without resuming"
       expect.objectContaining({ kind: "reconcile", expected_version: 7 }),
     ),
   );
+  expect(
+    screen.queryByRole("button", { name: "Resume with remaining allowance" }),
+  ).not.toBeInTheDocument();
+});
+
+it("keeps stopped reconciliation feedback visible and permits a fresh explicit retry", async () => {
+  const stopped: WorkFrame = {
+    ...waiting,
+    status: "cancelled",
+    wait: null,
+    pending: {},
+  };
+  vi.mocked(api.readWork).mockResolvedValue({ work: stopped });
+  vi.mocked(api.controlWork)
+    .mockRejectedValueOnce(new Error("Temporary read failure"))
+    .mockResolvedValueOnce({
+      work: { ...stopped, pending: null, version: 8 },
+    });
+  render(<WorkReceipt initial={stopped} />);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check the recorded operation" }),
+  );
+  expect(
+    await screen.findByText(/The change could not be confirmed/),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Check the recorded operation" }),
+  ).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Retry reading work" }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Check the recorded operation" }),
+    ).toBeEnabled(),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check the recorded operation" }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: "Check the recorded operation" }),
+    ).not.toBeInTheDocument(),
+  );
+  expect(api.controlWork).toHaveBeenNthCalledWith(
+    2,
+    "review/123",
+    expect.objectContaining({ kind: "reconcile", expected_version: 7 }),
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("cancelled");
   expect(
     screen.queryByRole("button", { name: "Resume with remaining allowance" }),
   ).not.toBeInTheDocument();
@@ -307,6 +356,7 @@ it("keeps a newer same-work control receipt when an older read or Ask snapshot a
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Keep the exact current reviewer" },
   });
+  fireEvent.click(screen.getByText("Change the approach", { exact: true }));
   fireEvent.click(screen.getByRole("button", { name: "Update direction" }));
   await screen.findByText("Direction recorded at version 8");
   await act(async () => {
@@ -462,6 +512,7 @@ it("shows the saved plan and distinguishes packet readiness from reviewer accept
   };
   vi.mocked(api.readWork).mockResolvedValue({ work: readyForReview });
   render(<WorkReceipt initial={readyForReview} />);
+  fireEvent.click(screen.getByText("Plan and open questions", { exact: true }));
   expect(
     screen.getByRole("region", { name: "Saved work plan" }),
   ).toHaveTextContent("Plan 1");
@@ -640,4 +691,84 @@ it("keeps missing or incomplete verification unknown instead of inferring it fro
   expect(
     screen.getByText("Recorded reviewer acceptance: Unknown"),
   ).toBeInTheDocument();
+});
+
+it("leads with the current created file and verification while keeping history expandable", async () => {
+  const packet = {
+    resource_id: "files",
+    artifact_id: "opaque-case:release-packet",
+    logical_revision: 2,
+    sha256: "a".repeat(64),
+    media_type: "application/json",
+    byte_count: 20,
+  };
+  const completed: WorkFrame = {
+    ...waiting,
+    request: {
+      ...waiting.request,
+      checks: [
+        {
+          key: "ready",
+          description: "Verify current release evidence",
+          tool: { tool_id: "fixture.release.verify", version: 1 },
+          pointer: "/ready",
+          equals_json: "true",
+        },
+      ],
+    },
+    status: "completed",
+    wait: null,
+    plan_history: [savedPlan],
+    invalidated_commands: ["old-packet"],
+    messages: [
+      "Source revisions changed. Refresh affected inputs before continuing.",
+    ],
+    results: [
+      {
+        command_id: "old-packet",
+        tool: { tool_id: "repository.packet", version: 1 },
+        status: "completed",
+        feedback: null,
+        data_json: JSON.stringify({
+          artifacts: [{ ...packet, logical_revision: 1 }],
+        }),
+        resources: [{ resource_id: "files", role: "destination" }],
+      },
+      {
+        command_id: "packet",
+        tool: { tool_id: "repository.packet", version: 1 },
+        status: "completed",
+        feedback: null,
+        data_json: JSON.stringify({ artifacts: [packet] }),
+        resources: [{ resource_id: "files", role: "destination" }],
+      },
+      {
+        command_id: "check",
+        tool: { tool_id: "fixture.release.verify", version: 1 },
+        status: "completed",
+        feedback: null,
+        data_json:
+          '{"ready":true,"current_revision":"R3","reviewer":"Ana","findings":[]}',
+      },
+    ],
+  };
+  vi.mocked(api.readWork).mockResolvedValue({ work: completed });
+  render(<WorkReceipt initial={completed} />);
+  const result = screen.getByRole("region", { name: "Work result" });
+  expect(
+    within(result).getByRole("link", { name: "Download release packet" }),
+  ).toBeVisible();
+  expect(within(result).getByRole("link")).toHaveAttribute(
+    "href",
+    "/api/artifacts/files/opaque-case%3Arelease-packet?revision=2&download=1",
+  );
+  expect(within(result).getByText("Verification passed")).toBeVisible();
+  expect(within(result).getByText("Revision R3 · Reviewer: Ana")).toBeVisible();
+  expect(screen.getByText(/Source revisions changed/)).not.toBeVisible();
+  expect(
+    screen.getByText("Plan and open questions").closest("details"),
+  ).not.toHaveAttribute("open");
+  fireEvent.click(screen.getByText("Activity and source receipts (3)"));
+  expect(screen.getByText(/Source revisions changed/)).toBeVisible();
+  expect(screen.getByText(/Historical result/)).toBeVisible();
 });

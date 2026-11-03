@@ -53,7 +53,7 @@ describe("a compact Home preserves meaning through a decision", () => {
     );
     expect(card.getByText("Decision recorded")).toBeVisible();
     expect(card.queryByText(s.focuses.atlas.gap.brief!.position)).toBeNull();
-    expect(card.getByText(/Assessment before your decision/)).toBeVisible();
+    expect(card.getByText(/earlier checks remain available/)).toBeVisible();
     expect(
       screen.getByText("Decision recorded · overview needs updating"),
     ).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe("a compact Home preserves meaning through a decision", () => {
       decisionsAfterAssessment([receipt], { ...goal, status: "closed" }, gap),
     ).toEqual([]);
   });
-  it("qualifies the old assessment while retaining independent guidance and original checks", () => {
+  it("qualifies the old assessment while retaining independent guidance and original checks", async () => {
     render(
       <GoalBrief
         goal={s.focuses.atlas.goal}
@@ -132,11 +132,13 @@ describe("a compact Home preserves meaning through a decision", () => {
     ).not.toBeVisible();
     expect(
       screen.getByRole("button", {
-        name: /Open request: Confirm the release engineer/,
+        name: /Review details: Confirm the release engineer/,
       }),
     ).toBeVisible();
+    expect(screen.getByText("Checks before your decision")).toBeVisible();
+    await userEvent.click(screen.getByText("Checks before your decision"));
     expect(
-      screen.getByRole("heading", { name: "Checks before your decision" }),
+      screen.getByText(s.focuses.atlas.gap.conditions[1].label),
     ).toBeVisible();
     expect(s.focuses.atlas.gap.conditions[1].status).toBe("blocked");
   });
@@ -158,7 +160,7 @@ describe("a compact Home preserves meaning through a decision", () => {
       screen.queryByRole("button", {
         name: "Open Keep enterprise retention above 95%",
       }),
-    ).not.toBeVisible();
+    ).not.toBeInTheDocument();
     await userEvent.click(screen.getByText("Other goals"));
     expect(
       screen.getByRole("button", {
@@ -174,6 +176,6 @@ describe("a compact Home preserves meaning through a decision", () => {
       within(
         screen.getByRole("region", { name: "Ways to move your goals forward" }),
       ).getAllByRole("article"),
-    ).toHaveLength(5);
+    ).toHaveLength(3);
   });
 });

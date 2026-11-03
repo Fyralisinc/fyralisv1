@@ -4,6 +4,7 @@ import pytest
 
 from fyralis.providers.learning_handles import LearningHandles, learning_acknowledgement
 from fyralis.providers.learning_material import MaterialContext, material_context, read_material
+from fyralis.semantic_loop.capability_inquiries import CapabilityQuestionRecipient
 from tests.support.providers_learning_material import request_with_entries
 
 
@@ -57,16 +58,25 @@ def test_real_material_types_round_trip_with_fallback_target_and_history():
     request = request_with_entries()
     request = request.model_copy(
         update={
+            "question_recipients": (
+                CapabilityQuestionRecipient(
+                    object_id="engineer",
+                    object_name="Engineer",
+                    state_entry_version_ids=("entry-0",),
+                ),
+            ),
             "owner_candidates": (
                 request.owner_candidates[0].model_copy(update={"is_company_fallback": True}),
-            )
+            ),
         }
     )
     context = material_context(request).model_dump(mode="json")
     handles = LearningHandles()
     view = handles.issue(context)
-    assert MaterialContext.model_validate(view).model_dump(mode="json") == view
+    assert MaterialContext.model_validate_json(json.dumps(view)).model_dump(mode="json") == view
     assert view["owners"][0]["is_company_fallback"] is True
+    assert view["question_recipients"][0]["object_id"].startswith("O")
+    assert view["question_recipients"][0]["state_entry_version_ids"][0].startswith("S")
     assert view["target"]["kind"] == "synthesized"
     assert handles.decode(view) == context
 

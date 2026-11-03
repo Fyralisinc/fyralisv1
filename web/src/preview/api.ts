@@ -512,7 +512,7 @@ export function createPreviewApi() {
             update.committed_at > focus.gap.assessed_at,
         );
         return {
-          text: `${focus.goal.desired_state.replace(/[.!?]+$/, "")}. ${parts.length ? parts.join(" ") : "No open request for you is recorded in this synthetic view."}${recorded?.length ? " Your choice is recorded; the assessment predates that choice and needs updating." : ""}`,
+          text: `${focus.goal.desired_state.replace(/[.!?]+$/, "")}. ${parts.length ? parts.map((part) => (/[.!?]$/.test(part) ? part : `${part}.`)).join(" ") : "No open request for you is recorded in this synthetic view."}${recorded?.length ? " Your choice is recorded; the assessment predates that choice and needs updating." : ""}`,
           factual: true,
           citations: focus.gap.answer?.segments[0].citations ?? [],
         };

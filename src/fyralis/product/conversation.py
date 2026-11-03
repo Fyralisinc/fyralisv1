@@ -3,7 +3,7 @@
 import logging
 import re
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from fyralis.answering import GroundedAnswer, QuestionRequest
 from fyralis.app.goal_clarifications import (
@@ -11,8 +11,15 @@ from fyralis.app.goal_clarifications import (
     GoalClarificationService,
     HumanFeedbackRequest,
 )
+from fyralis.app.workflow_authoring_store import AuthoringNotFound
 from fyralis.evidence import EvidenceLedger
 from fyralis.execution import WorkConflict, WorkNotFound, WorkPreparationNeeded, WorkService
+from fyralis.execution.preparation_contracts import (
+    AskPreparationContext,
+    PreparationCommand,
+    PreparationFeedback,
+    WorkKind,
+)
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 
 
@@ -27,18 +34,63 @@ class ProductConversation:
         work_references: Callable[
             [PrincipalContext, QuestionRequest], frozenset[str]
         ] = lambda p, r: frozenset(),
+        workflow_authoring: Any = None,
+        workflow_references: Callable[
+            [PrincipalContext, QuestionRequest], frozenset[str]
+        ] = lambda p, r: frozenset(),
     ):
         self.feedback, self.owners, self.goal_reader = feedback, owners, goal_reader
         self.work = work
         # Host readers may return IDs from saved, currently authorized conversation receipts.
         # Client-supplied message_context and quoted/source prose never install a reference.
         self.work_references = work_references
+        self.workflow_authoring, self.workflow_references = workflow_authoring, workflow_references
 
     def apply(self, request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
         interpretation = answer.message_interpretation
         if interpretation is None:
             return {}
         result: dict[str, Any] = {}
+        if interpretation.workflow_control is not None:
+            control = interpretation.workflow_control
+            message = request.user_message or ""
+            if control.passage not in message:
+                raise ValueError("Workflow controls require a verbatim current instruction")
+            if not _workflow_control_requested(control.operation, message, control.passage):
+                result["action_message"] = (
+                    "Give a direct instruction and specify whether the change is for this case "
+                    "or future cases."
+                )
+            elif not (
+                re.search(
+                    r"(?<![\w:-])" + re.escape(control.authoring_id) + r"(?![\w-]|:[\w:-])",
+                    control.passage.splitlines()[0],
+                )
+                or control.authoring_id in self.workflow_references(request.principal, request)
+            ):
+                result["action_message"] = "Open the saved workflow review you want to change."
+            elif self.workflow_authoring is None:
+                result["action_message"] = "Workflow teaching is currently unavailable."
+            else:
+                try:
+                    self.workflow_authoring.read(request.principal, control.authoring_id)
+                    # Native replay precedes fresh revision CAS; interrupted finalizers
+                    # recover their prior command even when its reviewed revision is old.
+                    result["workflow"] = self.workflow_authoring.record_control(
+                        request.principal,
+                        control.authoring_id,
+                        command_id=str(request.question_run_id),
+                        expected_revision=control.expected_revision,
+                        target_digest=control.target_digest,
+                        operation=control.operation,
+                        passage=control.passage,
+                    )
+                except (PermissionError, WorkNotFound, AuthoringNotFound):
+                    result["action_message"] = (
+                        "This workflow review is unavailable under your current access."
+                    )
+                except (WorkConflict, ValueError) as error:
+                    result["action_message"] = str(error)
         if interpretation.work_control is not None:
             kind = interpretation.work_control
             work_id = interpretation.work_id
@@ -56,6 +108,7 @@ class ProductConversation:
                     passage.splitlines()[0],
                 )
                 or work_id in self.work_references(request.principal, request)
+                or work_id == request.message_work_id
             ):
                 result["action_message"] = (
                     "Specify the exact work to change or open its saved conversation."
@@ -92,13 +145,52 @@ class ProductConversation:
             }
             if self.work is not None:
                 try:
-                    work = self.work.prepare_intent(
-                        request.principal,
-                        str(request.question_run_id),
-                        request.user_message,
-                        interpretation.work_outcome,
-                        str(interpretation.work_kind),
-                    )
+                    work = None
+                    selected = None
+                    selector = getattr(self.work, "prepare_intent_command", None)
+                    if self.workflow_authoring is not None and callable(selector):
+                        native_command = PreparationCommand(
+                            command_id=str(request.question_run_id),
+                            instruction=request.user_message,
+                            outcome=interpretation.work_outcome,
+                            kind=cast(WorkKind, interpretation.work_kind),
+                            context=AskPreparationContext(
+                                question_run_id=str(request.question_run_id)
+                            ),
+                            values=interpretation.work_values,
+                        )
+                        selected = selector(request.principal, native_command)
+                        if (
+                            isinstance(selected, PreparationFeedback)
+                            and selected.slot == "method"
+                            and selected.status in {"unavailable", "needs_clarification"}
+                        ):
+                            result["workflow"] = self.workflow_authoring.begin(
+                                request.principal, native_command
+                            )
+                            result.pop("work_proposal", None)
+                            return result
+                    if isinstance(selected, PreparationCommand):
+                        prepared = self.work.prepare_command(request.principal, selected)
+                        if isinstance(prepared, PreparationFeedback):
+                            result["work_proposal"].update(
+                                status=prepared.status, message=prepared.message
+                            )
+                        else:
+                            work = prepared
+                    elif isinstance(selected, PreparationFeedback):
+                        result["work_proposal"].update(
+                            status=selected.status, message=selected.message
+                        )
+                    else:
+                        work = self.work.prepare_intent(
+                            request.principal,
+                            str(request.question_run_id),
+                            request.user_message,
+                            interpretation.work_outcome,
+                            str(interpretation.work_kind),
+                            values=interpretation.work_values,
+                        )
                 except WorkPreparationNeeded as error:
                     work = None
                     result["work_proposal"].update(
@@ -212,6 +304,23 @@ class ProductConversation:
         return result
 
     def read(self, principal: PrincipalContext, receipt: dict[str, Any]) -> dict[str, Any]:
+        if receipt.get("workflow"):
+            if self.workflow_authoring is None:
+                receipt = {key: value for key, value in receipt.items() if key != "workflow"}
+                receipt["action_message"] = "Workflow teaching is currently unavailable."
+            else:
+                try:
+                    receipt = {
+                        **receipt,
+                        "workflow": self.workflow_authoring.read(
+                            principal, receipt["workflow"]["authoring_id"]
+                        ),
+                    }
+                except (PermissionError, AuthoringNotFound):
+                    receipt = {key: value for key, value in receipt.items() if key != "workflow"}
+                    receipt["action_message"] = (
+                        "This workflow review is unavailable under your current access."
+                    )
         if receipt.get("work"):
             if self.work is None:
                 receipt = {k: v for k, v in receipt.items() if k != "work"}
@@ -240,6 +349,39 @@ class ProductConversation:
                     },
                 }
         return receipt
+
+
+def _workflow_control_requested(kind: str, message: str, passage: str) -> bool:
+    if not message.lstrip().startswith(passage) or passage.lstrip().startswith(
+        ('"', "'", "`", ">")
+    ):
+        return False
+    text = passage.lstrip()
+    if re.match(r"^(?:if|suppose|imagine|what|how|why|whether|should)\b", text, re.IGNORECASE):
+        return False
+    if kind == "answer":
+        return "?" not in text and re.match(r"^(?:could|would|can)\b", text, re.I) is None
+    if kind == "save_method" and not re.search(
+        r"\b(?:method|workflow|approach|next time|future|reuse)\b", text, re.I
+    ):
+        return False
+    if kind == "revise_method" and not re.search(
+        r"\b(?:future|next time|every|always|from now on|saved method|saved workflow)\b", text, re.I
+    ):
+        return False
+    if kind == "revise_case" and not re.search(
+        r"\b(?:this case|this run|this trial|just this|only this|for now)\b", text, re.I
+    ):
+        return False
+    polite = r"(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?"
+    verbs = {
+        "approve_trial": r"(?:run|execute|start|go ahead)",
+        "save_method": r"(?:save|remember|use .*(?:next time|future|every time))",
+        "cancel": r"(?:cancel|stop|abort)",
+        "revise_case": r"(?:change|update|use|count|include|exclude|treat|flag|keep|only|for)",
+        "revise_method": r"(?:change|update|use|count|include|exclude|treat|flag|keep|only|for)",
+    }
+    return re.match(r"^" + polite + verbs[kind] + r"\b", text, re.I) is not None
 
 
 def _control_requested(kind: str, message: str, passage: str) -> bool:

@@ -5,13 +5,35 @@ import hashlib
 import json
 from collections.abc import Callable
 from datetime import timedelta
+from typing import cast
 
+from pydantic import JsonValue
+
+from fyralis.execution.conditions import (
+    ConditionAssessment,
+    ConditionObservation,
+    MaintainedCondition,
+    assess_conditions,
+)
 from fyralis.execution.contracts import WorkFrame, WorkInput, WorkRequest
-from fyralis.execution.outcomes import ReviewObservation, assess_outcome
+from fyralis.execution.outcomes import (
+    MaintainedOutcome,
+    OutcomeAssessment,
+    ReviewObservation,
+    assess_outcome,
+)
+from fyralis.execution.preparation_contracts import (
+    AskPreparationContext,
+    PreparationCommand,
+    PreparationFeedback,
+    PreparedCommand,
+    WorkKind,
+    preparation_digest,
+)
 from fyralis.execution.runner import WorkRunner
 from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkNotFound
 from fyralis.foundation import AccessLabel, PrincipalContext, can_read
-from fyralis.tools import ToolRejected
+from fyralis.tools import ToolRejected, canonical_json
 
 
 class WorkService:
@@ -29,6 +51,14 @@ class WorkService:
         input_is_current: Callable[[PrincipalContext, WorkInput], bool] = lambda p, i: True,
         inputs: Callable[[PrincipalContext, WorkRequest], tuple[WorkInput, ...]] = lambda p, r: (),
         prepare: Callable[[PrincipalContext, str, str, str, str], WorkRequest | None] | None = None,
+        prepare_command_request: Callable[
+            [PrincipalContext, PreparationCommand], PreparedCommand | PreparationFeedback
+        ]
+        | None = None,
+        prepare_intent_command: Callable[
+            [PrincipalContext, PreparationCommand], PreparationCommand | PreparationFeedback
+        ]
+        | None = None,
     ):
         if lease_duration <= timedelta(0):
             raise ValueError("Work lease duration must be positive")
@@ -37,10 +67,95 @@ class WorkService:
         self.prepare = prepare
         self.inputs, self.authorize_input = inputs, authorize_input
         self.input_is_current = input_is_current
+        self.prepare_command_request = prepare_command_request
+        self.prepare_intent_command = prepare_intent_command
+
+    def prepare_command(
+        self, principal: PrincipalContext, command: PreparationCommand
+    ) -> WorkFrame | PreparationFeedback:
+        """One origin-aware admission path; immutable replay precedes fresh preparation."""
+        digest = preparation_digest(command)
+        try:
+            prior = self.read(principal, command.command_id)
+        except WorkNotFound:
+            prior = None
+        if prior is not None:
+            if prior.request.preparation_version != 1 or prior.request.instruction_digest != digest:
+                raise WorkConflict("This command already names different preparation values")
+            if not self.authorize(principal, prior.request):
+                raise PermissionError("Current work admission authority has changed")
+            return prior
+        if self.prepare_command_request is None:
+            return PreparationFeedback(
+                status="unavailable", message="Company work is not installed."
+            )
+        prepared = self.prepare_command_request(principal, command)
+        if isinstance(prepared, PreparationFeedback):
+            return prepared
+        if (
+            prepared.request.command_id != command.command_id
+            or prepared.request.outcome != command.outcome
+            or prepared.request.instruction_digest != digest
+            or prepared.request.preparation_version != 1
+        ):
+            raise ValueError("Preparation must preserve its full native command and issued scope")
+        return self.submit(principal, prepared.request, inputs=prepared.inputs)
 
     def prepare_intent(
-        self, principal: PrincipalContext, command_id: str, message: str, outcome: str, kind: str
+        self,
+        principal: PrincipalContext,
+        command_id: str,
+        message: str,
+        outcome: str,
+        kind: str,
+        *,
+        values: dict[str, JsonValue] | None = None,
     ) -> WorkFrame | None:
+        if self.prepare_intent_command is not None:
+            command = self.prepare_intent_command(
+                principal,
+                PreparationCommand(
+                    command_id=command_id,
+                    instruction=message,
+                    outcome=outcome,
+                    kind=cast(WorkKind, kind),
+                    context=AskPreparationContext(question_run_id=command_id),
+                    values=values or {},
+                ),
+            )
+            if isinstance(command, PreparationFeedback):
+                from fyralis.execution.grounding import GroundingResult, WorkPreparationNeeded
+
+                raise WorkPreparationNeeded(
+                    GroundingResult(
+                        status="needs_clarification"
+                        if command.status == "needs_clarification"
+                        else "denied",
+                        question=command.message,
+                    )
+                )
+            prepared = self.prepare_command(principal, command)
+            if isinstance(prepared, PreparationFeedback):
+                from fyralis.execution.grounding import GroundingResult, WorkPreparationNeeded
+
+                raise WorkPreparationNeeded(
+                    GroundingResult(
+                        status="needs_clarification"
+                        if prepared.status == "needs_clarification"
+                        else "denied",
+                        question=prepared.message,
+                    )
+                )
+            return prepared
+        if values:
+            from fyralis.execution.grounding import GroundingResult, WorkPreparationNeeded
+
+            raise WorkPreparationNeeded(
+                GroundingResult(
+                    status="needs_clarification",
+                    question="Install the parameterized company preparation path for typed values.",
+                )
+            )
         digest = hashlib.sha256(
             json.dumps([message, outcome, kind], separators=(",", ":")).encode()
         ).hexdigest()
@@ -84,6 +199,29 @@ class WorkService:
 
     def read(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
         frame = self.store.expire(principal, work_id, self.runner.clock.now())
+        return self._authorized_frame(principal, frame)
+
+    def read_saved(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
+        """Read committed custody without settling expiry or taking a writer lock.
+
+        Native verifiers may use this reader while observation publication owns the work
+        row. Mandate/deadline settlement remains with the ordinary read/worker boundary.
+        """
+        return self._authorized_frame(principal, self.store.read(principal, work_id))
+
+    def read_source_custody(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
+        """Read authorized human/input custody without recursively grading tool results.
+
+        A verifier can read this Work's inputs and human replies while its own saved
+        result is being reauthorized. The store checks actor and labels; current native
+        input readers still apply. This reader does not verify or settle execution.
+        """
+        frame = self.store.read(principal, work_id)
+        if not all(self.authorize_input(principal, item) for item in frame.inputs):
+            raise PermissionError("Company work context is no longer authorized")
+        return frame
+
+    def _authorized_frame(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
         if not all(self.authorize_input(principal, item) for item in frame.inputs):
             raise PermissionError("Company work context is no longer authorized")
         completed = {r.command_id: r for r in frame.results if r.status == "completed"}
@@ -96,6 +234,64 @@ class WorkService:
                     result=completed[invocation.command_id],
                 )
         return frame
+
+    def list(
+        self,
+        principal: PrincipalContext,
+        *,
+        status: str | None = None,
+        cursor: str | None = None,
+        limit: int = 20,
+        goal_id: str | None = None,
+    ) -> dict[str, object]:
+        """Bounded projection; each result passes the exact native historical reader."""
+        valid = {
+            "queued",
+            "running",
+            "waiting",
+            "needs_attention",
+            "completed",
+            "failed",
+            "cancelled",
+        }
+        if status is not None and status not in valid:
+            raise ValueError("Choose an existing work status")
+        if (
+            not 1 <= limit <= 50
+            or (cursor is not None and len(cursor) > 200)
+            or (goal_id is not None and not 1 <= len(goal_id) <= 200)
+        ):
+            raise ValueError("Work pagination is bounded")
+        with self.store.connect() as conn:
+            rows = conn.execute(
+                "SELECT work_id FROM tool_execution.work WHERE tenant_id=%s AND principal_id=%s "
+                "AND (%s::text IS NULL OR frame_json::jsonb->>'status'=%s) "
+                "AND (%s::text IS NULL OR frame_json::jsonb->'request'->>'goal_id'=%s) "
+                "AND (%s::text IS NULL OR work_id>%s) ORDER BY work_id LIMIT %s",
+                (
+                    str(principal.tenant_id),
+                    str(principal.principal_id),
+                    status,
+                    status,
+                    goal_id,
+                    goal_id,
+                    cursor,
+                    cursor,
+                    100,
+                ),
+            ).fetchall()
+        result = []
+        next_cursor = None
+        for (work_id,) in rows:
+            try:
+                frame = self.read(principal, work_id)
+            except (PermissionError, WorkNotFound):
+                continue
+            result.append(frame.model_dump(mode="json"))
+            if len(result) == limit:
+                next_cursor = work_id
+                break
+        return {"items": result, "next_cursor": next_cursor}
 
     def _context_is_current(self, principal: PrincipalContext, frame: WorkFrame) -> bool:
         """One guard for model reservation, non-effect decisions and effect dispatch."""
@@ -275,12 +471,27 @@ class WorkService:
         *,
         command_id: str,
         expected_version: int,
-        observations: tuple[ReviewObservation, ...],
-        authorize_observation: Callable[[PrincipalContext, ReviewObservation], bool],
+        observations: tuple[ReviewObservation, ...] | tuple[ConditionObservation, ...],
+        authorize_observation: Callable[..., bool],
         inputs: tuple[WorkInput, ...] = (),
     ) -> WorkFrame:
         # This hook is called by an installed poll/event adapter, not message interpretation.
         current = self.store.read(principal, work_id)
+        if isinstance(current.request.maintenance, MaintainedCondition):
+            if any(not isinstance(item, ConditionObservation) for item in observations):
+                raise ValueError("Neutral mandates require neutral condition observations")
+            return self._observe_conditions(
+                principal,
+                work_id,
+                command_id=command_id,
+                expected_version=expected_version,
+                observations=cast(tuple[ConditionObservation, ...], observations),
+                authorize_observation=authorize_observation,
+                inputs=inputs,
+            )
+        if any(not isinstance(item, ReviewObservation) for item in observations):
+            raise ValueError("Historical mandates require review observations")
+        observations = cast(tuple[ReviewObservation, ...], observations)
         population = (
             set(current.request.maintenance.finding_ids) if current.request.maintenance else set()
         )
@@ -310,13 +521,19 @@ class WorkService:
 
         def change(frame: WorkFrame) -> WorkFrame:
             mandate = frame.request.maintenance
-            if mandate is None or frame.status in {"completed", "cancelled", "failed"}:
+            if not isinstance(mandate, MaintainedOutcome) or frame.status in {
+                "completed",
+                "cancelled",
+                "failed",
+            }:
                 raise WorkConflict("This work has no active maintained mandate")
             if frame.pending is not None:
                 raise WorkConflict("Reconcile in-flight effects before applying dependency changes")
             if not self.authorize(principal, frame.request):
                 raise PermissionError("Maintained work grant is absent")
-            previous = frame.outcome.observations if frame.outcome else ()
+            previous = (
+                frame.outcome.observations if isinstance(frame.outcome, OutcomeAssessment) else ()
+            )
             outcome = assess_outcome(mandate, previous, observations, self.runner.clock.now())
             changed = {
                 item.finding_id
@@ -375,6 +592,8 @@ class WorkService:
             status = (
                 "needs_attention"
                 if ended or exhausted
+                else "waiting"
+                if frame.wait is not None and frame.wait.reason == "human_decision"
                 else "queued"
                 if (
                     repair_findings
@@ -433,8 +652,203 @@ class WorkService:
             change,
         )
 
+    def _observe_conditions(
+        self,
+        principal: PrincipalContext,
+        work_id: str,
+        *,
+        command_id: str,
+        expected_version: int,
+        observations: tuple[ConditionObservation, ...],
+        authorize_observation: Callable[..., bool],
+        inputs: tuple[WorkInput, ...],
+    ) -> WorkFrame:
+        from fyralis.execution.conditions import condition_input_key
+
+        current = self.store.read(principal, work_id)
+        mandate = current.request.maintenance
+        if not isinstance(mandate, MaintainedCondition):
+            raise WorkConflict("This work has no neutral mandate")
+        allowed = {
+            (subject, check.key): check
+            for check in current.request.checks
+            for subject in check.depends_on_resource_ids
+        }
+        selected = tuple(o for o in observations if (o.subject_id, o.check_key) in allowed)
+        keys = {condition_input_key(o.subject_id, o.check_key) for o in selected}
+        selected_inputs = tuple(i for i in inputs if i.key in keys)
+        if not selected:
+            return self.read(principal, work_id)
+        if any(
+            not authorize_observation(principal, o)
+            or not can_read(o.access, principal)
+            or o.checker != allowed[(o.subject_id, o.check_key)].tool
+            for o in selected
+        ) or any(
+            i.kind != "evidence" or not self.authorize_input(principal, i) for i in selected_inputs
+        ):
+            raise PermissionError("Conditions require exact authorized installed checker sources")
+
+        def change(frame: WorkFrame) -> WorkFrame:
+            active = frame.request.maintenance
+            if not isinstance(active, MaintainedCondition) or frame.status in {
+                "completed",
+                "cancelled",
+                "failed",
+            }:
+                raise WorkConflict("This work has no active neutral mandate")
+            if frame.pending is not None:
+                raise WorkConflict("Reconcile in-flight effects before changing condition inputs")
+            if not self.authorize(principal, frame.request) or any(
+                not authorize_observation(principal, item) for item in selected
+            ):
+                raise PermissionError("Condition source or mandate authority changed")
+            if frame.outcome is not None and not isinstance(frame.outcome, ConditionAssessment):
+                raise ValueError("Neutral mandate has a different historical observation codec")
+            previous = frame.outcome.observations if frame.outcome else ()
+            outcome = assess_conditions(
+                active, frame.request.checks, previous, selected, self.runner.clock.now()
+            )
+            changed = set(outcome.repair_subjects)
+            checks = tuple(c for c in frame.request.checks if c.depends_on_resource_ids & changed)
+            invalid = set(frame.invalidated_commands)
+            invocation_map = {i.command_id: i for i in frame.invocations}
+            for result in frame.results:
+                if result.status != "completed" or result.command_id in invalid:
+                    continue
+                dependent = any(
+                    c.tool == result.tool
+                    and c.resource_ids <= {r.resource_id for r in result.resources}
+                    for c in checks
+                )
+                if not dependent and changed and result.command_id in invocation_map:
+                    try:
+                        dependent = not self.runner.dispatcher.result_is_current(
+                            principal,
+                            invocation_map[result.command_id],
+                            result,
+                            resource_ids=frame.request.resource_ids,
+                        )
+                    except (PermissionError, ToolRejected):
+                        dependent = True
+                if dependent:
+                    invalid.add(result.command_id)
+            while True:
+                additional = {
+                    command
+                    for command, refs in frame.invocation_sources.items()
+                    if any(ref.source_command_id in invalid for ref in refs)
+                } - invalid
+                if not additional:
+                    break
+                invalid.update(additional)
+            history = tuple(
+                item.model_copy(
+                    update={
+                        "key": "history:observation:"
+                        + hashlib.sha256(item.model_dump_json().encode()).hexdigest()
+                    }
+                )
+                for item in frame.inputs
+                if item.key in keys and item not in selected_inputs
+            )
+            retained = tuple(item for item in frame.inputs if item.key not in keys)
+            repairs = frame.repairs + len(changed) if frame.outcome is not None else frame.repairs
+            ended = outcome.condition == "ended" or repairs > active.max_repairs
+            human_pause = frame.wait is not None and frame.wait.reason == "human_decision"
+            status = (
+                "needs_attention"
+                if ended
+                else "waiting"
+                if human_pause
+                else "queued"
+                if changed
+                else frame.status
+            )
+            return frame.model_copy(
+                update={
+                    "outcome": outcome,
+                    "inputs": tuple(dict.fromkeys((*selected_inputs, *retained, *history))),
+                    "labels": tuple(dict.fromkeys((*frame.labels, *(o.access for o in selected)))),
+                    "repairs": repairs,
+                    "invalidated_commands": tuple(
+                        r.command_id for r in frame.results if r.command_id in invalid
+                    ),
+                    "plan_needs_revision": frame.plan_needs_revision or bool(changed),
+                    "status": status,
+                    "wait": frame.wait if status == "waiting" else None,
+                    "messages": (*frame.messages, *outcome.reasons),
+                }
+            )
+
+        return self.store.command(
+            principal,
+            work_id,
+            command_id,
+            expected_version,
+            {
+                "kind": "observe_conditions",
+                "observations": [o.model_dump(mode="json") for o in selected],
+                "inputs": [i.model_dump(mode="json") for i in selected_inputs],
+            },
+            change,
+        )
+
+    def _refresh_result_sources(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+        if frame.status not in {"queued", "running"} or frame.pending is not None:
+            return frame
+        stale: set[str] = set(frame.invalidated_commands)
+        invocations = {item.command_id: item for item in frame.invocations}
+        for result in frame.results:
+            if result.status != "completed" or result.command_id in stale:
+                continue
+            invocation = invocations.get(result.command_id)
+            if invocation is None:
+                raise PermissionError("Saved result has no authorized native invocation")
+            # Denied disclosure is never downgraded into a refreshable stale result.
+            if not self.runner.dispatcher.result_is_current(
+                principal, invocation, result, resource_ids=frame.request.resource_ids
+            ):
+                stale.add(result.command_id)
+        while True:
+            additional = {
+                command
+                for command, refs in frame.invocation_sources.items()
+                if any(ref.source_command_id in stale for ref in refs)
+            } - stale
+            if not additional:
+                break
+            stale.update(additional)
+        if stale == set(frame.invalidated_commands):
+            return frame
+        invalid = tuple(result.command_id for result in frame.results if result.command_id in stale)
+        try:
+            return self.store.command(
+                principal,
+                frame.request.command_id,
+                "refresh:" + hashlib.sha256(canonical_json(invalid).encode()).hexdigest(),
+                frame.version,
+                {"kind": "source_refresh", "invalidated_commands": invalid},
+                lambda latest: latest.model_copy(
+                    update={
+                        "invalidated_commands": invalid,
+                        "plan_needs_revision": latest.request.planning_required,
+                        "messages": (
+                            *latest.messages,
+                            "Source revisions changed. Refresh affected inputs and "
+                            "revise the plan before continuing.",
+                        ),
+                    }
+                ),
+            )
+        except WorkConflict:
+            return self.read(principal, frame.request.command_id)
+
     def tick(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
         original = self.read(principal, work_id)
+        # A normal file workflow has no maintenance poll to invalidate a moved head.
+        # Preserve authorized history and make the permitted refresh executable.
+        original = self._refresh_result_sources(principal, original)
         if not self._context_is_current(principal, original):
             raise PermissionError("Refresh current work inputs and result sources before execution")
         if not self.authorize(principal, original.request):

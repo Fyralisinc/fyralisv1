@@ -11,6 +11,44 @@ const json = (body: unknown) =>
 describe("product API client", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("refreshes a shared-cookie CSRF mismatch once and replays the identical unexecuted command", async () => {
+    const denied = () => new Response(JSON.stringify({ error: "csrf_required" }), { status: 403 });
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json({ authenticated: true, csrf_token: "first-tab" }))
+      .mockResolvedValueOnce(denied())
+      .mockResolvedValueOnce(json({ authenticated: true, csrf_token: "current-cookie" }))
+      .mockResolvedValueOnce(json({ status: "completed", conversation_id: "same-command", answer: "Saved answer" }));
+    vi.stubGlobal("fetch", fetch);
+    await api.session();
+    expect((await api.ask("Show saved assessment", "atlas")).answer).toBe("Saved answer");
+    const posts = fetch.mock.calls.filter(([path]) => path === "/api/ask");
+    expect(posts).toHaveLength(2);
+    expect(posts[1][1]?.body).toBe(posts[0][1]?.body);
+    expect((posts[0][1]?.headers as Headers).get("X-Fyralis-CSRF")).toBe("first-tab");
+    expect((posts[1][1]?.headers as Headers).get("X-Fyralis-CSRF")).toBe("current-cookie");
+  });
+
+  it.each(["goal_read_denied", "csrf_required"])("preserves %s rejection without an unbounded session retry", async (code) => {
+    const denied = () => new Response(JSON.stringify({ error: code }), { status: 403 });
+    const fetch = vi.fn().mockImplementation(async (path) => path === "/api/session"
+      ? json({ authenticated: true, csrf_token: "current" }) : denied());
+    vi.stubGlobal("fetch", fetch);
+    await expect(api.setGoalPinned("atlas", true)).rejects.toMatchObject({ status: 403, code });
+    expect(fetch.mock.calls.filter(([path]) => path !== "/api/session")).toHaveLength(code === "csrf_required" ? 2 : 1);
+    expect(fetch.mock.calls.filter(([path]) => path === "/api/session")).toHaveLength(code === "csrf_required" ? 1 : 0);
+  });
+
+  it("does not replay a rejected command under a different person", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json({ authenticated: true, actor_object_id: "person-a", csrf_token: "first" }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "csrf_required" }), { status: 403 }))
+      .mockResolvedValueOnce(json({ authenticated: true, actor_object_id: "person-b", csrf_token: "next" }));
+    vi.stubGlobal("fetch", fetch);
+    await api.session();
+    await expect(api.setGoalPinned("atlas", true)).rejects.toMatchObject({ status: 401, code: "session_changed" });
+    expect(fetch.mock.calls.filter(([path]) => path !== "/api/session")).toHaveLength(1);
+  });
+
   it("reads one catalog page and preserves continuation for explicit load-more", async () => {
     const first = {
       ...fixtureCompany,

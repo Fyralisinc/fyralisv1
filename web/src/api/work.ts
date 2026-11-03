@@ -1,0 +1,167 @@
+import { request } from "./client";
+import type { WorkFrame } from "../model";
+
+export type ArtifactRef = {
+  resource_id: string;
+  artifact_id: string;
+  logical_revision: number;
+  sha256: string;
+  media_type: string;
+  byte_count: number;
+  evidence_id?: string | null;
+  payload_digest?: string | null;
+};
+export type ArtifactIndex = {
+  resource_id: string;
+  artifacts: ArtifactRef[];
+  next_offset: number | null;
+  complete: boolean;
+};
+export type WorkContext = {
+  actor_object_id: string;
+  provider_object_id: string;
+  workspace_ids: string[];
+  improvement_available?: boolean;
+};
+export type ToolChoice = {
+  tool: { tool_id: string; version: number };
+  description: string;
+  effect: "read" | "write";
+  input_schema_json: string;
+  output_schema_json: string;
+  resource_ids?: string[];
+};
+export type ToolInvocation = {
+  command_id: string;
+  tool: { tool_id: string; version: number };
+  arguments_json: string;
+};
+export type NativeToolResult = WorkFrame["results"][number];
+export type TeachingCapture = {
+  command_id: string;
+  provider_object_id: string;
+  demonstrator_object_id: string;
+  scope: string;
+  narration: string;
+  artifacts: ArtifactRef[];
+  steps: {
+    key: string;
+    action: string;
+    artifact_indexes: number[];
+    rationale: string;
+    meaning:
+      | "observed_practice"
+      | "preference"
+      | "workaround"
+      | "inference"
+      | "reported_policy";
+    omissions: string[];
+  }[];
+  action_command_ids: string[];
+  corrects_evidence_id?: string | null;
+  correction?: string | null;
+};
+export type Improvement = {
+  evaluation_id: string;
+  status:
+    | "proposal"
+    | "adopted_unmeasured"
+    | "observed_on_cases"
+    | "no_observed_improvement"
+    | "unknown";
+  reason: string;
+  metrics_json: string;
+  sources: {
+    evidence_id: string;
+    payload_digest: string;
+    source_instance_id: string;
+    source_item_key: string;
+    revision_key: string;
+    author_locator: string | null;
+    recorded_at: string;
+    access: { tenant_id: string; required_compartments: string[] };
+  }[];
+  limit: string;
+};
+
+const post = <T>(path: string, body: unknown) =>
+  request<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+export const workApi = {
+  context: () => request<WorkContext>("/work/context"),
+  list: (status = "", cursor?: string, goalId?: string) => {
+    const query = new URLSearchParams();
+    if (status) query.set("status", status);
+    if (cursor) query.set("cursor", cursor);
+    if (goalId) query.set("goal_id", goalId);
+    return request<{ items: WorkFrame[]; next_cursor: string | null }>(
+      `/work?${query}`,
+    );
+  },
+  tools: () => request<{ tools: ToolChoice[] }>("/work/tools"),
+  invoke: (invocation: ToolInvocation, reconcile = false) =>
+    post<{ result: NativeToolResult }>("/work/tools/invoke", {
+      ...invocation,
+      ...(reconcile ? { reconcile: true } : {}),
+    }),
+  upload: (body: {
+    command_id: string;
+    resource_id: string;
+    artifact_id: string;
+    media_type: string;
+    data_base64: string;
+    expected_revision?: number | null;
+  }) => post<{ artifact: ArtifactRef }>("/artifacts", body),
+  index: (resourceId: string, offset = 0) => {
+    const query = new URLSearchParams({
+      resource_id: resourceId,
+      offset: String(offset),
+      limit: "100",
+    });
+    return request<{ index: ArtifactIndex }>(`/artifacts?${query}`);
+  },
+  head: (resourceId: string, artifactId: string) =>
+    request<{ preview: { ref: ArtifactRef } }>(
+      `/artifacts/${encodeURIComponent(resourceId)}/${encodeURIComponent(artifactId)}`,
+    ),
+  preview: (ref: ArtifactRef, offset = 0) =>
+    request<{
+      preview: {
+        text: string;
+        offset: number;
+        next_offset: number | null;
+        preview_complete: boolean;
+        processing_complete: boolean;
+      };
+    }>(`${artifactPath(ref)}&offset=${offset}`),
+  capture: (body: TeachingCapture) =>
+    post<{ evidence_id: string; status: string }>(
+      "/demonstrations/capture",
+      body,
+    ),
+  improvement: async (id: string) =>
+    (
+      await request<{ improvement: Improvement }>(
+        `/work/improvements/${encodeURIComponent(id)}`,
+      )
+    ).improvement,
+};
+
+const artifactPath = (ref: ArtifactRef) =>
+  `/artifacts/${encodeURIComponent(ref.resource_id)}/${encodeURIComponent(ref.artifact_id)}?revision=${ref.logical_revision}`;
+export const artifactDownload = (ref: ArtifactRef) =>
+  `/api${artifactPath(ref)}&download=1`;
+
+export async function fileBase64(file: File): Promise<string> {
+  if (file.size > 16 * 1024 * 1024)
+    throw new Error("Choose a file of at most 16 MiB.");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let text = "";
+  for (let offset = 0; offset < bytes.length; offset += 32768)
+    text += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+  return btoa(text);
+}

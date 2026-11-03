@@ -201,7 +201,9 @@
         "tool_execution/004_authority.sql",
         "tool_execution/005_external_events.sql",
         "tool_execution/006_work_admissions.sql",
-        "tool_execution/007_external_followups.sql"
+        "tool_execution/007_external_followups.sql",
+        "tool_execution/008_artifact_qualifications.sql",
+        "tool_execution/009_workflow_authoring_events.sql"
       ]
     }
   ]

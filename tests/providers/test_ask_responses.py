@@ -17,6 +17,32 @@ from scripts.serve_company_preview import AskCalls
 from tests.support.providers_codex_cli import _request
 
 
+def test_product_conversation_removes_only_implicit_goal_audit_and_keeps_native_request():
+    from fyralis.semantic_loop import GOAL_READING_GUIDANCE
+
+    base = _request()
+    question = "Update: I reviewed the rollout plan today; production promotion remains pending."
+    turn = base.model_copy(update={
+        "mode": RunMode.QUESTION, "max_input_characters": 100_000,
+        "context": base.context.model_copy(update={"trigger": base.context.trigger.model_copy(
+            update={"question": question + GOAL_READING_GUIDANCE},
+        )}),
+    })
+    provider = AskResponsesProvider(CodexCliConfig(model="gpt-6-luna"),
+        invoke=lambda *_: pytest.fail("No provider contact during projection proof"),
+        client=httpx2.Client(transport=httpx2.MockTransport(
+            lambda _: pytest.fail("No provider contact during projection proof"))))
+    prompt = provider.render_prompt(turn)
+    packet = json.JSONDecoder().raw_decode(prompt.partition("QUESTION_RECORDS_JSON\n")[2])[0]
+    assert packet["context"]["trigger"]["question"] == question
+    assert turn.context.trigger.question == question + GOAL_READING_GUIDANCE
+    assert packet["record_catalog"]["objects"][0]["canonical_name"] == base.context.resolved_objects[0].canonical_name
+    assert "briefly acknowledge the specific update without auditing it" in prompt
+    native = turn.model_copy(update={"max_input_characters": None})
+    assert "Explain supported progress, obstacles and consequential unknowns" in provider.render_prompt(native)
+    provider.close()
+
+
 @pytest.mark.parametrize("remaining_search_rounds", [0, 1])
 def test_temporal_synthesis_retains_complete_state_and_compiles_all_support(
     remaining_search_rounds,

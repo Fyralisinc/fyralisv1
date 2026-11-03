@@ -69,7 +69,9 @@ def stored_answer(
     state_entry_version_id: str | None,
 ) -> GroundedAnswer | None:
     from fyralis.answering.service import _released_citation, render_citation
-    from fyralis.semantic_loop.question_intent import first_person_question, requires_originals
+    from fyralis.semantic_loop.question_intent import (
+        broader_state_requested, first_person_question, recent_company_question, requires_originals,
+    )
 
     if service._state_reader is None:
         if state_entry_version_id is not None:
@@ -79,6 +81,7 @@ def stored_answer(
     # question contains the same words. Explicit selection asks to read that record.
     if state_entry_version_id is None and (
         requires_originals(request.question) or first_person_question(request.question)
+        or recent_company_question(request.question) or broader_state_requested(request.question)
     ):
         return None
     snapshot = service._bootstrapper.freeze_snapshot(

@@ -101,3 +101,23 @@
     display: block;
   }
 }
+
+.request-editing-scope {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.request-unsaved {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.request-unsaved p {
+  margin: 0 0 8px;
+}
+.request-unsaved button {
+  min-height: 44px;
+  margin-right: 12px;
+}

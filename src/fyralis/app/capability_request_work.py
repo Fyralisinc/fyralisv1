@@ -1,9 +1,10 @@
 """Requests use the installed work engine; native Evidence returns to existing Learning."""
 
 import json
+from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
-from pydantic import Field
+from pydantic import Field, JsonValue
 
 from fyralis.app.capability_execution import CapabilityExecutionService
 from fyralis.app.capability_requests import (
@@ -11,7 +12,16 @@ from fyralis.app.capability_requests import (
     CapabilityRequestService,
     CapabilityReviewCommand,
 )
-from fyralis.execution import WorkFrame, WorkInput, WorkNotFound, WorkService
+from fyralis.app.preparation import PreparationOrigin
+from fyralis.execution import (
+    PreparationCommand,
+    PreparationFeedback,
+    RequestPreparationContext,
+    WorkFrame,
+    WorkInput,
+    WorkNotFound,
+    WorkService,
+)
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop.capability_operations import CapabilityRequest, CapabilityRequestConflict
 from fyralis.semantic_loop.goals import goal_digest
@@ -26,6 +36,7 @@ class RequestWorkCommand(Contract):
     command_id: str = Field(min_length=1, max_length=200)
     expected_version: int = Field(ge=1)
     purpose: Purpose
+    values: dict[str, JsonValue] = Field(default_factory=dict, max_length=64)
 
 
 class RequestWorkEvidenceCommand(CapabilityReviewCommand):
@@ -136,8 +147,31 @@ class CapabilityRequestWorkService:
 
     def launch(
         self, principal: PrincipalContext, request_id: str, command: RequestWorkCommand
-    ) -> WorkFrame:
+    ) -> WorkFrame | PreparationFeedback:
         work_id = "request-work:" + goal_digest([request_id, command.command_id])[:40]
+        if self.work.prepare_command_request is not None:
+            record = self.requests.get_version(principal, request_id, command.expected_version)
+            message, outcome, _, _ = self._preparation_details(principal, record, command.purpose)
+            prepared_command = PreparationCommand(
+                command_id=work_id,
+                instruction=message,
+                outcome=outcome,
+                context=RequestPreparationContext(
+                    kind="request_gap" if command.purpose == "gap" else "request_fulfillment",
+                    request_id=request_id,
+                    expected_version=command.expected_version,
+                ),
+                values=command.values,
+            )
+            if self.work.prepare_intent_command is not None:
+                selected = self.work.prepare_intent_command(principal, prepared_command)
+                if isinstance(selected, PreparationFeedback):
+                    return selected
+                prepared_command = selected
+            return self.work.prepare_command(principal, prepared_command)
+        # Explicit retained fixtures/hosts without a common builder keep their old issued codec.
+        if command.values:
+            raise CapabilityRequestConflict("Install parameterized preparation for named inputs")
         try:
             prior = self.read(principal, request_id, work_id)
         except WorkNotFound:
@@ -219,6 +253,104 @@ class CapabilityRequestWorkService:
             prepared.execution_binding_version,
             prepared,
             extra_inputs=(context,),
+        )
+
+    def _preparation_details(
+        self, principal: PrincipalContext, record: CapabilityRequest, purpose: Purpose
+    ) -> tuple[str, str, dict[str, JsonValue], datetime | None]:
+        if purpose == "gap":
+            if (
+                record.status != "needs_information"
+                or record.assessment is None
+                or (record.assessment.human_question is None)
+            ):
+                raise CapabilityRequestConflict(
+                    "Assess the request and select its issued gap question"
+                )
+            question = record.assessment.human_question
+            recipient = self.requests._objects.get(
+                principal.tenant_id, question.recipient_object_id, principal
+            )
+            if recipient is None:
+                raise PermissionError("Question recipient is inaccessible")
+            return (
+                f"Ask {recipient.canonical_name} ({recipient.object_id}): {question.question}",
+                "Obtain original evidence for: " + question.condition,
+                {
+                    "recipient": str(recipient.object_id),
+                    "question": question.question,
+                    "condition": question.condition,
+                },
+                None,
+            )
+        if record.status != "in_progress" or record.commitment is None or self.execution is None:
+            raise CapabilityRequestConflict(
+                "Explicitly commit and start the request before execution"
+            )
+        return (
+            record.terms.assessment_text(),
+            record.terms.outcome,
+            {
+                "quantity": str(record.terms.quantity),
+                "unit": record.terms.unit,
+                "promised_by": record.commitment.promised_by.isoformat(),
+            },
+            record.commitment.promised_by,
+        )
+
+    def preparation_origin(
+        self,
+        principal: PrincipalContext,
+        command: PreparationCommand,
+        *,
+        current: bool = True,
+    ) -> PreparationOrigin:
+        context = command.context
+        if not isinstance(context, RequestPreparationContext):
+            raise ValueError("Use the exact native Request preparation context")
+        record = (
+            self.requests.get(principal, context.request_id)
+            if current
+            else self.requests.get_version(principal, context.request_id, context.expected_version)
+        )
+        if record.version != context.expected_version:
+            raise CapabilityRequestConflict("Request changed; reload before starting work")
+        purpose: Purpose = "gap" if context.kind == "request_gap" else "fulfillment"
+        self.requests.grant(
+            principal, record.terms.provider_object_id, "plan" if purpose == "gap" else "execute"
+        )
+        instruction, outcome, locked_values, deadline = self._preparation_details(
+            principal, record, purpose
+        )
+        if command.instruction != instruction or command.outcome != outcome:
+            raise CapabilityRequestConflict(
+                "Preparation must preserve the exact native Request terms"
+            )
+        selected = None
+        if purpose == "fulfillment":
+            assert record.commitment is not None and self.execution is not None
+            capability = record.commitment.capability
+            if command.selection is not None:
+                selected = command.selection
+                if selected.capability_id != capability.capability_id or (
+                    selected.capability_version != capability.version
+                ):
+                    raise CapabilityRequestConflict("Preserve the exact committed capability")
+            else:
+                choices = tuple(
+                    item
+                    for item, _ in self.execution.preparation_options(principal)
+                    if item.capability_id == capability.capability_id
+                    and item.capability_version == capability.version
+                )
+                if len(choices) != 1:
+                    raise CapabilityRequestConflict("Install the exact committed execution binding")
+                selected = choices[0]
+        return PreparationOrigin(
+            selected,
+            (self._input(principal, record, purpose),),
+            deadline,
+            locked_values,
         )
 
     def learn(

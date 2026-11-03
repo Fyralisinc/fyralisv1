@@ -5,28 +5,38 @@ export function GoalInterventionDetails({
   onOpenSource,
   onPrepare,
   compact = false,
+  showAction = true,
   replySaved = false,
   updateMessage,
+  secondary = false,
 }: {
   intervention: GoalIntervention;
   onOpenSource: (id: string) => void;
   onPrepare?: () => void;
   compact?: boolean;
+  showAction?: boolean;
   replySaved?: boolean;
   updateMessage?: string;
+  secondary?: boolean;
 }) {
   const label = replySaved
     ? "Review reply"
     : intervention.kind === "confirm"
-      ? "Reply"
-      : "Open request";
+      ? "Review confirmation"
+      : "Review details";
   if (replySaved)
     return (
       <div className="home-intervention reply-acknowledged" role="status">
         <strong>Your reply is saved</strong>
         <p>{updateMessage ?? "No assessment update is scheduled."}</p>
         <button
-          className={compact ? "home-request-action" : "brief-primary"}
+          className={
+            compact
+              ? "home-request-action"
+              : secondary
+                ? "brief-secondary"
+                : "brief-primary"
+          }
           aria-label={`Review reply: ${intervention.action}`}
           onClick={onPrepare}
         >
@@ -41,27 +51,40 @@ export function GoalInterventionDetails({
     );
   if (compact)
     return (
-      <div className="home-intervention intervention-compact">
-        <strong className="home-request-title">{intervention.action}</strong>
-        <p>{intervention.reason}</p>
+      <div className="home-intervention intervention-compact brief-request-row">
         <button
-          className="home-request-action"
+          className={`brief-request-action ${secondary ? "brief-secondary" : "brief-primary"}`}
           aria-label={`${label}: ${intervention.action}`}
           onClick={onPrepare}
         >
-          {label} <span aria-hidden="true">→</span>
+          <span>{showAction ? intervention.action : label}</span>
+          <span aria-hidden="true">→</span>
         </button>
+        <details className="brief-request-context">
+          <summary>Why this needs you</summary>
+          <p>{intervention.reason}</p>
+          <p>{intervention.intended_effect}</p>
+          <p>{intervention.priority_reason}</p>
+          {intervention.evidence_ids.map((id, index) => (
+            <button key={id} onClick={() => onOpenSource(id)}>
+              Intervention source {index + 1} ↗
+            </button>
+          ))}
+        </details>
       </div>
     );
+
   return (
     <div className="home-intervention">
-      <p className="intervention-action">
-        <strong>{intervention.action}</strong>
-      </p>
+      {showAction && (
+        <p className="intervention-action">
+          <strong>{intervention.action}</strong>
+        </p>
+      )}
       <p>{intervention.reason}</p>
       {onPrepare && (
         <button
-          className="brief-primary"
+          className={secondary ? "brief-secondary" : "brief-primary"}
           aria-label={`${label}: ${intervention.action}`}
           onClick={onPrepare}
         >

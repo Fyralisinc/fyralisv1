@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from fyralis.foundation import ObjectId, RunId
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
@@ -12,8 +14,10 @@ from fyralis.semantic_loop import (
     RunMode,
     SearchCall,
     SemanticDisposition,
+    SemanticExecutionConfig,
     SemanticLoop,
     SemanticRunRequest,
+    SemanticToolName,
     SemanticTurnResponse,
     TrustedAdmission,
 )
@@ -199,12 +203,15 @@ def test_issue_key_and_inflection_recall_do_not_confuse_other_tickets(
     assert store.search(tenant, viewer, snap, "OPS-7420").targets == ()
 
 
+@pytest.mark.parametrize("product_question,broader", [(False, False), (True, False), (True, True)])
 def test_question_search_adds_lexical_state_without_embeddings_and_replays(
     connection_factory,
     evidence_ledger,
     object_registry,
     memory_ledger,
     tenant,
+    product_question,
+    broader,
 ):
     alpha = register_object(object_registry, tenant, "Alpha", "alpha")
     beta = register_object(object_registry, tenant, "Beta", "beta")
@@ -227,7 +234,10 @@ def test_question_search_adds_lexical_state_without_embeddings_and_replays(
         BootstrapRequest(
             mode=BootstrapMode.ANSWER,
             scope_id=RunId("lexical-follow-up"),
-            question="What is Alpha's operating status?",
+            question=("Search more broadly.\n\nReading context (Conversation):\n"
+                      "Question: What is Alpha's operating status?\n"
+                      "Answer: Alpha is operating." if broader
+                      else "What is Alpha's operating status?"),
         ),
     )
 
@@ -238,6 +248,8 @@ def test_question_search_adds_lexical_state_without_embeddings_and_replays(
             self.calls += 1
             entries = [e for s in turn.object_local_states for e in s.entries]
             if self.calls == 1:
+                if broader:
+                    assert turn.allowed_tools == (SemanticToolName.SEARCH_MEMORY,)
                 assert not any("security clearance" in e.statement for e in entries)
                 return SemanticTurnResponse(
                     calls=(SearchCall(questions=("What clearance does Beta need before launch?",)),)
@@ -277,6 +289,7 @@ def test_question_search_adds_lexical_state_without_embeddings_and_replays(
         mode=RunMode.QUESTION,
         capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
         context=context,
+        config=SemanticExecutionConfig(product_question=product_question),
     )
     outcome = loop.run(request)
     assert outcome.disposition == SemanticDisposition.ANSWERED, outcome

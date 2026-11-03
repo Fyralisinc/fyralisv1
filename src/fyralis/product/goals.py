@@ -32,6 +32,7 @@ from fyralis.app.person_goal_http import PersonGoalHttpApp
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunHandle, RunId
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.artifacts import ProductArtifactHttpApp
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
 from fyralis.product.demonstrations import ProductDemonstrationHttpApp
@@ -2607,7 +2608,28 @@ class ProductGoalApiHttpApp:
         policy: GoalHostPolicy,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
+        from fyralis.product.workflow_authoring import ProductWorkflowAuthoringHttpApp
+        self._workflow_authoring = ProductWorkflowAuthoringHttpApp(runtime.workflow_authoring, authenticate=self._legacy.authenticate)
         self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
+        installation = runtime.work_installation
+        self._work.context = (
+            (
+                lambda p: {
+                    **installation.context(p),
+                    "improvement_available": installation.improvement is not None,
+                }
+            )
+            if installation
+            else None
+        )
+        self._work.improvement = installation.read_improvement if installation else None
+        self._artifacts = ProductArtifactHttpApp(
+            installation.artifacts if installation else None,
+            authenticate=self._legacy.authenticate,
+            upload=installation.upload if installation else None,
+            capture=installation.capture if installation else None,
+            authorize_read=installation.authorize_artifact_read if installation else None,
+        )
         self._goal_work = ProductGoalWorkHttpApp(runtime.goal_next, runtime.capability_execution, authenticate=self._legacy.authenticate)
         self._demonstrations = ProductDemonstrationHttpApp(runtime.demonstrations, authenticate=self._legacy.authenticate)
         goal_service = ProductGoalService(
@@ -2672,6 +2694,8 @@ class ProductGoalApiHttpApp:
             conversation=ProductConversation(
                 runtime.goal_clarifications,
                 work=runtime.work,
+                workflow_authoring=runtime.workflow_authoring,
+                workflow_references=runtime.workflow_authoring.conversation_references if runtime.workflow_authoring else (lambda p, r: frozenset()),
                 owners=policy.clarification_owner_object_ids,
                 goal_reader=lambda principal, goal_id: goal_service.focus(
                     principal, goal_id, include_state=False
@@ -2712,11 +2736,17 @@ class ProductGoalApiHttpApp:
         if scope["type"] == "http" and len(parts) == 5 and parts[0] == "goals" and parts[2] == "next" and parts[4] == "work":
             await self._goal_work(scope, receive, send)
             return
+        if scope["type"] == "http" and path.startswith("/workflows/authoring/"):
+            await self._workflow_authoring(scope, receive, send)
+            return
         if scope["type"] == "http" and (path == "/demonstrations" or path.startswith("/demonstrations/")):
             await self._demonstrations(scope, receive, send)
             return
         if scope["type"] == "http" and (path == "/work" or path.startswith("/work/")):
             await self._work(scope, receive, send)
+            return
+        if scope["type"] == "http" and (path == "/artifacts" or path.startswith("/artifacts/")):
+            await self._artifacts(scope, receive, send)
             return
         if scope["type"] == "http" and path == "/ask/feedback":
             await self._feedback(scope, receive, send)

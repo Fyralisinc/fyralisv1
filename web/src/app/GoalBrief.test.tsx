@@ -1,6 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import {render as renderBase, screen, within, waitFor } from "@testing-library/react";
+import {
+  render as renderBase,
+  screen,
+  within,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { fixtureFocus, fixtureWaiting } from "../data/fixture";
@@ -45,14 +50,19 @@ function focus(): GoalFocus {
           summary: "The issuer has not issued it.",
           status: "blocked",
           evidence_ids: ["certificate-source"],
-          interventions: [{
-            person_id: "founder", kind: "confirm",
-            action: "Check Certificate issued.",
-            reason: "The certificate owner needs to confirm issuance.",
-            intended_effect: "Establish whether the launch prerequisite is met.",
-            priority: "next", priority_reason: "Issuance remains unconfirmed.",
-            evidence_ids: ["certificate-source"],
-          }],
+          interventions: [
+            {
+              person_id: "founder",
+              kind: "confirm",
+              action: "Check Certificate issued.",
+              reason: "The certificate owner needs to confirm issuance.",
+              intended_effect:
+                "Establish whether the launch prerequisite is met.",
+              priority: "next",
+              priority_reason: "Issuance remains unconfirmed.",
+              evidence_ids: ["certificate-source"],
+            },
+          ],
         },
       ],
     },
@@ -73,6 +83,68 @@ const props = {
 };
 
 describe("a generated founder Goal brief", () => {
+  it("puts the person's recorded need before supporting assessment without executing it", async () => {
+    const data = focus();
+    const onOpenDecision = vi.fn();
+    render(
+      <GoalBrief
+        {...props}
+        goal={data.goal}
+        focus={data}
+        waiting={fixtureWaiting}
+        onOpenDecision={onOpenDecision}
+      />,
+    );
+    const need = screen.getByRole("region", { name: "Your next move" });
+    expect(
+      within(need).queryByText("Decision for this goal"),
+    ).not.toBeInTheDocument();
+    expect(need.querySelectorAll(".brief-primary")).toHaveLength(1);
+    expect(
+      within(need).getByRole("button", {
+        name: "Review confirmation: Check Certificate issued.",
+      }),
+    ).toHaveClass("brief-secondary");
+    expect(
+      screen.getByRole("heading", { name: "Launch Atlas", level: 1 }),
+    ).toBeVisible();
+    const position = screen.getByRole("region", { name: "Where things stand" });
+    expect(
+      need.compareDocumentPosition(position) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(onOpenDecision).not.toHaveBeenCalled();
+    await userEvent
+      .setup()
+      .click(
+        within(need).getByRole("button", { name: /^Review decision(?::| →)/ }),
+      );
+    expect(onOpenDecision).toHaveBeenCalledWith(fixtureWaiting[0].item_id);
+  });
+
+  it("identifies a decision on supporting work and opens the same decision", async () => {
+    const data = focus();
+    const onOpenDecision = vi.fn();
+    render(
+      <GoalBrief
+        {...props}
+        goal={data.goal}
+        focus={data}
+        waiting={[
+          { ...fixtureWaiting[0], blocking_goal_ids: ["supporting-goal"] },
+        ]}
+        onOpenDecision={onOpenDecision}
+      />,
+    );
+    const need = screen.getByRole("region", { name: "Your next move" });
+    expect(within(need).getByText("Decision on supporting work")).toBeVisible();
+    await userEvent
+      .setup()
+      .click(
+        within(need).getByRole("button", { name: /^Review decision(?::| →)/ }),
+      );
+    expect(onOpenDecision).toHaveBeenCalledWith(fixtureWaiting[0].item_id);
+  });
+
   it("keeps preparation focused, restores its opener, and withdraws a replaced or failed assessment", async () => {
     const data = focus();
     const user = userEvent.setup();
@@ -88,11 +160,11 @@ describe("a generated founder Goal brief", () => {
     );
     const view = render(element());
     const open = screen.getByRole("button", {
-      name: "Reply: Check Certificate issued.",
+      name: "Review confirmation: Check Certificate issued.",
     });
     await user.click(open);
     expect(
-      screen.getByRole("dialog", { name: "Request details" }),
+      screen.getByRole("dialog", { name: "Review confirmation" }),
     ).toBeVisible();
     await user.click(screen.getByText("Draft a message"));
     await user.clear(screen.getByLabelText("Follow-up message"));
@@ -118,10 +190,12 @@ describe("a generated founder Goal brief", () => {
     view.rerender(element(newer));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Certificate issued." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Certificate issued.",
+      }),
     );
     expect(
-      screen.getByRole("dialog", { name: "Request details" }),
+      screen.getByRole("dialog", { name: "Review confirmation" }),
     ).toBeVisible();
   });
 
@@ -179,9 +253,13 @@ describe("a generated founder Goal brief", () => {
       />,
     );
     expect(screen.getByText(data.gap.brief!.position)).toBeVisible();
-    expect(screen.getByRole("status")).toHaveTextContent("Loading related work");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Loading related work",
+    );
     expect(
-      screen.getByRole("button", { name: "Reply: Check Certificate issued." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Certificate issued.",
+      }),
     ).toBeVisible();
     view.rerender(
       <GoalBrief {...props} goal={data.goal} savedOverview={data.gap} failed />,
@@ -192,7 +270,9 @@ describe("a generated founder Goal brief", () => {
     view.rerender(<GoalBrief {...props} goal={data.goal} focus={data} />);
     expect(screen.getByText(data.gap.brief!.position)).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Reply: Check Certificate issued." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Certificate issued.",
+      }),
     ).toBeVisible();
   });
 
@@ -208,7 +288,9 @@ describe("a generated founder Goal brief", () => {
       />,
     );
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Certificate issued." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Certificate issued.",
+      }),
     );
     await user.click(screen.getByText("Draft a message"));
     const message = screen.getByLabelText("Follow-up message");
@@ -256,13 +338,18 @@ describe("a generated founder Goal brief", () => {
       status: "unknown",
       summary: "Review confirmation is missing.",
       evidence_ids: [],
-      interventions: [{
-        person_id: "founder", kind: "confirm", action: "Check Review finished.",
-        reason: "The reviewer needs to confirm completion.",
-        intended_effect: "Establish whether the review prerequisite is met.",
-        priority: "next", priority_reason: "Review completion is unconfirmed.",
-        evidence_ids: [],
-      }],
+      interventions: [
+        {
+          person_id: "founder",
+          kind: "confirm",
+          action: "Check Review finished.",
+          reason: "The reviewer needs to confirm completion.",
+          intended_effect: "Establish whether the review prerequisite is met.",
+          priority: "next",
+          priority_reason: "Review completion is unconfirmed.",
+          evidence_ids: [],
+        },
+      ],
     });
     const user = userEvent.setup();
     render(
@@ -279,7 +366,9 @@ describe("a generated founder Goal brief", () => {
     expect(screen.getByRole("heading", { name: "Launch Atlas" })).toBeVisible();
     expect(screen.queryByText("Proposed goal")).not.toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Review finished." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Review finished.",
+      }),
     );
     expect(screen.getByLabelText("What to check")).toHaveValue("review");
     await user.click(screen.getByText("Draft a message"));
@@ -290,12 +379,16 @@ describe("a generated founder Goal brief", () => {
     );
     await user.click(screen.getByRole("button", { name: "Done" }));
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Certificate issued." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Certificate issued.",
+      }),
     );
     expect(screen.getByLabelText("What to check")).toHaveValue("certificate");
     await user.click(screen.getByRole("button", { name: "Done" }));
     await user.click(
-      screen.getByRole("button", { name: "Reply: Check Review finished." }),
+      screen.getByRole("button", {
+        name: "Review confirmation: Check Review finished.",
+      }),
     );
     expect(screen.getByLabelText("Follow-up message")).toHaveValue(
       "Can you confirm the review date?",
@@ -319,7 +412,7 @@ describe("a generated founder Goal brief", () => {
         />,
       );
       await user.click(
-        screen.getByRole("button", { name: "Review decision →" }),
+        screen.getByRole("button", { name: /^Review decision(?::| →)/ }),
       );
       expect(open).toHaveBeenCalledWith(fixtureWaiting[0].item_id);
       expect(
@@ -371,6 +464,7 @@ describe("a generated founder Goal brief", () => {
     expect(
       screen.queryByRole("region", { name: "Your next move" }),
     ).not.toBeInTheDocument();
+    await user.click(screen.getByText(/Goal sources & assessment/));
     await user.click(screen.getByRole("button", { name: "Goal source 1 ↗" }));
     expect(source).toHaveBeenCalledWith("goal-source");
   });
@@ -396,7 +490,9 @@ describe("a generated founder Goal brief", () => {
         onOpenDecision={decision}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Review decision →" }));
+    await user.click(
+      screen.getByRole("button", { name: /^Review decision(?::| →)/ }),
+    );
     expect(decision).toHaveBeenCalledWith("decision");
   });
   it("shows a saved failed attempt without presenting its rejected draft", () => {
@@ -411,7 +507,15 @@ describe("a generated founder Goal brief", () => {
       replayed: false,
       answer: null,
     };
-    render(<GoalBrief {...props} personId={undefined} waiting={[]} goal={data.goal} focus={data} />);
+    render(
+      <GoalBrief
+        {...props}
+        personId={undefined}
+        waiting={[]}
+        goal={data.goal}
+        focus={data}
+      />,
+    );
     const next = document.querySelector(".brief-optional-next")!;
     expect(next).toHaveTextContent(
       "The last attempt could not produce a next move.",
@@ -436,12 +540,14 @@ describe("a generated founder Goal brief", () => {
       />,
     );
     expect(screen.getByRole("heading", { name: "Launch Atlas" })).toBeVisible();
+    expect(screen.getAllByText(/0 of 1 checks met/)).toHaveLength(1);
     expect(
       screen.getByRole("region", { name: "Where things stand" }),
     ).toHaveTextContent(data.gap.brief!.position);
     expect(
       screen.getByRole("region", { name: "Path to completion" }),
     ).toHaveTextContent("0 of 1 checks met");
+    await user.click(screen.getByText(/What’s still needed/));
     await user.click(screen.getByText("Why this status"));
     await user.click(
       within(
@@ -449,7 +555,7 @@ describe("a generated founder Goal brief", () => {
       ).getByRole("button", { name: "Source ↗" }),
     );
     expect(source).toHaveBeenCalledWith("certificate-source");
-    await user.click(screen.getByText(/Sources & update details/));
+    await user.click(screen.getByText(/Assessment details/));
     await user.click(screen.getByRole("button", { name: "Update assessment" }));
     expect(refresh).toHaveBeenCalledOnce();
   });
@@ -478,7 +584,15 @@ describe("a generated founder Goal brief", () => {
     };
     const user = userEvent.setup();
     const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-    render(<GoalBrief {...props} personId={undefined} waiting={[]} goal={data.goal} focus={data} />);
+    render(
+      <GoalBrief
+        {...props}
+        personId={undefined}
+        waiting={[]}
+        goal={data.goal}
+        focus={data}
+      />,
+    );
     await user.click(screen.getByText("Explore next steps for this goal"));
     await user.click(screen.getByRole("button", { name: "Review next step" }));
     await user.click(screen.getByText("Prepare a message to share"));
@@ -569,4 +683,40 @@ describe("a generated founder Goal brief", () => {
     );
     expect(goal).toHaveBeenCalledWith("survivor");
   });
+});
+
+it("offers assessment recovery beside unavailable status and keeps history explicitly separate", async () => {
+  const data = focus();
+  data.gap = {
+    goal_version_id: data.goal.version_id,
+    freshness: "unavailable",
+    refresh_state: "idle",
+    text: null,
+    conditions: [],
+  };
+  const run = vi.fn();
+  render(
+    <GoalBrief
+      {...props}
+      goal={data.goal}
+      focus={data}
+      refresh={{ pending: false, run, message: "Assessment updated." }}
+    />,
+  );
+  expect(screen.getByText("Assessment unavailable")).toBeVisible();
+  expect(
+    screen.getByText(
+      /Company records have changed or this saved assessment cannot be reauthorized/,
+    ),
+  ).toBeVisible();
+  expect(screen.getByText("Read an earlier assessment")).toBeVisible();
+  const button = screen.getByRole("button", { name: "Assess this goal" });
+  expect(button).toBeVisible();
+  expect(button.closest("details")).toBeNull();
+  expect(screen.queryByText("Assessment updated.")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("region", { name: "Your next move" }),
+  ).not.toBeInTheDocument();
+  await userEvent.setup().click(button);
+  expect(run).toHaveBeenCalledOnce();
 });

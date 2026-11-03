@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {screen, within, waitFor } from "@testing-library/react";
+import { screen, within, waitFor } from "@testing-library/react";
 import { renderProduct as render } from "../test/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,7 +43,7 @@ describe("founder orientation, intervention and closure", () => {
       }),
     );
     await user.click(
-      await screen.findByRole("button", { name: "Review decision →" }),
+      await screen.findByRole("button", { name: /^Review decision(?::| →)/ }),
     );
     await user.click(
       await screen.findByRole("button", {
@@ -51,11 +51,13 @@ describe("founder orientation, intervention and closure", () => {
       }),
     );
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(
-      screen.getByRole("button", {
-        name: /Request a formal launch exception review/,
-      }),
-    ).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", {
+          name: /Request a formal launch exception review/,
+        }),
+      ).toHaveFocus(),
+    );
     await user.click(
       screen.getByRole("button", {
         name: /Request a formal launch exception review/,
@@ -82,7 +84,12 @@ describe("founder orientation, intervention and closure", () => {
     preview.delay(0);
     const fetch = vi.fn(preview.fetch);
     vi.stubGlobal("fetch", fetch);
-    vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
+    vi.stubGlobal(
+      "EventSource",
+      class extends EventTarget {
+        close() {}
+      },
+    );
     window.history.replaceState({}, "", "/");
     useUI.setState({ section: "home" });
     const user = userEvent.setup();
@@ -99,7 +106,8 @@ describe("founder orientation, intervention and closure", () => {
         <App />
       </QueryClientProvider>,
     );
-    const request = "Open request: Review Maya’s recovery commitments before the October 20 renewal call.";
+    const request =
+      "Review details: Review Maya’s recovery commitments before the October 20 renewal call.";
     await user.click(await screen.findByRole("button", { name: request }));
     await user.click(screen.getByText("Draft a message"));
     await user.click(screen.getByText("Change check or add a name"));
@@ -114,7 +122,9 @@ describe("founder orientation, intervention and closure", () => {
     );
     await user.click(screen.getByRole("button", { name: "Done" }));
     await user.click(screen.getByRole("button", { name: "Company goals" }));
-    expect(await screen.findByRole("main", { name: "Your company goals" })).toBeVisible();
+    expect(
+      await screen.findByRole("main", { name: "Your company goals" }),
+    ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Home" }));
     await user.click(await screen.findByRole("button", { name: request }));
     expect(screen.getByLabelText("Who would you like to ask?")).toHaveValue(
@@ -123,7 +133,9 @@ describe("founder orientation, intervention and closure", () => {
     expect(screen.getByLabelText("Follow-up message")).toHaveValue(
       "Could you confirm the next update?",
     );
-    expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
+    expect(
+      fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+    ).toHaveLength(0);
   });
 
   it("leaves an Ask result when navigating to a different main view", async () => {
@@ -142,18 +154,20 @@ describe("founder orientation, intervention and closure", () => {
       </QueryClientProvider>,
     );
     await user.click(
-      (await screen.findAllByRole("button", { name: /Ask about your company/ }))[0],
+      (
+        await screen.findAllByRole("button", { name: /Ask about your company/ })
+      )[0],
     );
     await user.type(
       screen.getByRole("textbox", { name: "Ask Fyralis" }),
       "What changed?{Enter}",
     );
     expect(
-      await screen.findByRole("region", { name: "Ask result" }),
+      await screen.findByRole("main", { name: "Ask result" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Home" }));
     expect(
-      screen.queryByRole("region", { name: "Ask result" }),
+      screen.queryByRole("main", { name: "Ask result" }),
     ).not.toBeInTheDocument();
   });
 
@@ -207,9 +221,9 @@ describe("founder orientation, intervention and closure", () => {
     await user.click(screen.getByText("Draft a message"));
     const button = screen.getByRole("button", { name: "Copy follow-up" });
     expect(button).toBeEnabled();
-    expect((screen.getByLabelText("Follow-up message") as HTMLTextAreaElement).value).toContain(
-      "what’s the latest on",
-    );
+    expect(
+      (screen.getByLabelText("Follow-up message") as HTMLTextAreaElement).value,
+    ).toContain("what’s the latest on");
     await user.click(screen.getByText("Change check or add a name"));
     await user.type(
       screen.getByLabelText("Who would you like to ask?"),
@@ -219,9 +233,9 @@ describe("founder orientation, intervention and closure", () => {
       screen.getByLabelText("What to check"),
       data.gap.conditions[1].condition_id,
     );
-    expect((screen.getByLabelText("Follow-up message") as HTMLTextAreaElement).value).toContain(
-      data.gap.conditions[1].label,
-    );
+    expect(
+      (screen.getByLabelText("Follow-up message") as HTMLTextAreaElement).value,
+    ).toContain(data.gap.conditions[1].label);
     await user.clear(screen.getByLabelText("Follow-up message"));
     await user.type(
       screen.getByLabelText("Follow-up message"),
@@ -269,7 +283,8 @@ describe("founder orientation, intervention and closure", () => {
         failed={false}
       />,
     );
-    expect(screen.getAllByRole("article")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Goal updates" }));
+    expect(await screen.findAllByRole("article")).toHaveLength(1);
     expect(screen.getByText(/500 recorded updates/)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Open goal →" }));
     expect(open).toHaveBeenCalledWith(original.goal_id);

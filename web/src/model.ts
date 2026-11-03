@@ -37,6 +37,7 @@ export interface GoalIntervention {
 }
 
 export type ProductOperation =
+  | "work"
   | "capability_requests"
   | "company_write"
   | "ask"
@@ -626,7 +627,11 @@ export interface AskResponse {
   };
   work?: WorkFrame;
   answer_as_of?: string;
+  saved_reply_unavailable?: boolean;
+  /** Server-issued selected Work context; attached created work alone does not establish it. */
+  message_work_id?: string;
   message_receipt?: {
+    workflow?: import("./api/workflows").WorkflowProjection;
     work?: WorkFrame;
     work_proposal?: {
       outcome: string;
@@ -726,6 +731,16 @@ export interface WorkFrame {
     command_id: string;
     outcome: string;
     planning_required?: boolean;
+    goal_id?: string | null;
+    goal_version?: string | null;
+    goal_next_run_id?: string | null;
+    checks?: {
+      key: string;
+      description: string;
+      tool: { tool_id: string; version: number };
+      pointer: string;
+      equals_json: string;
+    }[];
   };
   status:
     | "queued"
@@ -753,12 +768,20 @@ export interface WorkFrame {
   plan_needs_revision?: boolean;
   active_step_key?: string | null;
   invalidated_commands?: string[];
+  completion_commands?: string[];
   outcome?: {
     condition: "ready" | "needs_work" | "unknown" | "ended";
     reasons: string[];
-    repair_findings: string[];
+    format_version?: 2;
+    repair_findings?: string[];
+    repair_subjects?: string[];
     observations: {
-      finding_id: string;
+      finding_id?: string;
+      subject_id?: string;
+      check_key?: string;
+      status?: "satisfied" | "unsatisfied" | "unknown";
+      reason_code?: string;
+      sources?: { evidence_id: string; revision_key: string }[];
       observed_at: string;
       complete: boolean;
       repository?: string | null;
@@ -775,5 +798,10 @@ export interface WorkFrame {
     status: string;
     feedback: { code: string; message: string } | null;
     data_json?: string | null;
+    resources?: {
+      resource_id: string;
+      role: "input" | "target" | "destination";
+      revision?: string | null;
+    }[];
   }[];
 }

@@ -744,7 +744,12 @@ class GoalGapService:
         items = []
         for assessment in page.assessments:
             try:
-                self._answering.reauthorize(principal, assessment.released)
+                # History is an explicitly historical read, never current progress or
+                # execution authority. Recheck the complete saved input closure and
+                # today's access while allowing processing coverage to have advanced.
+                self._answering.reauthorize(
+                    principal, assessment.released, require_current_coverage=False
+                )
             except Exception:
                 continue
             items.append(self._assessment_read(assessment, freshness="stale"))

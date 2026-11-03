@@ -6,7 +6,9 @@ from typing import Annotated, Literal
 
 from pydantic import Field, field_serializer, model_validator
 
+from fyralis.execution.conditions import ConditionAssessment, MaintainedCondition
 from fyralis.execution.outcomes import MaintainedOutcome, OutcomeAssessment
+from fyralis.execution.preparation_contracts import ArgumentHandoff, DraftBoundStep, WorkStepBinding
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import ToolDescription, ToolInvocation, ToolRef, ToolResult, canonical_json
 
@@ -36,12 +38,37 @@ class CompletionCheck(Contract):
         return self
 
 
+class ArgumentConstraint(Contract):
+    step_key: Key
+    tool: ToolRef
+    pointer: Annotated[str, Field(pattern=r"^(/[^/]*)*$", max_length=500)]
+    equals_json: Annotated[str, Field(max_length=16000)]
+
+    @model_validator(mode="after")
+    def canonical(self) -> "ArgumentConstraint":
+        if canonical_json(json.loads(self.equals_json)) != self.equals_json:
+            raise ValueError("Argument expectations require canonical JSON")
+        return self
+
+
 class WorkRequest(Contract):
     command_id: Key
     admission_id: Key | None = Field(default=None, exclude_if=lambda value: value is None)
     planning_required: bool = Field(default=True, exclude_if=lambda value: value is True)
     instruction_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    preparation_version: Literal[1] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    step_bindings: tuple[WorkStepBinding, ...] = Field(
+        default=(), max_length=12, exclude_if=lambda value: not value
+    )
+    handoffs: tuple[ArgumentHandoff, ...] = Field(
+        default=(), max_length=100, exclude_if=lambda value: not value
+    )
+    argument_constraints: tuple[ArgumentConstraint, ...] = Field(
+        default=(), max_length=100, exclude_if=lambda value: not value
     )
     resource_ids: frozenset[str] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -52,7 +79,7 @@ class WorkRequest(Contract):
     max_model_calls: Annotated[int, Field(ge=0, le=1000)]
     max_tool_calls: Annotated[int, Field(ge=0, le=10000)]
     deadline: datetime
-    maintenance: MaintainedOutcome | None = None
+    maintenance: MaintainedOutcome | MaintainedCondition | None = None
     goal_next_run_id: Key | None = None
     goal_id: Key | None = None
     goal_version: Key | None = None
@@ -70,9 +97,15 @@ class WorkRequest(Contract):
             not check.resource_ids <= self.resource_ids for check in self.checks
         ):
             raise ValueError("Completion checks must stay within the work resource scope")
+        subjects = (
+            set(self.maintenance.subject_ids)
+            if isinstance(self.maintenance, MaintainedCondition)
+            else set(self.maintenance.finding_ids)
+            if self.maintenance is not None
+            else set()
+        )
         if self.maintenance is not None and any(
-            not check.depends_on_resource_ids
-            or not check.depends_on_resource_ids <= set(self.maintenance.finding_ids)
+            not check.depends_on_resource_ids or not check.depends_on_resource_ids <= subjects
             for check in self.checks
         ):
             raise ValueError("Every maintained completion check must pin its finding dependencies")
@@ -90,6 +123,33 @@ class WorkRequest(Contract):
             raise ValueError("Pin both Goal identity and version")
         if (self.capability_id is None) != (self.capability_version is None):
             raise ValueError("Pin both capability identity and version")
+        draft_steps = tuple(step for step in self.step_bindings if isinstance(step, DraftBoundStep))
+        if draft_steps and (
+            len(draft_steps) != len(self.step_bindings)
+            or self.capability_id is not None
+            or self.execution_binding_version is not None
+            or len({(s.draft_evidence_id, s.draft_digest) for s in draft_steps}) != 1
+        ):
+            raise ValueError("Draft trials require one proposal origin and no canonical binding pins")
+        steps = {step.key: step for step in self.step_bindings}
+        if len(steps) != len(self.step_bindings) or any(
+            not set(step.tools) <= set(self.tools) for step in self.step_bindings
+        ):
+            raise ValueError("Bound steps require unique keys and admitted exact tools")
+        for handoff in self.handoffs:
+            if (
+                handoff.source_step not in steps
+                or handoff.target_step not in steps
+                or handoff.source_tool not in steps[handoff.source_step].tools
+                or handoff.target_tool not in steps[handoff.target_step].tools
+            ):
+                raise ValueError("Handoffs must bind exact admitted steps and tools")
+        for argument in self.argument_constraints:
+            if (
+                argument.step_key not in steps
+                or argument.tool not in steps[argument.step_key].tools
+            ):
+                raise ValueError("Argument constraints require an exact admitted step/tool")
         return self
 
 
@@ -133,13 +193,25 @@ class WorkPlan(Contract):
         return self
 
 
+class InvocationInputReference(Contract):
+    target_pointer: Annotated[str, Field(pattern=r"^(/[^/]*)*$", max_length=500)]
+    source_command_id: Key
+    output_pointer: Annotated[str, Field(pattern=r"^(/[^/]*)*$", max_length=500)]
+
+
 class WorkDecision(Contract):
     kind: Literal["plan", "invoke", "wait", "complete"]
     plan: WorkPlan | None = None
-    step_key: Key | None = None
+    step_key: Key | None = Field(
+        default=None,
+        description="A saved plan step for invoke or wait only. Use null for plan and complete.",
+    )
     invocation: ToolInvocation | None = None
     wait: WorkWait | None = None
     evidence_commands: tuple[Key, ...] = ()
+    input_references: tuple[InvocationInputReference, ...] = Field(
+        default=(), max_length=100, exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "WorkDecision":
@@ -153,6 +225,10 @@ class WorkDecision(Contract):
             raise ValueError("Only wait carries a wait")
         if self.kind != "complete" and self.evidence_commands:
             raise ValueError("Only completion selects evidence commands")
+        if self.kind != "invoke" and self.input_references:
+            raise ValueError("Only invocation carries typed input references")
+        if len({r.target_pointer for r in self.input_references}) != len(self.input_references):
+            raise ValueError("Invocation argument references must have unique targets")
         return self
 
 
@@ -181,11 +257,17 @@ class WorkFrame(Contract):
     messages: tuple[str, ...] = ()
     completion_commands: tuple[Key, ...] = ()
     invalidated_commands: tuple[Key, ...] = ()
-    outcome: OutcomeAssessment | None = None
+    outcome: OutcomeAssessment | ConditionAssessment | None = None
     repairs: int = 0
     plan_history: tuple[WorkPlan, ...] = ()
     plan_needs_revision: bool = False
     active_step_key: Key | None = None
+    invocation_steps: dict[Key, Key] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
+    invocation_sources: dict[Key, tuple[InvocationInputReference, ...]] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
 
 
 class WorkContext(Contract):

@@ -650,8 +650,12 @@ def test_full_packet_search_budget_corrects_before_consuming_search_allowance(
         }) == released.receipt
         import hashlib
 
+        assert replay.receipt.version == 3
         assert replay.receipt.answer_digest == hashlib.sha256(
-            replay.answer.model_dump_json().encode()
+            json.dumps(
+                replay.answer.model_dump(mode="json"), ensure_ascii=False, sort_keys=True,
+                separators=(",", ":"), allow_nan=False,
+            ).encode()
         ).hexdigest()
         assert replay.answer.model_copy(update={"replayed": False}) == released.answer
         assert model.calls == 3

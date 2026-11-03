@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { DraftRecovery as Recovery } from "./goalReplies";
 import { useDraftRecovery } from "./GoalDrafts";
 import { useDialogFocus } from "./useDialogFocus";
 import "../design/draft-recovery.css";
@@ -7,10 +8,16 @@ export function DraftRecovery({
   onClose,
   onOpenGoal,
   onResumeGoal,
+  onResumeConversation,
+  onResumeWork,
+  onResumeWorkflow,
 }: {
   onClose: () => void;
   onOpenGoal: (id: string) => void;
   onResumeGoal?: (id?: string) => void;
+  onResumeConversation?: (draft: Recovery) => void;
+  onResumeWork?: (workId: string) => void;
+  onResumeWorkflow?: (draft: Recovery) => void;
 }) {
   const drafts = useDraftRecovery();
   const ref = useRef<HTMLElement>(null);
@@ -27,12 +34,12 @@ export function DraftRecovery({
         ref={ref}
         tabIndex={-1}
       >
-        <header>
+        <header role="presentation">
           <div>
             <h2>Your unsent writing</h2>
             <p>
               Kept in this session, even if the original request has changed.
-              Review the current goal before reusing it.
+              Review the current work before reusing it.
             </p>
           </div>
           <button aria-label="Close unsent writing" onClick={onClose}>
@@ -48,11 +55,18 @@ export function DraftRecovery({
           return (
             <article key={key}>
               <h3>{draft.title}</h3>
-              <textarea
-                aria-label={`Saved writing: ${draft.title}`}
-                value={draft.content}
-                readOnly
-              />
+              <details className="draft-exact-text">
+                <summary>
+                  {draft.content.length > 140
+                    ? draft.content.slice(0, 140) + "…"
+                    : draft.content}
+                </summary>
+                <textarea
+                  aria-label={`Saved writing: ${draft.title}`}
+                  value={draft.content}
+                  readOnly
+                />
+              </details>
               <div className="draft-recovery-actions">
                 <button
                   onClick={async () => {
@@ -69,16 +83,56 @@ export function DraftRecovery({
                 >
                   Copy draft
                 </button>
-                {draft.resume && onResumeGoal && (
+                {(draft.resume === "ask" ||
+                  draft.resume === "goal-conversation") &&
+                  onResumeConversation && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        drafts.openConversation(draft);
+                        onClose();
+                        onResumeConversation(draft);
+                      }}
+                    >
+                      Resume conversation
+                    </button>
+                  )}
+                {(draft.resume === "goal-edit" ||
+                  draft.resume === "goal-create") &&
+                  onResumeGoal && (
+                    <button
+                      onClick={() => {
+                        onClose();
+                        onResumeGoal(draft.goalId);
+                      }}
+                    >
+                      Resume goal draft
+                    </button>
+                  )}
+                {draft.resume === "work" && draft.workId && onResumeWork && (
                   <button
+                    className="primary"
                     onClick={() => {
                       onClose();
-                      onResumeGoal(draft.goalId);
+                      onResumeWork(draft.workId!);
                     }}
                   >
-                    Resume goal draft
+                    Resume work reply
                   </button>
                 )}
+                {draft.resume === "workflow" &&
+                  draft.conversationId &&
+                  onResumeWorkflow && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        onClose();
+                        onResumeWorkflow(draft);
+                      }}
+                    >
+                      Resume method correction
+                    </button>
+                  )}
                 {draft.goalId && (
                   <button
                     onClick={() => {

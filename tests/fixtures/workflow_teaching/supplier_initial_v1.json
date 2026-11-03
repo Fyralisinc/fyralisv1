@@ -1,0 +1,819 @@
+{
+  "kind": "draft",
+  "draft": {
+    "format_version": 1,
+    "draft_id": "native:g0b-supplier-draft",
+    "digest": "51b8a844d183c44dcdd50f1904a8f7c72abb82a1c074c2a412019be5e5d658af",
+    "name": "Local supplier outstanding quantity CSV",
+    "provider_object_id": "company:local",
+    "base_method": null,
+    "outcome": {
+      "description": "Produce one reviewable CSV of each order line with ordered quantity exceeding total received quantity, including lines with future or unknown due dates, using the case time for due classification.",
+      "outputs": [
+        "A local CSV supplier exceptions report with exact outstanding quantities and explicit unknown due dates."
+      ]
+    },
+    "context": {
+      "applicability": [
+        "One bounded local reconciliation of order and receipt CSV artifacts in the selected workspace."
+      ],
+      "exclusions": [
+        "Do not use accepted_quantity as received quantity.",
+        "Do not contact people, connect APIs, publish, or schedule recurring work."
+      ],
+      "required_roles": [
+        "Human reviewer for the trial result and any later use."
+      ],
+      "unknowns": [
+        "Actual case file contents and report validity remain to be established by native reads and verification."
+      ],
+      "sources": [
+        {
+          "reference": "employee instruction",
+          "kind": "instruction",
+          "revision": null,
+          "passage": "Prepare a supplier exceptions CSV from local order and receipt files; compare ordered_quantity with received_quantity; include every outstanding line including future due dates; keep unknown due dates explicit; use the supplied case time; no contact or APIs."
+        },
+        {
+          "reference": "example:orders-training",
+          "kind": "example",
+          "revision": "1",
+          "passage": "Columns: order_id, line_id, ordered_quantity, unit, due_at; due_at can be blank."
+        },
+        {
+          "reference": "example:receipts-training",
+          "kind": "example",
+          "revision": "1",
+          "passage": "Columns: receipt_id, order_id, line_id, received_quantity, accepted_quantity, unit; received_quantity is delivery and accepted_quantity is after review."
+        },
+        {
+          "reference": "native:workspace-disclosure",
+          "kind": "example",
+          "revision": "1",
+          "passage": "Case slots resolve local workspace and artifact IDs; artifact.head returns complete native references."
+        }
+      ]
+    },
+    "method": {
+      "steps": [
+        {
+          "key": "head_orders",
+          "action": "Read the current complete native reference for the case orders artifact.",
+          "role": "operator",
+          "inputs": [
+            "workspace",
+            "orders_file"
+          ],
+          "outputs": [
+            "orders ArtifactRef"
+          ],
+          "tools": [
+            {
+              "tool_id": "artifact.head",
+              "version": 1
+            }
+          ],
+          "depends_on": []
+        },
+        {
+          "key": "head_receipts",
+          "action": "Read the current complete native reference for the case receipts artifact.",
+          "role": "operator",
+          "inputs": [
+            "workspace",
+            "receipts_file"
+          ],
+          "outputs": [
+            "receipts ArtifactRef"
+          ],
+          "tools": [
+            {
+              "tool_id": "artifact.head",
+              "version": 1
+            }
+          ],
+          "depends_on": []
+        },
+        {
+          "key": "reconcile",
+          "action": "Reconcile order lines against received quantities and write the case CSV output.",
+          "role": "operator",
+          "inputs": [
+            "orders ArtifactRef",
+            "receipts ArtifactRef",
+            "as_of",
+            "output"
+          ],
+          "outputs": [
+            "report ArtifactRef"
+          ],
+          "tools": [
+            {
+              "tool_id": "table.reconcile",
+              "version": 1
+            }
+          ],
+          "depends_on": [
+            "head_orders",
+            "head_receipts"
+          ]
+        },
+        {
+          "key": "verify",
+          "action": "Independently verify the actual report using the same reconciliation request and original artifact references.",
+          "role": "operator",
+          "inputs": [
+            "orders ArtifactRef",
+            "receipts ArtifactRef",
+            "report ArtifactRef",
+            "as_of",
+            "output"
+          ],
+          "outputs": [
+            "verification result"
+          ],
+          "tools": [
+            {
+              "tool_id": "table.verify_reconciliation",
+              "version": 1
+            }
+          ],
+          "depends_on": [
+            "reconcile"
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "key": "orders_ref",
+          "description": "Use the current complete orders artifact reference.",
+          "enforcement": "handoff",
+          "target": "head_orders->reconcile:/orders",
+          "explanation": "artifact.head supplies the native reference, including its revision and digest."
+        },
+        {
+          "key": "receipts_ref",
+          "description": "Use the current complete receipts artifact reference.",
+          "enforcement": "handoff",
+          "target": "head_receipts->reconcile:/receipts",
+          "explanation": "artifact.head supplies the native reference, including its revision and digest."
+        },
+        {
+          "key": "join_keys",
+          "description": "Join on order_id and line_id.",
+          "enforcement": "argument",
+          "target": "reconcile:/keys",
+          "explanation": "Both disclosed tables contain these line identifiers."
+        },
+        {
+          "key": "ordered_quantity",
+          "description": "Use ordered_quantity for ordered amounts.",
+          "enforcement": "argument",
+          "target": "reconcile:/ordered_column",
+          "explanation": "The orders example labels this amount directly."
+        },
+        {
+          "key": "received_quantity",
+          "description": "Use received_quantity for delivered amounts, not accepted_quantity.",
+          "enforcement": "argument",
+          "target": "reconcile:/received_column",
+          "explanation": "The receipts example distinguishes delivery from acceptance."
+        },
+        {
+          "key": "due_column",
+          "description": "Read due_at and preserve unknown due dates.",
+          "enforcement": "argument",
+          "target": "reconcile:/due_column",
+          "explanation": "The orders example includes a blank due_at; the trusted verifier checks unknowns."
+        },
+        {
+          "key": "all_outstanding",
+          "description": "Include outstanding lines regardless of whether due_at is future, past, or unknown.",
+          "enforcement": "argument",
+          "target": "reconcile:/overdue_only",
+          "explanation": "False prevents an overdue-only filter; the trusted verifier checks exact rows."
+        },
+        {
+          "key": "unit_column",
+          "description": "Use unit to check quantity units.",
+          "enforcement": "argument",
+          "target": "reconcile:/unit_column",
+          "explanation": "Both tables disclose a unit column."
+        },
+        {
+          "key": "receipt_id",
+          "description": "Use receipt_id to distinguish receipt rows.",
+          "enforcement": "argument",
+          "target": "reconcile:/receipt_id",
+          "explanation": "The receipts table discloses receipt identifiers."
+        },
+        {
+          "key": "as_of",
+          "description": "Use the case as_of time for due classification.",
+          "enforcement": "argument",
+          "target": "reconcile:/as_of",
+          "explanation": "The supplied aware timestamp is a case value, not a reusable constant."
+        },
+        {
+          "key": "csv",
+          "description": "Write a CSV report.",
+          "enforcement": "argument",
+          "target": "reconcile:/output_format",
+          "explanation": "The employee requested CSV."
+        },
+        {
+          "key": "output_target",
+          "description": "Write to the case output artifact ID.",
+          "enforcement": "argument",
+          "target": "reconcile:/output_id",
+          "explanation": "The output filename stays in a case slot."
+        },
+        {
+          "key": "report_ref",
+          "description": "Verify the actual newly produced report reference.",
+          "enforcement": "handoff",
+          "target": "reconcile->verify:/report",
+          "explanation": "The native output supplies its complete reference."
+        },
+        {
+          "key": "verification",
+          "description": "Require independent exact reconciliation verification.",
+          "enforcement": "check",
+          "target": "verify_valid",
+          "explanation": "The installed profile checks original rows, quantities, overdue status, unknowns, lineage, and currentness."
+        }
+      ]
+    },
+    "checks": {
+      "coverage": [
+        {
+          "rule_key": "orders_ref",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "receipts_ref",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "join_keys",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "ordered_quantity",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "received_quantity",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "due_column",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "all_outstanding",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "unit_column",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "receipt_id",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "as_of",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "csv",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "output_target",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "report_ref",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        },
+        {
+          "rule_key": "verification",
+          "check_key": "verify_valid",
+          "profile_id": "exact-reconciliation-v1"
+        }
+      ]
+    },
+    "limits": {
+      "scope": "One bounded local training case and its proposed reusable reconciliation method; case artifact IDs and time are supplied at preparation, with human review before any later use.",
+      "effects": [
+        "read",
+        "write"
+      ],
+      "stop_conditions": [
+        "Stop if any artifact reference is missing, stale, or ambiguous.",
+        "Stop if reconciliation or exact verification fails or reports findings.",
+        "Stop after producing and verifying this one report; no recurring run is authorized."
+      ],
+      "escalations": [
+        "A human reviews a failed verification or any disputed quantity or due date before further action."
+      ]
+    },
+    "preparation": {
+      "slots": [
+        {
+          "key": "workspace",
+          "type": "reference",
+          "required": true,
+          "reference_kind": "workspace",
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        },
+        {
+          "key": "orders_file",
+          "type": "string",
+          "required": true,
+          "reference_kind": null,
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        },
+        {
+          "key": "receipts_file",
+          "type": "string",
+          "required": true,
+          "reference_kind": null,
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        },
+        {
+          "key": "output",
+          "type": "string",
+          "required": true,
+          "reference_kind": null,
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        },
+        {
+          "key": "as_of",
+          "type": "datetime",
+          "required": true,
+          "reference_kind": null,
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        }
+      ],
+      "resources": [
+        {
+          "slot": "workspace",
+          "field": "native_id",
+          "role": "input"
+        }
+      ],
+      "checks": [
+        {
+          "key": "verify_valid",
+          "description": "Independently verify the actual new report against all original rows, exact quantities, due status, unknown due dates, lineage, and currentness under the same reconciliation policy.",
+          "tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "pointer": "/valid",
+          "expected": {
+            "kind": "literal",
+            "value": true
+          },
+          "resources": [
+            {
+              "slot": "workspace",
+              "field": "native_id",
+              "role": "input"
+            }
+          ],
+          "dependencies": [
+            {
+              "slot": "workspace",
+              "field": "native_id",
+              "role": "input"
+            }
+          ]
+        }
+      ],
+      "handoffs": [
+        {
+          "source_step": "head_orders",
+          "target_step": "reconcile",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/orders"
+        },
+        {
+          "source_step": "head_receipts",
+          "target_step": "reconcile",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/receipts"
+        },
+        {
+          "source_step": "head_orders",
+          "target_step": "verify",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/request/orders"
+        },
+        {
+          "source_step": "head_receipts",
+          "target_step": "verify",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/request/receipts"
+        },
+        {
+          "source_step": "reconcile",
+          "target_step": "verify",
+          "source_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/report"
+        }
+      ],
+      "slot_arguments": [
+        {
+          "target_step": "head_orders",
+          "target_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "argument_pointer": "/resource_id",
+          "source": {
+            "kind": "slot",
+            "slot": "workspace",
+            "field": "native_id"
+          }
+        },
+        {
+          "target_step": "head_orders",
+          "target_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "argument_pointer": "/artifact_id",
+          "source": {
+            "kind": "slot",
+            "slot": "orders_file",
+            "field": "value"
+          }
+        },
+        {
+          "target_step": "head_receipts",
+          "target_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "argument_pointer": "/resource_id",
+          "source": {
+            "kind": "slot",
+            "slot": "workspace",
+            "field": "native_id"
+          }
+        },
+        {
+          "target_step": "head_receipts",
+          "target_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "argument_pointer": "/artifact_id",
+          "source": {
+            "kind": "slot",
+            "slot": "receipts_file",
+            "field": "value"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/as_of",
+          "source": {
+            "kind": "slot",
+            "slot": "as_of",
+            "field": "value"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/output_id",
+          "source": {
+            "kind": "slot",
+            "slot": "output",
+            "field": "value"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/as_of",
+          "source": {
+            "kind": "slot",
+            "slot": "as_of",
+            "field": "value"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/output_id",
+          "source": {
+            "kind": "slot",
+            "slot": "output",
+            "field": "value"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/keys",
+          "source": {
+            "kind": "literal",
+            "value": [
+              "order_id",
+              "line_id"
+            ]
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/keys",
+          "source": {
+            "kind": "literal",
+            "value": [
+              "order_id",
+              "line_id"
+            ]
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/ordered_column",
+          "source": {
+            "kind": "literal",
+            "value": "ordered_quantity"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/ordered_column",
+          "source": {
+            "kind": "literal",
+            "value": "ordered_quantity"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/received_column",
+          "source": {
+            "kind": "literal",
+            "value": "received_quantity"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/received_column",
+          "source": {
+            "kind": "literal",
+            "value": "received_quantity"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/due_column",
+          "source": {
+            "kind": "literal",
+            "value": "due_at"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/due_column",
+          "source": {
+            "kind": "literal",
+            "value": "due_at"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/unit_column",
+          "source": {
+            "kind": "literal",
+            "value": "unit"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/unit_column",
+          "source": {
+            "kind": "literal",
+            "value": "unit"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/receipt_id",
+          "source": {
+            "kind": "literal",
+            "value": "receipt_id"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/receipt_id",
+          "source": {
+            "kind": "literal",
+            "value": "receipt_id"
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/overdue_only",
+          "source": {
+            "kind": "literal",
+            "value": false
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/overdue_only",
+          "source": {
+            "kind": "literal",
+            "value": false
+          }
+        },
+        {
+          "target_step": "reconcile",
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "argument_pointer": "/output_format",
+          "source": {
+            "kind": "literal",
+            "value": "csv"
+          }
+        },
+        {
+          "target_step": "verify",
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "argument_pointer": "/request/output_format",
+          "source": {
+            "kind": "literal",
+            "value": "csv"
+          }
+        }
+      ],
+      "maintenance": null
+    },
+    "question": null
+  },
+  "question": null,
+  "explanation": "Proposes one bounded local CSV trial. The case values remain proposals requiring native grounding; the artifact reads and exact reconciliation check establish the reviewable result.",
+  "values": {
+    "workspace": "company-files",
+    "orders_file": "g0b-orders-training.csv",
+    "receipts_file": "g0b-receipts-training.csv",
+    "output": "g0b-training-report.csv",
+    "as_of": "2026-10-26T12:00:00+00:00"
+  }
+}

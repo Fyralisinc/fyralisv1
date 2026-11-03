@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { WorkflowReview } from "./WorkflowReview";
 import { WorkReceipt } from "./WorkReceipt";
 import { api } from "../api/client";
 import type { AskResponse, GapRead, GoalSummary } from "../model";
@@ -18,6 +19,8 @@ export function ConversationReceipt({
   onRefresh,
   showNavigation = true,
   showActions = true,
+  workflowResumeRequest,
+  onWorkflowResumeHandled,
 }: {
   answer: AskResponse;
   goal?: GoalSummary;
@@ -26,6 +29,8 @@ export function ConversationReceipt({
   onRefresh: () => void;
   showNavigation?: boolean;
   showActions?: boolean;
+  workflowResumeRequest?: number;
+  onWorkflowResumeHandled?: (request: number) => void;
 }) {
   const [recovered, setRecovered] = useGoalDraft<AskResponse | undefined>(
     `ask-receipt:${answer.conversation_id}`,
@@ -69,6 +74,7 @@ export function ConversationReceipt({
     }
   };
   if (
+    !current.message_receipt?.workflow &&
     !current.work &&
     !current.message_receipt?.work &&
     !current.message_receipt?.work_proposal &&
@@ -80,6 +86,15 @@ export function ConversationReceipt({
     return null;
   return (
     <div className="conversation-receipt">
+      {current.message_receipt?.workflow && (
+        <WorkflowReview
+          initial={current.message_receipt.workflow}
+          conversationId={answer.conversation_id}
+          resumeRequest={workflowResumeRequest}
+          onResumeHandled={onWorkflowResumeHandled}
+          onOpenEvidence={onOpenEvidence}
+        />
+      )}
       {(current.work ?? current.message_receipt?.work) && (
         <WorkReceipt
           initial={(current.work ?? current.message_receipt?.work)!}

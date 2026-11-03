@@ -282,3 +282,32 @@ def test_new_named_state_is_discovered_without_being_in_embedding_nominations(cl
     # The nomination remains usable for an unnamed question; it grants no access.
     other_found=states.search(viewer.tenant_id,viewer,snapshot,'Explain the status',candidate_entry_version_ids=(str(other.object_id)+'-role-v1',),max_objects=1,max_entries=1)
     assert other_found.targets[0].object_id==other.object_id
+
+
+@pytest.mark.parametrize("kind", ["organization", "system"])
+def test_company_name_cannot_crowd_out_the_nominated_question_topic(clarifications, kind):
+    from fyralis.foundation import RunId
+    from fyralis.objects import ObjectKind
+    from fyralis.semantic_loop import PostgresObjectLocalStateStore
+    from tests.retrieval.conftest import register_object
+    from tests.support.semantic_loop_state_discovery import seed
+
+    runtime, _, viewer, *_ = clarifications()
+    company = register_object(runtime.objects, viewer.tenant_id, "Example Company", "broad-company", kind=ObjectKind(kind))
+    policy = register_object(runtime.objects, viewer.tenant_id, "Coverage discussions", "specific-policy")
+    seed(runtime.connect, runtime.evidence, runtime.objects, viewer.tenant_id, company,
+         "Example Company is building an EVM rollup and preparing DEX liquidity.")
+    original = seed(runtime.connect, runtime.evidence, runtime.objects, viewer.tenant_id, policy,
+         "Example Company's bridge insurance remains proposed; no bound policy is recorded.")
+    snapshot = runtime.answering._bootstrapper.freeze_snapshot(viewer.tenant_id, viewer, RunId("company-topic"))
+    found = PostgresObjectLocalStateStore(runtime.connect).search(
+        viewer.tenant_id, viewer, snapshot,
+        "What is established about Example Company's bridge insurance?",
+        seed_object_ids=(company.object_id,),
+        candidate_entry_version_ids=(str(policy.object_id) + "-role-v1",),
+        max_objects=1, max_entries=1,
+    )
+    assert found.targets[0].object_id == policy.object_id
+    entry = found.targets[0].current.active_entries[0]
+    assert entry.full_support_evidence_ids == (original.evidence_id,)
+    assert "no bound policy" in entry.statement

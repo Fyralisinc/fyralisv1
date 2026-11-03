@@ -48,7 +48,7 @@ it("all met checks end the work prompt, while an independent decision stays acti
     />,
   );
   expect(
-    screen.getByRole("button", { name: "Review decision →" }),
+    screen.getByRole("button", { name: /^Review decision(?::| →)/ }),
   ).toBeVisible();
 });
 it("a choice newer than the assessment withdraws current blocked counts and generic follow-ups, then a new assessment restores current checks", () => {

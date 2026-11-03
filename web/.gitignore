@@ -1,4 +1,5 @@
-node_modules/
+# Covers a local directory and a resident-install symlink.
+node_modules
 dist/
 coverage/
 .env.local

@@ -29,6 +29,7 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
 )
 from fyralis.semantic_loop.capability_operations import Role
+from scripts.browser_origin import https_origin
 from scripts.serve_company_preview import AskCalls, assert_preview_schema, preview_host
 
 
@@ -74,10 +75,15 @@ def main() -> None:
     parser.add_argument("--max-calls", type=int, required=True)
     parser.add_argument("--port", type=int, default=5176)
     parser.add_argument("--hostname", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
+    parser.add_argument(
+        "--origin", type=https_origin,
+        help="Public HTTPS origin behind a local reverse proxy; enables Secure cookies",
+    )
     parser.add_argument("--model", default="gpt-6.1-sol")
     parser.add_argument("--reasoning-effort", default="high")
     parser.add_argument("--timeout-seconds", type=float, default=300)
     args = parser.parse_args()
+    origin = args.origin or f"http://{args.hostname}:{args.port}"
     if args.max_calls <= 0 or args.timeout_seconds <= 0:
         parser.error("Use a positive, explicit call limit and timeout")
     config_bytes = args.config.read_bytes()
@@ -149,8 +155,8 @@ def main() -> None:
                     runtime,
                     bearer_secret=secret,
                     policy=policy,
-                    origin=f"http://{args.hostname}:{args.port}",
-                    secure_cookie=False,
+                    origin=origin,
+                    secure_cookie=args.origin is not None,
                     operation_availability={"ask": False},
                 ),
             )
@@ -174,7 +180,7 @@ def main() -> None:
                 "model": args.model,
                 "reasoning": args.reasoning_effort,
                 "timeout_seconds": args.timeout_seconds,
-                "origin": f"http://{args.hostname}:{args.port}",
+                "origin": origin,
                 "scope": "human-operated pilot; no actuator",
             },
         )

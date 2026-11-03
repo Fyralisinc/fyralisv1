@@ -2,15 +2,16 @@
 """Serve existing company records with explicitly admitted product operations."""
 
 import argparse
+import asyncio
 import fcntl
 import json
 import logging
 import os
 import time
+from collections.abc import Callable
 from pathlib import Path
 from threading import Lock, RLock
 from typing import Any
-from collections.abc import Callable
 
 import uvicorn
 from pydantic import SecretStr
@@ -25,6 +26,7 @@ from fyralis.providers.ask_responses import AskResponsesProvider
 from fyralis.providers.codex_transport import CodexCliConfig, _run_process
 from fyralis.providers.conversation_usage import ConversationBudget, ConversationUsage
 from fyralis.semantic_loop import RunCapability, SemanticExecutionConfig
+from scripts.browser_origin import https_origin
 
 
 class NoModel:
@@ -235,7 +237,7 @@ class AskCalls:
 
 
 def preview_host(product: Any, static_root: Path, *, company_writes: bool = False,
-                 on_shutdown: Callable[[], None] | None = None) -> Any:
+                 work_writes: bool = False, on_shutdown: Callable[[], None] | None = None) -> Any:
     files = {
         "/": ("index.html", "text/html; charset=utf-8"),
         "/main.js": ("main.js", "text/javascript; charset=utf-8"),
@@ -256,6 +258,40 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
         for path, (name, content_type) in files.items()
         if (static_root / name).is_file()
     }
+    # Portfolio traversals must not occupy every executor worker and DB connection.
+    # A single admitted bulk read leaves room for a Goal, original source and Ask.
+    bulk_reads = asyncio.Semaphore(1)
+    bulk_paths = {
+        "/goals", "/company/home", "/company/projection", "/company/cards",
+        "/company/personal-goals", "/company/review-queue", "/company/context",
+        "/company/assessment-coverage",
+    }
+
+    async def admit_bulk(receive: Any) -> bool:
+        if not bulk_reads.locked():
+            await bulk_reads.acquire()
+            return True
+
+        async def disconnected() -> None:
+            while (await receive())["type"] != "http.disconnect":
+                await asyncio.sleep(0)
+
+        turn = asyncio.create_task(bulk_reads.acquire())
+        gone = asyncio.create_task(disconnected())
+        claimed = False
+        try:
+            done, _ = await asyncio.wait((turn, gone), return_when=asyncio.FIRST_COMPLETED)
+            if gone in done:
+                return False
+            claimed = True
+            return True
+        finally:
+            for task in (turn, gone):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(turn, gone, return_exceptions=True)
+            if not claimed and not turn.cancelled() and turn.exception() is None:
+                bulk_reads.release()
 
     async def host(scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] != "http":
@@ -271,8 +307,19 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
         path, method = scope["path"], scope["method"]
         if path.startswith("/api/"):
             api_path = path[4:]
+            route = api_path.strip("/").split("/")
+            admitted_work_write = work_writes and method == "POST" and (
+                api_path == "/work" or api_path.startswith("/work/")
+                or api_path == "/artifacts" or api_path.startswith("/artifacts/")
+                or api_path == "/demonstrations" or api_path.startswith("/demonstrations/")
+                or (len(route) == 5 and route[0] == "goals" and route[2] == "next"
+                    and route[4] == "work" and bool(route[1]) and bool(route[3]))
+                or (len(route) == 3 and route[0] == "capability-requests"
+                    and route[2] == "work" and bool(route[1]))
+            )
             if (
                 not company_writes
+                and not admitted_work_write
                 and method not in {"GET", "HEAD"}
                 and api_path != "/session"
                 and not (
@@ -306,7 +353,8 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                     )
                     operations = body.get("operations", {})
                     body["operations"] = {
-                        key: value if key == "ask" else False for key, value in operations.items()
+                        key: value if key == "ask" or (work_writes and key == "work") else False
+                        for key, value in operations.items()
                     } | {"company_write": False}
                     body["goal_owner_options"] = []
                     encoded = json.dumps(body, separators=(",", ":")).encode()
@@ -326,7 +374,15 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                     for message in messages:
                         await send(message)
                 return
-            await product({**scope, "path": api_path}, receive, send)
+            if method == "GET" and api_path in bulk_paths:
+                if not await admit_bulk(receive):
+                    return
+                try:
+                    await product({**scope, "path": api_path}, receive, send)
+                finally:
+                    bulk_reads.release()
+            else:
+                await product({**scope, "path": api_path}, receive, send)
             return
         file = static_files.get(path)
         status = 200 if file and method in {"GET", "HEAD"} else 404
@@ -365,7 +421,15 @@ def main() -> None:
         help="Open the loopback preview directly using an automatic local browser session",
     )
     parser.add_argument("--port", type=int, default=5174)
+    parser.add_argument(
+        "--origin", type=https_origin,
+        help="Public HTTPS origin behind a local reverse proxy; enables Secure cookies",
+    )
     parser.add_argument("--authorize-ask", action="store_true")
+    parser.add_argument("--authorize-work", action="store_true")
+    parser.add_argument("--work-config", type=Path)
+    parser.add_argument("--work-worker-seconds", type=int,
+                        help="Explicitly poll eligible saved work for 1 to 3600 seconds")
     parser.add_argument(
         "--authorize-company",
         action="store_true",
@@ -390,11 +454,33 @@ def main() -> None:
     parser.add_argument("--reasoning-effort", default="xhigh")
     parser.add_argument("--timeout-seconds", type=float, default=240)
     args = parser.parse_args()
+    if args.origin is not None and args.direct_local_access:
+        parser.error("--origin requires explicit credential login; remove --direct-local-access")
+    origin = args.origin or f"http://127.0.0.1:{args.port}"
     if args.authorize_ask:
         if args.max_calls is None or args.max_calls <= 0 or args.receipts is None:
             parser.error("--authorize-ask requires a positive --max-calls and fresh --receipts")
     elif args.max_calls is not None or args.receipts is not None or args.resume_ask:
         parser.error("Ask allowance requires --authorize-ask")
+    work_config = None
+    work_config_digest = None
+    if args.authorize_work:
+        if not args.authorize_ask or not args.actor_object_id or args.work_config is None:
+            parser.error(
+                "--authorize-work requires authorized Ask, an existing actor and --work-config"
+            )
+        from scripts.company_work_preview import read_work_config
+
+        work_config, work_config_digest = read_work_config(args.work_config)
+        assert args.max_calls is not None
+        if work_config.max_model_calls > args.max_calls:
+            parser.error(
+                "Work per-request model ceiling cannot exceed the existing global allowance"
+            )
+    elif args.work_config is not None or args.work_worker_seconds is not None:
+        parser.error("Work configuration and polling require --authorize-work")
+    if args.work_worker_seconds is not None and not 1 <= args.work_worker_seconds <= 3600:
+        parser.error("Choose a finite --work-worker-seconds between 1 and 3600")
     if args.authorize_company:
         if not args.authorize_ask or not args.actor_object_id or not args.write_owner_object_id:
             parser.error(
@@ -507,6 +593,8 @@ def main() -> None:
             "reasoning_effort": args.reasoning_effort,
             "transport": f"openai-responses; non-Product=codex-cli:{config.reasoning_effort}",
             "timeout_seconds": config.timeout_seconds,
+            **({"browser_origin": origin} if args.origin is not None else {}),
+            **({"work_config_sha256": work_config_digest} if args.authorize_work else {}),
             **(
                 {
                     "capability_provider_object_id": args.capability_provider_object_id,
@@ -554,6 +642,17 @@ def main() -> None:
             OpenAIEmbeddingTransport(timeout_seconds=2), args.embedding_receipts,
             resume=args.resume_ask and args.embedding_receipts.exists(),
         )
+    reviewed_work = None
+    if work_config is not None:
+        from fyralis.providers import CodexWorkModel
+        from fyralis.providers.workflow_authoring import CodexWorkflowAuthoringModel
+        from scripts.company_work_preview import ReviewedCompanyWork
+
+        reviewed_work = ReviewedCompanyWork(
+            connect, work_config, policy, CodexWorkModel(config, runner=calls.invoke),
+            workflow_authoring_model=CodexWorkflowAuthoringModel(config, runner=calls.invoke)
+            if work_config.workflow_authoring else None,
+        )
     runtime = compose_runtime(
         connect,
         model,
@@ -598,25 +697,56 @@ def main() -> None:
         goal_next_inquiry_authorizer=policy.next_inquiry_authorizer,
         person_goal_owner_object_ids=owners,
         person_goal_actor_object_id=policy.actor_object_id,
+        company_work_installation=reviewed_work.installation if reviewed_work else None,
+        demonstration_authorizer=reviewed_work.demonstration_authorizer if reviewed_work else None,
     )
+    if reviewed_work is not None:
+        reviewed_work.bind(runtime)
     if runtime.answering._question_index is not None:
         runtime.answering._question_index.warm(policy.principal.tenant_id)
     product = ProductGoalBrowserHttpApp(
         runtime,
         bearer_secret=SecretStr(args.token_file.read_text().strip()),
         policy=policy,
-        origin=f"http://127.0.0.1:{args.port}",
-        secure_cookie=False,
+        origin=origin,
+        secure_cookie=args.origin is not None,
         operation_availability={"ask": args.authorize_ask},
         direct_local_access=args.direct_local_access,
     )
+    worker = None
+    if args.work_worker_seconds is not None:
+        from scripts.company_work_preview import FiniteWorkLoop
+
+        assert reviewed_work is not None
+        worker = FiniteWorkLoop(
+            reviewed_work.installation, policy.principal, seconds=args.work_worker_seconds,
+            join_timeout=args.timeout_seconds + 30,
+        )
+        worker.start()
+
+    def shutdown() -> None:
+        if worker is not None:
+            worker.close()
+        pool.close(timeout=0)
+
     try:
-        uvicorn.run(preview_host(product, args.static_root, company_writes=bool(args.authorize_company or args.capability_provider_object_id),
-                                on_shutdown=lambda: pool.close(timeout=0)),
-                    host="127.0.0.1", port=args.port,
-                    timeout_graceful_shutdown=10,
-                    access_log=False, proxy_headers=False, server_header=False, log_level="warning")
+        uvicorn.run(
+            preview_host(
+                product,
+                args.static_root,
+                company_writes=bool(
+                    args.authorize_company or args.capability_provider_object_id
+                ),
+                work_writes=args.authorize_work,
+                on_shutdown=shutdown,
+            ),
+            host="127.0.0.1", port=args.port,
+            timeout_graceful_shutdown=10,
+            access_log=False, proxy_headers=False, server_header=False, log_level="warning",
+        )
     finally:
+        if worker is not None:
+            worker.close()
         if question_embeddings is not None:
             question_embeddings.close()
         if args.authorize_ask:

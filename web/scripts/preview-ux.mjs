@@ -20,7 +20,7 @@ await build({
 });
 await writeFile(
   resolve(out, "index.html"),
-  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fyralis · Synthetic founder workspace</title><link rel="stylesheet" href="/main.css"></head><body><div id="root"></div><script type="module" src="/main.js"></script></body></html>',
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fyralis · Synthetic founder workspace</title><link rel="stylesheet" href="/main.css"></head><body><div id="root"></div><script type="module" src="/main.js"></script></body></html>',
 );
 const files = {
   "/": ["index.html", "text/html"],

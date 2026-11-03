@@ -46,7 +46,16 @@ from fyralis.app.goal_next_acceptance import (
     next_inputs,
     preserve_next_scope,
 )
-from fyralis.execution import WorkFrame, WorkInput, WorkRequest
+from fyralis.app.preparation import PreparationOrigin
+from fyralis.execution import (
+    CapabilityBindingRef,
+    GoalPreparationContext,
+    PreparationCommand,
+    PreparationFeedback,
+    WorkFrame,
+    WorkInput,
+    WorkRequest,
+)
 from fyralis.foundation import AccessLabel, Clock, HandleKind, PrincipalContext, RunId, SystemClock
 from fyralis.retrieval import (
     PostgresRetrieval,
@@ -89,7 +98,10 @@ class GoalNextService:
         decisions: DecisionService | None = None,
         clock: Clock | None = None,
         reasoner: Callable[..., GoalNextRun] | None = None,
-        execution_options: Callable[[PrincipalContext, GoalVersion], tuple[GoalNextExecutionRef, ...]] | None = None,
+        execution_options: Callable[
+            [PrincipalContext, GoalVersion], tuple[GoalNextExecutionRef, ...]
+        ]
+        | None = None,
     ) -> None:
         self._reasoner = reasoner
         self._execution_options = execution_options
@@ -286,7 +298,9 @@ class GoalNextService:
                 self.check_state_versions(principal, result.released.receipt.state_entry_ids)
                 with self._connect() as connection:
                     check_next_changes(
-                        connection, principal, result,
+                        connection,
+                        principal,
+                        result,
                         capability_reader=self._answering.capability_reader,
                     )
         except (GoalNextConflict, QuestionAnsweringError):
@@ -379,12 +393,154 @@ class GoalNextService:
             missing_requirements=tuple(missing),
         )
 
-    def launch_work(self, principal: PrincipalContext, goal_id: str, run_id: str,
-                    request: WorkRequest, *, proposal_digest: str,
-                    execution: CapabilityExecutionService) -> WorkFrame:
+    def preparation_origin(
+        self,
+        principal: PrincipalContext,
+        command: PreparationCommand,
+        *,
+        current: bool = True,
+    ) -> PreparationOrigin:
+        context = command.context
+        if not isinstance(context, GoalPreparationContext):
+            raise ValueError("Use the exact native Goal Next context")
+        visible = self.read(principal, context.goal_id, context.next_run_id)
+        if (
+            visible.status != "completed"
+            or (current and visible.freshness != "current")
+            or visible.proposal_digest != context.proposal_digest
+            or visible.goal_version_id != context.goal_version
+        ):
+            raise GoalNextConflict("Launch requires the exact current released Next")
+        row = self._store.get(principal, run_id=context.next_run_id)
+        assert row is not None
+        released = self._store.released(row)
+        proposal = released.released.answer.goal_next
+        item = proposal.recommendation if proposal else None
+        if not isinstance(item, GoalNextAction) or item.execution is None:
+            raise GoalNextConflict("This recommendation has no issued execution binding")
+        if command.outcome != item.statement or command.instruction != item.statement:
+            raise GoalNextConflict("Preparation must preserve the released Goal Next outcome")
+        self.reauthorize(principal, released.frozen, current=current)
+        assert released.frozen.question.snapshot is not None
+        goals = self._goals.load_versions(
+            principal.tenant_id,
+            principal,
+            released.frozen.question.snapshot,
+            (context.goal_version,),
+        )
+        if len(goals) != 1:
+            raise PermissionError("The exact Goal source is no longer accessible")
+        goal = goals[0]
+        source = WorkInput(
+            key="goal",
+            kind="goal",
+            reference=context.goal_id,
+            version=goal.version_id,
+            content_json=goal.model_dump_json(),
+            access=AccessLabel(
+                tenant_id=principal.tenant_id, required_compartments=principal.compartments
+            ),
+        )
+        return PreparationOrigin(
+            CapabilityBindingRef(
+                capability_id=item.execution.capability.capability_id,
+                capability_version=item.execution.capability.version,
+                binding_version=item.execution.binding_version,
+            ),
+            (source,),
+        )
+
+    def authorize_work_input(self, principal: PrincipalContext, item: WorkInput) -> bool:
+        if item.kind != "goal" or item.key != "goal":
+            return False
+        try:
+            goal = GoalVersion.model_validate_json(item.content_json)
+            snapshot = self._retrieval.freeze_snapshot(
+                principal.tenant_id,
+                principal,
+                RunId("work-goal-read:" + goal_digest([item.reference, item.version])[:32]),
+            )
+            visible = self._goals.load_versions(
+                principal.tenant_id, principal, snapshot, (item.version,)
+            )
+            return (
+                len(visible) == 1
+                and visible[0] == goal
+                and goal.goal_id == item.reference
+                and self.authorized(principal, goal)
+                and item.access
+                == AccessLabel(
+                    tenant_id=principal.tenant_id, required_compartments=principal.compartments
+                )
+            )
+        except ValueError:
+            return False
+
+    def work_input_is_current(self, principal: PrincipalContext, item: WorkInput) -> bool:
+        if not self.authorize_work_input(principal, item):
+            return False
+        goal = self._gaps.get(principal, item.reference, include_connections=False).goal
+        return (
+            goal.version_id == item.version
+            and goal.status == "active"
+            and goal.standing == "declared"
+        )
+
+    def launch_prepared_work(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        run_id: str,
+        *,
+        command_id: str,
+        proposal_digest: str,
+        values: dict[str, Any],
+        execution: CapabilityExecutionService,
+    ) -> WorkFrame | PreparationFeedback:
         visible = self.read(principal, goal_id, run_id)
-        if (visible.status != "completed" or visible.freshness != "current"
-                or visible.proposal_digest != proposal_digest):
+        row = self._store.get(principal, run_id=run_id)
+        if row is None or visible.status != "completed":
+            raise GoalNextConflict("Launch requires a released Next")
+        result = self._store.released(row)
+        proposal = result.released.answer.goal_next
+        item = proposal.recommendation if proposal else None
+        if not isinstance(item, GoalNextAction) or item.execution is None:
+            raise GoalNextConflict("This recommendation has no issued execution binding")
+        command = PreparationCommand(
+            command_id=command_id,
+            instruction=item.statement,
+            outcome=item.statement,
+            context=GoalPreparationContext(
+                goal_id=goal_id,
+                goal_version=visible.goal_version_id,
+                next_run_id=run_id,
+                proposal_digest=proposal_digest,
+            ),
+            selection=CapabilityBindingRef(
+                capability_id=item.execution.capability.capability_id,
+                capability_version=item.execution.capability.version,
+                binding_version=item.execution.binding_version,
+            ),
+            values=values,
+        )
+        return execution.work.prepare_command(principal, command)
+
+    def launch_work(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        run_id: str,
+        request: WorkRequest,
+        *,
+        proposal_digest: str,
+        execution: CapabilityExecutionService,
+    ) -> WorkFrame:
+        visible = self.read(principal, goal_id, run_id)
+        if (
+            visible.status != "completed"
+            or visible.freshness != "current"
+            or visible.proposal_digest != proposal_digest
+        ):
             raise GoalNextConflict("Launch requires the exact current released Next")
         row = self._store.get(principal, run_id=run_id)
         assert row is not None
@@ -393,16 +549,32 @@ class GoalNextService:
         item = proposal.recommendation if proposal else None
         if not isinstance(item, GoalNextAction) or item.execution is None:
             raise GoalNextConflict("This recommendation has no issued execution binding")
-        if (request.goal_id != goal_id or request.goal_version != visible.goal_version_id
-                or request.goal_next_run_id != run_id or request.outcome != item.statement):
+        if (
+            request.goal_id != goal_id
+            or request.goal_version != visible.goal_version_id
+            or request.goal_next_run_id != run_id
+            or request.outcome != item.statement
+        ):
             raise GoalNextConflict("Work must preserve the released Goal, Next and outcome")
         self.reauthorize(principal, result.frozen, current=True)
         goal = self._gaps.get(principal, goal_id, include_connections=False).goal
-        context = WorkInput(key="goal", kind="goal", reference=goal_id,
-            version=goal.version_id, content_json=goal.model_dump_json(),
-            access=AccessLabel(tenant_id=principal.tenant_id, required_compartments=principal.compartments))
-        return execution.submit(principal, item.execution.capability, item.execution.binding_version,
-                                request, extra_inputs=(context,))
+        context = WorkInput(
+            key="goal",
+            kind="goal",
+            reference=goal_id,
+            version=goal.version_id,
+            content_json=goal.model_dump_json(),
+            access=AccessLabel(
+                tenant_id=principal.tenant_id, required_compartments=principal.compartments
+            ),
+        )
+        return execution.submit(
+            principal,
+            item.execution.capability,
+            item.execution.binding_version,
+            request,
+            extra_inputs=(context,),
+        )
 
     def accept(
         self,
@@ -450,7 +622,9 @@ class GoalNextService:
                     raise GoalNextConflict(str(error)) from error
                 self.check_feedback(principal, frozen)
                 fence_next(
-                    connection, principal, result,
+                    connection,
+                    principal,
+                    result,
                     capability_reader=self._answering.capability_reader,
                 )
                 saved = connection.execute(
@@ -737,7 +911,10 @@ class GoalNextService:
         )
         related = tuple(g for g in catalog.goals if g.goal_id != goal_id)
         next_context = GoalNextContext(
-            execution_bindings=self._execution_options(principal, current.goal) if self._execution_options is not None else (),            goal_version_id=current.goal.version_id,
+            execution_bindings=self._execution_options(principal, current.goal)
+            if self._execution_options is not None
+            else (),
+            goal_version_id=current.goal.version_id,
             gap_assessment_id=assessment.assessment_id,
             gap_text=assessment.released.answer.rendered_text,
             gap_conditions=tuple(
@@ -863,7 +1040,9 @@ class GoalNextService:
         self.check_state_versions(principal, released.receipt.state_entry_ids)
         with self._connect() as connection:
             check_next_changes(
-                connection, principal, result,
+                connection,
+                principal,
+                result,
                 capability_reader=self._answering.capability_reader,
             )
         return result

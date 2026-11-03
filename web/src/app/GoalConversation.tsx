@@ -3,9 +3,10 @@ import { ApiError, api, pendingAskRequest } from "../api/client";
 import type { AskResponse, GapRead, GoalSummary } from "../model";
 import { ConversationReceipt } from "./ConversationReceipt";
 import { CitedAnswer } from "./CitedAnswer";
+import { conversationContext } from "./answerContext";
 import { AnswerProgress } from "./AnswerProgress";
 import { useGoalDraft } from "./GoalDrafts";
-import { briefDate } from "./goalPresentation";
+import { briefDate, goalTitle } from "./goalPresentation";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import { useAsk } from "./useProductData";
 import "../design/goal-conversation.css";
@@ -37,13 +38,25 @@ export function GoalConversation({
   const scope = `goal-reading:${goal.goal_id}:${goal.version_id}`;
   const id = useId();
   const [open, setOpen] = useGoalDraft(`${scope}:open`, false);
+  const [resumeWriting, setResumeWriting] = useGoalDraft(
+    `${scope}:resume`,
+    false,
+  );
+  useLayoutEffect(() => {
+    if (open && resumeWriting) {
+      input.current?.focus();
+      setResumeWriting(false);
+    }
+  }, [open, resumeWriting]);
   const [turns, setTurns] = useGoalDraft<Turn[]>(`${scope}:turns`, []);
   const [draft, setDraft, markSafe] = useGoalDraft(
     `${scope}:draft`,
     "",
     (value) => Boolean(value.trim()),
     (value) => ({
-      title: "Question about this goal",
+      title: `Conversation · ${goalTitle(goal, gap)}`,
+      resume: "goal-conversation" as const,
+      versionId: goal.version_id,
       goalId: goal.goal_id,
       content: value,
     }),
@@ -59,34 +72,33 @@ export function GoalConversation({
   const ask = useAsk(scope);
   const busy = ask.isPending || turns.some((turn) => turn.pending);
   const historyVisible = gap?.freshness !== "unavailable";
+  const explanationSegments = historyVisible
+    ? gap?.answer?.segments?.filter(
+        (segment) =>
+          segment.text.trim() &&
+          segment.text.trim() !== gap?.brief?.position?.trim(),
+      )
+    : undefined;
+  const explanationFallback =
+    historyVisible &&
+    gap?.text?.trim() &&
+    gap.text.trim() !== gap.brief?.position?.trim()
+      ? gap.text
+      : undefined;
+  const hasExplanation = Boolean(
+    gap?.assessment_id && (explanationSegments?.length || explanationFallback),
+  );
   const previous = historyVisible
     ? turns.filter((turn) => turn.answer).slice(-2)
     : [];
-  // Keep recent dialogue and a selected passage within the existing quoted-context limit.
-  const parts = quote
-    ? [quote]
-    : !previous.length
-      ? [
-          `Goal overview: ${(historyVisible ? gap?.brief?.position : undefined) ?? goal.desired_state}`.slice(
-            0,
-            1200,
-          ),
-        ]
-      : [];
-  let remaining = 2200 - (parts[0]?.length ?? 0) - 4;
-  const dialogue: string[] = [];
-  for (const turn of [...previous].reverse()) {
-    if (remaining < 100) break;
-    const text =
-      `Question: ${turn.question.slice(0, 300)}\nAnswer: ${turn.answer!.answer ?? ""}`.slice(
-        0,
-        remaining,
-      );
-    dialogue.unshift(text);
-    remaining -= text.length + 2;
-  }
   const context: ReadingContext = {
-    text: [...parts, ...dialogue].join("\n\n"),
+    text: conversationContext(
+      previous,
+      quote ??
+        (!previous.length
+          ? `Goal overview: ${(historyVisible ? gap?.brief?.position : undefined) ?? goal.desired_state}`
+          : undefined),
+    ),
     label: quote
       ? "Selected passage about this goal"
       : "Conversation about this goal",
@@ -201,15 +213,28 @@ export function GoalConversation({
       });
     });
   }, [selection?.id]);
+  if (!canAsk && !hasExplanation && !turns.length && !draft.trim() && !quote)
+    return null;
   return (
     <div className="goal-reading">
       <button
         className="brief-explain"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setOpen((value) => !value);
+          if (!open && !hasExplanation && canAsk) setResumeWriting(true);
+        }}
       >
-        {open ? "Show less ↑" : "✦ Explain more"}
+        {open
+          ? hasExplanation
+            ? "Show less"
+            : "Close conversation"
+          : hasExplanation
+            ? "Read assessment detail"
+            : canAsk
+              ? "Ask a follow-up"
+              : "Read conversation"}
         {!open && busy ? " · Answering…" : ""}
       </button>
       <section
@@ -220,99 +245,103 @@ export function GoalConversation({
       >
         {open && (
           <>
-            <div className="goal-conversation-context">
-              <small>
-                {gap?.freshness === "stale"
-                  ? "Earlier assessment"
-                  : "More context"}
-                {gap?.assessed_at ? ` · ${briefDate(gap.assessed_at)}` : ""}
-              </small>
-              {historyVisible && gap?.assessment_id ? (
+            {hasExplanation ? (
+              <div className="goal-conversation-context">
+                <small>
+                  {gap?.freshness === "stale"
+                    ? "Earlier assessment"
+                    : "More context"}
+                  {gap?.assessed_at ? ` · ${briefDate(gap.assessed_at)}` : ""}
+                </small>
                 <CitedAnswer
-                  segments={gap.answer?.segments}
-                  fallback={gap.text}
+                  segments={explanationSegments}
+                  fallback={explanationFallback}
                   onOpenEvidence={onOpenEvidence}
                 />
-              ) : (
-                <p>
-                  {gap?.freshness === "unavailable"
-                    ? "The earlier explanation is no longer available. New questions will check the records you can currently access."
-                    : "A fuller assessment hasn’t been recorded yet. Ask what you’d like to understand about this goal."}
-                </p>
-              )}
-            </div>
+              </div>
+            ) : gap?.freshness === "unavailable" ? (
+              <p>
+                The earlier explanation is no longer available. New questions
+                will check the records you can currently access.
+              </p>
+            ) : null}
             {turns.map((turn) => (
-                <article
-                  key={turn.id}
-                  className="goal-conversation-turn"
-                  aria-label={turn.question || "Recovered question"}
-                >
-                  <p className="goal-conversation-question">{turn.question}</p>
-                  {turn.pending ? (
-                    <AnswerProgress startedAt={turn.startedAt} />
-                  ) : turn.answer && historyVisible ? (
-                    <>
-                      {turn.answer.answer_as_of && (
-                        <small className="brief-scope-note">
-                          Answered using records available{" "}
-                          {briefDate(turn.answer.answer_as_of)}.
-                        </small>
-                      )}
-                      {turn.answer.matched_question && (
-                        <p className="brief-scope-note">
-                          Recorded answer to: {turn.answer.matched_question}
-                        </p>
-                      )}
-                      <CitedAnswer
-                        segments={turn.answer.segments}
-                        fallback={turn.answer.answer}
-                        onOpenEvidence={onOpenEvidence}
-                      />
-                      <ConversationReceipt
-                        answer={turn.answer}
-                        goal={goal}
-                        gap={gap}
-                        onOpenEvidence={onOpenEvidence}
-                        onRefresh={onRefresh}
-                      />
-                      {turn.answer.coverage_statement && (
-                        <details className="brief-scope-note">
-                          <summary>Answer scope</summary>
-                          <p>{turn.answer.coverage_statement}</p>
-                        </details>
-                      )}
-                    </>
-                  ) : turn.answer?.message_receipt?.report ? (
+              <article
+                key={turn.id}
+                className="goal-conversation-turn"
+                aria-label={turn.question || "Recovered question"}
+              >
+                <p className="goal-conversation-question">{turn.question}</p>
+                {turn.pending ? (
+                  <AnswerProgress startedAt={turn.startedAt} />
+                ) : turn.answer && historyVisible ? (
+                  <>
+                    {turn.answer.answer_as_of && (
+                      <small className="brief-scope-note">
+                        Answered using records available{" "}
+                        {briefDate(turn.answer.answer_as_of)}.
+                      </small>
+                    )}
+                    {turn.answer.matched_question && (
+                      <p className="brief-scope-note">
+                        Recorded answer to: {turn.answer.matched_question}
+                      </p>
+                    )}
+                    <CitedAnswer
+                      summary={turn.answer.summary_segment}
+                      segments={turn.answer.segments}
+                      fallback={turn.answer.answer}
+                      onOpenEvidence={onOpenEvidence}
+                    />
                     <ConversationReceipt
                       answer={turn.answer}
-                      showActions={false}
-                      showNavigation={false}
-                      goal={goal} gap={gap} onOpenEvidence={onOpenEvidence} onRefresh={onRefresh}
+                      goal={goal}
+                      gap={gap}
+                      onOpenEvidence={onOpenEvidence}
+                      onRefresh={onRefresh}
                     />
-                  ) : null}
-                  {turn.error && (
-                    <div role="alert">
-                      <p>{turn.error}</p>
-                      <button
-                        type="button"
-                        disabled={busy || !canAsk}
-                        onClick={() =>
-                          void send(
-                            turn.question,
-                            pendingAskRequest(scope) ?? undefined,
-                          )
-                        }
-                      >
-                        Try again
-                      </button>
-                    </div>
-                  )}
-                </article>
-              ))}
+                    {turn.answer.coverage_statement && (
+                      <details className="brief-scope-note">
+                        <summary>Answer scope</summary>
+                        <p>{turn.answer.coverage_statement}</p>
+                      </details>
+                    )}
+                  </>
+                ) : turn.answer?.message_receipt?.report ? (
+                  <ConversationReceipt
+                    answer={turn.answer}
+                    showActions={false}
+                    showNavigation={false}
+                    goal={goal}
+                    gap={gap}
+                    onOpenEvidence={onOpenEvidence}
+                    onRefresh={onRefresh}
+                  />
+                ) : null}
+                {turn.error && (
+                  <div role="alert">
+                    <p>{turn.error}</p>
+                    <button
+                      type="button"
+                      disabled={busy || !canAsk}
+                      onClick={() =>
+                        void send(
+                          turn.question,
+                          pendingAskRequest(scope) ?? undefined,
+                        )
+                      }
+                    >
+                      Try again
+                    </button>
+                  </div>
+                )}
+              </article>
+            ))}
             <>
               {!turns.length && (
                 <div
                   className="goal-conversation-prompts"
+                  role="group"
                   aria-label="Explore this goal"
                 >
                   {[
@@ -356,6 +385,7 @@ export function GoalConversation({
                   <textarea
                     ref={input}
                     aria-label="Follow up about this goal"
+                    aria-describedby={`${id}-composer-hint`}
                     rows={2}
                     placeholder="Ask, share what changed, or correct something…"
                     value={draft}
@@ -389,7 +419,7 @@ export function GoalConversation({
                     role={draft.length > limit ? "alert" : undefined}
                   >
                     {draft.length > limit
-                      ? `Your writing is intact. Shorten this message by ${draft.length - limit} characters, or remove the selected passage.`
+                      ? `Your writing is intact. Shorten this message by ${draft.length - limit} characters${quote ? ", or remove the selected passage" : ""}.`
                       : `${limit - draft.length} characters remaining with this context.`}
                   </p>
                 )}
@@ -408,7 +438,9 @@ export function GoalConversation({
                   ) : (
                     <span>Answers use your company’s records.</span>
                   )}
-                  <span>Enter to send · Shift + Enter for a new line</span>
+                  <span id={`${id}-composer-hint`}>
+                    Enter to send · Shift + Enter for a new line
+                  </span>
                 </div>
                 {!canAsk && (
                   <p role="status">

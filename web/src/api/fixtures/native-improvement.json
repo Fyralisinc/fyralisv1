@@ -1,0 +1,76 @@
+{
+  "improvement": {
+    "evaluation_id": "supplier-policy-adoption",
+    "status": "observed_on_cases",
+    "reason": "Native matched measurements and frozen regression guards",
+    "metrics_json": "{\"cases\": 2, \"correct_after\": 2, \"correct_before\": 1, \"limit\": \"Measurements require source review; no general causal claim\", \"manual_actions_after\": 6, \"manual_actions_before\": 6, \"primary_metric\": \"correctness\", \"regression_guards_passed\": true, \"seconds_after\": 255.190921, \"seconds_before\": 89.702238, \"status\": \"observed_on_cases\"}",
+    "sources": [
+      {
+        "evidence_id": "ev_cf87971981e33da510e50638172accc3",
+        "payload_digest": "526f22fb49b0b0593d2e7e28de117cd2c6a6ea5af772725f552ad5ee5e56224a",
+        "source_instance_id": "fixture:modular:later-measurements",
+        "source_item_key": "adoption",
+        "revision_key": "r1",
+        "author_locator": "fixture:independent-native-oracle",
+        "recorded_at": "2026-10-30T00:45:00+05:45",
+        "access": {
+          "tenant_id": "modular-company-app",
+          "required_compartments": []
+        }
+      },
+      {
+        "evidence_id": "ev_cb72471590dcbec098610315fc37dcdf",
+        "payload_digest": "356f0f8c5d41c9a50cd28d55361913bdf55374a4d0c5c1592790814818906d7c",
+        "source_instance_id": "fixture:modular:later-measurements",
+        "source_item_key": "before:PO700",
+        "revision_key": "r1",
+        "author_locator": "fixture:independent-native-oracle",
+        "recorded_at": "2026-10-30T00:45:00+05:45",
+        "access": {
+          "tenant_id": "modular-company-app",
+          "required_compartments": []
+        }
+      },
+      {
+        "evidence_id": "ev_470316786635e952c9963553597a5692",
+        "payload_digest": "1180df5227883b7114bd45d44a0d3644bcbe459f580f0ab66c831be82cc56aa2",
+        "source_instance_id": "fixture:modular:later-measurements",
+        "source_item_key": "before:PO800",
+        "revision_key": "r1",
+        "author_locator": "fixture:independent-native-oracle",
+        "recorded_at": "2026-10-30T00:45:00+05:45",
+        "access": {
+          "tenant_id": "modular-company-app",
+          "required_compartments": []
+        }
+      },
+      {
+        "evidence_id": "ev_6a648d1d2982ba3adb713c71519374b0",
+        "payload_digest": "808ab875159878b8d9cb84ed131767293ea5b855104f153405a029da03967868",
+        "source_instance_id": "fixture:modular:later-measurements",
+        "source_item_key": "after:PO700",
+        "revision_key": "r1",
+        "author_locator": "fixture:independent-native-oracle",
+        "recorded_at": "2026-10-30T00:45:00+05:45",
+        "access": {
+          "tenant_id": "modular-company-app",
+          "required_compartments": []
+        }
+      },
+      {
+        "evidence_id": "ev_aa2692a76317b9081d27b5a21974e7c7",
+        "payload_digest": "a5b35e78bda1f386339853341593f65ca321944273897789d3e0e235bb49fd88",
+        "source_instance_id": "fixture:modular:later-measurements",
+        "source_item_key": "after:PO800",
+        "revision_key": "r1",
+        "author_locator": "fixture:independent-native-oracle",
+        "recorded_at": "2026-10-30T00:45:00+05:45",
+        "access": {
+          "tenant_id": "modular-company-app",
+          "required_compartments": []
+        }
+      }
+    ],
+    "limit": "Source-valid observed cases only; no general causal or business-value claim"
+  }
+}

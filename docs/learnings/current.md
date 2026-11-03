@@ -1,5 +1,375 @@
 # Current implementation context
 
+## Current product position — 2026-11-02 — One continuous founder journey
+
+Home, company goals, Goal detail and Ask now retain their distinct purposes while sharing stable
+conversation context. Returned replies keep the submitted goal/work/company scope and exact private
+writing; independent questions cannot reimport an older thread. Native saved-method reads recover
+known scope by conversation identity; inferred output goals never establish selected context.
+Same-Goal decision receipts repeat less while preserving copy/consequence/recovery; already-read
+reply notices stay quiet and genuinely deferred replies protect newer writing. Full354 frontend
+tests pass, then final16 feedback checks and final TypeScript/build pass. Native corrected decision,
+catalog/Goal/source/Ask return and24 six-width layouts pass locally. Original7-case journey suite
+is byte-preserved; new6-case suite is separate. Existing work/authority/frozen hosts/pauses remain.
+No model/company command or DB copy. Strict full UX Audit remains Incomplete; live semantics,
+complete browser stress, performance INP and founder comprehension are not inferred.
+[Requirements, failures, proof and limits](../reports/founder-journey-20261102.md).
+
+## Current hosting position — 2026-11-02 — Alpen pilot preparation
+
+The human selects `https://alpen.fyralis.xyz`, United States hosting and the low-cost OVH VPS
+direction. Both existing launchers accept an explicit HTTPS origin with Secure cookies while
+retaining loopback listeners and unchanged local defaults. Focused native correction/login/Goal
+read/CSRF/logout and named-operator scoped reads pass from an exact source snapshot, with no
+provider calls. Local/default-provider gates remain intact. Caddy and model-disabled single-user
+service examples are prepared, not installed. Provisioning, DNS/TLS, invited-team founder access,
+live canary and backup restore remain launch gates. Original data/hosts, budgets, dirty work and
+pauses remain. [Lifecycle, executed proof and remaining gaps](../plans/alpen-hosted-pilot-20261102.md).
+
+## Current product position — 2026-11-02 — Ask preserves the conversation and foreground context
+
+Ask now leads with the latest reply and compact follow-up; history/source context is available on
+demand. Back retains the conversation, including failed/pending follow-ups; header/Cmd+K continues
+it directly. Source handoff preserves recent dialogue and visible removable quote, while Updates
+opens company Ask without borrowing old dialogue. Exact summary/full citations survive identical
+wording and enter the complete source catalog. Repeated earlier-method resume and newer writing
+remain protected. Full349 frontend tests and normal build pass; native Back/source/keyboard, declared
+503→correction→200,33-source access and six-width checks pass locally. Phone question166.4px→93.6px
+without truncation. Existing model context remains bounded to the latest two turns/2,200 characters;
+this is UI continuity, not new model memory or live semantic/speed qualification. Prior work, frozen
+hosts, ledgers and pauses remain. No paid/model, real company command or DB copy.
+[Requirements, exact proof and cleanup](../reports/ask-calm-20261102.md).
+
+## Current product position — 2026-11-02 — Calmer Company goals and Goal detail
+
+Extend the accepted Home direction to the Goal directory and detailed Goal. One direct opening per
+catalog row, on-demand filters/context, compact exact personal requests and disclosed completion
+checks reduce competing information while preserving every source/request/relationship. Review checks
+opens the exact rationale and restores focus. Pending search keeps current matching rows;403/503
+withdraw them and explicit retry succeeds. Expanded context survives search/Goal return. Full340
+frontend tests, final3 typed-helper recovery/return checks and normal build pass. Twelve six-width
+catalog/Goal samples have no overflow; corrected decision, private-writing/source return, new mixed-
+script Goal201 and1000-record last-result discovery pass locally. Initial long-journey CLS .286 is
+preserved; a matched traced recheck is .219, not a broad speed claim. Prior work, authority/ledgers,
+frozen hosts and pauses remain. No model/company execution or production claim.
+[Implementation, proof boundaries and cleanup](../reports/goal-calm-20261102.md).
+
+## Current product position — 2026-11-02 — Founder overload is the top design constraint
+
+The founder rejects the previous Home as overwhelming and makes doing their overloaded job easier
+the top priority. Replace the default Goal dashboard with3 compact request entries, direct review,
+quiet Goal navigation and explicit Show more. Preserve all request identities/order and Decisions
+within Home; supporting context stays in the opened review/Goal. Unconnected Home discloses company
+context only on request. Protect Work-request text through reload/sign-out, explicit provider/request
+switch correction and immutable pending saves. Full335 frontend tests and normal TypeScript/Vite
+build pass; native source/review/return, controlled failed-save→retry→saved/earlier-assessment and
+request correction→successful creation pass. Selected normal axe/console/network/performance gates
+are clean. The redesigned Home still needs founder retest. One real read-only Ask completes in62.81s
+within existing unchanged limits (2 model calls,1 embedding); the current UI replays the completed answer/authorized sources without new calls, and long messages
+no longer dominate its headline. Fresh current-UI generation and broad grounding remain unqualified. Frozen hosts/pauses remain. [Implementation, actual feedback and limits](../reports/founder-session-20261102.md).
+
+## Current product position — 2026-11-02 — Purpose-mapped founder product
+
+Map all44 production components,9 rendering helpers and both entry responsibilities to founder jobs,
+placement and action boundaries; the55-unit inventory gate passes. Retain unique catalog, chronology,
+Work agreement, scoped conversation and recovery duties. Fix request form loss/double foreground,
+Goal evidence attribution/reachability, duplicate typed relationship navigation, empty reading actions,
+misleading answer/source names and internal update vocabulary. Preserve private writing, source bytes,
+request identities, existing safeguards and all prior work. Full330-test frontend suite and normal
+build pass; final prompt-group role correction passes29 dependent checks and native remeasurement.
+Selected375/768/1280px axe/console/network/performance samples are clean. This is complete source/
+purpose coverage and affected local proof, not exhaustive live/production/comprehension qualification.
+[Map](../reports/product-purpose-map-20261102.md) · [Findings, proof and limits](../reports/product-purpose-review-20261102.md).
+
+## Current product position — 2026-11-02 — Decisions within Home
+
+Home now owns All needs and Decisions filters. Remove the top-right destination and waiting overlay;
+keep every recorded request independently reviewable, including unlinked requests and missing/failed
+personal context. Filter URL/history, source/Goal return, correction/confirmation/receipt, pending,
+retry and empty recovery pass locally. All needs retains expanded context while hidden. Native
+phone/tablet/desktop,44px controls, selected axe/console/network samples, affected tests and normal
+TypeScript/Vite build pass. Prior work, private writing and authority/budget/pause boundaries remain.
+No backend or live-model change. [Full affected flow, lifecycle and strict limits](../reports/home-decisions-filter-20261102.md).
+
+## Current product position — 2026-11-02 — Calm core founder journeys
+
+Home keeps the personal request/reason prominent and discloses progress/related goals on demand,
+including on phones. Goal totals live once with their checks; supporting-work decision scope remains
+explicit. Ask keeps scope once, shorter writing guidance and a stable disabled Send label. Completing
+an inline reply now keeps the next thought visible and focused; explicit navigation/modal deferral
+remains. Bound inline Ask to its column after a tablet clipping failure. Focused regressions, affected
+flows, normal TypeScript/Vite build and native375/768/1440px checks pass. Selected axe/console/network
+samples are clean; prior work and user writing remain. No backend/model/authority/budget/pause change.
+This is scoped local proof, not a fresh exhaustive audit or measured founder comprehension.
+[Requirements, five findings, proof and lifecycle](../reports/founder-calm-20261102.md).
+
+## Current product position — 2026-11-02 — Home, Ask and Goal UI verification
+
+Complete the remaining15-surface local walkthrough, concentrating on Home/Ask/Goal. Home now
+separates pending/failure/no-link states and explains unavailable version-matching assessments.
+Goals keep one clear decision action while retaining independent requests. Ask uses a proper main/h1,
+valid citation groups and actionable correction advice. Sources and inline conversation controls
+reach44px; supporting metadata contrast and modal landmarks are repaired. Native draft/source/
+answer/decision roundtrips, controlled Home retry, restricted views,0/1/100/1000 records, source-date
+horizons and18 responsive gates pass. Selected final axe Critical/Serious, unexpected server faults
+and console warnings/errors are0. Full frontend suite309 passes; final affected Work label suites36
+pass; normal TypeScript/Vite build and native preview checks pass. Dataless dependency originals are
+preserved; the unchanged lock runs from resident dependencies. No backend/model/company/budget/pause
+change or deployment. Local UI proof does not certify inference, live latency, native authorization,
+assistive-technology use or founder comprehension. Ordinary synthetic preview5187 is the reviewable
+handoff; instrumented host is stopped. [Proof and exact limits](../reports/premium-founder-ui-verification-20261102.md).
+
+## Earlier 2026-11-02 pass — Founder attention and premium UI
+
+Goals now lead with the person's recorded need, followed by supporting position/checks. Choice
+review is revealed/focused before explicit confirmation. Tablet Ask remains labelled; phone draft
+recovery stays reachable above Goal/Ask content, with existing private writing preserved. Catalog,
+Ask, source and request typography/targets are more readable in the existing visual system.
+Actual synthetic-App correction/commit, interruption/recovery, source return and Home read recovery
+complete; six-width header/ordering gates pass. Direct Vite bundling passes. Vitest workers never
+started and TypeScript stalled; full UX Audit remains Incomplete (axe/network/performance/role/
+volume gates unexecuted). No company/model calls, database copies, deployment, authority/budget or
+paused-run changes. Existing dirty work and the prior conversation focus repair are preserved.
+[Requirements, findings, lifecycle and proof limits](../reports/premium-founder-ui-20261102.md).
+
+## Current position — 2026-11-02 — Goal conversation focus and UI review
+
+The inline Goal conversation's textarea now restores the shared accent focus outline when reached
+by keyboard; the prior local rule removed it. This is a small presentation-only change. Source
+inspection, scoped formatting and contrast calculation do not establish rendered keyboard behavior.
+The requested broader premium UI/UX review remains incomplete: computer-use reported local browser
+control disabled even after the user reported it enabled. Existing app captures are historical;
+no company data, model calls, authority or paused runs were changed.
+
+## Current storage position — 2026-10-30 — Native archive compaction preserves original bytes
+
+On the repeated request for more space, transparently compress3,469 retained archive files
+(22.18GiB logical bytes) in2,596 private-write groups and retire three obsolete full dumps
+(2.47GiB) after115 selected attempt/error/repair records are saved. Every retained file keeps its
+original path, ordinary-read SHA, mode, owner, mtime and user attributes; only native filesystem
+compression metadata changes. Native compressed-clone write isolation and all3,469 final hashes
+pass. Free46.63 ->64.99GiB in the apply receipts; System Settings70.48GB available. Existing DB
+OIDs match and both previews answer HTTP200. Keep current/frozen/runtime/dependency data and
+original failure/model/tool/quality/cost/pause evidence. Old dump restore guarantees are retired;
+mark the old refined-demo guide historical and preserve its before-image. No database/model/runtime/
+authority change or scheduler. See [lifecycle, proof and limits](../reports/artifact-compression-cleanup-20261030.md).
+
+## Current storage position — 2026-10-30 — More export storage reclaimed
+
+On the explicit request for more free space, retire20 unused successful routing/export bodies
+(18.75GiB) and share APFS storage for56 duplicate artifacts (8.07GiB logical data). All80 unique
+source/target file hashes,20 canonical cores and40 original manifest/completion hashes match.
+Original failure/model/tool/semantic/cost/pause paths and bytes remain. Add retirement markers;
+the20 old full routing images are no longer restorable from those bundles. Native copy-on-write
+keeps separate inodes and independent future writes; original gzip headers are restored and verified.
+Apply-phase free22.61 ->49.54GiB; System Settings now53.75GB available. Zero errors, no database
+mutation, new backup, runtime/model/authority change or scheduler. Existing previews return HTTP200.
+See [lifecycle, executed proof and restore boundary](../reports/database-archive-cleanup-20261030.md).
+
+## Current position — 2026-10-30 — Retire obsolete copies without interrupting live qualifications
+
+The repeated human cleanup retires eight obsolete local databases (18.95GiB), zero deletion errors.
+Free space rises1.71 ->20.50GiB in the filesystem receipts; refreshed macOS Storage shows21.48GB
+available. Four exited Learning copies had declared retirement_required but were never dropped.
+Old remaining1239/single-Learning/refined-demo/autonomy copies have no current reader. Preserve nine
+current datasets, including both active qualification targets, their four actual original-preservation
+readers, both running previews and teaching data. Keeper OIDs and Evidence/State ID roots match;
+HTTP200 on5176/5190. Save80 original metadata hashes and97 selected attempt/repair rows; all original
+failure/model/tool/quality/cost/pause evidence and existing backups remain. No new backups, calls,
+runtime changes or run interference. Storage/read proof does not qualify live workflows. See
+[executed cleanup, lifecycle and limits](../reports/database-cleanup-20261030.md).
+
+## Current position — 2026-10-29 — Component composition implemented and app-verified
+
+Goals lead with the person's need and compact related Work; waiting Work groups upload/reply;
+completed Work leads with results. Private Work/teaching writing survives sibling/answer remounts,
+and explicit recovery reveals the correct form. Modal shortcuts and same-section navigation stay
+on the visible surface. Catalog relationships/filters and truthful record headings reduce default
+clutter without merging obligations. Controlled supplier correction/consented qualification/
+second-employee reuse, original R3 release completion and three-format one-off onboarding pass
+through the final app with exact downloaded bytes. No company APIs/model calls. Both owned DBs,
+one checkout and all temporary hosts/tokens/tabs are retired. Stable short Goal naming, structured
+reviewer input, the earlier repeated-onboarding conflict and live operation remain explicit limits.
+[Requirement, paths, proof, failures and cleanup](../reports/founder-component-composition-20261029.md).
+
+## Current position — 2026-10-29 — Component implementation resumed
+
+The human requested continuation. Integrated type/build and focused conversation/Work gates pass.
+Actual-app qualification is in progress with isolated company/teaching scenes and APIs/models
+disabled. An observed recovered-teaching-draft placement defect is being corrected; original
+native states and the earlier pause checkpoint remain preserved. No completion claim yet.
+
+## Current position — 2026-10-29 — Component implementation paused by the human
+
+The human paused work during implementation. Partial Goal/Home/Work/Ask/teaching/Updates changes
+are preserved on the current branch. Scoped component gates have partial passing proof; integrated
+typecheck/build and actual-app verification are unfinished. All parallel work is stopped; no owned
+app host/database was started for this implementation. Resume from
+`/tmp/fyralis-placement-implementation-20261029-01/paused-checkpoint.json` and the
+[authorized scope](../plans/founder-component-composition-20261029.md).
+
+## Current position — 2026-10-29 — Complete component placement and empathy audit
+
+All 46 named frontend component definitions and the inline workspaces have purpose/placement/
+interaction assessments. Eighteen actual browser checkpoints plus source tracing show the release
+Goal's human decision below its full Work receipt, phone report need/reply/upload separated by
+nearly 2,000px, repeated condition requests, ambiguous follow-up verbs, procedural receipts as news,
+and an optional Work-availability mismatch in the separate frontend preview. Native and preview
+rendering limits are explicit. No product code changed; 621 candidate files are unchanged and the
+owned database/checkout/preview host are retired. Recommendations remain unimplemented.
+[Complete inventory, evidence and placement gates](../reports/component-placement-empathy-audit-20261029.md).
+
+## Current position — 2026-10-29 — Continued product use exposes interruption gaps
+
+A further actual-app audit reproduces lost Work/teaching drafts across remounts, hidden Ask focus
+under source/goal dialogs, mobile result selection above the viewport, same-section Home navigation
+that leaves Ask open, and unstable Goal labels after assessment invalidation. A second authored
+onboarding run repeats an existing-output revision conflict until its native allowance ends; explicit
+Stop succeeds and the original downloaded result remains byte-identical. This is a demo semantic
+limitation plus an observable feedback gap, not live-model evidence. Goal draft/save/pin/reload,
+explicit source-to-Ask and settled browser-history recovery pass. No product code changed; all
+621 guarded candidate files are unchanged. The one owned database/checkout is retired. Findings
+remain unimplemented. [Reproductions, successful controls and limits](../reports/continued-founder-product-use-20261029.md).
+
+## Current position — 2026-10-29 — Six founder priorities implemented and app-verified
+
+Existing Work now stays recognizable across Goal freshness/revision, navigation and saved Ask;
+results/checks lead; unavailable assessment/history/refresh are explicit; Home and responsive
+hierarchy are compact; teaching correction/example review/one-off finish are concise; local errors
+survive unrelated reads. Actual app supplier correction/save/qualification/employee reuse, original
+R3 release correction and source-preserving three-format onboarding complete under controlled
+semantics. Downloaded byte oracles, current authority recovery, exact native saved-readback hashes,
+final served assets and desktop/tablet/phone checks pass. No company APIs or physical model calls.
+All four owned proof databases and two checkouts are retired with exact-OID/zero-client/absence
+receipts; original evidence and existing dirty work remain. Live company/model operation is still
+unqualified. [Requirements, paths, proof, cleanup and limits](../reports/founder-six-priorities-20261029.md).
+
+## Current position — 2026-10-28 — Founder flow and visual engineering audited
+
+Actual-app diagnosis covers Home/Company, drafts, sources, Ask/Updates, Decisions, Goal editing,
+Work navigation/errors/Stop, corrected release completion, supplier teaching/correction/save and
+second-employee reuse, plus example-based onboarding. Native local results and independent
+report bytes pass with zero model/company calls; controlled semantics do not qualify live
+operation. Important remaining gaps are job continuity across Goal freshness/navigation,
+result discovery, global assessment disruption, repeated plans/actions, mobile density and
+poll-cleared offscreen errors. Recommendations are unimplemented. Original human demo Work and
+103 candidate source hashes are unchanged; both owned audit databases/checkouts are retired.
+[Priorities, visual measurements, coverage and lifecycle](../reports/founder-friction-audit-20261028.md).
+
+## Current position — 2026-10-28 — Detailed synthetic company workspace
+
+An explicit `company` scenario now populates the actual app with six connected, assessed Goals,
+two bounded review Decisions, source-backed personal Home, three completed local Work records,
+one genuinely waiting release and 20 readable files. The default teaching-from-scratch scenario
+and prior human testing state remain preserved. Fixture composition reuses native publication,
+authority, execution and source readers; no production runtime, client, schema or API connection
+changes. A final native refresh after packet capture preserves strict coverage and old Work
+origins. Typed source/message fixtures and read-only receipt preservation close observed demo
+gaps. Actual app flows and exact 141-table/144-file saved reopen have bounded proof; semantic
+decisions are authored and live-company/model quality remains unqualified. See
+[requirement, proof and finite resource lifecycle](../reports/production-style-demo-20261028.md).
+
+## Current position — 2026-10-28 — Goals added to the active teaching demo
+
+The current human demo now includes native supplier-exception, F-77 release and onboarding
+Goals, plus the teacher's ordinary Add goal action. They are unassessed declarations with no
+fabricated progress or Next. Test-only composition adds scoped declaration/gap/graph readers;
+normal product/runtime/schema/tool contracts and inference rights are unchanged. Native Company
+projection/focus, restart/read-only/denial gates and actual browser cards/detail/editor pass.
+The same synthetic database is retained for current human testing on 5206, with continuation
+expiry before its original finite owner's retirement. Models/company APIs remain disconnected.
+See [requirement, paths, proof and lifecycle](../reports/demo-goals-20261028.md).
+
+## Current position — 2026-10-26 — Live teaching demo and Work/Ask visibility repair
+
+A fresh actual-app demonstration teaches accepted-quantity/overdue supplier rules, runs and
+qualifies the corrected method, then reuses it on seven-row inputs. Real local tools and fixed
+byte expectations pass; all responses are controlled and no company/model API is connected.
+An observed competing Work/Ask layout is repaired with the existing hidden-surface pattern,
+preserving mounted Work state. Eight scoped navigation/recovery tests, production build and
+actual saved return/file preview pass. Eight complete native table hashes stay unchanged across
+restart/readback. The finite interactive demo on 5206 retains one small synthetic database for
+current human review, with retirement owned by its original two-hour host. See
+[proof, fixture limits and lifecycle](../reports/workflow-teaching-demo-20261026.md).
+
+## Current position — 2026-10-26 — Conversational teaching implemented; bounded app proof
+
+Ask now selects an applicable saved method or proposes Outcome, Context, Method, Checks and
+Limits for concise employee review. Exact text/file examples and scoped corrections precede
+the same native Work runner; independent qualification, explicit future-use consent, native
+Learning and exact binding activation precede reuse. Existing work, canonical identities,
+authority, original data and human pauses are preserved. The obsolete recording entry is now
+an advanced attributed-import adapter rather than the default teaching flow.
+
+Actual app supplier teaching/correction and fresh-file reuse, second-employee use/denial/restore,
+three-format onboarding and corrected R3 Alpen release completed without company APIs. Browser
+decisions were authored; thirteen separately bounded actual authoring-model contacts closed
+with independent supplier/repository byte oracles. Version-2 promotion, every crash checkpoint
+and several race/denial variants have native/component proof rather than browser repetition.
+Saved reloads use current native receipts and canonical v3 release hashing; legacy signatures
+remain strict. See [requirements, exact tiers and cleanup](../reports/conversational-workflow-teaching-20261026.md).
+
+## Current position — 2026-10-26 — Conversational workflow teaching implementation authorized
+
+The latest human instruction authorizes P0–P8 on the current branch with parallel independent work and actual-app teaching, correction and reuse proof. Company APIs remain disconnected. Dirty runtime/client/schema/test bytes were snapshotted before edits at `/tmp/fyralis-workflow-teaching-20261026-01/baseline` (1,921 files, SHA-256 inventory). Pure draft/compiler and bounded semantic G0 precede durable authoring. Existing company hosts, inherited allowances and human pauses remain preserved; the planning hold below is historical.
+
+## Current position — 2026-10-26 — Conversational workflow teaching planned; implementation held
+
+The new [agent-facing plan](../plans/conversational-workflow-teaching-20261026.md) maps Outcome,
+Context, Method, Checks and Limits onto existing capabilities, preparation and Work. It specifies
+applicable-method selection, concise employee review/correction, draft trials through the same
+runner, native Learning promotion, explicit normal-host authority, recovery and replacement gates.
+It identifies current authored teaching, canonical-only step identities, static binding allowlists
+and fixture-only document verification as concrete gaps. The human explicitly says not to
+implement: this is documentation only, with no runtime, migration, model/company API call,
+data/configuration or process changes. Existing harness/visual qualification retains its scope.
+
+## Current position — 2026-10-26 — Work visuals integrated with the existing app
+
+The native Work page now uses the existing Fyralis design tokens, responsive work/file cards,
+company-scoped Ask entry, styled plan/progress, teaching forms and secondary tool controls.
+31 scoped frontend tests and the production build pass; actual app supplier completion, file
+preview, teaching form, 1280/671/390px layouts and exact saved-work readback have executed proof.
+APIs/models remain disabled. The same owned demo database is retained for current human UX
+review on finite host 5202; original company hosts/data and pauses are preserved. See
+[requirement, proof and cleanup](../reports/company-harness-work-visuals-20261026.md).
+
+## Current position — 2026-10-24 — Latest harness and real-model Alpen answer loop integrated
+
+The combined runtime now performs browser gap discovery, canonical Abishek routing, shared
+preparation/plan/local archive read, labelled simulated answer intake and same-inquiry reassessment.
+Request 3 remains needs information, with conditional feasibility only within the simulation and
+a narrower build/VK/test/capacity follow-up. Learned State preserves attribution; historical
+capabilities remain unchanged. Original 5198 Request/capability stay exactly at 5. The native
+completion-feedback repair passes correction and a fresh real three-contact Work. Fresh-process
+saved browser readback adds zero calls. One real intake proposal bypassed the disposable receipt
+wrapper; its native evidence is preserved, wiring corrected without extra inference, and complete
+before-contact accounting is not claimed. All owned test copies/credentials/dump/hosts are retired;
+qualified source is handed back without disturbing other dirty work or staged entries. See
+[requirements, proof boundaries, remaining human gaps and cleanup](../reports/alpen-integrated-live-loop-20261024.md).
+
+
+
+## 2026-10-24 — Modular company harness local implementation qualified
+
+C0-C12 now extend the existing native company work engine on the current branch: parameterized
+preparation across Ask/Goal/Requests, saved planning and typed handoffs, actual local artifacts/
+tables/documents/repository checks, qualified tabular functions, scoped teaching, neutral finite
+maintenance and sourced improvement. Supplier, corrected R4 release and rich three-format
+onboarding complete through the actual app. Independent reviews cover all 5,004 large rows and
+all 13 onboarding clauses. Source/grant recovery, Stop, freshness/expiry and a fresh process
+readback preserve exact 18 Work frames, 15 native tables and 219 managed files with 0 reexecution
+or external/model contacts. Owned app databases/checkouts are retired; original hosts/data,
+ledgers/allowances/pauses and 43 saved dirty originals are preserved.
+
+Authored decisions prove provider-free mechanics, not live company understanding or human
+delivery/acceptance. Two matched cases improve correctness 1/2→2/2 but are slower. The full Work
+list is slow (operator-observed about 40s); A4 namesake and exact XLSX→DOCX correction have native
+positive proof rather than separate browser repetitions. Normal hosting explicitly opts into
+reviewed resource/binding configuration and a finite worker. See
+[implementation, exact proof and remaining limits](../reports/company-harness-modular-20261024.md).
+
+
 ## 2026-10-24 — Modular company harness expansion planned and held
 
 The next local expansion has an agent-facing plan: parameterized execution bindings, one native
@@ -48,6 +418,18 @@ prevents component assertion execution. Both owned F-77 hosts/databases are reti
 source/authority/action/event/Ask receipts. No paid calls, real APIs, existing allowances/pauses
 or serving company data changed. Real STR-4392 still requires attributable current human inputs.
 See the [exact proof, lifecycle and remaining limits](../reports/company-harness-app-qualification-20261024.md).
+
+## 2026-10-24 — Recent-company Ask recall and broader follow-up repaired
+
+The serving Alpen build now recalls recent authorized State across source families for company
+overviews, expands State through ordinary Product Search, and actually investigates a broader-search
+follow-up without anchoring on the prior assistant answer. Whole rendered-packet budgeting fixes
+the first candidate's input overflow while retaining complete statements and topic coverage.
+81 scoped native/provider checks and three real Luna/xhigh questions pass their bounded source/
+workflow gates on one delivered artifact. Actual browser source access and final port-5176 replay
+pass; company tables, all old ledgers and inherited pending work are unchanged. Importance remains
+a judgment over bounded September records; generation still takes 23.8–77.6 seconds in these cases.
+See [requirements, failed candidate, final answers and limits](../reports/ask-companywide-repair-20261024.md).
 
 ## 2026-10-24 — Planned work, Requests and the controlled Alpen loop converge
 
@@ -272,6 +654,27 @@ and concurrent founder work are preserved. Actual accounts/recipients, remaining
 provider capture freshness, sustained operation and adopted improvement remain open. See
 [implementation, proof, cleanup and exact remaining scope](../reports/company-harness-connected-loop-20261023.md).
 
+## 2026-10-23 — Digestible founder experience implemented
+
+The Alpen UX repair replaces the expanded shared-owner dump with assessment-linked, entry-bounded
+Goal context; keeps Ask follow-up inline; simplifies Home/catalog/Goal/Next/outcome controls;
+makes Updates a full reading page; and formats sources while retaining exact originals.
+Real browser qualification also exposed a cross-port local-session cookie collision, now isolated
+by preview port. Canonical data, pauses and both original ledgers remain exact. See the
+[implementation and finite proof boundaries](../reports/fyralis-digestible-20261023.md). Broad company
+context reads remain slow; fresh model quality and production/harness operation are not claimed.
+
+## 2026-10-23 — Ask clarity and conversation meaning
+
+Product Ask now follows the current message, uses readable follow-up context, presents supported
+saved briefs with full detail available, and groups sources. Fresh qualification also corrected
+named-company crowding of topical State nominations. Twenty-one real turns used 24 bounded model
+calls; final insurance and ERPC follow-ups preserve the decisive uncertainty and separate causes
+in two sentences. Earlier causal compression and comparison omissions remain recorded semantic
+limits, not passing completeness proofs. Scoped native/UI/build gates pass; company records and
+old budgets/pauses remain preserved. Delivered on local port 5176 with the original ledger at 20/24; the separate 24-call
+qualification host is closed. See [implementation and actual answers](../reports/ask-clarity-20261023.md).
+
 ## 2026-10-23 — Durable company work and controlled live execution
 
 The integrated harness branch now includes durable bounded work, native Ask/Goal launch and
@@ -288,6 +691,17 @@ company DB, serving host or current company account is activated or changed. Rea
 handoff, autonomous canonical demonstration learning, general Python/shell isolation, sustained
 operation and adopted business improvement remain open requirements, not agreed deferrals.
 
+## 2026-10-23 — Page-by-page digestibility audit
+
+Read-only review of the serving `0d5ee900…` Alpen release and its controlled rich-state preview
+finds substantial remaining presentation/relevance overload. Most seriously, ERPC's expanded
+company context renders1,097 entries (about108,000 words): the native object-target limit includes
+the shared company owner and does not bound entries, while GoalContext renders all of them.
+The [page audit](../reports/fyralis-page-ux-audit-20261023.md) inventories every current page/surface,
+separates actual Alpen observations from controlled interactions, and prioritizes Goal relevance,
+repeated content, continuous Ask, feed usefulness and phone chrome. These are recommendations;
+no app/runtime, company data, ledgers, permissions or paused work changed in this audit.
+
 ## 2026-10-23 — Company harness implementation begun on integrated branch
 
 `codex/company-harness-20261023` preserves the latest consolidated source (`b28a5203`), main
@@ -301,6 +715,22 @@ PostgreSQL recovery/concurrency/upgrade gates qualify mechanics. Broad tool cove
 work runtime/product path, generated tools, demonstrations, maintained outcomes and real Alpen
 participation remain open. No current preview, company DB, account, budget or paused campaign is
 activated or changed. See [integration, proof and cleanup](../reports/company-harness-integration-20261023.md).
+
+## 2026-10-23 — Founder journey, writing continuity and interactive read capacity
+
+Original5176 serves the founder-journey release `0d5ee900…` on the same Alpen records and ledgers.
+Global/contextual Ask preserves unfinished writing and keeps completion quiet when the founder
+has moved on; multiline input, intact long pastes, truthful
+waiting, source-context Ask and contribution receipts through assessment invalidation improve the
+existing journey. Home/Updates provide clearer entry and return paths; unopened workspaces stay
+unread. Mobile session/draft controls remain accessible. Real qualification exposed executor/pool
+starvation from bulk reads and a multi-tab CSRF mismatch: a bounded preview admission lane and
+same-actor, once-only pre-execution session correction now protect interactive work and writing.
+158 frontend cases, TypeScript/build, held-bulk native completion and real saved answer/original
+checks pass. Goal0.63s, saved Ask0.45s and original source0.002s are local observations; generation
+latency and broader understanding/production limits remain. No company-data, schema, allowance,
+model, pause or held company-harness authority change. See [scope and proof](../reports/founder-journey-empathy-20261023.md).
+
 
 ## 2026-10-23 — Company harness plan expanded to tool building and ongoing outcomes
 

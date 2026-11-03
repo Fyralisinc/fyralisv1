@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
@@ -12,8 +14,9 @@ from tests.capabilities.test_operations_http import invoke
 from tests.capabilities.test_operations_service import operations_env as operations_env
 
 
+@pytest.mark.parametrize("public_origin", [None, "https://alpen.fyralis.xyz"])
 def test_pilot_composes_named_sessions_and_releases_its_budget_lease_on_shutdown(
-    operations_env, tmp_path, monkeypatch
+    operations_env, tmp_path, monkeypatch, public_origin
 ):
     e = operations_env
     secret = tmp_path / "operator-secret"
@@ -55,7 +58,7 @@ def test_pilot_composes_named_sessions_and_releases_its_budget_lease_on_shutdown
             "1",
             "--hostname",
             "localhost",
-        ],
+        ] + (["--origin", public_origin] if public_origin is not None else []),
     )
     served = []
     composed = []
@@ -72,16 +75,22 @@ def test_pilot_composes_named_sessions_and_releases_its_budget_lease_on_shutdown
     assert len(served) == 1
     assert composed[0].config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION
     assert composed[0].config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
-    status, _, _ = invoke(
+    origin = public_origin or "http://localhost:5176"
+    status, headers, _ = invoke(
         served[0],
         "/api/session",
         method="POST",
         headers=(
-            (b"origin", b"http://localhost:5176"),
+            (b"origin", origin.encode()),
             (b"authorization", b"Bearer " + secret.read_bytes()),
         ),
     )
     assert status == 201
+    assert (b"; Secure" in headers[b"set-cookie"]) == (public_origin is not None)
+    cookie = (b"cookie", headers[b"set-cookie"].split(b";", 1)[0])
+    path = f"/api/capability-requests?provider_object_id={e.owner.object_id}"
+    assert invoke(served[0], path, headers=(cookie,))[0] == 200
+    assert json.loads((receipt / "host.json").read_text())["origin"] == origin
     assert json.loads((receipt / "usage.json").read_text())["physical_calls"] == 0
     # The native provider owns no persistent close lifecycle. The allowance owner must release
     # its exclusive lock so an exact, budget-preserving restart can acquire it.

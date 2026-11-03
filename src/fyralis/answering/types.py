@@ -73,6 +73,10 @@ class QuestionRequest(Contract):
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
     message_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Product Ask resolves this operational reference through the native Work reader.
+    message_work_id: str | None = Field(
+        default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
+    )
     message_goal_version_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     tenant_id: TenantId
     question_run_id: RunId
@@ -172,7 +176,8 @@ class GroundedAnswer(Contract):
 
 class QuestionReleaseReceipt(Contract):
     # Missing versions decode as the original contract. Current issuance explicitly
-    # uses v2: corrected coverage accounting without a legacy saved-read fallback.
+    # uses v3: canonical answer JSON hashing with v2's strict coverage accounting.
+    # Versions 1/2 keep their original order-sensitive answer digest contract.
     version: int = 1
     request: QuestionRequest
     inputs: QuestionInputClosure

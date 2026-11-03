@@ -63,7 +63,8 @@ def workspace_bindings(
         base = installed[resource][0]
         path = Path(relative)
         if path.is_absolute() or any(
-            part in {"..", ".git", ".fyralis-artifacts.lock"} for part in path.parts
+            part in {"..", ".git", ".fyralis-artifacts.lock", ".fyralis-managed"}
+            for part in path.parts
         ):
             raise ToolRejected("path_denied", "Use a relative artifact path inside the workspace.")
         target = base / path
@@ -83,6 +84,9 @@ def workspace_bindings(
         resource_id = cast(FileInput | RepositoryInput, value).resource_id
         if resource_id not in installed:
             raise ToolRejected("workspace_missing", "Choose an installed workspace.")
+        root = installed[resource_id][0]
+        if not root.is_dir() or root.is_symlink() or root.resolve() != root:
+            raise PermissionError("Installed workspace root changed")
         return (
             ToolResource(
                 connection_id=connection_id,

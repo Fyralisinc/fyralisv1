@@ -74,6 +74,24 @@ if TYPE_CHECKING:
     from fyralis.semantic_loop.object_states import PostgresObjectLocalStateStore
 
 
+def _answer_digest(answer: GroundedAnswer, *, version: int) -> str:
+    # JSONB preserves object meaning, not dictionary insertion order. New receipts
+    # hash the same canonical JSON shape on issuance and after persisted decoding.
+    # Legacy receipts retain their original byte contract without normalization.
+    payload = (
+        json.dumps(
+            answer.model_dump(mode="json"),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        if version == 3
+        else answer.model_dump_json()
+    )
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
 class QuestionAnsweringService:
     """Shared reasoning and protected receipts for Goal workflows and Ask fallback.
 
@@ -136,12 +154,14 @@ class QuestionAnsweringService:
         )
 
     def prepare_product_context(self, request: QuestionRequest) -> QuestionRequest:
-        from fyralis.semantic_loop.question_intent import source_references
+        from fyralis.semantic_loop.question_intent import (
+            recent_company_question, source_references, state_retrieval_question,
+        )
 
         # Explicit references use frozen lexical State discovery after the native
         # source reader has established identity and access; no embedding is needed.
         if (request.state_candidate_version_ids or self._question_index is None
-                or source_references(request.question)):
+                or source_references(request.question) or recent_company_question(request.question)):
             return request
         from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
         from fyralis.semantic_loop.question_intent import comparison_question
@@ -149,7 +169,7 @@ class QuestionAnsweringService:
         try:
             ranked = self._question_index.nominate(
                 request.tenant_id,
-                request.question,
+                state_retrieval_question(request.question),
                 answer_context=True,
                 limit=32 if comparison_question(request.question) else 8,
             )
@@ -206,7 +226,9 @@ class QuestionAnsweringService:
         )
         # Product can start from nominated State or a selected Goal's exact source
         # pointers. Reserve initial delivery for those before optional broad recall.
-        from fyralis.semantic_loop.question_intent import requires_originals, source_references
+        from fyralis.semantic_loop.question_intent import (
+            recent_company_question, requires_originals, source_references,
+        )
 
         source_reads = (
             source_references(request.question) if request.config.product_question else ()
@@ -214,6 +236,7 @@ class QuestionAnsweringService:
         state_candidate_version_ids = request.state_candidate_version_ids
         state_first = bool(request.config.product_question and (
             source_reads or request.state_candidate_version_ids or request.goal_id is not None
+            or recent_company_question(request.question)
         ))
         context = (
             self._state_first_context(request, bootstrap, coverage)
@@ -502,7 +525,7 @@ class QuestionAnsweringService:
         released = ReleasedQuestionAnswer(
             answer=answer,
             receipt=QuestionReleaseReceipt(
-                version=2,
+                version=3,
                 request=request.model_copy(
                     update={
                         "snapshot": context.snapshot,
@@ -512,7 +535,7 @@ class QuestionAnsweringService:
                 inputs=outcome.question_inputs,
                 bootstrap=bootstrap.model_copy(update={"snapshot": context.snapshot}),
                 coverage=coverage,
-                answer_digest=hashlib.sha256(answer.model_dump_json().encode()).hexdigest(),
+                answer_digest=_answer_digest(answer, version=3),
                 goal_history=goal_history,
                 goal_names=selected_names,
                 goal_processing_warnings=goal_processing_warnings,
@@ -799,13 +822,12 @@ class QuestionAnsweringService:
         request = receipt.request
         self.reauthorize_feedback(request)
         if (
-            receipt.version not in {1, 2}
+            receipt.version not in {1, 2, 3}
             or principal != request.principal
             or answer.tenant_id != principal.tenant_id
             or answer.question_run_id != request.question_run_id
             or answer.snapshot != request.snapshot
-            or hashlib.sha256(answer.model_dump_json().encode()).hexdigest()
-            != receipt.answer_digest
+            or _answer_digest(answer, version=receipt.version) != receipt.answer_digest
         ):
             raise QuestionNotAnswered("Question release receipt does not match answer or principal")
         if require_current_coverage and not self._coverage_matches(

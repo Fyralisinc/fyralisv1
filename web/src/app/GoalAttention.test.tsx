@@ -45,9 +45,13 @@ describe("attention uses saved facts and leads to action", () => {
       .setup()
       .click(screen.getByRole("button", { name: "Show more requests (2)" }));
     expect(within(region).getAllByRole("article")).toHaveLength(5);
-    await waitFor(() => expect(
-      within(region).getAllByRole("button", { name: "Review decision →" })[3],
-    ).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        within(region).getAllByRole("button", {
+          name: /^Review decision(?::| →)/,
+        })[3],
+      ).toHaveFocus(),
+    );
   });
   it("excludes old, mismatched, unassessed and closed checks from current attention", () => {
     const { goal, gap } = assessed();
@@ -104,10 +108,13 @@ describe("attention uses saved facts and leads to action", () => {
       />,
     );
     const user = userEvent.setup();
+    await user.click(screen.getByText("More filters", { exact: true }));
     await user.click(screen.getByRole("button", { name: "Blocked" }));
-    const cards = within(screen.getByRole("region", { name: "Goal cards" }));
+    const cards = within(
+      screen.getByRole("region", { name: "Company goal list" }),
+    );
     expect(cards.getAllByRole("article")).toHaveLength(1);
-    expect(cards.getByText("Blocked · Legal approval")).toBeVisible();
+    expect(cards.getByText("Blocked")).toBeVisible();
     expect(new URLSearchParams(location.search).get("filter")).toBe("blocked");
     await user.click(
       cards.getByRole("button", {
@@ -146,13 +153,15 @@ describe("attention uses saved facts and leads to action", () => {
       );
     expect(retry).toHaveBeenCalledOnce();
     view.rerender(<PersonalGoalHome {...props} />);
-    await waitFor(() => expect(
-      screen.getByRole("region", { name: "Decisions requested from you" }),
-    ).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Decisions requested from you" }),
+      ).toHaveFocus(),
+    );
     expect(screen.getByText(fixtureWaiting[0].required_input)).toBeVisible();
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: "Review decision →" }));
+      .click(screen.getByRole("button", { name: /^Review decision(?::| →)/ }));
     expect(handlers.onOpenDecision).toHaveBeenCalledWith(
       fixtureWaiting[0].item_id,
     );

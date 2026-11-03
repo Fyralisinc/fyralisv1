@@ -4,6 +4,7 @@ export interface ReadingContext {
   goalId?: string;
   goalVersionId?: string;
   evidenceId?: string;
+  workId?: string;
 }
 
 // A quotation helps interpret the question; native retrieval still supplies factual support.

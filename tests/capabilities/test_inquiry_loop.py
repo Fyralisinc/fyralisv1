@@ -55,6 +55,7 @@ from fyralis.semantic_loop.capability_inquiries import (
     CapabilityHumanQuestion,
     CapabilityNeed,
     CapabilityRequestAssessment,
+    validate_capability_need_result,
 )
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning_assessment import LearningObservation
@@ -268,6 +269,30 @@ class PlantLearning:
                     )
                     seed_id = response["seed_ids"][0]
                     q = selected[0]
+                    if request.capability_need:
+                        if not request.capability_need.answer_evidence_id:
+                            searched = await call(
+                                "search_state_history",
+                                {
+                                    "seed_id": seed_id,
+                                    "questions": [QUESTION],
+                                    "rationale": "Find the responsibility for this missing input.",
+                                },
+                            )
+                            assert searched["question_recipients"]
+                        entry = response["prepared_question"]["index"][0]["entry_version_id"]
+                        after = 0
+                        while after is not None:
+                            history = await call(
+                                "read_learning_history",
+                                {
+                                    "seed_id": seed_id,
+                                    "entry_version_id": entry,
+                                    "after_sequence": after,
+                                },
+                            )
+                            assert history["question_recipients"]
+                            after = history["next_after_sequence"]
                     if request.capability_need and request.capability_need.answer_evidence_id:
                         assert q.current().source_read_pages
                         assert "capability_answer" in json.dumps(response)
@@ -294,9 +319,12 @@ class PlantLearning:
                         if o.object_kind == "organization"
                     )
                     person = next(
-                        o.object_id
-                        for o in q.current().owner_candidates
-                        if o.object_kind == "person"
+                        (
+                            o.object_id
+                            for o in q.current().question_recipients or ()
+                            if o.object_name == "Maya"
+                        ),
+                        None,
                     )
                     later = next((r for text, r in entries.items() if "06:00" in text), None)
                     partial = next(
@@ -634,8 +662,9 @@ class GoalReader:
         )
 
 
+@pytest.mark.parametrize("company_owned_responsibility", [False, True])
 def test_gap_question_human_intake_capability_revision_and_reassessment(
-    connection_factory, tenant, instant, monkeypatch, tmp_path
+    connection_factory, tenant, instant, monkeypatch, tmp_path, company_owned_responsibility
 ):
     def forbidden(*args, **kwargs):
         raise AssertionError("Physical provider/embedding/process invocation is forbidden")
@@ -674,10 +703,32 @@ def test_gap_question_human_intake_capability_revision_and_reassessment(
     )
     owner = register_object(app.objects, tenant, "CementCo", "plant", kind=ObjectKind.ORGANIZATION)
     maya = register_object(app.objects, tenant, "Maya", "planner", kind=ObjectKind.PERSON)
-    wrong = register_object(app.objects, tenant, "Owen", "other", kind=ObjectKind.PERSON)
+    profile = commit_evidence(
+        app.evidence, tenant, source="identity-paper", item="maya-profile", content="Maya"
+    )
+    with connection_factory() as c:
+        c.execute(
+            "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s)",
+            (str(tenant), str(maya.object_id), [str(profile.evidence_id)]),
+        )
     grant_actor[0] = maya.object_id
     _early, _ = observed(app, viewer, owner, COMPANY, "paper-dispatch", (maya,))
-    private, ctx = observed(app, viewer, maya, ROLE, "paper-responsibility")
+    private, ctx = observed(
+        app,
+        viewer,
+        owner if company_owned_responsibility else maya,
+        ROLE,
+        "paper-responsibility",
+        (maya,) if company_owned_responsibility else (),
+    )
+    if company_owned_responsibility:
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions "
+                "WHERE object_id=%s",
+                (str(maya.object_id),),
+            ).fetchone() == (0,)
+    wrong = register_object(app.objects, tenant, "Maya", "other", kind=ObjectKind.PERSON)
     initial = app.scientific_learning_loop.run_pass_with_tools(
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
@@ -719,6 +770,66 @@ def test_gap_question_human_intake_capability_revision_and_reassessment(
         and review.human_question.recipient_object_id == maya.object_id
     )
     assert review.investigation_id and review.question == QUESTION
+    context, output = app.capability_inquiries._issued(viewer, review.question_id)
+    candidate = next(r for r in context.question_recipients if r.object_id == maya.object_id)
+    assert "paper-responsibility:1" in candidate.state_entry_version_ids
+    assert not any(r.object_id == wrong.object_id for r in context.question_recipients)
+    if company_owned_responsibility:
+        assert maya.object_id not in {o.object_id for o in context.owner_candidates}
+        with pytest.raises(ValueError, match="issued Person"):
+            validate_capability_need_result(
+                context.model_copy(update={"question_recipients": None}), output
+            )
+    else:
+        legacy = context.model_copy(update={"question_recipients": None})
+        assert "question_recipients" not in legacy.model_dump(mode="json")
+        validate_capability_need_result(legacy, output)
+    with pytest.raises(ValueError, match="issued Person"):
+        validate_capability_need_result(
+            context.model_copy(update={"question_recipients": ()}), output
+        )
+    _, seed_request = app.capability_inquiries._saved_requests(viewer, review.learning_run_id)
+    assert not app.scientific_learning_loop._question_recipients(
+        seed_request.model_copy(
+            update={
+                "snapshot": seed_request.snapshot.model_copy(update={"object_cutoff_version": 0})
+            }
+        ),
+        context.trajectories,
+    )
+    assert not app.scientific_learning_loop._question_recipients(
+        seed_request.model_copy(update={"tenant_id": "different-tenant"}), context.trajectories
+    )
+    for bad_question in (
+        output.human_question.model_copy(update={"recipient_object_id": wrong.object_id}),
+        output.human_question.model_copy(
+            update={
+                "routing_observations": (
+                    LearningObservation(
+                        entry_version_id="paper-responsibility:1", quote="Invented role"
+                    ),
+                )
+            }
+        ),
+    ):
+        with pytest.raises(ValueError):
+            validate_capability_need_result(
+                context, output.model_copy(update={"human_question": bad_question})
+            )
+    # Identity authority is independent of the widely visible assignment's authority.
+    with connection_factory() as c:
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] WHERE evidence_id=%s",
+            (str(profile.evidence_id),),
+        )
+    with pytest.raises(SemanticRunConflict, match="recipient"):
+        app.capability_inquiries.get_question(viewer, review.question_id)
+    with connection_factory() as c:
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] WHERE evidence_id=%s",
+            (str(profile.evidence_id),),
+        )
+    assert app.capability_inquiries.get_question(viewer, review.question_id)
     reused = app.capability_inquiries.review(viewer, need, "same-need-again")
     assert reused.investigation_id == review.investigation_id
     planner = viewer.model_copy(update={"principal_id": PrincipalId("maya-login")})

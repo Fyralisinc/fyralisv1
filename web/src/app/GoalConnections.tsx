@@ -74,7 +74,7 @@ export function GoalConnections({
       )}
       {links.length > 0 && (
         <>
-          <h3>Related goals</h3>
+          <h2>Related goals</h2>
           {links.map((link) => {
             const child = link.parent_goal_id === goal.goal_id;
             const id = child ? link.child_goal_id : link.parent_goal_id;
@@ -94,7 +94,7 @@ export function GoalConnections({
                     : link.relation_type === "required_for"
                       ? "Required for"
                       : "Contributes to"}
-                </small>
+                </small>{" "}
                 <strong>{goalTitle(related)}</strong>
                 <span>{link.rationale}</span>
               </button>

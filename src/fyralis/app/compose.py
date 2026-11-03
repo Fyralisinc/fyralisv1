@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from psycopg import Connection
 
@@ -83,6 +83,9 @@ from fyralis.workflows import (
 
 ConnectionFactory = Callable[[], Connection[Any]]
 
+if TYPE_CHECKING:
+    from fyralis.app.company_work_installation import CompanyWorkInstallation
+
 
 @dataclass(frozen=True)
 class RuntimeApplication:
@@ -139,6 +142,8 @@ class RuntimeApplication:
     demonstrations: DemonstrationService | None = None
     capability_execution: CapabilityExecutionService | None = None
     capability_request_work: CapabilityRequestWorkService | None = None
+    work_installation: "CompanyWorkInstallation | None" = None
+    workflow_authoring: Any = None
 
 
 def compose_runtime(
@@ -196,6 +201,7 @@ def compose_runtime(
         tuple[WorkService, CapabilityExecutionService | None],
     ]
     | None = None,
+    company_work_installation: "CompanyWorkInstallation | None" = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
 
@@ -203,6 +209,10 @@ def compose_runtime(
     contacts an external model and is the only non-test composition root for the current runtime.
     """
 
+    if company_work_installation is not None:
+        if work_factory is not None or work is not None or capability_execution is not None:
+            raise ValueError("Install company work through one native composition path")
+        work_factory = company_work_installation.work_factory
     if work_factory is not None and (work is not None or capability_execution is not None):
         raise ValueError("Choose one work installation path")
     if capability_execution is not None and (
@@ -552,7 +562,7 @@ def compose_runtime(
     )
     if request_work is not None:
         request_work.install()
-    return RuntimeApplication(
+    application = RuntimeApplication(
         work=work,
         capability_execution=capability_execution,
         capability_request_work=request_work,
@@ -673,4 +683,9 @@ def compose_runtime(
         identities=None
         if identity_model is None
         else IdentityService(connect, evidence, objects, identity_model),
+    )
+    return (
+        company_work_installation.bind(application)
+        if company_work_installation is not None
+        else application
     )

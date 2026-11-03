@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useGoalDraft } from "./GoalDrafts";
 import type { CompanyProjection, GoalImpact } from "../model";
 import { useOperation, useStateContext } from "./useProductData";
@@ -33,6 +33,7 @@ type FeedItem = {
   sources: string[];
   previous?: string | null;
   unread?: boolean;
+  recordOnly?: boolean;
   history?: CompanyProjection["material_changes"];
 };
 
@@ -57,7 +58,7 @@ export function GoalUpdates({
   );
   const [search, setSearch] = useGoalDraft("company-feed:search", "");
   const searchRef = useRef<HTMLInputElement>(null);
-  const context = useStateContext();
+  const context = useStateContext(undefined, filter !== "goal");
   const canWrite = useOperation("company_write");
   const goals = new Map(
     company?.goal_index.goals.map((goal) => [goal.goal_id, goal]),
@@ -90,6 +91,9 @@ export function GoalUpdates({
       const goal = goals.get(latest.goal_id);
       return {
         id: latest.change_id,
+        recordOnly: Boolean(
+          goal && latest.summary.trim() === goal.desired_state.trim(),
+        ),
         kind: "goal" as const,
         headline: goal
           ? goalTitle(
@@ -112,20 +116,35 @@ export function GoalUpdates({
       };
     }),
   ].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  const [readingOrder, setReadingOrder] = useGoalDraft<string[]>(
+    "company-feed:order",
+    [],
+  );
+  const ready = !context.isLoading && (!loading || Boolean(company));
+  useEffect(() => {
+    if (ready)
+      setReadingOrder((ids) => [
+        ...ids,
+        ...items.map((item) => item.id).filter((id) => !ids.includes(id)),
+      ]);
+  }, [ready, items.map((item) => item.id).join("|")]);
+  const order = new Map(readingOrder.map((id, i) => [id, i]));
   const filtered = items.filter(
     (item) =>
-      (filter === "all" || item.kind === filter) &&
+      (filter === "all" ? !item.recordOnly : item.kind === filter) &&
       `${item.headline} ${item.body}`
         .toLocaleLowerCase()
         .includes(search.trim().toLocaleLowerCase()),
   );
-  const feedItems = filtered.slice(0, visible);
+  filtered.sort(
+    (a, b) =>
+      (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+      (order.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+  );
+  const feedItems = ready ? filtered.slice(0, visible) : [];
   return (
     <div className="company-feed">
-      <p className="feed-intro">
-        What’s changing across your company. Explore an update to see its
-        context and sources.
-      </p>
+      <p className="feed-intro">Recorded changes and the goals they affect.</p>
       <div className="feed-search">
         <input
           ref={searchRef}
@@ -156,7 +175,7 @@ export function GoalUpdates({
         {(
           [
             ["all", "All updates"],
-            ["company", "Company developments"],
+            ["company", "Company records"],
             ["goal", "Goal updates"],
           ] as const
         ).map(([value, label]) => (
@@ -180,7 +199,7 @@ export function GoalUpdates({
       )}
       {context.isError && (
         <p role="alert">
-          Company developments could not be read.{" "}
+          Company records could not be read.{" "}
           <button onClick={() => void context.refetch()}>Try again</button>
         </p>
       )}
@@ -211,16 +230,20 @@ export function GoalUpdates({
               <div className="feed-meta">
                 <span className={`feed-kind ${item.kind}`}>
                   {item.kind === "company"
-                    ? "Company development"
+                    ? item.previous
+                      ? "Updated company record"
+                      : "Saved company record"
                     : "Goal update"}
                 </span>
                 <time dateTime={item.date}>
                   Recorded {briefDate(item.date)}
                 </time>
                 {item.unread && <span className="feed-unread">Unread</span>}
-                {Boolean(item.history?.length) && <span>{item.history!.length + 1} recorded updates</span>}
+                {Boolean(item.history?.length) && (
+                  <span>{item.history!.length + 1} recorded updates</span>
+                )}
               </div>
-              <h3>{item.headline}</h3>
+              <h2>{item.headline}</h2>
               <p className="feed-body">{excerpt}</p>
               {(excerpt !== item.body ||
                 item.previous ||
@@ -348,10 +371,30 @@ export function GoalUpdates({
           </button>
         )}
       </div>
+      {filter !== "goal" && Boolean(context.data?.capabilities.length) && (
+        <details className="feed-details">
+          <summary>
+            Capabilities in this loaded context ·{" "}
+            {context.data!.capabilities.length}
+          </summary>
+          {context.data!.capabilities.map((capability, i) => (
+            <article key={`${capability.object_id}:${i}`}>
+              <p>{capability.statement}</p>
+              <small>
+                {capability.strength} · {capability.confidence} confidence
+              </small>
+              {capability.evidence_ids.map((id, n) => (
+                <button key={id} onClick={() => onOpenEvidence?.(id)}>
+                  Read capability source {n + 1} ↗
+                </button>
+              ))}
+            </article>
+          ))}
+        </details>
+      )}
       {(hasMore || context.data?.complete === false) && (
         <p className="feed-coverage">
-          Showing loaded records, newest first. More company history is
-          available.
+          Showing loaded records. More company history is available.
         </p>
       )}
       <p className="feed-coverage">

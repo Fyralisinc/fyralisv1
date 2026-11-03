@@ -10,7 +10,10 @@ OCR, voice transcription, a stock accounting system, physical measurement or an 
 Use `scripts/serve_capability_pilot.py`. It mounts multiple named operators under one origin,
 using existing opaque sessions and CSRF protection. Use a separate browser hostname/profile
 from other local Fyralis previews: localhost cookies are shared across ports. The host binds
-loopback only. Production authentication, HTTPS and deployment are separate operational work.
+loopback only. `--origin https://alpen.fyralis.xyz` selects an explicit HTTPS browser origin and
+Secure cookies behind a local reverse proxy; the default remains local HTTP. Account lifecycle,
+actual TLS deployment and operational qualification remain separate work; see the
+[hosted pilot handoff](../runbooks/alpen-hosted-pilot-20261102.md).
 Pass `--hostname localhost` to use that origin while another preview uses `127.0.0.1`.
 
 Create a private JSON configuration using actual existing IDs; keep secrets in separate files:

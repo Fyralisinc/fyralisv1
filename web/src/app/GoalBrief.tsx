@@ -1,3 +1,5 @@
+import { GoalWorkLaunch } from "./GoalWorkLaunch";
+import { GoalAssessmentHistory } from "./GoalAssessmentHistory";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type {
   CompanyProjection,
@@ -33,6 +35,7 @@ interface Props {
   onOpenEvidence: (id: string) => void;
   onOpenDecision: (id: string) => void;
   onOpenGoal?: (id: string) => void;
+  onOpenWork?: (id: string) => void;
   onRetry: () => void;
   refresh?: {
     pending: boolean;
@@ -59,6 +62,7 @@ export function GoalBrief({
   onOpenEvidence,
   onOpenDecision,
   onOpenGoal,
+  onOpenWork,
   onRetry,
   refresh,
   findNext,
@@ -175,6 +179,21 @@ export function GoalBrief({
   const assessmentUpdate = goalAssessmentUpdate(goal, gap);
   const conditions = hasAssessment ? (gap?.conditions ?? []) : [];
   const interventions = personalInterventions(goal, gap, personId);
+  // Group wording only; each issued condition keeps its own reply/source controls.
+  const interventionGroups = [
+    ...interventions
+      .reduce((groups, intervention) => {
+        const key = JSON.stringify([
+          intervention.person_id,
+          intervention.action,
+        ]);
+        const group = groups.get(key) ?? [];
+        group.push(intervention);
+        groups.set(key, group);
+        return groups;
+      }, new Map<string, typeof interventions>())
+      .values(),
+  ];
   const inlineReply = Boolean(
     feedback &&
     !waiting.length &&
@@ -317,32 +336,369 @@ export function GoalBrief({
       </button>
     ) : null;
 
-  const decisionItems = waiting.map((item) => (
-    <article key={item.item_id}>
-      <small className="brief-decision-scope">
-        {item.blocking_goal_ids.includes(goal.goal_id)
-          ? "Decision for this goal"
-          : "Decision on supporting work"}
-      </small>
-      <strong>{item.title}</strong>
-      <p>{item.why}</p>
-      {item.required_input && (
-        <p>
-          <strong>Your input:</strong> {item.required_input}
-        </p>
+  const decisionItems = waiting.map((item, index) => (
+    <article className="brief-request-row" key={item.item_id}>
+      {!item.blocking_goal_ids.includes(goal.goal_id) && (
+        <small className="brief-decision-scope">
+          Decision on supporting work
+        </small>
       )}
       <button
-        className="brief-primary"
+        className={`brief-request-action ${index === 0 ? "brief-primary" : "brief-secondary"}`}
+        aria-label={`Review ${item.type}: ${item.title}`}
         onClick={() => onOpenDecision(item.item_id)}
       >
-        Review {item.type} →
+        <span>{item.title}</span>
+        <span aria-hidden="true">→</span>
       </button>
+      <details className="brief-request-context">
+        <summary>Why this needs you</summary>
+        <p>{item.why}</p>
+        {item.required_input && item.required_input !== item.title && (
+          <p>{item.required_input}</p>
+        )}
+      </details>
     </article>
   ));
 
+  // Keep personal obligations ahead of supporting assessment in both reading and keyboard order.
+  const nextMove = !closed &&
+    (!checksMet || personalRequest) &&
+    (personalRequest || (!stale && !beforeDecision)) &&
+    ((hasAssessment && (focus || interventions.length > 0)) ||
+      waiting.length > 0) && (
+      <NextContainer
+        className={`brief-next-move${personalRequest ? "" : " brief-optional-next"}`}
+        aria-label={personalRequest ? "Your next move" : "Optional next steps"}
+      >
+        {!personalRequest && (
+          <summary>Explore next steps for this goal</summary>
+        )}
+        <div>
+          <h2>{personalRequest ? "Your part" : "Ways to move this forward"}</h2>
+          {waiting.length > 0 && decisionItems}
+          {interventions.length ? (
+            inlineReply ? (
+              <>
+                {interventions.map((intervention) => (
+                  <p
+                    key={`${intervention.conditionId}:${intervention.interventionIndex}`}
+                  >
+                    {intervention.reason}
+                  </p>
+                ))}
+                {feedback}
+              </>
+            ) : (
+              interventionGroups.map((group) => {
+                const renderIntervention = (
+                  intervention: (typeof interventions)[number],
+                  grouped = false,
+                ) => (
+                  <div
+                    key={`${intervention.conditionId}:${intervention.interventionIndex}`}
+                    className={
+                      waiting.length ? "brief-additional-request" : undefined
+                    }
+                  >
+                    {grouped && (
+                      <h3 className="brief-group-condition">
+                        {
+                          conditions.find(
+                            (item) =>
+                              item.condition_id === intervention.conditionId,
+                          )?.label
+                        }
+                      </h3>
+                    )}
+                    <GoalInterventionDetails
+                      compact={!grouped}
+                      intervention={intervention}
+                      showAction={!grouped}
+                      secondary={waiting.length > 0}
+                      replySaved={
+                        replies(
+                          goal,
+                          gap,
+                          replyRequestKey(
+                            intervention.conditionId,
+                            intervention.interventionIndex,
+                          ),
+                        ).complete
+                      }
+                      updateMessage={goalAssessmentUpdate(goal, gap)?.message}
+                      onOpenSource={onOpenEvidence}
+                      onPrepare={() =>
+                        setFollowUpRequest({
+                          conditionId: intervention.conditionId,
+                          assessmentId: gap!.assessment_id!,
+                          interventionIndex: intervention.interventionIndex,
+                        })
+                      }
+                    />
+                  </div>
+                );
+                if (group.length === 1) return renderIntervention(group[0]);
+                return (
+                  <div
+                    className="brief-intervention-group"
+                    key={JSON.stringify([group[0].person_id, group[0].action])}
+                  >
+                    <strong>{group[0].action}</strong>
+                    <details>
+                      <summary>{group.length} checks and replies</summary>
+                      {group.map((intervention) =>
+                        renderIntervention(intervention, true),
+                      )}
+                    </details>
+                  </div>
+                );
+              })
+            )
+          ) : waiting.length ? null : next ? (
+            <>
+              <div className="brief-next-choice">
+                <strong>
+                  {nextTitle && nextTitle.length > 160
+                    ? nextTitle.slice(0, 157) + "…"
+                    : nextTitle}
+                </strong>
+                <button
+                  className="brief-secondary"
+                  aria-expanded={draftOpen}
+                  onClick={() => {
+                    setDraftOpen(!draftOpen);
+                    setCopyState("idle");
+                  }}
+                >
+                  {draftOpen ? "Close review" : "Review next step"}
+                </button>
+              </div>
+              {next && (
+                <small className="brief-scope-note">
+                  {beforeDecision
+                    ? "This suggestion was saved before your decision. Review it against the choice you just recorded."
+                    : focus?.latest_next?.freshness === "historical" || stale
+                      ? "Earlier proposal. Check the latest position before acting."
+                      : "A saved suggestion, not an assignment to you. Review who should take it forward."}
+                </small>
+              )}
+            </>
+          ) : (
+            <p className="brief-scope-note">
+              {goal.standing !== "declared"
+                ? "This is a proposed pursuit. Confirm that it is your Goal before asking for an action recommendation."
+                : !hasAssessment || stale
+                  ? "A current assessment is needed before recommending a next move."
+                  : nextMatches && nextRun?.status === "failed"
+                    ? "The last attempt could not produce a next move. Your assessment is saved."
+                    : nextMatches && nextRun?.status === "indeterminate"
+                      ? "The last attempt needs review before continuing. Your assessment is saved."
+                      : nextMatches &&
+                          ["pending", "running"].includes(nextRun?.status ?? "")
+                        ? "A next move is being prepared. Your assessment is saved."
+                        : nextMatches &&
+                            nextRun?.answer?.goal_next?.status === "no_next"
+                          ? "The assessment does not warrant a useful next commitment right now."
+                          : nextMatches &&
+                              nextRun?.answer?.goal_next?.status ===
+                                "insufficient_context"
+                            ? "More evidence is needed to recommend a useful next move."
+                            : "A next move has not been generated for this assessment yet."}
+            </p>
+          )}
+          {!waiting.length &&
+            !interventions.length &&
+            findNext &&
+            !beforeDecision &&
+            (!next || draftOpen) &&
+            hasAssessment &&
+            gap?.freshness === "current" &&
+            goal.standing === "declared" && (
+              <div className="brief-refresh">
+                <button
+                  className="brief-secondary"
+                  disabled={findNext.pending || refresh?.pending}
+                  onClick={findNext.run}
+                >
+                  {findNext.pending
+                    ? "Finding next move…"
+                    : next
+                      ? "Reconsider next move"
+                      : "Find next move"}
+                </button>
+                {findNext.error && <p role="alert">{findNext.error}</p>}
+              </div>
+            )}
+          {!waiting.length && !interventions.length && draftOpen && next && (
+            <div className="brief-draft">
+              <p>{nextWhy}</p>
+              {nextCurrent && (
+                <details>
+                  <summary>Prepare a message to share</summary>
+                  <label htmlFor="goal-update-draft">
+                    Proposed next move · edit before sharing
+                  </label>
+                  <textarea
+                    id="goal-update-draft"
+                    value={draft}
+                    onChange={(event) => {
+                      setEditedDraft(event.target.value);
+                      setCopyState("idle");
+                    }}
+                    rows={8}
+                  />
+                  <div>
+                    <button
+                      className="brief-primary"
+                      disabled={!draft.trim()}
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(draft);
+                          setCopyState("copied");
+                          markDraftSafe();
+                        } catch {
+                          setCopyState("failed");
+                        }
+                      }}
+                    >
+                      Copy draft
+                    </button>
+                    <span role="status">
+                      {copyState === "copied"
+                        ? "Copied. Ready for you to share."
+                        : copyState === "failed"
+                          ? "Select the draft and copy it manually."
+                          : "This prepares a draft; nothing is sent."}
+                    </span>
+                  </div>
+                </details>
+              )}
+            </div>
+          )}
+          {!waiting.length &&
+            draftOpen &&
+            next &&
+            nextCurrent &&
+            nextRun?.proposal_digest &&
+            !nextRun.acceptance &&
+            nextRun.owner_choice?.status !== "missing_requirements" &&
+            acceptNext && (
+              <div className="brief-track-step">
+                {confirmNext ? (
+                  <>
+                    <p>
+                      {next.type === "question"
+                        ? next.purpose === "owner_choice"
+                          ? "Open a request to review and record this choice?"
+                          : "Open this question for investigation in Fyralis?"
+                        : next.type === "goal"
+                          ? "Create and track this supporting goal?"
+                          : "Record this recommendation as adopted?"}{" "}
+                      This does not send a message or carry out the work.
+                    </p>
+                    <button
+                      onClick={(event) => {
+                        setConfirmNext(false);
+                        event.currentTarget
+                          .closest(".brief-track-step")
+                          ?.querySelector<HTMLElement>("[data-track-trigger]")
+                          ?.focus();
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      className="brief-primary"
+                      disabled={acceptNext.pending}
+                      onClick={() => {
+                        acceptNext.run();
+                      }}
+                    >
+                      {acceptNext.pending ? "Saving…" : "Confirm step"}
+                    </button>
+                  </>
+                ) : null}
+                <button
+                  className="brief-primary"
+                  data-track-trigger
+                  disabled={acceptNext.pending}
+                  onClick={() => setConfirmNext(true)}
+                >
+                  {next.type === "question"
+                    ? next.purpose === "owner_choice"
+                      ? "Review choice"
+                      : "Open question"
+                    : next.type === "goal"
+                      ? "Track supporting goal"
+                      : "Adopt recommendation"}
+                </button>
+                {acceptNext.error && <p role="alert">{acceptNext.error}</p>}
+              </div>
+            )}
+          {nextCurrent &&
+            next?.type === "question" &&
+            next.purpose === "owner_choice" &&
+            nextRun?.owner_choice?.status === "missing_requirements" && (
+              <p className="brief-scope-note">
+                This choice cannot be opened yet:{" "}
+                {nextRun.owner_choice.missing_requirements
+                  .map((item) => item.replaceAll("_", " "))
+                  .join(", ")}
+                . No choice has been recorded.
+              </p>
+            )}
+          {nextMatches && nextRun?.acceptance && (
+            <p
+              className="brief-action-receipt"
+              role="status"
+              ref={stepReceiptRef}
+              tabIndex={-1}
+            >
+              {nextRun.acceptance.status === "inquiry"
+                ? "Question opened for investigation."
+                : ["goal", "reused_goal"].includes(nextRun.acceptance.status)
+                  ? "Supporting goal recorded."
+                  : nextRun.acceptance.status === "rejected"
+                    ? "This suggestion was not accepted."
+                    : nextRun.acceptance.status === "owner_choice"
+                      ? nextRun.owner_choice?.status === "recorded"
+                        ? "Your choice is saved."
+                        : "A decision request is open. Review its options to record your choice."
+                      : "Recommendation saved."}{" "}
+              {nextRun.acceptance.status === "recommendation_only"
+                ? "Share the next step with the person taking it forward. Nothing has been sent."
+                : "Nothing has been sent. The goal will reflect new evidence when reassessed."}
+              {nextRun.acceptance.status === "owner_choice" &&
+                nextRun.acceptance.destination_id && (
+                  <button
+                    onClick={() =>
+                      onOpenDecision(nextRun.acceptance!.destination_id!)
+                    }
+                  >
+                    Review decision request
+                  </button>
+                )}
+              {nextRun.acceptance.destination_id &&
+                ["goal", "reused_goal"].includes(nextRun.acceptance.status) &&
+                onOpenGoal && (
+                  <button
+                    onClick={() =>
+                      onOpenGoal(nextRun.acceptance!.destination_id!)
+                    }
+                  >
+                    Open supporting goal
+                  </button>
+                )}
+            </p>
+          )}
+        </div>
+      </NextContainer>
+    );
+
   const header = (
     <header className="brief-header">
-      <h2>{title}</h2>
+      <h1>{title}</h1>
       {title !== goal.desired_state && (
         <details className="brief-full-outcome">
           <summary>Read the full goal</summary>
@@ -355,16 +711,24 @@ export function GoalBrief({
     return (
       <div className="founder-brief">
         {header}
+        {!closed && waiting.length > 0 && (
+          <section className="brief-next-move" aria-label="Your next move">
+            <div>
+              <h2>Your part</h2>
+              {decisionItems}
+            </div>
+          </section>
+        )}
         <section
           className="brief-position brief-pending"
           aria-label="Where things stand"
           role={failed ? "alert" : "status"}
         >
-          <h3>
+          <h2>
             {failed
               ? "The saved assessment couldn’t be loaded"
               : "Opening the latest assessment…"}
-          </h3>
+          </h2>
           <p>
             {failed
               ? "Try again to see the saved progress and next move."
@@ -382,14 +746,6 @@ export function GoalBrief({
             </div>
           )}
         </section>
-        {!closed && waiting.length > 0 && (
-          <section className="brief-next-move" aria-label="Your next move">
-            <div>
-              <h3>Your part</h3>
-              {decisionItems}
-            </div>
-          </section>
-        )}
       </div>
     );
   return (
@@ -400,7 +756,7 @@ export function GoalBrief({
           className="brief-recorded-decisions"
           aria-label="Recorded decisions"
         >
-          <h3>Recorded decisions</h3>
+          <h2>Recorded decisions</h2>
           {focus!.decision_updates!.map((update) => (
             <article key={update.decision_id}>
               <strong>{update.question}</strong>
@@ -418,17 +774,18 @@ export function GoalBrief({
           ))}
         </section>
       )}
+      {personalRequest && nextMove}
       <section
         className="brief-position"
         aria-label="Where things stand"
         ref={positionRef}
       >
         <div className="brief-section-top">
-          <h3>
+          <h2>
             {beforeDecision
               ? "Your decision is recorded"
               : "Where things stand"}
-          </h3>
+          </h2>
           <span
             className={`brief-status ${achieved ? "done" : "uncertain"}`}
             data-tone={
@@ -505,15 +862,6 @@ export function GoalBrief({
             </button>
           </div>
         )}
-        {hasAssessment && conditions.length > 0 && (
-          <p className="brief-progress-summary">
-            {conditions.filter((item) => item.status === "satisfied").length} of{" "}
-            {conditions.length} checks met
-            {openQuestions.length > 0
-              ? ` · ${openQuestions.length} unconfirmed`
-              : ""}
-          </p>
-        )}
         {(remainingConditions.length > 0 || blockedWork.length > 0) && (
           <button
             className="brief-review-checks"
@@ -526,6 +874,11 @@ export function GoalBrief({
                     : openQuestions.length
                       ? "unknown"
                       : undefined;
+              const checkList =
+                checksRef.current?.querySelector<HTMLDetailsElement>(
+                  ".brief-check-list",
+                );
+              if (checkList) checkList.open = true;
               checksRef.current
                 ?.querySelectorAll<HTMLDetailsElement>(
                   "li[data-status] details",
@@ -562,9 +915,44 @@ export function GoalBrief({
               (gap?.refresh_state === "idle"
                 ? gap.clarification_replies?.length
                   ? "Your reply is saved. The assessment has not been updated yet."
-                  : "No update is scheduled."
+                  : gap.freshness === "unavailable"
+                    ? "Company records have changed or this saved assessment cannot be reauthorized as current. Assess this goal to check its position."
+                    : "Assess this goal when you’re ready to check the latest evidence."
                 : "Update activity is unavailable.")}
           </p>
+        )}
+        {refresh &&
+          !closed &&
+          !loading &&
+          (stale || !hasAssessment || beforeDecision) && (
+            <div className="brief-refresh brief-visible-refresh">
+              <button
+                className="brief-primary"
+                disabled={refresh.pending}
+                onClick={refresh.run}
+              >
+                {refresh.pending
+                  ? "Assessing evidence…"
+                  : hasAssessment
+                    ? "Update assessment"
+                    : "Assess this goal"}
+              </button>
+              {refresh.message &&
+                !(
+                  !hasAssessment &&
+                  gap?.freshness === "unavailable" &&
+                  !refresh.pending
+                ) && <p role="status">{refresh.message}</p>}
+              {refresh.error && <p role="alert">{refresh.error}</p>}
+            </div>
+          )}
+        {!loading && gap?.freshness === "unavailable" && (
+          <GoalAssessmentHistory
+            key={`${goal.goal_id}:${goal.version_id}:${gap.refresh_state}`}
+            goalId={goal.goal_id}
+            goalVersionId={goal.version_id}
+            onOpenEvidence={onOpenEvidence}
+          />
         )}
         {loading && !focus && (
           <p className="brief-loading" role="status">
@@ -573,7 +961,8 @@ export function GoalBrief({
         )}
         <details className="brief-evidence-details">
           <summary>
-            Sources & update details{date ? ` · ${briefDate(date)}` : ""}
+            {hasAssessment ? "Assessment details" : "Goal sources & assessment"}
+            {date ? ` · ${briefDate(date)}` : ""}
           </summary>
           <div className="brief-basis">
             {goal.last_supported_at && (
@@ -591,23 +980,26 @@ export function GoalBrief({
               </button>
             ))}
           </div>
-          {refresh && !closed && !loading && (
-            <div className="brief-refresh">
-              <button
-                className="brief-primary"
-                disabled={refresh.pending}
-                onClick={refresh.run}
-              >
-                {refresh.pending
-                  ? "Assessing evidence…"
-                  : hasAssessment
-                    ? "Update assessment"
-                    : "Assess this goal"}
-              </button>
-              {refresh.message && <p role="status">{refresh.message}</p>}
-              {refresh.error && <p role="alert">{refresh.error}</p>}
-            </div>
-          )}
+          {refresh &&
+            !closed &&
+            !loading &&
+            hasAssessment &&
+            !stale &&
+            !beforeDecision && (
+              <div className="brief-refresh">
+                <button
+                  className="brief-primary"
+                  disabled={refresh.pending}
+                  onClick={refresh.run}
+                >
+                  {refresh.pending
+                    ? "Assessing evidence…"
+                    : "Update assessment"}
+                </button>
+                {refresh.message && <p role="status">{refresh.message}</p>}
+                {refresh.error && <p role="alert">{refresh.error}</p>}
+              </div>
+            )}
           {!refresh &&
             !closed &&
             (stale || !hasAssessment || beforeDecision) &&
@@ -631,329 +1023,17 @@ export function GoalBrief({
                 ? "All saved checks are met"
                 : "No request for you is recorded"}
             </strong>
-            <p>
-              {checksMet
-                ? "There is no personal next step in this assessment."
-                : "The current position is above. You can review the team’s work below when you need more detail."}
-            </p>
           </section>
         )}
-      {!closed &&
-        (!checksMet || personalRequest) &&
-        (personalRequest || (!stale && !beforeDecision)) &&
-        ((hasAssessment && (focus || interventions.length > 0)) ||
-          waiting.length > 0) && (
-          <NextContainer
-            className={`brief-next-move${personalRequest ? "" : " brief-optional-next"}`}
-            aria-label={
-              personalRequest ? "Your next move" : "Optional next steps"
-            }
-          >
-            {!personalRequest && (
-              <summary>Explore next steps for this goal</summary>
-            )}
-            <span className="brief-next-icon" aria-hidden="true">
-              ↗
-            </span>
-            <div>
-              <h3>
-                {personalRequest ? "Your part" : "Ways to move this forward"}
-              </h3>
-              {waiting.length > 0 && decisionItems}
-              {interventions.length ? (
-                inlineReply ? (
-                  <>
-                    {interventions.map((intervention) => (
-                      <p
-                        key={`${intervention.conditionId}:${intervention.interventionIndex}`}
-                      >
-                        {intervention.reason}
-                      </p>
-                    ))}
-                    {feedback}
-                  </>
-                ) : (
-                  interventions.map((intervention) => (
-                    <div
-                      key={`${intervention.conditionId}:${intervention.interventionIndex}`}
-                    >
-                      <GoalInterventionDetails
-                        intervention={intervention}
-                        replySaved={
-                          replies(
-                            goal,
-                            gap,
-                            replyRequestKey(
-                              intervention.conditionId,
-                              intervention.interventionIndex,
-                            ),
-                          ).complete
-                        }
-                        updateMessage={goalAssessmentUpdate(goal, gap)?.message}
-                        onOpenSource={onOpenEvidence}
-                        onPrepare={() =>
-                          setFollowUpRequest({
-                            conditionId: intervention.conditionId,
-                            assessmentId: gap!.assessment_id!,
-                            interventionIndex: intervention.interventionIndex,
-                          })
-                        }
-                      />
-                    </div>
-                  ))
-                )
-              ) : waiting.length ? null : next ? (
-                <>
-                  <div className="brief-next-choice">
-                    <strong>
-                      {nextTitle && nextTitle.length > 160
-                        ? nextTitle.slice(0, 157) + "…"
-                        : nextTitle}
-                    </strong>
-                    <button
-                      className="brief-primary"
-                      aria-expanded={draftOpen}
-                      onClick={() => {
-                        setDraftOpen(!draftOpen);
-                        setCopyState("idle");
-                      }}
-                    >
-                      {draftOpen ? "Close review" : "Review next step"}
-                    </button>
-                  </div>
-                  {next && (
-                    <small className="brief-scope-note">
-                      {beforeDecision
-                        ? "This suggestion was saved before your decision. Review it against the choice you just recorded."
-                        : focus?.latest_next?.freshness === "historical" ||
-                            stale
-                          ? "Earlier proposal. Check the latest position before acting."
-                          : "A saved suggestion, not an assignment to you. Review who should take it forward."}
-                    </small>
-                  )}
-                </>
-              ) : (
-                <p className="brief-scope-note">
-                  {goal.standing !== "declared"
-                    ? "This is a proposed pursuit. Confirm that it is your Goal before asking for an action recommendation."
-                    : !hasAssessment || stale
-                      ? "A current assessment is needed before recommending a next move."
-                      : nextMatches && nextRun?.status === "failed"
-                        ? "The last attempt could not produce a next move. Your assessment is saved."
-                        : nextMatches && nextRun?.status === "indeterminate"
-                          ? "The last attempt needs review before continuing. Your assessment is saved."
-                          : nextMatches &&
-                              ["pending", "running"].includes(
-                                nextRun?.status ?? "",
-                              )
-                            ? "A next move is being prepared. Your assessment is saved."
-                            : nextMatches &&
-                                nextRun?.answer?.goal_next?.status === "no_next"
-                              ? "The assessment does not warrant a useful next commitment right now."
-                              : nextMatches &&
-                                  nextRun?.answer?.goal_next?.status ===
-                                    "insufficient_context"
-                                ? "More evidence is needed to recommend a useful next move."
-                                : "A next move has not been generated for this assessment yet."}
-                </p>
-              )}
-              {!waiting.length &&
-                !interventions.length &&
-                findNext &&
-                !beforeDecision &&
-                (!next || draftOpen) &&
-                hasAssessment &&
-                gap?.freshness === "current" &&
-                goal.standing === "declared" && (
-                  <div className="brief-refresh">
-                    <button
-                      className="brief-primary"
-                      disabled={findNext.pending || refresh?.pending}
-                      onClick={findNext.run}
-                    >
-                      {findNext.pending
-                        ? "Finding next move…"
-                        : next
-                          ? "Reconsider next move"
-                          : "Find next move"}
-                    </button>
-                    {findNext.error && <p role="alert">{findNext.error}</p>}
-                  </div>
-                )}
-              {!waiting.length &&
-                !interventions.length &&
-                draftOpen &&
-                next && (
-                  <div className="brief-draft">
-                    <strong>{nextTitle}</strong>
-                    <p>{nextWhy}</p>
-                    {nextCurrent && (
-                      <details>
-                        <summary>Prepare a message to share</summary>
-                        <label htmlFor="goal-update-draft">
-                          Proposed next move · edit before sharing
-                        </label>
-                        <textarea
-                          id="goal-update-draft"
-                          value={draft}
-                          onChange={(event) => {
-                            setEditedDraft(event.target.value);
-                            setCopyState("idle");
-                          }}
-                          rows={8}
-                        />
-                        <div>
-                          <button
-                            className="brief-primary"
-                            disabled={!draft.trim()}
-                            onClick={async () => {
-                              try {
-                                await navigator.clipboard.writeText(draft);
-                                setCopyState("copied");
-                                markDraftSafe();
-                              } catch {
-                                setCopyState("failed");
-                              }
-                            }}
-                          >
-                            Copy draft
-                          </button>
-                          <span role="status">
-                            {copyState === "copied"
-                              ? "Copied. Ready for you to share."
-                              : copyState === "failed"
-                                ? "Select the draft and copy it manually."
-                                : "This prepares a draft; nothing is sent."}
-                          </span>
-                        </div>
-                      </details>
-                    )}
-                  </div>
-                )}
-              {!waiting.length &&
-                draftOpen &&
-                next &&
-                nextCurrent &&
-                nextRun?.proposal_digest &&
-                !nextRun.acceptance &&
-                nextRun.owner_choice?.status !== "missing_requirements" &&
-                acceptNext && (
-                  <div className="brief-track-step">
-                    {confirmNext ? (
-                      <>
-                        <p>
-                          {next.type === "question"
-                            ? next.purpose === "owner_choice"
-                              ? "Open a request to review and record this choice?"
-                              : "Open this question for investigation in Fyralis?"
-                            : next.type === "goal"
-                              ? "Create and track this supporting goal?"
-                              : "Record this recommendation as adopted?"}{" "}
-                          This does not send a message or carry out the work.
-                        </p>
-                        <button
-                          onClick={(event) => {
-                            setConfirmNext(false);
-                            event.currentTarget
-                              .closest(".brief-track-step")
-                              ?.querySelector<HTMLElement>(
-                                "[data-track-trigger]",
-                              )
-                              ?.focus();
-                          }}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          className="brief-primary"
-                          disabled={acceptNext.pending}
-                          onClick={() => {
-                            acceptNext.run();
-                          }}
-                        >
-                          {acceptNext.pending ? "Saving…" : "Confirm step"}
-                        </button>
-                      </>
-                    ) : null}
-                    <button
-                      data-track-trigger
-                      disabled={acceptNext.pending}
-                      onClick={() => setConfirmNext(true)}
-                    >
-                      {next.type === "question"
-                        ? next.purpose === "owner_choice"
-                          ? "Review choice"
-                          : "Open question"
-                        : next.type === "goal"
-                          ? "Track supporting goal"
-                          : "Adopt recommendation"}
-                    </button>
-                    {acceptNext.error && <p role="alert">{acceptNext.error}</p>}
-                  </div>
-                )}
-              {nextCurrent &&
-                next?.type === "question" &&
-                next.purpose === "owner_choice" &&
-                nextRun?.owner_choice?.status === "missing_requirements" && (
-                  <p className="brief-scope-note">
-                    This choice cannot be opened yet:{" "}
-                    {nextRun.owner_choice.missing_requirements
-                      .map((item) => item.replaceAll("_", " "))
-                      .join(", ")}
-                    . No choice has been recorded.
-                  </p>
-                )}
-              {nextMatches && nextRun?.acceptance && (
-                <p
-                  className="brief-action-receipt"
-                  role="status"
-                  ref={stepReceiptRef}
-                  tabIndex={-1}
-                >
-                  {nextRun.acceptance.status === "inquiry"
-                    ? "Question opened for investigation."
-                    : ["goal", "reused_goal"].includes(
-                          nextRun.acceptance.status,
-                        )
-                      ? "Supporting goal recorded."
-                      : nextRun.acceptance.status === "rejected"
-                        ? "This suggestion was not accepted."
-                        : nextRun.acceptance.status === "owner_choice"
-                          ? nextRun.owner_choice?.status === "recorded"
-                            ? "Your choice is saved."
-                            : "A decision request is open. Review its options to record your choice."
-                          : "Recommendation saved."}{" "}
-                  {nextRun.acceptance.status === "recommendation_only"
-                    ? "Share the next step with the person taking it forward. Nothing has been sent."
-                    : "Nothing has been sent. The goal will reflect new evidence when reassessed."}
-                  {nextRun.acceptance.status === "owner_choice" &&
-                    nextRun.acceptance.destination_id && (
-                      <button
-                        onClick={() =>
-                          onOpenDecision(nextRun.acceptance!.destination_id!)
-                        }
-                      >
-                        Review decision request
-                      </button>
-                    )}
-                  {nextRun.acceptance.destination_id &&
-                    ["goal", "reused_goal"].includes(
-                      nextRun.acceptance.status,
-                    ) &&
-                    onOpenGoal && (
-                      <button
-                        onClick={() =>
-                          onOpenGoal(nextRun.acceptance!.destination_id!)
-                        }
-                      >
-                        Open supporting goal
-                      </button>
-                    )}
-                </p>
-              )}
-            </div>
-          </NextContainer>
-        )}
+      {!personalRequest && nextMove}
+
+      <GoalWorkLaunch
+        key={`${personId ?? "actor"}:${goal.goal_id}`}
+        goalId={goal.goal_id}
+        goalVersionId={goal.version_id}
+        next={nextRun ?? undefined}
+        onOpenWork={onOpenWork}
+      />
 
       {!inlineReply && feedback}
       {(hasAssessment || blockedWork.length > 0) && (
@@ -963,128 +1043,136 @@ export function GoalBrief({
           ref={checksRef}
           tabIndex={-1}
         >
-          <div className="brief-section-top">
-            <h3>
-              {beforeDecision
-                ? "Checks before your decision"
-                : stale
-                  ? "Earlier checks"
-                  : remainingConditions.length
-                    ? "What’s still needed"
-                    : "Completion checks"}
-            </h3>
-            <span className="brief-scope-note">
-              {satisfiedConditions.length} of {conditions.length} checks met
-              {stale ? " · earlier assessment" : ""}
-            </span>
-          </div>
-          {remainingConditions.length > 0 && (
-            <ol>
-              {remainingConditions.map((condition) => (
-                <li key={condition.condition_id} data-status={condition.status}>
-                  <span className="brief-step-mark" aria-hidden="true">
-                    {condition.status === "blocked" ? "!" : "○"}
-                  </span>
-                  <div className="brief-condition-content">
-                    <div className="brief-condition-heading">
-                      <strong>{condition.label}</strong>
-                      <small>
-                        {condition.status === "blocked"
-                          ? "Blocked"
-                          : condition.status === "unsatisfied"
-                            ? "Still needed"
-                            : "Needs verification"}
-                      </small>
-                    </div>
-                    <details>
-                      <summary>Why this status</summary>
-                      <p>{condition.summary}</p>
-                      {sources(condition.evidence_ids)}
-                    </details>
-                  </div>
-                  {!closed &&
-                    gap &&
-                    !beforeDecision &&
-                    personalRequest &&
-                    waiting.length === 0 &&
-                    interventions.length === 0 && (
-                      <button
-                        className="brief-condition-follow-up"
-                        aria-label={`Follow up on ${condition.label}`}
-                        onClick={() =>
-                          setFollowUpRequest({
-                            conditionId: condition.condition_id,
-                            assessmentId: gap.assessment_id!,
-                          })
-                        }
-                      >
-                        Follow up →
-                      </button>
-                    )}
-                </li>
-              ))}
-            </ol>
-          )}
-          {satisfiedConditions.length > 0 && (
-            <details className="brief-established">
-              <summary>
-                {satisfiedConditions.length}{" "}
-                {satisfiedConditions.length === 1 ? "check" : "checks"} met
-              </summary>
+          <details className="brief-check-list">
+            <summary className="brief-section-top">
+              <span>
+                {beforeDecision
+                  ? "Checks before your decision"
+                  : stale
+                    ? "Earlier checks"
+                    : remainingConditions.length
+                      ? "What’s still needed"
+                      : "Completion checks"}
+              </span>
+              <span className="brief-scope-note">
+                {satisfiedConditions.length} of {conditions.length} checks met
+                {openQuestions.length > 0
+                  ? ` · ${openQuestions.length} unconfirmed`
+                  : ""}
+                {stale ? " · earlier assessment" : ""}
+              </span>
+            </summary>
+            {remainingConditions.length > 0 && (
               <ol>
-                {satisfiedConditions.map((condition) => (
-                  <li key={condition.condition_id} data-status="satisfied">
+                {remainingConditions.map((condition) => (
+                  <li
+                    key={condition.condition_id}
+                    data-status={condition.status}
+                  >
                     <span className="brief-step-mark" aria-hidden="true">
-                      ✓
+                      {condition.status === "blocked" ? "!" : "○"}
                     </span>
-                    <div>
-                      <strong>{condition.label}</strong>
-                      <small>Met</small>
-                      <p>{condition.summary}</p>
-                      {sources(condition.evidence_ids)}
+                    <div className="brief-condition-content">
+                      <div className="brief-condition-heading">
+                        <strong>{condition.label}</strong>
+                        <small>
+                          {condition.status === "blocked"
+                            ? "Blocked"
+                            : condition.status === "unsatisfied"
+                              ? "Still needed"
+                              : "Needs verification"}
+                        </small>
+                      </div>
+                      <details>
+                        <summary>Why this status</summary>
+                        <p>{condition.summary}</p>
+                        {sources(condition.evidence_ids)}
+                      </details>
                     </div>
+                    {!closed &&
+                      gap &&
+                      !beforeDecision &&
+                      personalRequest &&
+                      waiting.length === 0 &&
+                      interventions.length === 0 && (
+                        <button
+                          className="brief-condition-follow-up"
+                          aria-label={`Follow up on ${condition.label}`}
+                          onClick={() =>
+                            setFollowUpRequest({
+                              conditionId: condition.condition_id,
+                              assessmentId: gap.assessment_id!,
+                            })
+                          }
+                        >
+                          Follow up →
+                        </button>
+                      )}
                   </li>
                 ))}
               </ol>
-            </details>
-          )}
-          {!conditions.length && (
-            <p className="brief-scope-note">
-              {achieved
-                ? "This goal was closed as achieved. See its record for the closure."
-                : "This assessment has not established completion conditions."}
-            </p>
-          )}
-          {blockedWork.length > 0 && (
-            <div className="brief-blocked-work" aria-label="Blocked work">
-              <h3>Blocked work</h3>
-              {blockedWork.map((work) => (
-                <article key={work.workstream_id}>
-                  <strong>{work.title}</strong>
-                  <p>{work.summary}</p>
-                </article>
-              ))}
-            </div>
-          )}
-          {!closed &&
-            gap &&
-            !beforeDecision &&
-            personalRequest &&
-            waiting.length === 0 &&
-            interventions.length === 0 &&
-            remainingConditions.length > 0 && (
-              <button
-                className="brief-condition-follow-up"
-                onClick={() =>
-                  setFollowUpRequest({
-                    conditionId: remainingConditions[0].condition_id,
-                    assessmentId: gap.assessment_id!,
-                  })
-                }
-              >
-                Draft a follow-up
-              </button>
             )}
+            {satisfiedConditions.length > 0 && (
+              <details className="brief-established">
+                <summary>
+                  {satisfiedConditions.length}{" "}
+                  {satisfiedConditions.length === 1 ? "check" : "checks"} met
+                </summary>
+                <ol>
+                  {satisfiedConditions.map((condition) => (
+                    <li key={condition.condition_id} data-status="satisfied">
+                      <span className="brief-step-mark" aria-hidden="true">
+                        ✓
+                      </span>
+                      <div>
+                        <strong>{condition.label}</strong>
+                        <small>Met</small>
+                        <p>{condition.summary}</p>
+                        {sources(condition.evidence_ids)}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+            {!conditions.length && (
+              <p className="brief-scope-note">
+                {achieved
+                  ? "This goal was closed as achieved. See its record for the closure."
+                  : "This assessment has not established completion conditions."}
+              </p>
+            )}
+            {blockedWork.length > 0 && (
+              <div className="brief-blocked-work" aria-label="Blocked work">
+                <h3>Blocked work</h3>
+                {blockedWork.map((work) => (
+                  <article key={work.workstream_id}>
+                    <strong>{work.title}</strong>
+                    <p>{work.summary}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+            {!closed &&
+              gap &&
+              !beforeDecision &&
+              personalRequest &&
+              waiting.length === 0 &&
+              interventions.length === 0 &&
+              remainingConditions.length > 0 && (
+                <button
+                  className="brief-condition-follow-up"
+                  onClick={() =>
+                    setFollowUpRequest({
+                      conditionId: remainingConditions[0].condition_id,
+                      assessmentId: gap.assessment_id!,
+                    })
+                  }
+                >
+                  Draft a follow-up
+                </button>
+              )}
+          </details>
           {!closed &&
             gap &&
             followUpRequest &&
@@ -1114,54 +1202,62 @@ export function GoalBrief({
         </section>
       )}
 
-      {focus && focus.execution_coverage.length > 0 && (
-        <details className="brief-recorded-work">
-          <summary>Work coverage for completion checks</summary>
-          {focus.execution_coverage.map((item) => (
-            <article key={item.gap_condition_id}>
-              <strong>{item.label}</strong>
-              <small>{item.coverage.replaceAll("_", " ")}</small>
-              {item.blocker_summary && <p>{item.blocker_summary}</p>}
-            </article>
-          ))}
-          <p className="brief-scope-note">
-            Coverage reflects explicitly connected work in the saved records.
-          </p>
-        </details>
-      )}
-      {focus && focus.workstreams.length > 0 && (
-        <details className="brief-recorded-work">
-          <summary>Recorded work · {focus.workstreams.length}</summary>
-          <p className="brief-scope-note">
-            Work recorded against this goal. Ownership and follow-up commitments
-            are not established by this view.
-          </p>
-          {focus.workstreams.map((work) => (
-            <article key={work.workstream_id}>
-              <strong>{work.title}</strong>
-              <small>
-                {work.status === "unknown"
-                  ? "Status not assessed"
-                  : work.status.replaceAll("_", " ")}
-              </small>
-              <p>{work.summary}</p>
-              {work.evolution_available && work.evolution.length > 0 && (
-                <details>
-                  <summary>View evolution</summary>
-                  {work.evolution.map((event) => (
-                    <div key={event.event_id}>
-                      <p>
-                        {event.summary} · {briefDate(event.occurred_at)}
-                      </p>
-                      {sources(event.evidence_ids, "Work source")}
-                    </div>
-                  ))}
-                </details>
-              )}
-            </article>
-          ))}
-        </details>
-      )}
+      {focus &&
+        (focus.execution_coverage.length > 0 ||
+          focus.workstreams.length > 0) && (
+          <details className="brief-recorded-work">
+            <summary>Work toward this goal</summary>
+            {focus && focus.execution_coverage.length > 0 && (
+              <section>
+                <h4>Completion coverage</h4>
+                {focus.execution_coverage.map((item) => (
+                  <article key={item.gap_condition_id}>
+                    <strong>{item.label}</strong>
+                    <small>{item.coverage.replaceAll("_", " ")}</small>
+                    {item.blocker_summary && <p>{item.blocker_summary}</p>}
+                  </article>
+                ))}
+                <p className="brief-scope-note">
+                  Coverage reflects explicitly connected work in the saved
+                  records.
+                </p>
+              </section>
+            )}
+            {focus && focus.workstreams.length > 0 && (
+              <section>
+                <h4>Recorded work · {focus.workstreams.length}</h4>
+                <p className="brief-scope-note">
+                  Work recorded against this goal. Ownership and follow-up
+                  commitments are not established by this view.
+                </p>
+                {focus.workstreams.map((work) => (
+                  <article key={work.workstream_id}>
+                    <strong>{work.title}</strong>
+                    <small>
+                      {work.status === "unknown"
+                        ? "Status not assessed"
+                        : work.status.replaceAll("_", " ")}
+                    </small>
+                    <p>{work.summary}</p>
+                    {work.evolution_available && work.evolution.length > 0 && (
+                      <details>
+                        <summary>View evolution</summary>
+                        {work.evolution.map((event) => (
+                          <div key={event.event_id}>
+                            <p>
+                              {event.summary} · {briefDate(event.occurred_at)}
+                            </p>
+                            {sources(event.evidence_ids, "Work source")}
+                          </div>
+                        ))}
+                      </details>
+                    )}
+                  </article>
+                ))}
+              </section>
+            )}
+          </details>
+        )}
 
       {goal.superseded_by_goal_id && onOpenGoal && (
         <button

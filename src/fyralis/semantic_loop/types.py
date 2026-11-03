@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol
 
-from pydantic import Field, TypeAdapter, field_serializer, model_validator
+from pydantic import Field, JsonValue, TypeAdapter, field_serializer, model_validator
 
 from fyralis.foundation import (
     Contract,
@@ -416,6 +416,18 @@ class AnswerSegment(Contract):
         return self
 
 
+class WorkflowControlProposal(Contract):
+    """Current-message proposal; native receipt custody and review checks remain authoritative."""
+
+    operation: Literal[
+        "answer", "revise_case", "revise_method", "approve_trial", "save_method", "cancel"
+    ]
+    authoring_id: Annotated[str, Field(min_length=1, max_length=200)]
+    expected_revision: Annotated[int, Field(ge=1)]
+    target_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    passage: Annotated[str, Field(min_length=1, max_length=4000)]
+
+
 class MessageInterpretation(Contract):
     """A proposed interpretation of the current user message, never write authority."""
 
@@ -430,8 +442,13 @@ class MessageInterpretation(Contract):
     work_passage: Annotated[str, Field(min_length=1, max_length=4000)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
-    work_kind: Literal["execute", "build_tool", "learn_demonstration", "maintain_outcome"] | None = Field(
-        default=None, exclude_if=lambda value: value is None
+    work_kind: (
+        Literal["execute", "build_tool", "learn_demonstration", "maintain_outcome"] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    work_values: dict[Annotated[str, Field(min_length=1, max_length=200)], JsonValue] = Field(
+        default_factory=dict,
+        max_length=64,
+        exclude_if=lambda value: not value,
     )
     work_control: Literal["cancel", "resume", "reply", "steer"] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -439,30 +456,59 @@ class MessageInterpretation(Contract):
     work_id: Annotated[str, Field(min_length=1, max_length=200)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    workflow_control: WorkflowControlProposal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "MessageInterpretation":
+        if self.workflow_control is not None and (
+            self.work_outcome is not None
+            or self.work_control is not None
+            or self.work_values
+            or self.report_kind != "none"
+            or self.action is not None
+        ):
+            raise ValueError(
+                "Workflow teaching controls cannot also perform another native operation"
+            )
         if self.work_control is not None:
             if (
                 self.work_id is None
                 or self.work_passage is None
                 or self.work_outcome is not None
                 or self.work_kind is not None
+                or self.work_values
             ):
-                raise ValueError("Work control requires exact work identity and verbatim instruction")
+                raise ValueError(
+                    "Work control requires exact work identity and verbatim instruction"
+                )
         elif self.work_id is not None:
             raise ValueError("Only work control references an existing work identity")
         elif sum(
             value is not None for value in (self.work_outcome, self.work_passage, self.work_kind)
         ) not in {0, 3}:
             raise ValueError("A work proposal requires outcome, verbatim command and kind")
+        if self.work_values and self.work_outcome is None:
+            raise ValueError("Only a work proposal can propose typed input values")
+        if (
+            len(
+                json.dumps(
+                    self.work_values, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+                ).encode()
+            )
+            > 64000
+        ):
+            raise ValueError("Proposed work input values exceed the native preparation boundary")
         if (self.report_kind != "none") != bool(self.report_passages):
             raise ValueError("Only a report has verbatim current-message passages")
         return self
 
 
 class AnswerOutcome(Contract):
-    message_interpretation: MessageInterpretation | None = Field(default=None, exclude_if=lambda v: v is None)
+    message_interpretation: MessageInterpretation | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     segments: Annotated[tuple[AnswerSegment, ...], Field(min_length=1)]
@@ -490,7 +536,9 @@ class AbstainCall(Contract):
 
 
 class AnswerCall(Contract):
-    message_interpretation: MessageInterpretation | None = Field(default=None, exclude_if=lambda v: v is None)
+    message_interpretation: MessageInterpretation | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     tool: Literal["answer"] = "answer"
@@ -1465,9 +1513,7 @@ class SemanticExecutionConfig(Contract):
     )
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = (
-        "semantic-state-backed-answering-v85-period-topic-coverage"
-    )
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v85-period-topic-coverage"
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

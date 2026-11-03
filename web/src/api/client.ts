@@ -23,6 +23,7 @@ let csrfToken: string | undefined;
 let sessionActor: string | null = null;
 let sessionKnown = false;
 let sessionEpoch = 0;
+export const currentSessionVersion = () => sessionEpoch;
 
 function bindSession(session: ProductSession, newLogin = false) {
   const actor = session.actor_object_id ?? null;
@@ -45,7 +46,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, init?: RequestInit, retryCsrf = true): Promise<T> {
+export async function request<T>(
+  path: string,
+  init?: RequestInit,
+  retryCsrf = true,
+): Promise<T> {
   const method = (init?.method ?? "GET").toUpperCase();
   const requestEpoch = sessionEpoch;
   const requestActor = sessionActor;
@@ -61,7 +66,15 @@ export async function request<T>(path: string, init?: RequestInit, retryCsrf = t
   const body = await response
     .json()
     .catch(() => ({ error: "invalid_response" }));
-  if (!response.ok && response.status === 403 && body.error === "csrf_required" && retryCsrf && method !== "GET" && method !== "HEAD" && path !== "/session") {
+  if (
+    !response.ok &&
+    response.status === 403 &&
+    body.error === "csrf_required" &&
+    retryCsrf &&
+    method !== "GET" &&
+    method !== "HEAD" &&
+    path !== "/session"
+  ) {
     if (requestEpoch !== sessionEpoch || requestActor !== sessionActor)
       throw new ApiError(401, "session_changed");
     // Another tab can refresh the shared cookie before this tab's CSRF value.
@@ -69,7 +82,11 @@ export async function request<T>(path: string, init?: RequestInit, retryCsrf = t
     const current = await request<ProductSession>("/session", undefined, false);
     const changed = (current.actor_object_id ?? null) !== sessionActor;
     bindSession(current);
-    if (changed || requestEpoch !== sessionEpoch || requestActor !== sessionActor)
+    if (
+      changed ||
+      requestEpoch !== sessionEpoch ||
+      requestActor !== sessionActor
+    )
       throw new ApiError(401, "session_changed");
     return request<T>(path, init, false);
   }
@@ -115,7 +132,9 @@ function saveAskRequest(id: string) {
 function clearAskRecovery() {
   clearSavedAskRequest();
   Object.keys(sessionStorage)
-    .filter((key) => key === pendingAskKey || key.startsWith(`${pendingAskKey}:`))
+    .filter(
+      (key) => key === pendingAskKey || key.startsWith(`${pendingAskKey}:`),
+    )
     .forEach((key) => sessionStorage.removeItem(key));
 }
 
@@ -150,12 +169,20 @@ async function finishAsk(
     if (answer.status === "failed")
       throw new ApiError(422, "answer_unavailable");
     if (answer.status === "cancelled") throw new ApiError(409, "ask_cancelled");
-    if (saveWork && (answer.work || answer.message_receipt?.work))
+    if (
+      saveWork &&
+      (answer.work ||
+        answer.message_receipt?.work ||
+        answer.message_receipt?.workflow)
+    )
       saveAskRequest(answer.conversation_id);
     return answer;
   } catch (error) {
     if (currentSession() && error instanceof ApiError) {
-      if ([400, 401, 403, 404, 409, 422].includes(error.status) && ownsPending())
+      if (
+        [400, 401, 403, 404, 409, 422].includes(error.status) &&
+        ownsPending()
+      )
         sessionStorage.removeItem(key);
       if (error.status === 401) clearSavedAskRequest(requestId);
     }
@@ -277,11 +304,22 @@ export function mergeCompanyPages(
 }
 
 export const api = {
-  readWork: (id: string) => request<{work: WorkFrame}>(`/work/${encodeURIComponent(id)}`),
-  controlWork: (id: string, command: {command_id: string; expected_version: number;
-    kind: "cancel" | "resume" | "reply" | "steer" | "reconcile"; message: string; wait_key: string | null}) =>
-    request<{work: WorkFrame}>(`/work/${encodeURIComponent(id)}/control`, {
-      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(command),
+  readWork: (id: string) =>
+    request<{ work: WorkFrame }>(`/work/${encodeURIComponent(id)}`),
+  controlWork: (
+    id: string,
+    command: {
+      command_id: string;
+      expected_version: number;
+      kind: "cancel" | "resume" | "reply" | "steer" | "reconcile";
+      message: string;
+      wait_key: string | null;
+    },
+  ) =>
+    request<{ work: WorkFrame }>(`/work/${encodeURIComponent(id)}/control`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(command),
     }),
 
   personalGoals: (signal?: AbortSignal) =>
@@ -321,6 +359,7 @@ export const api = {
       message_context?: string;
       goal_version_id?: string;
       state_entry_version_id?: string;
+      work_id?: string;
       visual_type?: "model_diff" | "goal_attention";
       action?:
         | { type: "set_goal_pin"; pinned: boolean }

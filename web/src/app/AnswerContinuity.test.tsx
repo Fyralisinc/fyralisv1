@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {render, screen, within, waitFor } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createPreviewApi } from "../preview/api";
@@ -30,7 +30,7 @@ describe("answer to goal continuity", () => {
         onOpen={onOpen}
       />,
     );
-    const links = screen.getAllByRole("button");
+    const links = screen.getAllByRole("button", { hidden: true });
     expect(links).toHaveLength(3);
     expect(links[0]).toBeVisible();
     expect(links[1]).toBeVisible();
@@ -74,13 +74,15 @@ describe("answer to goal continuity", () => {
       </QueryClientProvider>,
     );
     await user.click(
-      (await screen.findAllByRole("button", { name: /Ask about your company/ }))[0],
+      (
+        await screen.findAllByRole("button", { name: /Ask about your company/ })
+      )[0],
     );
     await user.type(
       screen.getByRole("textbox", { name: "Ask Fyralis" }),
       "What needs my attention first?{Enter}",
     );
-    const result = await screen.findByRole("region", { name: "Ask result" });
+    const result = await screen.findByRole("main", { name: "Ask result" });
     const open = within(result).getByRole("button", {
       name: "Open goal from answer: Keep Acme’s renewal on track",
     });
@@ -96,9 +98,10 @@ describe("answer to goal continuity", () => {
     expect(result).not.toBeVisible();
     await user.click(
       await screen.findByRole("button", {
-        name: "Open request: Review Maya’s recovery commitments before the October 20 renewal call.",
+        name: "Review details: Review Maya’s recovery commitments before the October 20 renewal call.",
       }),
     );
+    await user.click(screen.getByText("Draft a message", { exact: true }));
     await user.clear(
       screen.getByRole("textbox", { name: "Follow-up message" }),
     );
@@ -106,28 +109,35 @@ describe("answer to goal continuity", () => {
       screen.getByRole("textbox", { name: "Follow-up message" }),
       "Maya, can we review the recovery commitments?",
     );
+    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: /Return to answer/ }));
     expect(result).toBeVisible();
     await waitFor(() => expect(open).toHaveFocus());
-    const anotherQuestion = within(result).getByRole("button", {
-      name: /Ask another question/,
+    const followUp = within(result).getByRole("textbox", {
+      name: "Ask Fyralis",
     });
-    await user.click(anotherQuestion);
-    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
-    await waitFor(() => expect(anotherQuestion).toHaveFocus());
-    expect(screen.getByRole("region", { name: "Ask result" })).toBe(result);
+    await user.click(followUp);
+    expect(followUp).toHaveFocus();
+    expect(screen.queryByRole("dialog", { name: "Ask Fyralis" })).toBeNull();
+    expect(screen.getByRole("main", { name: "Ask result" })).toBe(result);
     await user.click(open);
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Review details: Review Maya’s recovery commitments before the October 20 renewal call.",
+      }),
+    );
     expect(
       screen.getByRole("textbox", { name: "Follow-up message" }),
     ).toHaveValue("Maya, can we review the recovery commitments?");
     expect(
       fetch.mock.calls.filter(([path]) => String(path) === "/api/ask"),
     ).toHaveLength(1);
+    await user.keyboard("{Escape}");
     await user.click(
       screen.getByRole("button", { name: "Dismiss saved answer" }),
     );
     expect(
-      screen.queryByRole("region", { name: "Ask result", hidden: true }),
+      screen.queryByRole("main", { name: "Ask result", hidden: true }),
     ).toBeNull();
     expect(screen.getByRole("main", { name: "Goal detail" })).toBeVisible();
   });

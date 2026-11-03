@@ -215,9 +215,48 @@ from fyralis.app.capability_execution import (
     CapabilityExecutionService,
     StepTool,
 )
+from fyralis.app.company_work_installation import CompanyWorkInstallation
+from fyralis.app.condition_observer import (
+    ConditionEvidenceObserver,
+    ConditionProbe,
+    ConditionReading,
+    ConditionSource,
+)
 from fyralis.app.demonstrations import (
     DemoArtifact,
+    DemonstrationBasis,
     DemonstrationImport,
     DemonstrationService,
     DemoStep,
+    TeachingCapture,
+    TeachingStep,
 )
+from fyralis.app.improvement import (
+    AdoptionFact,
+    EvaluationManifest,
+    EvaluationSources,
+    ImprovementResult,
+    ImprovementService,
+    NativeMeasurement,
+    ProgramVersion,
+)
+from fyralis.app.work_artifacts import WorkArtifactService
+
+__all__ += [
+    "AdoptionFact",
+    "CompanyWorkInstallation",
+    "ConditionEvidenceObserver",
+    "ConditionProbe",
+    "ConditionReading",
+    "ConditionSource",
+    "DemonstrationBasis",
+    "EvaluationManifest",
+    "EvaluationSources",
+    "ImprovementResult",
+    "ImprovementService",
+    "NativeMeasurement",
+    "ProgramVersion",
+    "TeachingCapture",
+    "TeachingStep",
+    "WorkArtifactService",
+]
