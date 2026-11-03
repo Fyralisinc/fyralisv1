@@ -179,6 +179,7 @@ def test_aggregate_capability_binds_restarted_operator_store(connection_factory)
         data_sources=cast(Any, object()),
         page_authorization=restarted.load_page,
         data_source_authorization=restarted.load_data_source,
+        source_registrar=lambda _authority: None,
     )
     installation = _installation(authority)
 

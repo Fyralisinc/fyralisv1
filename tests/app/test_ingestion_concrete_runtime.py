@@ -27,6 +27,9 @@ from fyralis.connectors.runtime import (
     S3RawObjectStoreConfig,
     ingestion_topic_v1,
 )
+from fyralis.foundation import FrozenClock
+
+RUNTIME_CLOCK = FrozenClock(datetime(2026, 11, 3, tzinfo=UTC))
 
 
 def _environment(role: RuntimeRole, *, enabled: bool) -> dict[str, str]:
@@ -102,6 +105,11 @@ def _evidence_configuration() -> EvidenceCoordinatorRuntimeConfigV1:
 def _notion_aggregate_configuration() -> NotionAggregateRuntimeConfigV1:
     return NotionAggregateRuntimeConfigV1(
         raw_consumer_kafka=_kafka("notion-aggregate-consumer"),
+        raw_objects=S3RawObjectStoreConfig(
+            bucket="fyralis-v1-raw",
+            region="us-east-1",
+            retention_class="raw-30d",
+        ),
         consumer_group_id="fyralis-notion-aggregate-v1",
         database_connect_timeout_seconds=7,
     )
@@ -120,7 +128,7 @@ def test_disabled_notion_aggregate_validates_without_constructing_or_reading_sec
         configuration=_notion_aggregate_configuration(),
         raw_transport_password=forbidden,
         database_url=forbidden,
-        capability=forbidden,  # type: ignore[arg-type]
+        clock=RUNTIME_CLOCK,
         shutdown_requested=lambda: True,
         idle_wait=lambda: None,
         readiness=lambda: True,
@@ -169,15 +177,35 @@ def test_notion_aggregate_runtime_constructs_exact_raw_topic_and_closes(
         def __call__(self):
             raise AssertionError("immediate shutdown must not query PostgreSQL")
 
+    class Objects:
+        def __init__(self, configuration: S3RawObjectStoreConfig) -> None:
+            events.append(("objects", configuration.bucket))
+
+        def check_ready(self) -> None:
+            events.append("objects-ready")
+
+        def close(self) -> None:
+            events.append("close-objects")
+
     monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
     monkeypatch.setattr("fyralis.app.ingestion_runtime.PostgresConnectionFactoryV1", Database)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", Objects)
+    monkeypatch.setattr(
+        "fyralis.app.ingestion_runtime.build_persisted_notion_aggregate_capability",
+        lambda connect, *, objects, clock: (
+            events.append(
+                ("capability", connect.__class__.__name__, objects.__class__.__name__, clock)
+            )
+            or object()
+        ),
+    )
 
     process = compose_concrete_notion_aggregate_role_process(
         _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=True),
         configuration=_notion_aggregate_configuration(),
         raw_transport_password=lambda: "raw-secret",
         database_url=lambda: "postgresql://synthetic@db/fyralis",
-        capability=object(),  # type: ignore[arg-type]
+        clock=RUNTIME_CLOCK,
         shutdown_requested=lambda: True,
         idle_wait=lambda: None,
         readiness=lambda: True,
@@ -193,8 +221,12 @@ def test_notion_aggregate_runtime_constructs_exact_raw_topic_and_closes(
             "fyralis-notion-aggregate-v1",
             "raw-secret",
         ),
+        ("objects", "fyralis-v1-raw"),
+        ("capability", "Database", "Objects", RUNTIME_CLOCK),
         "kafka-ready",
+        "objects-ready",
         "database-ready",
+        "close-objects",
         "close-consumer",
     ]
 
@@ -215,7 +247,7 @@ def test_notion_aggregate_requires_raw_transport_secret_before_resource_construc
             configuration=_notion_aggregate_configuration(),
             raw_transport_password=lambda: password,
             database_url=forbidden,
-            capability=object(),  # type: ignore[arg-type]
+            clock=RUNTIME_CLOCK,
             shutdown_requested=lambda: True,
             idle_wait=lambda: None,
             readiness=lambda: True,
@@ -234,10 +266,18 @@ def test_notion_aggregate_rolls_back_consumer_when_database_factory_fails(
         def close(self) -> None:
             events.append("close-consumer")
 
+    class Objects:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            events.append("objects")
+
+        def close(self) -> None:
+            events.append("close-objects")
+
     def fail_database(*_args: object, **_kwargs: object) -> Any:
         raise RuntimeError("database factory failed")
 
     monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", Objects)
     monkeypatch.setattr("fyralis.app.ingestion_runtime.PostgresConnectionFactoryV1", fail_database)
 
     with pytest.raises(RuntimeError, match="database factory failed"):
@@ -246,13 +286,13 @@ def test_notion_aggregate_rolls_back_consumer_when_database_factory_fails(
             configuration=_notion_aggregate_configuration(),
             raw_transport_password=lambda: "raw-secret",
             database_url=lambda: "postgresql://synthetic@db/fyralis",
-            capability=object(),  # type: ignore[arg-type]
+            clock=RUNTIME_CLOCK,
             shutdown_requested=lambda: True,
             idle_wait=lambda: None,
             readiness=lambda: True,
         )
 
-    assert events == ["consumer", "close-consumer"]
+    assert events == ["consumer", "objects", "close-objects", "close-consumer"]
 
 
 def test_disabled_role_validates_settings_without_constructing_or_reading_secrets(

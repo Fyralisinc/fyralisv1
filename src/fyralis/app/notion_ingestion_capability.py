@@ -27,6 +27,9 @@ DataSourceAuthorizationLoader = Callable[
     [NotionDataSourceAuthorityV1, str],
     tuple[PrincipalContext, DocumentEntitlement],
 ]
+NotionSourceRegistrar = Callable[
+    [NotionInstallationAuthorityV1 | NotionDataSourceAuthorityV1], None
+]
 
 
 class NotionAuthorityStore(Protocol):
@@ -44,6 +47,7 @@ class NotionV3AggregateCapability:
     data_sources: NotionDataSourceIngestionService
     page_authorization: PageAuthorizationLoader
     data_source_authorization: DataSourceAuthorizationLoader
+    source_registrar: NotionSourceRegistrar
 
     def project_page(
         self,
@@ -61,6 +65,7 @@ class NotionV3AggregateCapability:
         if canonical_page_id not in {item.page_id for item in authority.selected_pages}:
             raise ValueError("Notion page is outside current authority")
         entitlement, principal = self.page_authorization(authority, canonical_page_id)
+        self.source_registrar(authority)
         return self.pages.project_latest(
             installation=installation,
             authority=authority,
@@ -91,6 +96,7 @@ class NotionV3AggregateCapability:
         }:
             raise ValueError("Notion data source is outside current authority")
         principal, entitlement = self.data_source_authorization(authority, canonical_data_source_id)
+        self.source_registrar(authority)
         return self.data_sources.project_latest(
             installation=installation,
             authority=authority,

@@ -13863,3 +13863,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   PostgreSQL/pgvector proof binds the persisted installation, typed authority and operator store;
   a failed acknowledgement followed by a fresh process leaves Evidence and append-receipt counts
   unchanged and then commits the pending-grounding broker receipt.
+
+## DEC-20261103-537 — Compose one persisted Notion aggregate capability graph
+
+- Status: accepted for the provider-free C17-backbone-notion-aggregate-composition-local boundary
+  under the requesting project/change owner's standing authorization on 2026-11-03. CLI/Helm
+  activation, live Notion, ACL synchronization, route release, models and Think remain unapproved.
+- Context: the concrete trigger adapter could construct Kafka and PostgreSQL but still accepted an
+  injected aggregate capability, leaving S3 custody, acquisition state, typed authority, operator
+  authorization, Evidence, Objects and document projection without one executable ownership
+  boundary. Page and data-source logical installations also share one Notion workspace source
+  instance and must not independently invent different canonical source semantics.
+- Decision: build the aggregate capability from one bounded PostgreSQL connection factory, one raw
+  object reader and one clock. Reuse the existing acquisition, authority, authorization, Evidence,
+  Object and document-projection implementations. Register one descriptor-version-1 Notion source
+  descriptor keyed by tenant and workspace source instance only after current authority and exact
+  resource authorization have succeeded, and before canonical projection. Page and data-source
+  installation kind, generation and selected resource do not alter that descriptor.
+- Consequences: the deployment-unbound adapter now owns a complete provider-free dependency graph,
+  gates readiness on Kafka, S3 and PostgreSQL, and closes partial construction in reverse order.
+  Conflicting persisted descriptor bytes fail before projection. This does not activate a process,
+  contact Notion, broaden authorization, release a route or introduce another canonical writer.
+- Evidence: focused tests prove stable cross-kind descriptors, authority/authorization/registration/
+  projection order, fail-closed descriptor conflict, exact dependency construction, readiness and
+  cleanup. The existing disposable-PostgreSQL page/restart proof now uses the builder and reaches
+  the same idempotent aggregate transaction without caller-side descriptor registration.

@@ -16,8 +16,10 @@ from fyralis.app.ingestion_composition import (
     compose_evidence_coordinator_role_process,
     compose_raw_normalizer_role_process,
 )
+from fyralis.app.notion_aggregate_composition import (
+    build_persisted_notion_aggregate_capability,
+)
 from fyralis.app.notion_aggregate_worker import (
-    NotionAggregateCapability,
     PostgresNotionAcquisitionInstallationLoader,
     compose_notion_aggregate_role_process,
 )
@@ -32,7 +34,7 @@ from fyralis.connectors import (
     S3RawObjectStoreConfig,
     ingestion_topic_v1,
 )
-from fyralis.foundation import Contract
+from fyralis.foundation import Clock, Contract
 
 SecretValueLoader = Callable[[], str | None]
 DatabaseUrlLoader = Callable[[], str]
@@ -55,6 +57,7 @@ class EvidenceCoordinatorRuntimeConfigV1(Contract):
 
 class NotionAggregateRuntimeConfigV1(Contract):
     raw_consumer_kafka: KafkaRuntimeConfig
+    raw_objects: S3RawObjectStoreConfig
     consumer_group_id: str = Field(pattern=_RUNTIME_ID)
     database_connect_timeout_seconds: int = Field(default=10, ge=1, le=300)
 
@@ -234,7 +237,7 @@ def compose_concrete_notion_aggregate_role_process(
     configuration: NotionAggregateRuntimeConfigV1,
     raw_transport_password: SecretValueLoader,
     database_url: DatabaseUrlLoader,
-    capability: NotionAggregateCapability,
+    clock: Clock,
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
@@ -257,11 +260,20 @@ def compose_concrete_notion_aggregate_role_process(
             ),
         )
         resources.callback(consumer.close)
+        objects = S3RawObjectStore(configuration.raw_objects)
+        resources.callback(objects.close)
         connect = PostgresConnectionFactoryV1(
             database_url,
             connect_timeout_seconds=configuration.database_connect_timeout_seconds,
         )
-        dependencies = _StartupDependencyReadinessV1((consumer.check_ready, connect.check_ready))
+        capability = build_persisted_notion_aggregate_capability(
+            connect,
+            objects=objects,
+            clock=clock,
+        )
+        dependencies = _StartupDependencyReadinessV1(
+            (consumer.check_ready, objects.check_ready, connect.check_ready)
+        )
         return compose_notion_aggregate_role_process(
             environment,
             consumer=consumer,

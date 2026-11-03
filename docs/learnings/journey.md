@@ -59,9 +59,11 @@ dated journey entries are append-only and preserve what happened, including mist
   transaction returns. The first opening boundary is the sole benign not-ready state; every other
   conflict remains fail-closed. A failed broker acknowledgement and fresh-process replay leave
   canonical Evidence counts unchanged. A strict deployment-unbound concrete adapter can now
-  construct one raw-Notion Kafka consumer group plus the bounded PostgreSQL installation loader,
-  with readiness and cleanup enforced. The aggregate capability is still injected, and CLI/Helm
-  binding is absent.
+  construct one raw-Notion Kafka consumer group, one raw-object reader and one bounded PostgreSQL
+  dependency graph for acquisition, authority, operator authorization, Evidence, Objects and the
+  aggregate document projector. The stable workspace source descriptor is registered only after
+  current authority and resource authorization succeed. Readiness and reverse-order cleanup cover
+  Kafka, S3 and PostgreSQL. CLI/Helm binding remains absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26468,3 +26470,36 @@ pass. A database-backed aggregate restart proof remains green from the preceding
 mypy and affected-file Ruff checks pass. `decisions.md`, `todo.md` and `learnings.md` are unchanged:
 this is the already-accepted DEC-536 transport binding, no deferral changed, and no new reusable
 lesson was required.
+
+## 2026-11-03 — Notion aggregate adapters now own the complete persisted capability
+
+The deployment-unbound Notion adapter no longer accepts a caller-assembled aggregate capability.
+It creates one raw-object reader and uses one bounded PostgreSQL connection factory to construct
+the existing acquisition, typed-authority, resource-authorization, Evidence, Object and aggregate
+document services. One stable workspace-level Notion source descriptor is registered only after
+the current installation authority and exact selected-resource authorization succeed, but before
+canonical projection. Page and data-source logical installations sharing a source instance
+therefore cannot drift into different source semantics.
+
+Lifecycle accounting:
+
+- Added: one persisted aggregate-capability builder, one stable Notion source-descriptor function
+  and focused descriptor/composition/order tests.
+- Modified: the concrete adapter now owns S3 custody access and the complete aggregate capability;
+  readiness covers Kafka, S3 and PostgreSQL, and partial construction closes in reverse order.
+- Superseded: caller injection of a preassembled capability at the concrete adapter boundary. The
+  lower-level capability and worker injection seams remain the provider-free test core.
+- Preserved: all existing V3 custody, authority, operator assignments, canonical candidate bytes,
+  command IDs, Evidence/Object transaction, historical migrations and receipts.
+- Retired or deleted: no historical artifact or compatibility reader. No second writer remains.
+- No change: CLI/Helm commands, live Notion access, credentials, ACL synchronization, route release,
+  models or Think.
+- Remaining: deployed activation and live/provider qualification remain behind their explicit
+  gates; TODO-20261103-094 still owns any later multi-user authorization replacement.
+
+The 48-test aggregate composition, capability, authorization, restart, worker and concrete-runtime
+selection passes against a disposable PostgreSQL/pgvector database. The 41-test architecture,
+contract-snapshot, shared-composition and release-build selection also passes. Affected-file Ruff
+and strict mypy over 381 source files pass. No provider credential, external service, model call or
+production infrastructure was used. `todo.md` and `learnings.md` are unchanged because no deferral
+changed and this boundary applies the existing fail-closed authority and owned-resource lessons.

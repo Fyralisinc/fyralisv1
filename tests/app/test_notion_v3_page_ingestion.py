@@ -9,13 +9,15 @@ from types import SimpleNamespace
 import pytest
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.notion_aggregate_composition import (
+    build_persisted_notion_aggregate_capability,
+)
 from fyralis.app.notion_aggregate_worker import (
     PostgresNotionAcquisitionInstallationLoader,
     compose_notion_aggregate_role_process,
 )
 from fyralis.app.notion_documents import NotionDocumentProjectionService
 from fyralis.app.notion_ingestion import NotionPageIngestionService
-from fyralis.app.notion_ingestion_capability import NotionV3AggregateCapability
 from fyralis.app.notion_installation_authority import (
     PostgresNotionInstallationAuthorityStore,
     notion_authority_digest_v1,
@@ -44,8 +46,6 @@ from fyralis.evidence import (
     DocumentEntitlement,
     EntitlementCapability,
     EvidenceLedger,
-    RevisionCapability,
-    SourceDescriptor,
 )
 from fyralis.foundation import AccessLabel, FrozenClock, PrincipalContext, PrincipalId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
@@ -226,18 +226,6 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
     capture("page/page-root/metadata", "page.json", "notion_page_metadata", index=4)
 
     evidence = EvidenceLedger(connection_factory, clock=FrozenClock(NOW + timedelta(seconds=1)))
-    evidence.register_source(
-        SourceDescriptor(
-            tenant_id=tenant,
-            source_instance_id=authority.source_instance_id,
-            descriptor_version=1,
-            source_type="notion",
-            semantic_role="company knowledge document",
-            authority_notes="provider-free governed Notion capture",
-            freshness_notes="complete revision-consistent page inventory",
-            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
-        )
-    )
     principal = PrincipalContext(
         tenant_id=tenant,
         principal_id=PrincipalId("notion-reader"),
@@ -264,12 +252,10 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         observed_at=NOW + timedelta(seconds=1),
     )
 
-    capability = NotionV3AggregateCapability(
-        authority_store=authority_store,
-        pages=service,
-        data_sources=SimpleNamespace(),
-        page_authorization=authorization_store.load_page,
-        data_source_authorization=authorization_store.load_data_source,
+    capability = build_persisted_notion_aggregate_capability(
+        connection_factory,
+        objects=objects,
+        clock=FrozenClock(NOW + timedelta(seconds=1)),
     )
     assertion = AuthorityAssertionV1(
         tenant_id=tenant,

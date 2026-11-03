@@ -131,6 +131,7 @@ def test_page_capability_reloads_authority_and_authorization_before_projection()
             events.append(("authorize-page", loaded, page_id)) or (_entitlement(), _principal())
         ),
         data_source_authorization=lambda _loaded, _data_source_id: (_principal(), {}),
+        source_registrar=lambda loaded: events.append(("register-source", loaded)),
     )
     installation = _installation()
     assertion = _assertion()
@@ -146,6 +147,7 @@ def test_page_capability_reloads_authority_and_authorization_before_projection()
     assert events == [
         ("load-authority", assertion),
         ("authorize-page", authority, "page-atlas"),
+        ("register-source", authority),
         (
             "project-page",
             {
@@ -186,6 +188,7 @@ def test_data_source_capability_inherits_one_resource_entitlement_for_rows() -> 
             _principal(),
             entitlement,
         ),
+        source_registrar=lambda loaded: calls.append({"registered": loaded}),
     )
     installation = _installation(installation_id="notion-data-sources")
 
@@ -195,13 +198,14 @@ def test_data_source_capability_inherits_one_resource_entitlement_for_rows() -> 
         data_source_id="data-source-atlas",
     ) == (receipt,)
     assert calls == [
+        {"registered": authority},
         {
             "installation": installation,
             "authority": authority,
             "data_source_id": "data-source-atlas",
             "entitlements": entitlement,
             "principal": _principal(),
-        }
+        },
     ]
 
 
@@ -216,6 +220,7 @@ def test_capability_rejects_untrusted_identity_before_authority_or_access_lookup
         data_sources=cast(Any, Forbidden()),
         page_authorization=cast(Any, Forbidden()),
         data_source_authorization=cast(Any, Forbidden()),
+        source_registrar=cast(Any, Forbidden()),
     )
 
     with pytest.raises(ValueError, match="installation identity"):
@@ -245,6 +250,7 @@ def test_capability_rejects_inactive_authority_before_access_lookup() -> None:
         data_sources=cast(Any, forbidden),
         page_authorization=forbidden,
         data_source_authorization=forbidden,
+        source_registrar=forbidden,
     )
 
     with pytest.raises(ValueError, match="inactive"):
@@ -274,6 +280,7 @@ def test_capability_rejects_mismatched_loaded_authority_before_access_lookup() -
         data_sources=cast(Any, forbidden),
         page_authorization=forbidden,
         data_source_authorization=forbidden,
+        source_registrar=forbidden,
     )
 
     with pytest.raises(ValueError, match="loaded authority identity"):
@@ -282,3 +289,47 @@ def test_capability_rejects_mismatched_loaded_authority_before_access_lookup() -
             assertion=_assertion(),
             page_id="page-atlas",
         )
+
+
+def test_capability_requires_source_registration_after_authorization_before_projection() -> None:
+    authority = _page_authority()
+    events: list[str] = []
+
+    class Store:
+        def load_pages(self, _assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
+            events.append("authority")
+            return authority
+
+        def load_data_sources(
+            self, _assertion: AuthorityAssertionV1
+        ) -> NotionDataSourceAuthorityV1:
+            raise AssertionError("wrong authority family")
+
+    class Pages:
+        def project_latest(self, **_values: object) -> object:
+            events.append("projection")
+            return object()
+
+    def register(_authority: object) -> None:
+        events.append("register")
+        raise RuntimeError("source descriptor conflict")
+
+    capability = NotionV3AggregateCapability(
+        authority_store=Store(),
+        pages=cast(Any, Pages()),
+        data_sources=cast(Any, object()),
+        page_authorization=lambda _loaded, _page_id: (
+            events.append("authorization") or (_entitlement(), _principal())
+        ),
+        data_source_authorization=lambda _loaded, _data_source_id: (_principal(), _entitlement()),
+        source_registrar=register,
+    )
+
+    with pytest.raises(RuntimeError, match="descriptor conflict"):
+        capability.project_page(
+            installation=_installation(),
+            assertion=_assertion(),
+            page_id="page-atlas",
+        )
+
+    assert events == ["authority", "authorization", "register"]
