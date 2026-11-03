@@ -12960,3 +12960,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   behavior. Cloud-only IRM/SLO and extra data-source query kinds remain optional later packs.
 - Evidence: `fyralis-v1-grafana-ingestion-plan.md`, immutable sanitized Grafana 11/12 fixtures,
   strict mock-server tests and the scoped connector architecture guard.
+
+## DEC-20261103-495 — Bind Grafana replay protection to exact signed bytes and raw custody
+
+- Status: accepted for GF2-local under the requesting project/change owner's authorization to
+  implement the accepted Grafana plan on 2026-11-03. This does not approve provider access,
+  production composition, normalization, Evidence, model egress or Think.
+- Context: Grafana documents HMAC-SHA256 over `timestamp + ":" + exact body` when a timestamp header
+  is configured. Freshness alone permits replay inside the window, while an ingress request ID does
+  not identify the same signed provider payload after restart. Annotation reads are capped
+  time-window queries with no provider cursor.
+- Decision: verify the exact signed bytes before interpretation; bind each signed-payload digest to
+  one trusted ingress identity in the active replay guard; and derive durable raw custody identity
+  from the signed payload so a different request identity conflicts after restart. Exact original
+  retries remain idempotent. Treat an annotation response at the result ceiling as saturated and
+  recursively split its window; never call it complete.
+- Consequences: GF2 proves raw replay, restart and cap handling without alert or annotation
+  semantics. Deployed composition still needs a shared replay-guard adapter at GF9 for early
+  cross-process rejection; raw object identity remains the durable fail-closed backstop.
+- Evidence: grouped-webhook and saturated-annotation fixtures plus tamper, stale/future, replay,
+  partial-publish, conflicting-content and generation-fence tests.

@@ -1,9 +1,9 @@
 # Fyralis V1 Grafana ingestion plan
 
 - **Date:** 2026-11-03
-- **Status:** GF0 accepted for local/provider-free implementation direction and GF1-local
-  implemented; provider access, custody, Evidence, telemetry query, model route and production
-  operation remain unauthorized
+- **Status:** GF0 accepted for local/provider-free implementation direction; GF1-local and
+  GF2-local implemented; provider access, normalization, Evidence, telemetry query, model route
+  and production operation remain unauthorized
 - **Target:** Grafana OSS, Grafana Enterprise and Grafana Cloud as a company operational-signal and
   bounded operational-context source
 - **Governing product plan:**
@@ -643,7 +643,7 @@ src/fyralis/connectors/grafana/
   types.py          installation, capabilities, coverage and provider resources
   errors.py         strict HTTP/provider/capability error taxonomy
   client.py         read-only bounded HTTP API profiles
-  webhooks.py       exact-byte HMAC/timestamp verification and delivery types
+  webhook.py        exact-byte HMAC/timestamp verification and delivery types
   custody.py        Grafana raw-resource identities and replay validation
   normalization.py  alert occurrences, annotations and contextual resource revisions
   lifecycle.py      occurrence/configuration/access head transitions
@@ -759,7 +759,7 @@ production capacity.
 | --- | --- | --- |
 | GF0 — accepted local direction | This source architecture, operation matrix, context design and proof sequence | Accepted by the requesting project/change owner for local/provider-free implementation on 2026-11-03; no external authority |
 | GF1-local — implemented | Disabled installation, exact authority/capability profile and strict read-only mock client | Version/org verification, `/apis` versus supported legacy profile, bounded pages, rate/error handling, selection; no webhook/custody/Evidence |
-| GF2-local | Exact signed webhook plus configuration/annotation raw custody through shared S3/Kafka | HMAC timestamp/replay, grouped delivery, page/time-slice custody, duplicate/partial restart and generation fencing; raw only |
+| GF2-local — implemented | Exact signed webhook plus configuration/annotation raw custody through shared S3/Kafka ports | Exact `timestamp + ":" + body` HMAC, freshness and signed-payload replay binding; grouped-body custody; app/legacy page and recursively split annotation-window custody; duplicate/partial-publish restart and generation fencing; provider-free raw only |
 | GF3-local | Deterministic alert, annotation and operational-resource normalization | Stable occurrence identities/revisions, repeat/out-of-order/conflict behavior, annotation edits and secret-free configuration semantics; no Evidence |
 | GF4-local | Canonical alert/annotation Evidence and exact source Objects | Durable pending Evidence/receipt and exact occurrence grounding; no access or READY claim |
 | GF5-local | Installation/resource audience and current fail-closed authorization | Narrowing/deselection/disconnect/generation changes hide stored Evidence; unknown access fails closed |

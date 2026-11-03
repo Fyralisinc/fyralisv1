@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 
 from fyralis.connectors.grafana.errors import (
     GrafanaAccessOrExistenceUnknown,
@@ -14,13 +14,17 @@ from fyralis.connectors.grafana.errors import (
 )
 from fyralis.connectors.grafana.types import (
     GrafanaAlertRuleReferenceV1,
+    GrafanaAnnotationScopeV1,
     GrafanaApiProfileV1,
     GrafanaCapabilityV1,
     GrafanaDashboardReferenceV1,
     GrafanaFolderReferenceV1,
     GrafanaInstallationConfigV1,
+    GrafanaRawPageKindV1,
+    GrafanaRawPageV1,
     GrafanaResourceDiscoveryV1,
     GrafanaServerIdentityV1,
+    grafana_annotation_scope_resource_id_v1,
     grafana_authority_digest_v1,
 )
 from fyralis.connectors.http import (
@@ -147,6 +151,283 @@ class GrafanaReadOnlyClientV1:
             raise GrafanaMalformedResponse("Grafana returned malformed JSON") from error
         except SourceHttpError as error:
             raise GrafanaAcquisitionError(str(error)) from error
+
+    def fetch_folder_page(self, *, cursor: str | None = None) -> GrafanaRawPageV1:
+        """Fetch one exact folder inventory page without advancing durable state."""
+
+        self._require_enabled()
+        if self._configuration.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1:
+            path = (
+                "/apis/folder.grafana.app/v1/namespaces/"
+                f"{self._configuration.api_namespace}/folders"
+            )
+            return self._fetch_app_raw_page(
+                path,
+                kind=GrafanaRawPageKindV1.FOLDERS,
+                expected_kind="FolderList",
+                cursor=cursor,
+            )
+        return self._fetch_legacy_raw_page(
+            "/api/folders", kind=GrafanaRawPageKindV1.FOLDERS, cursor=cursor
+        )
+
+    def fetch_dashboard_page(self, *, cursor: str | None = None) -> GrafanaRawPageV1:
+        """Fetch one exact dashboard inventory page without advancing durable state."""
+
+        self._require_enabled()
+        if self._configuration.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1:
+            path = (
+                "/apis/dashboard.grafana.app/v1/namespaces/"
+                f"{self._configuration.api_namespace}/dashboards"
+            )
+            return self._fetch_app_raw_page(
+                path,
+                kind=GrafanaRawPageKindV1.DASHBOARDS,
+                expected_kind="DashboardList",
+                cursor=cursor,
+            )
+        return self._fetch_legacy_raw_page(
+            "/api/search",
+            kind=GrafanaRawPageKindV1.DASHBOARDS,
+            cursor=cursor,
+            fixed_query={"type": "dash-db"},
+        )
+
+    def fetch_alert_rule_page(self) -> GrafanaRawPageV1:
+        """Fetch the bounded exact alert-rule snapshot exposed by Grafana."""
+
+        self._require_enabled()
+        try:
+            response = self._http.get_array("/api/v1/provisioning/alert-rules")
+        except SourceHttpError as error:
+            raise self._safe_error(error) from error
+        if len(response.payload) > self._configuration.limits.max_alert_rules:
+            raise GrafanaMalformedResponse("Grafana alert-rule bound exceeded")
+        return self._raw_page(
+            kind=GrafanaRawPageKindV1.ALERT_RULES,
+            resource_id="alert-rules",
+            raw=response.raw,
+            item_count=len(response.payload),
+        )
+
+    def fetch_annotation_page(
+        self,
+        scope: GrafanaAnnotationScopeV1,
+        *,
+        from_milliseconds: int,
+        to_milliseconds: int,
+    ) -> GrafanaRawPageV1:
+        """Fetch one exact bounded annotation window and expose saturation explicitly."""
+
+        self._require_enabled()
+        if (
+            type(scope) is not GrafanaAnnotationScopeV1
+            or scope not in self._configuration.annotation_scopes
+        ):
+            raise GrafanaAcquisitionError("Grafana annotation scope is not selected")
+        duration = to_milliseconds - from_milliseconds
+        if (
+            type(from_milliseconds) is not int
+            or type(to_milliseconds) is not int
+            or from_milliseconds < 0
+            or duration < 1
+            or duration > self._configuration.limits.max_annotation_slice_milliseconds
+        ):
+            raise GrafanaAcquisitionError("Grafana annotation time slice is outside bounds")
+        query: dict[str, str | int | tuple[str, ...]] = {
+            "from": from_milliseconds,
+            "to": to_milliseconds,
+            "limit": self._configuration.limits.annotation_page_size,
+        }
+        if scope.dashboard_uid is not None:
+            query["dashboardUID"] = scope.dashboard_uid
+        if scope.tags:
+            query["tags"] = scope.tags
+        try:
+            response = self._http.get_array("/api/annotations", query=query)
+        except SourceHttpError as error:
+            raise self._safe_error(error) from error
+        if len(response.payload) > self._configuration.limits.annotation_page_size:
+            raise GrafanaMalformedResponse("Grafana returned oversized annotation page")
+        return self._raw_page(
+            kind=GrafanaRawPageKindV1.ANNOTATIONS,
+            resource_id=grafana_annotation_scope_resource_id_v1(scope),
+            raw=response.raw,
+            item_count=len(response.payload),
+            window_from_milliseconds=from_milliseconds,
+            window_to_milliseconds=to_milliseconds,
+            saturated=len(response.payload) == self._configuration.limits.annotation_page_size,
+        )
+
+    def iter_annotation_window(
+        self,
+        scope: GrafanaAnnotationScopeV1,
+        *,
+        from_milliseconds: int,
+        to_milliseconds: int,
+    ) -> Iterator[GrafanaRawPageV1]:
+        """Yield every raw page needed to prove a window without silently accepting caps."""
+
+        maximum = self._configuration.limits.max_annotation_slice_milliseconds
+        if to_milliseconds - from_milliseconds > maximum:
+            boundary = min(from_milliseconds + maximum, to_milliseconds)
+            yield from self.iter_annotation_window(
+                scope,
+                from_milliseconds=from_milliseconds,
+                to_milliseconds=boundary,
+            )
+            yield from self.iter_annotation_window(
+                scope,
+                from_milliseconds=boundary,
+                to_milliseconds=to_milliseconds,
+            )
+            return
+        page = self.fetch_annotation_page(
+            scope,
+            from_milliseconds=from_milliseconds,
+            to_milliseconds=to_milliseconds,
+        )
+        yield page
+        if not page.saturated:
+            return
+        duration = to_milliseconds - from_milliseconds
+        minimum = self._configuration.limits.minimum_annotation_slice_milliseconds
+        if duration < minimum * 2:
+            raise GrafanaAcquisitionError("Grafana annotation minimum time slice remains saturated")
+        midpoint = from_milliseconds + duration // 2
+        yield from self.iter_annotation_window(
+            scope,
+            from_milliseconds=from_milliseconds,
+            to_milliseconds=midpoint,
+        )
+        yield from self.iter_annotation_window(
+            scope,
+            from_milliseconds=midpoint,
+            to_milliseconds=to_milliseconds,
+        )
+
+    def _fetch_app_raw_page(
+        self,
+        path: str,
+        *,
+        kind: GrafanaRawPageKindV1,
+        expected_kind: str,
+        cursor: str | None,
+    ) -> GrafanaRawPageV1:
+        query: dict[str, str | int] = {"limit": self._configuration.limits.page_size}
+        if cursor is not None:
+            query["continue"] = cursor
+        try:
+            response = self._http.get(path, query=query)
+        except SourceHttpError as error:
+            raise self._safe_error(error) from error
+        payload = _exact_object(
+            response.payload,
+            required=frozenset({"apiVersion", "items", "kind", "metadata"}),
+            label=f"{kind.value} page",
+        )
+        if payload["kind"] != expected_kind or type(payload["items"]) is not list:
+            raise GrafanaMalformedResponse(f"Grafana returned malformed {kind.value} page")
+        if len(payload["items"]) > self._configuration.limits.page_size:
+            raise GrafanaMalformedResponse(f"Grafana returned oversized {kind.value} page")
+        metadata = _exact_object(
+            payload["metadata"],
+            required=frozenset(),
+            optional=frozenset({"continue", "remainingItemCount", "resourceVersion"}),
+            label=f"{kind.value} page metadata",
+        )
+        next_cursor = _optional_string(metadata.get("continue"), label=f"{kind.value} cursor")
+        if next_cursor is not None and next_cursor == cursor:
+            raise GrafanaMalformedResponse(f"Grafana returned repeated {kind.value} cursor")
+        return self._raw_page(
+            kind=kind,
+            resource_id=kind.value,
+            raw=response.raw,
+            item_count=len(payload["items"]),
+            request_cursor=cursor,
+            next_cursor=next_cursor,
+        )
+
+    def _fetch_legacy_raw_page(
+        self,
+        path: str,
+        *,
+        kind: GrafanaRawPageKindV1,
+        cursor: str | None,
+        fixed_query: Mapping[str, str | int] | None = None,
+    ) -> GrafanaRawPageV1:
+        if cursor is None:
+            page_number = 1
+        elif re.fullmatch(r"page:[1-9][0-9]*", cursor):
+            page_number = int(cursor.removeprefix("page:"))
+        else:
+            raise GrafanaAcquisitionError("Grafana legacy page cursor is malformed")
+        query = {
+            "limit": self._configuration.limits.page_size,
+            "page": page_number,
+            **dict(fixed_query or {}),
+        }
+        try:
+            response = self._http.get_array(path, query=query)
+        except SourceHttpError as error:
+            raise self._safe_error(error) from error
+        if len(response.payload) > self._configuration.limits.page_size:
+            raise GrafanaMalformedResponse(f"Grafana returned oversized {kind.value} page")
+        next_cursor = (
+            f"page:{page_number + 1}"
+            if len(response.payload) == self._configuration.limits.page_size
+            else None
+        )
+        return self._raw_page(
+            kind=kind,
+            resource_id=kind.value,
+            raw=response.raw,
+            item_count=len(response.payload),
+            request_cursor=cursor,
+            next_cursor=next_cursor,
+        )
+
+    def _raw_page(
+        self,
+        *,
+        kind: GrafanaRawPageKindV1,
+        resource_id: str,
+        raw: bytes,
+        item_count: int,
+        request_cursor: str | None = None,
+        next_cursor: str | None = None,
+        window_from_milliseconds: int | None = None,
+        window_to_milliseconds: int | None = None,
+        saturated: bool = False,
+    ) -> GrafanaRawPageV1:
+        return GrafanaRawPageV1(
+            installation_generation=self._configuration.installation_generation,
+            authority_digest=grafana_authority_digest_v1(self._configuration),
+            kind=kind,
+            resource_id=resource_id,
+            request_cursor=request_cursor,
+            next_cursor=next_cursor,
+            window_from_milliseconds=window_from_milliseconds,
+            window_to_milliseconds=window_to_milliseconds,
+            item_count=item_count,
+            saturated=saturated,
+            raw_response=raw,
+            raw_digest=hashlib.sha256(raw).hexdigest(),
+        )
+
+    def _require_enabled(self) -> None:
+        if not self._configuration.enabled:
+            raise GrafanaAcquisitionError("Grafana connector is disabled")
+
+    @staticmethod
+    def _safe_error(error: SourceHttpError) -> GrafanaAcquisitionError:
+        if isinstance(error, SourceAuthenticationError):
+            return GrafanaAuthenticationError("Grafana authentication failed")
+        if isinstance(error, SourceAccessOrExistenceUnknown):
+            return GrafanaAccessOrExistenceUnknown("Grafana access or existence is unknown")
+        if isinstance(error, SourceMalformedResponse):
+            return GrafanaMalformedResponse("Grafana returned malformed JSON")
+        return GrafanaAcquisitionError(str(error))
 
     def _capability_digest(self, server: GrafanaServerIdentityV1) -> str:
         basis = {

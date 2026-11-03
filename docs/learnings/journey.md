@@ -6,14 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1-local now provides a disabled-by-default installation contract and strict read-only
-  discovery client for one exact tenant/source/installation generation, organization, namespace,
-  selected resource set and named API profile. Sanitized mock profiles cover Grafana 12/13 stable
-  `/apis` folder/dashboard inventory plus the still-supported alert provisioning read, and Grafana
-  11 legacy paginated folder/dashboard search. Authority/capability digests, page/item/request/byte
-  bounds, retry handling, secret-safe errors and scoped architecture guards are proven locally.
-  Webhooks, custody, Evidence, Objects, lifecycle, context maps, telemetry queries, retrieval,
-  provider access and Think remain absent.
+- Grafana GF1/GF2-local now bind one disabled-by-default installation to an exact organization,
+  API profile, selected configuration and annotation scopes, plus an optional exact-body signed
+  webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
+  in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
+  exact app/legacy configuration pages, recursively split capped annotation windows, S3/Kafka-port
+  duplicate/partial-publish restart and installation-generation fencing. Normalization, Evidence,
+  Objects, lifecycle, context maps, telemetry queries, deployed workers, provider access and Think
+  remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -24810,3 +24810,40 @@ Validation: focused Grafana contracts and architecture tests pass; Ruff and stri
 the changed Python surface. The current stable `/apis` v1 folder/dashboard routes and legacy alert
 provisioning compatibility were checked against current official Grafana documentation. No real
 Grafana installation, credential, telemetry, database, model call or Think path was used.
+
+## 2026-11-03 — Grafana GF2-local establishes exact signed and polled raw custody
+
+GF2 adds only the raw boundary that GF1 deliberately omitted. Webhook verification follows
+Grafana's documented HMAC over `timestamp + ":" + exact request body`, compares the digest in
+constant time, rejects missing, malformed, stale or future security headers and never retains the
+signature, authorization headers or secret. A replay guard binds one signed payload to its first
+trusted ingress identity. Raw S3 identity is also based on that signed payload, so a replay under a
+different request identity conflicts durably after restart, while an exact provider retry resumes
+idempotently.
+
+Configuration reads expose exact one-page folder, dashboard and alert-rule response bytes with
+cursor lineage. Selected annotations use bounded millisecond windows. A response at Grafana's
+result ceiling is marked saturated and recursively split; a still-saturated minimum slice fails
+closed after exposing its capped raw page for custody rather than claiming completeness. Custody
+wraps exact bytes with authority, resource, cursor/window and digest metadata, then reuses the
+shared raw-object and confirmed-broker ports.
+
+Lifecycle accounting:
+
+- Added: webhook verification/replay contracts, configuration and annotation raw-page methods,
+  Grafana raw custody, immutable grouped-webhook/annotation fixtures and failure/restart tests.
+- Modified: installation authority commits to webhook security configuration and exact annotation
+  scopes; connector public contracts and the Grafana plan expose GF2 completion.
+- Superseded: GF1's explicit no-webhook/no-custody state. GF1 discovery remains the authority gate.
+- Retired or deleted: nothing; no donor Grafana code or compatibility path was introduced.
+- Preserved: all existing source runtimes, schemas/migrations, Evidence/Object/access/readiness
+  writers, retrieval/model paths, Think batching and Fyralis operator-observability Grafana.
+- No change: dependencies, database schema/state, production composition, credentials, provider
+  access, normalized contracts, canonical Evidence or model behavior.
+- Remaining: GF3 owns deterministic normalization. A distributed replay-guard adapter and governed
+  acquisition loop remain GF9 composition work; raw identity collision is the durable fail-closed
+  replay backstop in this boundary.
+
+Validation: focused Grafana acquisition/custody/contracts and architecture checks pass; Ruff and
+strict mypy pass for the changed Python surface. Current official Grafana webhook and annotation
+documentation was rechecked. No endpoint, credential, database, model call or Think path was used.

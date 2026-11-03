@@ -4,7 +4,7 @@ import hashlib
 import json
 import unicodedata
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
 
@@ -35,6 +35,62 @@ class GrafanaCapabilityV1(StrEnum):
     FOLDER_INVENTORY = "folder_inventory"
 
 
+class GrafanaRawPageKindV1(StrEnum):
+    ALERT_RULES = "alert_rules"
+    ANNOTATIONS = "annotations"
+    DASHBOARDS = "dashboards"
+    FOLDERS = "folders"
+
+
+class GrafanaWebhookConfigV1(Contract):
+    enabled: bool = False
+    signing_secret_reference: EnvironmentSecretReferenceV1 | None = None
+    signature_header: Annotated[
+        str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9-]+$")
+    ] = "X-Grafana-Alerting-Signature"
+    timestamp_header: Annotated[
+        str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9-]+$")
+    ] = "X-Fyralis-Timestamp"
+    replay_window_seconds: Annotated[int, Field(ge=30, le=900)] = 300
+
+    @model_validator(mode="after")
+    def enabled_webhook_has_secret(self) -> GrafanaWebhookConfigV1:
+        if self.enabled and self.signing_secret_reference is None:
+            raise ValueError("enabled Grafana webhook requires a signing-secret reference")
+        if self.signature_header.casefold() == self.timestamp_header.casefold():
+            raise ValueError("Grafana webhook signature and timestamp headers must differ")
+        return self
+
+
+class GrafanaAnnotationScopeV1(Contract):
+    dashboard_uid: ProviderUid | None = None
+    tags: Annotated[tuple[NonBlank, ...], Field(max_length=32)] = ()
+
+    @field_validator("tags")
+    @classmethod
+    def tags_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(_normalized_identity(value, label="annotation tag") for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Grafana annotation tags contain a duplicate")
+        return tuple(sorted(normalized))
+
+    @model_validator(mode="after")
+    def scope_is_bounded(self) -> GrafanaAnnotationScopeV1:
+        if self.dashboard_uid is None and not self.tags:
+            raise ValueError("Grafana annotation scope requires a dashboard or tag")
+        return self
+
+
+def grafana_annotation_scope_resource_id_v1(scope: GrafanaAnnotationScopeV1) -> str:
+    raw = json.dumps(
+        scope.model_dump(mode="json"),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    return f"annotation-scope:{hashlib.sha256(raw).hexdigest()[:32]}"
+
+
 class GrafanaAcquisitionLimitsV1(Contract):
     page_size: Annotated[int, Field(ge=1, le=1_000)] = 100
     max_pages: Annotated[int, Field(ge=1, le=100_000)] = 10_000
@@ -42,6 +98,17 @@ class GrafanaAcquisitionLimitsV1(Contract):
     max_dashboards: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
     max_alert_rules: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
     max_requests: Annotated[int, Field(ge=3, le=1_000_000)] = 30_003
+    annotation_page_size: Annotated[int, Field(ge=1, le=2_000)] = 100
+    max_annotation_slice_milliseconds: Annotated[int, Field(ge=1_000, le=2_592_000_000)] = (
+        86_400_000
+    )
+    minimum_annotation_slice_milliseconds: Annotated[int, Field(ge=1, le=60_000)] = 1_000
+
+    @model_validator(mode="after")
+    def annotation_slice_bounds_are_coherent(self) -> GrafanaAcquisitionLimitsV1:
+        if self.minimum_annotation_slice_milliseconds > self.max_annotation_slice_milliseconds:
+            raise ValueError("Grafana minimum annotation slice exceeds maximum slice")
+        return self
 
 
 def _normalized_identity(value: str, *, label: str) -> str:
@@ -78,6 +145,10 @@ class GrafanaInstallationConfigV1(Contract):
     selected_folder_uids: Annotated[tuple[ProviderUid, ...], Field(max_length=100_000)] = ()
     selected_dashboard_uids: Annotated[tuple[ProviderUid, ...], Field(max_length=100_000)] = ()
     selected_alert_rule_uids: Annotated[tuple[ProviderUid, ...], Field(max_length=100_000)] = ()
+    annotation_scopes: Annotated[
+        tuple[GrafanaAnnotationScopeV1, ...], Field(max_length=10_000)
+    ] = ()
+    webhook: GrafanaWebhookConfigV1 = GrafanaWebhookConfigV1()
     limits: GrafanaAcquisitionLimitsV1 = GrafanaAcquisitionLimitsV1()
     http_limits: SourceHttpLimitsV1 = SourceHttpLimitsV1()
 
@@ -118,6 +189,15 @@ class GrafanaInstallationConfigV1(Contract):
             or self.selected_alert_rule_uids
         ):
             raise ValueError("Grafana installation requires at least one selected resource")
+        selected_dashboards = set(self.selected_dashboard_uids)
+        if any(
+            scope.dashboard_uid is not None and scope.dashboard_uid not in selected_dashboards
+            for scope in self.annotation_scopes
+        ):
+            raise ValueError("Grafana annotation dashboard is not selected")
+        identities = {(scope.dashboard_uid, scope.tags) for scope in self.annotation_scopes}
+        if len(identities) != len(self.annotation_scopes):
+            raise ValueError("Grafana annotation scopes contain a duplicate")
         return self
 
 
@@ -133,6 +213,10 @@ def grafana_authority_digest_v1(configuration: GrafanaInstallationConfigV1) -> s
         "selected_alert_rule_uids": configuration.selected_alert_rule_uids,
         "selected_dashboard_uids": configuration.selected_dashboard_uids,
         "selected_folder_uids": configuration.selected_folder_uids,
+        "annotation_scopes": [
+            scope.model_dump(mode="json") for scope in configuration.annotation_scopes
+        ],
+        "webhook": configuration.webhook.model_dump(mode="json"),
         "source_instance_id": configuration.source_instance_id,
         "tenant_id": configuration.tenant_id,
     }
@@ -175,3 +259,55 @@ class GrafanaResourceDiscoveryV1(Contract):
     dashboards: tuple[GrafanaDashboardReferenceV1, ...]
     alert_rules: tuple[GrafanaAlertRuleReferenceV1, ...]
     pages: Annotated[int, Field(ge=2)]
+
+
+class GrafanaRawPageV1(Contract):
+    schema_version: Literal["grafana-raw-page-v1"] = "grafana-raw-page-v1"
+    installation_generation: PositiveInteger
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    kind: GrafanaRawPageKindV1
+    resource_id: Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
+    request_cursor: Annotated[str, Field(max_length=4096, pattern=r"\S")] | None = None
+    next_cursor: Annotated[str, Field(max_length=4096, pattern=r"\S")] | None = None
+    window_from_milliseconds: Annotated[int, Field(ge=0)] | None = None
+    window_to_milliseconds: Annotated[int, Field(ge=0)] | None = None
+    item_count: Annotated[int, Field(ge=0)]
+    saturated: bool = False
+    raw_response: bytes
+    raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def raw_page_is_coherent(self) -> GrafanaRawPageV1:
+        if hashlib.sha256(self.raw_response).hexdigest() != self.raw_digest:
+            raise ValueError("Grafana raw-page digest does not match response bytes")
+        has_from = self.window_from_milliseconds is not None
+        has_to = self.window_to_milliseconds is not None
+        if has_from != has_to:
+            raise ValueError("Grafana raw-page time window must be complete")
+        if self.kind is GrafanaRawPageKindV1.ANNOTATIONS:
+            if not has_from or self.window_from_milliseconds >= self.window_to_milliseconds:  # type: ignore[operator]
+                raise ValueError("Grafana annotation page requires an increasing time window")
+            if self.next_cursor is not None:
+                raise ValueError("Grafana annotation pages do not use provider cursors")
+        elif has_from or self.saturated:
+            raise ValueError("Grafana configuration page cannot carry annotation window state")
+        return self
+
+
+class GrafanaVerifiedWebhookV1(Contract):
+    schema_version: Literal["grafana-verified-webhook-v1"] = "grafana-verified-webhook-v1"
+    installation_generation: PositiveInteger
+    authority_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    ingress_request_id: Annotated[str, Field(min_length=1, max_length=128, pattern=r"\S")]
+    signature_timestamp: PositiveInteger
+    received_at_seconds: PositiveInteger
+    signed_payload_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    delivery_identity_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    raw_body: bytes
+    raw_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+    @model_validator(mode="after")
+    def body_digest_matches(self) -> GrafanaVerifiedWebhookV1:
+        if hashlib.sha256(self.raw_body).hexdigest() != self.raw_digest:
+            raise ValueError("Grafana verified webhook body digest does not match bytes")
+        return self

@@ -7796,3 +7796,14 @@ Future guardrail: before sealing provider fixtures, reconcile every route versio
 and response identity with current primary provider documentation. Keep older deployments in a
 separate named profile instead of silently falling back or mixing route assumptions. Treat a live
 qualification as a distinct gate even when current provider-free contracts pass.
+
+## LRN-20261103-INGESTION-188 — A result ceiling is not a complete time window
+
+Grafana annotations use time bounds plus a maximum result count rather than an opaque continuation
+cursor. Receiving exactly the requested limit is ambiguous: it can be complete or a truncated
+prefix. Persisting that response as complete would silently lose events in dense windows.
+
+Future guardrail: model saturation explicitly for every capped, cursorless API. Custody the exact
+response, split the requested range deterministically and stop fail-closed if the provider still
+fills the minimum slice. Allow overlap and downstream stable-identity deduplication rather than
+inventing completeness from item count.

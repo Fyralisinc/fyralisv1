@@ -449,5 +449,15 @@ The user subsequently authorized doubling the shared question ceiling and a fres
 Exact commit `5c0c9f05` completed the gate on a fresh isolated database with the existing twelve-call
 shared cap: one 20-signal batch, eight successful calls, zero retries, no question call, three
 epistemically valid persisted Investigations and a complete visual checkpoint. This TODO is closed.
+
+### 2026-11-03 — Grafana distributed replay guard remains GF9 composition work
+
+GF2-local proves exact webhook verification, in-process replay binding and durable raw-object
+conflict for the same signed payload presented under a different ingress identity. The deployed
+multi-worker connector still needs one shared atomic `GrafanaWebhookReplayGuard` adapter with
+retention at least equal to the configured replay window. Add it only with the GF9 governed worker.
+The owner is the Grafana runtime/composition boundary; closure requires a cross-process restart test
+showing one accepted delivery, exact retry idempotence and alternate-ID replay rejection. Do not
+treat Kafka deduplication as signature replay protection.
 Learned-belief persistence on this particular demo corpus remains a separate quality question, not
 unfinished plumbing: the observed frontier lacked the outcome histories needed to support a write.

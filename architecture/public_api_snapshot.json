@@ -25674,11 +25674,25 @@
   "fyralis.connectors.grafana.types.GrafanaAcquisitionLimitsV1": {
     "additionalProperties": false,
     "properties": {
+      "annotation_page_size": {
+        "default": 100,
+        "maximum": 2000,
+        "minimum": 1,
+        "title": "Annotation Page Size",
+        "type": "integer"
+      },
       "max_alert_rules": {
         "default": 100000,
         "maximum": 1000000,
         "minimum": 1,
         "title": "Max Alert Rules",
+        "type": "integer"
+      },
+      "max_annotation_slice_milliseconds": {
+        "default": 86400000,
+        "maximum": 2592000000,
+        "minimum": 1000,
+        "title": "Max Annotation Slice Milliseconds",
         "type": "integer"
       },
       "max_dashboards": {
@@ -25707,6 +25721,13 @@
         "maximum": 1000000,
         "minimum": 3,
         "title": "Max Requests",
+        "type": "integer"
+      },
+      "minimum_annotation_slice_milliseconds": {
+        "default": 1000,
+        "maximum": 60000,
+        "minimum": 1,
+        "title": "Minimum Annotation Slice Milliseconds",
         "type": "integer"
       },
       "page_size": {
@@ -25757,6 +25778,39 @@
       "folder_uid",
       "rule_group"
     ]
+  },
+  "fyralis.connectors.grafana.types.GrafanaAnnotationScopeV1": {
+    "additionalProperties": false,
+    "properties": {
+      "dashboard_uid": {
+        "anyOf": [
+          {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Dashboard Uid"
+      },
+      "tags": {
+        "default": [],
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "maxItems": 32,
+        "title": "Tags",
+        "type": "array"
+      }
+    },
+    "required": []
   },
   "fyralis.connectors.grafana.types.GrafanaDashboardReferenceV1": {
     "additionalProperties": false,
@@ -25839,11 +25893,25 @@
       "GrafanaAcquisitionLimitsV1": {
         "additionalProperties": false,
         "properties": {
+          "annotation_page_size": {
+            "default": 100,
+            "maximum": 2000,
+            "minimum": 1,
+            "title": "Annotation Page Size",
+            "type": "integer"
+          },
           "max_alert_rules": {
             "default": 100000,
             "maximum": 1000000,
             "minimum": 1,
             "title": "Max Alert Rules",
+            "type": "integer"
+          },
+          "max_annotation_slice_milliseconds": {
+            "default": 86400000,
+            "maximum": 2592000000,
+            "minimum": 1000,
+            "title": "Max Annotation Slice Milliseconds",
             "type": "integer"
           },
           "max_dashboards": {
@@ -25874,6 +25942,13 @@
             "title": "Max Requests",
             "type": "integer"
           },
+          "minimum_annotation_slice_milliseconds": {
+            "default": 1000,
+            "maximum": 60000,
+            "minimum": 1,
+            "title": "Minimum Annotation Slice Milliseconds",
+            "type": "integer"
+          },
           "page_size": {
             "default": 100,
             "maximum": 1000,
@@ -25885,6 +25960,40 @@
         "title": "GrafanaAcquisitionLimitsV1",
         "type": "object"
       },
+      "GrafanaAnnotationScopeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "dashboard_uid": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dashboard Uid"
+          },
+          "tags": {
+            "default": [],
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "title": "GrafanaAnnotationScopeV1",
+        "type": "object"
+      },
       "GrafanaApiProfileV1": {
         "enum": [
           "app_platform_v1",
@@ -25892,6 +26001,52 @@
         ],
         "title": "GrafanaApiProfileV1",
         "type": "string"
+      },
+      "GrafanaWebhookConfigV1": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "replay_window_seconds": {
+            "default": 300,
+            "maximum": 900,
+            "minimum": 30,
+            "title": "Replay Window Seconds",
+            "type": "integer"
+          },
+          "signature_header": {
+            "default": "X-Grafana-Alerting-Signature",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]+$",
+            "title": "Signature Header",
+            "type": "string"
+          },
+          "signing_secret_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "timestamp_header": {
+            "default": "X-Fyralis-Timestamp",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9-]+$",
+            "title": "Timestamp Header",
+            "type": "string"
+          }
+        },
+        "title": "GrafanaWebhookConfigV1",
+        "type": "object"
       },
       "SourceHttpLimitsV1": {
         "additionalProperties": false,
@@ -25938,6 +26093,15 @@
     },
     "additionalProperties": false,
     "properties": {
+      "annotation_scopes": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GrafanaAnnotationScopeV1"
+        },
+        "maxItems": 10000,
+        "title": "Annotation Scopes",
+        "type": "array"
+      },
       "api_namespace": {
         "default": "default",
         "maxLength": 254,
@@ -26006,11 +26170,14 @@
       "limits": {
         "$ref": "#/$defs/GrafanaAcquisitionLimitsV1",
         "default": {
+          "annotation_page_size": 100,
           "max_alert_rules": 100000,
+          "max_annotation_slice_milliseconds": 86400000,
           "max_dashboards": 100000,
           "max_folders": 100000,
           "max_pages": 10000,
           "max_requests": 30003,
+          "minimum_annotation_slice_milliseconds": 1000,
           "page_size": 100
         }
       },
@@ -26057,6 +26224,16 @@
       "tenant_id": {
         "title": "Tenant Id",
         "type": "string"
+      },
+      "webhook": {
+        "$ref": "#/$defs/GrafanaWebhookConfigV1",
+        "default": {
+          "enabled": false,
+          "replay_window_seconds": 300,
+          "signature_header": "X-Grafana-Alerting-Signature",
+          "signing_secret_reference": null,
+          "timestamp_header": "X-Fyralis-Timestamp"
+        }
       }
     },
     "required": [
@@ -26070,6 +26247,132 @@
       "expected_organization_name",
       "api_profile",
       "expected_major_version"
+    ]
+  },
+  "fyralis.connectors.grafana.types.GrafanaRawPageV1": {
+    "$defs": {
+      "GrafanaRawPageKindV1": {
+        "enum": [
+          "alert_rules",
+          "annotations",
+          "dashboards",
+          "folders"
+        ],
+        "title": "GrafanaRawPageKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "item_count": {
+        "minimum": 0,
+        "title": "Item Count",
+        "type": "integer"
+      },
+      "kind": {
+        "$ref": "#/$defs/GrafanaRawPageKindV1"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Next Cursor"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "request_cursor": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Request Cursor"
+      },
+      "resource_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "saturated": {
+        "default": false,
+        "title": "Saturated",
+        "type": "boolean"
+      },
+      "schema_version": {
+        "const": "grafana-raw-page-v1",
+        "default": "grafana-raw-page-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "window_from_milliseconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Window From Milliseconds"
+      },
+      "window_to_milliseconds": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Window To Milliseconds"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "authority_digest",
+      "kind",
+      "resource_id",
+      "item_count",
+      "raw_response",
+      "raw_digest"
     ]
   },
   "fyralis.connectors.grafana.types.GrafanaResourceDiscoveryV1": {
@@ -26347,6 +26650,137 @@
       "organization_name",
       "api_profile"
     ]
+  },
+  "fyralis.connectors.grafana.types.GrafanaVerifiedWebhookV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "delivery_identity_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Delivery Identity Digest",
+        "type": "string"
+      },
+      "ingress_request_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Ingress Request Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "raw_body": {
+        "format": "binary",
+        "title": "Raw Body",
+        "type": "string"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "received_at_seconds": {
+        "minimum": 1,
+        "title": "Received At Seconds",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "grafana-verified-webhook-v1",
+        "default": "grafana-verified-webhook-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "signature_timestamp": {
+        "minimum": 1,
+        "title": "Signature Timestamp",
+        "type": "integer"
+      },
+      "signed_payload_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Signed Payload Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "authority_digest",
+      "ingress_request_id",
+      "signature_timestamp",
+      "received_at_seconds",
+      "signed_payload_digest",
+      "delivery_identity_digest",
+      "raw_body",
+      "raw_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.types.GrafanaWebhookConfigV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "replay_window_seconds": {
+        "default": 300,
+        "maximum": 900,
+        "minimum": 30,
+        "title": "Replay Window Seconds",
+        "type": "integer"
+      },
+      "signature_header": {
+        "default": "X-Grafana-Alerting-Signature",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9-]+$",
+        "title": "Signature Header",
+        "type": "string"
+      },
+      "signing_secret_reference": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "timestamp_header": {
+        "default": "X-Fyralis-Timestamp",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9-]+$",
+        "title": "Timestamp Header",
+        "type": "string"
+      }
+    },
+    "required": []
   },
   "fyralis.connectors.http.EnvironmentSecretReferenceV1": {
     "additionalProperties": false,
