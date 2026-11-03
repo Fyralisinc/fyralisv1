@@ -13470,3 +13470,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   database authority-read path and no provider endpoint or worker is activated here.
 - Evidence: fresh-database prepare/custody restart, signed-event duplicate/collision, public and
   restricted conversation, V3 normalization, authority reload and raw-to-Evidence replay tests pass.
+
+## DEC-20261103-519 — Persist one discriminated Notion authority per logical installation
+
+- Status: accepted for the provider-free C17-backbone-notion-authority-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Live Notion, V3 source
+  activation, canonical Evidence admission, deployment and Think remain unapproved.
+- Context: Notion has separate trusted contracts for selected pages and selected data sources, and
+  both may reference one workspace credential. An untagged payload is ambiguous after restart;
+  combining the families would replace proven acquisition contracts without a current need.
+- Decision: retain the two contracts and treat them as separate logical acquisition installations.
+  Persist exactly one `pages` or `data_sources` authority per immutable generation, include the kind
+  in its canonical digest and bind that digest to the current generic installation. A credential
+  reference may be shared, but authority identity, generation and scope cannot be shared implicitly.
+- Consequences: restart recovers the exact resource family without storing a token or inventing a
+  composite contract. Selecting both families requires two logical installations, normally under
+  one workspace credential reference. Future normalization must request the exact expected kind.
+- Evidence: both-kind restart/idempotence, kind mismatch, same-generation conflict, cross-tenant
+  denial, migration, RLS and least-privilege tests pass on a fresh disposable database.

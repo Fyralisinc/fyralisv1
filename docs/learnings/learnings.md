@@ -8005,3 +8005,13 @@ Future guardrail: identify the credential-free trusted authority that can reprod
 durable semantic stage, persist that immutable generation once and derive narrower downstream views
 deterministically. Never reconstruct trusted scope from provider payloads or maintain duplicate
 mutable authority records for different pipeline stages.
+
+## LRN-20261103-INGESTION-207 — Tag alternative authority families in the digest
+
+A source may expose independent resource families under one provider credential. If those families
+already have distinct proven authority contracts, merging them solely for persistence adds coupling,
+while storing untagged JSON makes replay ambiguous.
+
+Future guardrail: model each family as a logical acquisition installation, include its closed kind
+in the canonical authority digest and permit only the credential reference—not scope or generation—
+to be shared. Introduce a composite contract only when one atomic operation demonstrably requires it.

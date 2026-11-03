@@ -72,9 +72,13 @@ def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]
                     ('tenant-policy', 'slack:policy', 'slack-policy', 1, 'slack', %s,
                      'secret://synthetic/slack-policy', true, 1, now()),
                     ('tenant-other', 'slack:other', 'slack-other', 1, 'slack', %s,
-                     'secret://synthetic/slack-other', true, 1, now())
+                     'secret://synthetic/slack-other', true, 1, now()),
+                    ('tenant-policy', 'notion:policy', 'notion-policy', 1, 'notion', %s,
+                     'secret://synthetic/notion-policy', true, 1, now()),
+                    ('tenant-other', 'notion:other', 'notion-other', 1, 'notion', %s,
+                     'secret://synthetic/notion-other', true, 1, now())
                 """,
-                ("a" * 64, "b" * 64, "c" * 64, "d" * 64),
+                ("a" * 64, "b" * 64, "c" * 64, "d" * 64, "e" * 64, "f" * 64),
             )
             admin.execute(
                 """
@@ -97,6 +101,20 @@ def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]
                     ('tenant-other', 'slack:other', 'slack-other', 1, %s, '{}'::jsonb, now())
                 """,
                 ("c" * 64, "d" * 64),
+            )
+            admin.execute(
+                """
+                INSERT INTO connector_runtime.notion_installation_authorities (
+                    tenant_id, source_instance_id, connector_installation_id,
+                    installation_generation, authority_kind, authority_digest,
+                    authority_payload, recorded_at
+                ) VALUES
+                    ('tenant-policy', 'notion:policy', 'notion-policy', 1,
+                     'pages', %s, '{}'::jsonb, now()),
+                    ('tenant-other', 'notion:other', 'notion-other', 1,
+                     'data_sources', %s, '{}'::jsonb, now())
+                """,
+                ("e" * 64, "f" * 64),
             )
             apply_database_access_policy(admin, roles)
             apply_database_access_policy(admin, roles)
@@ -237,6 +255,10 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                     "SELECT count(*) FROM connector_runtime.slack_installation_authorities"
                 ).fetchone()
                 assert visible_slack_authorities == (1,)
+                visible_notion_authorities = coordinator.execute(
+                    "SELECT count(*) FROM connector_runtime.notion_installation_authorities"
+                ).fetchone()
+                assert visible_notion_authorities == (1,)
                 _fails(coordinator, "UPDATE evidence.route_readiness SET current_decision = NULL")
                 _fails(coordinator, "SELECT * FROM memory.propositions")
                 _fails(coordinator, "SELECT * FROM retrieval.code_chunks")
@@ -279,6 +301,10 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 _fails(
                     connector,
                     "SELECT * FROM connector_runtime.slack_installation_authorities",
+                )
+                _fails(
+                    connector,
+                    "SELECT * FROM connector_runtime.notion_installation_authorities",
                 )
 
             for principal in ("identity-repair-redrive",):

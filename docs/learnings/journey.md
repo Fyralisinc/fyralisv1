@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Notion page and data-source acquisition scope can now restart from one immutable typed authority
+  per logical installation. The persisted discriminant is part of the generic authority digest, so
+  page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
+  referenced by both logical installations without duplicating its secret. No Notion producer,
+  canonical Evidence capability, provider or deployed runtime is activated.
 - Slack's governed poll/file producer and signed-event custody now emit timestamped V3 raw
   messages. Poll retries retain the first prepared acquisition time and next-eligibility intent;
   signed events retain the verified request time. The sole current Slack capability reloads the
@@ -25733,3 +25738,32 @@ normalization, typed-authority reload and byte-stable pending-grounding replay. 
 architecture regressions, strict typing and lint pass. No live provider, credential, model or
 production service was used. `decisions.md` records the current-source migration; `todo.md` now
 records Jira and Slack as complete while preserving the remaining per-source deferral.
+
+## 2026-11-03 — Notion authority preserves its two existing resource families
+
+Notion already models selected pages and selected data sources as distinct governed acquisition
+families. Combining them into a new oversized runtime contract was unnecessary; storing either
+without a type tag would make restart ambiguous. PostgreSQL now stores exactly one discriminated,
+credential-free authority per logical installation generation.
+
+Lifecycle accounting:
+
+- Added: one immutable Notion authority table, tenant RLS, canonical kind-tagged digest, typed
+  page/data-source loaders and fresh-database tests.
+- Modified: migration manifest/hash/count, reviewed database inventory and read-only Evidence-
+  coordinator policy.
+- Superseded: opaque-digest-only reconstruction for a future Notion V3 normalizer. Existing
+  producer configuration remains unchanged until that separate boundary.
+- Preserved: both existing authority contracts, separate page/data-source acquisition resources,
+  shared credential references, V2 custody/readers, trial paths, document inventories, lifecycle
+  services and all historical migrations/fixtures.
+- Retired or deleted: nothing. No compatibility writer or second runtime authority was introduced.
+- No change: Notion provider calls, normalization/document semantics, canonical Evidence, Object
+  grounding, access overlays, deployment, models or Think.
+- Remaining: Notion still needs an explicit shared-envelope adapter/canonical contract before its
+  producer and normalizer can migrate together to V3 under TODO-20261103-121.
+
+Fresh disposable PostgreSQL tests prove both authority kinds, restart/idempotence, kind rejection,
+scope conflict, cross-tenant denial, migrations, RLS and least privilege. Static architecture,
+typing, lint and release contracts pass. No provider, credential, model or production service was
+used. `todo.md` is unchanged because TODO-20261103-121 already owns the separate V3 migration.
