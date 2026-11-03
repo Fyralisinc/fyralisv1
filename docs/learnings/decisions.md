@@ -13597,3 +13597,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic query/row/property replay plus V2, incomplete query, incomplete nested
   row and omitted/unrelated row rejection pass with the complete existing data-source inventory and
   adapter regressions.
+
+## DEC-20261103-525 — Reuse V3 custody receipts as the Notion restart record
+
+- Status: accepted for the provider-free C17-backbone-notion-receipt-replay-local boundary under
+  the requesting project/change owner's standing authorization on 2026-11-03. Receipt-family
+  selection, aggregate commit, source-row admission, deployment and Think remain unapproved.
+- Context: page and data-source reconstruction accepted process-local delivery/byte pairs, while
+  durable acquisition already stores a complete V3 custody receipt and immutable raw object for
+  every captured page. Persisting another aggregate payload would duplicate object identity,
+  authority and delivery order before a demonstrated need for new state.
+- Decision: treat the validated V3 custody receipt plus its referenced raw object as the sole
+  restart record. Revalidate the receipt, require one broker partition, order by confirmed offset,
+  reject duplicate capture identities, verify exact object digest/length and recreate the canonical
+  raw message for the existing replay verifier. Add no table, migration or compatibility writer.
+- Consequences: a fresh process can reconstruct exact page/data-source inputs without provider
+  refetch or duplicate payload persistence. Selecting which independently scheduled receipts form
+  one complete aggregate window and committing that aggregate remain a separate boundary.
+- Evidence: serialized-receipt restart reproduces a complete document from reversed input order;
+  missing or changed objects fail closed. The complete Notion suite and repository static,
+  architecture and contract gates pass subject to their explicit environment skips.

@@ -15,8 +15,10 @@ dated journey entries are append-only and preserve what happened, including mist
   same-revision document and hosted-attachment inventories before any semantic work. Its pure
   shared-envelope section adapter remains unregistered. Ordered V3 data-source custody also earns
   the complete query plus every returned row's recursive blocks, closing metadata and declared
-  property-item values. Restart-durable assembly, aggregate commit, source-row admission and
-  deployed composition remain absent.
+  property-item values. Serialized V3 custody receipts plus their immutable raw objects can now
+  rehydrate the exact ordered capture after a fresh process without a second payload schema.
+  Cross-resource window selection, aggregate commit, source-row admission and deployed composition
+  remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -25950,3 +25952,34 @@ The 31-test focused data-source replay/inventory/adapter selection has 29 passes
 database-dependent skips. Scoped Ruff, source typing, architecture, contract snapshots and diff
 checks pass. No external service, credential, database or model was used. `learnings.md` is
 unchanged because LRN-210 already captures the reusable ordered-custody rule.
+
+## 2026-11-03 — Durable V3 receipts can restart exact Notion replay
+
+The restart bridge now consumes serialized V3 custody receipts, revalidates their existing object,
+message, stream and capture-identity invariants, sorts one partition by broker offset and reloads
+every raw object under exact digest and length verification. The restored deliveries feed the
+existing page/data-source replay authorities; no aggregate payload or second in-progress schema is
+introduced.
+
+Lifecycle accounting:
+
+- Added: one pure receipt-to-capture loader and restart, missing-object and changed-object tests.
+- Modified: Notion/connector exports, the C17 execution record and current implementation record.
+- Superseded: the assumption that process-local page tuples needed a duplicate persisted payload to
+  survive restart.
+- Preserved: immutable V3 receipts and raw objects, their schemas and digests, historical V1/V2
+  reads, the existing page/data-source completeness authorities, all migrations and the aggregate
+  document transaction.
+- Retired or deleted: nothing; no compatibility path, database table or alternate writer was added.
+- No change: provider acquisition, canonical Evidence, Objects, access, routes, deployment, models
+  or Think.
+- Remaining: select complete receipt families across independently scheduled resources and invoke
+  the existing aggregate document transaction exactly once.
+
+The complete Notion selection has 91 passes and 27 explicit database/load/spammer skips. Ruff,
+strict mypy over 374 source files, architecture, public contracts and diff checks pass. The full
+repository suite remains explicitly non-green at 118 failures, 2,194 passes and 953 skips because
+historical evaluation artifacts absent from this checkout are still required by their fixture
+gates; no failure is in the changed Notion path. No provider, credential, database, model or
+external infrastructure was used. `learnings.md` is unchanged because LRN-210 already records the
+reusable receipt-and-ordered-custody rule.

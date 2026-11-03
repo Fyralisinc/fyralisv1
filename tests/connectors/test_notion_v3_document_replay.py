@@ -5,6 +5,7 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,9 +13,19 @@ from fyralis.connectors.notion import (
     NotionAttachmentDispositionV1,
     NotionInstallationAuthorityV1,
     NotionTrustedPageV1,
+    load_notion_v3_capture_receipts,
     prepare_notion_document_capture_from_v3,
 )
-from fyralis.connectors.runtime import RawCaptureMessageV2, RawCaptureMessageV3, RawDeliveryV1
+from fyralis.connectors.runtime import (
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
+    RawCaptureCommandV3,
+    RawCaptureMessageV2,
+    RawCaptureMessageV3,
+    RawCustodyReceiptV3,
+    RawDeliveryV1,
+    capture_raw_page_v3,
+)
 from fyralis.foundation import AccessLabel
 
 FIXTURES = Path(__file__).parent / "fixtures" / "notion" / "trial_v1"
@@ -277,6 +288,80 @@ def test_v3_replay_rejects_missing_or_unreferenced_attachment_custody() -> None:
         )
 
 
+def test_v3_receipts_rehydrate_exact_ordered_capture_after_process_restart() -> None:
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker(partition_count=3)
+    receipts: list[RawCustodyReceiptV3] = []
+    for delivery, raw in _complete_capture():
+        message = RawCaptureMessageV3.model_validate_json(delivery.message, strict=True)
+        receipt = capture_raw_page_v3(
+            RawCaptureCommandV3(
+                tenant_id=message.tenant_id,
+                source_instance_id=message.source_instance_id,
+                connector_installation_id=message.connector_installation_id,
+                installation_generation=message.installation_generation,
+                capture_id=message.capture_id,
+                captured_at=message.captured_at,
+                ingress_kind=message.ingress_kind,
+                resource_kind=message.resource_kind,
+                resource_id=message.resource_id,
+                stream_name=message.stream_name,
+            ),
+            SimpleNamespace(
+                installation_generation=message.installation_generation,
+                raw_response=raw,
+                raw_digest=hashlib.sha256(raw).hexdigest(),
+            ),
+            objects=objects,
+            broker=broker,
+            partition_key="a" * 64,
+        )
+        receipts.append(
+            RawCustodyReceiptV3.model_validate_json(receipt.model_dump_json(), strict=True)
+        )
+
+    captures = load_notion_v3_capture_receipts(tuple(reversed(receipts)), objects=objects)
+    prepared = prepare_notion_document_capture_from_v3(
+        captures, authority=AUTHORITY, page_id="page-root"
+    )
+
+    assert tuple(delivery.offset for delivery, _raw in captures) == (0, 1, 2, 3, 4)
+    assert prepared.inventory.complete is True
+
+
+def test_v3_receipt_rehydration_rejects_missing_or_changed_object() -> None:
+    captures = _complete_capture()
+    delivery, raw = captures[0]
+    message = RawCaptureMessageV3.model_validate_json(delivery.message, strict=True)
+    objects = InMemoryRawObjectStore()
+    receipt = capture_raw_page_v3(
+        RawCaptureCommandV3(
+            tenant_id=message.tenant_id,
+            source_instance_id=message.source_instance_id,
+            connector_installation_id=message.connector_installation_id,
+            installation_generation=message.installation_generation,
+            capture_id=message.capture_id,
+            captured_at=message.captured_at,
+            ingress_kind=message.ingress_kind,
+            resource_kind=message.resource_kind,
+            resource_id=message.resource_id,
+            stream_name=message.stream_name,
+        ),
+        SimpleNamespace(
+            installation_generation=message.installation_generation,
+            raw_response=raw,
+            raw_digest=hashlib.sha256(raw).hexdigest(),
+        ),
+        objects=objects,
+        broker=InMemoryRawBroker(),
+    )
+
+    with pytest.raises((KeyError, ValueError)):
+        load_notion_v3_capture_receipts((receipt,), objects=_MissingObjectReader())
+    with pytest.raises(ValueError, match="digest"):
+        load_notion_v3_capture_receipts((receipt,), objects=_ChangedObjectReader())
+
+
 def _replace_partition(
     capture: tuple[RawDeliveryV1, bytes], partition: int
 ) -> tuple[RawDeliveryV1, bytes]:
@@ -371,3 +456,13 @@ def _raw_capture(
         ),
         raw,
     )
+
+
+class _MissingObjectReader:
+    def read(self, _key: str) -> bytes:
+        raise KeyError("missing")
+
+
+class _ChangedObjectReader:
+    def read(self, _key: str) -> bytes:
+        return b"changed"

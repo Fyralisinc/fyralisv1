@@ -49,6 +49,7 @@ from fyralis.connectors.notion.replay import (
     NotionPreparedDataSourceRowV1,
     NotionPreparedDataSourceWindowV1,
     NotionPreparedDocumentCaptureV1,
+    load_notion_v3_capture_receipts,
     prepare_notion_data_source_capture_from_v3,
     prepare_notion_document_capture_from_v3,
 )
@@ -110,6 +111,7 @@ __all__ = [
     "build_notion_data_source_property_capture_inventory_v1",
     "build_notion_data_source_row_capture_inventory_v1",
     "build_notion_document_capture_inventory_v1",
+    "load_notion_v3_capture_receipts",
     "normalize_notion_capture_v1",
     "notion_acquisition_installation_v1",
     "notion_configuration_digest_v1",

@@ -8,8 +8,11 @@ from types import MappingProxyType
 
 from fyralis.connectors.runtime import (
     RawCaptureMessageV3,
+    RawCustodyReceiptV3,
     RawDeliveryV1,
+    RawObjectReader,
     deserialize_raw_capture_message,
+    raw_broker_message_bytes_v3,
 )
 
 from .data_source_inventory import (
@@ -40,6 +43,53 @@ from .types import (
 
 _PREPARED_DOCUMENT_CAPTURE_TOKEN = object()
 _PREPARED_DATA_SOURCE_CAPTURE_TOKEN = object()
+
+
+def load_notion_v3_capture_receipts(
+    receipts: tuple[RawCustodyReceiptV3, ...],
+    *,
+    objects: RawObjectReader,
+) -> tuple[tuple[RawDeliveryV1, bytes], ...]:
+    """Rehydrate exact ordered Notion captures from durable V3 receipts and raw objects."""
+    if type(receipts) is not tuple:
+        raise TypeError("Notion V3 custody receipts must be an exact tuple")
+    if not receipts:
+        raise ValueError("Notion V3 custody receipts are empty")
+    verified = tuple(
+        RawCustodyReceiptV3.model_validate(receipt.model_dump(mode="python"), strict=True)
+        for receipt in receipts
+    )
+    partitions = {receipt.broker_receipt.partition for receipt in verified}
+    if len(partitions) != 1:
+        raise ValueError("Notion V3 custody receipts must remain on one partition")
+    ordered = tuple(sorted(verified, key=lambda receipt: receipt.broker_receipt.offset))
+    offsets = [receipt.broker_receipt.offset for receipt in ordered]
+    capture_ids = [receipt.capture_id for receipt in ordered]
+    if len(offsets) != len(set(offsets)) or len(capture_ids) != len(set(capture_ids)):
+        raise ValueError("Notion V3 custody receipts are duplicated")
+
+    captures: list[tuple[RawDeliveryV1, bytes]] = []
+    for receipt in ordered:
+        if receipt.stream_name != "fyralis.v1.raw.notion":
+            raise ValueError("Notion V3 custody receipt stream does not match")
+        raw_response = objects.read(receipt.object_receipt.object_key)
+        if (
+            hashlib.sha256(raw_response).hexdigest() != receipt.object_receipt.content_digest
+            or len(raw_response) != receipt.object_receipt.content_length
+        ):
+            raise ValueError("Notion V3 custody receipt raw object failed digest verification")
+        captures.append(
+            (
+                RawDeliveryV1(
+                    stream_name=receipt.stream_name,
+                    partition=receipt.broker_receipt.partition,
+                    offset=receipt.broker_receipt.offset,
+                    message=raw_broker_message_bytes_v3(receipt),
+                ),
+                raw_response,
+            )
+        )
+    return tuple(captures)
 
 
 @dataclass(frozen=True, slots=True, repr=False, eq=False)
@@ -425,6 +475,7 @@ __all__ = [
     "NotionPreparedDataSourceRowV1",
     "NotionPreparedDataSourceWindowV1",
     "NotionPreparedDocumentCaptureV1",
+    "load_notion_v3_capture_receipts",
     "prepare_notion_data_source_capture_from_v3",
     "prepare_notion_document_capture_from_v3",
 ]
