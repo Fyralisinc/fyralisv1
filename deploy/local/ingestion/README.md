@@ -115,6 +115,17 @@ Calls are paced at no more than 48 per minute by default, below Slack's document
 50+-calls/minute read-channel/read-thread limit. `Retry-After` remains authoritative when the MCP
 server applies a narrower limit.
 
+If a newly qualified parser must be applied to already custodied calls, use an explicit channel
+authority snapshot from the original acquisition and replay the immutable Kafka/S3 lineage without
+calling Slack again:
+
+```bash
+uv run python scripts/run_slack_mcp_ingestion.py replay --config /tmp/slack-mcp-replay.json
+```
+
+Replay never auto-discovers or guesses channel access. Its configuration must list the exact public
+and private channels, including every private compartment, that were authorized when captured.
+
 Every successful MCP call is first visible in:
 
 ```sql
@@ -124,8 +135,18 @@ FROM connector_runtime.slack_mcp_observations
 ORDER BY observed_at DESC;
 ```
 
-Stable structured messages appear in `evidence.items`. Normal messages have no thread membership;
-thread roots and replies can be inspected with:
+Qualified structured or catalog-bound rendered messages appear in `evidence.items`. Confirm their
+canonical heads with:
+
+```sql
+SELECT split_part(source_item_key, ':', 1) AS channel_id, count(*)
+FROM evidence.source_items
+WHERE source_instance_id = 'slack:local-mcp'
+GROUP BY 1
+ORDER BY 1;
+```
+
+Normal messages have no thread membership; thread roots and replies can be inspected with:
 
 ```sql
 SELECT thread.channel_id, thread.root_timestamp, member.member_role,
@@ -143,10 +164,11 @@ JOIN evidence.items AS item
 ORDER BY thread.channel_id, thread.root_timestamp, member.message_timestamp;
 ```
 
-Slack documents its MCP output as human-readable. If the current runtime returns markdown without
-stable structured `ts`, `thread_ts`, and message fields, raw custody and the observation row still
-complete with `unsupported_shape`, but no canonical Evidence is invented. Use the captured synthetic
-result to qualify a versioned parser before enabling that catalog digest.
+Slack documents its MCP output as human-readable. Fyralis accepts rendered text only for an
+explicitly qualified Slack server version and complete tool-catalog digest. The parser requires the
+exact JSON wrapper, channel authority, labelled message timestamps, author IDs and terminal
+pagination observed for that catalog. Any drift or ambiguity remains `unsupported_shape`; an LLM
+is never used to manufacture message identity.
 
 ## pgAdmin
 

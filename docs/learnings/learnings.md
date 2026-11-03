@@ -7806,3 +7806,13 @@ Future guardrail: inventory the authorized resource classes with a bounded provi
 every returned kind before content custody and derive private access per resource. Treat OAuth scope
 reduction as a real credential rotation: Slack grants are additive, so revoke the broad token and
 issue a clean one rather than assuming an edited scope list narrows an existing token.
+
+## LRN-20261103-INGESTION-189 — Immutable custody lets parser qualification advance without refetch
+
+A provider result can be semantically unsupported at acquisition time and become usable after its
+exact grammar is qualified. Recalling the provider would change observation time and bytes and can
+lose the evidence that motivated the parser.
+
+Future guardrail: retain the credential-free exchange and its original broker delivery, then replay
+that lineage through a catalog/server-bound parser and the existing semantic path. Require the
+original resource authority separately; raw content must never grant itself public/private access.

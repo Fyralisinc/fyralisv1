@@ -17,11 +17,12 @@ dated journey entries are append-only and preserve what happened, including mist
   pgAdmin composition, credential discovery/inventory/ingestion commands and inspection SQL are
   ready. One user OAuth grant now automatically inventories visible public/private channels,
   rejects DMs before custody and derives a compartment per private channel. Live Slack MCP 1.0.0
-  discovery, six-channel inventory and exact raw custody are qualified. The server returned
-  JSON-wrapped rendered text without an output schema or `structuredContent`, so all six live
-  observations correctly stopped as `unsupported_shape`; no canonical Evidence or thread row was
-  invented. A versioned rendered-text parser plus cursor/thread/file fixtures remain deferred in
-  TODO-20261103-101. Provider-free writes, all 92 migrations and replay remain proven.
+  discovery, six-channel inventory and exact raw custody are qualified. Its JSON-wrapped rendering
+  is now accepted only under the exact qualified server/catalog contract. Replay of the original
+  Kafka deliveries and verified MinIO objects promoted all six observations into 116 canonical
+  current Evidence heads across six channels while retaining their raw lineage. Five roots are
+  known, but no reply Evidence or thread projection is invented because no live thread result was
+  captured. Cursor/thread/file and lifecycle parity remain resumed in TODO-20261103-101.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24636,3 +24637,40 @@ Lifecycle accounting:
 Validation: provider-free inventory/configuration tests, focused Slack MCP tests, Ruff and strict
 changed-source mypy pass. The live run produced six raw observations and zero semantic rows by
 design; no message content or credential was emitted into documentation or test output.
+
+## 2026-11-03 — qualified Slack MCP rendering reaches canonical Evidence through immutable replay
+
+The exact Slack MCP 1.0.0 channel rendering is now a versioned source adapter rather than generic
+markdown. It is enabled only for the qualified server URL/name/version and complete tool-catalog
+digest. The parser requires the JSON wrapper, requested channel ID, labelled message timestamps,
+labelled author IDs, unique message identities and the exact terminal-pagination fact. Changed,
+ambiguous or incomplete rendering still stops at `unsupported_shape`; no model parses source data.
+
+A new bounded replay command reads the original raw Slack Kafka deliveries, verifies every capture
+against its PostgreSQL observation and MinIO digest, and sends it through the same governed Slack
+normalizer, trusted adapter and Evidence ledger used by structured/native data. Replay requires an
+explicit channel authority snapshot and cannot rediscover or infer private access from content.
+The six retained deliveries produced 116 canonical source items and 116 current Evidence heads;
+all six observations are now `normalized`. Five channel messages advertise replies, but no thread
+reply body was ever captured, so thread rows remain zero rather than being fabricated.
+
+Lifecycle accounting:
+
+- Added: a catalog/server-bound rendered-result parser, incomplete/drift rejection tests, an
+  original-lineage Kafka/S3 replay command and rendered-to-native-normalizer proof.
+- Modified: the Slack MCP parser version, operational status of the six existing observations,
+  canonical Evidence state, setup/plan and learning/decision/TODO records.
+- Superseded: the prior assumption that all human-readable Slack MCP results must remain raw-only;
+  only the one qualified rendering is promoted. Arbitrary markdown remains unsupported.
+- Retired or deleted: no native producer, schema, migration, raw object, receipt or historical
+  evidence. The temporary replay authority file is local and not committed.
+- Preserved: original Kafka offsets/object digests, `channel_id:message_ts` identity, private-channel
+  compartment rules, native edit/delete/file authority and the thread projection contract.
+- No change: database schema, production deployment, retrieval, model behavior or Think.
+- Remaining: five live `slack_read_thread` captures, cursor-bearing pagination, file output and
+  native lifecycle overlap require a fresh least-privilege OAuth token; TODO-20261103-101 is resumed.
+
+Validation: the parser accepts all six retained live channel shapes, yielding 116 messages and five
+roots without printing message bodies. Immutable replay reports six observations and 116 normalized
+messages. PostgreSQL reports six normalized observations, 116 current source-item heads distributed
+5/32/5/12/57/5 across the six channels, and zero thread projections for the uncaptured replies.

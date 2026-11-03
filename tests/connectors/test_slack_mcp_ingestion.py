@@ -72,6 +72,48 @@ def _exchange(*, messages: list[dict[str, object]] | None) -> McpCapturedExchang
     )
 
 
+def _rendered_exchange(text: str, *, thread: bool = False) -> McpCapturedExchangeV1:
+    resource_id = (
+        f"channel/C-ALLOWED/mcp/thread/{ROOT}"
+        if thread
+        else "channel/C-ALLOWED/mcp/history"
+    )
+    return McpCapturedExchangeV1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="slack:synthetic",
+        connector_installation_id="slack-installation-synthetic",
+        installation_generation=3,
+        source_type="slack",
+        server_url="https://mcp.slack.com/mcp",
+        protocol_version="2025-06-18",
+        server_name="Slack MCP",
+        server_version="1.0.0",
+        tool_catalog_digest="c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53",
+        tool_definition=McpToolDefinitionV1(
+            name="slack_read_thread" if thread else "slack_read_channel",
+            input_schema={"type": "object"},
+        ),
+        resource_kind="slack_mcp_thread_replies" if thread else "slack_mcp_channel_history",
+        resource_id=resource_id,
+        arguments={"channel_id": "C-ALLOWED"},
+        result={
+            "content": [
+                {
+                    "type": "text",
+                    "text": json.dumps(
+                        {
+                            "messages": text,
+                            "pagination_info": "There are no more messages available.\n",
+                        }
+                    ),
+                }
+            ],
+            "isError": False,
+        },
+        observed_at=NOW,
+    )
+
+
 def _authority() -> SlackInstallationAuthorityV1:
     return SlackInstallationAuthorityV1(
         enabled=True,
@@ -196,9 +238,157 @@ def test_slack_mcp_structured_messages_reuse_native_normalization_and_preserve_t
     assert dict(reply.attributes)["slack_thread_timestamp"] == ROOT
 
 
-def test_slack_mcp_markdown_only_result_is_custodied_but_not_given_message_identity() -> None:
+def test_slack_mcp_unqualified_markdown_result_is_not_given_message_identity() -> None:
     exchange = _exchange(messages=None)
-    with pytest.raises(SlackMcpShapeError, match="markdown without structured content"):
+    with pytest.raises(SlackMcpShapeError, match="not a qualified catalog"):
+        slack_mcp_native_page_v1(
+            exchange,
+            expected_channel_id="C-ALLOWED",
+            expected_thread_timestamp=None,
+        )
+
+
+def test_slack_mcp_qualified_rendered_channel_becomes_native_messages() -> None:
+    exchange = _rendered_exchange(
+        "\n".join(
+            (
+                "Channel: #synthetic-release (C-ALLOWED)",
+                "",
+                "=== Message from Root Person (U-ROOT) at 2026-11-03 10:00:00 UTC === ",
+                f"Message TS: {ROOT}",
+                "Thread root",
+                "Thread: 1 replies (latest: 2026-11-03 10:00:01 UTC)",
+                "",
+                "=== Message from Normal Person (U-NORMAL) at 2026-11-03 10:00:02 UTC === ",
+                f"Message TS: {NORMAL}",
+                "Ordinary message",
+            )
+        )
+    )
+
+    native = json.loads(
+        slack_mcp_native_page_v1(
+            exchange,
+            expected_channel_id="C-ALLOWED",
+            expected_thread_timestamp=None,
+        )
+    )
+
+    assert native["messages"] == [
+        {
+            "channel": "C-ALLOWED",
+            "reply_count": 1,
+            "text": "Thread root\nThread: 1 replies (latest: 2026-11-03 10:00:01 UTC)",
+            "ts": ROOT,
+            "type": "message",
+            "user": "U-ROOT",
+        },
+        {
+            "channel": "C-ALLOWED",
+            "text": "Ordinary message",
+            "ts": NORMAL,
+            "type": "message",
+            "user": "U-NORMAL",
+        },
+    ]
+    assert slack_thread_roots_v1(json.dumps(native).encode()) == (ROOT,)
+
+
+def test_slack_mcp_qualified_rendered_thread_assigns_reply_parent() -> None:
+    exchange = _rendered_exchange(
+        "\n".join(
+            (
+                "Channel: #synthetic-release (C-ALLOWED)",
+                "",
+                "=== Message from Root Person (U-ROOT) at 2026-11-03 10:00:00 UTC === ",
+                f"Message TS: {ROOT}",
+                "Thread root",
+                "",
+                "=== Message from Reply Person (U-REPLY) at 2026-11-03 10:00:01 UTC === ",
+                f"Message TS: {REPLY}",
+                "Thread reply",
+            )
+        ),
+        thread=True,
+    )
+
+    native = json.loads(
+        slack_mcp_native_page_v1(
+            exchange,
+            expected_channel_id="C-ALLOWED",
+            expected_thread_timestamp=ROOT,
+        )
+    )
+
+    assert native["messages"][0].get("thread_ts") is None
+    assert native["messages"][1]["thread_ts"] == ROOT
+
+
+def test_slack_mcp_qualified_rendered_message_reaches_native_normalization() -> None:
+    exchange = _rendered_exchange(
+        "\n".join(
+            (
+                "Channel: #synthetic-release (C-ALLOWED)",
+                "",
+                "=== Message from Root Person (U-ROOT) at 2026-11-03 10:00:00 UTC === ",
+                f"Message TS: {ROOT}",
+                "Canonical rendered message",
+            )
+        )
+    )
+    raw = exchange.serialize()
+
+    outputs = normalize_slack_resource_page_v1(
+        _message(raw, thread=False),
+        raw,
+        RawDeliveryV1(
+            stream_name="fyralis.v1.raw.slack", partition=0, offset=3, message=b"raw"
+        ),
+        authority=_authority(),
+        producer_versions=_versions(),
+        normalized_at=NOW,
+    )
+
+    assert len(outputs) == 1
+    payload = deserialize_normalized_envelope(outputs[0].payload).root.payload
+    assert payload.source_item_key == f"C-ALLOWED:{ROOT}"
+    assert payload.author_locator == "slack:user:U-ROOT"
+    assert payload.content.endswith("Canonical rendered message")
+
+
+def test_slack_mcp_rendered_parser_rejects_incomplete_pagination() -> None:
+    exchange = _rendered_exchange(
+        "\n".join(
+            (
+                "Channel: #synthetic-release (C-ALLOWED)",
+                "",
+                "=== Message from Person (U-PERSON) at 2026-11-03 10:00:00 UTC === ",
+                f"Message TS: {ROOT}",
+                "Message",
+            )
+        )
+    )
+    exchange = exchange.model_copy(
+        update={
+            "result": {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {
+                                "messages": json.loads(exchange.result["content"][0]["text"])[
+                                    "messages"
+                                ],
+                                "pagination_info": "Next cursor: opaque",
+                            }
+                        ),
+                    }
+                ],
+                "isError": False,
+            }
+        }
+    )
+    with pytest.raises(SlackMcpShapeError, match="not complete"):
         slack_mcp_native_page_v1(
             exchange,
             expected_channel_id="C-ALLOWED",

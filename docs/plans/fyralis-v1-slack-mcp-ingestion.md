@@ -2,10 +2,10 @@
 
 - Date: 2026-11-03
 - Branch: `feature/slack-mcp-ingestion`, based on `feature/ingestion-via-mcp` at `5249a4c5`.
-- Status: live OAuth, catalog discovery, public/private inventory and raw channel custody are
-  qualified locally. Slack MCP 1.0.0 returned JSON-wrapped human-readable text with no output
-  schema or `structuredContent`; canonical message/thread promotion remains fail-closed pending a
-  versioned parser plus cursor/thread qualification.
+- Status: live OAuth, catalog discovery, public/private inventory, raw channel custody and
+  catalog-bound rendered-message promotion are qualified locally. Replaying the six immutable
+  captures produced 116 current canonical Evidence heads. Five thread roots are known, but reply
+  Evidence/projections still require live `slack_read_thread` captures.
 
 ## How Slack follows the MCP pipeline
 
@@ -24,9 +24,11 @@ generic MCP initialize -> tools/list -> tools/call -> raw custody V2
             +--> connector_runtime.slack_mcp_observations
             |
             v
-strict Slack structured-result qualification
+strict Slack result qualification
             |
-            +-- markdown/no stable IDs --> unsupported_shape (no Evidence)
+            +-- structured messages or qualified catalog-bound rendering
+            |
+            +-- drift/ambiguity/incomplete page --> unsupported_shape (no Evidence)
             |
             v
 existing Slack governed normalizer -> existing trusted Slack adapter
@@ -67,9 +69,9 @@ Raw content remains in versioned S3/MinIO custody, not duplicated into this tabl
 | Data | Native Slack path today | Slack MCP path |
 |---|---|---|
 | Channel/conversation identity | Stable channel ID and trusted metadata | Supplied by selected resource authority; returned IDs are cross-checked when present |
-| Message identity | `ts` | Requires exact structured `ts`; markdown dates/links are not treated as identity |
-| Message text | `text` | Requires structured `text` |
-| Author | Stable `user` ID when present | Preserved when structured user ID exists; hydrated display name alone is not an identity |
+| Message identity | `ts` | Exact structured `ts`, or the exact labelled `Message TS` in the qualified Slack MCP 1.0.0 catalog rendering |
+| Message text | `text` | Structured `text`, or the bounded rendered segment tied to one qualified timestamp boundary |
+| Author | Stable `user` ID when present | Structured user ID or the labelled Slack user ID in the qualified rendering; display name alone is never identity |
 | Thread identity | `thread_ts`, root `reply_count`, `conversations.replies` | Read-channel discovery plus read-thread; projection preserves root and ordered replies |
 | Edits | `edited.ts`, plus signed edit events | Structured `edited.ts` reuses existing revision logic; MCP polling has no reliable event delivery |
 | Deletions | Signed delete events | MCP read absence is inert; no delete is inferred |
@@ -78,14 +80,13 @@ Raw content remains in versioned S3/MinIO custody, not duplicated into this tabl
 | Exact provider bytes | Web API response custody | Exact credential-free logical MCP exchange, tool schema and arguments are custodied |
 
 Potential MCP-only additions are hydrated user/channel names, message permalinks, reactions, richer
-rendered text, search results, canvases, lists and file metadata/content. They are retained in the
-raw MCP exchange immediately. They are not promoted into canonical attributes until a live
-synthetic result proves stable machine-readable fields and lifecycle semantics. This avoids making
-human-readable formatting part of message identity.
+rendered text, search results, canvases, lists and file metadata/content. The qualified rendered
+segment is preserved as Evidence content, but those additions are not promoted into independent
+typed attributes until their exact schemas and lifecycle semantics are proven.
 
-The current implementation reaches parity for stable structured messages and threads. It does not
-claim parity for native signed edit/delete events or separately downloaded file bytes. Those remain
-the native path until Slack's runtime MCP result proves the required structured facts.
+The current implementation reaches canonical message identity/text/authorship for the qualified
+channel rendering. It does not yet claim complete thread replies, native signed edit/delete parity
+or separately downloaded file bytes. Those remain later exact-evidence gates.
 
 ## Completeness and polling
 
@@ -125,6 +126,7 @@ Added:
 - thread and thread-member projection tables/store;
 - MCP-aware reuse of the governed Slack normalizer;
 - a one-shot discovery/inventory/ingestion runner;
+- a bounded Kafka/S3 replay command for promoting already custodied calls after parser qualification;
 - PostgreSQL and pgAdmin local services, example configuration, tests and this document.
 
 Modified:
@@ -146,12 +148,11 @@ Preserved deliberately:
 - historical migrations and receipts, native Slack paths, raw custody V2, normalized Slack
   envelopes, trusted adapter, Evidence identity/revisions, access overlays and downstream routes.
 
-Deferred behind exact evidence:
+Still gated by exact evidence:
 
-- MCP markdown parsing, native file-byte parity, edit/delete event replacement and promotion of
-  hydrated/reaction/permalink fields. Removal requires a synthetic live fixture proving stable
-  schemas and lifecycle parity; until then the raw exchange is preserved and the native path owns
-  those facts.
+- cursor-bearing rendered pages, live thread results, native file-byte parity, edit/delete event
+  replacement and typed promotion of hydrated/reaction/permalink fields. Native producers remain
+  authoritative until each explicit parity gate passes.
 
 The first live qualification observed catalog
 `c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53`, protocol
@@ -159,5 +160,9 @@ The first live qualification observed catalog
 public-channel calls reached raw custody. Each result had a null/absent structured message payload
 and a text block containing a JSON object whose `messages` value was rendered text. Exact message
 timestamps, author IDs, reaction/file/thread labels and a terminal pagination sentence were
-observed, but no output schema, cursor-bearing page or live thread result was qualified. Therefore
-all six observations correctly remain `unsupported_shape`; no Evidence or thread row was created.
+observed, but no output schema, cursor-bearing page or live thread result was qualified. The
+catalog/server-bound parser now accepts exactly that complete rendering and rejects drift. Replay
+of the original Kafka deliveries and verified MinIO objects normalized all six observations into
+116 canonical source items/current Evidence heads across the six channels. The five advertised
+thread roots remain ordinary canonical messages until live thread replies are captured; no thread
+membership was inferred from reply counts alone.

@@ -12959,8 +12959,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261103-495 — Preserve Slack messages canonically and represent threads as projections
 
-- Status: implemented on `feature/slack-mcp-ingestion`; live transport and raw custody are
-  qualified, while rendered-text semantic promotion remains deferred.
+- Status: implemented on `feature/slack-mcp-ingestion`; live transport, raw custody and qualified
+  rendered channel-message promotion are proven. Live thread replies remain pending.
 - Context: a Slack message can begin as an ordinary message and later become a thread root, replies
   retain their own edit/access/citation lifecycle, and MCP polling cannot prove deletion by
   absence. Flattening a thread into one Evidence row would duplicate text and destroy revision-local
@@ -12972,9 +12972,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: ordinary messages remain ordinary until a membership projection is justified;
   roots and replies resolve their current revisions without copied content; native signed
   edit/delete events and bounded file bytes remain authoritative until live parity is proven.
-- Evidence: structured/markdown parser tests, PostgreSQL observation/projection tests, fresh and
-  replayed 92-migration proof, six live raw-custody observations that correctly stopped as
-  `unsupported_shape`, and `fyralis-v1-slack-mcp-ingestion.md`.
+- Evidence: structured/rendered parser tests, PostgreSQL observation/projection tests, fresh and
+  replayed 92-migration proof, and immutable replay of six live captures into 116 canonical heads.
 
 ## DEC-20261103-496 — Auto-inventory public/private Slack channels and prohibit DMs before custody
 
@@ -12993,3 +12992,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   `groups:read`.
 - Evidence: provider-free public/private/DM-rejection tests and a live six-public/zero-private/
   zero-DM inventory for workspace `T0BBMDKU1KP`; no message content was emitted during inventory.
+
+## DEC-20261103-497 — Promote only one catalog-bound Slack rendering and replay original lineage
+
+- Status: implemented and live-replay-qualified locally on `feature/slack-mcp-ingestion`.
+- Context: Slack MCP intentionally returned human-readable text, but the retained result had exact
+  labelled channel IDs, message timestamps, author IDs, bounded message segments and an explicit
+  terminal pagination sentence. Discarding those six immutable captures would force a provider
+  refetch; accepting arbitrary prose or LLM extraction would manufacture source identity.
+- Decision: bind the rendered parser to the exact Slack MCP URL, server name/version and complete
+  tool-catalog digest. Require its exact JSON wrapper, requested channel ID, labelled message/author
+  IDs, unique timestamps and terminal page. Any drift fails closed. Reprocess only the original
+  Kafka delivery plus digest-verified S3 object through the existing Slack normalizer, trusted
+  adapter and Evidence ledger. Replay requires an explicit acquisition-time channel authority and
+  never rediscovers or assumes private access.
+- Consequences: the six retained channel calls now yield 116 canonical message heads with original
+  raw lineage. Five roots are discoverable, but no reply or membership is invented without a
+  custodied `slack_read_thread` result. Cursor, file and edit/delete parity stay open.
+- Evidence: qualified rendered parser/rejection tests, original six Kafka/S3 capture replay,
+  normalized observation counts and PostgreSQL canonical-head counts by channel.

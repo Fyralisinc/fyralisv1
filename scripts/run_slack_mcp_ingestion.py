@@ -7,6 +7,7 @@ import os
 import sys
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
@@ -25,7 +26,9 @@ from fyralis.connectors.mcp import (
 )
 from fyralis.connectors.runtime import (
     KafkaConfirmedPublisher,
+    KafkaManualConsumer,
     KafkaRuntimeConfig,
+    RawCaptureMessageV2,
     RawDeliveryV1,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
@@ -69,6 +72,16 @@ from fyralis.ingestion import (
 )
 
 NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
+
+
+@dataclass(frozen=True)
+class _ReplayObservation:
+    capture_id: str
+    resource_kind: str
+    resource_id: str
+    exchange_digest: str
+    raw_object_key: str
+    observed_at: datetime
 
 
 class LocalSlackChannelV1(Contract):
@@ -373,7 +386,7 @@ async def _ingest(configuration: LocalSlackMcpConfigV1) -> None:
     )
     versions = ProducerVersionsV1(
         connector_version="slack-mcp-v1",
-        parser_version="slack-mcp-structured-v1",
+        parser_version="slack-mcp-result-v2",
         normalizer_version="slack-resource-v1",
     )
     normalized_count = 0
@@ -533,6 +546,180 @@ async def _ingest(configuration: LocalSlackMcpConfigV1) -> None:
     print(json.dumps({"normalized_messages": normalized_count, "projected_threads": thread_count}))
 
 
+async def _replay(configuration: LocalSlackMcpConfigV1) -> None:
+    if configuration.discover_public_and_private_channels:
+        raise RuntimeError("replay requires the explicit channel authority captured at acquisition")
+    if configuration.expected_tool_catalog_digest is None:
+        raise RuntimeError("replay requires expected_tool_catalog_digest")
+    database_url = os.environ.get("FYRALIS_DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("set FYRALIS_DATABASE_URL")
+    connect = _connect_factory(database_url)
+    with connect() as connection:
+        rows = connection.execute(
+            """
+            SELECT capture_id, resource_kind, resource_id, exchange_digest,
+                   raw_object_key, observed_at
+            FROM connector_runtime.slack_mcp_observations
+            WHERE tenant_id=%s AND source_instance_id=%s AND tool_catalog_digest=%s
+            ORDER BY observed_at, capture_id
+            """,
+            (
+                configuration.tenant_id,
+                configuration.source_instance_id,
+                configuration.expected_tool_catalog_digest,
+            ),
+        ).fetchall()
+    expected: dict[str, _ReplayObservation] = {}
+    for row in rows:
+        observed_at = row[5]
+        if not isinstance(observed_at, datetime):
+            raise RuntimeError("stored Slack MCP observation has invalid time")
+        stored_observation = _ReplayObservation(
+            capture_id=str(row[0]),
+            resource_kind=str(row[1]),
+            resource_id=str(row[2]),
+            exchange_digest=str(row[3]),
+            raw_object_key=str(row[4]),
+            observed_at=observed_at,
+        )
+        expected[stored_observation.capture_id] = stored_observation
+    if not expected:
+        raise RuntimeError("no Slack MCP observations match the replay authority")
+
+    slack_authority = _slack_authority(configuration)
+    trusted_authority = _trusted_authority(configuration)
+    descriptor = _descriptor(configuration)
+    ledger = EvidenceLedger(connect)
+    ledger.register_source(descriptor)
+    observations = PostgresSlackMcpObservationStore(connect, clock=lambda: datetime.now(UTC))
+    threads = PostgresSlackThreadProjectionStore(connect)
+    objects = S3RawObjectStore(
+        S3RawObjectStoreConfig(
+            bucket=os.environ.get("FYRALIS_LOCAL_RAW_BUCKET", "fyralis-v1-raw"),
+            endpoint_url=os.environ.get("FYRALIS_S3_ENDPOINT_URL", "http://127.0.0.1:9000"),
+            allow_insecure_http=True,
+            region=os.environ.get("AWS_DEFAULT_REGION", "us-east-1"),
+            retention_class="local-slack-mcp",
+        )
+    )
+    consumer = KafkaManualConsumer(
+        KafkaRuntimeConfig(
+            bootstrap_servers=os.environ.get("FYRALIS_KAFKA_BOOTSTRAP", "127.0.0.1:9092"),
+            client_id="fyralis-local-slack-mcp-replay",
+            security_protocol="PLAINTEXT",
+            allow_insecure_plaintext=True,
+        ),
+        topics=("fyralis.v1.raw.slack",),
+        group_id=f"fyralis-local-slack-mcp-replay-{time.time_ns()}",
+    )
+    versions = ProducerVersionsV1(
+        connector_version="slack-mcp-v1",
+        parser_version="slack-mcp-result-v2",
+        normalizer_version="slack-resource-v1",
+    )
+    found: set[str] = set()
+    normalized_count = 0
+    projected_threads = 0
+    empty_polls = 0
+    try:
+        while found != set(expected) and empty_polls < 10:
+            delivery = consumer.poll()
+            if delivery is None:
+                empty_polls += 1
+                continue
+            empty_polls = 0
+            message = deserialize_raw_capture_message_v2(delivery.message)
+            observation = expected.get(message.capture_id)
+            if observation is None or message.capture_id in found:
+                continue
+            if (
+                message.resource_kind != observation.resource_kind
+                or message.resource_id != observation.resource_id
+                or message.object_key != observation.raw_object_key
+                or message.object_content_digest != observation.exchange_digest
+            ):
+                raise RuntimeError("Slack MCP replay lineage does not match its observation")
+            raw = objects.read_verified(
+                observation.raw_object_key,
+                expected_digest=observation.exchange_digest,
+            )
+            channel_id, thread_timestamp = _replay_resource(observation)
+            native = slack_mcp_native_page_v1(
+                deserialize_mcp_exchange_v1(raw),
+                expected_channel_id=channel_id,
+                expected_thread_timestamp=thread_timestamp,
+            )
+            normalized_count += _normalize_delivery_and_append(
+                message,
+                delivery,
+                raw,
+                observed_at=observation.observed_at,
+                slack_authority=slack_authority,
+                trusted_authority=trusted_authority,
+                descriptor=descriptor,
+                versions=versions,
+                ledger=ledger,
+            )
+            if thread_timestamp is not None:
+                timestamps = tuple(item["ts"] for item in json.loads(native)["messages"])
+                threads.project_complete(
+                    slack_thread_projection_v1(
+                        tenant_id=configuration.tenant_id,
+                        source_instance_id=configuration.source_instance_id,
+                        workspace_id=configuration.workspace_id,
+                        channel_id=channel_id,
+                        root_timestamp=thread_timestamp,
+                        message_timestamps=timestamps,
+                        complete_observed_at=observation.observed_at,
+                        capture_digest=observation.exchange_digest,
+                    )
+                )
+                projected_threads += 1
+            observations.set_status(
+                tenant_id=configuration.tenant_id,
+                source_instance_id=configuration.source_instance_id,
+                capture_id=message.capture_id,
+                status="normalized",
+            )
+            found.add(message.capture_id)
+    finally:
+        consumer.close()
+        objects.close()
+    missing = set(expected) - found
+    if missing:
+        raise RuntimeError(f"Kafka replay did not find {len(missing)} observed Slack MCP captures")
+    print(
+        json.dumps(
+            {
+                "replayed_observations": len(found),
+                "normalized_messages": normalized_count,
+                "projected_threads": projected_threads,
+            }
+        )
+    )
+
+
+def _replay_resource(observation: _ReplayObservation) -> tuple[str, str | None]:
+    parts = observation.resource_id.split("/")
+    if (
+        observation.resource_kind == "slack_mcp_channel_history"
+        and len(parts) == 4
+        and parts[0] == "channel"
+        and parts[2:] == ["mcp", "history"]
+    ):
+        return parts[1], None
+    if (
+        observation.resource_kind == "slack_mcp_thread_replies"
+        and len(parts) == 5
+        and parts[0] == "channel"
+        and parts[2] == "mcp"
+        and parts[3] == "thread"
+    ):
+        return parts[1], parts[4]
+    raise RuntimeError("stored Slack MCP observation has an unsupported resource")
+
+
 def _normalize_and_append(
     receipt: McpIngestionReceiptV1,
     raw: bytes,
@@ -545,18 +732,43 @@ def _normalize_and_append(
 ) -> int:
     custody = receipt.custody
     message = deserialize_raw_capture_message_v2(raw_broker_message_bytes_v2(custody))
-    outputs = normalize_slack_resource_page_v1(
+    return _normalize_delivery_and_append(
         message,
-        raw,
         RawDeliveryV1(
             stream_name=custody.stream_name,
             partition=custody.broker_receipt.partition,
             offset=custody.broker_receipt.offset,
             message=raw_broker_message_bytes_v2(custody),
         ),
+        raw,
+        observed_at=receipt.observed_at,
+        slack_authority=slack_authority,
+        trusted_authority=trusted_authority,
+        descriptor=descriptor,
+        versions=versions,
+        ledger=ledger,
+    )
+
+
+def _normalize_delivery_and_append(
+    message: RawCaptureMessageV2,
+    delivery: RawDeliveryV1,
+    raw: bytes,
+    *,
+    observed_at: datetime,
+    slack_authority: SlackInstallationAuthorityV1,
+    trusted_authority: TrustedSlackAuthorityV1,
+    descriptor: SourceDescriptor,
+    versions: ProducerVersionsV1,
+    ledger: EvidenceLedger,
+) -> int:
+    outputs = normalize_slack_resource_page_v1(
+        message,
+        raw,
+        delivery,
         authority=slack_authority,
         producer_versions=versions,
-        normalized_at=receipt.observed_at,
+        normalized_at=observed_at,
     )
     count = 0
     for output in outputs:
@@ -578,7 +790,7 @@ def _normalize_and_append(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Discover or ingest Slack through Slack MCP")
-    parser.add_argument("command", choices=("discover", "inventory", "ingest"))
+    parser.add_argument("command", choices=("discover", "inventory", "ingest", "replay"))
     parser.add_argument("--config", type=Path, required=True)
     return parser
 
@@ -586,7 +798,12 @@ def _parser() -> argparse.ArgumentParser:
 def main() -> None:
     arguments = _parser().parse_args()
     configuration = _load(arguments.config)
-    actions = {"discover": _discover, "inventory": _inventory, "ingest": _ingest}
+    actions = {
+        "discover": _discover,
+        "inventory": _inventory,
+        "ingest": _ingest,
+        "replay": _replay,
+    }
     try:
         asyncio.run(actions[arguments.command](configuration))
     except Exception as error:
