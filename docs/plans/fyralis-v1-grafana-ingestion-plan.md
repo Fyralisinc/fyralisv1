@@ -824,7 +824,7 @@ production capacity.
 | GF9a-local — implemented | Durable shared replay and telemetry snapshot custody | Cross-worker/restart webhook claim; exact request/response object pair is receipted only after both immutable writes; current authority and tenant RLS fail closed |
 | GF9b-local — implemented | Governed provider-free worker chain and restart recovery | Exact raw replay reaches shared Grafana normalized/control topics; existing Evidence receipts restart idempotently; current authorization and persisted lifecycle gate context before saved-query telemetry; dedicated Grafana runtime role cannot access Evidence/Memory/retrieval; no model/Think |
 | GF9c-local — implemented | Representative provider-free storm/load proof | Content-free deterministic receipt covers 100 folders, 1,000 dashboards, 1,000 rules, 5,000 alerts and 2,000 annotations; 2,100 revisions, 1,000 templates and a 5,100-node/6,000-edge map pass the local time/RSS ceiling with zero query, model or Think work |
-| GF-live-runner | Protected one-command bounded live capture and provider-off replay | Exact selected installation capture, seal, replay and content-free receipt; no production/Think claim |
+| GF-live-runner — implemented provider-free | Protected one-command bounded live capture and provider-off replay | Injected client proves exact installation verification, selected configuration plus recursively complete annotation capture, interruption resume, seal, deterministic normalization and byte-identical provider-off receipt; no real-provider/production/Think claim |
 | GF-live | Approved live Grafana shadow | Exact edition/version/org, folders/rules/dashboards, webhook, history capability, quotas, permissions and query profiles; Think off |
 | GF-think | Separately approved bounded quality comparison | Exact Evidence/query scope, model/egress/cost cap and before/after retrieval quality |
 
@@ -835,6 +835,14 @@ telemetry, incident, SLO or model infrastructure.
 GF9a, GF9b and GF9c now pass locally. The split narrowed review and recovery proof; completion of
 this provider-free gate does not authorize live provider access, production deployment, model
 egress or Think.
+
+GF-live-runner is also provider-free complete. It requires an owner-protected enabled installation
+file, resolves only the named secret environment reference and requires an explicit live-read
+acknowledgement. It verifies the configured server version and organization before reading exact
+folder/dashboard/rule pages and recursively complete bounded annotation windows. Every response is
+durable before cursor or split progress, and a sealed capture replays without a credential or
+provider client to the identical content-free receipt. This composition proof does not itself
+authorize or prove a real Grafana read.
 
 ## 18. Accepted local defaults; external gates remain
 

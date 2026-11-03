@@ -40,7 +40,9 @@ dated journey entries are append-only and preserve what happened, including mist
   dedicated least-privilege Grafana runtime role cannot read Evidence, Memory or retrieval indexes.
   A deterministic provider-free workload covering 100 folders, 1,000 dashboards, 1,000 alert rules,
   5,000 alert occurrences and 2,000 annotations passes its local time/RSS ceiling while producing
-  zero telemetry queries, model calls and Think routes. Live provider access, production deployment,
+  zero telemetry queries, model calls and Think routes. A protected one-command runner now verifies
+  exact installation authority, resumes selected configuration/annotation custody and reproduces a
+  content-free receipt under provider-off replay. Real provider access, production deployment,
   model tools and Think wiring remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
@@ -25250,3 +25252,39 @@ PostgreSQL 16/pgvector, which is removed afterward. Repository Ruff lint, strict
 365 source files and release inputs pass. The repository-wide formatter remains explicitly
 non-green on the same 100 unrelated pre-existing files (1,113 files pass); the new test is
 formatted. This is provider-free component evidence, not provider throughput or production sizing.
+
+## 2026-11-03 — Grafana live runner seals exact selected reads for provider-off replay
+
+The provider-free GF-live-runner composes the existing strict read client, exact raw-page custody
+codec, deterministic resource/annotation normalizers and protected trial-file store into one
+operator command. Before inventory reads it verifies the configured server major version and
+organization. Folder and dashboard cursors advance only after exact custody; alert rules are one
+bounded snapshot; annotation scopes recursively split saturated time windows and persist every
+parent/leaf response before traversal continues. A restart skips completed resources. Normalization
+uses only the sealed bytes and requires every configured selected UID to be present.
+
+The content-free receipt records authority coordinates, selection counts, capture/semantic digests
+and explicit false claims for Grafana writes, database writes, production qualification, model
+egress and Think. Provider-off replay constructs no client and must reproduce the receipt exactly.
+
+Lifecycle accounting:
+
+- Added: the protected Grafana live runner, operator runbook, injected-client/resume/replay tests and
+  public exact raw-page encode/replay helpers.
+- Modified: the read client exposes a narrow installation-verification operation; the existing raw
+  custody writer reuses the same codec; source handoff, Grafana/product plans and records advance.
+- Superseded: inline-only raw-page encoding and the unimplemented runner placeholder.
+- Retired or deleted: the duplicate inline encoder was removed. No schema, migration, receipt or
+  compatibility path was removed.
+- Preserved: existing raw bundle bytes/schema, governed Kafka replay, Evidence/access/lifecycle,
+  telemetry bounds, downstream batching, model prompts and Think behavior.
+- No change: dependencies, database schema, provider credentials/access, public webhook, telemetry
+  execution, production infrastructure, model calls or Think activation.
+- Remaining: GF-live needs an explicitly authorized Grafana installation and must qualify endpoint,
+  quota, permission, webhook and saved-query behavior. Production and Think remain later gates.
+
+Validation: provider-free capture, exact normalization, interruption/resume, protected-path,
+secret-redaction, strict custody replay and credential-free byte-identical replay tests pass. Full
+Grafana, architecture, public-contract, release, Ruff and strict source/script typing checks pass.
+All changed Python files pass formatting. The repository-wide formatter remains explicitly
+non-green on the same 100 unrelated pre-existing files while 1,116 files pass.

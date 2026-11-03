@@ -13199,3 +13199,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   remain unchanged.
 - Evidence: `grafana-representative-load-v1/local.json` and its replay-stable, digest, count,
   content-exclusion, local ceiling and zero-query/model/Think tests.
+
+## DEC-20261103-506 — Qualify live Grafana reads through one sealed provider-off replay runner
+
+- Status: accepted for GF-live-runner provider-free implementation under the requesting
+  project/change owner's standing authorization on 2026-11-03. No provider credential or endpoint
+  was used; GF-live remains an external gate.
+- Context: the strict client, custody and normalizers existed, but a live operator could still join
+  them incorrectly, advance past uncustodied pages or produce a result that could not be replayed
+  without Grafana.
+- Decision: use the shared protected trial-file custody for one explicit installation and annotation
+  window. Verify configured server and organization before capture; persist exact authority-bound
+  folder, dashboard, alert-rule and recursively split annotation pages before progress; seal the
+  complete resource set; normalize only from those bytes; and emit a content-free receipt. Replay
+  requires the identical configuration/window and constructs no provider client.
+- Consequences: an operator has one bounded command and interruption-safe provider-off proof. The
+  runner performs no webhook receipt, telemetry query, database/Evidence write, model call or Think
+  route. Actual endpoint compatibility, quotas, permissions, webhook behavior and query execution
+  remain GF-live facts.
+- Evidence: injected-client capture/replay, interruption-resume, disabled/no-ack/no-secret,
+  protected-path, strict custody-codec and content-redaction tests plus the Grafana live runbook.

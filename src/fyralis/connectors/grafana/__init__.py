@@ -13,6 +13,8 @@ from fyralis.connectors.grafana.context_map import (
 from fyralis.connectors.grafana.custody import (
     capture_grafana_raw_page_v1,
     capture_grafana_webhook_v1,
+    grafana_raw_page_custody_bytes_v1,
+    replay_grafana_raw_page_custody_v1,
 )
 from fyralis.connectors.grafana.durability import (
     PostgresGrafanaTelemetryCustody,
@@ -164,6 +166,7 @@ __all__ = [
     "grafana_annotation_lifecycle_mutation_v1",
     "grafana_annotation_scope_resource_id_v1",
     "grafana_authority_digest_v1",
+    "grafana_raw_page_custody_bytes_v1",
     "grafana_resource_lifecycle_mutation_v1",
     "normalize_grafana_alert_evidence_v1",
     "normalize_grafana_annotation_evidence_v1",
@@ -173,6 +176,7 @@ __all__ = [
     "normalize_grafana_saved_queries_v1",
     "normalize_grafana_webhook_v1",
     "plan_grafana_lifecycle_reconciliation_v1",
+    "replay_grafana_raw_page_custody_v1",
     "retrieve_grafana_context_v1",
     "trusted_grafana_authority_v1",
     "verify_grafana_webhook_v1",

@@ -499,3 +499,9 @@ through the authorized context map; its snapshot carries only the Evidence IDs t
 that reachability. GF9c-local closed representative load and zero-model/Think proof on 2026-11-03.
 The next Grafana boundary is the protected one-command live runner implemented and tested without
 provider credentials before any separately authorized live shadow.
+
+GF-live-runner closed its provider-free implementation on 2026-11-03. The protected command now
+verifies configured authority, resumes exact configuration/annotation custody, seals and
+normalizes only from durable bytes, and reproduces a content-free receipt without a credential or
+provider client. GF-live is now the first open Grafana gate and requires concrete owner-authorized
+installation facts and credentials; webhook, telemetry-query and production behavior remain open.

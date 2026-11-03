@@ -22,6 +22,8 @@ from fyralis.connectors.grafana import (
     capture_grafana_webhook_v1,
     grafana_annotation_scope_resource_id_v1,
     grafana_authority_digest_v1,
+    grafana_raw_page_custody_bytes_v1,
+    replay_grafana_raw_page_custody_v1,
     verify_grafana_webhook_v1,
 )
 from fyralis.connectors.http import EnvironmentSecretReferenceV1
@@ -251,6 +253,17 @@ def test_raw_annotation_and_configuration_pages_are_authority_bound() -> None:
     assert receipt.resource_kind == "grafana_annotation_page"
     assert base64.b64decode(bundle["provider_response_base64"]) == raw
     assert bundle["window_from_milliseconds"] == 1_799_999_000_000
+    custody_bytes = grafana_raw_page_custody_bytes_v1(configuration, page)
+    assert replay_grafana_raw_page_custody_v1(custody_bytes, configuration) == page
+
+    unknown = custody_bytes[:-1] + b',"unknown":true}'
+    with pytest.raises(GrafanaAcquisitionError, match="malformed"):
+        replay_grafana_raw_page_custody_v1(unknown, configuration)
+    duplicate = custody_bytes.replace(
+        b'"schema_version":', b'"schema_version":"grafana-raw-page-v1","schema_version":'
+    )
+    with pytest.raises(GrafanaAcquisitionError, match="malformed"):
+        replay_grafana_raw_page_custody_v1(duplicate, configuration)
 
     changed = configuration.model_copy(update={"installation_generation": 4})
     with pytest.raises(GrafanaAcquisitionError, match="authority changed"):

@@ -152,6 +152,14 @@ class GrafanaReadOnlyClientV1:
         except SourceHttpError as error:
             raise GrafanaAcquisitionError(str(error)) from error
 
+    def verify_installation(self) -> GrafanaServerIdentityV1:
+        """Verify the exact configured server version and organization without inventory reads."""
+        self._require_enabled()
+        try:
+            return self._verify_server()
+        except SourceHttpError as error:
+            raise self._safe_error(error) from error
+
     def fetch_folder_page(self, *, cursor: str | None = None) -> GrafanaRawPageV1:
         """Fetch one exact folder inventory page without advancing durable state."""
 

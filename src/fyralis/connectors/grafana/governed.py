@@ -21,6 +21,7 @@ from fyralis.ingestion import (
     serialize_normalized_envelope_v1,
 )
 
+from .custody import replay_grafana_raw_page_custody_v1
 from .evidence import (
     normalize_grafana_alert_evidence_v1,
     normalize_grafana_annotation_evidence_v1,
@@ -29,7 +30,6 @@ from .normalization import normalize_grafana_annotation_page_v1, normalize_grafa
 from .types import (
     GrafanaInstallationConfigV1,
     GrafanaRawPageKindV1,
-    GrafanaRawPageV1,
     GrafanaVerifiedWebhookV1,
     grafana_authority_digest_v1,
 )
@@ -98,7 +98,7 @@ def normalize_grafana_raw_capture_v1(
             )
             for occurrence in occurrences
         )
-    page = _page(raw_page, config)
+    page = replay_grafana_raw_page_custody_v1(raw_page, config)
     expected_kind = {
         "grafana_folder_page": GrafanaRawPageKindV1.FOLDERS,
         "grafana_dashboard_page": GrafanaRawPageKindV1.DASHBOARDS,
@@ -198,56 +198,6 @@ def _webhook(raw: bytes, configuration: GrafanaInstallationConfigV1) -> GrafanaV
     ):
         raise ValueError("Grafana webhook custody authority differs")
     return verified
-
-
-def _page(raw: bytes, configuration: GrafanaInstallationConfigV1) -> GrafanaRawPageV1:
-    value = _object(raw)
-    expected = {
-        "authority_digest",
-        "installation_generation",
-        "item_count",
-        "kind",
-        "next_cursor",
-        "provider_response_base64",
-        "provider_response_sha256",
-        "request_cursor",
-        "resource_id",
-        "saturated",
-        "schema_version",
-        "window_from_milliseconds",
-        "window_to_milliseconds",
-    }
-    if set(value) != expected or value.get("schema_version") != "grafana-raw-page-v1":
-        raise ValueError("Grafana page custody bundle is malformed")
-    provider = _base64(value.get("provider_response_base64"))
-    if hashlib.sha256(provider).hexdigest() != value.get("provider_response_sha256"):
-        raise ValueError("Grafana page provider digest differs")
-    raw_kind = value["kind"]
-    if type(raw_kind) is not str:
-        raise ValueError("Grafana page custody kind is malformed")
-    page = GrafanaRawPageV1.model_validate(
-        {
-            "installation_generation": value["installation_generation"],
-            "authority_digest": value["authority_digest"],
-            "kind": GrafanaRawPageKindV1(raw_kind),
-            "resource_id": value["resource_id"],
-            "request_cursor": value["request_cursor"],
-            "next_cursor": value["next_cursor"],
-            "window_from_milliseconds": value["window_from_milliseconds"],
-            "window_to_milliseconds": value["window_to_milliseconds"],
-            "item_count": value["item_count"],
-            "saturated": value["saturated"],
-            "raw_response": provider,
-            "raw_digest": value["provider_response_sha256"],
-        },
-        strict=True,
-    )
-    if (
-        page.installation_generation != configuration.installation_generation
-        or page.authority_digest != grafana_authority_digest_v1(configuration)
-    ):
-        raise ValueError("Grafana page custody authority differs")
-    return page
 
 
 def _object(raw: bytes) -> dict[str, object]:

@@ -11,7 +11,8 @@ real provider accounts. It covers only source connectors already implemented in 
 - Gmail;
 - Google Calendar;
 - Fireflies; and
-- Telegram.
+- Telegram; and
+- Grafana.
 
 Signal and every other source not listed above are not implemented and are deliberately omitted.
 This is a live-qualification guide, not a statement that every connector is deployed or production
@@ -55,6 +56,7 @@ physical-call ceiling.
 | Google Calendar | Calendar/event/ACL custody, recurring series, exceptions, access/lifecycle and bounded linked context | `run_google_calendar_live_qualification.py` for one user-OAuth subject | Provider-free capture/replay runner and CAL1-local through CAL8-local complete; first real-Google qualification remains |
 | Fireflies | Transcript index/window capture, attributed utterances, provider analysis, access/lifecycle and meeting retrieval | `run_fireflies_live_qualification.py` | Provider-free capture/replay runner and FF1-local through FF8-local complete; first provider qualification remains |
 | Telegram | Human-account dialog/message history and updates, media, lifecycle, visibility-first conversation context and pinned official TDLib owner process | `run_telegram_live_qualification.py` after one-time owner authorization | Provider-free live-runner composition and TG1-local through TG8b2b-owner complete; real native authorization/session/restart and provider semantics remain |
+| Grafana | Alert/annotation signals, selected operational configuration, access-first context and disabled bounded saved-query telemetry | `run_grafana_live_qualification.py` for one exact selected organization and annotation window | Provider-free GF1–GF9c and capture/replay runner complete; first real Grafana read, webhook and telemetry-query qualification remain |
 
 The absence of a friendly live runner does not mean the source core is missing. It means no one has
 yet composed real credentials and provider responses into that tested core. Do not bypass the core
