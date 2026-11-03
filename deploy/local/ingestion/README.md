@@ -1,8 +1,9 @@
 # Disposable local ingestion infrastructure
 
-This stack provides only the local Kafka and S3-compatible infrastructure used to qualify Fyralis
-V1 adapters. It starts no Fyralis application role, connects to no source, writes no canonical
-Evidence, and runs no model. The broker and MinIO ports bind only to loopback.
+This stack provides local PostgreSQL, pgAdmin, Kafka and S3-compatible raw custody for Fyralis V1
+connector qualification. It starts no Fyralis application role, connects to no source by itself and
+runs no model. Every port binds only to loopback. The host-side Slack MCP runner is the only process
+that receives the Slack OAuth token.
 
 Use synthetic credentials and synthetic or sanitized data only:
 
@@ -11,10 +12,22 @@ cd deploy/local/ingestion
 cp .env.example .env
 # Fill both blank credential values with new disposable local values.
 docker compose config --quiet
-docker compose up -d --wait kafka minio
+docker compose up -d --wait postgres pgadmin kafka minio
 docker compose run --rm kafka-init
 docker compose run --rm minio-init
 docker compose ps
+```
+
+Apply the exact installed migration set to local PostgreSQL:
+
+```bash
+set -a
+. ./deploy/local/ingestion/.env
+set +a
+export FYRALIS_DATABASE_URL="postgresql://fyralis:${FYRALIS_LOCAL_POSTGRES_PASSWORD}@127.0.0.1:${FYRALIS_LOCAL_POSTGRES_PORT:-5432}/fyralis"
+export FYRALIS_EXPECTED_MIGRATION_SET_DIGEST=8472fd6e7b62af5fbf0ef13eb6dc82718117108dee6fdd66bf8f996410787cc2
+export FYRALIS_MIGRATION_ATTEMPT_ID=0123456789abcdef0123456789abcdef
+uv run fyralis migrations apply
 ```
 
 Kafka auto-topic creation is disabled. The one-shot `kafka-init` service creates exactly the topics
@@ -39,6 +52,99 @@ export FYRALIS_MINIO_INTEGRATION=1
 pytest tests/connectors/test_s3_raw_object_store.py
 ```
 
+## Slack MCP one-shot ingestion
+
+Install the local Kafka/S3 runtime dependencies:
+
+```bash
+uv sync --extra ingestion-runtime
+```
+
+Create an internal or Marketplace-listed Slack app approved for Slack MCP. Complete Slack OAuth for
+the user whose visibility is being ingested and export the returned user access token only in the
+host shell:
+
+```bash
+export FYRALIS_SLACK_MCP_ACCESS_TOKEN='replace-with-user-oauth-token'
+```
+
+The app needs `mcp:connect` plus the history scopes matching the selected conversation types:
+`channels:history`, `groups:history`, `im:history`, and/or `mpim:history`. Private conversations and
+DMs are always bound to the authorizing user and must have non-empty Fyralis access compartments.
+
+Copy the source configuration, add the workspace/user/channel IDs, and discover the exact tools
+visible to this token:
+
+```bash
+cp deploy/local/ingestion/slack-mcp.example.json /tmp/slack-mcp.json
+uv run python scripts/run_slack_mcp_ingestion.py discover --config /tmp/slack-mcp.json \
+  > /tmp/slack-mcp-tools.json
+```
+
+Use `/tmp/slack-mcp-tools.json` to replace the tool names and argument names in the configuration,
+then pin its `catalog_digest` as `expected_tool_catalog_digest`. Tool discovery is runtime-bound;
+the runner deliberately does not guess Slack's current tool names or schemas.
+
+Make MinIO credentials available through the standard AWS SDK chain and ingest:
+
+```bash
+export AWS_ACCESS_KEY_ID="$FYRALIS_LOCAL_MINIO_ROOT_USER"
+export AWS_SECRET_ACCESS_KEY="$FYRALIS_LOCAL_MINIO_ROOT_PASSWORD"
+export AWS_EC2_METADATA_DISABLED=true
+export AWS_DEFAULT_REGION=us-east-1
+export FYRALIS_S3_ENDPOINT_URL=http://127.0.0.1:9000
+export FYRALIS_KAFKA_BOOTSTRAP=127.0.0.1:9092
+uv run python scripts/run_slack_mcp_ingestion.py ingest --config /tmp/slack-mcp.json
+```
+
+Calls are paced at no more than 48 per minute by default, below Slack's documented Tier 3
+50+-calls/minute read-channel/read-thread limit. `Retry-After` remains authoritative when the MCP
+server applies a narrower limit.
+
+Every successful MCP call is first visible in:
+
+```sql
+SELECT observed_at, resource_kind, resource_id, tool_name, normalization_status,
+       normalization_detail, raw_object_key
+FROM connector_runtime.slack_mcp_observations
+ORDER BY observed_at DESC;
+```
+
+Stable structured messages appear in `evidence.items`. Normal messages have no thread membership;
+thread roots and replies can be inspected with:
+
+```sql
+SELECT thread.channel_id, thread.root_timestamp, member.member_role,
+       member.message_timestamp, item.content
+FROM evidence.slack_threads AS thread
+JOIN evidence.slack_thread_members AS member
+  USING (tenant_id, source_instance_id, workspace_id, channel_id, root_timestamp)
+JOIN evidence.source_items AS head
+  ON head.tenant_id = member.tenant_id
+ AND head.source_instance_id = member.source_instance_id
+ AND head.source_item_key = member.message_source_item_key
+JOIN evidence.items AS item
+  ON item.tenant_id = head.tenant_id
+ AND item.evidence_id = head.current_head_evidence_id
+ORDER BY thread.channel_id, thread.root_timestamp, member.message_timestamp;
+```
+
+Slack documents its MCP output as human-readable. If the current runtime returns markdown without
+stable structured `ts`, `thread_ts`, and message fields, raw custody and the observation row still
+complete with `unsupported_shape`, but no canonical Evidence is invented. Use the captured synthetic
+result to qualify a versioned parser before enabling that catalog digest.
+
+## pgAdmin
+
+Open `http://127.0.0.1:${FYRALIS_LOCAL_PGADMIN_PORT:-5050}` (the default is
+<http://127.0.0.1:5050>) and sign in with `FYRALIS_LOCAL_PGADMIN_EMAIL` and
+`FYRALIS_LOCAL_PGADMIN_PASSWORD`. The `Fyralis local` server is pre-registered. Enter
+`FYRALIS_LOCAL_POSTGRES_PASSWORD` when pgAdmin first connects.
+
+The host ports are configurable because local development databases often already occupy 5432 or
+5050. Only the host-side URL changes; pgAdmin continues to reach PostgreSQL as `postgres:5432`
+inside the Compose network.
+
 Destroy the complete local environment, including its Kafka and MinIO data:
 
 ```bash
@@ -47,4 +153,4 @@ docker compose down --volumes --remove-orphans
 rm .env
 ```
 
-Do not reuse these root credentials, volumes, or artifacts for a provider or production test.
+Do not reuse these root credentials, OAuth tokens, volumes, or artifacts for production.

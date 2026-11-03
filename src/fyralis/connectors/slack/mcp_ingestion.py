@@ -1,0 +1,318 @@
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable
+from datetime import datetime
+from typing import Annotated, Any, Literal, cast
+
+from psycopg import Connection
+from pydantic import AwareDatetime, Field, JsonValue, model_validator
+
+from fyralis.connectors.mcp import (
+    McpCapturedExchangeV1,
+    McpIngestionReceiptV1,
+    McpInstallationAuthorityV1,
+    McpToolCallPlanV1,
+    mcp_capture_id_v1,
+)
+from fyralis.foundation import Contract, SourceInstanceId, TenantId
+
+ConnectionFactory = Callable[[], Connection[Any]]
+NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
+_SLACK_TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
+
+
+class SlackMcpShapeError(ValueError):
+    pass
+
+
+class SlackMcpToolBindingsV1(Contract):
+    read_channel_tool: NonBlank
+    read_thread_tool: NonBlank
+    channel_id_argument: NonBlank
+    thread_channel_id_argument: NonBlank
+    thread_timestamp_argument: NonBlank
+    channel_static_arguments: dict[str, JsonValue] = Field(default_factory=dict)
+    thread_static_arguments: dict[str, JsonValue] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def argument_names_do_not_collide(self) -> SlackMcpToolBindingsV1:
+        if self.channel_id_argument in self.channel_static_arguments:
+            raise ValueError("Slack MCP channel argument collides with static arguments")
+        if {
+            self.thread_channel_id_argument,
+            self.thread_timestamp_argument,
+        } & self.thread_static_arguments.keys():
+            raise ValueError("Slack MCP thread arguments collide with static arguments")
+        if self.thread_channel_id_argument == self.thread_timestamp_argument:
+            raise ValueError("Slack MCP thread argument names must be distinct")
+        return self
+
+
+class SlackMcpObservationV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    capture_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    connector_installation_id: NonBlank
+    installation_generation: int = Field(ge=1)
+    workspace_id: NonBlank
+    resource_kind: NonBlank
+    resource_id: NonBlank
+    tool_name: NonBlank
+    tool_catalog_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    exchange_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    raw_object_key: str = Field(pattern=r"^raw/v2/[a-f0-9]{64}$")
+    observed_at: AwareDatetime
+    normalization_status: Literal["custodied", "normalized", "unsupported_shape", "rejected"]
+    normalization_detail: str | None = None
+
+
+class PostgresSlackMcpObservationStore:
+    def __init__(self, connect: ConnectionFactory, *, clock: Callable[[], datetime]) -> None:
+        self._connect = connect
+        self._clock = clock
+
+    def record(self, observation: SlackMcpObservationV1) -> None:
+        values = (
+            str(observation.tenant_id),
+            str(observation.source_instance_id),
+            observation.capture_id,
+            observation.connector_installation_id,
+            observation.installation_generation,
+            observation.workspace_id,
+            observation.resource_kind,
+            observation.resource_id,
+            observation.tool_name,
+            observation.tool_catalog_digest,
+            observation.exchange_digest,
+            observation.raw_object_key,
+            observation.observed_at,
+            observation.normalization_status,
+            observation.normalization_detail,
+        )
+        with self._connect() as connection, connection.transaction():
+            cursor = connection.execute(
+                """
+                INSERT INTO connector_runtime.slack_mcp_observations (
+                    tenant_id, source_instance_id, capture_id, connector_installation_id,
+                    installation_generation, workspace_id, resource_kind, resource_id,
+                    tool_name, tool_catalog_digest, exchange_digest, raw_object_key,
+                    observed_at, normalization_status, normalization_detail, updated_at
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s
+                )
+                ON CONFLICT (tenant_id, source_instance_id, capture_id) DO NOTHING
+                """,
+                (*values, self._clock()),
+            )
+            if cursor.rowcount == 0:
+                stored = connection.execute(
+                    """
+                    SELECT connector_installation_id, installation_generation, workspace_id,
+                           resource_kind, resource_id, tool_name, tool_catalog_digest,
+                           exchange_digest, raw_object_key, observed_at, normalization_status,
+                           normalization_detail
+                    FROM connector_runtime.slack_mcp_observations
+                    WHERE tenant_id=%s AND source_instance_id=%s AND capture_id=%s
+                    """,
+                    values[:3],
+                ).fetchone()
+                if stored is None or tuple(stored) != values[3:]:
+                    raise ValueError("Slack MCP observation replay changed immutable content")
+
+    def set_status(
+        self,
+        *,
+        tenant_id: str,
+        source_instance_id: str,
+        capture_id: str,
+        status: Literal["normalized", "unsupported_shape", "rejected"],
+        detail: str | None = None,
+    ) -> None:
+        with self._connect() as connection, connection.transaction():
+            row = connection.execute(
+                """
+                UPDATE connector_runtime.slack_mcp_observations
+                SET normalization_status=%s, normalization_detail=%s, updated_at=%s
+                WHERE tenant_id=%s AND source_instance_id=%s AND capture_id=%s
+                RETURNING capture_id
+                """,
+                (
+                    status,
+                    detail,
+                    self._clock(),
+                    tenant_id,
+                    source_instance_id,
+                    capture_id,
+                ),
+            ).fetchone()
+            if row is None:
+                raise ValueError("Slack MCP observation is not custodied")
+
+
+def slack_mcp_channel_plan_v1(
+    authority: McpInstallationAuthorityV1,
+    bindings: SlackMcpToolBindingsV1,
+    *,
+    channel_id: str,
+    observed_at: datetime,
+) -> McpToolCallPlanV1:
+    arguments = {**bindings.channel_static_arguments, bindings.channel_id_argument: channel_id}
+    resource_kind = "slack_mcp_channel_history"
+    resource_id = f"channel/{channel_id}/mcp/history"
+    return McpToolCallPlanV1(
+        capture_id=mcp_capture_id_v1(
+            authority,
+            resource_kind=resource_kind,
+            resource_id=resource_id,
+            tool_name=bindings.read_channel_tool,
+            arguments=arguments,
+            observed_at=observed_at,
+        ),
+        resource_kind=resource_kind,
+        resource_id=resource_id,
+        raw_stream_name="fyralis.v1.raw.slack",
+        tool_name=bindings.read_channel_tool,
+        arguments=arguments,
+        observed_at=observed_at,
+    )
+
+
+def slack_mcp_thread_plan_v1(
+    authority: McpInstallationAuthorityV1,
+    bindings: SlackMcpToolBindingsV1,
+    *,
+    channel_id: str,
+    root_timestamp: str,
+    observed_at: datetime,
+) -> McpToolCallPlanV1:
+    arguments = {
+        **bindings.thread_static_arguments,
+        bindings.thread_channel_id_argument: channel_id,
+        bindings.thread_timestamp_argument: root_timestamp,
+    }
+    resource_kind = "slack_mcp_thread_replies"
+    resource_id = f"channel/{channel_id}/mcp/thread/{root_timestamp}"
+    return McpToolCallPlanV1(
+        capture_id=mcp_capture_id_v1(
+            authority,
+            resource_kind=resource_kind,
+            resource_id=resource_id,
+            tool_name=bindings.read_thread_tool,
+            arguments=arguments,
+            observed_at=observed_at,
+        ),
+        resource_kind=resource_kind,
+        resource_id=resource_id,
+        raw_stream_name="fyralis.v1.raw.slack",
+        tool_name=bindings.read_thread_tool,
+        arguments=arguments,
+        observed_at=observed_at,
+    )
+
+
+def slack_mcp_native_page_v1(
+    exchange: McpCapturedExchangeV1,
+    *,
+    expected_channel_id: str,
+    expected_thread_timestamp: str | None,
+) -> bytes:
+    structured = exchange.result.get("structuredContent")
+    messages = _message_list(structured)
+    normalized: list[dict[str, JsonValue]] = []
+    for raw_message in messages:
+        message = dict(raw_message)
+        timestamp = message.get("ts")
+        text = message.get("text")
+        if (
+            not isinstance(timestamp, str)
+            or _SLACK_TIMESTAMP.fullmatch(timestamp) is None
+            or not isinstance(text, str)
+        ):
+            raise SlackMcpShapeError("Slack MCP structured messages require exact ts and text")
+        channel = message.get("channel") or message.get("channel_id")
+        if channel is not None and channel != expected_channel_id:
+            raise SlackMcpShapeError("Slack MCP message escaped the requested channel")
+        thread = message.get("thread_ts")
+        if thread is not None and (
+            not isinstance(thread, str) or _SLACK_TIMESTAMP.fullmatch(thread) is None
+        ):
+            raise SlackMcpShapeError("Slack MCP structured message has malformed thread_ts")
+        if expected_thread_timestamp is not None and (
+            timestamp != expected_thread_timestamp and thread != expected_thread_timestamp
+        ):
+            raise SlackMcpShapeError("Slack MCP reply escaped the requested thread")
+        normalized.append(message)
+    return json.dumps(
+        {"ok": True, "messages": normalized},
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def slack_thread_roots_v1(native_page: bytes) -> tuple[str, ...]:
+    value = json.loads(native_page)
+    messages = value["messages"]
+    return tuple(
+        sorted(
+            message["ts"]
+            for message in messages
+            if type(message.get("reply_count")) is int and message["reply_count"] > 0
+        )
+    )
+
+
+def slack_mcp_observation_v1(
+    authority: McpInstallationAuthorityV1,
+    *,
+    workspace_id: str,
+    receipt: McpIngestionReceiptV1,
+) -> SlackMcpObservationV1:
+    return SlackMcpObservationV1(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        capture_id=receipt.capture_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        workspace_id=workspace_id,
+        resource_kind=receipt.resource_kind,
+        resource_id=receipt.resource_id,
+        tool_name=receipt.tool_name,
+        tool_catalog_digest=receipt.catalog_digest,
+        exchange_digest=receipt.exchange_digest,
+        raw_object_key=receipt.custody.object_receipt.object_key,
+        observed_at=receipt.observed_at,
+        normalization_status="custodied",
+    )
+
+
+def _message_list(value: JsonValue | None) -> tuple[dict[str, JsonValue], ...]:
+    candidates: list[list[JsonValue]] = []
+
+    def visit(item: JsonValue, *, key: str | None = None) -> None:
+        if isinstance(item, dict):
+            for child_key, child in item.items():
+                if child_key == "messages" and isinstance(child, list):
+                    candidates.append(child)
+                elif isinstance(child, (dict, list)):
+                    visit(child, key=child_key)
+        elif isinstance(item, list) and key in {"data", "items"}:
+            candidates.append(item)
+
+    if value is None:
+        raise SlackMcpShapeError("Slack MCP returned markdown without structured content")
+    if isinstance(value, list):
+        candidates.append(value)
+    else:
+        visit(value)
+    valid = [
+        candidate
+        for candidate in candidates
+        if all(isinstance(item, dict) for item in candidate)
+    ]
+    if len(valid) != 1:
+        raise SlackMcpShapeError("Slack MCP structured result has no unambiguous message list")
+    return tuple(cast(dict[str, JsonValue], item) for item in valid[0])

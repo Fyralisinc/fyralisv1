@@ -12956,3 +12956,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   retired.
 - Evidence: provider-free discovery/call/custody/replay and rejection tests in
   `tests/connectors/test_mcp_ingestion_pipeline.py`, plus the versioned MCP pipeline plan.
+
+## DEC-20261103-495 — Preserve Slack messages canonically and represent threads as projections
+
+- Status: implemented provider-free on `feature/slack-mcp-ingestion`; live Slack MCP result
+  qualification remains pending.
+- Context: a Slack message can begin as an ordinary message and later become a thread root, replies
+  retain their own edit/access/citation lifecycle, and MCP polling cannot prove deletion by
+  absence. Flattening a thread into one Evidence row would duplicate text and destroy revision-local
+  identity; changing the root's identity when the first reply arrives would break replay.
+- Decision: keep every structured Slack message on the existing `channel_id:message_ts` Evidence
+  path. Add a complete-observation thread row plus append-only ordered root/reply membership that
+  references `evidence.source_items`. Treat poll absence as inert. Custody human-readable MCP
+  output, but do not create Evidence unless stable structured timestamps and text exist.
+- Consequences: ordinary messages remain ordinary until a membership projection is justified;
+  roots and replies resolve their current revisions without copied content; native signed
+  edit/delete events and bounded file bytes remain authoritative until live parity is proven.
+- Evidence: structured/markdown parser tests, PostgreSQL observation/projection tests, fresh and
+  replayed 92-migration proof, and `fyralis-v1-slack-mcp-ingestion.md`.

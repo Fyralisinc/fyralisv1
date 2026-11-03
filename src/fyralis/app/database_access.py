@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "1908d823837acc4286ab6d93ea65437744658d9de4996761ff05e5fd3c773347"
+_EXPECTED_POLICY_DIGEST = "39694c93c9a998bae0eaab841b1078ac69c6bd53bba965d7f046a8f9d8d3ab03"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -253,12 +253,15 @@ def _specified_principal_policy() -> dict[str, object]:
             "database": ["CONNECT"],
             "tables": {},
             "table_overrides": {
+                "connector_runtime.slack_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
                 "evidence.append_receipts": ["SELECT", "INSERT"],
                 "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
                 "evidence.items": ["SELECT", "INSERT"],
                 "evidence.revision_anomalies": ["INSERT"],
                 "evidence.route_outbox": ["SELECT", "INSERT"],
                 "evidence.route_readiness": ["SELECT", "INSERT"],
+                "evidence.slack_thread_members": ["SELECT", "INSERT"],
+                "evidence.slack_threads": ["SELECT", "INSERT", "UPDATE"],
                 "evidence.source_descriptors": ["SELECT"],
                 "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
                 "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],

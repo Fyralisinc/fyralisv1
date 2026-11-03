@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 85
+        assert count is not None and count[0] == 92
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()
@@ -350,6 +350,28 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             ("current_google_drive_document_state", True, 1),
             ("google_drive_document_state", True, 1),
         ]
+        slack_mcp_rls = connection.execute(
+            """
+            SELECT namespace.nspname, relation.relname, relation.relrowsecurity,
+                   count(policy.polname)
+            FROM pg_class AS relation
+            JOIN pg_namespace AS namespace ON namespace.oid=relation.relnamespace
+            LEFT JOIN pg_policy AS policy
+              ON policy.polrelid=relation.oid AND policy.polname='fyralis_tenant_isolation'
+            WHERE (namespace.nspname, relation.relname) IN (
+                ('connector_runtime', 'slack_mcp_observations'),
+                ('evidence', 'slack_threads'),
+                ('evidence', 'slack_thread_members')
+            )
+            GROUP BY namespace.nspname, relation.relname, relation.relrowsecurity
+            ORDER BY namespace.nspname, relation.relname
+            """
+        ).fetchall()
+        assert slack_mcp_rls == [
+            ("connector_runtime", "slack_mcp_observations", True, 1),
+            ("evidence", "slack_thread_members", True, 1),
+            ("evidence", "slack_threads", True, 1),
+        ]
         settlement = connection.execute(
             """
             SELECT
@@ -388,11 +410,17 @@ def test_document_revision_attribute_upgrade_adds_tenant_policy(
     postgres_database_url: str,
 ) -> None:
     with psycopg.connect(postgres_database_url) as connection:
+        connection.execute("DROP TABLE evidence.slack_thread_members")
+        connection.execute("DROP TABLE evidence.slack_threads")
         connection.execute("DROP TABLE evidence.document_revision_attributes")
         connection.execute(
             """
             DELETE FROM fyralis_migrations.applied_migrations
-            WHERE migration_id = 'evidence/009_document_revision_attributes.sql'
+            WHERE migration_id IN (
+                'evidence/009_document_revision_attributes.sql',
+                'evidence/010_slack_thread_projection.sql',
+                'security/009_slack_mcp_projection_rls.sql'
+            )
             """
         )
         connection.commit()

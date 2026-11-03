@@ -1,0 +1,29 @@
+{
+  "tenant_id": "tenant-local",
+  "source_instance_id": "slack:local-mcp",
+  "connector_installation_id": "slack-local-mcp-installation",
+  "installation_generation": 1,
+  "workspace_id": "REPLACE_WITH_SLACK_WORKSPACE_ID",
+  "authorized_user_id": "REPLACE_WITH_AUTHORIZING_SLACK_USER_ID",
+  "server_url": "https://mcp.slack.com/mcp",
+  "token_environment_variable": "FYRALIS_SLACK_MCP_ACCESS_TOKEN",
+  "expected_tool_catalog_digest": null,
+  "minimum_call_interval_seconds": 1.25,
+  "channels": [
+    {
+      "channel_id": "REPLACE_WITH_CHANNEL_ID",
+      "display_name": "replace-with-channel-name",
+      "conversation_kind": "public_channel",
+      "required_compartments": []
+    }
+  ],
+  "tools": {
+    "read_channel_tool": "REPLACE_FROM_DISCOVER",
+    "read_thread_tool": "REPLACE_FROM_DISCOVER",
+    "channel_id_argument": "REPLACE_FROM_DISCOVER",
+    "thread_channel_id_argument": "REPLACE_FROM_DISCOVER",
+    "thread_timestamp_argument": "REPLACE_FROM_DISCOVER",
+    "channel_static_arguments": {},
+    "thread_static_arguments": {}
+  }
+}

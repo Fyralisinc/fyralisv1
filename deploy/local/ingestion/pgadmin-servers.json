@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Fyralis local",
+      "Group": "Local",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "fyralis",
+      "Username": "fyralis",
+      "SSLMode": "prefer"
+    }
+  }
+}

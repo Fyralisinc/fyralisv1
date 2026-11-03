@@ -14,6 +14,14 @@ MINIO_IMAGE = "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e70
 MINIO_CLIENT_IMAGE = (
     "minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727"
 )
+POSTGRES_IMAGE = (
+    "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:"
+    "eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
+)
+PGADMIN_IMAGE = (
+    "dpage/pgadmin4:9.8@sha256:"
+    "d115bcd737940a6cfb61a54439d50de8b850e0782e2363102c9fa761f4022f49"
+)
 SOURCES = ("github", "google_drive", "jira", "notion", "slack")
 STAGES = ("raw", "normalized", "control", "dlq")
 
@@ -50,25 +58,51 @@ def test_local_stack_uses_immutable_images_explicit_storage_and_loopback_ports()
     compose = _compose()
     services = compose["services"]
     assert isinstance(services, dict)
-    assert set(services) == {"kafka", "kafka-init", "minio", "minio-init"}
+    assert set(services) == {
+        "postgres",
+        "pgadmin",
+        "kafka",
+        "kafka-init",
+        "minio",
+        "minio-init",
+    }
 
     assert services["kafka"]["image"] == KAFKA_IMAGE
     assert services["kafka-init"]["image"] == KAFKA_IMAGE
     assert services["minio"]["image"] == MINIO_IMAGE
     assert services["minio-init"]["image"] == MINIO_CLIENT_IMAGE
+    assert services["postgres"]["image"] == POSTGRES_IMAGE
+    assert services["pgadmin"]["image"] == PGADMIN_IMAGE
     for service in services.values():
         assert re.fullmatch(r"[^:]+/[^@]+@sha256:[a-f0-9]{64}", service["image"])
 
     assert services["kafka"]["ports"] == ["127.0.0.1:9092:9092"]
+    assert services["postgres"]["ports"] == [
+        "127.0.0.1:${FYRALIS_LOCAL_POSTGRES_PORT:-5432}:5432"
+    ]
+    assert services["pgadmin"]["ports"] == [
+        "127.0.0.1:${FYRALIS_LOCAL_PGADMIN_PORT:-5050}:80"
+    ]
     assert services["minio"]["ports"] == [
         "127.0.0.1:9000:9000",
         "127.0.0.1:9001:9001",
     ]
     assert services["kafka"]["volumes"] == ["kafka-data:/var/lib/kafka/data"]
     assert services["minio"]["volumes"] == ["minio-data:/data"]
-    assert set(compose["volumes"]) == {"kafka-data", "minio-data"}
+    assert services["postgres"]["volumes"] == ["postgres-data:/var/lib/postgresql/data"]
+    assert services["pgadmin"]["volumes"] == [
+        "pgadmin-data:/var/lib/pgadmin",
+        "./pgadmin-servers.json:/pgadmin4/servers.json:ro",
+    ]
+    assert set(compose["volumes"]) == {
+        "postgres-data",
+        "pgadmin-data",
+        "kafka-data",
+        "minio-data",
+    }
     assert "healthcheck" in services["kafka"]
     assert "healthcheck" in services["minio"]
+    assert "healthcheck" in services["postgres"]
 
 
 def test_local_kafka_is_single_node_kraft_and_never_auto_creates_topics() -> None:

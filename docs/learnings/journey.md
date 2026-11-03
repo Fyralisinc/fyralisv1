@@ -6,13 +6,17 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- A reusable read-only MCP acquisition core is implemented locally on
-  `feature/ingestion-via-mcp`. It negotiates Streamable HTTP, discovers all visible tool pages,
-  binds calls to enabled source authority and an allowed tool, optionally pins the complete tool
-  catalog digest, bounds the logical result, and retains the schema/arguments/result through raw
-  custody V2 on the source's existing topic. It creates no generic MCP source, canonical Evidence,
-  schema, migration, cursor or source semantics. Slack MCP adaptation, thread projection, local
-  PostgreSQL/pgAdmin composition and live credential qualification remain the child-branch work.
+- A reusable read-only MCP acquisition core is committed on `feature/ingestion-via-mcp`, and its
+  Slack specialization is implemented on child branch `feature/slack-mcp-ingestion`. The core
+  negotiates Streamable HTTP, exhausts tool discovery, binds allowlisted calls to source authority,
+  optionally pins the complete catalog and retains the bounded credential-free exchange through
+  raw custody V2. Slack reuses its existing governed normalizer, trusted adapter and Evidence
+  identity only when structured `ts`/`text` facts exist; human-readable-only results are retained
+  as unsupported observations. Complete thread reads add ordered root/reply projections that
+  reference current source items without duplicating content. Local digest-pinned PostgreSQL and
+  pgAdmin composition, credential discovery/ingestion commands and inspection SQL are ready.
+  Provider-free writes, all 92 migrations and replay are proven; an approved synthetic Slack app,
+  token and runtime result fixture remain the external live-qualification gate.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24555,3 +24559,37 @@ Lifecycle accounting:
 
 Validation: focused MCP and raw-custody tests, architecture tests, Ruff and strict changed-source
 mypy pass. No MCP server, provider credential, company data, database or model is used.
+
+## 2026-11-03 — Slack MCP specialization and thread projection are implemented
+
+The child branch now binds selected Slack workspace/user/channel authority and runtime-discovered
+read-channel/read-thread tools to the generic MCP call-and-custody core. Structured Slack results
+reuse the existing governed normalizer, trusted adapter, Evidence ledger and source identity.
+Human-readable-only results stop after raw custody and an `unsupported_shape` observation rather
+than acquiring guessed message identities. Complete thread reads retain ordered root/reply
+membership as a projection over current source items, so content and revision facts remain in one
+canonical place.
+
+Lifecycle accounting:
+
+- Added: Slack MCP call planning/result qualification, operational observation storage, thread and
+  member projection storage, a discovery/one-shot ingestion runner, local PostgreSQL/pgAdmin
+  composition, operator setup, provider-free tests and the Slack MCP plan.
+- Modified: the governed Slack normalizer accepts exact MCP channel/thread resources; package
+  exports, migration manifest/digest, database-access policy/digest and local environment records
+  changed.
+- Superseded, retired or deleted: nothing. Native Slack acquisition and its signed edit/delete and
+  bounded file-byte facts remain active.
+- Preserved: every historical migration/receipt, raw custody V2, normalized Slack envelope,
+  trusted adapter, per-message Evidence revisions, access behavior and downstream routing.
+- Deferred: markdown parsing, file parity, hydrated-field promotion and any native producer
+  retirement require an approved synthetic live fixture and explicit parity/cleanup gate in
+  TODO-20261103-101.
+- No change: production deployment, real credentials/content, source event delivery, retrieval,
+  model behavior or Think.
+
+Validation: Ruff and strict changed-source mypy pass; focused MCP, Slack acquisition/event/adapter,
+migration, database-access and architecture tests pass. All 92 migrations apply and replay on
+digest-pinned local PostgreSQL, and the observation/thread integration test writes through that
+database. The pgAdmin composition is locally exercised. No Slack credential, provider call,
+company content or model call is used or claimed.
