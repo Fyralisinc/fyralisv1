@@ -13888,3 +13888,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   projection order, fail-closed descriptor conflict, exact dependency construction, readiness and
   cleanup. The existing disposable-PostgreSQL page/restart proof now uses the builder and reaches
   the same idempotent aggregate transaction without caller-side descriptor registration.
+
+## DEC-20261103-538 — Select Notion aggregate as an independent coordinator workload
+
+- Status: accepted for the provider-free C17-backbone-notion-process-selection-local boundary
+  under the requesting project/change owner's standing authorization on 2026-11-03. Concrete
+  environment loading, CLI/Helm activation, live Notion and Think remain unapproved.
+- Context: normalized singleton deliveries and Notion raw aggregate boundaries have different
+  topics, consumer groups, storage dependencies and processing costs. Multiplexing them in one
+  polling loop would couple failure, readiness, scheduling and scaling; silently replacing the
+  existing coordinator default would also activate a new workload accidentally.
+- Decision: keep `normalized-delivery` as the default evidence-coordinator workload and require the
+  exact explicit value `notion-aggregate` to select the aggregate process. Construct only the
+  selected process factory. Do not construct both, interleave their polling loops or fall back to
+  another workload after construction failure.
+- Consequences: the two consumers can be supervised, restarted and scaled independently without a
+  fairness scheduler or additional queue. The selection contract performs no I/O and does not bind
+  credentials or deployment settings; a later boundary must map explicit environment/configuration
+  into these already-complete concrete factories while retaining disabled defaults.
+- Evidence: tests prove normalized default preservation, explicit aggregate-only construction,
+  exact environment forwarding, strict unknown-value/field rejection and no fallback after a
+  selected factory failure. Existing concrete runtime, role lifecycle and worker composition tests
+  remain green.

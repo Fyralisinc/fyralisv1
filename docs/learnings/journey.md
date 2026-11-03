@@ -63,7 +63,9 @@ dated journey entries are append-only and preserve what happened, including mist
   dependency graph for acquisition, authority, operator authorization, Evidence, Objects and the
   aggregate document projector. The stable workspace source descriptor is registered only after
   current authority and resource authorization succeed. Readiness and reverse-order cleanup cover
-  Kafka, S3 and PostgreSQL. CLI/Helm binding remains absent.
+  Kafka, S3 and PostgreSQL. An explicit process selector keeps normalized delivery as the default
+  and constructs Notion aggregate only as an independently supervised workload; the two polling
+  loops are never multiplexed. Concrete environment loading and CLI/Helm binding remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26503,3 +26505,33 @@ contract-snapshot, shared-composition and release-build selection also passes. A
 and strict mypy over 381 source files pass. No provider credential, external service, model call or
 production infrastructure was used. `todo.md` and `learnings.md` are unchanged because no deferral
 changed and this boundary applies the existing fail-closed authority and owned-resource lessons.
+
+## 2026-11-03 — Notion aggregate became an explicit independent process workload
+
+The process-selection layer now represents the completed Notion aggregate runtime without
+combining it with normalized Evidence delivery. The existing `normalized-delivery` workload stays
+the default. `notion-aggregate` must be selected explicitly, constructs only its own process and
+cannot fall back to normalized delivery when dependency construction fails. Independent processes
+retain separate Kafka groups, readiness, restart and scaling rather than adding a fairness
+scheduler to one shared polling loop.
+
+Lifecycle accounting:
+
+- Added: one strict evidence-coordinator workload contract, one exact process selector and focused
+  default/aggregate/failure/unknown-input tests.
+- Modified: the C17 plan and current-position record now make independent process selection
+  explicit.
+- Superseded: the implicit assumption that both coordinator workloads would need one multiplexed
+  process. No executable multiplexing path existed or was retained.
+- Preserved: both concrete process factories, role settings, disabled defaults, Kafka groups,
+  custody, canonical Evidence/Object behavior, migrations and receipts.
+- Retired or deleted: nothing; no compatibility path or deployment setting was added.
+- No change: concrete environment/config loading, CLI/Helm, credentials, live providers, ACL sync,
+  route release, models or Think.
+- Remaining: a later local boundary may bind an explicit deployment setting to the selected
+  concrete factory; external/provider and production gates remain unchanged.
+
+The 37-test selection, concrete-runtime, role-lifecycle and worker-composition selection and the
+66-test architecture, contract, role and release selection pass. Affected-file Ruff and strict
+mypy over 382 source files pass. `todo.md` and `learnings.md` are unchanged because no deferral or
+new reusable lesson was introduced.
