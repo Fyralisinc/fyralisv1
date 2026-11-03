@@ -116,6 +116,16 @@ def _provider_free_origin(value: str) -> str:
     return normalized
 
 
+def _google_service_origin(value: str, *, official: str) -> str:
+    normalized = validate_trial_base_url(value)
+    if normalized == official:
+        return normalized
+    try:
+        return _provider_free_origin(normalized)
+    except ValueError as error:
+        raise ValueError("Google API origin is not the exact service origin or loopback") from error
+
+
 class GoogleDriveCrawlLimitsV1(Contract):
     max_pages: Annotated[int, Field(ge=1, le=100_000)] = 10_000
     max_change_pages: Annotated[int, Field(ge=1, le=100_000)] = 10_000
@@ -127,7 +137,7 @@ class GoogleDriveCrawlLimitsV1(Contract):
 
 
 class GoogleDriveProviderFreeConfigV1(Contract):
-    """Loopback-only Drive/Docs read configuration for provider-free qualification."""
+    """Strict Drive/Docs/Sheets origins for provider-free and live qualification."""
 
     authority: GoogleDriveInstallationAuthorityV1
     drive_base_url: NonBlank
@@ -136,15 +146,24 @@ class GoogleDriveProviderFreeConfigV1(Contract):
     http_limits: SourceHttpLimitsV1
     crawl_limits: GoogleDriveCrawlLimitsV1 = Field(default_factory=GoogleDriveCrawlLimitsV1)
 
-    @field_validator("drive_base_url", "docs_base_url")
+    @field_validator("drive_base_url")
     @classmethod
-    def bases_are_loopback_only(cls, value: str) -> str:
-        return _provider_free_origin(value)
+    def drive_base_is_exact_or_loopback(cls, value: str) -> str:
+        return _google_service_origin(value, official="https://www.googleapis.com")
+
+    @field_validator("docs_base_url")
+    @classmethod
+    def docs_base_is_exact_or_loopback(cls, value: str) -> str:
+        return _google_service_origin(value, official="https://docs.googleapis.com")
 
     @field_validator("sheets_base_url")
     @classmethod
-    def optional_sheets_base_is_loopback_only(cls, value: str | None) -> str | None:
-        return None if value is None else _provider_free_origin(value)
+    def optional_sheets_base_is_exact_or_loopback(cls, value: str | None) -> str | None:
+        return (
+            None
+            if value is None
+            else _google_service_origin(value, official="https://sheets.googleapis.com")
+        )
 
 
 class GoogleDriveDiscoveredFileV1(Contract):

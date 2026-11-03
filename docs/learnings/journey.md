@@ -31,11 +31,16 @@ dated journey entries are append-only and preserve what happened, including mist
   independent restartable custody. Sealed Events bytes deterministically normalize and replay with
   no token or client. Domain-wide subject token minting, incremental sync/watch operation,
   ACL-expanded access, Evidence/Think and production remain separate gates.
+- Google Drive now has a protected one-command selected-root user-OAuth snapshot runner. It verifies
+  the configured provider principal, change-fences each root inventory, permission-fences every
+  supported Docs/Sheets/PDF/text read, stores exact bytes in restartable local custody and replays
+  deterministic structure without a token or client. Long-running changes, directory-backed
+  permission policy, S3/Kafka deployment, Evidence/Think and production remain separate gates.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
-  and GitHub trial commands, the Gmail, Calendar and Fireflies snapshot runners, Drive's still
-  required thin runner, and Telegram's native owner versus pending governed live composition. It also
+  and GitHub trial commands, the Drive, Gmail, Calendar and Fireflies snapshot runners, and
+  Telegram's native owner versus pending governed live composition. It also
   records that expedited Slack/Notion and Jira snapshot trials do not prove continuous access or
   deletion convergence. No credential, provider call, model call or runtime behavior changed.
 - Telegram TG8a-local, TG8b1-native, TG8b2a-adapter and TG8b2b-owner are complete locally; no real persisted Telegram
@@ -24687,3 +24692,42 @@ removed afterward. The first generic PostgreSQL image failed migrations because 
 required vector extension; no Calendar test ran under that image, and the pgvector rerun was green.
 Ruff, strict mypy, architecture and contract snapshots pass. No Google credential, provider
 content, model or Think path was used.
+
+## 2026-11-03 — Google Drive gains a mixed-content live snapshot runner
+
+The final missing handoff composition now wraps the existing Drive root, content and permission
+custody contracts rather than bypassing them. One command verifies the configured Google permission
+principal; captures a change-fenced inventory for every selected root; classifies every file; and
+permission-fences Docs, Sheets, PDFs and text before normalization. Folders, shortcuts, unsupported
+MIME types and parked PDF/text outcomes remain explicit. Exact raw objects and receipt documents
+are owner-only and restartable. `--replay-only` reads only those artifacts and reproduces the
+content-free receipt without a token or Google client.
+
+The historical `GoogleDriveProviderFreeConfigV1` name remains for compatibility, while its origin
+validator now admits either literal loopback HTTP or the exact service-specific production origin:
+Drive `www.googleapis.com`, Docs `docs.googleapis.com` and Sheets `sheets.googleapis.com`. Cross-
+service or arbitrary HTTPS origins remain rejected. No second live config or dependency was added.
+
+Lifecycle accounting:
+
+- Added: Drive live-qualification command, deterministic external raw-object/confirmation adapters,
+  injected-provider capture/replay test and operator runbook.
+- Modified: the existing Drive configuration admits only exact official service origins in addition
+  to loopback; the product plan and consolidated handoff identify the locally complete runner.
+- Superseded: the handoff instruction to build a thin Drive runner before live qualification.
+- Retired or deleted: nothing. The provider-free config class name is deliberately preserved to
+  avoid a duplicate configuration architecture.
+- Preserved: every C17A root/change/content/permission/lifecycle/Evidence contract, historical
+  receipt/migration, raw topic and downstream Think batching.
+- No change: runtime dependencies, schemas/migrations, database state, canonical Evidence, deployed
+  workers, models or Think.
+- Remaining: real user-OAuth qualification; refresh/rotation, long-running change convergence,
+  directory-backed permission bindings, S3/Kafka deployment, quotas and provider lifecycle remain
+  Drive live/deployment gates.
+
+Validation: the runner and complete non-database Drive regression suite pass, including Docs,
+Sheets, PDF, text, permission, custody, replay and lifecycle components. Ruff and strict mypy pass
+for changed code. Architecture and contract snapshots pass. All database-backed Drive suites pass
+against an isolated disposable pgvector/PostgreSQL instance, which was removed afterward. The
+opt-in representative mixed-content load gate also passes. No Google credential, provider content,
+model or Think path was used.

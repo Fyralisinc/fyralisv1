@@ -67,6 +67,32 @@ def _configuration(drive_base_url: str, docs_base_url: str) -> GoogleDriveProvid
     )
 
 
+def test_configuration_accepts_only_exact_service_specific_live_origins() -> None:
+    configuration = GoogleDriveProviderFreeConfigV1(
+        authority=_authority(),
+        drive_base_url="https://www.googleapis.com",
+        docs_base_url="https://docs.googleapis.com",
+        sheets_base_url="https://sheets.googleapis.com",
+        http_limits=SourceHttpLimitsV1(max_attempts=1),
+    )
+
+    assert configuration.drive_base_url == "https://www.googleapis.com"
+    assert configuration.docs_base_url == "https://docs.googleapis.com"
+    assert configuration.sheets_base_url == "https://sheets.googleapis.com"
+    for field, value in (
+        ("drive_base_url", "https://docs.googleapis.com"),
+        ("docs_base_url", "https://www.googleapis.com"),
+        ("sheets_base_url", "https://evil.example"),
+    ):
+        with pytest.raises(ValueError, match="Google API origin"):
+            GoogleDriveProviderFreeConfigV1(
+                **{
+                    **configuration.model_dump(mode="python"),
+                    field: value,
+                }
+            )
+
+
 def test_selected_google_doc_read_verifies_principal_and_metadata_content_fence() -> None:
     token = "synthetic-google-credential-never-log"
     before = _metadata()
@@ -251,11 +277,11 @@ def test_document_read_rejects_installation_generation_change() -> None:
             client.read_selected_google_doc("doc-root")
 
 
-def test_provider_free_configuration_rejects_non_loopback_origins() -> None:
-    with pytest.raises(ValueError, match="literal loopback HTTP origin"):
-        _configuration("https://www.googleapis.com", "http://127.0.0.1:7002")
-    with pytest.raises(ValueError, match="literal loopback HTTP origin"):
-        _configuration("http://127.0.0.1:7001", "https://docs.googleapis.com")
+def test_configuration_rejects_unapproved_non_loopback_origins() -> None:
+    with pytest.raises(ValueError, match="Google API origin"):
+        _configuration("https://drive.example", "http://127.0.0.1:7002")
+    with pytest.raises(ValueError, match="Google API origin"):
+        _configuration("http://127.0.0.1:7001", "https://docs.example")
 
 
 def test_document_read_contract_rejects_raw_payload_substitution() -> None:

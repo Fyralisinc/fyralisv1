@@ -50,7 +50,7 @@ physical-call ceiling.
 | Notion | Selected page/database roots, recursive blocks, large-document sections, actors and containers | same as Slack | Controlled live trial exercised; repeat against approved roots and descendants |
 | Jira Cloud | Project allowlist, issues, unrestricted comments, revisions, sealed import and grounding | `run_jira_trial_handoff.py` | Live canary and 11,301-observation load capture passed; qualify the target site/projects |
 | GitHub Cloud | App-scoped work Evidence plus exact-commit CocoIndex code chunks, minimal structural graph, PR overlays and bounded hybrid code retrieval | `run_github_live_qualification.py`, `run_github_company_trial.py` | Private live repository and downstream retrieval exercised; qualify every approved repository |
-| Google Drive | Inventory, changes, permissions, Docs/Sheets/text/PDF custody, structured projection, lifecycle and access | no live handoff runner yet | Provider-free path and mixed-format load are complete; first task is a thin real-Google qualification runner |
+| Google Drive | Inventory, changes, permissions, Docs/Sheets/text/PDF custody, structured projection, lifecycle and access | `run_google_drive_live_qualification.py` for selected roots under one user OAuth token | Provider-free capture/replay runner and mixed-format path are complete; first real-Google qualification remains |
 | Gmail | Full sync/history, messages, threads, attachments, access/lifecycle, contextual retrieval and governed worker | `run_gmail_live_qualification.py` for one user-OAuth mailbox | Provider-free capture/replay runner and GM1-local through GM8-local complete; first real-Google qualification remains |
 | Google Calendar | Calendar/event/ACL custody, recurring series, exceptions, access/lifecycle and bounded linked context | `run_google_calendar_live_qualification.py` for one user-OAuth subject | Provider-free capture/replay runner and CAL1-local through CAL8-local complete; first real-Google qualification remains |
 | Fireflies | Transcript index/window capture, attributed utterances, provider analysis, access/lifecycle and meeting retrieval | `run_fireflies_live_qualification.py` | Provider-free capture/replay runner and FF1-local through FF8-local complete; first provider qualification remains |
@@ -286,12 +286,9 @@ without erasing immutable Evidence.
 
 ### First live qualification
 
-There is no approved friendly live runner yet. Before using credentials, implement the smallest
-runner around the existing Google Drive client/governed worker. It must accept OAuth/user or
-domain-wide-delegation secret **references**, selected root IDs and a new installation generation;
-write exact inventory/change/content/permission custody into the shared raw path; and emit a
-content-free receipt. Prove the runner against an injected loopback/mock Google server before the
-real account.
+Use the tested read-only runner in `docs/runbooks/google-drive-live-qualification-v1.md` for the
+initial stable snapshot and provider-off replay. Then continue with the lifecycle and retrieval
+checks below; the snapshot runner alone does not prove deployed change-feed convergence.
 
 Use a read-only Google identity and a disposable selected root containing Docs, Sheets with formulas
 and dates, text, a text PDF, an image-only PDF, an encrypted/malformed test PDF, nested folders, a
@@ -314,9 +311,10 @@ remain distinct access occurrences and may be fused only during visible retrieva
 
 ### First live qualification
 
-Build a thin source-specific runner around the existing client/governed worker, with injected-server
-tests first. Use one or more approved test mailboxes and exact secret references; do not request
-send/modify scopes. Capture full sync, restart into History, and force an expired-history resync.
+Use the tested snapshot runner in `docs/runbooks/gmail-live-qualification-v1.md` for one user-OAuth
+mailbox and provider-off replay. Then use the existing governed path to qualify History restart and
+expired-history resync; the snapshot runner alone does not prove continuous convergence. Do not
+request send/modify scopes.
 
 Exercise threads, HTML/text alternatives, quoted replies, signatures, labels, text/PDF and unsafe or
 oversized attachments, deletion and mailbox/account revocation. Confirm message/thread/attachment
