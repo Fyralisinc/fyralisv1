@@ -14,6 +14,13 @@ dated journey entries are append-only and preserve what happened, including mist
   rejected inside the repository and uses owner-only permissions. This closes the provider-free
   runner composition only: no real Fireflies behavior, webhook endpoint, deployed worker,
   database/Evidence write, model call, Think activation or production qualification is claimed.
+- Telegram now has the missing parent-side official-owner transport and a protected one-command
+  qualification runner for an already-authorized encrypted session. It verifies the pinned TDLib
+  handshake, ready state, exact human account and explicit non-private dialog audiences; captures
+  bounded selected update/history pages into restartable exact local custody; normalizes only from
+  the sealed bytes; and replays without secrets, TDLib or provider access. Current terms authority,
+  real account/session behavior, provider completeness and every Evidence/Think route remain closed
+  external gates.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24574,3 +24581,41 @@ PostgreSQL instance, which was removed afterward. Ruff, strict mypy, architectur
 snapshot checks pass. The S3/Kafka integration and opt-in representative load were not rerun; their
 previous FF8 evidence is preserved. No external credential, provider call, company data, model or
 Think path was used.
+
+## 2026-11-03 — Telegram gains an official-owner live-qualification runner
+
+The live handoff now has a parent process for the already implemented official TDLib owner. It
+starts only the line-framed owner command, accepts only a handshake matching the pinned source
+commit and TDLib version, bounds startup/exchange bytes and time, and passes a minimal environment
+containing only Telegram-prefixed secret references plus the repository import path. Stderr and
+credentials never enter the receipt or operator output.
+
+After one-time QR/phone/code/2FA authorization, one command verifies that the encrypted session is
+ready and represents the exact configured human account. It captures one selected update resource
+and complete paginated history for every selected dialog. Each exact existing Telegram raw bundle
+is checkpointed before its cursor moves; interrupted runs reuse completed pages. The capture seals
+only when every configured resource is complete, then produces existing typed message dossiers and
+a content-free receipt. Provider-off replay requires no secret lookup or owner process and must
+reproduce the receipt exactly.
+
+Lifecycle accounting:
+
+- Added: official-owner parent transport, acquisition-client ready/account preflight, bounded
+  Telegram live-qualification command, provider-free process/runner tests and operator runbook.
+- Modified: the Telegram plan and consolidated handoff now identify the completed local runner and
+  distinguish it from TG-test-live and the legal/continued-consent gates.
+- Superseded: the owner-only handoff instruction that required manual composition. The underlying
+  official owner remains the sole TDLib client and one-time onboarding path.
+- Retired or deleted: no runtime path, schema, fixture, historical payload or artifact.
+- Preserved: TG1–TG8b2b custody, normalization, lifecycle, access/media/retrieval behavior, pinned
+  native supply chain, raw topic, historical migrations/receipts and existing Think batching.
+- No change: database schemas/migrations, canonical Evidence, public/deployed workers, models,
+  routes, Think or production activation.
+- Remaining: real TDLib authorization/session restart, provider pagination/rate/flood behavior and
+  current terms must pass TG-test-live. Company data and all model routes retain the stronger
+  legal/continued-consent gate.
+
+Validation: the official-owner process transport and capture/replay runner tests pass, as do the
+full non-database Telegram regressions. Governed/lifecycle PostgreSQL cases are rerun separately on
+an isolated disposable database. Ruff, strict mypy, architecture and contract snapshots pass. No
+Telegram credential, provider content, model call or Think path was used.

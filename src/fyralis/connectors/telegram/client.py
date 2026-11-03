@@ -201,6 +201,24 @@ class TelegramAcquisitionClientV1:
             "credentials=**********)"
         )
 
+    def authorization_state(self) -> TelegramAuthorizationStateV1:
+        response, _ = self._request(
+            TelegramProcessCommandV1(method=TelegramProcessMethodV1.AUTHORIZATION_STATE),
+            TelegramAuthorizationResponseV1,
+        )
+        return response.authorization
+
+    def verify_account_identity(self) -> TelegramAccountIdentityV1:
+        response, _ = self._request(
+            TelegramProcessCommandV1(method=TelegramProcessMethodV1.ACCOUNT_IDENTITY),
+            TelegramAccountResponseV1,
+        )
+        if response.account.is_bot:
+            raise TelegramAcquisitionError("Telegram account must be a human user account")
+        if response.account.user_id != self._configuration.expected_account_user_id:
+            raise TelegramAcquisitionError("Telegram acquisition account identity changed")
+        return response.account
+
     def fetch_dialog_page(self, *, cursor: str | None = None) -> TelegramDialogPageV1:
         response, raw = self._request(
             TelegramProcessCommandV1(

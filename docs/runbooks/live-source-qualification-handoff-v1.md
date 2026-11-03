@@ -53,8 +53,8 @@ physical-call ceiling.
 | Google Drive | Inventory, changes, permissions, Docs/Sheets/text/PDF custody, structured projection, lifecycle and access | no live handoff runner yet | Provider-free path and mixed-format load are complete; first task is a thin real-Google qualification runner |
 | Gmail | Full sync/history, messages, threads, attachments, access/lifecycle, contextual retrieval and governed worker | no live handoff runner yet | GM1-local through GM8-local complete; first real-Google qualification remains |
 | Google Calendar | Calendar/event/ACL custody, recurring series, exceptions, access/lifecycle and bounded linked context | no live handoff runner yet | CAL1-local through CAL8-local complete; first real-Google qualification remains |
-| Fireflies | Transcript index/window capture, attributed utterances, provider analysis, access/lifecycle and meeting retrieval | no live handoff runner yet | FF1-local through FF8-local complete, including a 2,000-meeting load; first provider qualification remains |
-| Telegram | Human-account dialog/message history and updates, media, lifecycle, visibility-first conversation context and pinned official TDLib owner process | `run_telegram_tdlib_owner.py` is the native owner, not a complete live handoff command | TG1-local through TG8b2b-owner complete; real native authorization/session/restart and provider semantics remain |
+| Fireflies | Transcript index/window capture, attributed utterances, provider analysis, access/lifecycle and meeting retrieval | `run_fireflies_live_qualification.py` | Provider-free capture/replay runner and FF1-local through FF8-local complete; first provider qualification remains |
+| Telegram | Human-account dialog/message history and updates, media, lifecycle, visibility-first conversation context and pinned official TDLib owner process | `run_telegram_live_qualification.py` after one-time owner authorization | Provider-free live-runner composition and TG1-local through TG8b2b-owner complete; real native authorization/session/restart and provider semantics remain |
 
 The absence of a friendly live runner does not mean the source core is missing. It means no one has
 yet composed real credentials and provider responses into that tested core. Do not bypass the core
@@ -403,10 +403,11 @@ conversation comprehension but never rewrite Evidence or grant access.
 
 ### First live qualification
 
-`scripts/run_telegram_tdlib_owner.py` proves the native owner boundary but is not yet the full
-capture/import handoff. The testing Codex must first compose its strict line-framed commands into the
-existing Telegram governed custody/worker path and test that composition against the existing mock
-owner. Do not add a second TDLib client, direct ad-hoc export or mock fallback.
+Use [`telegram-live-qualification-v1.md`](telegram-live-qualification-v1.md). The existing
+`run_telegram_tdlib_owner.py` performs one-time QR/phone/code/2FA authorization and dialog inventory;
+the live-qualification command then starts that same official line-framed owner, verifies its pinned
+identity and account, checkpoints exact selected update/history pages, normalizes them and proves
+provider-off replay. There is no second TDLib client, direct ad-hoc export or live mock fallback.
 
 The human tester must provide a Telegram API application ID/hash from `my.telegram.org`, a
 consenting test account, approved dialog IDs/audiences and acceptance of current Telegram terms.
