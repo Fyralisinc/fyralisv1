@@ -7929,3 +7929,13 @@ connections alive after termination and make restart behavior depend on process 
 Future guardrail: before constructing an external client, identify the process that owns it and
 prove cleanup on both clean termination and escaping failure. Keep cleanup outside worker custody
 semantics: it must not commit offsets, synthesize receipts, suppress failures or retry work.
+
+## LRN-20261103-INGESTION-200 — Disabled configuration must precede secrets and clients
+
+A default-off role is not actually inert if composition resolves credentials or joins a Kafka group
+before applying that gate. Checking the flag later would still create observable dependency access
+and could leak resources when configuration fails.
+
+Future guardrail: validate role identity, release, resource ceiling and execution gate before any
+secret callback or external client constructor. Keep secrets out of durable configuration objects,
+and prove disabled composition cannot even invoke their loaders.

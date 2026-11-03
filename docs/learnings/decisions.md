@@ -13297,3 +13297,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   disabled or invalid role allocates nothing.
 - Evidence: focused tests prove one cleanup after clean shutdown, cleanup while the original worker
   error escapes, and callback forwarding through the raw worker factory.
+
+## DEC-20261103-511 — Construct ingestion adapters only after role validation
+
+- Status: accepted for the provider-free C17-backbone-adapters-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. CLI/Helm activation, production
+  infrastructure and production security remain unapproved.
+- Context: worker factories accepted the correct ports, but deployment code still needed one safe
+  place to join the real Kafka, S3 and PostgreSQL implementations. Reading secrets or allocating
+  clients before checking the role gate would make disabled configuration operationally active.
+- Decision: define one strict non-secret config per ingestion role. Validate the existing role
+  settings first; return an unbound disabled process without reading secrets or constructing
+  clients when execution is off. For enabled roles, derive topics from the closed source set,
+  obtain Kafka SASL passwords and the database URL only through explicit callbacks, leave S3
+  credentials to its standard workload/SDK chain, and transfer a reverse-order resource stack to
+  the role runtime. Resolve the database URL on every connection so rotation does not require a
+  process-level cached secret.
+- Consequences: local deployment composition has one concrete construction path with exact resource
+  ownership and no secret-bearing settings object. The CLI and chart still do not call it, and the
+  caller still owns dependency readiness and shutdown signalling. No source intake or Think path is
+  enabled.
+- Evidence: provider-free tests cover disabled no-allocation/no-secret behavior, exact raw and
+  normalized/control subscriptions, separate transport credentials, invalid/missing identities and
+  SASL values, per-connection database URL resolution, reverse cleanup and partial-construction
+  rollback.

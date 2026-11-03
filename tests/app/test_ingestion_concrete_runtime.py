@@ -1,0 +1,388 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Any
+
+import pytest
+
+from fyralis.app.commands import RuntimeRole
+from fyralis.app.evidence_coordinator import EvidenceCapabilityRegistrationV1
+from fyralis.app.ingestion_composition import (
+    IngestionSourceCapabilityV1,
+    StaticIngestionCapabilitiesV1,
+)
+from fyralis.app.ingestion_runtime import (
+    EvidenceCoordinatorRuntimeConfigV1,
+    PostgresConnectionFactoryV1,
+    RawNormalizerRuntimeConfigV1,
+    compose_concrete_evidence_coordinator_role_process,
+    compose_concrete_raw_normalizer_role_process,
+)
+from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
+from fyralis.app.worker import ProbeKind, RoleDisabledError
+from fyralis.connectors.runtime import (
+    KafkaRuntimeConfig,
+    S3RawObjectStoreConfig,
+    ingestion_topic_v1,
+)
+
+
+def _environment(role: RuntimeRole, *, enabled: bool) -> dict[str, str]:
+    return {
+        "FYRALIS_ROLE": role.value,
+        "FYRALIS_RELEASE_VERSION": "0.1.0",
+        "FYRALIS_ROLE_ENABLED": "true" if enabled else "false",
+        "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
+        "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+        "FYRALIS_THINK_ENABLED": "false",
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": (
+            "0" if role is RuntimeRole.RAW_NORMALIZER else "1"
+        ),
+    }
+
+
+def _capabilities() -> StaticIngestionCapabilitiesV1:
+    def unreachable(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("immediate-shutdown test must not process a delivery")
+
+    return StaticIngestionCapabilitiesV1(
+        (
+            IngestionSourceCapabilityV1(
+                source="jira",
+                raw_normalizer=RawNormalizerRegistrationV1(
+                    source="jira",
+                    ingress_kinds=frozenset({"jira_poll"}),
+                    normalizer=unreachable,
+                ),
+                evidence_capability=EvidenceCapabilityRegistrationV1(
+                    source="jira",
+                    accepted_normalizer_version="jira-normalizer-v1",
+                    authority_loader=unreachable,
+                    descriptor_loader=unreachable,
+                    coordinator=unreachable,
+                ),
+            ),
+        )
+    )
+
+
+def _kafka(client_id: str) -> KafkaRuntimeConfig:
+    return KafkaRuntimeConfig(
+        bootstrap_servers="localhost:9092",
+        client_id=client_id,
+        security_protocol="SASL_SSL",
+        sasl_username="synthetic-user",
+    )
+
+
+def _raw_configuration() -> RawNormalizerRuntimeConfigV1:
+    return RawNormalizerRuntimeConfigV1(
+        raw_consumer_kafka=_kafka("raw-consumer"),
+        normalized_publisher_kafka=_kafka("normalized-publisher"),
+        raw_objects=S3RawObjectStoreConfig(
+            bucket="fyralis-v1-raw",
+            region="us-east-1",
+            retention_class="raw-30d",
+        ),
+        consumer_group_id="fyralis-raw-normalizer-v1",
+    )
+
+
+def _evidence_configuration() -> EvidenceCoordinatorRuntimeConfigV1:
+    return EvidenceCoordinatorRuntimeConfigV1(
+        normalized_consumer_kafka=_kafka("evidence-consumer"),
+        consumer_group_id="fyralis-evidence-coordinator-v1",
+        cluster_id="cluster-synthetic-v1",
+        database_connect_timeout_seconds=7,
+    )
+
+
+def test_disabled_role_validates_settings_without_constructing_or_reading_secrets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("disabled role constructed a resource or read a secret")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", forbidden)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", forbidden)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaConfirmedPublisher", forbidden)
+
+    process = compose_concrete_raw_normalizer_role_process(
+        _environment(RuntimeRole.RAW_NORMALIZER, enabled=False),
+        capabilities=_capabilities(),
+        configuration=_raw_configuration(),
+        raw_transport_password=forbidden,
+        normalized_transport_password=forbidden,
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "disabled"
+    with pytest.raises(RoleDisabledError):
+        process.run()
+
+
+def test_raw_runtime_constructs_exact_source_topics_and_closes_in_reverse_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[object] = []
+
+    class Consumer:
+        def __init__(
+            self,
+            configuration: KafkaRuntimeConfig,
+            *,
+            topics: tuple[str, ...],
+            group_id: str,
+            sasl_password: str | None,
+        ) -> None:
+            events.append(("consumer", configuration.client_id, topics, group_id, sasl_password))
+
+        def poll(self) -> None:
+            return None
+
+        def commit(self, _receipt: object) -> None:
+            raise AssertionError("no delivery was polled")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    class Objects:
+        def __init__(self, configuration: S3RawObjectStoreConfig) -> None:
+            events.append(("objects", configuration.bucket))
+
+        def read(self, _key: str) -> bytes:
+            raise AssertionError("no delivery was polled")
+
+        def close(self) -> None:
+            events.append("close-objects")
+
+    class Publisher:
+        def __init__(
+            self,
+            configuration: KafkaRuntimeConfig,
+            *,
+            sasl_password: str | None,
+        ) -> None:
+            events.append(("publisher", configuration.client_id, sasl_password))
+
+        def close(self) -> None:
+            events.append("close-publisher")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", Objects)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaConfirmedPublisher", Publisher)
+    monkeypatch.setattr(
+        "fyralis.app.ingestion_runtime.KafkaNormalizationBroker", lambda publisher: publisher
+    )
+
+    process = compose_concrete_raw_normalizer_role_process(
+        _environment(RuntimeRole.RAW_NORMALIZER, enabled=True),
+        capabilities=_capabilities(),
+        configuration=_raw_configuration(),
+        raw_transport_password=lambda: "raw-secret",
+        normalized_transport_password=lambda: "normalized-secret",
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+    process.run()
+
+    assert events == [
+        (
+            "consumer",
+            "raw-consumer",
+            (ingestion_topic_v1("raw", "jira"),),
+            "fyralis-raw-normalizer-v1",
+            "raw-secret",
+        ),
+        ("objects", "fyralis-v1-raw"),
+        ("publisher", "normalized-publisher", "normalized-secret"),
+        "close-publisher",
+        "close-objects",
+        "close-consumer",
+    ]
+
+
+def test_raw_runtime_rolls_back_partial_construction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[str] = []
+
+    class Consumer:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            events.append("consumer")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    class Objects:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            events.append("objects")
+
+        def close(self) -> None:
+            events.append("close-objects")
+
+    def fail_publisher(*_args: object, **_kwargs: object) -> Any:
+        raise RuntimeError("publisher construction failed")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", Objects)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaConfirmedPublisher", fail_publisher)
+
+    with pytest.raises(RuntimeError, match="publisher construction failed"):
+        compose_concrete_raw_normalizer_role_process(
+            _environment(RuntimeRole.RAW_NORMALIZER, enabled=True),
+            capabilities=_capabilities(),
+            configuration=_raw_configuration(),
+            raw_transport_password=lambda: "raw-secret",
+            normalized_transport_password=lambda: "normalized-secret",
+            shutdown_requested=lambda: True,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        )
+
+    assert events == ["consumer", "objects", "close-objects", "close-consumer"]
+
+
+@pytest.mark.parametrize("password", (None, "", "   "))
+def test_sasl_secret_must_be_available_before_client_construction(
+    monkeypatch: pytest.MonkeyPatch,
+    password: str | None,
+) -> None:
+    def forbidden(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("client was constructed without a usable SASL secret")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", forbidden)
+
+    with pytest.raises(RuntimeError, match="Kafka SASL credential is unavailable"):
+        compose_concrete_raw_normalizer_role_process(
+            _environment(RuntimeRole.RAW_NORMALIZER, enabled=True),
+            capabilities=_capabilities(),
+            configuration=_raw_configuration(),
+            raw_transport_password=lambda: password,
+            normalized_transport_password=lambda: "normalized-secret",
+            shutdown_requested=lambda: True,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        )
+
+
+def test_postgres_factory_reads_secret_at_connection_time_and_applies_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    urls = iter(
+        (
+            "postgresql://synthetic:first@db/fyralis",
+            "postgresql://synthetic:second@db/fyralis",
+        )
+    )
+    calls: list[tuple[str, int]] = []
+
+    def connect(url: str, *, connect_timeout: int) -> object:
+        calls.append((url, connect_timeout))
+        return object()
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.psycopg.connect", connect)
+    factory = PostgresConnectionFactoryV1(lambda: next(urls), connect_timeout_seconds=7)
+
+    factory()
+    factory()
+
+    assert calls == [
+        ("postgresql://synthetic:first@db/fyralis", 7),
+        ("postgresql://synthetic:second@db/fyralis", 7),
+    ]
+
+
+def test_evidence_runtime_subscribes_to_normalized_and_control_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[object] = []
+
+    class Consumer:
+        def __init__(
+            self,
+            configuration: KafkaRuntimeConfig,
+            *,
+            topics: tuple[str, ...],
+            group_id: str,
+            accepted_stages: tuple[str, ...],
+            sasl_password: str | None,
+        ) -> None:
+            events.append(
+                (
+                    configuration.client_id,
+                    topics,
+                    group_id,
+                    accepted_stages,
+                    sasl_password,
+                )
+            )
+
+        def poll(self) -> None:
+            return None
+
+        def commit_durable(self, _receipt: object) -> None:
+            raise AssertionError("no delivery was polled")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+
+    process = compose_concrete_evidence_coordinator_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=True),
+        capabilities=_capabilities(),
+        configuration=_evidence_configuration(),
+        normalized_transport_password=lambda: "normalized-secret",
+        database_url=lambda: "postgresql://synthetic@db/fyralis",
+        clock=lambda: datetime(2026, 11, 3, tzinfo=UTC),
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+    process.run()
+
+    assert events == [
+        (
+            "evidence-consumer",
+            (
+                ingestion_topic_v1("normalized", "jira"),
+                ingestion_topic_v1("control", "jira"),
+            ),
+            "fyralis-evidence-coordinator-v1",
+            ("normalized", "control"),
+            "normalized-secret",
+        ),
+        "close-consumer",
+    ]
+
+
+@pytest.mark.parametrize(
+    "value",
+    ("", " spaces", "has/slash", "a" * 129),
+)
+def test_runtime_identity_fields_are_strict(value: str) -> None:
+    with pytest.raises(ValueError):
+        RawNormalizerRuntimeConfigV1(
+            raw_consumer_kafka=_kafka("raw-consumer"),
+            normalized_publisher_kafka=_kafka("normalized-publisher"),
+            raw_objects=_raw_configuration().raw_objects,
+            consumer_group_id=value,
+        )
+    with pytest.raises(ValueError):
+        EvidenceCoordinatorRuntimeConfigV1(
+            normalized_consumer_kafka=_kafka("evidence-consumer"),
+            consumer_group_id="fyralis-evidence-coordinator-v1",
+            cluster_id=value,
+        )
+
+
+def test_runtime_configs_reject_unknown_fields() -> None:
+    values = _raw_configuration().model_dump()
+    values["database_url"] = "must-not-be-a-setting"
+
+    with pytest.raises(ValueError):
+        RawNormalizerRuntimeConfigV1.model_validate(values, strict=True)

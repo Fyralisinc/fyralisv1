@@ -32775,6 +32775,260 @@
       "lane"
     ]
   },
+  "fyralis.connectors.runtime.kafka.KafkaRuntimeConfig": {
+    "additionalProperties": false,
+    "properties": {
+      "admin_timeout_seconds": {
+        "default": 30,
+        "maximum": 300,
+        "minimum": 0.01,
+        "title": "Admin Timeout Seconds",
+        "type": "number"
+      },
+      "allow_insecure_plaintext": {
+        "default": false,
+        "title": "Allow Insecure Plaintext",
+        "type": "boolean"
+      },
+      "bootstrap_servers": {
+        "minLength": 1,
+        "title": "Bootstrap Servers",
+        "type": "string"
+      },
+      "client_id": {
+        "minLength": 1,
+        "title": "Client Id",
+        "type": "string"
+      },
+      "flush_timeout_seconds": {
+        "default": 30,
+        "maximum": 300,
+        "minimum": 0.01,
+        "title": "Flush Timeout Seconds",
+        "type": "number"
+      },
+      "max_message_bytes": {
+        "default": 10000000,
+        "maximum": 100000000,
+        "minimum": 1,
+        "title": "Max Message Bytes",
+        "type": "integer"
+      },
+      "max_pending_deliveries": {
+        "default": 1000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Pending Deliveries",
+        "type": "integer"
+      },
+      "poll_timeout_seconds": {
+        "default": 5,
+        "maximum": 300,
+        "minimum": 0.01,
+        "title": "Poll Timeout Seconds",
+        "type": "number"
+      },
+      "publish_timeout_seconds": {
+        "default": 30,
+        "maximum": 300,
+        "minimum": 0.01,
+        "title": "Publish Timeout Seconds",
+        "type": "number"
+      },
+      "sasl_mechanism": {
+        "default": "PLAIN",
+        "minLength": 1,
+        "title": "Sasl Mechanism",
+        "type": "string"
+      },
+      "sasl_username": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sasl Username"
+      },
+      "security_protocol": {
+        "default": "SSL",
+        "enum": [
+          "PLAINTEXT",
+          "SSL",
+          "SASL_PLAINTEXT",
+          "SASL_SSL"
+        ],
+        "title": "Security Protocol",
+        "type": "string"
+      },
+      "ssl_ca_location": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ssl Ca Location"
+      },
+      "ssl_certificate_location": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ssl Certificate Location"
+      },
+      "ssl_key_location": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ssl Key Location"
+      },
+      "topic_partitions": {
+        "default": 3,
+        "maximum": 256,
+        "minimum": 1,
+        "title": "Topic Partitions",
+        "type": "integer"
+      },
+      "topic_replication_factor": {
+        "default": 1,
+        "maximum": 16,
+        "minimum": 1,
+        "title": "Topic Replication Factor",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "bootstrap_servers",
+      "client_id"
+    ]
+  },
+  "fyralis.connectors.runtime.s3.S3RawObjectStoreConfig": {
+    "additionalProperties": false,
+    "properties": {
+      "addressing_style": {
+        "default": "path",
+        "enum": [
+          "auto",
+          "path",
+          "virtual"
+        ],
+        "title": "Addressing Style",
+        "type": "string"
+      },
+      "allow_insecure_http": {
+        "default": false,
+        "title": "Allow Insecure Http",
+        "type": "boolean"
+      },
+      "bucket": {
+        "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$",
+        "title": "Bucket",
+        "type": "string"
+      },
+      "connect_timeout_seconds": {
+        "default": 5,
+        "maximum": 300,
+        "minimum": 1,
+        "title": "Connect Timeout Seconds",
+        "type": "integer"
+      },
+      "endpoint_url": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Endpoint Url"
+      },
+      "kms_key_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Kms Key Id"
+      },
+      "max_attempts": {
+        "default": 3,
+        "maximum": 10,
+        "minimum": 1,
+        "title": "Max Attempts",
+        "type": "integer"
+      },
+      "max_object_bytes": {
+        "default": 268435456,
+        "minimum": 1,
+        "title": "Max Object Bytes",
+        "type": "integer"
+      },
+      "read_timeout_seconds": {
+        "default": 30,
+        "maximum": 300,
+        "minimum": 1,
+        "title": "Read Timeout Seconds",
+        "type": "integer"
+      },
+      "region": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Region",
+        "type": "string"
+      },
+      "retention_class": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+        "title": "Retention Class",
+        "type": "string"
+      },
+      "server_side_encryption": {
+        "anyOf": [
+          {
+            "enum": [
+              "AES256",
+              "aws:kms"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Server Side Encryption"
+      }
+    },
+    "required": [
+      "bucket",
+      "region",
+      "retention_class"
+    ]
+  },
   "fyralis.connectors.runtime.trial_spool.JiraTrialObservationSpoolManifestV2": {
     "$defs": {
       "TrialCaptureAuthorityV1": {

@@ -1,0 +1,186 @@
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from contextlib import ExitStack
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+import psycopg
+from psycopg import Connection
+from pydantic import Field
+
+from fyralis.app.commands import RuntimeRole
+from fyralis.app.ingestion_composition import (
+    StaticIngestionCapabilitiesV1,
+    compose_evidence_coordinator_role_process,
+    compose_raw_normalizer_role_process,
+)
+from fyralis.app.settings import load_role_settings
+from fyralis.app.worker import RoleProcess
+from fyralis.connectors import (
+    KafkaConfirmedPublisher,
+    KafkaManualConsumer,
+    KafkaNormalizationBroker,
+    KafkaRuntimeConfig,
+    S3RawObjectStore,
+    S3RawObjectStoreConfig,
+    ingestion_topic_v1,
+)
+from fyralis.foundation import Contract
+
+SecretValueLoader = Callable[[], str | None]
+DatabaseUrlLoader = Callable[[], str]
+_RUNTIME_ID = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+
+
+class RawNormalizerRuntimeConfigV1(Contract):
+    raw_consumer_kafka: KafkaRuntimeConfig
+    normalized_publisher_kafka: KafkaRuntimeConfig
+    raw_objects: S3RawObjectStoreConfig
+    consumer_group_id: str = Field(pattern=_RUNTIME_ID)
+
+
+class EvidenceCoordinatorRuntimeConfigV1(Contract):
+    normalized_consumer_kafka: KafkaRuntimeConfig
+    consumer_group_id: str = Field(pattern=_RUNTIME_ID)
+    cluster_id: str = Field(pattern=_RUNTIME_ID)
+    database_connect_timeout_seconds: int = Field(default=10, ge=1, le=300)
+
+
+@dataclass(frozen=True)
+class PostgresConnectionFactoryV1:
+    database_url: DatabaseUrlLoader
+    connect_timeout_seconds: int
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.connect_timeout_seconds <= 300:
+            raise ValueError("PostgreSQL connect timeout is outside the allowed range")
+
+    def __call__(self) -> Connection[Any]:
+        database_url = self.database_url()
+        if not database_url.strip():
+            raise RuntimeError("PostgreSQL credential is unavailable")
+        return psycopg.connect(
+            database_url,
+            connect_timeout=self.connect_timeout_seconds,
+        )
+
+
+def compose_concrete_raw_normalizer_role_process(
+    environment: Mapping[str, str],
+    *,
+    capabilities: StaticIngestionCapabilitiesV1,
+    configuration: RawNormalizerRuntimeConfigV1,
+    raw_transport_password: SecretValueLoader,
+    normalized_transport_password: SecretValueLoader,
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    settings = load_role_settings(RuntimeRole.RAW_NORMALIZER, environment)
+    if not settings.execution_enabled:
+        return RoleProcess(settings=settings)
+
+    resources = ExitStack()
+    try:
+        consumer = KafkaManualConsumer(
+            configuration.raw_consumer_kafka,
+            topics=tuple(ingestion_topic_v1("raw", source) for source in capabilities.sources),
+            group_id=configuration.consumer_group_id,
+            sasl_password=_kafka_password(
+                configuration.raw_consumer_kafka,
+                raw_transport_password,
+            ),
+        )
+        resources.callback(consumer.close)
+        objects = S3RawObjectStore(configuration.raw_objects)
+        resources.callback(objects.close)
+        publisher = KafkaConfirmedPublisher(
+            configuration.normalized_publisher_kafka,
+            sasl_password=_kafka_password(
+                configuration.normalized_publisher_kafka,
+                normalized_transport_password,
+            ),
+        )
+        resources.callback(publisher.close)
+        return compose_raw_normalizer_role_process(
+            environment,
+            capabilities=capabilities,
+            consumer=consumer,
+            objects=objects,
+            broker=KafkaNormalizationBroker(publisher),
+            shutdown_requested=shutdown_requested,
+            idle_wait=idle_wait,
+            readiness=readiness,
+            close=resources.close,
+        )
+    except BaseException:
+        resources.close()
+        raise
+
+
+def compose_concrete_evidence_coordinator_role_process(
+    environment: Mapping[str, str],
+    *,
+    capabilities: StaticIngestionCapabilitiesV1,
+    configuration: EvidenceCoordinatorRuntimeConfigV1,
+    normalized_transport_password: SecretValueLoader,
+    database_url: DatabaseUrlLoader,
+    clock: Callable[[], datetime],
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    settings = load_role_settings(RuntimeRole.EVIDENCE_COORDINATOR, environment)
+    if not settings.execution_enabled:
+        return RoleProcess(settings=settings)
+
+    topics = tuple(
+        ingestion_topic_v1(stage, source)
+        for source in capabilities.sources
+        for stage in ("normalized", "control")
+    )
+    resources = ExitStack()
+    try:
+        consumer = KafkaManualConsumer(
+            configuration.normalized_consumer_kafka,
+            topics=topics,
+            group_id=configuration.consumer_group_id,
+            accepted_stages=("normalized", "control"),
+            sasl_password=_kafka_password(
+                configuration.normalized_consumer_kafka,
+                normalized_transport_password,
+            ),
+        )
+        resources.callback(consumer.close)
+        return compose_evidence_coordinator_role_process(
+            environment,
+            capabilities=capabilities,
+            consumer=consumer,
+            connect=PostgresConnectionFactoryV1(
+                database_url,
+                connect_timeout_seconds=configuration.database_connect_timeout_seconds,
+            ),
+            clock=clock,
+            cluster_id=configuration.cluster_id,
+            shutdown_requested=shutdown_requested,
+            idle_wait=idle_wait,
+            readiness=readiness,
+            close=resources.close,
+        )
+    except BaseException:
+        resources.close()
+        raise
+
+
+def _kafka_password(
+    configuration: KafkaRuntimeConfig,
+    load: SecretValueLoader,
+) -> str | None:
+    if not configuration.security_protocol.startswith("SASL"):
+        return None
+    password = load()
+    if password is None or not password.strip():
+        raise RuntimeError("Kafka SASL credential is unavailable")
+    return password

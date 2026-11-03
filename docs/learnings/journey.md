@@ -8,10 +8,13 @@ dated journey entries are append-only and preserve what happened, including mist
 - Last updated: 2026-11-03
 - The closed full-path source inventory now composes the existing raw-normalizer and
   Evidence-coordinator workers directly into their readiness-gated role processes. Raw object,
-  broker, delivery consumer, PostgreSQL connection factory, clock and lifecycle callbacks remain
-  injected ports; the composition layer reads no credentials and performs no I/O itself. The role
-  runtime now closes its owned resources after either clean termination or an escaping worker
-  failure, without adding retries or acknowledgement behavior. One
+  broker, delivery consumer and PostgreSQL connection ports can now be supplied by one strict
+  concrete local composition. Disabled roles construct nothing; enabled roles derive exact Kafka
+  topics from the admitted source set, obtain Kafka/database secrets only through callbacks, use
+  the credential-free S3 SDK configuration and close partial or complete resource stacks safely.
+  This factory remains absent from the CLI and Helm. The role runtime closes its owned resources
+  after either clean termination or an escaping worker failure, without adding retries or
+  acknowledgement behavior. One
   provider-free run dispatches Jira and Grafana raw deliveries through the same admitted inventory,
   and another selects Jira's canonical capability and commits its declared durable pending-
   grounding outcome. Concrete adapter/environment construction and CLI activation remain absent.
@@ -25451,3 +25454,36 @@ Lifecycle accounting:
 Validation: focused role/capability/worker tests, the complete producer/consumer search, Ruff,
 formatting and strict typing pass. No service, credential, provider or model was used. `todo.md`
 did not change because this boundary created no new deferral.
+
+## 2026-11-03 — Strict concrete adapters can now supply both ingestion workers locally
+
+The full-path factories previously stopped at injected ports. Two concrete application factories
+now construct the existing Kafka consumer/publisher, S3 verified reader and rotation-friendly
+PostgreSQL connection factory from strict non-secret contracts. Role settings validate before any
+client or secret access, and exact raw versus normalized/control topics come only from the closed
+source inventory.
+
+Lifecycle accounting:
+
+- Added: raw-normalizer and Evidence-coordinator runtime configuration contracts, a PostgreSQL
+  connection factory, concrete resource assemblers and 13 provider-free tests.
+- Modified: connector-package exports and the public contract snapshot now expose the two strict
+  Kafka/S3 configuration contracts used at the application boundary; application composition
+  records and the product boundary table describe the new path.
+- Superseded, retired or deleted: nothing. Existing adapters, direct worker factories and focused
+  constructors remain the lower-level implementation and test surfaces.
+- Preserved: manual offset commits, confirmed publication, S3 integrity verification, durable
+  Evidence outcomes, readiness/shutdown injection, role/route/Think gates, schemas and migrations.
+- No change: source polling, credentials in configuration, CLI/Helm binding, deployment manifests,
+  provider access, external services, model calls or production claims.
+- Remaining: dependency probes, signal ownership and a disabled-by-default CLI/deployment binding
+  require their own local operational gate. Production TLS/IAM and target infrastructure remain
+  C19–C21 work.
+
+Validation: new concrete-composition tests, lifecycle/capability/worker regressions, Kafka/S3
+adapter tests, architecture/public-contract checks, Ruff, formatting and strict typing pass. All 16
+Kafka adapter cases also pass against the pinned disposable broker, which was removed with its
+volume afterward. The complete service selection remains explicitly non-green: the recorded
+`minio/mc` helper image cannot be pulled from its repository, and local PostgreSQL is unavailable,
+so MinIO and PostgreSQL opt-in cases did not run. No provider credential or model was used.
+`todo.md` records the newly observed local-stack repair instead of hiding it.
