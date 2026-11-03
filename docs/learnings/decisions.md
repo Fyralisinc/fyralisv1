@@ -13259,3 +13259,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   construction, signal handling, health policy and deployed qualification remain later boundaries.
 - Evidence: provider-free tests cover both allowed roles, exclusion of an assimilation role,
   disabled and unready no-work behavior, idle waiting, clean shutdown and failure propagation.
+
+## DEC-20261103-509 — Construct both ingestion workers from the closed source inventory
+
+- Status: accepted for the provider-free C17-backbone-workers-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. Concrete credentials, adapters,
+  deployment activation and production operation are not approved.
+- Context: one capability set prevented stage-registry drift and the polling role could execute a
+  supplied worker operation, but application callers still had to construct each worker and could
+  accidentally select a different registry.
+- Decision: provide one factory per ingestion role. Derive its registry only from the shared closed
+  capability set, construct the existing worker with injected ports, and bind only that worker's
+  `process_one` method to the matching role. The Evidence factory must reuse
+  `PostgresPipelineDeliveryStore`; neither factory may add I/O, retries, offsets or credentials.
+- Consequences: full-path application composition can no longer substitute an unrelated stage
+  registry, while worker recovery and custody semantics remain unchanged. Direct constructors stay
+  available below the application root. Real adapter construction, environment schema, signals,
+  probes and deployment qualification are still required before the CLI can bind these factories.
+- Evidence: provider-free mixed-source raw execution proves routed outputs and commits for Jira and
+  Grafana; normalized Jira execution proves capability selection and one exact durable outcome
+  commit without contacting the non-Evidence PostgreSQL store.

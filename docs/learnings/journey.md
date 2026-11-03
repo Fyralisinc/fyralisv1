@@ -6,6 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- The closed full-path source inventory now composes the existing raw-normalizer and
+  Evidence-coordinator workers directly into their readiness-gated role processes. Raw object,
+  broker, delivery consumer, PostgreSQL connection factory, clock and lifecycle callbacks remain
+  injected ports; the composition layer reads no credentials and performs no I/O itself. One
+  provider-free run dispatches Jira and Grafana raw deliveries through the same admitted inventory,
+  and another selects Jira's canonical capability and commits its declared durable pending-
+  grounding outcome. Concrete adapter/environment construction and CLI activation remain absent.
 - The raw-normalizer and Evidence-coordinator role contracts now support one injected polling
   runtime without opening any other role. Disabled or dependency-unready processes perform no
   work; idle workers use an injected wait instead of spinning; worker failures escape for process
@@ -25384,3 +25391,38 @@ Lifecycle accounting:
 Validation: focused role/runtime tests, existing role and CLI regressions, architecture and public-
 contract checks, Ruff, formatting and strict typing pass. No external service or credential was
 used.
+
+## 2026-11-03 — Closed source capabilities now construct both ingestion workers
+
+The previous two boundaries established one full-path source inventory and a fail-closed polling
+role, but callers still had to join each worker to those pieces manually. Two application factories
+now construct `RawNormalizerWorker` and `EvidenceCoordinatorWorker` only from that inventory and
+their existing injected ports, then bind the exact worker operation to its allowed role.
+
+The raw factory receives the raw delivery consumer, immutable-object reader and confirmed-output
+broker. The Evidence factory receives the durable delivery consumer, PostgreSQL connection factory,
+clock and cluster identity; it creates the existing metadata-only non-Evidence receipt store rather
+than a new offset or custody mechanism. Both reuse the same capability set and role lifecycle
+callbacks.
+
+Lifecycle accounting:
+
+- Added: two full-path worker composition factories and provider-free execution tests covering a
+  mixed Jira/Grafana raw stream and one Jira durable Evidence outcome.
+- Modified: the ingestion composition module and product boundary table.
+- Superseded: manual application-root assembly of workers from independently selected registries.
+  Direct worker constructors remain deliberately public low-level APIs for focused tests and
+  specialized composition; they are not a second full-path source inventory.
+- Retired or deleted: nothing; no compatibility adapter or historical artifact was introduced.
+- Preserved: source normalizers/adapters, raw and durable offset rules, canonical bytes/digests,
+  pending-grounding semantics, schemas/migrations, role gates, downstream processing and Think.
+- No change: dependencies, provider configuration/access, credentials, real Kafka/S3/PostgreSQL
+  construction, CLI/Helm activation, model calls or production claims.
+- Remaining: concrete adapter and strict environment construction must supply these ports and
+  dependency readiness. Source-specific production rows and C19 operational qualification remain
+  required before activation.
+
+Validation: focused capability, worker-composition, role/runtime, worker and architecture tests,
+public-contract snapshots, Ruff, formatting and strict typing pass. The opt-in service integration
+selection remains explicitly non-green when PostgreSQL/Kafka/MinIO are absent. No external service,
+credential, provider or model was used.

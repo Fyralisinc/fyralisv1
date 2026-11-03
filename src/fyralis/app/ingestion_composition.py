@@ -1,16 +1,26 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 
+from fyralis.app.commands import RuntimeRole
 from fyralis.app.evidence_coordinator import (
+    ConnectionFactory,
+    DurableDeliveryConsumer,
     EvidenceCapabilityRegistrationV1,
+    EvidenceCoordinatorWorker,
+    PostgresPipelineDeliveryStore,
     StaticEvidenceCapabilityRegistry,
 )
 from fyralis.app.raw_normalizer import (
+    RawDeliveryConsumer,
     RawNormalizerRegistrationV1,
+    RawNormalizerWorker,
     StaticRawNormalizerRegistry,
 )
+from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
+from fyralis.connectors import NormalizationBroker, RawObjectReader
 
 
 @dataclass(frozen=True)
@@ -54,3 +64,58 @@ class StaticIngestionCapabilitiesV1:
         return StaticEvidenceCapabilityRegistry(
             capability.evidence_capability for capability in self._capabilities.values()
         )
+
+
+def compose_raw_normalizer_role_process(
+    environment: Mapping[str, str],
+    *,
+    capabilities: StaticIngestionCapabilitiesV1,
+    consumer: RawDeliveryConsumer,
+    objects: RawObjectReader,
+    broker: NormalizationBroker,
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    worker = RawNormalizerWorker(
+        consumer=consumer,
+        objects=objects,
+        broker=broker,
+        registry=capabilities.raw_normalizers(),
+    )
+    return compose_ingestion_role_process(
+        RuntimeRole.RAW_NORMALIZER,
+        environment,
+        process_one=worker.process_one,
+        shutdown_requested=shutdown_requested,
+        idle_wait=idle_wait,
+        readiness=readiness,
+    )
+
+
+def compose_evidence_coordinator_role_process(
+    environment: Mapping[str, str],
+    *,
+    capabilities: StaticIngestionCapabilitiesV1,
+    consumer: DurableDeliveryConsumer,
+    connect: ConnectionFactory,
+    clock: Callable[[], datetime],
+    cluster_id: str,
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=capabilities.evidence_capabilities(),
+        non_evidence_store=PostgresPipelineDeliveryStore(connect, clock=clock),
+        cluster_id=cluster_id,
+    )
+    return compose_ingestion_role_process(
+        RuntimeRole.EVIDENCE_COORDINATOR,
+        environment,
+        process_one=worker.process_one,
+        shutdown_requested=shutdown_requested,
+        idle_wait=idle_wait,
+        readiness=readiness,
+    )
