@@ -187,6 +187,25 @@
       "functions": {},
       "search_path": ["pg_catalog"]
     },
+    "grafana-runtime": {
+      "database": ["CONNECT"],
+      "tables": {},
+      "table_overrides": {
+        "connector_runtime.current_grafana_lifecycle": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.grafana_lifecycle_revisions": ["SELECT", "INSERT"],
+        "connector_runtime.grafana_telemetry_custody": ["SELECT", "INSERT"],
+        "connector_runtime.grafana_webhook_replay_claims": ["SELECT", "INSERT"],
+        "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
+        "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"]
+      },
+      "sequences": {
+        "connector_runtime.ingestion_operator_events_event_id_seq": ["SELECT", "USAGE"]
+      },
+      "functions": {},
+      "search_path": ["pg_catalog"]
+    },
     "evidence-coordinator": {
       "database": ["CONNECT"],
       "tables": {},

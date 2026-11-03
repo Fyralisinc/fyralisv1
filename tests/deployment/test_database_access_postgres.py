@@ -193,6 +193,37 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 _fails(coordinator, "SELECT * FROM memory.propositions")
                 _fails(coordinator, "SELECT * FROM retrieval.code_chunks")
 
+            with psycopg.connect(
+                database_url,
+                user=roles["grafana-runtime"],
+                password=passwords["grafana-runtime"],
+                autocommit=True,
+            ) as connector:
+                connector.execute("SELECT set_config('fyralis.tenant_id', 'tenant-policy', false)")
+                connector.execute(
+                    """
+                    INSERT INTO connector_runtime.ingestion_installations (
+                        tenant_id, source_instance_id, connector_installation_id,
+                        installation_generation, source_type, authority_digest,
+                        credential_reference, enabled, max_concurrent_leases, updated_at
+                    ) VALUES (
+                        'tenant-policy', 'grafana:policy', 'grafana-policy', 1, 'grafana',
+                        %s, 'secret://grafana/policy', true, 2, now()
+                    )
+                    """,
+                    ("a" * 64,),
+                )
+                assert (
+                    connector.execute(
+                        "SELECT source_type FROM connector_runtime.ingestion_installations"
+                    ).fetchone()[0]
+                    == "grafana"
+                )
+                _fails(connector, "SELECT * FROM evidence.items")
+                _fails(connector, "SELECT * FROM memory.propositions")
+                _fails(connector, "SELECT * FROM retrieval.code_chunks")
+                _fails(connector, "SELECT * FROM connector_runtime.current_gmail_mailbox_state")
+
             for principal in ("identity-repair-redrive",):
                 with psycopg.connect(
                     database_url,

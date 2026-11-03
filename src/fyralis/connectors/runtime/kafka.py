@@ -20,6 +20,7 @@ from fyralis.foundation import Contract
 
 _SOURCES = (
     "fireflies",
+    "grafana",
     "github",
     "gmail",
     "google_calendar",
@@ -32,6 +33,7 @@ _SOURCES = (
 _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
     "fireflies": frozenset({"raw"}),
+    "grafana": frozenset(_STAGES),
     "gmail": frozenset({"raw"}),
     "github": frozenset(_STAGES),
     "google_calendar": frozenset({"raw"}),

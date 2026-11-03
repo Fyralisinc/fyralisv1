@@ -465,6 +465,14 @@ cross-worker concurrency and restart proof. Exact original retries remain idempo
 delivery identities fail closed. The historical GF2 limitation above remains accurate; GF9b still
 owns deployed worker composition and runtime-role grants, while GF9c owns representative load.
 
+GF9b-local closed the provider-free staged composition and runtime-role portion on 2026-11-03.
+Exact raw custody now replays through the shared Grafana topics, normalized Evidence restart is
+idempotent, configuration controls retain an exact content-free custody reference, and authorized
+context is now the only route to saved-query execution. The dedicated `grafana-runtime` role is
+limited to shared acquisition and Grafana lifecycle/replay/telemetry tables. GF9c still owns the
+representative storm/load and zero-model/Think proof; live/deployed operation remains a separate
+gate.
+
 Learned-belief persistence on this particular demo corpus remains a separate quality question, not
 unfinished plumbing: the observed frontier lacked the outcome histories needed to support a write.
 
@@ -484,3 +492,9 @@ request and response bytes now use the immutable raw-object port and receive a P
 receipt only after both writes. GF9b still owns the governed GF8a-to-GF8b worker and explicit
 runtime-role policy; GF9c still owns representative load and zero-model/Think proof. The broader
 GF9 gate therefore remains open.
+
+GF9b-local closed the governed GF8a-to-GF8b connection and explicit runtime-role policy on
+2026-11-03. A saved query can execute only when current visible Evidence reaches its exact template
+through the authorized context map; its snapshot carries only the Evidence IDs that established
+that reachability. GF9c remains open for representative load and zero-model/Think proof, so the
+broader GF9 gate remains open.

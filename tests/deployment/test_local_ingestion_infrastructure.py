@@ -14,7 +14,7 @@ MINIO_IMAGE = "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e70
 MINIO_CLIENT_IMAGE = (
     "minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727"
 )
-SOURCES = ("github", "google_drive", "jira", "notion", "slack")
+SOURCES = ("github", "google_drive", "grafana", "jira", "notion", "slack")
 STAGES = ("raw", "normalized", "control", "dlq")
 
 

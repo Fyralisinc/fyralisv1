@@ -23,6 +23,25 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["schema_version"] == "fyralis-database-access-policy-v1"
     assert set(policy["principals"]) == set(DATABASE_ROLE_NAMES)
     assert policy["principals"]["evidence-coordinator"]["tables"] == {}
+    assert policy["principals"]["grafana-runtime"] == {
+        "database": ["CONNECT"],
+        "tables": {},
+        "table_overrides": {
+            "connector_runtime.current_grafana_lifecycle": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.grafana_lifecycle_revisions": ["SELECT", "INSERT"],
+            "connector_runtime.grafana_telemetry_custody": ["SELECT", "INSERT"],
+            "connector_runtime.grafana_webhook_replay_claims": ["SELECT", "INSERT"],
+            "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
+            "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
+        },
+        "sequences": {
+            "connector_runtime.ingestion_operator_events_event_id_seq": ["SELECT", "USAGE"]
+        },
+        "functions": {},
+        "search_path": ["pg_catalog"],
+    }
     assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
         "evidence.append_receipts": ["SELECT", "INSERT"],
         "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],

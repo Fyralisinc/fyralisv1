@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF8b-local plus GF9a-local now bind one disabled-by-default installation to an exact
+- Grafana GF1–GF8b-local plus GF9a–GF9b-local now bind one disabled-by-default installation to an exact
   organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
@@ -34,8 +34,12 @@ dated journey entries are append-only and preserve what happened, including mist
   runbook coordinates. Static Prometheus/Mimir queries are disabled by default, revalidate current
   resource/audience authority and enforce time, byte, series, point and concurrency ceilings.
   Shared PostgreSQL claims now reject cross-worker webhook replay, and exact telemetry request and
-  response objects receive a durable pair receipt only after both immutable writes. Governed
-  workers, provider access, model tools and Think wiring remain absent.
+  response objects receive a durable pair receipt only after both immutable writes. Exact raw
+  custody now replays to shared Grafana normalized/control topics; Evidence delivery resumes from a
+  durable receipt; current visible context is the only selector for saved-query telemetry; and a
+  dedicated least-privilege Grafana runtime role cannot read Evidence, Memory or retrieval indexes.
+  Representative load, live provider access, deployed composition, model tools and Think wiring
+  remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -25165,3 +25169,49 @@ architecture and public-contract checks pass; Ruff, scoped formatting and strict
 The repository-wide pre-existing formatting baseline remains non-green on the same 100 unrelated
 files and is not claimed green. No provider, credential, production deployment, model call,
 Evidence write or Think activation was used.
+
+## 2026-11-03 — Grafana GF9b-local composes the provider-free staged runtime
+
+GF9b activates Grafana's raw, normalized, control and DLQ topics in the disposable local manifest.
+An exact GF2 V2 custody message now replays deterministically into alert/annotation normalized
+envelopes or a content-free configuration-custody control. The control retains only the capture,
+raw-object, digest and resource coordinates needed for exact replay; provider response content does
+not enter it. Grafana normalized deliveries now use the existing shared Evidence worker and an
+exact retry after restart returns the same durable pending-grounding receipt without a second
+Evidence row.
+
+GF8a and GF8b are now connected by one application service. It first resolves every cited Evidence
+item through current visibility, derives the exact origin and traverses only authorized context.
+Only saved-query template digests reached by that traversal may execute, under a fixed query count;
+each snapshot carries only the Evidence IDs whose traversal reached that template. The existing
+executor still rechecks current dashboard lifecycle, audience and data-source policy and retains
+exact request/response custody. A new `grafana-runtime` database identity receives only the shared
+acquisition and Grafana lifecycle/replay/telemetry tables and is denied Evidence, Memory, retrieval
+and unrelated connector state.
+
+Lifecycle accounting:
+
+- Added: deterministic GF2 custody replay, trusted context-to-telemetry composition, the dedicated
+  least-privilege Grafana runtime role and provider-free restart/authorization tests.
+- Modified: the disposable topic manifest, Kafka source manifest, shared Evidence authority union,
+  strict content-free control validation and release database-access policy.
+- Superseded: the ability to call GF8b as an independently selected application operation. Its low-
+  level executor remains deliberately reusable only behind trusted composition and unit tests.
+- Retired or deleted: no schema, migration, historical receipt, fixture or runtime path. No dual-
+  write or compatibility route was introduced.
+- Preserved: Evidence canonical/digest semantics, pending-grounding outcome, grounding and
+  authorization behavior, immutable custody, downstream batching, all other sources and Think.
+- No change: runtime dependencies, provider credentials/access, production infrastructure, model
+  prompts, model calls or Think activation.
+- Remaining: GF9c representative storm/load and zero-model/Think proof; a live runner, live shadow,
+  production deployment and model-quality comparison remain separate later gates.
+
+Validation: focused governed replay, context, lifecycle, telemetry, Evidence-restart and release-
+role tests pass against disposable PostgreSQL. The full Grafana, architecture, migration/release,
+contract-snapshot, Ruff, strict source-typing and release-input gates pass. The aggregate run skips
+the two opt-in Kafka tests; both pass separately against the repository's disposable Kafka stack,
+which is removed with its volume afterward. An initial attempt against the already-running donor
+Kafka failed because that container intentionally exposes no host port; using the V1-owned stack
+corrected the environment rather than changing code. Repository-wide formatting remains non-green
+on the same 100 unrelated pre-existing files. No provider, credential, external write, model call
+or Think activation is used.

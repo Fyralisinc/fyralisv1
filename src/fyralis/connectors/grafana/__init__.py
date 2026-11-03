@@ -31,6 +31,7 @@ from fyralis.connectors.grafana.evidence import (
     normalize_grafana_annotation_evidence_v1,
     trusted_grafana_authority_v1,
 )
+from fyralis.connectors.grafana.governed import normalize_grafana_raw_capture_v1
 from fyralis.connectors.grafana.lifecycle import (
     GrafanaLifecycleMutationV1,
     GrafanaLifecycleReconciliationPlanV1,
@@ -168,6 +169,7 @@ __all__ = [
     "normalize_grafana_annotation_evidence_v1",
     "normalize_grafana_annotation_page_v1",
     "normalize_grafana_configuration_page_v1",
+    "normalize_grafana_raw_capture_v1",
     "normalize_grafana_saved_queries_v1",
     "normalize_grafana_webhook_v1",
     "plan_grafana_lifecycle_reconciliation_v1",

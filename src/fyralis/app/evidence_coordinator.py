@@ -29,6 +29,7 @@ from fyralis.ingestion import (
     NormalizedRecordKindV1,
     PipelineDeliveryOutcomeV1,
     TrustedGitHubAuthorityV1,
+    TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
     TrustedSlackAuthorityV1,
     UnboundQuarantinedDeliveryV1,
@@ -37,7 +38,12 @@ from fyralis.ingestion import (
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
-TrustedAuthorityV1 = TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1 | TrustedSlackAuthorityV1
+TrustedAuthorityV1 = (
+    TrustedJiraAuthorityV1
+    | TrustedGitHubAuthorityV1
+    | TrustedGrafanaAuthorityV1
+    | TrustedSlackAuthorityV1
+)
 
 
 class DurableDeliveryConsumer(Protocol):
@@ -403,6 +409,33 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         "source_item_key",
     }
     if source != "jira" or schema != "jira-normalization-control-v1" or set(value) != expected:
+        grafana_expected = {
+            "capture_id",
+            "object_content_digest",
+            "raw_object_key",
+            "resource_id",
+            "resource_kind",
+            "schema_version",
+        }
+        if (
+            source == "grafana"
+            and schema == "grafana-configuration-custodied-v1"
+            and set(value) == grafana_expected
+            and all(
+                type(value.get(field)) is str and str(value[field]).strip()
+                for field in grafana_expected - {"schema_version"}
+            )
+            and len(str(value["capture_id"])) == 32
+            and set(str(value["capture_id"])) <= set("0123456789abcdef")
+            and len(str(value["object_content_digest"])) == 64
+            and set(str(value["object_content_digest"])) <= set("0123456789abcdef")
+            and str(value["raw_object_key"]).startswith("raw/v2/")
+            and len(str(value["raw_object_key"])) == len("raw/v2/") + 64
+            and set(str(value["raw_object_key"])[len("raw/v2/") :]) <= set("0123456789abcdef")
+            and value["resource_kind"]
+            in {"grafana_folder_page", "grafana_dashboard_page", "grafana_alert_rule_page"}
+        ):
+            return schema
         resource_expected = expected | {"resource_id"}
         if (
             source != "jira"

@@ -1,4 +1,8 @@
 fyralis.v1.raw.fireflies
+fyralis.v1.raw.grafana
+fyralis.v1.normalized.grafana
+fyralis.v1.control.grafana
+fyralis.v1.dlq.grafana
 fyralis.v1.raw.gmail
 fyralis.v1.raw.google_calendar
 fyralis.v1.raw.telegram

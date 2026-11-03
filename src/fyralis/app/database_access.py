@@ -14,12 +14,13 @@ if TYPE_CHECKING:
 DATABASE_ROLE_NAMES = (
     "migrator",
     "backup",
+    "grafana-runtime",
     "evidence-coordinator",
     "identity-repair-redrive",
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "aeb8e91e4b27237b942316b820aa016234360792399ae930701591658239ea8d"
+_EXPECTED_POLICY_DIGEST = "adc9c2dc6e24a8f75be318300fb86773eebab7d14d9444e1be4e00943e105c8d"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -246,6 +247,25 @@ def _specified_principal_policy() -> dict[str, object]:
             "tables": {"*": ["SELECT"]},
             "table_overrides": {},
             "sequences": {"*": ["SELECT"]},
+            "functions": {},
+            "search_path": ["pg_catalog"],
+        },
+        "grafana-runtime": {
+            "database": ["CONNECT"],
+            "tables": {},
+            "table_overrides": {
+                "connector_runtime.current_grafana_lifecycle": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.grafana_lifecycle_revisions": ["SELECT", "INSERT"],
+                "connector_runtime.grafana_telemetry_custody": ["SELECT", "INSERT"],
+                "connector_runtime.grafana_webhook_replay_claims": ["SELECT", "INSERT"],
+                "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
+                "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
+            },
+            "sequences": {
+                "connector_runtime.ingestion_operator_events_event_id_seq": ["SELECT", "USAGE"]
+            },
             "functions": {},
             "search_path": ["pg_catalog"],
         },

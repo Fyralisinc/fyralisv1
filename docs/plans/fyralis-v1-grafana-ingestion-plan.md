@@ -441,9 +441,16 @@ one signed webhook payload to its first exact delivery identity across workers a
 that identity may retry. Exact telemetry request and response bytes are placed independently into
 the existing immutable raw-object port, and PostgreSQL records the tenant/installation-bound pair
 only after both objects succeed. A failed second write therefore leaves no authoritative pair
-receipt, while an exact retry reuses the first immutable object. GF9b still owns governed worker
-composition and the connection from a GF8a trusted result; GF9c owns representative load proof.
-No model-facing query tool or Think wiring exists.
+receipt, while an exact retry reuses the first immutable object. GF9b-local composes the staged
+provider-free runtime: exact GF2 custody replays into the shared normalized/control topics,
+Grafana normalized Evidence uses the existing durable coordinator and restart receipt, and a
+trusted context result is the only path that can select a saved query for GF8b execution. Each
+query carries only the Evidence IDs whose authorized traversal reached it. A dedicated
+`grafana-runtime` database principal can access only the shared acquisition plus Grafana lifecycle,
+replay and telemetry-custody tables; it cannot read Evidence, Memory or retrieval indexes.
+Configuration controls remain content-free but retain the exact raw-object key and digest needed
+for deterministic replay. This is a recovery-tested staged worker chain, not one monolithic process.
+GF9c owns representative load proof. No model-facing query tool or Think wiring exists.
 
 ### 9.2 Qualified query kinds
 
@@ -809,7 +816,7 @@ production capacity.
 | GF8b-local — implemented | Disabled-by-default bounded Prometheus/Mimir query profile | Typed secret-reviewed static saved queries, exact query/data-source context edges, current-head/audience revalidation, time/cardinality/point/byte/concurrency ceilings, exact request/response custody port and no Evidence/Think trigger |
 | GF8c-later | Individually justified Loki, Tempo or additional data-source profiles | Separate redaction/access/load gates for each current product need; not required for GF8b |
 | GF9a-local — implemented | Durable shared replay and telemetry snapshot custody | Cross-worker/restart webhook claim; exact request/response object pair is receipted only after both immutable writes; current authority and tenant RLS fail closed |
-| GF9b-local | Governed provider-free worker and restart recovery | Existing acquisition, custody, normalization, Evidence, authorization, lifecycle, context and telemetry components compose through one recovery-tested worker; no model/Think |
+| GF9b-local — implemented | Governed provider-free worker chain and restart recovery | Exact raw replay reaches shared Grafana normalized/control topics; existing Evidence receipts restart idempotently; current authorization and persisted lifecycle gate context before saved-query telemetry; dedicated Grafana runtime role cannot access Evidence/Memory/retrieval; no model/Think |
 | GF9c-local | Representative provider-free storm/load proof | Content-free load receipt covering alert/config/annotation storm, bounded query work and zero accidental Think/model calls |
 | GF-live-runner | Protected one-command bounded live capture and provider-off replay | Exact selected installation capture, seal, replay and content-free receipt; no production/Think claim |
 | GF-live | Approved live Grafana shadow | Exact edition/version/org, folders/rules/dashboards, webhook, history capability, quotas, permissions and query profiles; Think off |

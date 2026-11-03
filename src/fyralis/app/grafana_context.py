@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import hashlib
-from typing import Annotated, Literal
+from datetime import datetime
+from typing import Annotated, Literal, Protocol
 from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
@@ -16,6 +17,8 @@ from fyralis.connectors import (
     GrafanaLifecycleStateV1,
     GrafanaOperationalResourceRevisionV1,
     GrafanaSavedQueryTemplateV1,
+    GrafanaTelemetryQueryWindowV1,
+    GrafanaTelemetrySnapshotV1,
     build_grafana_context_manifest_v1,
     grafana_authority_digest_v1,
     retrieve_grafana_context_v1,
@@ -67,6 +70,24 @@ class GrafanaTrustedContextResultV1(Contract):
     manifest_digest: Sha256Hex
     origins: tuple[GrafanaContextOriginV1, ...]
     runbooks: tuple[GrafanaRunbookCoordinateV1, ...]
+
+
+class GrafanaTelemetryExecutorV1(Protocol):
+    def execute(
+        self,
+        template: GrafanaSavedQueryTemplateV1,
+        *,
+        current_dashboard_head: GrafanaLifecycleStateV1,
+        window: GrafanaTelemetryQueryWindowV1,
+        principal: PrincipalContext,
+        evidence_ids: tuple[EvidenceId, ...],
+        observed_at: datetime,
+    ) -> GrafanaTelemetrySnapshotV1: ...
+
+
+class GrafanaGovernedTelemetryResultV1(Contract):
+    context: GrafanaTrustedContextResultV1
+    snapshots: tuple[GrafanaTelemetrySnapshotV1, ...]
 
 
 class GrafanaTrustedContextResolverV1:
@@ -159,6 +180,88 @@ class GrafanaTrustedContextResolverV1:
             manifest_digest=manifest.manifest_digest,
             origins=tuple(origins),
             runbooks=tuple(runbooks[key] for key in sorted(runbooks)),
+        )
+
+
+class GrafanaGovernedTelemetryResolverV1:
+    """Run only saved queries reached through already-authorized Grafana Evidence context."""
+
+    def __init__(
+        self,
+        context: GrafanaTrustedContextResolverV1,
+        telemetry: GrafanaTelemetryExecutorV1,
+        *,
+        max_queries: int = 4,
+    ) -> None:
+        if not 1 <= max_queries <= 16:
+            raise ValueError("Grafana governed telemetry query bound must be between 1 and 16")
+        self._context = context
+        self._telemetry = telemetry
+        self._max_queries = max_queries
+
+    def resolve_and_execute(
+        self,
+        configuration: GrafanaInstallationConfigV1,
+        *,
+        resources: tuple[GrafanaOperationalResourceRevisionV1, ...],
+        lifecycle_heads: tuple[GrafanaLifecycleStateV1, ...],
+        custody_references: tuple[GrafanaContextCustodyReferenceV1, ...],
+        query_templates: tuple[GrafanaSavedQueryTemplateV1, ...],
+        principal: PrincipalContext,
+        need: GrafanaContextNeedV1,
+        window: GrafanaTelemetryQueryWindowV1,
+        observed_at: datetime,
+    ) -> GrafanaGovernedTelemetryResultV1:
+        if not query_templates:
+            raise GrafanaAcquisitionError("Grafana governed telemetry has no saved query template")
+        context = self._context.resolve(
+            configuration,
+            resources=resources,
+            lifecycle_heads=lifecycle_heads,
+            custody_references=custody_references,
+            query_templates=query_templates,
+            principal=principal,
+            need=need,
+        )
+        evidence_by_template: dict[str, set[EvidenceId]] = {}
+        for origin in context.origins:
+            for node in origin.context.nodes:
+                if node.kind is GrafanaContextNodeKindV1.QUERY_TEMPLATE:
+                    evidence_by_template.setdefault(node.semantic_digest, set()).add(
+                        origin.evidence_id
+                    )
+        reachable = set(evidence_by_template)
+        templates = {template.template_digest: template for template in query_templates}
+        if len(templates) != len(query_templates):
+            raise GrafanaAcquisitionError("Grafana saved query template is duplicated")
+        if not reachable:
+            raise GrafanaAcquisitionError("Grafana Evidence reaches no saved query template")
+        if not reachable <= set(templates):
+            raise GrafanaAcquisitionError("Grafana reachable query template is unavailable")
+        if len(reachable) > self._max_queries:
+            raise GrafanaAcquisitionError("Grafana governed telemetry query bound is exceeded")
+        heads = {(head.resource_kind.value, head.resource_id): head for head in lifecycle_heads}
+        if len(heads) != len(lifecycle_heads):
+            raise GrafanaAcquisitionError("Grafana lifecycle head is duplicated")
+        snapshots: list[GrafanaTelemetrySnapshotV1] = []
+        for digest in sorted(reachable):
+            template = templates[digest]
+            head = heads.get(("dashboard", template.dashboard_uid))
+            if head is None:
+                raise GrafanaAcquisitionError("Grafana saved query dashboard head is unavailable")
+            snapshots.append(
+                self._telemetry.execute(
+                    template,
+                    current_dashboard_head=head,
+                    window=window,
+                    principal=principal,
+                    evidence_ids=tuple(sorted(evidence_by_template[digest])),
+                    observed_at=observed_at,
+                )
+            )
+        return GrafanaGovernedTelemetryResultV1(
+            context=context,
+            snapshots=tuple(snapshots),
         )
 
 

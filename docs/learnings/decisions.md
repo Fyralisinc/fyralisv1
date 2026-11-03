@@ -13152,3 +13152,30 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: disposable-PostgreSQL concurrency, restart, alternate-delivery, generation-fence,
   exact-byte replay, changed-response and partial-write recovery tests plus migration/RLS/release
   bundle checks.
+
+## DEC-20261103-504 — Gate Grafana telemetry by authorized context and isolate its runtime role
+
+- Status: accepted for GF9b-local under the requesting project/change owner's standing
+  authorization to continue the accepted Grafana plan on 2026-11-03. Representative load, live
+  provider access, production deployment, model egress and Think remain later gates.
+- Context: GF8a could return authorized configuration context and GF8b could execute one already
+  selected saved query, but calling those primitives independently could bypass the Evidence-to-
+  query relationship. The release policy also had no non-owner identity able to run Grafana's
+  shared acquisition, lifecycle, replay and telemetry receipts.
+- Decision: replay exact Grafana raw custody through the shared normalized/control topics and the
+  existing Evidence coordinator. Permit telemetry only through an application service that first
+  reads every cited Evidence item under current visibility, derives its exact map origin, traverses
+  only visible nodes and executes only saved-query template digests reached by that traversal.
+  Carry only the Evidence IDs that reached each template. Introduce one `grafana-runtime` database
+  principal with explicit table grants for shared acquisition and Grafana lifecycle/replay/
+  telemetry custody; grant no Evidence, Object, Memory, retrieval or workflow access. Keep
+  configuration controls content-free while retaining their exact immutable raw-object reference.
+- Consequences: no caller or model can select a Grafana query, dashboard or data source directly;
+  missing visibility, missing relationships, stale lifecycle or excessive reachable queries fail
+  before provider execution. The runtime role can maintain connector state but cannot inspect
+  canonical company knowledge. The staged Kafka architecture remains multiple focused workers,
+  not a new monolith. GF9c still must prove representative storm/load behavior and zero accidental
+  model/Think work.
+- Evidence: deterministic raw-custody replay, normalized Evidence restart, strict content-free
+  control, persisted lifecycle-to-visible-context-to-query tests and disposable-PostgreSQL release-
+  role tests proving allowed Grafana writes and denied Evidence/Memory/retrieval access.
