@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Jira installation scope can now be recorded as an immutable typed authority per installation
+  generation and reloaded only while the generic installation row still names that exact tenant,
+  source, installation, generation, source type and authority digest. Project narrowing therefore
+  requires a new generation, historical generations remain audit evidence, and disable/pause state
+  makes the loaded authority inactive without rewriting history. The table contains no credential,
+  site URL or account email; no Jira provider or runtime path is activated.
 - Raw custody now has an additive V3 command, message and receipt carrying one immutable acquisition
   timestamp canonicalized to UTC. Exact duplicate capture reuses the same S3/Kafka/PostgreSQL
   custody result; a different timestamp under the same capture identity conflicts. V1/V2 remain
@@ -25549,3 +25555,36 @@ unrelated opt-in service cases remain honestly skipped in that selection. All ei
 cases, including V3 duplicate/read behavior, separately pass against pinned disposable MinIO and
 complete volume/network teardown. Full-source strict typing and scoped Ruff pass. No provider,
 credential, model or production service was used.
+
+## 2026-11-03 — Jira authority is durable, typed and generation-fenced
+
+The generic acquisition installation row carried only an opaque authority digest, so a restarted
+Jira normalizer could not reconstruct or verify the exact allowlisted projects and accepted access
+labels required by the pure adapter. PostgreSQL now stores the strict `TrustedJiraAuthorityV1`
+payload as immutable history keyed by tenant, source, installation and generation. Loading requires
+an exact join to the current generic installation generation and verifies both stored digests plus
+the typed storage identity before returning authority. Generic disable or pause state can only
+narrow the result to inactive.
+
+Lifecycle accounting:
+
+- Added: one typed authority table, tenant RLS policy, digest helper, record/load store and focused
+  restart, narrowing, generation, collision, corruption and cross-authority tests.
+- Modified: the migration manifest/checksums, database object inventory and the Evidence
+  coordinator's read-only role contract.
+- Superseded: opaque digest-only reconstruction is no longer sufficient for Jira normalization;
+  the digest remains the generic installation fence and is deliberately preserved.
+- Preserved: historical authority generations, generic acquisition installation state, Jira's pure
+  adapter/canonical Evidence semantics, all credentials by reference, disabled runtime roles and
+  every provider/live/Think gate.
+- Retired or deleted: nothing. No compatibility path or dual authority reader was introduced.
+- No change: raw V3 producers, Jira provider access, Kafka/S3 custody, capability registration,
+  CLI/Helm, Evidence persistence, Object grounding, route authorization or Think.
+- Remaining: a separate source-row boundary must migrate one Jira producer/normalizer pair to V3,
+  load this authority at the consumer boundary and prove full durable replay before any activation.
+
+Validation uses a fresh digest-pinned disposable PostgreSQL database. Typed authority tests and the
+least-privilege database policy test pass; the database, container and anonymous volume are removed
+afterward. Migration, contract, architecture, strict typing and scoped lint/format checks also pass.
+No provider, credential, model or production service was used. `todo.md` did not change because the
+existing source-row migration deferral already owns the remaining work.

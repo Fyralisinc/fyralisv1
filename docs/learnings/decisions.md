@@ -13360,3 +13360,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: canonical timezone-equivalence, strict/unknown-field rejection, changed-time conflict,
   byte-identical duplicate custody, PostgreSQL receipt replay, S3 V3 custody and V1/V2 regressions
   pass locally.
+
+## DEC-20261103-514 — Persist Jira authority as immutable typed generations
+
+- Status: accepted for the provider-free C17-backbone-jira-authority-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Provider access,
+  source-row activation and production operation remain unapproved.
+- Context: the acquisition installation table retained a digest and credential reference but not
+  the exact typed Jira project allowlist and accepted access labels required after restart. A
+  normalizer cannot safely reconstruct those values from the normalized delivery or an opaque
+  digest.
+- Decision: store the strict credential-free `TrustedJiraAuthorityV1` payload once per tenant,
+  source, installation and generation. Require its canonical digest to equal the current generic
+  installation authority digest when recording and loading; verify the typed storage identity and
+  source type on every load. Scope changes require a new installation generation. Preserve older
+  generations as immutable audit evidence but expose only the current joined generation. Treat
+  generic disable/pause state as an effective inactive authority without rewriting history.
+- Consequences: a restarted Jira consumer can recover exact trusted scope without contacting Jira
+  or persisting a token, site URL or account email. Same-generation scope mutation and cross-tenant,
+  cross-source or stale-generation lookup fail closed. The Evidence coordinator receives SELECT
+  only; authority creation remains an administrative/control-plane action and is not wired into a
+  deployed runtime.
+- Evidence: fresh-database restart, idempotence, narrowing, historical-generation, disablement,
+  corruption and cross-authority tests pass together with migration and least-privilege role
+  checks.

@@ -7960,3 +7960,15 @@ Future guardrail: capture one trusted timezone-aware acquisition instant before 
 canonicalize it on the versioned raw wire, and make the normalizer consume that value. Keep it out
 of the logical capture key so a different time for the same capture ID fails as a conflict rather
 than silently forking history.
+
+## LRN-20261103-INGESTION-203 — An authority digest is a fence, not reconstructable authority
+
+An opaque digest can prove that a caller presents the same authority revision, but it cannot recover
+the allowlisted resources or accepted access labels a strict adapter needs after restart. Rebuilding
+those facts from provider payloads or normalized assertions would turn untrusted data into
+authority.
+
+Future guardrail: persist the minimal credential-free typed authority under the same generation and
+digest as the generic installation fence. On every use, reload it through current tenant/source/
+installation/generation state and verify both the canonical digest and embedded identity. Preserve
+old generations for audit, but never let a stale generation authorize current work.

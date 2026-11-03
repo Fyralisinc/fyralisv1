@@ -37,6 +37,7 @@
     {"schema": "connector_runtime", "name": "ingestion_operator_events", "kind": "table"},
     {"schema": "connector_runtime", "name": "ingestion_operator_events_event_id_seq", "kind": "sequence"},
     {"schema": "connector_runtime", "name": "ingestion_resources", "kind": "table"},
+    {"schema": "connector_runtime", "name": "jira_installation_authorities", "kind": "table"},
     {"schema": "connector_runtime", "name": "raw_capture_attempts", "kind": "table"},
     {"schema": "connector_runtime", "name": "telegram_lifecycle_revisions", "kind": "table"},
     {"schema": "evidence", "name": "append_receipts", "kind": "table"},
@@ -210,6 +211,7 @@
       "database": ["CONNECT"],
       "tables": {},
       "table_overrides": {
+        "connector_runtime.jira_installation_authorities": ["SELECT"],
         "evidence.append_receipts": ["SELECT", "INSERT"],
         "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
         "evidence.items": ["SELECT", "INSERT"],

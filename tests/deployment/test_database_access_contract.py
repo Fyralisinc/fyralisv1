@@ -43,6 +43,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "search_path": ["pg_catalog"],
     }
     assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
+        "connector_runtime.jira_installation_authorities": ["SELECT"],
         "evidence.append_receipts": ["SELECT", "INSERT"],
         "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
         "evidence.items": ["SELECT", "INSERT"],
