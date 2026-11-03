@@ -13081,3 +13081,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: GitHub MCP fixture and drift tests, exact tree/file and PR-context tests, all focused
   GitHub regressions, strict mypy/Ruff, clean 94-migration replay and database-backed GitHub code/
   overlay tests. Live-only claims remain TODO-20261103-102.
+
+## DEC-20261103-501 — Use a dedicated Alpen principal for full-discovery Notion MCP ingestion
+
+- Status: accepted design; implementation and live qualification pending.
+- Context: Notion user OAuth can expose everything the connected member can access, including the
+  member's Private sidebar, while a workspace-owned MCP token is limited to an admin-selected tool
+  subset and cannot currently enumerate several required surfaces. Connecting an ordinary
+  employee would also risk ingesting that person's unrelated private content.
+- Decision: use the company-controlled member `fyralis-notion@alpen.com` as the OAuth principal,
+  bind it to the exact Alpen workspace and principal identity, and define full discovery as every
+  resource discoverable to that principal. Also support workspace-owned MCP tokens as an explicitly
+  reduced-coverage, seed-assisted profile; never label that profile full-workspace ingestion.
+  Treat the dedicated account's Private pages as Alpen data only because Alpen controls the
+  account and its use, not because Notion gives those pages a different privacy type.
+- Consequences: OAuth is the recommended path for the requested 15-category coverage and can be
+  tested on Free for base features, while complete paid-feature qualification needs an eligible
+  Business or Enterprise workspace with Notion AI. Every installation and cycle must report
+  complete, bounded, incomplete, unavailable, plan-required or restricted coverage per category.
+  Search is discovery assistance, not proof of workspace completeness.
+- Evidence: `docs/plans/fyralis-v1-notion-mcp-ingestion-plan.md` and Notion's current hosted MCP,
+  workspace-owned tool allowlist and plan documentation as researched on 2026-11-03.
