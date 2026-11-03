@@ -65,7 +65,9 @@ dated journey entries are append-only and preserve what happened, including mist
   current authority and resource authorization succeed. Readiness and reverse-order cleanup cover
   Kafka, S3 and PostgreSQL. An explicit process selector keeps normalized delivery as the default
   and constructs Notion aggregate only as an independently supervised workload; the two polling
-  loops are never multiplexed. Concrete environment loading and CLI/Helm binding remain absent.
+  loops are never multiplexed. A secret-free exact environment setting now chooses that workload;
+  absence preserves normalized delivery and malformed values fail before resource construction.
+  CLI/Helm binding remains absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26535,3 +26537,31 @@ The 37-test selection, concrete-runtime, role-lifecycle and worker-composition s
 66-test architecture, contract, role and release selection pass. Affected-file Ruff and strict
 mypy over 382 source files pass. `todo.md` and `learnings.md` are unchanged because no deferral or
 new reusable lesson was introduced.
+
+## 2026-11-03 — Notion workload selection gained an exact secret-free environment contract
+
+`FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD` now maps deployment-neutral configuration into the existing
+independent process selector. Leaving it absent keeps normalized delivery. Only the exact values
+`normalized-delivery` and `notion-aggregate` are accepted; empty, abbreviated, case-changed and
+whitespace-padded values fail before a process factory runs. The loader reads no database or
+transport secret and gives the unchanged environment only to the selected concrete factory.
+
+Lifecycle accounting:
+
+- Added: one environment loader, one configured-selector entry point and exact/default/invalid/
+  secret-rejection tests.
+- Modified: the C17 plan and current-position record now name the workload environment contract.
+- Superseded: caller-only construction of the typed selection value. Direct typed selection remains
+  supported as the lower-level pure core.
+- Preserved: normalized delivery as the default, independent Notion supervision, concrete factory
+  strictness, disabled role behavior, Kafka groups, custody, Evidence/Object semantics and receipts.
+- Retired or deleted: nothing; no alias or compatibility parser was introduced.
+- No change: Kafka/S3/database configuration parsing, secret resolution, CLI/Helm, providers, ACLs,
+  route release, models or Think.
+- Remaining: bind this exact selection plus selected concrete configuration at the local CLI/runtime
+  composition boundary; production and external gates remain unchanged.
+
+The 43-test selection, concrete-runtime, lifecycle and worker-composition selection and the 66-test
+architecture, contract, role and release selection pass. Affected-file Ruff and strict mypy over
+382 source files pass. `todo.md` and `learnings.md` are unchanged because no deferral or reusable
+lesson changed.

@@ -7,6 +7,7 @@ from fyralis.app.worker import RoleProcess
 from fyralis.foundation import Contract
 
 EvidenceCoordinatorProcessFactory = Callable[[Mapping[str, str]], RoleProcess]
+_WORKLOAD_ENVIRONMENT_VARIABLE = "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD"
 
 
 class EvidenceCoordinatorWorkloadV1(StrEnum):
@@ -16,6 +17,22 @@ class EvidenceCoordinatorWorkloadV1(StrEnum):
 
 class EvidenceCoordinatorProcessSelectionV1(Contract):
     workload: EvidenceCoordinatorWorkloadV1 = EvidenceCoordinatorWorkloadV1.NORMALIZED_DELIVERY
+
+
+def load_evidence_coordinator_process_selection(
+    environment: Mapping[str, str],
+) -> EvidenceCoordinatorProcessSelectionV1:
+    value = environment.get(_WORKLOAD_ENVIRONMENT_VARIABLE)
+    if value is None:
+        return EvidenceCoordinatorProcessSelectionV1()
+    try:
+        workload = EvidenceCoordinatorWorkloadV1(value)
+    except ValueError as error:
+        raise ValueError(
+            f"{_WORKLOAD_ENVIRONMENT_VARIABLE} must be exactly one of "
+            "'normalized-delivery' or 'notion-aggregate'"
+        ) from error
+    return EvidenceCoordinatorProcessSelectionV1(workload=workload)
 
 
 def compose_selected_evidence_coordinator_process(
@@ -32,9 +49,25 @@ def compose_selected_evidence_coordinator_process(
     return notion_aggregate(environment)
 
 
+def compose_configured_evidence_coordinator_process(
+    environment: Mapping[str, str],
+    *,
+    normalized_delivery: EvidenceCoordinatorProcessFactory,
+    notion_aggregate: EvidenceCoordinatorProcessFactory,
+) -> RoleProcess:
+    return compose_selected_evidence_coordinator_process(
+        environment,
+        selection=load_evidence_coordinator_process_selection(environment),
+        normalized_delivery=normalized_delivery,
+        notion_aggregate=notion_aggregate,
+    )
+
+
 __all__ = [
     "EvidenceCoordinatorProcessFactory",
     "EvidenceCoordinatorProcessSelectionV1",
     "EvidenceCoordinatorWorkloadV1",
+    "compose_configured_evidence_coordinator_process",
     "compose_selected_evidence_coordinator_process",
+    "load_evidence_coordinator_process_selection",
 ]

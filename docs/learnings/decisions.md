@@ -13910,3 +13910,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   exact environment forwarding, strict unknown-value/field rejection and no fallback after a
   selected factory failure. Existing concrete runtime, role lifecycle and worker composition tests
   remain green.
+
+## DEC-20261103-539 — Keep coordinator workload selection secret-free and exact
+
+- Status: accepted for the provider-free C17-backbone-notion-process-config-local boundary under
+  the requesting project/change owner's standing authorization on 2026-11-03. CLI/Helm activation,
+  provider access and production operation remain unapproved.
+- Context: the independent workload selector needed one deployment-neutral input, but parsing the
+  complete Kafka, S3 and database configuration at selection time would read credentials and
+  validate unselected resources. A permissive alias or whitespace-normalizing parser could also
+  activate aggregate processing through a configuration typo.
+- Decision: read only `FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD`. Absence means the existing
+  `normalized-delivery` default. Accept only the exact enum values `normalized-delivery` and
+  `notion-aggregate`; reject every other supplied value before constructing either process. Forward
+  the original environment unchanged to only the selected factory.
+- Consequences: workload choice is deterministic, backward-compatible and safe to inspect without
+  touching database or transport secrets. Selected concrete factories remain responsible for
+  their own strict configuration and secret resolution. A later CLI/Helm boundary must expose this
+  exact variable without changing its default or adding aliases.
+- Evidence: tests cover absence, exact aggregate selection, empty/abbreviated/case/whitespace
+  rejection, secret-rejecting environment access and selected-only factory construction. Existing
+  concrete runtime, role lifecycle, architecture and release tests remain green.
