@@ -536,14 +536,16 @@ For each selected repository:
 
 1. read repository metadata and resolve the exact default branch;
 2. resolve its exact 40-character commit SHA;
-3. obtain the commit's root tree SHA;
+3. derive the commit's root tree SHA from the complete Git tree object encoding because stock
+   v2.0.2 echoes the requested commit SHA in the root tree result;
 4. enumerate the tree by exact tree SHA;
 5. prefer nonrecursive subtree walking when required to avoid recursive-tree truncation;
 6. record every path, type and object SHA in deterministic byte order;
 7. reject duplicate, unsafe, unsupported or ambiguous entries;
-8. apply the existing versioned code file-selection policy to the complete inventory;
-9. read every selected file at the exact commit SHA, never a moving branch name;
-10. decode only an exact structured/base64/embedded file result;
+8. materialize every regular file needed by the existing complete-inventory code policy;
+9. read files below one MiB with `get_file_contents` and files at or above one MiB with the
+   official exact-commit repository resource, never a moving branch name or arbitrary URL;
+10. decode only an exact structured/base64/embedded tool result or exact MCP resource result;
 11. compute the Git blob object SHA from returned bytes and compare it to the tree entry where
     available;
 12. compute the existing SHA-256 blob and workspace digests;
@@ -553,7 +555,8 @@ For each selected repository:
 
 Every selected file must be present. If MCP returns only a download link, a truncated preview or an
 unqualified text rendering, the snapshot is incomplete. The implementation must not follow an
-arbitrary download URL outside the MCP custody boundary.
+arbitrary download URL outside the MCP custody boundary. The official repository resource is an
+MCP `resources/read` operation, is retained as its own raw exchange and is not such a URL fallback.
 
 Excluded files remain in code_generation_files with their current reason. A selected file that
 cannot be read is a failed snapshot, not an exclusion invented after acquisition.
@@ -1139,7 +1142,8 @@ Provider-free GHM-0 through GHM-7 implementation is present on
   pass; and
 - the disabled example, bounded live discover/observe command and operator runbook are present.
 
-GHM-8 and GHM-9 are deliberately not marked complete. The official token-visible catalog digest,
-live coverage/identity/code comparison, rollback rehearsal and soak require the selected-repository
-credentials. Native acquisition therefore remains preserved for shadow and bounded rollback; it is
-not called as an MCP fallback. TODO-20261103-102 owns that live gate and the exact cleanup audit.
+GHM-8 and GHM-9 are deliberately not marked complete. The official token-visible catalog and one
+selected-repository work/default-code preflight now pass, but live PR-overlay composition, the
+native/MCP alias and semantic comparison, rollback rehearsal and soak remain. Native acquisition
+therefore remains preserved for shadow and bounded rollback; it is not called as an MCP fallback.
+TODO-20261103-102 owns that final gate and the exact cleanup audit.

@@ -2,14 +2,18 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import concurrent.futures
 import hashlib
 import json
 import os
+import threading
+import time
 import unicodedata
 from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal, cast
+from urllib.parse import quote
 
 from pydantic import Field, JsonValue, model_validator
 
@@ -19,6 +23,7 @@ from fyralis.connectors.mcp import (
     McpProtocolClient,
     McpToolCallPlanV1,
     capture_mcp_exchange_v1,
+    execute_mcp_resource_read_v1,
     execute_mcp_tool_call_v1,
     mcp_capture_id_v1,
 )
@@ -93,7 +98,14 @@ class GitHubMcpCodeMaterializerV1:
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         maximum_files: int = 100_000,
         maximum_bytes: int = 2_000_000_000,
-        maximum_selected_file_bytes: int = 1_000_000,
+        maximum_selected_file_bytes: int = 100_000_000,
+        maximum_attempts: int = 3,
+        maximum_parallel_file_reads: int = 1,
+        cached_exchange: Callable[
+            [str, str, dict[str, JsonValue]], McpCapturedExchangeV1 | None
+        ] = lambda _resource_id, _tool, _arguments: None,
+        exchange_sink: Callable[[McpCapturedExchangeV1], None] = lambda _exchange: None,
+        progress: Callable[[int, str], None] = lambda _count, _resource_id: None,
     ) -> None:
         if (
             authority.source_type != "github"
@@ -107,7 +119,16 @@ class GitHubMcpCodeMaterializerV1:
             "get_file_contents",
         }.issubset(authority.allowed_tool_names):
             raise ValueError("GitHub MCP code materializer tools are not allowlisted")
-        if min(maximum_files, maximum_bytes, maximum_selected_file_bytes) < 1:
+        if (
+            min(
+                maximum_files,
+                maximum_bytes,
+                maximum_selected_file_bytes,
+                maximum_attempts,
+                maximum_parallel_file_reads,
+            )
+            < 1
+        ):
             raise ValueError("GitHub MCP code materializer bounds must be positive")
         self._authority = authority
         self._client = client
@@ -116,6 +137,13 @@ class GitHubMcpCodeMaterializerV1:
         self._maximum_files = maximum_files
         self._maximum_bytes = maximum_bytes
         self._maximum_selected_file_bytes = maximum_selected_file_bytes
+        self._maximum_attempts = maximum_attempts
+        self._maximum_parallel_file_reads = maximum_parallel_file_reads
+        self._cached_exchange = cached_exchange
+        self._exchange_sink = exchange_sink
+        self._progress = progress
+        self._completed_calls = 0
+        self._progress_lock = threading.Lock()
 
     def materialize(
         self,
@@ -123,6 +151,7 @@ class GitHubMcpCodeMaterializerV1:
         *,
         ref: str,
         destination: Path,
+        refresh_ref: bool = False,
     ) -> GitHubMcpCodeMaterializationV1:
         self._assert_authority()
         if not ref or len(ref) > 4096:
@@ -135,6 +164,7 @@ class GitHubMcpCodeMaterializerV1:
                 {"owner": repository.owner, "repo": repository.name, "sha": ref, "detail": "none"},
                 repository,
                 resource_id=f"repository/{repository.repository_id}/commit/{ref}",
+                use_cache=not refresh_ref,
             )
             exchanges.append(commit)
             commit_value = _structured_object(commit, "commit")
@@ -153,7 +183,7 @@ class GitHubMcpCodeMaterializerV1:
             )
             exchanges.append(root)
             root_value = _tree(root, repository)
-            root_tree_sha = _sha(root_value.get("sha"), "root tree SHA")
+            root_tree_sha = _git_tree_sha(root_value)
             pending: list[tuple[str, dict[str, JsonValue]]] = [("", root_value)]
             files: list[tuple[str, str, int]] = []
             excluded: list[GitHubMcpExcludedFileV1] = []
@@ -183,7 +213,12 @@ class GitHubMcpCodeMaterializerV1:
                             resource_id=f"repository/{repository.repository_id}/tree/{sha}",
                         )
                         exchanges.append(subtree)
-                        pending.append((path, _tree(subtree, repository)))
+                        subtree_value = _tree(subtree, repository)
+                        if _git_tree_sha(subtree_value) != sha:
+                            raise GitHubAcquisitionConflict(
+                                "GitHub MCP subtree bytes do not match parent identity"
+                            )
+                        pending.append((path, subtree_value))
                     elif object_type == "blob" and mode in {"100644", "100755"}:
                         if size_value > self._maximum_selected_file_bytes:
                             excluded.append(
@@ -216,28 +251,66 @@ class GitHubMcpCodeMaterializerV1:
                     if len(files) + len(excluded) > self._maximum_files:
                         raise GitHubAcquisitionError("GitHub MCP tree exceeded the file bound")
             total = 0
-            for path, expected_sha, expected_size in sorted(files):
-                exchange = self._call(
-                    "get_file_contents",
-                    {
-                        "owner": repository.owner,
-                        "repo": repository.name,
-                        "path": path,
-                        "sha": commit_sha,
-                    },
-                    repository,
-                    resource_id=f"repository/{repository.repository_id}/file/{path}",
-                )
-                exchanges.append(exchange)
-                content = _file_bytes(exchange)
+
+            def fetch_file(
+                specification: tuple[str, str, int],
+            ) -> tuple[str, int, bytes, McpCapturedExchangeV1]:
+                path, expected_sha, expected_size = specification
+                if expected_size < 1024 * 1024:
+                    resource_id = f"repository/{repository.repository_id}/file/{path}"
+                    if len(resource_id) > 512:
+                        resource_id = (
+                            f"repository/{repository.repository_id}/file/"
+                            f"{hashlib.sha256(path.encode()).hexdigest()}"
+                        )
+                    exchange = self._call(
+                        "get_file_contents",
+                        {
+                            "owner": repository.owner,
+                            "repo": repository.name,
+                            "path": path,
+                            "sha": commit_sha,
+                        },
+                        repository,
+                        resource_id=resource_id,
+                    )
+                    content = _tool_file_bytes(exchange)
+                else:
+                    uri = (
+                        f"repo://{quote(repository.owner, safe='')}/"
+                        f"{quote(repository.name, safe='')}/sha/{commit_sha}/contents/"
+                        f"{quote(path, safe='/')}"
+                    )
+                    exchange = self._read_resource(
+                        uri,
+                        repository,
+                        resource_id=(
+                            f"repository/{repository.repository_id}/resource/"
+                            f"{hashlib.sha256(path.encode()).hexdigest()}"
+                        ),
+                    )
+                    content = _resource_bytes(exchange)
                 if len(content) != expected_size or _git_blob_sha(content) != expected_sha:
                     raise GitHubAcquisitionConflict(
-                        "GitHub MCP file bytes do not match exact tree identity"
+                        f"GitHub MCP file bytes do not match exact tree identity: {path}"
                     )
-                total += len(content)
-                if total > self._maximum_bytes:
-                    raise GitHubAcquisitionError("GitHub MCP snapshot exceeded the byte bound")
-                _write_file(destination, path, content)
+                return path, expected_size, content, exchange
+
+            with concurrent.futures.ThreadPoolExecutor(
+                max_workers=self._maximum_parallel_file_reads,
+                thread_name_prefix="github-mcp-file",
+            ) as executor:
+                fetched = executor.map(fetch_file, sorted(files))
+                for path, expected_size, content, exchange in fetched:
+                    total += len(content)
+                    if len(content) != expected_size:
+                        raise GitHubAcquisitionConflict(
+                            "GitHub MCP file size changed after verification"
+                        )
+                    exchanges.append(exchange)
+                    if total > self._maximum_bytes:
+                        raise GitHubAcquisitionError("GitHub MCP snapshot exceeded the byte bound")
+                    _write_file(destination, path, content)
             if not files:
                 raise GitHubAcquisitionError("GitHub MCP snapshot has no selected files")
             self._assert_authority()
@@ -274,7 +347,13 @@ class GitHubMcpCodeMaterializerV1:
         repository: GitHubMcpSelectedRepositoryV1,
         *,
         resource_id: str,
+        use_cache: bool = True,
     ) -> McpCapturedExchangeV1:
+        cached = self._cached_exchange(resource_id, tool, arguments) if use_cache else None
+        if cached is not None:
+            self._validate_exchange(cached, tool, arguments, repository, resource_id)
+            self._report_progress(resource_id)
+            return cached
         observed_at = self._clock()
         if observed_at.tzinfo is None:
             raise GitHubAcquisitionError("GitHub MCP code observation time is timezone-naive")
@@ -294,14 +373,111 @@ class GitHubMcpCodeMaterializerV1:
             arguments=arguments,
             observed_at=observed_at,
         )
-        exchange = _run(execute_mcp_tool_call_v1(self._authority, plan, self._client))
+        for attempt in range(1, self._maximum_attempts + 1):
+            try:
+                exchange = _run(execute_mcp_tool_call_v1(self._authority, plan, self._client))
+                break
+            except Exception as error:
+                if attempt == self._maximum_attempts:
+                    raise GitHubAcquisitionError(
+                        f"GitHub MCP tool call failed for {tool}: {resource_id}"
+                    ) from error
+                time.sleep(float(2 ** (attempt - 1)))
+        self._validate_exchange(exchange, tool, arguments, repository, resource_id)
+        self._exchange_sink(exchange)
+        self._report_progress(resource_id)
+        return exchange
+
+    def _read_resource(
+        self,
+        uri: str,
+        repository: GitHubMcpSelectedRepositoryV1,
+        *,
+        resource_id: str,
+    ) -> McpCapturedExchangeV1:
+        tool = "resources/read"
+        arguments: dict[str, JsonValue] = {"uri": uri}
+        cached = self._cached_exchange(resource_id, tool, arguments)
+        if cached is not None:
+            self._validate_exchange(cached, tool, arguments, repository, resource_id)
+            self._report_progress(resource_id)
+            return cached
+        observed_at = self._clock()
+        if observed_at.tzinfo is None:
+            raise GitHubAcquisitionError("GitHub MCP code observation time is timezone-naive")
+        plan = McpToolCallPlanV1(
+            capture_id=mcp_capture_id_v1(
+                self._authority,
+                resource_kind="github_code",
+                resource_id=resource_id,
+                tool_name=tool,
+                arguments=arguments,
+                observed_at=observed_at,
+            ),
+            resource_kind="github_code",
+            resource_id=resource_id,
+            raw_stream_name="fyralis.v1.raw.github",
+            tool_name=tool,
+            arguments=arguments,
+            observed_at=observed_at,
+        )
+        for attempt in range(1, self._maximum_attempts + 1):
+            try:
+                exchange = _run(execute_mcp_resource_read_v1(self._authority, plan, self._client))
+                break
+            except Exception as error:
+                if attempt == self._maximum_attempts:
+                    raise GitHubAcquisitionError(
+                        f"GitHub MCP resource read failed for {uri}"
+                    ) from error
+                time.sleep(float(2 ** (attempt - 1)))
+        self._validate_exchange(exchange, tool, arguments, repository, resource_id)
+        self._exchange_sink(exchange)
+        self._report_progress(resource_id)
+        return exchange
+
+    def _report_progress(self, resource_id: str) -> None:
+        with self._progress_lock:
+            self._completed_calls += 1
+            self._progress(self._completed_calls, resource_id)
+
+    def _validate_exchange(
+        self,
+        exchange: McpCapturedExchangeV1,
+        tool: str,
+        arguments: dict[str, JsonValue],
+        repository: GitHubMcpSelectedRepositoryV1,
+        resource_id: str,
+    ) -> None:
         if (
+            exchange.tenant_id != self._authority.tenant_id
+            or exchange.source_instance_id != self._authority.source_instance_id
+            or exchange.connector_installation_id != self._authority.connector_installation_id
+            or exchange.installation_generation != self._authority.installation_generation
+            or exchange.server_url != self._authority.server_url
+            or (
+                self._authority.expected_tool_catalog_digest is not None
+                and exchange.tool_catalog_digest != self._authority.expected_tool_catalog_digest
+            )
+            or exchange.resource_kind != "github_code"
+            or exchange.resource_id != resource_id
+            or exchange.tool_definition.name != tool
+            or exchange.arguments != arguments
+        ):
+            raise GitHubAcquisitionConflict("GitHub MCP code exchange changed authority or call")
+        if tool == "resources/read":
+            uri = exchange.arguments.get("uri")
+            expected_prefix = (
+                f"repo://{quote(repository.owner, safe='')}/{quote(repository.name, safe='')}/sha/"
+            )
+            if type(uri) is not str or not uri.startswith(expected_prefix):
+                raise GitHubAcquisitionConflict("GitHub MCP code resource changed repository")
+        elif (
             exchange.arguments.get("owner") != repository.owner
             or exchange.arguments.get("repo") != repository.name
         ):
-            raise GitHubAcquisitionConflict("GitHub MCP code exchange changed repository")
+            raise GitHubAcquisitionConflict("GitHub MCP code tool changed repository")
         self._assert_authority()
-        return exchange
 
     def _assert_authority(self) -> None:
         if self._current_authority() != self._authority:
@@ -361,8 +537,27 @@ def _tree(
     return value
 
 
-def _file_bytes(exchange: McpCapturedExchangeV1) -> bytes:
-    root = _structured_object(exchange, "file contents")
+def _resource_bytes(exchange: McpCapturedExchangeV1) -> bytes:
+    resources = _array(exchange.result.get("contents"), "resource contents")
+    if len(resources) != 1:
+        raise GitHubAcquisitionConflict("GitHub MCP read did not return exactly one resource")
+    resource = _object(resources[0], "resource content")
+    if "blob" in resource:
+        encoded = _text(resource.get("blob"), "file blob")
+        try:
+            return base64.b64decode(encoded, validate=True)
+        except ValueError as error:
+            raise GitHubAcquisitionConflict("GitHub MCP file blob is malformed") from error
+    if "text" in resource and type(resource.get("text")) is str:
+        return cast(str, resource["text"]).encode("utf-8")
+    if "text" not in resource and "blob" not in resource:
+        return b""
+    raise GitHubAcquisitionConflict("GitHub MCP file bytes are unavailable")
+
+
+def _tool_file_bytes(exchange: McpCapturedExchangeV1) -> bytes:
+    structured = exchange.result.get("structuredContent")
+    root = _object(structured, "file contents") if type(structured) is dict else exchange.result
     blocks = _array(root.get("content"), "file content blocks")
     resources = []
     for raw_block in blocks:
@@ -382,6 +577,8 @@ def _file_bytes(exchange: McpCapturedExchangeV1) -> bytes:
             raise GitHubAcquisitionConflict("GitHub MCP file blob is malformed") from error
     if "text" in resource and type(resource.get("text")) is str:
         return cast(str, resource["text"]).encode("utf-8")
+    if "text" not in resource and "blob" not in resource:
+        return b""
     raise GitHubAcquisitionConflict("GitHub MCP file bytes are unavailable")
 
 
@@ -457,6 +654,22 @@ def _path(value: object) -> str:
 
 def _git_blob_sha(content: bytes) -> str:
     return hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+
+
+def _git_tree_sha(tree: dict[str, JsonValue]) -> str:
+    encoded_entries: list[tuple[bytes, bytes]] = []
+    for raw_entry in _array(tree.get("tree"), "tree entries"):
+        entry = _object(raw_entry, "tree entry")
+        path = _path(entry.get("path"))
+        mode = _text(entry.get("mode"), "tree entry mode")
+        object_type = _text(entry.get("type"), "tree entry type")
+        sha = _sha(entry.get("sha"), "tree entry SHA")
+        sort_name = (path + "/" if object_type == "tree" else path).encode("utf-8")
+        object_mode = mode.lstrip("0") if object_type == "tree" else mode
+        record = f"{object_mode} {path}\0".encode() + bytes.fromhex(sha)
+        encoded_entries.append((sort_name, record))
+    body = b"".join(record for _, record in sorted(encoded_entries))
+    return hashlib.sha1(f"tree {len(body)}\0".encode() + body).hexdigest()
 
 
 def _sha(value: object, label: str) -> str:

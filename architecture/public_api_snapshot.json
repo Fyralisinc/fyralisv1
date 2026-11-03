@@ -8805,6 +8805,151 @@
       "authority_digest"
     ]
   },
+  "fyralis.connectors.github.mcp_code.GitHubMcpCodeSourceReceiptV1": {
+    "$defs": {
+      "GitHubMcpExcludedFileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "blob_sha": {
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Blob Sha",
+            "type": "string"
+          },
+          "byte_size": {
+            "minimum": 0,
+            "title": "Byte Size",
+            "type": "integer"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "oversize",
+              "symlink",
+              "submodule"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "blob_sha",
+          "byte_size",
+          "reason"
+        ],
+        "title": "GitHubMcpExcludedFileV1",
+        "type": "object"
+      },
+      "GitHubMcpSelectedFileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "blob_sha": {
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Blob Sha",
+            "type": "string"
+          },
+          "byte_size": {
+            "minimum": 0,
+            "title": "Byte Size",
+            "type": "integer"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "blob_sha",
+          "byte_size"
+        ],
+        "title": "GitHubMcpSelectedFileV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "excluded_files": {
+        "items": {
+          "$ref": "#/$defs/GitHubMcpExcludedFileV1"
+        },
+        "title": "Excluded Files",
+        "type": "array"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "provider_repository_id": {
+        "minimum": 1,
+        "title": "Provider Repository Id",
+        "type": "integer"
+      },
+      "repository_commit_sha": {
+        "pattern": "^[0-9a-f]{40}$",
+        "title": "Repository Commit Sha",
+        "type": "string"
+      },
+      "root_tree_sha": {
+        "pattern": "^[0-9a-f]{40}$",
+        "title": "Root Tree Sha",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "github-mcp-code-source-receipt-v1",
+        "default": "github-mcp-code-source-receipt-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_byte_count": {
+        "minimum": 0,
+        "title": "Selected Byte Count",
+        "type": "integer"
+      },
+      "selected_file_count": {
+        "minimum": 1,
+        "title": "Selected File Count",
+        "type": "integer"
+      },
+      "selected_files": {
+        "items": {
+          "$ref": "#/$defs/GitHubMcpSelectedFileV1"
+        },
+        "title": "Selected Files",
+        "type": "array"
+      },
+      "upstream_custody_digest": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Upstream Custody Digest",
+        "type": "string"
+      },
+      "workspace_tree_digest": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Workspace Tree Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "provider_repository_id",
+      "repository_commit_sha",
+      "root_tree_sha",
+      "workspace_tree_digest",
+      "upstream_custody_digest",
+      "selected_file_count",
+      "selected_byte_count",
+      "selected_files",
+      "excluded_files"
+    ]
+  },
   "fyralis.connectors.github.pull_context.GitHubPullCodeContextCustodyReceiptV1": {
     "additionalProperties": false,
     "properties": {

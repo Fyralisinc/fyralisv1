@@ -8,6 +8,7 @@ from fyralis.connectors.mcp.types import (
     McpIngestionReceiptV1,
     McpInstallationAuthorityV1,
     McpToolCallPlanV1,
+    McpToolDefinitionV1,
 )
 from fyralis.connectors.runtime import (
     RawBroker,
@@ -156,6 +157,62 @@ async def execute_mcp_tool_call_v1(
         observed_at=plan.observed_at,
     )
     return exchange
+
+
+async def execute_mcp_resource_read_v1(
+    authority: McpInstallationAuthorityV1,
+    plan: McpToolCallPlanV1,
+    client: McpProtocolClient,
+) -> McpCapturedExchangeV1:
+    """Execute one exact MCP ``resources/read`` operation in the custody envelope."""
+    if not authority.enabled:
+        raise McpIngestionError("MCP installation is disabled")
+    if plan.tool_name != "resources/read" or set(plan.arguments) != {"uri"}:
+        raise McpIngestionError("MCP resource read plan is malformed")
+    uri = plan.arguments["uri"]
+    if type(uri) is not str or not uri:
+        raise McpIngestionError("MCP resource URI is malformed")
+    if plan.raw_stream_name != f"fyralis.v1.raw.{authority.source_type}":
+        raise McpIngestionError("MCP resource read is assigned to the wrong raw stream")
+
+    execution = await client.read_resource(uri)
+    if (
+        authority.expected_tool_catalog_digest is not None
+        and execution.catalog.digest != authority.expected_tool_catalog_digest
+    ):
+        raise McpIngestionError("MCP tool catalog changed from the approved version")
+    result_bytes = _result_bytes(execution.result)
+    if len(result_bytes) > authority.max_result_bytes:
+        raise McpIngestionError("MCP resource result exceeded the approved byte bound")
+    definition = McpToolDefinitionV1(
+        name="resources/read",
+        description="Read one exact MCP resource URI",
+        input_schema={
+            "type": "object",
+            "properties": {"uri": {"type": "string"}},
+            "required": ["uri"],
+        },
+        output_schema={"type": "object"},
+        annotations={"readOnlyHint": True},
+    )
+    return McpCapturedExchangeV1(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type=authority.source_type,
+        server_url=authority.server_url,
+        protocol_version=execution.catalog.protocol_version,
+        server_name=execution.catalog.server_name,
+        server_version=execution.catalog.server_version,
+        tool_catalog_digest=execution.catalog.digest,
+        tool_definition=definition,
+        resource_kind=plan.resource_kind,
+        resource_id=plan.resource_id,
+        arguments=plan.arguments,
+        result=execution.result,
+        observed_at=plan.observed_at,
+    )
 
 
 def deserialize_mcp_exchange_v1(raw: bytes) -> McpCapturedExchangeV1:

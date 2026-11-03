@@ -12,12 +12,14 @@ dated journey entries are append-only and preserve what happened, including mist
   tools. Typed work pages, complete conversation fan-out, permanent native identity aliases, raw
   observation/cycle persistence, exact commit/tree/file reconstruction, exclusion manifests and
   tree-derived PR context all fail closed on authority/catalog/shape/integrity drift. Modern MCP
-  negotiation and pre-custody execution are the only generic-core additions. Focused GitHub,
-  architecture, release/migration and strict static gates pass; clean 94-migration replay and
-  database-backed Evidence/code/overlay gates pass on disposable PostgreSQL. The bounded live
-  discover/observe command is ready, but official catalog freeze, live native/MCP shadow,
-  rollback/soak, canonical cutover and native cleanup remain TODO-20261103-102 and require the
-  selected-repository GitHub credentials.
+  negotiation, pre-custody execution and bounded large-event Streamable-HTTP parsing are the only
+  generic-core additions. Focused GitHub, architecture, release/migration and strict static gates
+  pass; clean 94-migration replay and database-backed Evidence/code/overlay gates pass on
+  disposable PostgreSQL. The selected-repository live preflight now freezes the exact eight-tool
+  catalog, seals a 13-resource work cycle with six current PR Evidence items and promotes a
+  4,778-file graph containing 56,735 chunks, 15,347 symbols and 213,015 edges. Live PR-overlay
+  composition, native/MCP shadow, rollback/soak, canonical cutover and native cleanup remain
+  TODO-20261103-102; native acquisition stays preserved for that gate and is not an MCP fallback.
 - A reusable read-only MCP acquisition core is committed on `feature/ingestion-via-mcp`, and its
   Slack specialization is implemented on child branch `feature/slack-mcp-ingestion`. The core
   negotiates Streamable HTTP, exhausts tool discovery, binds allowlisted calls to source authority,
@@ -24770,3 +24772,41 @@ pass; release, migration and database-access contract suites pass; a clean 94-mi
 PostgreSQL replay passes; database-backed GitHub Evidence, code lifecycle, index worker and overlay
 composition pass. The repository-wide suite also exposes pre-existing missing evaluation artifacts
 and a PostgreSQL-16-client mismatch outside this change, so no false whole-suite pass is claimed.
+
+## 2026-11-03 — GitHub stock-MCP live work and default-code preflight pass
+
+The selected-repository installation authority was supplied without placing its private key or
+token in repository artifacts. The pinned official v2.0.2 sidecar exposed exactly the approved
+eight read tools at the frozen catalog digest. One complete initial work cycle sealed 13 resources
+and produced the authored/lifecycle Evidence pair for each of three open pull requests.
+
+Default-code acquisition then walked the exact commit tree and retained every logical exchange
+before progress. Interrupted attempts exposed three stock/client boundaries: the SDK SSE decoder
+dropped large single events, the repository resource rendered one application/octet-stream spool
+as text, and the root-tree response echoed the requested commit SHA. The final path parses standard
+Streamable HTTP JSON-RPC without the SDK event-size ceiling, uses the file tool below one MiB and the
+official exact-commit resource above it, verifies every file against Git blob identity, and derives
+the actual Git tree object SHA from canonical entries. Retries are durable and provider throttling
+uses bounded exponential backoff.
+
+The complete 4,778-file workspace entered existing immutable custody and promoted the existing
+CocoIndex graph contract: 56,735 chunks, 15,347 symbols and 213,015 edges. A custody-backed replay
+returned the same archive, generation and graph digests with one fresh moving-ref resolution.
+
+Lifecycle accounting:
+
+- Added: MCP repository-resource execution, large-event JSON-RPC parsing, durable code-call resume,
+  live work/code commands and a bounded preflight report.
+- Modified: code materialization now verifies canonical root/subtree Git identities and separates
+  moving-ref refresh from immutable commit/tree/file replay.
+- Superseded: the assumption that the file tool alone can return every code byte, and the assumption
+  that the stock root response's `sha` field is a root-tree SHA.
+- Retired or deleted: only the temporary resource-test sidecar container; it is not recoverable and
+  held no persistent data. No native producer or historical artifact was removed.
+- Preserved: all failed/interrupted raw observations, current Evidence identities, code schema,
+  graph/retrieval contracts, native auth/webhook boundaries and native rollback path.
+- Remaining: exact live PR-overlay composition, native/MCP alias and semantic shadow, rollback,
+  soak, owner-approved cutover and the GHM-9 global consumer cleanup audit.
+
+Evidence is bounded to the selected repository and observed window. See
+`docs/reports/github-mcp-live-preflight-20261103.md`.

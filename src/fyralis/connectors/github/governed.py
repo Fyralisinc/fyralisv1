@@ -51,6 +51,24 @@ class GitHubRawCustody(RawObjectStore, Protocol):
     def read(self, key: str) -> bytes: ...
 
 
+class GitHubGovernedResourceClientV1(Protocol):
+    @property
+    def max_pages(self) -> int: ...
+
+    @property
+    def ingress_kind(self) -> str: ...
+
+    def assert_current_authority(self) -> None: ...
+
+    def fetch(
+        self, resource: AcquisitionResourceV1, *, cursor: str | None
+    ) -> GitHubResourcePageV1: ...
+
+    def replay_semantic_page(
+        self, resource: AcquisitionResourceV1, raw_response: bytes
+    ) -> bytes: ...
+
+
 class GitHubResourcePageV1(Contract):
     installation_generation: int = Field(ge=1)
     resource_kind: NonBlank
@@ -189,7 +207,7 @@ class GitHubResourceClientV1:
 class GitHubGovernedAcquisitionWorker:
     state: PostgresAcquisitionState
     installation: AcquisitionInstallationV1
-    client: GitHubResourceClientV1
+    client: GitHubGovernedResourceClientV1
     objects: GitHubRawCustody
     broker: RawBroker
     owner_id: str

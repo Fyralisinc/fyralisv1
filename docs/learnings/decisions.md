@@ -13059,7 +13059,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261103-500 — Bind stock GitHub MCP v2.0.2 typed reads to permanent compatibility seams
 
-- Status: implemented provider-free on `feature/mcp-github-ingestion`; live catalog digest pending.
+- Status: implemented provider-free and selected-repository live work/default-code preflight
+  qualified on `feature/mcp-github-ingestion`; final PR-overlay/shadow/cutover gate pending.
 - Context: official v2.0.2 produces typed structured content only under modern MCP protocol
   `2026-07-28`. Its issue/PR DTOs omit REST database IDs, review-comment DTOs omit numeric actor and
   comment IDs, PR DTOs omit exact blob relationships, and files at or above one MiB are returned as
@@ -13070,8 +13071,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Derive inline-comment IDs only from GitHub discussion permalinks and actor IDs only through exact
   `search_users` support calls retained in the same raw bundle. Rebuild code from a complete
   commit-pinned nonrecursive tree walk, verify every selected byte against Git blob SHA, explicitly
-  account for oversize/symlink/submodule exclusions, and derive PR file blob identities only from
-  exact base/head manifests. Bridge the existing overlay BIGINT field with a collision-free local
+  read sub-one-MiB files through the file tool and larger files through the official exact-commit
+  MCP repository resource, account for symlink/submodule exclusions, and derive PR file blob
+  identities only from exact base/head manifests. Derive the real root-tree SHA from canonical Git
+  tree bytes because v2.0.2 echoes the requested commit in that response field. Bridge the existing overlay BIGINT field with a collision-free local
   repository/number surrogate rather than pretending it is a provider database ID.
 - Consequences: existing Evidence, custody, structured code graph, overlay selection, retrieval and
   Think contracts remain unchanged downstream. Actor kind is `unknown` when stock MCP does not

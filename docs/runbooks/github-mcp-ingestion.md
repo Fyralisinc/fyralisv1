@@ -7,15 +7,18 @@ The configured selected-repository installation token remains the authorization 
 
 ## Sidecar
 
-The only enabled tools are the eight reads required by Fyralis. The sidecar binds to loopback and
-receives the short-lived installation token only through `GITHUB_PERSONAL_ACCESS_TOKEN`:
+The only enabled tools are the eight reads required by Fyralis. The `repos` toolset is enabled only
+to register the official commit-pinned repository resource templates; every additional repository
+tool is excluded again. The sidecar binds to loopback. In HTTP mode the short-lived installation
+token is sent as the MCP request bearer and is never placed in the container configuration:
 
 ```bash
 docker run --rm --name fyralis-github-mcp --network host \
-  -e GITHUB_PERSONAL_ACCESS_TOKEN \
   ghcr.io/github/github-mcp-server:v2.0.2@sha256:ffced0d76e77428532a2ced185516992d77fd146d69eec2f244e6237d1a97796 \
   http --listen-host 127.0.0.1 --port 8082 --read-only \
-  --tools=get_commit,get_file_contents,get_repository_tree,issue_read,list_issues,list_pull_requests,pull_request_read,search_users
+  --toolsets=repos \
+  --tools=get_commit,get_file_contents,get_repository_tree,issue_read,list_issues,list_pull_requests,pull_request_read,search_users \
+  --exclude-tools=get_latest_release,get_release_by_tag,get_tag,list_branches,list_commits,list_releases,list_repository_collaborators,list_tags,search_code,search_commits,search_repositories
 ```
 
 Do not place the installation token in JSON, command arguments, receipts, PostgreSQL, Kafka, S3,
@@ -44,6 +47,22 @@ uv run python scripts/run_github_mcp_ingestion.py observe --config /tmp/github-m
 `observe` makes one bounded typed `list_issues` call per selected repository, writes the exact
 exchange through raw S3/Kafka custody, and records an immutable `custodied` observation. It is a
 transport/authority smoke gate, not a complete ingestion cycle or canonical Evidence cutover.
+
+The executable work and default-code gates are:
+
+```bash
+export FYRALIS_DATABASE_URL='postgresql://...'
+export FYRALIS_S3_ENDPOINT_URL='http://127.0.0.1:9000'
+export FYRALIS_KAFKA_BOOTSTRAP='127.0.0.1:9092'
+uv run python scripts/run_github_mcp_ingestion.py ingest-work --config /tmp/github-mcp.json
+uv run python scripts/run_github_mcp_ingestion.py ingest-code --config /tmp/github-mcp.json
+```
+
+Both commands are restartable from immutable custody. `ingest-code` uses the official file tool
+below one MiB and the official exact-commit repository resource at or above one MiB. Every byte is
+checked against its Git tree blob SHA before the immutable workspace and existing code graph can
+promote. The client parses the standard Streamable HTTP JSON-RPC event directly because the Python
+SDK's default SSE decoder truncates multi-megabyte single events.
 4. Dry-run native identity alias generation. Every existing issue/PR source item must map exactly
    or appear in the reviewed unmapped report. Never infer aliases from title, author, or time.
 5. Run initial closed-window, all-open, incremental, default-code and open-PR cycles. A cycle is
@@ -85,8 +104,10 @@ cycle may retire overlays; historical Evidence and graph artifacts are retained.
 - New issue/PR identities are `repository_id:number`; permanent aliases preserve native biographies.
 - Inline review-comment actor IDs require an exact `search_users` support call; the complete call
   bundle is custodied as one logical observation.
-- Files at or above 1 MiB are explicitly excluded because stock `get_file_contents` returns a
-  resource link rather than embedded provider bytes. Symlinks and submodules are also excluded.
+- Files below 1 MiB come from `get_file_contents`; files at or above 1 MiB come from the official
+  exact-commit `repo://.../sha/.../contents/...` resource. Both remain MCP reads and must match the
+  tree's Git blob identity. GitHub's 100 MB file ceiling is the materializer bound. Symlinks and
+  submodules remain explicit exclusions from the regular-file workspace.
 - Poll absence is never a deletion fact, and MCP does not expose REST headers, delivery signatures,
   original response bytes, or exact rate-limit headers.
 

@@ -14,10 +14,11 @@ from fyralis.connectors.mcp import (
     McpToolDefinitionV1,
     capture_mcp_tool_call_v1,
     deserialize_mcp_exchange_v1,
+    execute_mcp_resource_read_v1,
     execute_mcp_tool_call_v1,
     mcp_capture_id_v1,
 )
-from fyralis.connectors.mcp.client import _negotiate
+from fyralis.connectors.mcp.client import _negotiate, _with_structured_content
 from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 
 
@@ -31,6 +32,10 @@ class _Client:
 
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
         self.calls.append((tool_name, arguments))
+        return self.execution
+
+    async def read_resource(self, uri: str) -> McpExecutionV1:
+        self.calls.append(("resources/read", {"uri": uri}))
         return self.execution
 
 
@@ -165,6 +170,49 @@ def test_modern_protocol_mode_uses_discovery_needed_for_typed_outputs() -> None:
     assert negotiated == ("2026-07-28", "github-mcp-server", "2.0.2")
     assert session.discover_calls == 1
     assert session.initialize_calls == 0
+
+
+def test_resource_read_uses_the_same_catalog_bound_custody_envelope() -> None:
+    catalog = _catalog()
+    client = _Client(
+        McpExecutionV1(
+            catalog=catalog,
+            result={"contents": [{"uri": "repo://acme/widgets/file", "text": "exact"}]},
+        )
+    )
+    authority = _authority(expected_tool_catalog_digest=catalog.digest)
+    observed = datetime(2026, 11, 3, 8, tzinfo=UTC)
+    arguments = {"uri": "repo://acme/widgets/file"}
+    plan = McpToolCallPlanV1(
+        capture_id=mcp_capture_id_v1(
+            authority,
+            resource_kind="fixture_resource",
+            resource_id="repository/501/resource/file",
+            tool_name="resources/read",
+            arguments=arguments,
+            observed_at=observed,
+        ),
+        resource_kind="fixture_resource",
+        resource_id="repository/501/resource/file",
+        raw_stream_name="fyralis.v1.raw.slack",
+        tool_name="resources/read",
+        arguments=arguments,
+        observed_at=observed,
+    )
+
+    exchange = asyncio.run(execute_mcp_resource_read_v1(authority, plan, client))
+
+    assert client.calls == [("resources/read", arguments)]
+    assert exchange.tool_definition.name == "resources/read"
+    assert exchange.result["contents"][0]["text"] == "exact"  # type: ignore[index]
+
+
+def test_json_text_result_restores_typed_structured_content() -> None:
+    raw = {"content": [{"type": "text", "text": '{"records":[{"id":"one"}]}'}]}
+
+    enriched = _with_structured_content(raw)  # type: ignore[arg-type]
+
+    assert enriched["structuredContent"] == {"records": [{"id": "one"}]}
 
 
 def test_mcp_replay_with_same_plan_is_idempotent() -> None:

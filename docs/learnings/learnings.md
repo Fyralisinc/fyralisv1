@@ -7839,3 +7839,14 @@ keys through explicit permanent aliases, derive missing code relationships only 
 verified exact trees, and label local compatibility surrogates as local rather than provider facts.
 Custody the complete set of supporting MCP calls so replay can reproduce the derivation without a
 provider or database.
+
+## LRN-20261103-INGESTION-192 — Verify Git object identity across MCP representations
+
+An MCP tool or resource can be semantically read-only while still changing the byte representation
+needed by an exact code snapshot. The official GitHub server returns large file-tool results as
+resource links, can render `application/octet-stream` resource bytes as text, and echoes a commit
+SHA where a caller might expect the root tree SHA. A client SDK may add a separate large-SSE-event
+ceiling. The reliable boundary is therefore not a tool name or MIME label: retain the logical MCP
+exchange, choose the provider's intended tool/resource representation by size, verify every file
+against its Git blob object SHA, derive tree identities from canonical Git tree bytes, and refuse
+promotion on any mismatch. This preserves exactness without a native REST fallback.
