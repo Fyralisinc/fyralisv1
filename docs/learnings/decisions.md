@@ -13029,3 +13029,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   preferred four-scope grant, but resource and action authority remain narrow.
 - Evidence: broad catalog discovery, zero channel refetch in thread-only mode, five read-thread
   calls, 13 canonical reply heads, five projections and zero DM/MPIM observations.
+
+## DEC-20261103-499 — Replace GitHub data acquisition with stock MCP, not the GitHub product
+
+- Status: accepted as the implementation direction on 2026-11-03; implementation, provider
+  qualification, live cutover and native cleanup have not started.
+- Context: the implemented native GitHub path supplies canonical work Evidence, exact code
+  snapshots and PR overlays, while the reusable MCP core already supplies catalog-bound calls and
+  raw custody. Stock GitHub MCP omits some REST identities, headers and installation-inventory
+  facts, so changing only an HTTP client would either lose behavior or hide contract changes.
+- Decision: send every GitHub repository/work/code data read through an unmodified pinned official
+  GitHub MCP server, deployed first as a per-installation read-only minimal-tool sidecar. Preserve
+  the existing selected-repository GitHub App token mint as authentication bootstrap and retain the
+  webhook verifier only as an optional wake-up boundary. Keep GitHub-specific planning,
+  completeness, identity aliasing, normalization and lifecycle outside the generic MCP core.
+  Version issue/PR identity and PR code context where compact MCP DTOs cannot reproduce native REST
+  IDs, permanently alias historical items instead of rewriting Evidence, and reconstruct exact
+  code snapshots from commit-pinned MCP tree/file reads before reusing the unchanged code custody,
+  graph, overlay and retrieval paths.
+- Consequences: MCP replaces the native data producer rather than the GitHub source model. The
+  configured selected-repository set replaces authoritative installation inventory, and exact MCP
+  exchanges replace hidden REST response bytes/headers as custody evidence; both differences must
+  remain explicit. Temporary shadow/dual-contract paths have a named cleanup gate, cannot dual-write
+  canonical state and must be removed after identity, semantic, code-graph, recovery and live-soak
+  parity. Historical raw custody, Evidence, migrations, receipts and graph generations remain.
+- Evidence: `docs/plans/fyralis-v1-github-mcp-ingestion-plan.md`, the implemented MCP core and
+  GitHub acceptance tests, and current official GitHub MCP read-only/tool-configuration contracts.
