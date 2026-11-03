@@ -445,6 +445,136 @@ def test_latest_completed_family_is_bounded_by_two_newest_durable_fences(
     ) == (2, 3, 4)
 
 
+def test_completed_family_before_latest_cycle_start_excludes_the_new_cycle(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = AcquisitionInstallationV1(
+        tenant_id=TenantId(f"tenant-notion-data-source-{uuid.uuid4().hex}"),
+        source_instance_id=SourceInstanceId("notion:synthetic"),
+        connector_installation_id="notion-installation-synthetic",
+        installation_generation=1,
+        source_type="notion",
+        authority_digest="a" * 64,
+        credential_reference="secret://fyralis/notion-synthetic/token",
+        enabled=True,
+    )
+    query = resource(current, resource_id="data_source/data-source-atlas/query")
+    child = resource(
+        current,
+        resource_id="data_source/data-source-atlas/page/row-one/metadata",
+    )
+    unrelated = resource(current, resource_id="data_source/data-source-other/query")
+    state.register_installation(current, now=NOW)
+    for item in (query, child, unrelated):
+        state.register_resource(item, now=NOW)
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+
+    def capture(
+        target: AcquisitionResourceV1,
+        *,
+        capture_id: str,
+        resource_kind: str,
+        at: datetime,
+        cursor_after: str | None = None,
+        cycle_complete: bool = True,
+    ) -> None:
+        lease = state.acquire_next_lease(
+            current,
+            owner_id=f"owner-{capture_id}",
+            now=at,
+            ttl=timedelta(minutes=1),
+            resource_id=target.resource_id,
+        )
+        raw = json.dumps({"capture_id": capture_id}, sort_keys=True).encode()
+        capture_and_advance_raw_page_v3(
+            state,
+            current,
+            lease,
+            RawCaptureCommandV3(
+                tenant_id=current.tenant_id,
+                source_instance_id=current.source_instance_id,
+                connector_installation_id=current.connector_installation_id,
+                installation_generation=current.installation_generation,
+                capture_id=capture_id,
+                captured_at=at,
+                ingress_kind="notion_poll",
+                resource_kind=resource_kind,
+                resource_id=target.resource_id,
+                stream_name="fyralis.v1.raw.notion",
+            ),
+            page(content=raw),
+            cursor_after=cursor_after,
+            cycle_complete=cycle_complete,
+            next_eligible_at=at + timedelta(microseconds=1),
+            objects=objects,
+            broker=broker,
+            now=at,
+        )
+        state.release_lease(current, lease, now=at)
+
+    capture(
+        query,
+        capture_id="5" * 32,
+        resource_kind="notion_data_source_query",
+        at=NOW,
+        cursor_after="query-next",
+        cycle_complete=False,
+    )
+    with pytest.raises(AcquisitionStateConflict, match="two V3 cycle starts"):
+        state.completed_attempts_before_latest_cycle_start(
+            current,
+            resource_id_prefix="data_source/data-source-atlas/",
+            cycle_resource_id="data_source/data-source-atlas/query",
+        )
+    capture(
+        query,
+        capture_id="6" * 32,
+        resource_kind="notion_data_source_query",
+        at=NOW + timedelta(microseconds=1),
+    )
+    capture(
+        child,
+        capture_id="7" * 32,
+        resource_kind="notion_data_source_page_metadata",
+        at=NOW + timedelta(microseconds=2),
+    )
+    capture(
+        unrelated,
+        capture_id="8" * 32,
+        resource_kind="notion_data_source_query",
+        at=NOW + timedelta(microseconds=3),
+    )
+    capture(
+        query,
+        capture_id="9" * 32,
+        resource_kind="notion_data_source_query",
+        at=NOW + timedelta(microseconds=4),
+        cursor_after="new-query-next",
+        cycle_complete=False,
+    )
+    capture(
+        child,
+        capture_id="a" * 32,
+        resource_kind="notion_data_source_page_metadata",
+        at=NOW + timedelta(microseconds=5),
+    )
+
+    attempts = state.completed_attempts_before_latest_cycle_start(
+        current,
+        resource_id_prefix="data_source/data-source-atlas/",
+        cycle_resource_id="data_source/data-source-atlas/query",
+    )
+
+    assert tuple(item.capture_id for item in attempts) == ("5" * 32, "6" * 32, "7" * 32)
+    assert tuple(
+        item.receipt.broker_receipt.offset
+        for item in attempts
+        if isinstance(item.receipt, RawCustodyReceiptV3)
+    ) == (0, 1, 2)
+
+
 def test_lease_loss_generation_rotation_and_capture_collision_fail_closed(
     c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
 ) -> None:

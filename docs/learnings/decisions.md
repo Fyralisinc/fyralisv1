@@ -13696,3 +13696,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   stale concurrent decision still fails safely at commit.
 - Evidence: database-backed tests prove first/replay/update/replay, exact stored predecessor and
   cross-tenant `None`; 183 Notion/Evidence regressions pass with two explicit skips.
+
+## DEC-20261103-530 — Close a data-source snapshot at the next query-cycle start
+
+- Status: accepted for the provider-free C17-backbone-notion-data-source-window-local boundary
+  under the requesting project/change owner's standing authorization on 2026-11-03. Row
+  projection, source admission, deployment and Think remain unapproved.
+- Context: a Notion data-source query can contain several cursor pages, so the two latest query
+  attempts are not necessarily two snapshot fences. Descendant row resources are captured after
+  the query completes and no separate provider closing event exists.
+- Decision: identify cycle starts by a completed V3 query attempt whose request cursor is absent.
+  Select the exact same-partition family interval beginning at the prior start and ending before
+  the newest start. Require the prior interval to contain a terminal query attempt, and delegate
+  full query/row completeness to the existing source-native replay verifier.
+- Consequences: projection can consume one immutable closed snapshot without including the next
+  refresh or searching older intervals for a convenient success. It intentionally operates one
+  closed cycle behind the newest start; the current canonical snapshot remains unchanged if that
+  closed interval is incomplete.
+- Evidence: PostgreSQL tests prove a two-page query plus descendant is selected, another data
+  source is excluded, a newer partial query and its descendants are excluded, and fewer than two
+  starts fail closed.

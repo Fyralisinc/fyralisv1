@@ -8070,3 +8070,14 @@ itself changes request bytes and turns a safe retry into a conflict.
 Future guardrail: read both the current revision and its stored predecessor from the canonical head
 authority. Reuse the stored predecessor for same-revision replay, use the current revision only for
 a different successor and keep the locked commit as the final race check.
+
+## LRN-20261103-INGESTION-213 — A paginated opening operation is one fence, not many
+
+When an aggregate begins with a paginated provider query and its child resources arrive afterward,
+individual query pages cannot serve as snapshot fences. The next cycle's first request is the first
+durable event that closes the prior query-and-children interval.
+
+Future guardrail: identify cycle starts from the persisted request cursor, select exactly one
+start-to-next-start interval and let the source-native verifier prove the prior query reached its
+terminal page and every declared child completed. Never include the new cycle or scan backward for
+an older interval that happens to validate.

@@ -884,6 +884,91 @@ class PostgresAcquisitionState:
             )
         return attempts
 
+    def completed_attempts_before_latest_cycle_start(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        resource_id_prefix: str,
+        cycle_resource_id: str,
+        lane: AcquisitionLaneV1 = AcquisitionLaneV1.LIVE,
+    ) -> tuple[AcquisitionCaptureAttemptV1, ...]:
+        """Return the family after the prior cycle start and before the newest one."""
+        if type(lane) is not AcquisitionLaneV1:
+            raise TypeError("acquisition family lane must be exact")
+        if (
+            not resource_id_prefix.strip()
+            or not cycle_resource_id.strip()
+            or not cycle_resource_id.startswith(resource_id_prefix)
+        ):
+            raise ValueError("acquisition family cycle must be inside its resource prefix")
+        key = (*_installation_key(installation), installation.installation_generation)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.raw_capture_attempts
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s AND status = 'complete'
+                  AND cursor_before IS NULL
+                  AND receipt_payload ->> 'schema_version' = 'raw-custody-receipt-v3'
+                ORDER BY
+                  (receipt_payload -> 'broker_receipt' ->> 'offset')::bigint DESC
+                LIMIT 2
+                """,
+                (*key, cycle_resource_id, lane.value),
+            )
+            starts = tuple(_attempt_from_row(row) for row in cursor.fetchall())
+            if len(starts) != 2 or any(
+                not isinstance(item.receipt, RawCustodyReceiptV3) for item in starts
+            ):
+                raise AcquisitionStateConflict("acquisition family lacks two V3 cycle starts")
+            newer_receipt = cast(RawCustodyReceiptV3, starts[0].receipt)
+            older_receipt = cast(RawCustodyReceiptV3, starts[1].receipt)
+            if (
+                newer_receipt.broker_receipt.partition != older_receipt.broker_receipt.partition
+                or newer_receipt.broker_receipt.offset <= older_receipt.broker_receipt.offset
+            ):
+                raise AcquisitionStateConflict(
+                    "acquisition family cycle starts do not share one ordered partition"
+                )
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.raw_capture_attempts
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND LEFT(resource_id, LENGTH(%s)) = %s AND lane = %s
+                  AND status = 'complete'
+                  AND receipt_payload ->> 'schema_version' = 'raw-custody-receipt-v3'
+                  AND (receipt_payload -> 'broker_receipt' ->> 'partition')::integer = %s
+                  AND (receipt_payload -> 'broker_receipt' ->> 'offset')::bigint >= %s
+                  AND (receipt_payload -> 'broker_receipt' ->> 'offset')::bigint < %s
+                ORDER BY (receipt_payload -> 'broker_receipt' ->> 'offset')::bigint
+                """,
+                (
+                    *key,
+                    resource_id_prefix,
+                    resource_id_prefix,
+                    lane.value,
+                    newer_receipt.broker_receipt.partition,
+                    older_receipt.broker_receipt.offset,
+                    newer_receipt.broker_receipt.offset,
+                ),
+            )
+            attempts = tuple(_attempt_from_row(row) for row in cursor.fetchall())
+        if (
+            not attempts
+            or attempts[0].capture_id != starts[1].capture_id
+            or any(not isinstance(item.receipt, RawCustodyReceiptV3) for item in attempts)
+            or not any(
+                item.resource_id == cycle_resource_id and item.cycle_complete for item in attempts
+            )
+        ):
+            raise AcquisitionStateConflict(
+                "acquisition family prior cycle is not complete and durably bounded"
+            )
+        return attempts
+
     def prepare_capture(
         self,
         installation: AcquisitionInstallationV1,

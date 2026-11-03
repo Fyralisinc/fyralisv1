@@ -25,8 +25,10 @@ dated journey entries are append-only and preserve what happened, including mist
   page/attachment adapter and the existing aggregate Evidence/Object transaction with a
   content-derived command ID. A content-free tenant-scoped Evidence lineage read now derives no
   predecessor for a first revision, the stored original predecessor for exact replay and the
-  current head for a newer revision. First/update/replay projection passes. Data-source window
-  composition, source-row admission and deployed composition remain absent.
+  current head for a newer revision. First/update/replay projection passes. For selected data
+  sources, the acquisition ledger now also returns the exact prior query cycle and descendants
+  bounded by the two newest query-cycle starts, excluding the new cycle itself. Data-source raw
+  replay/projection composition, source-row admission and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26106,4 +26108,32 @@ A fresh disposable pgvector/PostgreSQL service runs 183 Notion and Evidence regr
 explicit skips: representative Notion database load and external spammer E2E. All 183 pass; the
 service and databases are removed. Ruff, strict mypy over 375 source files, architecture, the
 reviewed public contract snapshot and diff checks pass. No provider credential, model or production
+infrastructure was used.
+
+## 2026-11-03 — Notion data-source history is bounded by query-cycle starts
+
+The acquisition ledger can now select one closed data-source family without treating each page of
+a paginated query as a separate fence. It returns the prior query cycle and its descendant rows
+from the prior cycle's first page up to, but not including, the newest cycle's first page. The
+existing pure replay verifier remains responsible for proving that the selected query and every
+returned row are complete.
+
+Lifecycle accounting:
+
+- Added: one bounded acquisition-state read and a PostgreSQL test covering a paginated query,
+  descendants, unrelated data sources and exclusion of the newly opened cycle.
+- Modified: the acquisition-state implementation and C17 execution/current-position records.
+- Superseded: treating individual query pages as data-source fences or scanning unbounded family
+  history in a future projector.
+- Preserved: raw-capture schema, V1/V2/V3 receipts, page-family fencing, immutable raw objects,
+  acquisition cursors and every existing adapter/projector.
+- Retired or deleted: nothing; no compatibility reader or alternate custody authority was added.
+- No change: provider acquisition, raw replay, canonical Evidence, Objects, access, source
+  admission, deployment, models or Think.
+- Remaining: compose this exact data-source interval through receipt replay, row adaptation and the
+  existing aggregate writer, then prove first/update/replay before source admission.
+
+All nine applicable acquisition-state PostgreSQL tests pass; the separate S3/Kafka endpoint test
+remains explicitly skipped because those endpoints were not configured. Ruff, strict mypy,
+architecture, public contracts and diff checks pass. No provider credential, model or production
 infrastructure was used.
