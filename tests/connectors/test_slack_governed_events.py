@@ -14,7 +14,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawObjectStore,
     RawCustodyConflict,
     RawDeliveryV1,
-    deserialize_raw_capture_message_v2,
+    deserialize_raw_capture_message_v3,
 )
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
@@ -131,7 +131,7 @@ def test_verified_event_enters_raw_custody_with_stable_delivery_identity() -> No
         headers=_headers(body),
         body=body,
         signing_secret=SECRET,
-        now=NOW,
+        now=NOW + timedelta(minutes=1),
         current_authority=_authority,
         objects=objects,
         broker=broker,
@@ -139,7 +139,8 @@ def test_verified_event_enters_raw_custody_with_stable_delivery_identity() -> No
 
     assert first == second
     assert first.object_receipt.content_digest == hashlib.sha256(body).hexdigest()
-    message = deserialize_raw_capture_message_v2(broker.messages[0])
+    message = deserialize_raw_capture_message_v3(broker.messages[0])
+    assert message.captured_at == NOW
     assert message.ingress_kind == "slack_event"
     assert message.resource_kind == "slack_message_event"
     assert message.resource_id == "event/Ev-SYNTHETIC-CHANGE-1"
@@ -198,7 +199,7 @@ def test_edit_event_normalizes_snapshot_and_delete_event_normalizes_transition()
             objects=InMemoryRawObjectStore(),
             broker=broker,
         )
-        message = deserialize_raw_capture_message_v2(broker.messages[0])
+        message = deserialize_raw_capture_message_v3(broker.messages[0])
         output = normalize_slack_message_event_v1(
             message,
             body,

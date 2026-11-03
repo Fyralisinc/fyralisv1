@@ -26,6 +26,7 @@ from fyralis.connectors.slack.governed import (
 from fyralis.connectors.slack.governed_normalizer import (
     normalize_slack_message_event_v1,
     normalize_slack_raw_v1,
+    normalize_slack_raw_v3,
     normalize_slack_resource_page_v1,
 )
 from fyralis.connectors.slack.inventory import (
@@ -76,6 +77,7 @@ __all__ = [
     "normalize_slack_capture_v1",
     "normalize_slack_message_event_v1",
     "normalize_slack_raw_v1",
+    "normalize_slack_raw_v3",
     "normalize_slack_resource_page_v1",
     "slack_acquisition_installation_v1",
     "slack_configuration_digest_v1",

@@ -13450,3 +13450,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: fresh-database restart, idempotence, timezone/order equivalence, same-generation scope
   conflict, generation narrowing, disablement, corruption, cross-authority denial, RLS and
   least-privilege role tests pass.
+
+## DEC-20261103-518 — Make Slack the second current V3 full-path source row
+
+- Status: accepted for the provider-free C17-backbone-slack-v3-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. Live Slack, deployed activation,
+  route release and Think remain unapproved.
+- Context: governed Slack polling and signed events emitted V2, normalization accepted a caller
+  clock, and no closed Slack capability recovered both rich normalization scope and the narrower
+  Evidence authority. Migrating only one stage would retain nondeterministic replay.
+- Decision: make current governed poll/file and verified-event custody emit V3. Persist the first
+  polling acquisition time and next-eligibility intent in its prepared command; use the verified
+  signed-request time for event custody. Add one capability that accepts only V3, reloads the rich
+  typed authority for normalization, derives its Evidence view, and uses custody `captured_at` as
+  `normalized_at`. Keep V2 readers and normalization helpers only for historical replay.
+- Consequences: poll restart cannot change normalized bytes or command IDs, exact event redelivery
+  converges, and current Slack reaches the same durable pending-grounding boundary as Jira. A
+  stranded pre-V3 poll attempt fails explicitly. Deployment still needs a separately qualified
+  database authority-read path and no provider endpoint or worker is activated here.
+- Evidence: fresh-database prepare/custody restart, signed-event duplicate/collision, public and
+  restricted conversation, V3 normalization, authority reload and raw-to-Evidence replay tests pass.

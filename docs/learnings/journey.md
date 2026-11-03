@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Slack's governed poll/file producer and signed-event custody now emit timestamped V3 raw
+  messages. Poll retries retain the first prepared acquisition time and next-eligibility intent;
+  signed events retain the verified request time. The sole current Slack capability reloads the
+  rich typed authority for V3 normalization, derives the narrower Evidence authority and reaches
+  durable `EVIDENCE_STORED_PENDING_GROUNDING` replay. Historical V2 normalization remains readable;
+  no provider, deployed role, Object, route or Think path is activated.
 - Slack installation scope now has an immutable typed generation in PostgreSQL. The stored
   credential-free contract retains exactly the workspace, selected public/restricted conversations,
   display metadata, authorized user, history boundary and access labels required for deterministic
@@ -25697,3 +25703,33 @@ cases outside this boundary remain explicitly skipped. The container and tmpfs d
 Strict typing and full scoped validation follow before commit. No provider, credential, model or
 production service was used. `todo.md` did not change because TODO-20261103-121 already owns the
 remaining per-source V3 migration.
+
+## 2026-11-03 — Slack is the second timestamped full-path source row
+
+The current Slack polling worker and signed-event custody previously wrote V2, while normalization
+accepted a caller-provided clock and no closed Slack row joined raw custody to canonical Evidence.
+They now emit V3 and the admitted capability derives normalization time only from immutable custody.
+
+Lifecycle accounting:
+
+- Added: one Slack V3 full-path capability and a provider-free raw-to-Evidence restart test.
+- Modified: governed poll/file custody, signed-event custody, current normalization exports and
+  polling/event/restricted-conversation regressions.
+- Superseded: V2 writes and caller-selected normalization time for current governed Slack. The
+  polling worker now persists its first prepared time and retry intent; authenticated event custody
+  uses the signed request time carried by the verified delivery.
+- Preserved: V1/V2 raw readers, V2 normalization helpers and fixtures as historical replay evidence;
+  trial/export paths; typed authority history; existing Evidence, lifecycle and access semantics.
+- Retired or deleted: no historical schema, receipt or fixture. No current governed Slack producer
+  emits V2, and the current capability rejects it.
+- No change: provider HTTP scope, credentials, Kafka/S3 deployment wiring, database migrations,
+  Object grounding, access overlays, route release, models or Think.
+- Remaining: other admitted sources still owned by TODO-20261103-121 require separate V3 gates;
+  Slack deployment composition and provider qualification remain later operational boundaries.
+
+Fresh disposable PostgreSQL validation proves retry-stable prepared capture, custody restart,
+signed-event duplicate/conflict behavior, public and restricted conversations, exact V3
+normalization, typed-authority reload and byte-stable pending-grounding replay. Related Slack and
+architecture regressions, strict typing and lint pass. No live provider, credential, model or
+production service was used. `decisions.md` records the current-source migration; `todo.md` now
+records Jira and Slack as complete while preserving the remaining per-source deferral.

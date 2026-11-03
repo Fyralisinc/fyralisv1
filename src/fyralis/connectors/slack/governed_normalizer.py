@@ -13,6 +13,7 @@ from fyralis.connectors.runtime import (
     NormalizationOutputV1,
     RawCaptureMessage,
     RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
 )
 from fyralis.ingestion import (
@@ -41,6 +42,7 @@ from .types import SlackInstallationAuthorityV1, SlackTrustedChannelV1
 
 _TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
 _FILE_ID = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
+SlackResourceCaptureMessage = RawCaptureMessageV2 | RawCaptureMessageV3
 
 
 def normalize_slack_raw_v1(
@@ -53,8 +55,8 @@ def normalize_slack_raw_v1(
 ) -> tuple[NormalizationOutputV1, ...]:
     """Dispatch governed Slack inputs under one accepted normalizer version."""
 
-    if not isinstance(message, RawCaptureMessageV2):
-        raise ValueError("governed Slack normalization requires raw capture V2")
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+        raise ValueError("governed Slack normalization requires resource-bound raw custody")
     parser_version = {
         "slack_poll": "slack-json-v1",
         "slack_event": "slack-event-v1",
@@ -97,6 +99,26 @@ def normalize_slack_raw_v1(
     )
 
 
+def normalize_slack_raw_v3(
+    message: RawCaptureMessage,
+    raw: bytes,
+    delivery: RawDeliveryV1,
+    *,
+    authority: SlackInstallationAuthorityV1,
+) -> tuple[NormalizationOutputV1, ...]:
+    """Normalize current Slack custody using its immutable acquisition time."""
+
+    if not isinstance(message, RawCaptureMessageV3):
+        raise ValueError("current Slack normalization requires raw capture V3")
+    return normalize_slack_raw_v1(
+        message,
+        raw,
+        delivery,
+        authority=authority,
+        normalized_at=message.captured_at,
+    )
+
+
 def normalize_slack_file_v1(
     message: RawCaptureMessage,
     raw_file: bytes,
@@ -106,8 +128,8 @@ def normalize_slack_file_v1(
     producer_versions: ProducerVersionsV1,
     normalized_at: datetime,
 ) -> tuple[NormalizationOutputV1, ...]:
-    if not isinstance(message, RawCaptureMessageV2):
-        raise ValueError("Slack file normalization requires raw capture V2")
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+        raise ValueError("Slack file normalization requires resource-bound raw custody")
     if not authority.enabled or normalized_at.tzinfo is None:
         raise ValueError("Slack file normalization requires active authority and aware time")
     if (
@@ -212,8 +234,8 @@ def normalize_slack_resource_page_v1(
     producer_versions: ProducerVersionsV1,
     normalized_at: datetime,
 ) -> tuple[NormalizationOutputV1, ...]:
-    if not isinstance(message, RawCaptureMessageV2):
-        raise ValueError("Slack resource normalization requires raw capture V2")
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+        raise ValueError("Slack resource normalization requires resource-bound raw custody")
     if not authority.enabled:
         raise ValueError("Slack installation is inactive")
     if normalized_at.tzinfo is None:
@@ -309,8 +331,8 @@ def normalize_slack_message_event_v1(
     producer_versions: ProducerVersionsV1,
     normalized_at: datetime,
 ) -> NormalizationOutputV1:
-    if not isinstance(message, RawCaptureMessageV2):
-        raise ValueError("Slack event normalization requires raw capture V2")
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+        raise ValueError("Slack event normalization requires resource-bound raw custody")
     if not authority.enabled or normalized_at.tzinfo is None:
         raise ValueError("Slack event normalization requires active authority and aware time")
     if (
@@ -412,7 +434,7 @@ def normalize_slack_message_event_v1(
 
 
 def _message_output(
-    message: RawCaptureMessageV2,
+    message: SlackResourceCaptureMessage,
     delivery: RawDeliveryV1,
     authority: SlackInstallationAuthorityV1,
     producer_versions: ProducerVersionsV1,
@@ -511,7 +533,9 @@ def _authority_assertion(authority: SlackInstallationAuthorityV1) -> AuthorityAs
     )
 
 
-def _raw_lineage(message: RawCaptureMessageV2, delivery: RawDeliveryV1) -> RawLineageV1:
+def _raw_lineage(
+    message: SlackResourceCaptureMessage, delivery: RawDeliveryV1
+) -> RawLineageV1:
     return RawLineageV1(
         raw_object_key=message.object_key,
         raw_content_digest_algorithm="sha256",
@@ -534,7 +558,7 @@ def _normalized_output(envelope: NormalizedEnvelopeV1) -> NormalizationOutputV1:
     )
 
 
-def _resource(message: RawCaptureMessageV2) -> tuple[str, str | None]:
+def _resource(message: SlackResourceCaptureMessage) -> tuple[str, str | None]:
     parts = message.resource_id.split("/")
     if (
         message.resource_kind == "slack_channel_history"
@@ -634,7 +658,7 @@ def _micros(value: datetime) -> int:
 
 
 def _control(
-    message: RawCaptureMessageV2, source_item_key: str, reason: str
+    message: SlackResourceCaptureMessage, source_item_key: str, reason: str
 ) -> NormalizationOutputV1:
     body = {
         "capture_id": message.capture_id,

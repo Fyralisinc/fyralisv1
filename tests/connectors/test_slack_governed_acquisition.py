@@ -17,6 +17,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
     RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
 )
 from fyralis.connectors.slack import (
@@ -28,6 +29,7 @@ from fyralis.connectors.slack import (
     SlackRuntimeCredentialV1,
     SlackTrustedChannelV1,
     normalize_slack_raw_v1,
+    normalize_slack_raw_v3,
     normalize_slack_resource_page_v1,
     slack_acquisition_installation_v1,
     slack_incremental_public_resources_v1,
@@ -443,12 +445,13 @@ def test_public_message_file_is_a_durable_resource_and_normalizes_text(
         "/api/files.info",
         "/files/F-SYNTHETIC/download",
     ]
-    file_message = RawCaptureMessageV2.model_validate_json(broker.messages[1], strict=True)
+    file_message = RawCaptureMessageV3.model_validate_json(broker.messages[1], strict=True)
+    assert file_message.captured_at == NOW + timedelta(seconds=1)
     assert file_message.resource_kind == "slack_message_file"
     assert file_message.resource_id == (
         "file/C-ALLOWED/1790869700.000000/F-SYNTHETIC/window/1790869800000000/1790870400000000"
     )
-    output = normalize_slack_raw_v1(
+    output = normalize_slack_raw_v3(
         file_message,
         objects.read(file_message.object_key),
         RawDeliveryV1(
@@ -458,7 +461,6 @@ def test_public_message_file_is_a_durable_resource_and_normalizes_text(
             message=broker.messages[1],
         ),
         authority=configuration.authority,
-        normalized_at=NOW,
     )[0]
     normalized = deserialize_normalized_envelope(output.payload)
     envelope = normalized.root
@@ -670,6 +672,73 @@ def test_restart_after_raw_custody_does_not_refetch(connection_factory) -> None:
     assert result is not None and result.cursor.cursor_version == 1
     assert sum(path.startswith("/api/conversations.history?") for path, _ in requests) == 1
     assert objects.write_count == broker.publish_count == 1
+    message = RawCaptureMessageV3.model_validate_json(broker.messages[0], strict=True)
+    assert message.captured_at == NOW
+
+
+def test_restart_after_prepare_reuses_capture_time_and_retry_intent(connection_factory) -> None:
+    with mock_source(
+        [
+            (200, {}, _fixture("auth.json")),
+            (200, {}, _fixture("history_page_2.json")),
+            (200, {}, _fixture("auth.json")),
+            (200, {}, _fixture("history_page_2.json")),
+        ]
+    ) as (base_url, requests):
+        configuration = _config(base_url)
+        installation = slack_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="6" * 64,
+            credential_reference="secret://synthetic/slack/bot-token",
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        resource = slack_initial_public_resources_v1(
+            installation, authority=configuration.authority, as_of=NOW
+        )[0]
+        state.register_installation(installation, now=NOW)
+        state.register_resource(resource, now=NOW)
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+
+        def stop(stage: str) -> None:
+            if stage == "capture_prepared":
+                raise RuntimeError("injected after Slack prepare")
+
+        first = SlackGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=SlackResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: configuration.authority,
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="slack-prepare-a",
+            after_stage=stop,
+        )
+        with pytest.raises(RuntimeError, match="injected after Slack prepare"):
+            first.process_one(now=NOW)
+
+        restarted = SlackGovernedAcquisitionWorker(
+            state=PostgresAcquisitionState(connection_factory),
+            installation=installation,
+            client=SlackResourceClientV1(
+                configuration,
+                _credential(),
+                current_authority=lambda: configuration.authority,
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="slack-prepare-b",
+        )
+        result = restarted.process_one(now=NOW + timedelta(minutes=10))
+
+    assert result is not None
+    message = RawCaptureMessageV3.model_validate_json(broker.messages[0], strict=True)
+    assert message.captured_at == NOW
+    assert result.attempt.next_eligible_at == NOW + timedelta(minutes=5)
+    assert sum(path.startswith("/api/conversations.history?") for path, _ in requests) == 2
 
 
 def test_thread_page_skips_parent_and_preserves_edited_revision() -> None:

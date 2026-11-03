@@ -14,7 +14,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
-    RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
 )
 from fyralis.connectors.slack import (
@@ -25,7 +25,7 @@ from fyralis.connectors.slack import (
     SlackResourceClientV1,
     SlackRuntimeCredentialV1,
     SlackTrustedChannelV1,
-    normalize_slack_raw_v1,
+    normalize_slack_raw_v3,
     slack_acquisition_installation_v1,
     slack_restricted_resources_v1,
 )
@@ -178,8 +178,8 @@ def test_restricted_dm_reaches_ready_only_for_entitled_principal(connection_fact
         "/api/conversations.info",
         "/api/conversations.history",
     ]
-    raw_message = RawCaptureMessageV2.model_validate_json(broker.messages[0], strict=True)
-    output = normalize_slack_raw_v1(
+    raw_message = RawCaptureMessageV3.model_validate_json(broker.messages[0], strict=True)
+    output = normalize_slack_raw_v3(
         raw_message,
         objects.read(raw_message.object_key),
         RawDeliveryV1(
@@ -189,7 +189,6 @@ def test_restricted_dm_reaches_ready_only_for_entitled_principal(connection_fact
             message=broker.messages[0],
         ),
         authority=authority,
-        normalized_at=NOW,
     )[0]
     envelope = deserialize_normalized_envelope(output.payload)
     assert dict(envelope.root.payload.attributes)["slack_conversation_kind"] == "direct_message"

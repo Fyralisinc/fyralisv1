@@ -6,16 +6,16 @@ import json
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from pydantic import SecretStr
 
 from fyralis.connectors.runtime import (
     RawBroker,
-    RawCaptureCommandV2,
-    RawCustodyReceiptV2,
+    RawCaptureCommandV3,
+    RawCustodyReceiptV3,
     RawObjectStore,
-    capture_raw_page_v2,
+    capture_raw_page_v3,
 )
 
 from .client import SlackAcquisitionError
@@ -31,6 +31,7 @@ class SlackVerifiedEventV1:
     event_kind: str
     channel_id: str
     event_time: int
+    captured_at: datetime
     payload_digest: str
 
 
@@ -63,7 +64,7 @@ def verify_slack_event_v1(
     raw_timestamp = normalized_headers.get("x-slack-request-timestamp", "")
     if not raw_timestamp.isdigit() or str(int(raw_timestamp)) != raw_timestamp:
         raise SlackAcquisitionError("Slack request timestamp is malformed")
-    requested_at = datetime.fromtimestamp(int(raw_timestamp), tz=now.tzinfo)
+    requested_at = datetime.fromtimestamp(int(raw_timestamp), tz=UTC)
     if abs(now - requested_at) > tolerance:
         raise SlackAcquisitionError("Slack request timestamp is outside the replay window")
     supplied = normalized_headers.get("x-slack-signature", "")
@@ -104,6 +105,7 @@ def verify_slack_event_v1(
         event_kind=event_kind,
         channel_id=channel_id,
         event_time=event_time,
+        captured_at=requested_at,
         payload_digest=hashlib.sha256(body).hexdigest(),
     )
 
@@ -118,7 +120,7 @@ def capture_verified_slack_event_v1(
     current_authority: Callable[[], SlackInstallationAuthorityV1],
     objects: RawObjectStore,
     broker: RawBroker,
-) -> RawCustodyReceiptV2:
+) -> RawCustodyReceiptV3:
     if current_authority() != authority:
         raise SlackAcquisitionError("Slack installation authority changed before event custody")
     verified = verify_slack_event_v1(
@@ -140,18 +142,19 @@ def capture_verified_slack_event_v1(
         sort_keys=True,
         separators=(",", ":"),
     ).encode()
-    command = RawCaptureCommandV2(
+    command = RawCaptureCommandV3(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
         connector_installation_id=authority.connector_installation_id,
         installation_generation=authority.installation_generation,
         capture_id=hashlib.sha256(identity).hexdigest()[:32],
+        captured_at=verified.captured_at,
         ingress_kind="slack_event",
         resource_kind="slack_message_event",
         resource_id=f"event/{verified.event_id}",
         stream_name="fyralis.v1.raw.slack",
     )
-    return capture_raw_page_v2(
+    return capture_raw_page_v3(
         command,
         _SlackEventPage(
             installation_generation=authority.installation_generation,
