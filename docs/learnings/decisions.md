@@ -13976,3 +13976,32 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: tests prove exact selected composition, default and non-coordinator fail-closed behavior,
   shutdown wakeup, signal handler installation/restoration before construction, cleanup after run
   and readiness probe, plus all existing CLI, runtime, role and architecture contracts.
+
+## DEC-20261103-542 — Give aggregate Notion projection its own disabled deployment authority
+
+- Status: accepted for the provider-free C17-backbone-notion-helm-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Target-cluster network,
+  IAM, Secret delivery, provider access, production operation, route release and Think remain
+  unapproved.
+- Context: normalized Evidence delivery and aggregate Notion projection share the coordinator
+  process lifecycle but require independent Kafka groups, scaling and restart. The aggregate path
+  also reads raw acquisition custody and writes document/Object state that the ordinary
+  Evidence-coordinator database principal intentionally cannot access. Reusing one pod or grant
+  would either couple the polling loops or broaden the singleton coordinator's authority.
+- Decision: render `notion-aggregate` as a distinct disabled Kubernetes workload and service
+  account that executes `fyralis role run evidence-coordinator` with the exact aggregate selector.
+  Keep source intake, route release and Think false for this workload regardless of global gates.
+  Expose only its strict secure Kafka/S3 coordinates and workload-scoped database, raw-transport
+  and S3 SDK credential references. Add a separate `notion-aggregate` database principal with
+  exact current Notion installation/authority/custody reads and aggregate document/Object writes;
+  do not broaden `evidence-coordinator`. Retain the default-deny NetworkPolicy until concrete
+  target-cluster destinations and identity delivery are approved.
+- Consequences: the intended process can be supervised independently without adding an application
+  runtime role or second command. Disabled defaults construct nothing and expose no secrets. An
+  enabled render is still deliberately non-operational under default-deny egress, so it cannot be
+  mistaken for target-cluster or production qualification. Cloud workload identity may later
+  replace the exact S3 Secret refs only through a separately reviewed deployment contract.
+- Evidence: pinned Helm render/mutation tests prove exact command, environment, secret, workload,
+  resource, probe and identity isolation. Database policy contracts plus disposable PostgreSQL
+  prove source/Object writes and tenant-filtered Notion reads while Jira, Memory, code retrieval,
+  installation mutation and deletion remain denied.

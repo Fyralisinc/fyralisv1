@@ -75,6 +75,7 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
         "pollBackfill",
         "rawNormalizer",
         "evidenceCoordinator",
+        "notionAggregate",
         "identityRepairRedrive",
         "assimilation",
         "reconciliation",
@@ -101,6 +102,30 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
     assert validation["helmVersion"] == EXPECTED_HELM_VERSION
     assert validation["archiveSha256"]
     assert validation["binarySha256"]
+
+    notion = values["roles"]["notionAggregate"]
+    assert notion["enabled"] is False
+    assert notion["replicas"] == 0
+    assert notion["databaseConnectionsPerPod"] == 1
+    assert notion["runtime"] == {
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "consumerGroupId": "fyralis-notion-aggregate-v1",
+        "databaseConnectTimeoutSeconds": 10,
+    }
+    assert "notionAggregate" in schema["properties"]["roles"]["required"]
+    assert schema["properties"]["roles"]["properties"]["notionAggregate"] == {
+        "$ref": "#/$defs/notionAggregateRole"
+    }
 
 
 def test_chart_source_has_no_override_escape_hatch_or_donor_reference() -> None:
@@ -132,6 +157,39 @@ def test_chart_source_has_no_override_escape_hatch_or_donor_reference() -> None:
     ):
         assert forbidden not in lowered
     assert "standalone think" not in lowered
+
+
+def test_notion_aggregate_chart_contract_is_explicit_and_uses_no_provider_or_model_secret() -> None:
+    deployments = (CHART / "templates" / "deployments.yaml").read_text(encoding="utf-8")
+
+    assert '"key" "notionAggregate"' in deployments
+    assert '"name" "notion-aggregate"' in deployments
+    assert '"commandRole" "evidence-coordinator"' in deployments
+    assert 'value: "notion-aggregate"' in deployments
+    for name in (
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD",
+        "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS",
+        "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL",
+        "FYRALIS_RAW_KAFKA_SASL_MECHANISM",
+        "FYRALIS_RAW_KAFKA_SASL_USERNAME",
+        "FYRALIS_NOTION_AGGREGATE_CONSUMER_GROUP_ID",
+        "FYRALIS_RAW_S3_BUCKET",
+        "FYRALIS_RAW_S3_ENDPOINT_URL",
+        "FYRALIS_RAW_S3_REGION",
+        "FYRALIS_RAW_S3_ADDRESSING_STYLE",
+        "FYRALIS_RAW_S3_RETENTION_CLASS",
+        "FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION",
+        "FYRALIS_RAW_S3_KMS_KEY_ID",
+        "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+    ):
+        assert name in deployments
+    assert "FYRALIS_DATABASE_URL" in deployments
+    assert "FYRALIS_RAW_TRANSPORT_CREDENTIAL" in deployments
+    notion_definition = deployments.split('"key" "notionAggregate"', 1)[1].split(
+        '"key" "identityRepairRedrive"', 1
+    )[0]
+    assert "FYRALIS_SOURCE_CREDENTIAL" not in notion_definition
+    assert "FYRALIS_MODEL_CREDENTIAL" not in notion_definition
 
 
 def test_deployment_check_rejects_manifest_changed_during_validation(
@@ -215,7 +273,7 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
         for doc in documents
         if doc["kind"] == "Deployment"
     }
-    assert set(deployments) == {role.value for role in RuntimeRole}
+    assert set(deployments) == {role.value for role in RuntimeRole} | {"notion-aggregate"}
     assert all(doc["spec"]["replicas"] == 1 for doc in deployments.values())
     assert "think" not in deployments
     assert {
@@ -239,9 +297,22 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
         }
         if any(item["name"] == "FYRALIS_DATABASE_URL" for item in container["env"]):
             secret_classes.add(CredentialClass.DATABASE.value)
-        assert secret_classes == {
-            credential.value for credential in ROLE_SPECS[RuntimeRole(role)].credentials
-        }
+        if role == "notion-aggregate":
+            assert secret_classes == {"database", "raw_transport"}
+            by_name = {item["name"]: item for item in container["env"]}
+            assert container["command"] == ["fyralis", "role", "run", "evidence-coordinator"]
+            assert by_name["FYRALIS_ROLE"]["value"] == "evidence-coordinator"
+            assert by_name["FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD"]["value"] == ("notion-aggregate")
+            assert {
+                "AWS_ACCESS_KEY_ID",
+                "AWS_SECRET_ACCESS_KEY",
+            }.issubset(by_name)
+            assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+            assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+        else:
+            assert secret_classes == {
+                credential.value for credential in ROLE_SPECS[RuntimeRole(role)].credentials
+            }
 
     assert not any(doc["kind"] == "Job" for doc in documents)
     assert (
@@ -300,7 +371,7 @@ def test_default_render_has_no_pods_secrets_jobs_or_autoscalers(tmp_path: Path) 
 
     assert validate_rendered_documents(documents) == []
     deployments = [document for document in documents if document["kind"] == "Deployment"]
-    assert len(deployments) == len(RuntimeRole)
+    assert len(deployments) == len(RuntimeRole) + 1
     assert all(document["spec"]["replicas"] == 0 for document in deployments)
     assert not any(
         document["kind"] in {"Job", "HorizontalPodAutoscaler", "PodDisruptionBudget"}
@@ -330,7 +401,12 @@ def test_intake_and_think_switches_leave_drain_and_storage_placements_independen
         if document["kind"] == "Deployment"
     }
     stopped = {"webhook-api", "poll-backfill", "assimilation", "reconciliation"}
-    draining = {"raw-normalizer", "evidence-coordinator", "identity-repair-redrive"}
+    draining = {
+        "raw-normalizer",
+        "evidence-coordinator",
+        "notion-aggregate",
+        "identity-repair-redrive",
+    }
     assert {role for role, item in deployments.items() if item["spec"]["replicas"] == 0} == stopped
     assert {role for role, item in deployments.items() if item["spec"]["replicas"] == 1} == draining
     scaled_roles = {
@@ -356,6 +432,36 @@ def test_intake_and_think_switches_leave_drain_and_storage_placements_independen
         {"image": {"digest": "latest"}},
         {"roles": {"assimilation": {"extraEnv": []}}},
         {"roles": {"assimilation": {"resources": {"requests": {"cpu": "banana"}}}}},
+        {
+            "roles": {
+                "notionAggregate": {
+                    "enabled": True,
+                    "runtime": {
+                        "rawKafkaSecurityProtocol": "SASL_SSL",
+                        "rawKafkaSaslUsername": "",
+                    },
+                }
+            }
+        },
+        {
+            "roles": {
+                "notionAggregate": {
+                    "enabled": True,
+                    "runtime": {"rawS3EndpointUrl": "http://s3.internal"},
+                }
+            }
+        },
+        {
+            "roles": {
+                "notionAggregate": {
+                    "enabled": True,
+                    "runtime": {
+                        "rawS3ServerSideEncryption": "aws:kms",
+                        "rawS3KmsKeyId": "",
+                    },
+                }
+            }
+        },
     ],
 )
 def test_helm_schema_rejects_unknown_and_mutable_values(
@@ -449,6 +555,77 @@ def test_deployment_validator_rejects_cross_role_model_credentials() -> None:
 
     violations = validate_rendered_documents(tampered)
     assert any("webhook-api" in violation and "credential" in violation for violation in violations)
+
+
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_deployment_validator_rejects_notion_workload_substitution() -> None:
+    rendered = render_chart(Path(os.environ["FYRALIS_HELM"]), CHART, ALL_ROLES)
+    original = parse_rendered_documents(rendered)
+    cases: list[list[dict[str, object]]] = []
+
+    wrong_selector = deepcopy(original)
+    notion = next(
+        item
+        for item in wrong_selector
+        if item["kind"] == "Deployment"
+        and item["metadata"]["labels"]["fyralis.io/role"] == "notion-aggregate"
+    )
+    environment = notion["spec"]["template"]["spec"]["containers"][0]["env"]
+    next(item for item in environment if item["name"] == "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD")[
+        "value"
+    ] = "normalized-delivery"
+    cases.append(wrong_selector)
+
+    wrong_command = deepcopy(original)
+    notion = next(
+        item
+        for item in wrong_command
+        if item["kind"] == "Deployment"
+        and item["metadata"]["labels"]["fyralis.io/role"] == "notion-aggregate"
+    )
+    notion["spec"]["template"]["spec"]["containers"][0]["command"][-1] = "notion-aggregate"
+    cases.append(wrong_command)
+
+    source_secret = deepcopy(original)
+    notion = next(
+        item
+        for item in source_secret
+        if item["kind"] == "Deployment"
+        and item["metadata"]["labels"]["fyralis.io/role"] == "notion-aggregate"
+    )
+    notion["spec"]["template"]["spec"]["containers"][0]["env"].append(
+        {
+            "name": "FYRALIS_SOURCE_CREDENTIAL",
+            "valueFrom": {"secretKeyRef": {"name": "forbidden-source", "key": "credential"}},
+        }
+    )
+    cases.append(source_secret)
+
+    for documents in cases:
+        violations = validate_rendered_documents(documents)
+        assert any("notion-aggregate" in violation for violation in violations)
+
+
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_notion_ssl_transport_does_not_receive_an_unused_kafka_secret(tmp_path: Path) -> None:
+    values = _json(ALL_ROLES)
+    runtime = values["roles"]["notionAggregate"]["runtime"]
+    runtime["rawKafkaSecurityProtocol"] = "SSL"
+    runtime["rawKafkaSaslUsername"] = ""
+    rendered = render_chart(
+        Path(os.environ["FYRALIS_HELM"]), CHART, _write_values(tmp_path, values)
+    )
+    documents = parse_rendered_documents(rendered)
+
+    assert validate_rendered_documents(documents) == []
+    notion = next(
+        item
+        for item in documents
+        if item["kind"] == "Deployment"
+        and item["metadata"]["labels"]["fyralis.io/role"] == "notion-aggregate"
+    )
+    names = {item["name"] for item in notion["spec"]["template"]["spec"]["containers"][0]["env"]}
+    assert "FYRALIS_RAW_TRANSPORT_CREDENTIAL" not in names
 
 
 @pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")

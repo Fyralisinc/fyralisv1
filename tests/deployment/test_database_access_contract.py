@@ -62,6 +62,55 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
         "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
     }
+    assert policy["principals"]["notion-aggregate"] == {
+        "database": ["CONNECT"],
+        "tables": {},
+        "table_overrides": {
+            "connector_runtime.ingestion_installations": ["SELECT"],
+            "connector_runtime.notion_installation_authorities": ["SELECT"],
+            "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
+            "connector_runtime.raw_capture_attempts": ["SELECT"],
+            "evidence.document_catalog_versions": ["SELECT", "INSERT", "UPDATE"],
+            "evidence.document_entitlement_acl_entries": ["SELECT", "INSERT"],
+            "evidence.document_entitlement_heads": ["SELECT", "INSERT", "UPDATE"],
+            "evidence.document_entitlement_receipts": ["SELECT", "INSERT"],
+            "evidence.document_entitlement_transitions": ["SELECT", "INSERT"],
+            "evidence.document_entitlement_versions": ["SELECT", "INSERT", "UPDATE"],
+            "evidence.document_head_transitions": ["SELECT", "INSERT"],
+            "evidence.document_heads": ["SELECT", "INSERT", "UPDATE"],
+            "evidence.document_ingest_receipts": ["SELECT", "INSERT"],
+            "evidence.document_revision_attributes": ["SELECT", "INSERT"],
+            "evidence.document_revision_sections": ["SELECT", "INSERT"],
+            "evidence.document_revisions": ["SELECT", "INSERT"],
+            "evidence.document_route_members": ["SELECT", "INSERT"],
+            "evidence.document_route_outbox": ["SELECT", "INSERT"],
+            "evidence.items": ["SELECT", "INSERT"],
+            "evidence.route_outbox": ["SELECT", "INSERT"],
+            "evidence.source_descriptors": ["SELECT", "INSERT"],
+            "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
+            "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
+            "objects.binding_sequences": ["SELECT", "INSERT", "UPDATE"],
+            "objects.current_evidence_bindings": ["SELECT", "INSERT", "UPDATE"],
+            "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
+            "objects.evidence_binding_objects": ["SELECT", "INSERT"],
+            "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
+            "objects.object_aliases": ["SELECT"],
+            "objects.object_command_receipts": ["SELECT", "INSERT"],
+            "objects.object_merges": ["SELECT"],
+            "objects.object_outbox": ["INSERT"],
+            "objects.object_source_refs": ["SELECT", "INSERT"],
+            "objects.objects": ["SELECT", "INSERT"],
+            "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"],
+        },
+        "sequences": {},
+        "functions": {"evidence": ["EXECUTE"]},
+        "search_path": ["pg_catalog"],
+    }
+    assert "memory" not in policy["principals"]["notion-aggregate"]["tables"]
+    assert not any(
+        name.startswith("retrieval.")
+        for name in policy["principals"]["notion-aggregate"]["table_overrides"]
+    )
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
     assert policy["principals"]["identity-repair-redrive"]["table_overrides"] == {
         "evidence.evidence_authorization_heads": ["SELECT", "UPDATE"],

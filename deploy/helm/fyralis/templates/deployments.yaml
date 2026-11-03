@@ -1,25 +1,29 @@
 {{- $roles := list
-  (dict "key" "webhookApi" "name" "webhook-api" "gate" "sourceIntake" "think" false "secrets" (list
+  (dict "key" "webhookApi" "name" "webhook-api" "commandRole" "webhook-api" "gate" "sourceIntake" "think" false "secrets" (list
     (dict "env" "FYRALIS_SOURCE_CREDENTIAL" "suffix" "source" "key" "credential")
     (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
     (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")))
-  (dict "key" "pollBackfill" "name" "poll-backfill" "gate" "sourceIntake" "think" false "secrets" (list
+  (dict "key" "pollBackfill" "name" "poll-backfill" "commandRole" "poll-backfill" "gate" "sourceIntake" "think" false "secrets" (list
     (dict "env" "FYRALIS_SOURCE_CREDENTIAL" "suffix" "source" "key" "credential")
     (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
     (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")))
-  (dict "key" "rawNormalizer" "name" "raw-normalizer" "gate" "none" "think" false "secrets" (list
+  (dict "key" "rawNormalizer" "name" "raw-normalizer" "commandRole" "raw-normalizer" "gate" "none" "think" false "secrets" (list
     (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
     (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")
     (dict "env" "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL" "suffix" "normalized-transport" "key" "credential")))
-  (dict "key" "evidenceCoordinator" "name" "evidence-coordinator" "gate" "none" "think" false "secrets" (list
+  (dict "key" "evidenceCoordinator" "name" "evidence-coordinator" "commandRole" "evidence-coordinator" "gate" "none" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL" "suffix" "normalized-transport" "key" "credential")))
-  (dict "key" "identityRepairRedrive" "name" "identity-repair-redrive" "gate" "none" "think" false "secrets" (list
+  (dict "key" "notionAggregate" "name" "notion-aggregate" "commandRole" "evidence-coordinator" "gate" "none" "think" false "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
+    (dict "env" "AWS_ACCESS_KEY_ID" "suffix" "raw-custody" "key" "access-key-id")
+    (dict "env" "AWS_SECRET_ACCESS_KEY" "suffix" "raw-custody" "key" "secret-access-key")))
+  (dict "key" "identityRepairRedrive" "name" "identity-repair-redrive" "commandRole" "identity-repair-redrive" "gate" "none" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")))
-  (dict "key" "assimilation" "name" "assimilation" "gate" "think" "think" true "secrets" (list
+  (dict "key" "assimilation" "name" "assimilation" "commandRole" "assimilation" "gate" "think" "think" true "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "FYRALIS_MODEL_CREDENTIAL" "suffix" "model" "key" "credential")))
-  (dict "key" "reconciliation" "name" "reconciliation" "gate" "think" "think" true "secrets" (list
+  (dict "key" "reconciliation" "name" "reconciliation" "commandRole" "reconciliation" "gate" "think" "think" true "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "FYRALIS_MODEL_CREDENTIAL" "suffix" "model" "key" "credential")))
 -}}
@@ -69,22 +73,60 @@ spec:
         - name: {{ $role.name }}
           image: {{ printf "%s@%s" $.Values.image.repository $.Values.image.digest | quote }}
           imagePullPolicy: IfNotPresent
-          command: ["fyralis", "role", "run", {{ $role.name | quote }}]
+          command: ["fyralis", "role", "run", {{ $role.commandRole | quote }}]
           env:
             - name: FYRALIS_ROLE
-              value: {{ $role.name | quote }}
+              value: {{ $role.commandRole | quote }}
             - name: FYRALIS_RELEASE_VERSION
               value: {{ $.Chart.AppVersion | quote }}
             - name: FYRALIS_ROLE_ENABLED
               value: {{ $config.enabled | quote }}
             - name: FYRALIS_SOURCE_INTAKE_ENABLED
-              value: {{ $.Values.gates.sourceIntake | quote }}
+              value: {{ ternary false $.Values.gates.sourceIntake (eq $role.name "notion-aggregate") | quote }}
             - name: FYRALIS_ROUTE_RELEASE_ENABLED
-              value: {{ $.Values.gates.routeRelease | quote }}
+              value: {{ ternary false $.Values.gates.routeRelease (eq $role.name "notion-aggregate") | quote }}
             - name: FYRALIS_THINK_ENABLED
-              value: {{ $.Values.gates.think | quote }}
+              value: {{ ternary false $.Values.gates.think (eq $role.name "notion-aggregate") | quote }}
             - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
               value: {{ $config.databaseConnectionsPerPod | quote }}
+            {{- if eq $role.name "notion-aggregate" }}
+            - name: FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD
+              value: "notion-aggregate"
+            - name: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ $config.runtime.rawKafkaBootstrapServers | quote }}
+            - name: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+              value: {{ $config.runtime.rawKafkaSecurityProtocol | quote }}
+            - name: FYRALIS_RAW_KAFKA_SASL_MECHANISM
+              value: {{ $config.runtime.rawKafkaSaslMechanism | quote }}
+            {{- if $config.runtime.rawKafkaSaslUsername }}
+            - name: FYRALIS_RAW_KAFKA_SASL_USERNAME
+              value: {{ $config.runtime.rawKafkaSaslUsername | quote }}
+            {{- end }}
+            - name: FYRALIS_NOTION_AGGREGATE_CONSUMER_GROUP_ID
+              value: {{ $config.runtime.consumerGroupId | quote }}
+            - name: FYRALIS_RAW_S3_BUCKET
+              value: {{ $config.runtime.rawS3Bucket | quote }}
+            {{- if $config.runtime.rawS3EndpointUrl }}
+            - name: FYRALIS_RAW_S3_ENDPOINT_URL
+              value: {{ $config.runtime.rawS3EndpointUrl | quote }}
+            {{- end }}
+            - name: FYRALIS_RAW_S3_REGION
+              value: {{ $config.runtime.rawS3Region | quote }}
+            - name: FYRALIS_RAW_S3_ADDRESSING_STYLE
+              value: {{ $config.runtime.rawS3AddressingStyle | quote }}
+            - name: FYRALIS_RAW_S3_RETENTION_CLASS
+              value: {{ $config.runtime.rawS3RetentionClass | quote }}
+            {{- if $config.runtime.rawS3ServerSideEncryption }}
+            - name: FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION
+              value: {{ $config.runtime.rawS3ServerSideEncryption | quote }}
+            {{- end }}
+            {{- if $config.runtime.rawS3KmsKeyId }}
+            - name: FYRALIS_RAW_S3_KMS_KEY_ID
+              value: {{ $config.runtime.rawS3KmsKeyId | quote }}
+            {{- end }}
+            - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
+              value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
+            {{- end }}
             {{- if $active }}
             {{- range $secret := $role.secrets }}
             - name: {{ $secret.env }}
@@ -92,6 +134,13 @@ spec:
                 secretKeyRef:
                   name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" (printf "%s-%s" $role.name $secret.suffix)) }}
                   key: {{ $secret.key }}
+            {{- end }}
+            {{- if and (eq $role.name "notion-aggregate") (eq $config.runtime.rawKafkaSecurityProtocol "SASL_SSL") }}
+            - name: FYRALIS_RAW_TRANSPORT_CREDENTIAL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" "notion-aggregate-raw-transport") }}
+                  key: credential
             {{- end }}
             {{- end }}
           securityContext:
@@ -103,21 +152,21 @@ spec:
             {{- toYaml $config.resources | nindent 12 }}
           startupProbe:
             exec:
-              command: ["fyralis", "role", "probe", {{ $role.name | quote }}, "live"]
+              command: ["fyralis", "role", "probe", {{ $role.commandRole | quote }}, "live"]
             initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
             failureThreshold: {{ $config.probes.failureThreshold }}
           livenessProbe:
             exec:
-              command: ["fyralis", "role", "probe", {{ $role.name | quote }}, "live"]
+              command: ["fyralis", "role", "probe", {{ $role.commandRole | quote }}, "live"]
             initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
             failureThreshold: {{ $config.probes.failureThreshold }}
           readinessProbe:
             exec:
-              command: ["fyralis", "role", "probe", {{ $role.name | quote }}, "ready"]
+              command: ["fyralis", "role", "probe", {{ $role.commandRole | quote }}, "ready"]
             initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}

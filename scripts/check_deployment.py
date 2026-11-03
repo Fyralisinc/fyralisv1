@@ -59,6 +59,32 @@ _PLAIN_ENV = {
     "FYRALIS_THINK_ENABLED",
     "FYRALIS_DATABASE_CONNECTIONS_PER_POD",
 }
+_NOTION_AGGREGATE_WORKLOAD = "notion-aggregate"
+_DEPLOYMENT_NAMES = {role.value for role in RuntimeRole} | {_NOTION_AGGREGATE_WORKLOAD}
+_NOTION_REQUIRED_RUNTIME_ENV = {
+    "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "notion-aggregate",
+    "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": None,
+    "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL": None,
+    "FYRALIS_RAW_KAFKA_SASL_MECHANISM": None,
+    "FYRALIS_NOTION_AGGREGATE_CONSUMER_GROUP_ID": None,
+    "FYRALIS_RAW_S3_BUCKET": None,
+    "FYRALIS_RAW_S3_REGION": None,
+    "FYRALIS_RAW_S3_ADDRESSING_STYLE": None,
+    "FYRALIS_RAW_S3_RETENTION_CLASS": None,
+    "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS": None,
+}
+_NOTION_OPTIONAL_RUNTIME_ENV = {
+    "FYRALIS_RAW_KAFKA_SASL_USERNAME",
+    "FYRALIS_RAW_S3_ENDPOINT_URL",
+    "FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION",
+    "FYRALIS_RAW_S3_KMS_KEY_ID",
+}
+_NOTION_SECRET_ENV = {
+    "FYRALIS_DATABASE_URL": ("database", "database-url"),
+    "FYRALIS_RAW_TRANSPORT_CREDENTIAL": ("raw-transport", "credential"),
+    "AWS_ACCESS_KEY_ID": ("raw-custody", "access-key-id"),
+    "AWS_SECRET_ACCESS_KEY": ("raw-custody", "secret-access-key"),
+}
 
 
 def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
@@ -157,7 +183,7 @@ def migration_attempt_documents(
     """Return only one explicit migration attempt after proving all workloads are stopped."""
 
     deployments = [item for item in documents if item.get("kind") == "Deployment"]
-    if len(deployments) != len(RuntimeRole) or any(
+    if len(deployments) != len(_DEPLOYMENT_NAMES) or any(
         item.get("spec", {}).get("replicas") != 0 for item in deployments
     ):
         raise ValueError("migration attempts require every Fyralis workload at zero replicas")
@@ -297,6 +323,267 @@ def _pod_spec(document: dict[str, Any]) -> dict[str, Any] | None:
 def _credential_classes(environment: list[dict[str, Any]]) -> set[CredentialClass]:
     by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
     return {credential for credential, variable in _SECRET_ENV.items() if variable in by_name}
+
+
+def _validate_notion_aggregate_deployment(
+    deployment: dict[str, Any],
+    service_account: dict[str, Any] | None,
+    network_policy: dict[str, Any] | None,
+    *,
+    release_name: str | None,
+) -> tuple[list[str], str | None]:
+    """Validate the one independent Notion aggregate workload without making it a runtime role."""
+
+    role = _NOTION_AGGREGATE_WORKLOAD
+    violations: list[str] = []
+    labels = _labels(deployment)
+    if labels.get("app.kubernetes.io/version") != __version__:
+        violations.append(f"{role} does not bind the release version label")
+    if labels.get("fyralis.io/think-bearing") != "false":
+        violations.append(f"{role} has an incorrect Think-bearing label")
+    specification = deployment.get("spec", {})
+    if not isinstance(specification, dict) or set(specification) != {
+        "replicas",
+        "selector",
+        "template",
+    }:
+        violations.append(f"{role} Deployment spec contains unapproved controls")
+    replicas = specification.get("replicas") if isinstance(specification, dict) else None
+    if not _bounded_integer(replicas, minimum=0, maximum=100):
+        violations.append(f"{role} has an invalid replica count")
+    template = specification.get("template") if isinstance(specification, dict) else None
+    if not isinstance(template, dict) or set(template) != {"metadata", "spec"}:
+        violations.append(f"{role} Pod template contains unapproved fields")
+    pod = _pod_spec(deployment)
+    if pod is None:
+        return [*violations, f"{role} has no valid PodSpec"], None
+    if set(pod) != {
+        "serviceAccountName",
+        "automountServiceAccountToken",
+        "terminationGracePeriodSeconds",
+        "securityContext",
+        "containers",
+    }:
+        violations.append(f"{role} PodSpec contains an unapproved field")
+    if pod.get("terminationGracePeriodSeconds") != 30:
+        violations.append(f"{role} termination grace period is not exact")
+    template_metadata = template.get("metadata") if isinstance(template, dict) else None
+    pod_labels = template_metadata.get("labels") if isinstance(template_metadata, dict) else None
+    if not isinstance(template_metadata, dict) or set(template_metadata) != {"labels"}:
+        violations.append(f"{role} Pod template metadata is not exact")
+    if release_name is not None:
+        expected_pod_labels = {
+            **_selector_labels(release_name, role),
+            "app.kubernetes.io/version": __version__,
+            "fyralis.io/think-bearing": "false",
+        }
+        if pod_labels != expected_pod_labels:
+            violations.append(f"{role} Pod labels do not match its release identity")
+        expected_selector = {"matchLabels": _selector_labels(release_name, role)}
+        if specification.get("selector") != expected_selector:
+            violations.append(f"{role} Deployment selector is not bound to its workload")
+    containers = pod.get("containers")
+    if not isinstance(containers, list) or len(containers) != 1:
+        return [*violations, f"{role} must have exactly one container"], None
+    container = cast(dict[str, Any], containers[0])
+    if set(container) != {
+        "name",
+        "image",
+        "imagePullPolicy",
+        "command",
+        "env",
+        "securityContext",
+        "resources",
+        "startupProbe",
+        "livenessProbe",
+        "readinessProbe",
+    }:
+        violations.append(f"{role} container contains an unapproved field")
+    if container.get("name") != role or container.get("imagePullPolicy") != "IfNotPresent":
+        violations.append(f"{role} container identity is not exact")
+    if container.get("command") != ["fyralis", "role", "run", "evidence-coordinator"]:
+        violations.append(f"{role} command does not use the approved coordinator lifecycle")
+    image = container.get("image")
+    valid_image = image if isinstance(image, str) and _IMAGE.fullmatch(image) is not None else None
+    if valid_image is None:
+        violations.append(f"{role} image is not the approved digest reference")
+
+    environment = container.get("env")
+    if not isinstance(environment, list) or any(not isinstance(item, dict) for item in environment):
+        violations.append(f"{role} environment is not explicit")
+        environment = []
+    names = [item.get("name") for item in environment if isinstance(item, dict)]
+    if len(names) != len(set(names)):
+        violations.append(f"{role} repeats an environment variable")
+    by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
+    allowed_plain = _PLAIN_ENV | set(_NOTION_REQUIRED_RUNTIME_ENV) | _NOTION_OPTIONAL_RUNTIME_ENV
+    allowed = allowed_plain | set(_NOTION_SECRET_ENV)
+    unknown = set(names) - allowed
+    if unknown:
+        violations.append(f"{role} has unapproved environment variables: {unknown}")
+    expected_base = {
+        "FYRALIS_ROLE": "evidence-coordinator",
+        "FYRALIS_RELEASE_VERSION": __version__,
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": "1",
+    }
+    for name, value in expected_base.items():
+        if by_name.get(name, {}).get("value") != value:
+            violations.append(f"{role} has an invalid {name} value")
+    for name in (
+        "FYRALIS_ROLE_ENABLED",
+        "FYRALIS_SOURCE_INTAKE_ENABLED",
+        "FYRALIS_ROUTE_RELEASE_ENABLED",
+        "FYRALIS_THINK_ENABLED",
+    ):
+        if by_name.get(name, {}).get("value") not in {"true", "false"}:
+            violations.append(f"{role} has a noncanonical {name} value")
+    for name, fixed in _NOTION_REQUIRED_RUNTIME_ENV.items():
+        item = by_name.get(name, {})
+        setting_value = item.get("value")
+        if set(item) != {"name", "value"} or not isinstance(setting_value, str):
+            violations.append(f"{role} has a malformed required setting {name}")
+        elif fixed is not None and setting_value != fixed:
+            violations.append(f"{role} has an invalid {name} value")
+    for name in allowed_plain:
+        plain_item = by_name.get(name)
+        if plain_item is not None and (
+            set(plain_item) != {"name", "value"} or "valueFrom" in plain_item
+        ):
+            violations.append(f"{role} has a malformed plain setting {name}")
+
+    active = _bounded_integer(replicas, minimum=1, maximum=100)
+    enabled = by_name.get("FYRALIS_ROLE_ENABLED", {}).get("value")
+    if active and enabled != "true":
+        violations.append(f"{role} is active while its workload switch is off")
+    if by_name.get("FYRALIS_SOURCE_INTAKE_ENABLED", {}).get("value") != "false":
+        violations.append(f"{role} must not enable source acquisition")
+    if by_name.get("FYRALIS_ROUTE_RELEASE_ENABLED", {}).get("value") != "false":
+        violations.append(f"{role} must keep route release disabled")
+    if by_name.get("FYRALIS_THINK_ENABLED", {}).get("value") != "false":
+        violations.append(f"{role} must keep Think disabled")
+    if active:
+        for name in _NOTION_REQUIRED_RUNTIME_ENV:
+            runtime_value = by_name.get(name, {}).get("value")
+            if not isinstance(runtime_value, str) or not runtime_value:
+                violations.append(f"{role} active runtime setting {name} is empty")
+        if by_name.get("FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL", {}).get("value") not in {
+            "SSL",
+            "SASL_SSL",
+        }:
+            violations.append(f"{role} Kafka transport is not encrypted")
+        if by_name.get("FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL", {}).get(
+            "value"
+        ) == "SASL_SSL" and not by_name.get("FYRALIS_RAW_KAFKA_SASL_USERNAME", {}).get("value"):
+            violations.append(f"{role} SASL transport lacks a username")
+        endpoint = by_name.get("FYRALIS_RAW_S3_ENDPOINT_URL", {}).get("value")
+        if endpoint is not None and (
+            not isinstance(endpoint, str) or not endpoint.startswith("https://")
+        ):
+            violations.append(f"{role} S3 endpoint is not HTTPS")
+        encryption = by_name.get("FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION", {}).get("value")
+        key_id = by_name.get("FYRALIS_RAW_S3_KMS_KEY_ID", {}).get("value")
+        if (encryption == "aws:kms") != (isinstance(key_id, str) and bool(key_id)):
+            violations.append(f"{role} S3 KMS configuration is incoherent")
+    expected_secret_names = (
+        {
+            name
+            for name in _NOTION_SECRET_ENV
+            if name != "FYRALIS_RAW_TRANSPORT_CREDENTIAL"
+            or by_name.get("FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL", {}).get("value") == "SASL_SSL"
+        }
+        if active
+        else set()
+    )
+    actual_secret_names = {
+        name for name in names if isinstance(name, str) and "valueFrom" in by_name.get(name, {})
+    }
+    if actual_secret_names != expected_secret_names:
+        violations.append(f"{role} credential exposure does not match its workload policy")
+    for name in expected_secret_names:
+        item = by_name[name]
+        reference = item.get("valueFrom", {}).get("secretKeyRef")
+        suffix, key = _NOTION_SECRET_ENV[name]
+        expected_secret = (
+            None if release_name is None else _resource_name(release_name, f"{role}-{suffix}")
+        )
+        if (
+            set(item) != {"name", "valueFrom"}
+            or set(item.get("valueFrom", {})) != {"secretKeyRef"}
+            or not isinstance(reference, dict)
+            or set(reference) != {"name", "key"}
+            or reference.get("name") != expected_secret
+            or reference.get("key") != key
+        ):
+            violations.append(f"{role} credential {name} is not an exact workload-scoped ref")
+
+    if container.get("securityContext") != {
+        "allowPrivilegeEscalation": False,
+        "readOnlyRootFilesystem": True,
+        "capabilities": {"drop": ["ALL"]},
+    }:
+        violations.append(f"{role} container security context is not hardened")
+    violations.extend(_validate_resources(container.get("resources"), role=role))
+    for probe_name, kind in (
+        ("startupProbe", "live"),
+        ("livenessProbe", "live"),
+        ("readinessProbe", "ready"),
+    ):
+        probe = container.get(probe_name)
+        expected = ["fyralis", "role", "probe", "evidence-coordinator", kind]
+        if (
+            not isinstance(probe, dict)
+            or set(probe)
+            != {
+                "exec",
+                "initialDelaySeconds",
+                "periodSeconds",
+                "timeoutSeconds",
+                "failureThreshold",
+            }
+            or probe.get("exec") != {"command": expected}
+        ):
+            violations.append(f"{role} {probe_name} is not the approved exec probe")
+    if pod.get("securityContext") != {
+        "runAsNonRoot": True,
+        "runAsUser": 65532,
+        "runAsGroup": 65532,
+        "fsGroup": 65532,
+        "seccompProfile": {"type": "RuntimeDefault"},
+    }:
+        violations.append(f"{role} Pod security context is not hardened")
+    if pod.get("automountServiceAccountToken") is not False:
+        violations.append(f"{role} mounts a Kubernetes service-account token")
+    expected_account = None if release_name is None else _resource_name(release_name, role)
+    if pod.get("serviceAccountName") != expected_account:
+        violations.append(f"{role} does not use its workload ServiceAccount")
+    if (
+        service_account is None
+        or service_account.get("automountServiceAccountToken") is not False
+        or service_account.get("metadata", {}).get("name") != expected_account
+        or set(service_account)
+        != {
+            "apiVersion",
+            "kind",
+            "metadata",
+            "automountServiceAccountToken",
+        }
+        or set(service_account.get("metadata", {})) != {"name", "labels"}
+    ):
+        violations.append(f"{role} ServiceAccount is absent or contains unapproved authority")
+    policy_spec = {} if network_policy is None else network_policy.get("spec", {})
+    expected_network_selector = (
+        None if release_name is None else {"matchLabels": _selector_labels(release_name, role)}
+    )
+    if (
+        network_policy is None
+        or set(policy_spec) != {"podSelector", "policyTypes", "ingress", "egress"}
+        or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
+        or policy_spec.get("ingress") != []
+        or policy_spec.get("egress") != []
+        or policy_spec.get("podSelector") != expected_network_selector
+    ):
+        violations.append(f"{role} lacks its exact default-deny NetworkPolicy")
+    return violations, valid_image
 
 
 def _cpu_millis(value: object) -> int | None:
@@ -446,7 +733,7 @@ def validate_rendered_documents(
     deployments = {
         _labels(document).get("fyralis.io/role"): document for document in deployment_documents
     }
-    expected_roles = {role.value for role in RuntimeRole}
+    expected_roles = _DEPLOYMENT_NAMES
     if len(deployment_documents) != len(expected_roles) or set(deployments) != expected_roles:
         violations.append("rendered Deployment role inventory does not match the role catalog")
     if "think" in deployments:
@@ -759,6 +1046,18 @@ def validate_rendered_documents(
             violations.append(f"{role.value} lacks a default-deny NetworkPolicy")
         elif policy_spec.get("podSelector") != expected_network_selector:
             violations.append(f"{role.value} NetworkPolicy does not select its Deployment Pods")
+
+    notion_document = deployments.get(_NOTION_AGGREGATE_WORKLOAD)
+    if notion_document is not None:
+        notion_violations, notion_image = _validate_notion_aggregate_deployment(
+            notion_document,
+            service_accounts.get(_NOTION_AGGREGATE_WORKLOAD),
+            network_policies.get(_NOTION_AGGREGATE_WORKLOAD),
+            release_name=release_name,
+        )
+        violations.extend(notion_violations)
+        if notion_image is not None:
+            images.add(notion_image)
 
     if len(gate_values) != 1:
         violations.append("role Deployments do not share one global gate configuration")

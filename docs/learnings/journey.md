@@ -70,7 +70,14 @@ dated journey entries are append-only and preserve what happened, including mist
   The enabled aggregate path now loads exact non-secret Kafka/S3 coordinates and lazy database/raw-
   transport secret callbacks, while a disabled role needs none of them. The local role command can
   now run only the explicitly selected aggregate workload with graceful signal shutdown and probe
-  cleanup. Helm/Kubernetes binding remains absent.
+  cleanup. A separately disabled Helm workload now renders this same command under the distinct
+  `notion-aggregate` pod/service-account identity with exact non-secret Kafka/S3 coordinates,
+  workload-scoped database/Kafka/S3 secret references, bounded resources and exec probes. Its
+  dedicated database principal can read only current Notion installation/authority/custody state
+  and write the document/Object tables exercised by aggregate projection; it cannot read Jira,
+  Memory or retrieval state or mutate installation configuration. The chart retains zero replicas
+  by default, default-deny network egress and false source-intake/route/Think switches, so no
+  cluster workload is operational or production-qualified yet.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26632,3 +26639,48 @@ external Kafka/S3 skip. The 56-test architecture, contract, release and Helm sel
 fourteen Helm renders skip because no pinned Helm executable is configured. Affected-file Ruff and
 strict mypy over 384 source files pass. `todo.md` and `learnings.md` are unchanged because no
 deferral or reusable lesson changed.
+
+## 2026-11-03 — Notion aggregate gained a separately disabled cluster identity
+
+The Helm chart now renders one independent `notion-aggregate` Deployment, ServiceAccount,
+default-deny NetworkPolicy, autoscaler and disruption-budget contract. It runs the existing
+`evidence-coordinator` command with the exact `notion-aggregate` workload selector rather than
+inventing a second application role. Its source-intake, route-release and Think settings are
+always false. Defaults remain disabled at zero replicas and contain no secret references; an
+explicit enabled render receives exact workload-scoped database, Kafka and raw-S3 secret refs plus
+strict secure transport coordinates, resources and probes.
+
+The ordinary Evidence coordinator was deliberately not broadened. A new `notion-aggregate`
+database principal owns only the connector reads and document/Object writes used by the aggregate
+transaction. A disposable PostgreSQL 16/pgvector proof registered a source descriptor and exact
+Document Object through that principal, observed tenant RLS, and denied Jira authority, Memory,
+code retrieval, installation mutation and deletion.
+
+Lifecycle accounting:
+
+- Added: one disabled Notion aggregate Helm workload identity, exact values/schema contract,
+  workload-scoped secret refs, dedicated database principal and rendered/policy/PostgreSQL tests.
+- Modified: deployment validation now recognizes the independent workload while retaining the
+  seven application-role catalog; the packaged database policy digest and release artifact change
+  with the reviewed principal.
+- Superseded: the assumption that a deployed aggregate process could reuse the singleton
+  Evidence-coordinator pod identity and database grant. The command lifecycle remains shared, but
+  runtime and database identities do not.
+- Preserved: the normalized coordinator deployment, application `RuntimeRole` catalog, all
+  migrations and receipts, provider/custody formats, local command, disabled defaults and every
+  external production gate.
+- Retired or deleted: nothing; no compatibility, dual-run or alternate deployment path exists.
+- No change: Notion provider access, live credentials, source acquisition, ACL synchronization,
+  route release, models or Think.
+- Remaining: target-cluster Kafka/S3/PostgreSQL egress selectors, DNS/CNI behavior, Secret delivery,
+  cloud/workload identity and recovery must be selected and qualified before replicas may be
+  enabled. The current default-deny policy intentionally makes the rendered workload inert.
+
+Pinned Helm 3.21.4 renders and validates all chart mutations: 23 Helm contract tests pass. Four
+database policy contracts and three disposable PostgreSQL role tests pass. The relevant deployment
+and Notion runtime run has 175 passes, 11 explicit external PostgreSQL skips, and three known
+baseline failures: the isolated wheel test lacks installed runtime dependencies, while two upgrade
+recovery tests still expect a 99-object migration inventory although the unchanged current bundle
+contains 103. Affected-file Ruff, strict mypy and `git diff --check` pass. `learnings.md` is
+unchanged because the boundary applies existing isolation lessons rather than adding a reusable
+one.

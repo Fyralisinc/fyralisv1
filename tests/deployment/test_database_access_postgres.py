@@ -17,6 +17,7 @@ from fyralis.app.database_access import (
 from fyralis.app.migrations import apply_migrations
 from fyralis.evidence import EvidenceLedger, RouteReadinessPolicy
 from fyralis.foundation import TenantId
+from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest, SourceReferenceInput
 from tests.evidence.conftest import candidate, source_descriptor
 
 
@@ -308,6 +309,51 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 _fails(coordinator, "UPDATE evidence.route_readiness SET current_decision = NULL")
                 _fails(coordinator, "SELECT * FROM memory.propositions")
                 _fails(coordinator, "SELECT * FROM retrieval.code_chunks")
+
+            def notion_connect() -> psycopg.Connection[tuple[object, ...]]:
+                connection = psycopg.connect(
+                    database_url,
+                    user=roles["notion-aggregate"],
+                    password=passwords["notion-aggregate"],
+                )
+                connection.execute("SELECT set_config('fyralis.tenant_id', 'tenant-policy', false)")
+                connection.commit()
+                return connection
+
+            notion_ledger = EvidenceLedger(notion_connect)
+            notion_ledger.register_source(
+                source_descriptor(TenantId("tenant-policy"), "notion:policy")
+            )
+            registered = ObjectRegistry(notion_connect, notion_ledger).register(
+                RegisterObjectRequest(
+                    tenant_id=TenantId("tenant-policy"),
+                    kind=ObjectKind.DOCUMENT,
+                    canonical_name="Policy page",
+                    source_reference=SourceReferenceInput(
+                        source_instance_id="notion:policy",
+                        namespace="notion.page",
+                        value="page-policy",
+                    ),
+                ),
+                "notion-policy-register-page",
+            )
+            assert registered.object.canonical_name == "Policy page"
+            with notion_connect() as notion:
+                assert notion.execute(
+                    "SELECT count(*) FROM connector_runtime.ingestion_installations"
+                ).fetchone() == (4,)
+                assert notion.execute(
+                    "SELECT count(*) FROM connector_runtime.notion_installation_authorities"
+                ).fetchone() == (1,)
+                assert notion.execute(
+                    "SELECT count(*) FROM connector_runtime.notion_single_operator_authorizations"
+                ).fetchone() == (1,)
+                notion.execute("SELECT count(*) FROM connector_runtime.raw_capture_attempts")
+                _fails(notion, "SELECT * FROM connector_runtime.jira_installation_authorities")
+                _fails(notion, "SELECT * FROM memory.propositions")
+                _fails(notion, "SELECT * FROM retrieval.code_chunks")
+                _fails(notion, "UPDATE connector_runtime.ingestion_installations SET paused = true")
+                _fails(notion, "DELETE FROM evidence.source_descriptors")
 
             with psycopg.connect(
                 database_url,
