@@ -1,0 +1,179 @@
+import asyncio
+import hashlib
+from datetime import UTC, datetime
+
+import pytest
+
+from fyralis.connectors.mcp import (
+    McpExecutionV1,
+    McpIngestionError,
+    McpInstallationAuthorityV1,
+    McpToolCallPlanV1,
+    McpToolCatalogV1,
+    McpToolDefinitionV1,
+    capture_mcp_tool_call_v1,
+    deserialize_mcp_exchange_v1,
+    mcp_capture_id_v1,
+)
+from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
+
+
+class _Client:
+    def __init__(self, execution: McpExecutionV1) -> None:
+        self.execution = execution
+        self.calls: list[tuple[str, dict[str, object]]] = []
+
+    async def discover(self) -> McpToolCatalogV1:
+        return self.execution.catalog
+
+    async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
+        self.calls.append((tool_name, arguments))
+        return self.execution
+
+
+def _catalog() -> McpToolCatalogV1:
+    return McpToolCatalogV1(
+        protocol_version="2025-11-25",
+        server_name="fixture",
+        server_version="1.0",
+        tools=(
+            McpToolDefinitionV1(
+                name="read_records",
+                description="Read records",
+                input_schema={
+                    "type": "object",
+                    "properties": {"container": {"type": "string"}},
+                    "required": ["container"],
+                },
+                annotations={"readOnlyHint": True},
+            ),
+        ),
+    )
+
+
+def _authority(**changes: object) -> McpInstallationAuthorityV1:
+    values: dict[str, object] = {
+        "enabled": True,
+        "tenant_id": "tenant-a",
+        "source_instance_id": "fixture:one",
+        "connector_installation_id": "fixture-installation",
+        "installation_generation": 1,
+        "source_type": "slack",
+        "server_url": "https://mcp.example.test/mcp",
+        "credential_reference": "secret://environment/FIXTURE_MCP_TOKEN",
+        "allowed_tool_names": ("read_records",),
+    }
+    values.update(changes)
+    return McpInstallationAuthorityV1(**values)
+
+
+def _plan(authority: McpInstallationAuthorityV1) -> McpToolCallPlanV1:
+    observed = datetime(2026, 11, 3, 8, tzinfo=UTC)
+    arguments = {"container": "C123"}
+    return McpToolCallPlanV1(
+        capture_id=mcp_capture_id_v1(
+            authority,
+            resource_kind="fixture_records",
+            resource_id="container/C123",
+            tool_name="read_records",
+            arguments=arguments,
+            observed_at=observed,
+        ),
+        resource_kind="fixture_records",
+        resource_id="container/C123",
+        raw_stream_name="fyralis.v1.raw.slack",
+        tool_name="read_records",
+        arguments=arguments,
+        observed_at=observed,
+    )
+
+
+def test_mcp_call_is_discovered_bounded_and_custodied_before_publication() -> None:
+    catalog = _catalog()
+    client = _Client(
+        McpExecutionV1(
+            catalog=catalog,
+            result={
+                "content": [{"type": "text", "text": "record one"}],
+                "structuredContent": {"records": [{"id": "one"}]},
+                "isError": False,
+            },
+        )
+    )
+    authority = _authority(expected_tool_catalog_digest=catalog.digest)
+    plan = _plan(authority)
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+
+    receipt = asyncio.run(
+        capture_mcp_tool_call_v1(authority, plan, client, objects=objects, broker=broker)
+    )
+
+    assert client.calls == [("read_records", {"container": "C123"})]
+    raw = objects.read(receipt.custody.object_receipt.object_key)
+    exchange = deserialize_mcp_exchange_v1(raw)
+    assert exchange.tool_catalog_digest == catalog.digest
+    assert exchange.result["structuredContent"] == {"records": [{"id": "one"}]}
+    assert receipt.exchange_digest == hashlib.sha256(raw).hexdigest()
+    assert broker.publish_count == 1
+
+
+def test_mcp_replay_with_same_plan_is_idempotent() -> None:
+    catalog = _catalog()
+    client = _Client(
+        McpExecutionV1(
+            catalog=catalog,
+            result={"content": [{"type": "text", "text": "same"}], "isError": False},
+        )
+    )
+    authority = _authority()
+    plan = _plan(authority)
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+
+    first = asyncio.run(
+        capture_mcp_tool_call_v1(authority, plan, client, objects=objects, broker=broker)
+    )
+    second = asyncio.run(
+        capture_mcp_tool_call_v1(authority, plan, client, objects=objects, broker=broker)
+    )
+
+    assert first == second
+    assert objects.write_count == 1
+    assert broker.publish_count == 1
+
+
+@pytest.mark.parametrize(
+    "authority_change, plan_change, message",
+    [
+        ({"enabled": False}, {}, "disabled"),
+        ({"allowed_tool_names": ("different",)}, {}, "outside installation authority"),
+        ({}, {"raw_stream_name": "fyralis.v1.raw.jira"}, "wrong source raw stream"),
+        ({"expected_tool_catalog_digest": "0" * 64}, {}, "catalog changed"),
+        ({"max_result_bytes": 1024}, {}, "result exceeded"),
+    ],
+)
+def test_mcp_pipeline_fails_closed(
+    authority_change: dict[str, object], plan_change: dict[str, object], message: str
+) -> None:
+    catalog = _catalog()
+    text = "x" * 2_000 if authority_change.get("max_result_bytes") else "small"
+    client = _Client(
+        McpExecutionV1(
+            catalog=catalog,
+            result={"content": [{"type": "text", "text": text}], "isError": False},
+        )
+    )
+    authority = _authority(**authority_change)
+    plan = _plan(authority).model_copy(update=plan_change)
+
+    with pytest.raises(McpIngestionError, match=message):
+        asyncio.run(
+            capture_mcp_tool_call_v1(
+                authority,
+                plan,
+                client,
+                objects=InMemoryRawObjectStore(),
+                broker=InMemoryRawBroker(),
+            )
+        )

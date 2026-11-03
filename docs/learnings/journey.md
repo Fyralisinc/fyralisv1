@@ -5,7 +5,14 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-11-02
+- Last updated: 2026-11-03
+- A reusable read-only MCP acquisition core is implemented locally on
+  `feature/ingestion-via-mcp`. It negotiates Streamable HTTP, discovers all visible tool pages,
+  binds calls to enabled source authority and an allowed tool, optionally pins the complete tool
+  catalog digest, bounds the logical result, and retains the schema/arguments/result through raw
+  custody V2 on the source's existing topic. It creates no generic MCP source, canonical Evidence,
+  schema, migration, cursor or source semantics. Slack MCP adaptation, thread projection, local
+  PostgreSQL/pgAdmin composition and live credential qualification remain the child-branch work.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24523,3 +24530,28 @@ Lifecycle accounting:
 Validation: every referenced repository path exists, all documented command entry points import and
 render help, Markdown links resolve locally, and `git diff --check` passes. No external provider,
 credential, company content, database or model was used.
+
+## 2026-11-03 — reusable MCP acquisition core is implemented
+
+The connector layer now has one source-neutral MCP transport and custody boundary. It negotiates the
+installed MCP protocol over Streamable HTTP, exhausts paginated tool discovery, records server and
+tool contract identity, invokes only an authority-allowed tool, bounds the logical result and sends
+the complete credential-free exchange through existing raw custody V2. Exact retries reuse one
+capture identity and conflicting bytes still fail through the existing object/broker guards.
+
+Lifecycle accounting:
+
+- Added: MCP installation/call/catalog/exchange contracts, Streamable HTTP client, custody pipeline,
+  provider-free tests and the MCP pipeline plan.
+- Modified: only the implementation-position, decisions and learning records; no active connector.
+- Superseded, retired or deleted: nothing. MCP adds a transport option rather than replacing native
+  acquisition.
+- Preserved: source-specific raw topics, raw custody V2, normalization, adapters, Evidence,
+  authorization, migrations, receipts and every native provider path.
+- No change: database schema, deployment, credentials, provider/model access, retrieval and Think.
+- Remaining: the requested child branch must qualify Slack's runtime tool schemas and stable result
+  identity, reuse the existing Slack semantic path, add thread projections, and provide a local
+  PostgreSQL/pgAdmin environment ready for user-supplied credentials.
+
+Validation: focused MCP and raw-custody tests, architecture tests, Ruff and strict changed-source
+mypy pass. No MCP server, provider credential, company data, database or model is used.

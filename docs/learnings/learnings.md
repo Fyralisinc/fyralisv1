@@ -7784,3 +7784,14 @@ Future guardrail: keep acquisition cursor advancement, raw custody and semantic 
 as distinct contracts. Replay the exact prepared custody intent after a crash instead of
 recomputing time-dependent fields, and assign lifecycle order only from trusted provider facts or a
 separately specified ordered delivery boundary.
+
+## LRN-20261103-INGESTION-187 — A shared protocol does not create shared source semantics
+
+MCP can make initialization, discovery and invocation reusable while still returning provider-owned
+schemas and even human-oriented text. Calling every result an MCP record would discard the source
+identity, revision, access and completeness facts that make canonical ingestion trustworthy.
+
+Future guardrail: share MCP transport, catalog pinning, bounded result handling and raw custody.
+Keep resource inventory, stable provider identity, normalization, lifecycle and authorization in a
+source-specific adapter. Retain markdown-only results as raw call evidence, but never manufacture a
+provider item key from prose.

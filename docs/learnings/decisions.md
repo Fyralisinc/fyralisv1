@@ -12938,3 +12938,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   version is larger. TG8a adds no competing lifecycle writer or accidental second architecture.
 - Evidence: disposable-PostgreSQL tests cover update-first acquisition, independently leased
   history, post-custody crash/replay and one-write/one-publish idempotence.
+
+## DEC-20261103-494 — Keep MCP generic at transport and custody, not source semantics
+
+- Status: implemented locally on `feature/ingestion-via-mcp`; no live server is qualified.
+- Context: MCP standardizes initialization, discovery and tool calls, but source servers expose
+  different tool schemas and may return human-oriented results. Treating MCP itself as a source
+  would erase provider authority, revision identity, access, completeness and lifecycle meaning.
+- Decision: the reusable MCP core owns Streamable HTTP, exhaustive `tools/list`, allowlisted
+  `tools/call`, catalog/schema identity, bounded credential-free logical exchange capture and raw
+  custody V2. Each provider retains its own raw topic, resource identity, strict parser,
+  normalization, adapter, Evidence and lifecycle behavior. Human-readable output cannot acquire a
+  canonical source identity by inference.
+- Consequences: new MCP sources reuse transport and custody without creating one generic semantic
+  model. Runtime tool-catalog drift can fail closed before custody. A source adapter must still prove
+  stable IDs/revisions and parity explicitly; native connectors remain unchanged until separately
+  retired.
+- Evidence: provider-free discovery/call/custody/replay and rejection tests in
+  `tests/connectors/test_mcp_ingestion_pipeline.py`, plus the versioned MCP pipeline plan.
