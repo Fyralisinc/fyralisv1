@@ -367,8 +367,10 @@ analysis and transcript must remain visible.
 
 ### First live qualification
 
-Implement the thin credential/live runner around the existing client/governed worker, first against
-an injected GraphQL/webhook server. Use an approved read-only API credential/account and a corpus
+Use the tested read-only runner in
+[`fireflies-live-qualification-v1.md`](fireflies-live-qualification-v1.md) to capture a bounded
+window, seal exact index/transcript custody, normalize from those bytes and prove provider-off
+replay. Use an approved read-only API credential/account and a corpus
 with short and long meetings, multiple speakers, corrections, action items, provider summaries,
 missing/unknown speakers, restricted meetings and a transcript updated after the first poll.
 
@@ -377,6 +379,8 @@ speaker/time/source ranges survive import, access revocation hides current retri
 meeting question returns the relevant utterances plus bounded neighbors. Deliberately include one
 provider-summary/transcript disagreement and confirm the summary is not treated as ground truth.
 Webhook acknowledgement is valid only after raw custody; polling remains the recovery authority.
+The runner does not compose the public webhook or deployed raw-to-document worker and therefore
+does not by itself pass FF-live or production readiness.
 
 ## 13. Telegram
 

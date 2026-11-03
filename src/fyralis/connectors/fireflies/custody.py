@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import hashlib
 import json
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
@@ -13,12 +15,18 @@ from fyralis.connectors.runtime import (
     capture_raw_page_v2,
 )
 
-from .client import FirefliesGraphQLClientV1
+from .client import (
+    FirefliesGraphQLClientV1,
+    fireflies_transcript_query_digest_v1,
+    fireflies_transcripts_query_digest_v1,
+    parse_fireflies_transcript_page_v1,
+)
 from .errors import FirefliesAcquisitionError
 from .types import (
     FirefliesInstallationConfigV1,
     FirefliesTranscriptCaptureResultV1,
     FirefliesTranscriptHydrationV1,
+    FirefliesTranscriptPageV1,
     FirefliesTranscriptReferenceV1,
     FirefliesWebhookCaptureResultV1,
     fireflies_authority_digest_v1,
@@ -46,25 +54,138 @@ class _FirefliesCustodyPage:
         configuration: FirefliesInstallationConfigV1,
     ) -> None:
         self.installation_generation = hydration.installation_generation
-        self.raw_response = _canonical_bytes(
-            {
-                "authority_sha256": fireflies_authority_digest_v1(configuration),
-                "discovered_created_at_milliseconds": (
-                    hydration.discovered_created_at_milliseconds
-                ),
-                "installation_generation": hydration.installation_generation,
-                "operation_name": hydration.operation_name,
-                "provider_response_base64": base64.b64encode(hydration.provider_response).decode(
-                    "ascii"
-                ),
-                "provider_response_sha256": hydration.provider_response_digest,
-                "query_sha256": hydration.query_digest,
-                "schema_version": "fireflies-raw-transcript-capture-v1",
-                "transcript_id": hydration.transcript_id,
-                "variables": hydration.variables,
-            }
-        )
+        self.raw_response = fireflies_transcript_capture_bytes_v1(hydration, configuration)
         self.raw_digest = hashlib.sha256(self.raw_response).hexdigest()
+
+
+def fireflies_transcript_capture_bytes_v1(
+    hydration: FirefliesTranscriptHydrationV1,
+    configuration: FirefliesInstallationConfigV1,
+) -> bytes:
+    if hydration.installation_generation != configuration.installation_generation:
+        raise FirefliesAcquisitionError("Fireflies transcript generation does not match authority")
+    if hydration.query_digest != fireflies_transcript_query_digest_v1():
+        raise FirefliesAcquisitionError("Fireflies transcript query digest does not match")
+    return _canonical_bytes(
+        {
+            "authority_sha256": fireflies_authority_digest_v1(configuration),
+            "discovered_created_at_milliseconds": hydration.discovered_created_at_milliseconds,
+            "installation_generation": hydration.installation_generation,
+            "operation_name": hydration.operation_name,
+            "provider_response_base64": base64.b64encode(hydration.provider_response).decode(
+                "ascii"
+            ),
+            "provider_response_sha256": hydration.provider_response_digest,
+            "query_sha256": hydration.query_digest,
+            "schema_version": "fireflies-raw-transcript-capture-v1",
+            "transcript_id": hydration.transcript_id,
+            "variables": hydration.variables,
+        }
+    )
+
+
+def fireflies_discovery_capture_bytes_v1(
+    page: FirefliesTranscriptPageV1,
+    configuration: FirefliesInstallationConfigV1,
+) -> bytes:
+    if page.installation_generation != configuration.installation_generation:
+        raise FirefliesAcquisitionError("Fireflies discovery generation does not match authority")
+    variables: dict[str, object] = {
+        "channelId": None,
+        "fromDate": _milliseconds_iso(page.from_date),
+        "limit": configuration.limits.page_size,
+        "organizers": [],
+        "participants": [],
+        "skip": page.request_skip,
+        "toDate": _milliseconds_iso(page.to_date),
+    }
+    return _canonical_bytes(
+        {
+            "authority_sha256": fireflies_authority_digest_v1(configuration),
+            "installation_generation": page.installation_generation,
+            "operation_name": "FyralisFirefliesTranscriptsV1",
+            "provider_response_base64": base64.b64encode(page.raw_response).decode("ascii"),
+            "provider_response_sha256": page.raw_digest,
+            "query_sha256": fireflies_transcripts_query_digest_v1(),
+            "schema_version": "fireflies-raw-transcript-index-capture-v1",
+            "variables": variables,
+        }
+    )
+
+
+def replay_fireflies_discovery_capture_v1(
+    raw: bytes,
+    configuration: FirefliesInstallationConfigV1,
+) -> FirefliesTranscriptPageV1:
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        value: dict[str, object] = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("duplicate field")
+            value[key] = item
+        return value
+
+    try:
+        value = json.loads(raw, object_pairs_hook=unique)
+        expected = {
+            "authority_sha256",
+            "installation_generation",
+            "operation_name",
+            "provider_response_base64",
+            "provider_response_sha256",
+            "query_sha256",
+            "schema_version",
+            "variables",
+        }
+        if type(value) is not dict or set(value) != expected:
+            raise ValueError
+        variables = value["variables"]
+        if type(variables) is not dict or set(variables) != {
+            "channelId",
+            "fromDate",
+            "limit",
+            "organizers",
+            "participants",
+            "skip",
+            "toDate",
+        }:
+            raise ValueError
+        if (
+            value["schema_version"] != "fireflies-raw-transcript-index-capture-v1"
+            or value["operation_name"] != "FyralisFirefliesTranscriptsV1"
+            or value["query_sha256"] != fireflies_transcripts_query_digest_v1()
+            or value["authority_sha256"] != fireflies_authority_digest_v1(configuration)
+            or value["installation_generation"] != configuration.installation_generation
+            or variables["limit"] != configuration.limits.page_size
+            or variables["organizers"] != []
+            or variables["participants"] != []
+            or variables["channelId"] is not None
+            or type(variables["skip"]) is not int
+            or variables["skip"] < 0
+            or type(value["provider_response_base64"]) is not str
+            or type(value["provider_response_sha256"]) is not str
+        ):
+            raise ValueError
+        provider_raw = base64.b64decode(value["provider_response_base64"], validate=True)
+        if hashlib.sha256(provider_raw).hexdigest() != value["provider_response_sha256"]:
+            raise ValueError
+        from_date = datetime.fromisoformat(str(variables["fromDate"]).replace("Z", "+00:00"))
+        to_date = datetime.fromisoformat(str(variables["toDate"]).replace("Z", "+00:00"))
+        if from_date.tzinfo is None or to_date.tzinfo is None or from_date >= to_date:
+            raise ValueError
+    except (binascii.Error, ValueError, TypeError, json.JSONDecodeError) as error:
+        raise FirefliesAcquisitionError("invalid Fireflies discovery custody") from error
+    return parse_fireflies_transcript_page_v1(
+        provider_raw,
+        configuration,
+        from_date=from_date,
+        to_date=to_date,
+        skip=variables["skip"],
+    )
+
+
+def _milliseconds_iso(value: datetime) -> str:
+    return value.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 class _FirefliesWebhookPage:

@@ -5,7 +5,15 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-11-02
+- Last updated: 2026-11-03
+- Fireflies now has a protected one-command live-qualification runner around its existing strict
+  GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
+  transcript-index pages and individual transcripts into exact restartable local custody, seals
+  the capture, normalizes only from those bytes and emits a content-free receipt. Provider-off
+  replay requires neither token nor client and reproduces the receipt byte-for-byte. The output is
+  rejected inside the repository and uses owner-only permissions. This closes the provider-free
+  runner composition only: no real Fireflies behavior, webhook endpoint, deployed worker,
+  database/Evidence write, model call, Think activation or production qualification is claimed.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24523,3 +24531,46 @@ Lifecycle accounting:
 Validation: every referenced repository path exists, all documented command entry points import and
 render help, Markdown links resolve locally, and `git diff --check` passes. No external provider,
 credential, company content, database or model was used.
+
+## 2026-11-03 — Fireflies gains a restartable one-command live-qualification runner
+
+The first missing live-runner boundary now has an executable operator path. One command loads a
+protected enabled installation, resolves only its named token environment variable, verifies the
+trusted Fireflies principal and captures a bounded UTC window. Every transcript-list response is
+wrapped in the same exact authority/query custody format before cursor advancement; every
+individual transcript is hydrated once and independently checkpointed. The capture is then sealed
+and normalized from custodied bytes into meeting dossiers. A content-free receipt records authority,
+window, counts and digests without principal details, source content or credentials.
+
+The same command has a strict `--replay-only` mode. It verifies the seal, reconstructs discovery
+from raw custody, performs no credential lookup or provider-client construction and reproduces the
+receipt exactly. A partial first run resumes completed list/transcript resources. Configuration and
+output permissions are fail-closed, and company-bearing output cannot be placed anywhere inside
+the repository even when the command is launched from a subdirectory.
+
+Lifecycle accounting:
+
+- Added: the Fireflies live-qualification command, injected-provider contract tests, a dedicated
+  operator runbook and a provider-free runner boundary in the Fireflies plan.
+- Modified: transcript-list parsing and the two Fireflies custody wrappers are shared pure
+  functions so governed acquisition and the runner serialize/replay identical bytes; the common
+  live-source handoff and Fireflies deferred-deployment record now distinguish this local runner
+  from FF-live.
+- Superseded: duplicate private discovery/transcript wrapper and replay logic inside the governed
+  worker. The shared v1 byte contracts are semantically unchanged.
+- Retired or deleted: only the duplicate private serialization/replay implementation; no source
+  contract, historical fixture, migration or artifact was removed.
+- Preserved: FF1-FF8 acquisition, webhook, dossier, Evidence, access, lifecycle and retrieval
+  behavior; the raw Fireflies topic; existing Think batching; all historical migrations/receipts.
+- No change: runtime dependencies, schemas/migrations, database or Evidence persistence, public
+  webhook handling, deployed workers, routes, models, Think or production activation.
+- Remaining: a separately authorized real Fireflies qualification must prove account/plan,
+  principal/coverage, privacy/share shapes, quotas, revisions and narrowing. Deployed webhook and
+  raw-to-document recovery remain TODO-20261029-097.
+
+Validation: the runner capture/replay/security tests and focused Fireflies contract, normalization
+and custody regressions pass. Governed-acquisition tests pass against an isolated disposable
+PostgreSQL instance, which was removed afterward. Ruff, strict mypy, architecture and contract
+snapshot checks pass. The S3/Kafka integration and opt-in representative load were not rerun; their
+previous FF8 evidence is preserved. No external credential, provider call, company data, model or
+Think path was used.

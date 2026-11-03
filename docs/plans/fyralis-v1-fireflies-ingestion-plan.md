@@ -2,7 +2,8 @@
 
 - **Date:** 2026-10-29
 - **Status:** architecture direction approved by the project/change owner on 2026-10-29; FF1-local
-  is implemented and provider-free qualified, while later boundaries remain separately scoped
+  through FF8-local and the provider-free Fireflies live-runner composition are implemented, while
+  live-provider and later boundaries remain separately scoped
 - **Target:** Fireflies.ai GraphQL API and Webhooks V2, provider-free qualification first
 - **Governing product plan:**
   [`fyralis-v1-product-completion-execution-plan.md`](fyralis-v1-product-completion-execution-plan.md)
@@ -567,13 +568,19 @@ load is not a deployed throughput claim.
 | FF6-local | Signed Webhooks V2 and poll/backfill convergence | Exact-byte signature, retry/resend ordering, summary-later, reprocessing and conflict matrix |
 | FF7-local | Attributed provider-analysis sections and meeting retrieval quality | Summary/action-item provenance, transcript-first citations and disagreement set pass |
 | FF8-local | Full lifecycle/recovery and representative scale | Crash/replay/rate/fairness/load receipts; absence never implies deletion |
+| FF-live-runner | Protected one-command bounded capture, exact local custody/normalization and provider-off replay | Injected provider proves resume, sealed replay and content-free receipt; no live-provider claim |
 | FF-live | Approved live Fireflies shadow | Exact tenant/principal/coverage/plan/history/retention; parity and lifecycle proof with Think off |
 | FF-think | Separately approved bounded Think qualification | Selected meeting scope, egress/model/cost cap and quality comparison |
 
 Each boundary is one reviewable local commit. Tests precede its smallest implementation. FF-live
 and FF-think are separate gates; live source access does not authorize model egress.
 
-Implementation status on 2026-10-29: FF1-local through FF8-local are complete. FF2 activates only
+Implementation status on 2026-11-03: FF1-local through FF8-local and FF-live-runner are complete.
+The runner requires protected installation configuration, a secret environment reference and an
+explicit live-read acknowledgement; it verifies the expected provider principal, resumes exact
+index/transcript custody, seals it and produces deterministic dossiers plus a content-free receipt.
+`--replay-only` uses no credential or provider client. This is provider-free runner qualification,
+not a real Fireflies, webhook, deployed-worker, production or Think claim. FF2 activates only
 `fyralis.v1.raw.fireflies`; normalized/control/DLQ Fireflies topics remain absent because the local
 document lifecycle replays exact raw custody directly. FF-live/C19 must qualify an operated
 raw-to-document worker plus DLQ/redrive or explicitly approve and prove another durable equivalent

@@ -239,6 +239,72 @@ def _epoch_milliseconds(value: object) -> int:
     return result
 
 
+def parse_fireflies_transcript_page_v1(
+    raw_response: bytes,
+    configuration: FirefliesInstallationConfigV1,
+    *,
+    from_date: datetime,
+    to_date: datetime,
+    skip: int,
+) -> FirefliesTranscriptPageV1:
+    """Revalidate one exact transcript-index response without a credential or provider I/O."""
+
+    try:
+        payload = json.loads(raw_response)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise FirefliesMalformedResponse("Fireflies returned malformed JSON") from error
+    if type(payload) is not dict:
+        raise FirefliesMalformedResponse("Fireflies returned malformed JSON")
+    references = _parse_transcript_references_v1(payload, configuration)
+    complete = len(references) < configuration.limits.page_size
+    return FirefliesTranscriptPageV1(
+        installation_generation=configuration.installation_generation,
+        from_date=from_date.astimezone(UTC),
+        to_date=to_date.astimezone(UTC),
+        request_skip=skip,
+        next_skip=None if complete else skip + configuration.limits.page_size,
+        complete=complete,
+        transcripts=references,
+        raw_response=raw_response,
+        raw_digest=hashlib.sha256(raw_response).hexdigest(),
+    )
+
+
+def _parse_transcript_references_v1(
+    payload: Mapping[str, object], configuration: FirefliesInstallationConfigV1
+) -> tuple[FirefliesTranscriptReferenceV1, ...]:
+    transcripts = _graphql_data(payload, field="transcripts")
+    if type(transcripts) is not list or len(transcripts) > configuration.limits.page_size:
+        raise FirefliesMalformedResponse("Fireflies returned malformed transcript page")
+    references: list[FirefliesTranscriptReferenceV1] = []
+    seen: dict[str, FirefliesTranscriptReferenceV1] = {}
+    for raw_item in transcripts:
+        item = _exact_object(
+            raw_item,
+            fields=frozenset({"id", "date"}),
+            label="transcript reference",
+        )
+        try:
+            reference = FirefliesTranscriptReferenceV1(
+                transcript_id=_nonblank_string(item["id"], label="transcript ID"),
+                created_at_milliseconds=_epoch_milliseconds(item["date"]),
+            )
+        except ValidationError as error:
+            raise FirefliesMalformedResponse(
+                "Fireflies returned malformed transcript reference"
+            ) from error
+        previous = seen.get(reference.transcript_id)
+        if previous is not None:
+            if previous != reference:
+                raise FirefliesMalformedResponse(
+                    "Fireflies returned conflicting duplicate transcript ID"
+                )
+            continue
+        seen[reference.transcript_id] = reference
+        references.append(reference)
+    return tuple(references)
+
+
 class FirefliesGraphQLClientV1:
     """Read-only bounded Fireflies GraphQL contract for provider-free FF1 qualification."""
 
@@ -332,7 +398,7 @@ class FirefliesGraphQLClientV1:
                     channel_id=channel_id,
                 ),
             )
-            references = self._parse_transcript_page(response.payload)
+            references = _parse_transcript_references_v1(response.payload, self._configuration)
             for reference in references:
                 transcript_id = reference.transcript_id
                 previous = seen.get(transcript_id)
@@ -384,7 +450,7 @@ class FirefliesGraphQLClientV1:
                 channel_id=None,
             ),
         )
-        references = self._parse_transcript_page(response.payload)
+        references = _parse_transcript_references_v1(response.payload, self._configuration)
         if skip + len(references) > self._configuration.limits.max_transcripts:
             raise FirefliesAcquisitionError("Fireflies transcript bound exceeded")
         complete = len(references) < page_size
@@ -410,59 +476,13 @@ class FirefliesGraphQLClientV1:
     ) -> FirefliesTranscriptPageV1:
         """Revalidate an exact custodied list response without provider I/O."""
 
-        try:
-            payload = json.loads(raw_response)
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
-            raise FirefliesMalformedResponse("Fireflies returned malformed JSON") from error
-        if type(payload) is not dict:
-            raise FirefliesMalformedResponse("Fireflies returned malformed JSON")
-        references = self._parse_transcript_page(payload)
-        complete = len(references) < self._configuration.limits.page_size
-        return FirefliesTranscriptPageV1(
-            installation_generation=self._configuration.installation_generation,
-            from_date=from_date.astimezone(UTC),
-            to_date=to_date.astimezone(UTC),
-            request_skip=skip,
-            next_skip=None if complete else skip + self._configuration.limits.page_size,
-            complete=complete,
-            transcripts=references,
-            raw_response=raw_response,
-            raw_digest=hashlib.sha256(raw_response).hexdigest(),
+        return parse_fireflies_transcript_page_v1(
+            raw_response,
+            self._configuration,
+            from_date=from_date,
+            to_date=to_date,
+            skip=skip,
         )
-
-    def _parse_transcript_page(
-        self, payload: Mapping[str, object]
-    ) -> tuple[FirefliesTranscriptReferenceV1, ...]:
-        transcripts = _graphql_data(payload, field="transcripts")
-        if type(transcripts) is not list or len(transcripts) > self._configuration.limits.page_size:
-            raise FirefliesMalformedResponse("Fireflies returned malformed transcript page")
-        references: list[FirefliesTranscriptReferenceV1] = []
-        seen: dict[str, FirefliesTranscriptReferenceV1] = {}
-        for raw_item in transcripts:
-            item = _exact_object(
-                raw_item,
-                fields=frozenset({"id", "date"}),
-                label="transcript reference",
-            )
-            try:
-                reference = FirefliesTranscriptReferenceV1(
-                    transcript_id=_nonblank_string(item["id"], label="transcript ID"),
-                    created_at_milliseconds=_epoch_milliseconds(item["date"]),
-                )
-            except ValidationError as error:
-                raise FirefliesMalformedResponse(
-                    "Fireflies returned malformed transcript reference"
-                ) from error
-            previous = seen.get(reference.transcript_id)
-            if previous is not None:
-                if previous != reference:
-                    raise FirefliesMalformedResponse(
-                        "Fireflies returned conflicting duplicate transcript ID"
-                    )
-                continue
-            seen[reference.transcript_id] = reference
-            references.append(reference)
-        return tuple(references)
 
     def _transcript_page_variables(
         self,
