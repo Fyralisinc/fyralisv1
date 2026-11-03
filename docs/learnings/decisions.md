@@ -13636,3 +13636,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: an older metadata receipt is excluded from a later complete window; a complete older
   window followed by an empty newer fence is rejected. All Notion and repository structural gates
   pass subject to explicit environment skips.
+
+## DEC-20261103-527 — Bound aggregate history reads by durable broker fence evidence
+
+- Status: accepted for the provider-free C17-backbone-notion-family-read-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Aggregate projection,
+  data-source fencing, deployment and Think remain unapproved.
+- Context: the pure page selector can identify the newest interval only if its caller supplies the
+  authoritative history. Loading every historical attempt would grow without bound; using update
+  timestamps or cursor versions would substitute database scheduling for the already-confirmed
+  cross-resource broker order.
+- Decision: query the existing acquisition ledger for the two newest completed V3 attempts of one
+  exact fence resource, require one ordered broker partition and return only completed V3 attempts
+  under the same installation, generation, lane and literal resource prefix with offsets inside
+  that interval. Add no schema or copied receipt record.
+- Consequences: page replay receives a bounded authoritative candidate and excludes other pages and
+  older cycles. The read is generic enough for a separately proven source-native fence but does not
+  itself infer completeness or perform a canonical write.
+- Evidence: a fresh PostgreSQL test proves fewer than two fences fail, an unrelated family between
+  historical offsets is excluded and the newest fence/child/fence interval returns exact offsets
+  2–4 in order.

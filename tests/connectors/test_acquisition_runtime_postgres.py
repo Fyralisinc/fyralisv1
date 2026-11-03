@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import uuid
 from collections.abc import Callable, Iterator
@@ -23,9 +24,12 @@ from fyralis.connectors.runtime import (
     KafkaRuntimeConfig,
     PostgresAcquisitionState,
     RawCaptureCommandV1,
+    RawCaptureCommandV3,
+    RawCustodyReceiptV3,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
     capture_and_advance_raw_page_v1,
+    capture_and_advance_raw_page_v3,
     provision_ingestion_topics_v1,
 )
 from fyralis.foundation import SourceInstanceId, TenantId
@@ -320,6 +324,125 @@ def test_exact_resource_leasing_and_idempotent_wakeup(
         resource_id=beta.resource_id,
     )
     assert awakened.resource_id == beta.resource_id
+
+
+def test_latest_completed_family_is_bounded_by_two_newest_durable_fences(
+    c4_connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(c4_connection_factory)
+    current = AcquisitionInstallationV1(
+        tenant_id=TenantId(f"tenant-notion-family-{uuid.uuid4().hex}"),
+        source_instance_id=SourceInstanceId("notion:synthetic"),
+        connector_installation_id="notion-installation-synthetic",
+        installation_generation=1,
+        source_type="notion",
+        authority_digest="a" * 64,
+        credential_reference="secret://fyralis/notion-synthetic/token",
+        enabled=True,
+    )
+    metadata = resource(current, resource_id="page/page-root/metadata")
+    child = resource(current, resource_id="page/page-root/depth/1/block/page-root")
+    unrelated = resource(current, resource_id="page/page-other/metadata")
+    state.register_installation(current, now=NOW)
+    for item in (metadata, child, unrelated):
+        state.register_resource(item, now=NOW)
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+
+    def capture(
+        target: AcquisitionResourceV1,
+        *,
+        capture_id: str,
+        resource_kind: str,
+        at: datetime,
+    ) -> None:
+        lease = state.acquire_next_lease(
+            current,
+            owner_id=f"owner-{capture_id}",
+            now=at,
+            ttl=timedelta(minutes=1),
+            resource_id=target.resource_id,
+        )
+        raw = json.dumps({"capture_id": capture_id}, sort_keys=True).encode()
+        capture_and_advance_raw_page_v3(
+            state,
+            current,
+            lease,
+            RawCaptureCommandV3(
+                tenant_id=current.tenant_id,
+                source_instance_id=current.source_instance_id,
+                connector_installation_id=current.connector_installation_id,
+                installation_generation=current.installation_generation,
+                capture_id=capture_id,
+                captured_at=at,
+                ingress_kind="notion_poll",
+                resource_kind=resource_kind,
+                resource_id=target.resource_id,
+                stream_name="fyralis.v1.raw.notion",
+            ),
+            page(content=raw),
+            cursor_after=None,
+            cycle_complete=True,
+            next_eligible_at=at + timedelta(microseconds=1),
+            objects=objects,
+            broker=broker,
+            now=at,
+        )
+        state.release_lease(current, lease, now=at)
+
+    capture(
+        metadata,
+        capture_id="0" * 32,
+        resource_kind="notion_page_metadata",
+        at=NOW,
+    )
+    with pytest.raises(AcquisitionStateConflict, match="two completed V3 fences"):
+        state.completed_attempts_between_latest_fences(
+            current,
+            resource_id_prefix="page/page-root/",
+            fence_resource_id="page/page-root/metadata",
+        )
+    capture(
+        unrelated,
+        capture_id="1" * 32,
+        resource_kind="notion_page_metadata",
+        at=NOW + timedelta(microseconds=1),
+    )
+    capture(
+        metadata,
+        capture_id="2" * 32,
+        resource_kind="notion_page_metadata",
+        at=NOW + timedelta(microseconds=2),
+    )
+    capture(
+        child,
+        capture_id="3" * 32,
+        resource_kind="notion_block_children",
+        at=NOW + timedelta(microseconds=3),
+    )
+    capture(
+        metadata,
+        capture_id="4" * 32,
+        resource_kind="notion_page_metadata",
+        at=NOW + timedelta(microseconds=4),
+    )
+
+    attempts = state.completed_attempts_between_latest_fences(
+        current,
+        resource_id_prefix="page/page-root/",
+        fence_resource_id="page/page-root/metadata",
+    )
+
+    assert tuple(item.resource_id for item in attempts) == (
+        "page/page-root/metadata",
+        "page/page-root/depth/1/block/page-root",
+        "page/page-root/metadata",
+    )
+    assert tuple(
+        item.receipt.broker_receipt.offset
+        for item in attempts
+        if isinstance(item.receipt, RawCustodyReceiptV3)
+    ) == (2, 3, 4)
 
 
 def test_lease_loss_generation_rotation_and_capture_collision_fail_closed(

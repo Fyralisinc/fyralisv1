@@ -803,6 +803,87 @@ class PostgresAcquisitionState:
             raise AcquisitionStateConflict("resource complete cycle is not contiguous and durable")
         return attempts
 
+    def completed_attempts_between_latest_fences(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        resource_id_prefix: str,
+        fence_resource_id: str,
+        lane: AcquisitionLaneV1 = AcquisitionLaneV1.LIVE,
+    ) -> tuple[AcquisitionCaptureAttemptV1, ...]:
+        """Return one V3 family interval bounded by its two latest completed fences."""
+        if type(lane) is not AcquisitionLaneV1:
+            raise TypeError("acquisition family lane must be exact")
+        if (
+            not resource_id_prefix.strip()
+            or not fence_resource_id.strip()
+            or not fence_resource_id.startswith(resource_id_prefix)
+        ):
+            raise ValueError("acquisition family fence must be inside its resource prefix")
+        key = (*_installation_key(installation), installation.installation_generation)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.raw_capture_attempts
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s AND status = 'complete'
+                  AND receipt_payload ->> 'schema_version' = 'raw-custody-receipt-v3'
+                ORDER BY
+                  (receipt_payload -> 'broker_receipt' ->> 'offset')::bigint DESC
+                LIMIT 2
+                """,
+                (*key, fence_resource_id, lane.value),
+            )
+            fences = tuple(_attempt_from_row(row) for row in cursor.fetchall())
+            if len(fences) != 2 or any(
+                not isinstance(item.receipt, RawCustodyReceiptV3) for item in fences
+            ):
+                raise AcquisitionStateConflict("acquisition family lacks two completed V3 fences")
+            newer_receipt = cast(RawCustodyReceiptV3, fences[0].receipt)
+            older_receipt = cast(RawCustodyReceiptV3, fences[1].receipt)
+            if (
+                newer_receipt.broker_receipt.partition != older_receipt.broker_receipt.partition
+                or newer_receipt.broker_receipt.offset <= older_receipt.broker_receipt.offset
+            ):
+                raise AcquisitionStateConflict(
+                    "acquisition family fences do not define one ordered partition interval"
+                )
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.raw_capture_attempts
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND LEFT(resource_id, LENGTH(%s)) = %s AND lane = %s
+                  AND status = 'complete'
+                  AND receipt_payload ->> 'schema_version' = 'raw-custody-receipt-v3'
+                  AND (receipt_payload -> 'broker_receipt' ->> 'partition')::integer = %s
+                  AND (receipt_payload -> 'broker_receipt' ->> 'offset')::bigint BETWEEN %s AND %s
+                ORDER BY (receipt_payload -> 'broker_receipt' ->> 'offset')::bigint
+                """,
+                (
+                    *key,
+                    resource_id_prefix,
+                    resource_id_prefix,
+                    lane.value,
+                    newer_receipt.broker_receipt.partition,
+                    older_receipt.broker_receipt.offset,
+                    newer_receipt.broker_receipt.offset,
+                ),
+            )
+            attempts = tuple(_attempt_from_row(row) for row in cursor.fetchall())
+        if (
+            len(attempts) < 2
+            or attempts[0].capture_id != fences[1].capture_id
+            or attempts[-1].capture_id != fences[0].capture_id
+            or any(not isinstance(item.receipt, RawCustodyReceiptV3) for item in attempts)
+        ):
+            raise AcquisitionStateConflict(
+                "acquisition family interval is not bounded by its latest fences"
+            )
+        return attempts
+
     def prepare_capture(
         self,
         installation: AcquisitionInstallationV1,

@@ -19,8 +19,10 @@ dated journey entries are append-only and preserve what happened, including mist
   rehydrate the exact ordered capture after a fresh process without a second payload schema. For a
   supplied page-family history, only the interval between the two newest metadata observations can
   become the candidate snapshot; an incomplete newest interval fails rather than falling back.
-  Acquisition-state family retrieval, data-source window selection, aggregate commit, source-row
-  admission and deployed composition remain absent.
+  The existing acquisition ledger now retrieves exactly that bounded, same-partition V3 interval
+  under current installation authority without scanning unrelated or older family history.
+  Data-source window selection, aggregate commit, source-row admission and deployed composition
+  remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26011,3 +26013,33 @@ Lifecycle accounting:
 The complete Notion selection has 94 passes and 27 explicit environment/opt-in skips. Ruff, strict
 mypy over 374 source files, architecture, public contracts and diff checks pass. No provider,
 credential, database, model or external infrastructure was used.
+
+## 2026-11-03 — The acquisition ledger supplies a bounded latest fence interval
+
+The shared acquisition state can now read the two newest completed V3 attempts for one exact fence
+resource and return only same-installation, same-lane, same-partition family attempts whose broker
+offsets fall inside those bounds. Prefix matching uses values rather than SQL patterns, so encoded
+or adversarial resource characters cannot expand the family. The read reuses the existing attempt
+rows and immutable receipt JSON; no migration or new persistence authority exists.
+
+Lifecycle accounting:
+
+- Added: one bounded acquisition-state read and a disposable-PostgreSQL integration proof covering
+  too-few fences, unrelated families and exact broker-offset order.
+- Modified: the shared acquisition state, its PostgreSQL test and the C17 execution record.
+- Superseded: unbounded caller-side history scans and the assumption that a supplied receipt tuple
+  was necessarily the authoritative latest family interval.
+- Preserved: raw-capture attempt schema, V1/V2 history, V3 receipt validation, cursor/lease writes,
+  raw objects, page replay, aggregate projection and all migrations.
+- Retired or deleted: nothing; no compatibility path or alternate reader remains.
+- No change: providers, normalization, Evidence, Objects, access, routes, deployment, models or
+  Think.
+- Remaining: compose this reader with page replay and the existing aggregate transaction, and
+  define the data-source query/row fence.
+
+All eight applicable acquisition-state PostgreSQL tests pass against a fresh disposable pgvector
+PostgreSQL container; the one S3/Kafka composition test remains explicitly skipped because those
+endpoints were not configured. The container was removed. Ruff, strict mypy over 374 source files,
+architecture, public contracts and diff checks pass. No provider credential, model or production
+infrastructure was used. `learnings.md` is unchanged because LRN-211 already states the reusable
+latest-fence rule.
