@@ -9,8 +9,10 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator, model_validator
 
 from fyralis.connectors.runtime import (
+    RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
-    deserialize_raw_capture_message_v2,
+    deserialize_raw_capture_message,
 )
 from fyralis.foundation import Contract
 
@@ -160,9 +162,11 @@ def bind_notion_resource_delivery_v1(
     if delivery.stream_name != "fyralis.v1.raw.notion":
         raise ValueError("Notion resource delivery stream does not match")
     try:
-        message = deserialize_raw_capture_message_v2(delivery.message)
+        message = deserialize_raw_capture_message(delivery.message)
     except ValueError as error:
         raise ValueError("Notion resource delivery message is invalid") from error
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+        raise ValueError("Notion resource delivery message is invalid")
     if (
         message.tenant_id != authority.tenant_id
         or message.source_instance_id != authority.source_instance_id

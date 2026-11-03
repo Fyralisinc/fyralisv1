@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ from fyralis.connectors.notion import (
     bind_notion_resource_delivery_v1,
     build_notion_document_capture_inventory_v1,
 )
-from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
+from fyralis.connectors.runtime import RawCaptureMessageV2, RawCaptureMessageV3, RawDeliveryV1
 from fyralis.foundation import AccessLabel
 
 FIXTURES = Path(__file__).parent / "fixtures" / "notion" / "trial_v1"
@@ -48,6 +49,7 @@ def _page(
     generation: int = 2,
     delivery_order: int,
     authority: NotionInstallationAuthorityV1 = AUTHORITY,
+    current_capture: bool = False,
 ) -> NotionResourcePageV1:
     raw = _raw(fixture)
     page = NotionResourcePageV1(
@@ -62,8 +64,7 @@ def _page(
         raw_response=raw,
         raw_digest=hashlib.sha256(raw).hexdigest(),
     )
-    message = RawCaptureMessageV2(
-        schema_version="raw-capture-message-v2",
+    common = dict(
         tenant_id="tenant-synthetic",
         source_instance_id="notion:synthetic",
         connector_installation_id="notion-installation-synthetic",
@@ -73,9 +74,22 @@ def _page(
         resource_kind=page.resource_kind,
         resource_id=resource_id,
         stream_name="fyralis.v1.raw.notion",
-        object_key=f"raw/v2/{page.raw_digest}",
         object_content_digest=page.raw_digest,
         object_content_length=len(raw),
+    )
+    message = (
+        RawCaptureMessageV3(
+            schema_version="raw-capture-message-v3",
+            captured_at=datetime(2026, 10, 1, 16, 0, tzinfo=UTC),
+            object_key=f"raw/v3/{page.raw_digest}",
+            **common,
+        )
+        if current_capture
+        else RawCaptureMessageV2(
+            schema_version="raw-capture-message-v2",
+            object_key=f"raw/v2/{page.raw_digest}",
+            **common,
+        )
     )
     delivery = RawDeliveryV1(
         stream_name="fyralis.v1.raw.notion",
@@ -88,6 +102,20 @@ def _page(
         ).encode(),
     )
     return bind_notion_resource_delivery_v1(page, delivery, authority=authority)
+
+
+def test_delivery_binding_accepts_current_v3_and_historical_v2_messages() -> None:
+    historical = _page("page/page-root/metadata", "page.json", delivery_order=1)
+    current = _page(
+        "page/page-root/metadata",
+        "page.json",
+        delivery_order=2,
+        current_capture=True,
+    )
+
+    assert historical.delivery_order == 1
+    assert current.delivery_order == 2
+    assert historical.raw_digest == current.raw_digest
 
 
 def _complete_input() -> tuple[

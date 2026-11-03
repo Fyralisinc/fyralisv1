@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import UTC, datetime
 
 import pytest
 
@@ -17,7 +18,7 @@ from fyralis.connectors.notion import (
     build_notion_data_source_row_capture_inventory_v1,
     prepare_notion_data_source_property_capture_v1,
 )
-from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
+from fyralis.connectors.runtime import RawCaptureMessageV2, RawCaptureMessageV3, RawDeliveryV1
 from fyralis.foundation import AccessLabel
 
 AUTHORITY = NotionDataSourceAuthorityV1(
@@ -112,6 +113,7 @@ def _bound(
     order: int,
     request_cursor: str | None = None,
     next_cursor: str | None = None,
+    current_capture: bool = False,
 ) -> NotionResourcePageV1:
     page = NotionResourcePageV1(
         installation_generation=4,
@@ -123,8 +125,7 @@ def _bound(
         raw_response=raw,
         raw_digest=hashlib.sha256(raw).hexdigest(),
     )
-    message = RawCaptureMessageV2(
-        schema_version="raw-capture-message-v2",
+    common = dict(
         tenant_id=AUTHORITY.tenant_id,
         source_instance_id=AUTHORITY.source_instance_id,
         connector_installation_id=AUTHORITY.connector_installation_id,
@@ -134,9 +135,22 @@ def _bound(
         resource_kind=resource_kind,
         resource_id=resource_id,
         stream_name="fyralis.v1.raw.notion",
-        object_key=f"raw/v2/{page.raw_digest}",
         object_content_digest=page.raw_digest,
         object_content_length=len(raw),
+    )
+    message = (
+        RawCaptureMessageV3(
+            schema_version="raw-capture-message-v3",
+            captured_at=datetime(2026, 10, 1, 16, 0, tzinfo=UTC),
+            object_key=f"raw/v3/{page.raw_digest}",
+            **common,
+        )
+        if current_capture
+        else RawCaptureMessageV2(
+            schema_version="raw-capture-message-v2",
+            object_key=f"raw/v2/{page.raw_digest}",
+            **common,
+        )
     )
     delivery = RawDeliveryV1(
         stream_name="fyralis.v1.raw.notion",
@@ -147,6 +161,27 @@ def _bound(
         ).encode(),
     )
     return bind_notion_data_source_resource_delivery_v1(page, delivery, authority=AUTHORITY)
+
+
+def test_data_source_delivery_binding_accepts_current_v3_and_historical_v2() -> None:
+    raw = _list([_row()])
+    historical = _bound(
+        "data_source/data-source-atlas/query",
+        "notion_data_source_query",
+        raw,
+        order=1,
+    )
+    current = _bound(
+        "data_source/data-source-atlas/query",
+        "notion_data_source_query",
+        raw,
+        order=2,
+        current_capture=True,
+    )
+
+    assert historical.delivery_order == 1
+    assert current.delivery_order == 2
+    assert historical.raw_digest == current.raw_digest
 
 
 def _capture() -> tuple[

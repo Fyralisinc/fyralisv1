@@ -13508,3 +13508,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   the existing aggregate document authority before Notion can become an admitted V3 source row.
 - Evidence: page and data-source tests prove exact canonical candidate-byte parity, trusted access,
   allowlist rejection, reserved-namespace rejection and content/section identity conflict handling.
+
+## DEC-20261103-521 — Move current Notion custody to V3 without replacing document aggregation
+
+- Status: accepted for the provider-free C17-backbone-notion-custody-v3-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Complete Notion section
+  emission, aggregate commit, source-row admission, provider access, deployment and Think remain
+  unapproved.
+- Context: the governed Notion worker still emitted V2 for page, data-source and attachment pages.
+  Its two delivery binders decoded only V2, so changing the producer alone would strand current
+  capture. The existing aggregate document transaction is deliberately outside this custody gate.
+- Decision: make the sole governed Notion acquisition worker write V3. The first prepared command
+  owns canonical `captured_at` and next-eligibility intent; retry reloads both. Refuse to resume a
+  stranded pre-V3 prepared attempt. Make both page and data-source delivery binders use strict
+  version-aware decoding, admit historical V2 and current V3, reject resource-less V1 and retain
+  all existing authority, digest, resource and length checks.
+- Consequences: current Notion raw capture has deterministic acquisition time and can be replayed by
+  later V3 normalization. Historical completed V2 deliveries remain readable. No section set is
+  emitted and the unregistered adapter cannot bypass aggregate document persistence or routing.
+- Evidence: fresh disposable pgvector/PostgreSQL tests prove prepare-before-custody restart,
+  post-custody restart, exact timestamp/schedule reuse, page/data-source pagination, attachment
+  custody and V2/V3 binder compatibility across the complete Notion regression suite.

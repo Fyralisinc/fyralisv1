@@ -24,7 +24,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
-    RawCaptureMessageV2,
+    RawCaptureMessageV3,
 )
 from fyralis.foundation import AccessLabel
 from tests.connectors.test_source_http import mock_source
@@ -154,7 +154,7 @@ def test_governed_notion_custodies_complete_nested_block_pagination(connection_f
     assert "start_cursor=blocks-next" in paths[3]
     assert paths[4].startswith("/v1/blocks/block-child/children?")
     messages = tuple(
-        RawCaptureMessageV2.model_validate_json(value, strict=True) for value in broker.messages
+        RawCaptureMessageV3.model_validate_json(value, strict=True) for value in broker.messages
     )
     assert tuple(item.resource_kind for item in messages) == (
         "notion_page_metadata",
@@ -168,7 +168,74 @@ def test_governed_notion_custodies_complete_nested_block_pagination(connection_f
         "page/page-root/depth/1/block/page-root",
         "page/page-root/depth/2/block/block-child",
     )
+    assert tuple(item.captured_at for item in messages) == tuple(
+        NOW + timedelta(microseconds=step) for step in range(4)
+    )
     assert all(objects.read(item.object_key) for item in messages)
+
+
+def test_governed_notion_restart_after_prepare_preserves_capture_time_and_schedule(
+    connection_factory,
+) -> None:
+    with mock_source(
+        [
+            (200, {}, _fixture("me.json")),
+            (200, {}, _fixture("page.json")),
+            (200, {}, _fixture("page.json")),
+        ]
+    ) as (base_url, requests):
+        configuration = _config(base_url)
+        authority = configuration.authority
+        installation = _installation(authority)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        state.register_resource(
+            notion_selected_page_resources_v1(installation, authority=authority)[0],
+            now=NOW,
+        )
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+
+        def fail_after_prepare(stage: str) -> None:
+            assert stage == "capture_prepared"
+            raise RuntimeError("synthetic crash before custody")
+
+        client = NotionResourceClientV1(
+            configuration,
+            _credential(),
+            current_authority=lambda: authority,
+            sleep=lambda _: None,
+        )
+        with pytest.raises(RuntimeError, match="synthetic crash before custody"):
+            NotionGovernedAcquisitionWorker(
+                state=state,
+                installation=installation,
+                client=client,
+                objects=objects,
+                broker=broker,
+                owner_id="notion-prepare-crash",
+                after_stage=fail_after_prepare,
+            ).process_one(now=NOW)
+
+        later = NOW + timedelta(seconds=30)
+        result = NotionGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=client,
+            objects=objects,
+            broker=broker,
+            owner_id="notion-prepare-resume",
+        ).process_one(now=later)
+
+    assert result is not None
+    message = RawCaptureMessageV3.model_validate_json(broker.messages[0], strict=True)
+    assert message.captured_at == NOW
+    assert result.cursor.next_eligible_at == NOW + timedelta(minutes=5)
+    assert [item[0] for item in requests] == [
+        "/v1/users/me",
+        "/v1/pages/page-root",
+        "/v1/pages/page-root",
+    ]
 
 
 def test_governed_notion_restart_after_custody_does_not_refetch(connection_factory) -> None:
@@ -189,8 +256,8 @@ def test_governed_notion_restart_after_custody_does_not_refetch(connection_facto
         broker = InMemoryRawBroker()
 
         def fail_after_custody(stage: str) -> None:
-            assert stage == "custody_recorded"
-            raise RuntimeError("synthetic crash")
+            if stage == "custody_recorded":
+                raise RuntimeError("synthetic crash")
 
         client = NotionResourceClientV1(
             configuration,
@@ -426,7 +493,7 @@ def test_governed_notion_custodies_discovered_attachment_bytes(connection_factor
             assert worker.process_one(now=NOW + timedelta(microseconds=step)) is not None
 
     messages = tuple(
-        RawCaptureMessageV2.model_validate_json(value, strict=True) for value in broker.messages
+        RawCaptureMessageV3.model_validate_json(value, strict=True) for value in broker.messages
     )
     assert messages[-1].resource_kind == "notion_block_attachment"
     assert messages[-1].resource_id == "page/page-root/attachment/block-file"

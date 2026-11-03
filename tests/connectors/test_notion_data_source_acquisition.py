@@ -25,7 +25,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
-    RawCaptureMessageV2,
+    RawCaptureMessageV3,
 )
 from fyralis.foundation import AccessLabel
 from tests.connectors.test_source_http import mock_source
@@ -360,7 +360,8 @@ def test_governed_worker_custodies_exact_data_source_schema_bytes(
         "/v1/users/me",
         "/v1/data_sources/data-source-atlas",
     ]
-    message = RawCaptureMessageV2.model_validate_json(broker.messages[0], strict=True)
+    message = RawCaptureMessageV3.model_validate_json(broker.messages[0], strict=True)
+    assert message.captured_at == NOW
     assert message.resource_kind == "notion_data_source_schema"
     assert objects.read(message.object_key) == schema
 
@@ -384,8 +385,8 @@ def test_governed_worker_resumes_schema_after_durable_custody_without_refetch(
         broker = InMemoryRawBroker()
 
         def stop_after_custody(stage: str) -> None:
-            assert stage == "custody_recorded"
-            raise RuntimeError("synthetic worker stop")
+            if stage == "custody_recorded":
+                raise RuntimeError("synthetic worker stop")
 
         stopped = NotionGovernedAcquisitionWorker(
             state=state,
@@ -416,7 +417,8 @@ def test_governed_worker_resumes_schema_after_durable_custody_without_refetch(
 
     assert len(requests) == 2
     assert len(broker.messages) == 1
-    message = RawCaptureMessageV2.model_validate_json(broker.messages[0], strict=True)
+    message = RawCaptureMessageV3.model_validate_json(broker.messages[0], strict=True)
+    assert message.captured_at == NOW
     assert message.resource_kind == "notion_data_source_schema"
     assert objects.read(message.object_key) == schema
 
@@ -572,7 +574,7 @@ def test_governed_worker_custodies_complete_property_item_chain(
         "/v1/pages/row-one/properties/proj%3Aid?page_size=2&start_cursor=opaque-next",
     ]
     messages = tuple(
-        RawCaptureMessageV2.model_validate_json(value, strict=True) for value in broker.messages
+        RawCaptureMessageV3.model_validate_json(value, strict=True) for value in broker.messages
     )
     assert tuple(message.resource_kind for message in messages) == (
         "notion_data_source_property_items",
@@ -681,7 +683,7 @@ def test_governed_data_source_custodies_query_rows_and_nested_blocks(
         {"page_size": 2, "start_cursor": "next-row"},
     ]
     messages = tuple(
-        RawCaptureMessageV2.model_validate_json(value, strict=True) for value in broker.messages
+        RawCaptureMessageV3.model_validate_json(value, strict=True) for value in broker.messages
     )
     assert tuple(item.resource_kind for item in messages) == (
         "notion_data_source_query",

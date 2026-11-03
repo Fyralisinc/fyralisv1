@@ -6,10 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Notion now has a pure shared-envelope adapter for one already-normalized document section. It
-  derives exact page/data-source scope from the persisted typed authority and reproduces the
-  existing document section candidate bytes without adding metadata or registering a singleton
-  route. Producer V3, complete-document grouping and deployed composition remain absent.
+- Notion governed page, data-source and attachment capture now writes timestamped V3 custody. The
+  first prepared acquisition time and next-eligibility intent survive retry; both document delivery
+  binders accept current V3 plus historical V2. Its pure shared-envelope section adapter still
+  reproduces existing candidate bytes and remains unregistered. Complete-document section emission,
+  aggregate commit, source-row admission and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -25799,3 +25800,35 @@ trusted access/allowlist enforcement, reserved-namespace rejection and semantic 
 Architecture, public contracts, wire/command regressions, Notion document adapters, typing and lint
 pass. Database-backed authority tests are skipped when local PostgreSQL is absent; their fresh-
 database proof remains in the preceding authority boundary. No live provider or model was used.
+
+## 2026-11-03 — Notion governed custody now carries replay-stable acquisition time
+
+Notion page, data-source and attachment capture previously remained on raw custody V2 after its
+typed authority and byte-compatible section adapter were established. The sole governed worker now
+writes V3, preserving the first prepared acquisition time and scheduling intent across retry, while
+both Notion delivery binders retain strict historical V2 compatibility.
+
+Lifecycle accounting:
+
+- Added: pre-custody crash/restart proof, explicit page and data-source V2/V3 delivery compatibility
+  tests and current-message timestamp assertions.
+- Modified: the sole governed Notion capture worker plus the existing page and data-source delivery
+  binders and their acquisition regressions.
+- Superseded: V2 writes from current governed Notion acquisition. Current writes now use V3; V2
+  readers and historical test messages remain deliberately preserved.
+- Preserved: exact provider bytes, capture identities, pagination, resource discovery, typed
+  authority, document inventories, section candidate bytes, aggregate transaction/routing semantics
+  and historical receipts.
+- Retired or deleted: no schema, migration, receipt, fixture or historical reader. A pre-V3 prepared
+  but unfinished attempt fails explicitly rather than being reinterpreted.
+- No change: provider API scope, credentials, Kafka/S3 deployment composition, canonical Evidence
+  persistence, access overlays, Object grounding, route release, models or Think.
+- Remaining: construct complete section sets from V3 custody and commit them through the existing
+  aggregate document authority before admitting a Notion full-path source row.
+
+The complete Notion connector/application regression selection runs against a fresh disposable
+pgvector/PostgreSQL service: 98 tests pass and the opt-in representative database-load gate remains
+skipped because `FYRALIS_NOTION_DATABASE_LOAD=1` was not set. The service and databases are removed
+afterward. Architecture, public contracts, strict typing, lint and diff checks pass. No provider
+credential, external service, model or production infrastructure was used. `learnings.md` is
+unchanged because the reusable retry rule is already recorded by LRN-204.
