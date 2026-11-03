@@ -24,32 +24,34 @@ def _canonical_bytes(value: object) -> bytes:
 class _GmailCustodyPage:
     def __init__(self, hydration: GmailMessageHydrationV1) -> None:
         self.installation_generation = hydration.installation_generation
-        self.raw_response = _canonical_bytes(
-            {
-                "attachments": [
-                    {
-                        "attachment_id": item.attachment_id,
-                        "filename": item.filename,
-                        "mime_type": item.mime_type,
-                        "part_id": item.part_id,
-                        "provider_response_base64": base64.b64encode(
-                            item.provider_response
-                        ).decode(),
-                        "provider_response_sha256": item.provider_response_digest,
-                    }
-                    for item in hydration.attachments
-                ],
-                "history_id": hydration.history_id,
-                "installation_generation": hydration.installation_generation,
-                "mailbox_address": hydration.mailbox_address,
-                "message_id": hydration.message_id,
-                "message_response_base64": base64.b64encode(hydration.provider_response).decode(),
-                "message_response_sha256": hydration.provider_response_digest,
-                "schema_version": "gmail-raw-message-bundle-v1",
-                "thread_id": hydration.thread_id,
-            }
-        )
+        self.raw_response = gmail_message_bundle_bytes_v1(hydration)
         self.raw_digest = hashlib.sha256(self.raw_response).hexdigest()
+
+
+def gmail_message_bundle_bytes_v1(hydration: GmailMessageHydrationV1) -> bytes:
+    return _canonical_bytes(
+        {
+            "attachments": [
+                {
+                    "attachment_id": item.attachment_id,
+                    "filename": item.filename,
+                    "mime_type": item.mime_type,
+                    "part_id": item.part_id,
+                    "provider_response_base64": base64.b64encode(item.provider_response).decode(),
+                    "provider_response_sha256": item.provider_response_digest,
+                }
+                for item in hydration.attachments
+            ],
+            "history_id": hydration.history_id,
+            "installation_generation": hydration.installation_generation,
+            "mailbox_address": hydration.mailbox_address,
+            "message_id": hydration.message_id,
+            "message_response_base64": base64.b64encode(hydration.provider_response).decode(),
+            "message_response_sha256": hydration.provider_response_digest,
+            "schema_version": "gmail-raw-message-bundle-v1",
+            "thread_id": hydration.thread_id,
+        }
+    )
 
 
 def capture_gmail_message_v1(

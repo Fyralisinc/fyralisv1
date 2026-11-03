@@ -1,8 +1,8 @@
 # Fyralis V1 Gmail ingestion plan
 
 - **Date:** 2026-10-29
-- **Status:** GM1-local through GM8-local are implemented and provider-free qualified; later boundaries remain
-  disabled until their own local, live and release gates pass
+- **Status:** GM1-local through GM8-local and the provider-free user-OAuth live-runner composition
+  are implemented; real-provider and later boundaries remain disabled until their own gates pass
 - **Target:** Gmail API v1, read-only mailbox ingestion
 - **Governing product plan:**
   [`fyralis-v1-product-completion-execution-plan.md`](fyralis-v1-product-completion-execution-plan.md)
@@ -334,6 +334,7 @@ lag. Parser throughput is not deployed or provider capacity.
 | GM6-local — locally complete for unfiltered mailbox coverage | History/full-sync convergence and exact lifecycle | Expired cursor resync, deletion/label matrix, crash replay and absence ambiguity; query/label-filtered incremental coverage remains fail-closed |
 | GM7-local — locally complete | Attachment document projection and contextual retrieval | Bounded text/PDF interpretation, typed parked children, parent/thread context, owner-only visibility and prompt-injection isolation |
 | GM8-local — locally complete | Governed lifecycle and representative scale | Credential-bound mailbox fairness, full-sync/history recovery, authenticated-boundary push wake-ups, representative load receipt and zero Think routes |
+| GM-live-runner — locally complete | Protected one-command snapshot for one user-OAuth mailbox | Exact discovery/message/attachment custody, restart and provider-off replay pass against an injected provider; no live-provider claim |
 | GM-live | Approved live Gmail shadow | Exact organization, mailboxes, OAuth/DWD mode, scope verification, retention, quotas and lifecycle with Think off |
 | GM-think | Separately approved bounded model qualification | Exact mailbox/message scope, egress/model/cost ceiling and quality comparison |
 
@@ -341,7 +342,11 @@ Every boundary is a separate local commit. Live access does not authorize model 
 route is production-claimable before C19/C20 qualifies deployed identities, transport, retention,
 recovery and Google restricted-scope obligations.
 
-Implementation status on 2026-10-29: GM1-local provides a closed disabled-by-default installation
+Implementation status through 2026-11-03: GM-live-runner now composes one exact user-OAuth mailbox
+into restartable local discovery/message custody, deterministic normalization and provider-off
+replay. It intentionally does not mint/refresh tokens or impersonate DWD subjects and does not
+claim continuous History/watch or production behavior. GM1-local provides a closed
+disabled-by-default installation
 contract, exact `gmail.readonly` scope, explicit user-OAuth versus domain-wide-delegation mode and
 sorted selected mailboxes. Every runtime credential is bound to one mailbox subject even when one
 installation selects many domain-wide-delegated mailboxes. A loopback-tested read-only client

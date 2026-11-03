@@ -21,6 +21,11 @@ dated journey entries are append-only and preserve what happened, including mist
   the sealed bytes; and replays without secrets, TDLib or provider access. Current terms authority,
   real account/session behavior, provider completeness and every Evidence/Think route remain closed
   external gates.
+- Gmail now has a protected one-command user-OAuth snapshot runner. One exact configured mailbox is
+  verified, discovery pages advance only after each issued message/attachment bundle is durably
+  checkpointed, and sealed bytes deterministically normalize with provider-off replay. Domain-wide
+  subject token minting, continuous History/watch operation, filtered convergence, Evidence/Think
+  and production remain separate gates.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24619,3 +24624,30 @@ Validation: the official-owner process transport and capture/replay runner tests
 full non-database Telegram regressions. Governed/lifecycle PostgreSQL cases are rerun separately on
 an isolated disposable database. Ruff, strict mypy, architecture and contract snapshots pass. No
 Telegram credential, provider content, model call or Think path was used.
+
+## 2026-11-03 — Gmail gains a one-command user-OAuth snapshot runner
+
+The first Google-family handoff now composes the existing strict Gmail client and raw message
+bundle normalizer into protected restartable trial custody. It accepts only an enabled one-mailbox
+user-OAuth installation with the exact read-only scope and a Gmail-prefixed environment reference.
+Every discovery page is retained only after all of its messages and issued attachments have exact
+custody. The sealed capture normalizes without Google, and `--replay-only` requires no token or
+client and reproduces the content-free receipt.
+
+Lifecycle accounting:
+
+- Added: Gmail live-qualification command, provider-free capture/replay test and operator runbook.
+- Modified: the existing raw message-bundle serializer is exposed as one shared pure byte function;
+  the consolidated handoff records the runner.
+- Superseded: duplicate runner-side serialization was avoided; no active runtime path changed.
+- Retired or deleted: nothing.
+- Preserved: GM1–GM8 governed full/history acquisition, lifecycle/access/attachment/retrieval
+  behavior, raw topic, migrations/receipts and downstream Think batching.
+- No change: schemas/dependencies, Evidence, watch/Pub/Sub, deployed workers, models or Think.
+- Remaining: real user-OAuth qualification; DWD subject-aware token brokering; filtered History and
+  deployed watch/renewal gates already recorded in TODO-20261029-098/099.
+
+Validation: runner, Gmail custody and normalization tests pass. Governed acquisition, lifecycle and
+push tests pass against an isolated disposable PostgreSQL instance, which was removed afterward;
+the opt-in representative load was not rerun. Ruff, strict mypy, architecture and contract
+snapshots pass. No Google credential, provider content, model or Think path was used.
