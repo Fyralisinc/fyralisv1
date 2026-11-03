@@ -12,7 +12,12 @@ dated journey entries are append-only and preserve what happened, including mist
   only from that immutable timestamp and rejects non-V3 current input; the explicit historical
   replay entry point still accepts V2. The open-PR inventory reader accepts both verified receipt
   generations so V3 work custody still drives overlay retirement. Code snapshots, graph/search,
-  live GitHub, deployment, routes, models and Think are unchanged.
+  live GitHub, deployment, routes, models and Think are unchanged. One immutable typed installation
+  generation can now be stored without credentials and reloaded only while the generic installation
+  row still matches its digest, source and generation. It derives one exact Repository compartment
+  per allowlisted Repository. The sole GitHub V3 capability uses that authority for raw
+  normalization and canonical coordination, reaching durable `EVIDENCE_STORED_PENDING_GROUNDING`
+  without grounding, route release or Think.
 - Notion governed page, data-source and attachment capture now writes timestamped V3 custody. The
   first prepared acquisition time and next-eligibility intent survive retry; both document delivery
   binders accept current V3 plus historical V2. Every page family or selected data-source family now
@@ -26219,3 +26224,38 @@ because 149 historical evaluation/script tests require absent frozen artifact bu
 or changed-path test failed in that run. No provider credential, external service, model or
 production infrastructure was used. `learnings.md` is unchanged because retry-stable V3 time and
 schedule were already recorded as a reusable lesson.
+
+## 2026-11-03 — GitHub V3 work reached the closed raw-to-Evidence capability
+
+GitHub now has one immutable typed installation-authority table fenced by the current generic
+installation row. The stored contract contains provider IDs, scopes, policy versions and external
+secret references, but no token or private-key value. It deterministically derives the narrower
+Evidence authority with one `github.repository:<id>` compartment per allowlisted Repository.
+
+The sole current GitHub capability reloads that authority for both stages, accepts only
+`github_poll` V3 custody, invokes the existing work normalizer and hands normalized records to the
+existing GitHub coordinator. A provider-free database path proves raw custody through four
+normalized outputs and one durable `EVIDENCE_STORED_PENDING_GROUNDING` outcome.
+
+Lifecycle accounting:
+
+- Added: immutable GitHub authority migration and RLS policy, authority store/derivation, one GitHub
+  V3 capability row and provider-free authority/full-path tests.
+- Modified: the evidence-coordinator database-role policy and immutable digest, migration manifest,
+  database/migration regressions, C13 execution and current-position records.
+- Superseded: process-local caller-supplied GitHub Evidence authority for the governed work path.
+- Preserved: historical V1/V2 custody reads, trial tools, existing GitHub normalization and
+  canonical bytes, Object/grounding/readiness paths, code graph/search, migrations and receipts.
+- Retired or deleted: nothing; the trial path remains compatibility-only under its existing cleanup
+  gate.
+- No change: provider acquisition, live credentials, code snapshots/indexing, grounding,
+  authorization overlays, route release, deployment, models or Think.
+- Remaining: provider-free restart/failure composition through the concrete runtime, then live
+  GitHub qualification and governed C7/C8 parity before retiring the trial grounder.
+
+The combined GitHub application/connector, shared-custody, migration, release-bundle and database-
+policy selection collects 249 tests and passes 245 with four explicit external-endpoint/database-
+role skips. Architecture, public contracts, release inputs, affected-file Ruff formatting/lint,
+strict mypy over 377 source files and diff checks pass. Repository-wide Ruff formatting remains
+explicitly non-green on 102 unrelated baseline files. No provider credential, external service,
+model or production infrastructure was used.

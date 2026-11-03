@@ -43,6 +43,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "search_path": ["pg_catalog"],
     }
     assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
+        "connector_runtime.github_installation_authorities": ["SELECT"],
         "connector_runtime.jira_installation_authorities": ["SELECT"],
         "connector_runtime.notion_installation_authorities": ["SELECT"],
         "connector_runtime.slack_installation_authorities": ["SELECT"],

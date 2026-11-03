@@ -13758,3 +13758,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and schedule reuse, post-custody no-refetch replay, current-normalizer V3 rejection and V3
   open-PR inventory consumption. All 94 GitHub connector tests pass; the broader 224-test GitHub
   application/connector/shared-custody selection passes 223 with one external-endpoint skip.
+
+## DEC-20261103-533 — Derive governed GitHub Evidence access from persisted installation scope
+
+- Status: accepted for the provider-free C13A capability boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. Live GitHub, grounding/readiness,
+  deployment, models and Think remain unapproved.
+- Context: governed GitHub normalization needs current Repository access after restart, but the
+  existing typed installation contract was process-local and the narrower Evidence authority was
+  supplied by callers. Persisting both independently would create two scope authorities.
+- Decision: persist the complete credential-free `GitHubInstallationAuthorityV1` as one immutable
+  generation fenced by the generic installation digest. Derive `TrustedGitHubAuthorityV1` from it,
+  assigning each allowlisted Repository exactly the compartment `github.repository:<id>`. Store
+  external secret references but never credential values. Register one V3 `github_poll`
+  raw-normalizer/Evidence capability using that reloaded authority.
+- Consequences: acquisition scope, normalization scope and canonical access derive from one durable
+  generation, while pause/disable narrows current activity without rewriting history. Repository-
+  specific sharing beyond the exact Repository compartment requires a new evidenced authority
+  design; it is not inferred here.
+- Evidence: PostgreSQL tests prove restart reload, exact derived compartments, same-generation
+  conflict, cross-tenant failure, disable behavior and digest parity with the existing GitHub
+  capture configuration. The full-path test reaches durable pending grounding from V3 custody, and
+  migration/RLS/database-role tests pass.

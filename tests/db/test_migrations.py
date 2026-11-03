@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 99
+        assert count is not None and count[0] == 101
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()
@@ -310,7 +310,8 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
                    to_regclass('connector_runtime.ingestion_operator_events'),
                    to_regclass('connector_runtime.jira_installation_authorities'),
                    to_regclass('connector_runtime.slack_installation_authorities'),
-                   to_regclass('connector_runtime.notion_installation_authorities')
+                   to_regclass('connector_runtime.notion_installation_authorities'),
+                   to_regclass('connector_runtime.github_installation_authorities')
             """
         ).fetchone()
         assert acquisition_tables == (
@@ -321,6 +322,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             "connector_runtime.jira_installation_authorities",
             "connector_runtime.slack_installation_authorities",
             "connector_runtime.notion_installation_authorities",
+            "connector_runtime.github_installation_authorities",
         )
         drive_custody_tables = connection.execute(
             """

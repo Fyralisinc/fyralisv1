@@ -86,6 +86,7 @@ from fyralis.connectors.github import (
     GitHubPullFileStatusV1,
     GitHubSecretReferenceV1,
     GitHubWorkRecordV1,
+    normalize_github_resource_page_v3,
     replay_github_pull_code_context_v1,
 )
 from fyralis.connectors.gmail import (
@@ -993,6 +994,7 @@ __all__ = [
     "load_notion_v3_capture_receipts",
     "normalize_document",
     "normalize_fireflies_transcript_capture_v1",
+    "normalize_github_resource_page_v3",
     "normalize_gmail_message_bundle_v1",
     "normalize_google_calendar_event_page_v1",
     "normalize_google_drive_document_custody_v1",

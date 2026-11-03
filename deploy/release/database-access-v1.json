@@ -21,6 +21,7 @@
     {"schema": "connector_runtime", "name": "current_telegram_lifecycle", "kind": "table"},
     {"schema": "connector_runtime", "name": "document_checkpoints", "kind": "table"},
     {"schema": "connector_runtime", "name": "document_sync_attempts", "kind": "table"},
+    {"schema": "connector_runtime", "name": "github_installation_authorities", "kind": "table"},
     {"schema": "connector_runtime", "name": "gmail_mailbox_state_revisions", "kind": "table"},
     {"schema": "connector_runtime", "name": "google_calendar_lifecycle_revisions", "kind": "table"},
     {"schema": "connector_runtime", "name": "google_drive_document_state", "kind": "table"},
@@ -213,6 +214,7 @@
       "database": ["CONNECT"],
       "tables": {},
       "table_overrides": {
+        "connector_runtime.github_installation_authorities": ["SELECT"],
         "connector_runtime.jira_installation_authorities": ["SELECT"],
         "connector_runtime.notion_installation_authorities": ["SELECT"],
         "connector_runtime.slack_installation_authorities": ["SELECT"],
