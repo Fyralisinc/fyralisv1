@@ -5,18 +5,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-from fyralis.app.evidence_coordinator import (
-    EvidenceCoordinatorWorker,
-    PostgresPipelineDeliveryStore,
-)
+import pytest
+
+from fyralis.app.commands import RuntimeRole
 from fyralis.app.github_ingestion_capability import github_v3_ingestion_capability
 from fyralis.app.github_installation_authority import (
     PostgresGitHubInstallationAuthorityStore,
     github_authority_digest_v1,
     trusted_github_authority_v1,
 )
-from fyralis.app.ingestion_composition import StaticIngestionCapabilitiesV1
-from fyralis.app.raw_normalizer import RawNormalizerWorker
+from fyralis.app.ingestion_composition import (
+    StaticIngestionCapabilitiesV1,
+    compose_evidence_coordinator_role_process,
+    compose_raw_normalizer_role_process,
+)
 from fyralis.connectors.runtime import (
     AcquisitionInstallationV1,
     DurableDeliveryReceiptV1,
@@ -44,32 +46,52 @@ FIXTURE = (ROOT / "tests/connectors/fixtures/github/normalization_v1/work_items.
 
 
 class _RawConsumer:
-    def __init__(self, delivery: RawDeliveryV1) -> None:
+    def __init__(self, delivery: RawDeliveryV1, *, fail_commit: bool = False) -> None:
         self.delivery: RawDeliveryV1 | None = delivery
         self.commits: list[object] = []
+        self.fail_commit = fail_commit
 
     def poll(self) -> RawDeliveryV1 | None:
         delivery, self.delivery = self.delivery, None
         return delivery
 
     def commit(self, receipt: object) -> None:
+        if self.fail_commit:
+            raise RuntimeError("synthetic raw offset commit failed")
         self.commits.append(receipt)
 
 
 class _EvidenceConsumer:
-    def __init__(self, delivery: RawDeliveryV1) -> None:
+    def __init__(self, delivery: RawDeliveryV1, *, fail_commit: bool = False) -> None:
         self.delivery: RawDeliveryV1 | None = delivery
         self.commits: list[DurableDeliveryReceiptV1] = []
+        self.fail_commit = fail_commit
 
     def poll(self) -> RawDeliveryV1 | None:
         delivery, self.delivery = self.delivery, None
         return delivery
 
     def commit_durable(self, receipt: DurableDeliveryReceiptV1) -> None:
+        if self.fail_commit:
+            raise RuntimeError("synthetic normalized offset commit failed")
         self.commits.append(receipt)
 
 
-def test_github_v3_capability_reaches_durable_pending_grounding(connection_factory) -> None:
+def _environment(role: RuntimeRole, *, database_connections: int) -> dict[str, str]:
+    return {
+        "FYRALIS_ROLE": role.value,
+        "FYRALIS_RELEASE_VERSION": "0.1.0",
+        "FYRALIS_ROLE_ENABLED": "true",
+        "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
+        "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+        "FYRALIS_THINK_ENABLED": "false",
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": str(database_connections),
+    }
+
+
+def test_github_v3_capability_restarts_both_composed_roles_without_duplicate_state(
+    connection_factory,
+) -> None:
     source = authority()
     installation = AcquisitionInstallationV1(
         tenant_id=source.tenant_id,
@@ -151,17 +173,51 @@ def test_github_v3_capability_reaches_durable_pending_grounding(connection_facto
         message=raw_broker.messages[receipt.broker_receipt.offset],
     )
     normalized = InMemoryNormalizationBroker()
+    raw_close_count = 0
+
+    def close_raw() -> None:
+        nonlocal raw_close_count
+        raw_close_count += 1
+
+    failed_raw_consumer = _RawConsumer(delivery, fail_commit=True)
+    failed_raw_process = compose_raw_normalizer_role_process(
+        _environment(RuntimeRole.RAW_NORMALIZER, database_connections=0),
+        capabilities=capabilities,
+        consumer=failed_raw_consumer,
+        objects=objects,
+        broker=normalized,
+        shutdown_requested=lambda: False,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        close=close_raw,
+    )
+
+    with pytest.raises(RuntimeError, match="synthetic raw offset commit failed"):
+        failed_raw_process.run()
+
+    assert failed_raw_consumer.commits == []
+    assert len(normalized.messages) == 4
+    assert raw_close_count == 1
+
     raw_consumer = _RawConsumer(delivery)
-    raw_worker = RawNormalizerWorker(
+    restarted_raw_process = compose_raw_normalizer_role_process(
+        _environment(RuntimeRole.RAW_NORMALIZER, database_connections=0),
+        capabilities=capabilities,
         consumer=raw_consumer,
         objects=objects,
         broker=normalized,
-        registry=capabilities.raw_normalizers(),
+        shutdown_requested=lambda: bool(raw_consumer.commits),
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        close=close_raw,
     )
 
-    assert raw_worker.process_one() is not None
+    restarted_raw_process.run()
+
     assert len(raw_consumer.commits) == 1
     assert len(normalized.messages) == 4
+    assert normalized.publish_count == 4
+    assert raw_close_count == 2
     envelope = deserialize_normalized_envelope(normalized.messages[0].payload)
     assert envelope.normalized_at == CAPTURED_AT
     assert envelope.root.payload.access_assertion.required_compartments == frozenset(
@@ -174,31 +230,58 @@ def test_github_v3_capability_reaches_durable_pending_grounding(connection_facto
         offset=17,
         message=normalized.messages[0].payload,
     )
-    evidence_consumer = _EvidenceConsumer(normalized_delivery)
-    worker = EvidenceCoordinatorWorker(
-        consumer=evidence_consumer,
-        registry=capabilities.evidence_capabilities(),
-        non_evidence_store=PostgresPipelineDeliveryStore(
-            connection_factory, clock=lambda: CAPTURED_AT
-        ),
+    evidence_close_count = 0
+
+    def close_evidence() -> None:
+        nonlocal evidence_close_count
+        evidence_close_count += 1
+
+    failed_evidence_consumer = _EvidenceConsumer(normalized_delivery, fail_commit=True)
+    failed_evidence_process = compose_evidence_coordinator_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, database_connections=1),
+        capabilities=capabilities,
+        consumer=failed_evidence_consumer,
+        connect=connection_factory,
+        clock=lambda: CAPTURED_AT,
         cluster_id="github-v3-provider-free",
+        shutdown_requested=lambda: False,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        close=close_evidence,
     )
 
-    outcome = worker.process_one()
+    with pytest.raises(RuntimeError, match="synthetic normalized offset commit failed"):
+        failed_evidence_process.run()
 
-    assert outcome is not None
-    assert outcome.outcome == "EVIDENCE_STORED_PENDING_GROUNDING", outcome
+    assert failed_evidence_consumer.commits == []
+    assert evidence_close_count == 1
+    with connection_factory() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        assert connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone() == (
+            1,
+        )
+
+    evidence_consumer = _EvidenceConsumer(normalized_delivery)
+    restarted_evidence_process = compose_evidence_coordinator_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, database_connections=1),
+        capabilities=capabilities,
+        consumer=evidence_consumer,
+        connect=connection_factory,
+        clock=lambda: CAPTURED_AT,
+        cluster_id="github-v3-provider-free",
+        shutdown_requested=lambda: bool(evidence_consumer.commits),
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        close=close_evidence,
+    )
+
+    restarted_evidence_process.run()
+
     assert evidence_consumer.commits[0].outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
     assert trusted.installation.active is True
-
-    restarted_consumer = _EvidenceConsumer(normalized_delivery)
-    restarted = EvidenceCoordinatorWorker(
-        consumer=restarted_consumer,
-        registry=capabilities.evidence_capabilities(),
-        non_evidence_store=PostgresPipelineDeliveryStore(
-            connection_factory, clock=lambda: CAPTURED_AT
-        ),
-        cluster_id="github-v3-provider-free",
-    )
-    assert restarted.process_one() == outcome
-    assert restarted_consumer.commits == evidence_consumer.commits
+    assert evidence_close_count == 2
+    with connection_factory() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        assert connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone() == (
+            1,
+        )

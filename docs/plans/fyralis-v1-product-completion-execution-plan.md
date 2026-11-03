@@ -623,7 +623,9 @@ from already-custodied work pages, yields between pages and newly discovered chi
 multi-Repository fairness, and preserves the historical trial codec. Its typed installation
 authority is stored without provider credentials, derives exact per-Repository compartments and
 admits current V3 work through the closed raw-normalizer/Evidence capability to durable pending
-grounding. C13B binds immutable default
+grounding. Provider-free composed-role qualification deliberately fails raw and normalized offset
+acknowledgement after their recoverable effects, then proves restart produces neither duplicate
+normalized records nor duplicate Evidence and always closes owned resources. C13B binds immutable default
 and PR-head snapshots to canonical S3 custody and the C11 durable code-index owner. C13B2 then
 binds current Repository authority, refresh/removal/restore, complete open-PR inventory and overlay
 retirement. None of these sub-boundaries enables a deployed
@@ -1355,7 +1357,7 @@ fetchers or manifests alone do not meet this gate.
 | C12B — locally complete | Jira durable poll/custody and issue/comment normalization | Mock Jira plus disposable Kafka/MinIO/PostgreSQL restart, ambiguity, bounds and deterministic normalization |
 | C12C — locally complete | Jira reconciliation and representative load | Strict custodied reconciliation manifests prove delete ambiguity/confirmation, access narrowing, move/removal, generation fencing and deterministic 11,301-record replay; live provider facts remain C12-live |
 | C12-live | Jira approved live shadow | Exact consenting site/Projects/auth/history scope, Think off |
-| C13A — locally complete | GitHub work through governed path | Timestamped V3 multi-Repository custody, retry-stable acquisition, immutable typed authority, per-Repository access and closed raw-to-durable-pending capability pass; historical V2 reads remain, with no live provider, grounding or code snapshot |
+| C13A — locally complete | GitHub work through governed path | Timestamped V3 multi-Repository custody, retry-stable acquisition, immutable typed authority, per-Repository access and composed-role restart after failed raw/normalized acknowledgement pass through durable pending; historical V2 reads remain, with no live provider, grounding or code snapshot |
 | C13B1 — locally complete | GitHub exact code custody | Upstream receipt-bound deterministic archives cross immutable S3 custody into the C11 worker; source/cache tamper and generation mismatch fail closed |
 | C13B2 — locally complete | GitHub code lifecycle through governed path | Default/PR refresh, complete open-PR inventory, access removal/restore, overlay retirement and multi-Repository recovery |
 | C13-live | GitHub approved live shadow | Exact consenting installation/Repositories/scopes/history, Think off |

@@ -17,7 +17,10 @@ dated journey entries are append-only and preserve what happened, including mist
   row still matches its digest, source and generation. It derives one exact Repository compartment
   per allowlisted Repository. The sole GitHub V3 capability uses that authority for raw
   normalization and canonical coordination, reaching durable `EVIDENCE_STORED_PENDING_GROUNDING`
-  without grounding, route release or Think.
+  without grounding, route release or Think. Both shared role compositions now have a provider-free
+  GitHub restart proof: failing raw-offset acknowledgement republishes no duplicate normalized
+  record, while failing normalized-offset acknowledgement stores no duplicate Evidence; failure
+  and successful restart both close their owned process resources.
 - Notion governed page, data-source and attachment capture now writes timestamped V3 custody. The
   first prepared acquisition time and next-eligibility intent survive retry; both document delivery
   binders accept current V3 plus historical V2. Every page family or selected data-source family now
@@ -26259,3 +26262,42 @@ role skips. Architecture, public contracts, release inputs, affected-file Ruff f
 strict mypy over 377 source files and diff checks pass. Repository-wide Ruff formatting remains
 explicitly non-green on 102 unrelated baseline files. No provider credential, external service,
 model or production infrastructure was used.
+
+## 2026-11-03 — GitHub composed-role acknowledgement restart passed locally
+
+The admitted GitHub V3 capability now runs through the same raw-normalizer and Evidence-coordinator
+role-process composition used by other governed sources. The proof injects a failure after each
+stage has produced its recoverable effect but before its consumer acknowledgement is accepted. A
+fresh role process then replays the exact delivery. Normalized publication remains at four unique
+records, and the Evidence ledger remains at one item and one append receipt while the restarted
+consumer receives `EVIDENCE_STORED_PENDING_GROUNDING`.
+
+Lifecycle accounting:
+
+- Added: provider-free composed-role failure/restart assertions for raw and normalized offset
+  acknowledgement plus resource cleanup.
+- Modified: the C13A gate, current implementation position, V3 migration deferral record and current
+  deployment migration-attempt digest lock.
+- Superseded: the narrower direct-worker-only GitHub capability proof as the strongest local
+  runtime evidence; direct worker contracts remain covered elsewhere.
+- Preserved: all production runtime code, V1/V2 historical reads, V3 custody and canonical bytes,
+  database migrations and the historical migration-attempt fixture, code graph/search, grounding,
+  routes, models and Think.
+- Retired or deleted: nothing. No compatibility path or historical evidence was removed.
+- No change: live GitHub behavior, credentials, Kafka/S3 deployment, provider acquisition,
+  grounding, authorization projection, route release or Think.
+- Remaining: C13-live provider qualification and governed C7/C8 parity remain separate gates;
+  other sources retain their independent V3 migration work.
+
+The 258-test GitHub application/connector, shared-runtime, migration and deployment selection passes
+248 tests against a fresh disposable PostgreSQL/pgvector database; ten deployment render checks
+explicitly skip because no pinned Helm executable is configured. The first broader run exposed that
+the immediately preceding authority migration had not advanced the current deployment
+migration-attempt fixture; both current digest locks now match the installed immutable bundle while
+the historical fixture remains unchanged. Architecture, public contracts, release inputs,
+affected-file Ruff formatting/lint and strict mypy over 377 source files pass. The earlier full
+repository run remains explicitly non-green because 149 historical evaluation/script tests require
+absent frozen artifact bundles; this boundary does not relabel it. No provider credential, external
+service, model call or production infrastructure was used. `decisions.md` and `learnings.md` are
+unchanged because the test confirms the already accepted shared composition and existing
+acknowledgement-before-offset lesson rather than introducing a new decision or reusable lesson.
