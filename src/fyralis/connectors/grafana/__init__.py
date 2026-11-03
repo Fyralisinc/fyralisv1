@@ -1,4 +1,15 @@
 from fyralis.connectors.grafana.client import GrafanaReadOnlyClientV1
+from fyralis.connectors.grafana.context_map import (
+    GrafanaAuthorizedContextV1,
+    GrafanaContextCustodyReferenceV1,
+    GrafanaContextEdgeKindV1,
+    GrafanaContextEdgeV1,
+    GrafanaContextManifestV1,
+    GrafanaContextNodeKindV1,
+    GrafanaContextNodeV1,
+    build_grafana_context_manifest_v1,
+    retrieve_grafana_context_v1,
+)
 from fyralis.connectors.grafana.custody import (
     capture_grafana_raw_page_v1,
     capture_grafana_webhook_v1,
@@ -83,7 +94,14 @@ __all__ = [
     "GrafanaAnnotationScopeV1",
     "GrafanaApiProfileV1",
     "GrafanaAuthenticationError",
+    "GrafanaAuthorizedContextV1",
     "GrafanaCapabilityV1",
+    "GrafanaContextCustodyReferenceV1",
+    "GrafanaContextEdgeKindV1",
+    "GrafanaContextEdgeV1",
+    "GrafanaContextManifestV1",
+    "GrafanaContextNodeKindV1",
+    "GrafanaContextNodeV1",
     "GrafanaDashboardReferenceV1",
     "GrafanaFolderReferenceV1",
     "GrafanaInstallationConfigV1",
@@ -106,6 +124,7 @@ __all__ = [
     "GrafanaWebhookReplayGuard",
     "InMemoryGrafanaWebhookReplayGuard",
     "PostgresGrafanaLifecycleState",
+    "build_grafana_context_manifest_v1",
     "capture_grafana_raw_page_v1",
     "capture_grafana_webhook_v1",
     "classify_grafana_alert_revision_v1",
@@ -122,6 +141,7 @@ __all__ = [
     "normalize_grafana_configuration_page_v1",
     "normalize_grafana_webhook_v1",
     "plan_grafana_lifecycle_reconciliation_v1",
+    "retrieve_grafana_context_v1",
     "trusted_grafana_authority_v1",
     "verify_grafana_webhook_v1",
 ]

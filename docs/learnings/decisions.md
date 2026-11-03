@@ -13064,3 +13064,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   absence. Configuration deletions retain history but create no new Evidence or Think work.
 - Evidence: disposable-PostgreSQL GF6 tests covering webhook/poll mapping, terminal resolution,
   correction, move, exact deletion, ambiguity, conflict, generation fencing and restart replay.
+
+## DEC-20261103-500 — Build Grafana context only from current exact facts and filter before traversal
+
+- Status: accepted for GF7-local under the requesting project/change owner's standing authorization
+  to continue the accepted Grafana plan on 2026-11-03. Provider access, telemetry execution,
+  model-request composition, deployed operation and Think remain later gates.
+- Context: GF6 provides exact current configuration heads, while current normalized dashboard
+  fixtures expose titles and folder identity but no panel definitions, query bodies or data-source
+  inventory. Treating an opaque detail digest as a query relationship would fabricate context.
+- Decision: build one deterministic in-memory manifest per installation generation from exact active
+  lifecycle heads, matching normalized resources and authority-bound raw-custody references. Admit
+  selected folder, dashboard and rule nodes only with an explicit configured audience. Derive
+  folder containment and rule-to-dashboard/panel-coordinate edges only from exact provider IDs.
+  Filter node visibility before bounded adjacency traversal. Do not add a generic graph database or
+  infer query/data-source edges from digests.
+- Consequences: GF7 supplies useful authorized operational context without creating a CMDB or
+  exposing hidden topology through traversal. Query-template and data-source relationships remain
+  absent until GF8b adds and proves a typed secret-reviewed capture contract.
+- Evidence: deterministic ordering, custody/generation/head validation, access-first traversal,
+  bounds, move replacement, deletion rejection and no-query-inference tests plus Grafana and
+  architecture regressions.

@@ -7855,3 +7855,14 @@ that gap as deletion would retire context or hide Evidence without a source-grou
 Future guardrail: persist observed current revisions and separately report missing identities, but
 advance a deleted lifecycle head only from a typed exact provider deletion fact. Keep same-version
 conflicts fail-closed and installation generations isolated.
+
+## LRN-20261103-INGESTION-193 — A semantic digest cannot supply missing graph structure
+
+A digest proves equality or change of a captured provider detail, but it does not reveal which
+panel, query or data source changed. Building graph edges from the existence of that digest would
+turn an integrity marker into invented source semantics.
+
+Future guardrail: emit context edges only from typed provider-grounded identifiers that remain
+available after normalization. When richer relationships are needed, extend raw replay into a
+secret-reviewed typed contract and prove it with fixtures before adding the edge. Never reverse-
+engineer structure from a hash, title, label or naming convention.

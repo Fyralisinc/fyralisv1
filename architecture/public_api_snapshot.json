@@ -25699,6 +25699,633 @@
       "access_ceiling"
     ]
   },
+  "fyralis.connectors.grafana.context_map.GrafanaAuthorizedContextV1": {
+    "$defs": {
+      "GrafanaContextEdgeKindV1": {
+        "enum": [
+          "alert_rule_links_dashboard",
+          "alert_rule_links_panel",
+          "dashboard_contains_panel",
+          "folder_contains_alert_rule",
+          "folder_contains_dashboard"
+        ],
+        "title": "GrafanaContextEdgeKindV1",
+        "type": "string"
+      },
+      "GrafanaContextEdgeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/GrafanaContextEdgeKindV1"
+          },
+          "qualifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Qualifier"
+          },
+          "source_node_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "target_node_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "kind",
+          "source_node_id",
+          "target_node_id"
+        ],
+        "title": "GrafanaContextEdgeV1",
+        "type": "object"
+      },
+      "GrafanaContextNodeKindV1": {
+        "enum": [
+          "alert_rule",
+          "dashboard",
+          "folder",
+          "panel"
+        ],
+        "title": "GrafanaContextNodeKindV1",
+        "type": "string"
+      },
+      "GrafanaContextNodeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "annotations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Annotations",
+            "type": "object"
+          },
+          "collection_version": {
+            "minimum": 1,
+            "title": "Collection Version",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/$defs/GrafanaContextNodeKindV1"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "node_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "raw_custody_reference": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Custody Reference",
+            "type": "string"
+          },
+          "raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Digest",
+            "type": "string"
+          },
+          "required_compartments": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "resource_uid": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Uid",
+            "type": "string"
+          },
+          "revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision Digest",
+            "type": "string"
+          },
+          "semantic_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Semantic Digest",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "kind",
+          "resource_uid",
+          "title",
+          "collection_version",
+          "revision_digest",
+          "semantic_digest",
+          "raw_custody_reference",
+          "raw_digest",
+          "required_compartments"
+        ],
+        "title": "GrafanaContextNodeV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "edges": {
+        "items": {
+          "$ref": "#/$defs/GrafanaContextEdgeV1"
+        },
+        "title": "Edges",
+        "type": "array"
+      },
+      "manifest_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Manifest Digest",
+        "type": "string"
+      },
+      "nodes": {
+        "items": {
+          "$ref": "#/$defs/GrafanaContextNodeV1"
+        },
+        "title": "Nodes",
+        "type": "array"
+      },
+      "origin_node_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Origin Node Id",
+        "type": "string"
+      },
+      "truncated": {
+        "title": "Truncated",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "manifest_digest",
+      "origin_node_id",
+      "nodes",
+      "edges",
+      "truncated"
+    ]
+  },
+  "fyralis.connectors.grafana.context_map.GrafanaContextCustodyReferenceV1": {
+    "$defs": {
+      "GrafanaOperationalResourceKindV1": {
+        "enum": [
+          "alert_rule",
+          "dashboard",
+          "folder"
+        ],
+        "title": "GrafanaOperationalResourceKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "custody_resource_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Custody Resource Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "resource_kind": {
+        "$ref": "#/$defs/GrafanaOperationalResourceKindV1"
+      },
+      "resource_uid": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Uid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "authority_digest",
+      "resource_kind",
+      "resource_uid",
+      "custody_resource_id",
+      "raw_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.context_map.GrafanaContextEdgeV1": {
+    "$defs": {
+      "GrafanaContextEdgeKindV1": {
+        "enum": [
+          "alert_rule_links_dashboard",
+          "alert_rule_links_panel",
+          "dashboard_contains_panel",
+          "folder_contains_alert_rule",
+          "folder_contains_dashboard"
+        ],
+        "title": "GrafanaContextEdgeKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "edge_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Edge Id",
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/$defs/GrafanaContextEdgeKindV1"
+      },
+      "qualifier": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Qualifier"
+      },
+      "source_node_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Source Node Id",
+        "type": "string"
+      },
+      "target_node_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Target Node Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "edge_id",
+      "kind",
+      "source_node_id",
+      "target_node_id"
+    ]
+  },
+  "fyralis.connectors.grafana.context_map.GrafanaContextManifestV1": {
+    "$defs": {
+      "GrafanaContextEdgeKindV1": {
+        "enum": [
+          "alert_rule_links_dashboard",
+          "alert_rule_links_panel",
+          "dashboard_contains_panel",
+          "folder_contains_alert_rule",
+          "folder_contains_dashboard"
+        ],
+        "title": "GrafanaContextEdgeKindV1",
+        "type": "string"
+      },
+      "GrafanaContextEdgeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/GrafanaContextEdgeKindV1"
+          },
+          "qualifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Qualifier"
+          },
+          "source_node_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Node Id",
+            "type": "string"
+          },
+          "target_node_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Target Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "kind",
+          "source_node_id",
+          "target_node_id"
+        ],
+        "title": "GrafanaContextEdgeV1",
+        "type": "object"
+      },
+      "GrafanaContextNodeKindV1": {
+        "enum": [
+          "alert_rule",
+          "dashboard",
+          "folder",
+          "panel"
+        ],
+        "title": "GrafanaContextNodeKindV1",
+        "type": "string"
+      },
+      "GrafanaContextNodeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "annotations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Annotations",
+            "type": "object"
+          },
+          "collection_version": {
+            "minimum": 1,
+            "title": "Collection Version",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/$defs/GrafanaContextNodeKindV1"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "node_id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "raw_custody_reference": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Custody Reference",
+            "type": "string"
+          },
+          "raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Digest",
+            "type": "string"
+          },
+          "required_compartments": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "resource_uid": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Uid",
+            "type": "string"
+          },
+          "revision_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision Digest",
+            "type": "string"
+          },
+          "semantic_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Semantic Digest",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "kind",
+          "resource_uid",
+          "title",
+          "collection_version",
+          "revision_digest",
+          "semantic_digest",
+          "raw_custody_reference",
+          "raw_digest",
+          "required_compartments"
+        ],
+        "title": "GrafanaContextNodeV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "edges": {
+        "items": {
+          "$ref": "#/$defs/GrafanaContextEdgeV1"
+        },
+        "title": "Edges",
+        "type": "array"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "manifest_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Manifest Digest",
+        "type": "string"
+      },
+      "nodes": {
+        "items": {
+          "$ref": "#/$defs/GrafanaContextNodeV1"
+        },
+        "title": "Nodes",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "grafana-context-manifest-v1",
+        "default": "grafana-context-manifest-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "nodes",
+      "edges",
+      "manifest_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.context_map.GrafanaContextNodeV1": {
+    "$defs": {
+      "GrafanaContextNodeKindV1": {
+        "enum": [
+          "alert_rule",
+          "dashboard",
+          "folder",
+          "panel"
+        ],
+        "title": "GrafanaContextNodeKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "annotations": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Annotations",
+        "type": "object"
+      },
+      "collection_version": {
+        "minimum": 1,
+        "title": "Collection Version",
+        "type": "integer"
+      },
+      "kind": {
+        "$ref": "#/$defs/GrafanaContextNodeKindV1"
+      },
+      "labels": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Labels",
+        "type": "object"
+      },
+      "node_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Node Id",
+        "type": "string"
+      },
+      "raw_custody_reference": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Raw Custody Reference",
+        "type": "string"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "required_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "resource_uid": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Uid",
+        "type": "string"
+      },
+      "revision_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Revision Digest",
+        "type": "string"
+      },
+      "semantic_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Semantic Digest",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "node_id",
+      "kind",
+      "resource_uid",
+      "title",
+      "collection_version",
+      "revision_digest",
+      "semantic_digest",
+      "raw_custody_reference",
+      "raw_digest",
+      "required_compartments"
+    ]
+  },
   "fyralis.connectors.grafana.lifecycle.GrafanaLifecycleMutationV1": {
     "$defs": {
       "GrafanaLifecycleResourceKindV1": {
@@ -26825,7 +27452,8 @@
           "resource_kind": {
             "enum": [
               "alert_rule",
-              "dashboard"
+              "dashboard",
+              "folder"
             ],
             "title": "Resource Kind",
             "type": "string"
@@ -27376,7 +28004,8 @@
       "resource_kind": {
         "enum": [
           "alert_rule",
-          "dashboard"
+          "dashboard",
+          "folder"
         ],
         "title": "Resource Kind",
         "type": "string"

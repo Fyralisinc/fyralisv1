@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF6-local now bind one disabled-by-default installation to an exact organization,
+- Grafana GF1–GF7-local now bind one disabled-by-default installation to an exact organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
   in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
@@ -22,8 +22,12 @@ dated journey entries are append-only and preserve what happened, including mist
   narrowing, deselection, disconnect and authority/generation drift hide retained Evidence
   immediately. Immutable generation-fenced lifecycle heads now converge verified alert webhooks and
   custodied annotation/configuration polls, keep resolution terminal, preserve exact moves and
-  deletions, and leave ambiguous absence inert. Context maps, telemetry queries, deployed workers,
-  provider access and Think remain absent.
+  deletions, and leave ambiguous absence inert. A deterministic typed context manifest now binds
+  lifecycle-verified folder, dashboard and alert-rule heads to authority-bound raw-custody
+  references and explicit configured audiences. It derives only exact folder containment and
+  rule-to-dashboard/panel-coordinate links, then filters access before bounded traversal. Query
+  bodies, data sources, saved-query execution, deployed workers, provider access and Think remain
+  absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -24999,3 +25003,41 @@ Lifecycle accounting:
 Validation: focused lifecycle and authorization suites pass against disposable pgvector PostgreSQL;
 strict source typing, Ruff, architecture and public-contract checks pass. No provider, credential,
 model call or Think activation was used.
+
+## 2026-11-03 — Grafana GF7-local adds an exact access-first operational context manifest
+
+GF7 builds one deterministic manifest from current GF6 lifecycle heads, selected normalized
+configuration and authority-bound raw-custody references. Stable nodes retain resource revision,
+semantic digest and explicit access compartments. Exact edges represent folder containment and
+rule links to a dashboard or provider panel coordinate. A panel coordinate is derived only when the
+custodied rule supplies both exact dashboard and panel IDs, and inherits the containing dashboard's
+compartments. Bounded traversal first removes every unauthorized node and edge, then
+walks only the remaining adjacency from an authorized origin.
+
+The available dashboard fixtures contain no panel definitions, query bodies or data-source
+inventory. GF7 therefore creates no query-template or data-source nodes and does not interpret the
+opaque provider-detail digest. That expansion remains GF8b work after a typed secret-reviewed
+capture contract exists.
+
+Lifecycle accounting:
+
+- Added: typed context custody/node/edge/manifest/result contracts, deterministic manifest builder,
+  access-first bounded traversal and provider-free quality tests.
+- Modified: configured resource audiences now admit selected folders; Grafana/public exports,
+  contract snapshots and the governing plan reflect the implemented scope.
+- Superseded: the GF6 state in which no context map existed. GF6 lifecycle heads remain the sole
+  current-resource authority and are not duplicated.
+- Retired or deleted: nothing; no generic graph store, compatibility path or second lifecycle head
+  was introduced.
+- Preserved: raw custody, normalization and semantic digests, canonical Evidence, authorization,
+  downstream batching, model behavior, Think, migrations and every other connector.
+- No change: dependencies, database schema, provider access, telemetry execution, deployed workers
+  or production configuration.
+- Remaining: GF8a owns trusted Evidence-to-context request composition. GF8b owns typed saved-query
+  capture and disabled bounded telemetry; it must not infer query relationships from current
+  digests.
+
+Validation: focused GF7 and broader Grafana contract/normalization/lifecycle/authorization/adapter
+tests pass against disposable pgvector PostgreSQL with no skips. Ruff, strict source mypy,
+architecture boundaries and public-contract snapshots pass. No provider, credential, model call,
+migration or Think activation was used.

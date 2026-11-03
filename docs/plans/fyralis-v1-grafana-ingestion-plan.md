@@ -339,6 +339,16 @@ GF7 first proves one deterministic typed manifest and current head per installat
 does not introduce a generic graph database. The manifest contains stable node/edge IDs, source
 revision, semantic digest, raw-custody references and selection/access compartment.
 
+GF7-local implements that core from lifecycle-verified current folder, dashboard and alert-rule
+heads. It emits exact folder containment and exact rule-to-dashboard/panel-coordinate links when
+the custodied rule annotations contain those provider IDs. Folder, dashboard and rule nodes require
+an explicit configured audience; a derived panel coordinate inherits its containing dashboard's
+compartments. Retrieval filters nodes before bounded traversal. The current provider-free
+dashboard fixtures do not contain panel definitions, query bodies or data-source inventory, so GF7
+does not manufacture panel-query, data-source or saved-query-template relationships from opaque
+detail digests. GF8b must first extend capture with a typed, secret-reviewed saved-query contract
+before those relationships or telemetry execution can exist.
+
 A separate graph persistence schema is justified only if representative retrieval proves that the
 existing typed manifest and bounded in-memory adjacency are insufficient. This preserves the
 smallest executable core and avoids building an infrastructure CMDB by accident.
@@ -764,7 +774,7 @@ production capacity.
 | GF4-local — implemented | Canonical alert/annotation Evidence and exact source Objects | Durable pending Evidence/receipt, replay/conflict handling and exact occurrence grounding use shared writers; a non-user pending compartment and unset readiness decision make no access or READY claim |
 | GF5-local — implemented | Installation/resource audience and current fail-closed authorization | Explicit rule/dashboard/organization-annotation audiences can release an exact occurrence only after current authority passes; narrowing/deselection/disconnect/generation changes hide stored Evidence and unknown access fails closed |
 | GF6-local — implemented | Complete alert/config/annotation lifecycle and reconciliation | Generation-fenced immutable heads retain exact webhook/poll transitions, terminal alert resolution, confirmed annotation deletion and resource moves/deletions; ambiguous absence is inert and restart replay is idempotent; no telemetry query |
-| GF7-local | Deterministic operational context map and authorized config retrieval | Exact nodes/edges/current heads, access-first traversal and quality fixtures; no generic graph database |
+| GF7-local — implemented | Deterministic operational context map and authorized config retrieval | Lifecycle-verified folder/dashboard/rule heads, exact panel coordinates, authority-bound custody references, access-first bounded traversal and quality fixtures; no generic graph database or query inference |
 | GF8a-local | Trusted retrieval request and exact config/runbook context | Model cannot select tenant/origin/query; visible alert resolves only to authorized current map context |
 | GF8b-local | Disabled-by-default bounded Prometheus/Mimir query profile | Saved-query-only execution, variable/time/cardinality/byte ceilings, exact query snapshot custody and no Evidence/Think trigger |
 | GF8c-later | Individually justified Loki, Tempo or additional data-source profiles | Separate redaction/access/load gates for each current product need; not required for GF8b |

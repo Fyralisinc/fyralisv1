@@ -82,7 +82,7 @@ class GrafanaAnnotationScopeV1(Contract):
 
 
 class GrafanaResourceAudienceV1(Contract):
-    resource_kind: Literal["alert_rule", "dashboard"]
+    resource_kind: Literal["alert_rule", "dashboard", "folder"]
     resource_uid: ProviderUid
     required_compartments: Annotated[frozenset[NonBlank], Field(min_length=1)]
 
@@ -239,11 +239,11 @@ class GrafanaInstallationConfigV1(Contract):
         if len(identities) != len(self.annotation_scopes):
             raise ValueError("Grafana annotation scopes contain a duplicate")
         for audience in self.resource_audiences:
-            selected = (
-                self.selected_alert_rule_uids
-                if audience.resource_kind == "alert_rule"
-                else self.selected_dashboard_uids
-            )
+            selected = {
+                "alert_rule": self.selected_alert_rule_uids,
+                "dashboard": self.selected_dashboard_uids,
+                "folder": self.selected_folder_uids,
+            }[audience.resource_kind]
             if audience.resource_uid not in selected:
                 raise ValueError("Grafana audience must reference a selected resource")
         return self
