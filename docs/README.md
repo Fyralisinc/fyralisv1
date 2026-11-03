@@ -29,6 +29,13 @@
 - [`reports/github-ingestion-strategy-v1-20260910.md`](reports/github-ingestion-strategy-v1-20260910.md)
   evaluates GitHub as a future production source, compares code-search, enterprise-search,
   engineering-intelligence and catalog approaches, and proposes a two-lane Evidence/code strategy.
+- [`research/mcp-integration-feasibility.md`](research/mcp-integration-feasibility.md) is the
+  source-by-source feasibility study for continuous Notion, Slack, Fireflies, Google Workspace,
+  Telegram, Signal, GitHub, and Jira ingestion through MCP versus native provider mechanisms. Its
+  companion [comparison](research/source-integration-comparison.md),
+  [architecture recommendation](research/recommended-ingestion-architecture.md),
+  [roadmap](research/integration-implementation-roadmap.md), and
+  [source catalog](research/research-sources.md) contain the decision details.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.
