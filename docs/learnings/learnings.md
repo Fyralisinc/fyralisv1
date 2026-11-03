@@ -7899,3 +7899,13 @@ Future guardrail: derive deterministic keys for both sides, validate each exact 
 commit the authoritative pair only afterward under the current installation authority. Treat a
 single object left by failure as an unreferenced retryable orphan, not as a snapshot or corruption;
 an exact retry must reuse it safely.
+
+## LRN-20261103-INGESTION-197 — Separate workers still need one admission inventory
+
+Keeping raw normalization and canonical Evidence custody in separate processes is an intentional
+failure and privilege boundary. It does not imply that their source registries may be assembled
+independently: configuration drift could otherwise create normalized output with no valid consumer.
+
+Future guardrail: admit a full-path source through one closed application capability row, validate
+the source identity at construction, and derive both process registries from that inventory. Keep
+raw-only work explicitly partial rather than silently presenting it as an end-to-end source path.

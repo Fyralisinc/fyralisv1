@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- The cross-source ingestion composition root can now represent each admitted full-path source with
+  one closed capability row. A row must bind the same source identity to the existing raw
+  normalizer and Evidence capability registrations; empty, duplicate and stage-drifted sets fail
+  before worker or provider I/O. The resulting raw and Evidence registries expose the same sorted
+  source set while remaining separate process contracts. This removes ad hoc stage-registry drift
+  at future deployment wiring without enabling any role, provider, route or Think path.
 - Grafana GF1–GF9c-local now bind one disabled-by-default installation to an exact
   organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
@@ -25306,3 +25312,33 @@ historical receipts remain preserved. This documentation-only closeout adds no c
 provider call, external write, model call, Think activation or production claim. No decision,
 deferral or reusable engineering lesson changed, so `decisions.md`, `todo.md` and `learnings.md`
 need no corresponding entry.
+
+## 2026-11-03 — Full-path source rows prevent raw/Evidence registry drift
+
+The provider-free ingestion backbone already had separate closed raw-normalizer and Evidence
+capability registries, but a future composition root could construct them from unrelated lists. A
+new static full-path capability set now binds both registrations through one exact source row and
+rejects empty, duplicate or mismatched rows before I/O. It then builds the two existing registries
+for their separate worker processes and exposes an identical deterministic source inventory.
+
+Lifecycle accounting:
+
+- Added: the full-path source capability contract and provider-free two-source composition tests.
+- Modified: the Evidence registry now exposes its sorted source inventory; plan and learning
+  records identify the new local boundary.
+- Superseded: ad hoc independent construction at the application composition root. The underlying
+  stage registries remain the only worker dispatch contracts.
+- Retired or deleted: nothing; no compatibility path or historical artifact was introduced.
+- Preserved: every connector, canonical byte/digest contract, migration, Kafka/S3/PostgreSQL
+  adapter, grounding/readiness path, batching/retrieval behavior and Think behavior.
+- No change: dependencies, schemas, migrations, runtime configuration, credentials, provider
+  access, role activation, model calls or production claims.
+- Remaining: source-specific production rows and runnable role wiring still require their exact
+  authority/configuration and C19 operational evidence. C18 identity hardening and C20–C21 remain
+  unchanged.
+
+Validation: the new provider-free contract tests, architecture checks, public-contract snapshots,
+role regressions, Ruff and strict typing pass. The broader raw/Evidence/Grafana registry selection
+passes its available tests but is explicitly non-green: seven opt-in integration cases skip because
+disposable PostgreSQL, Kafka and MinIO were not started for this database-free boundary. No
+database, broker, object store, provider, credential or model was used.

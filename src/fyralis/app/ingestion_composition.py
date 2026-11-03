@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from fyralis.app.evidence_coordinator import (
+    EvidenceCapabilityRegistrationV1,
+    StaticEvidenceCapabilityRegistry,
+)
+from fyralis.app.raw_normalizer import (
+    RawNormalizerRegistrationV1,
+    StaticRawNormalizerRegistry,
+)
+
+
+@dataclass(frozen=True)
+class IngestionSourceCapabilityV1:
+    """One source's complete raw-to-canonical application registration."""
+
+    source: str
+    raw_normalizer: RawNormalizerRegistrationV1
+    evidence_capability: EvidenceCapabilityRegistrationV1
+
+    def __post_init__(self) -> None:
+        if self.raw_normalizer.source != self.source:
+            raise ValueError("raw normalizer source differs from the capability source")
+        if self.evidence_capability.source != self.source:
+            raise ValueError("Evidence capability source differs from the capability source")
+
+
+class StaticIngestionCapabilitiesV1:
+    """Closed full-path source rows shared by the two ingestion process compositions."""
+
+    def __init__(self, capabilities: Iterable[IngestionSourceCapabilityV1]) -> None:
+        values: dict[str, IngestionSourceCapabilityV1] = {}
+        for capability in capabilities:
+            if capability.source in values:
+                raise ValueError("duplicate source ingestion capability")
+            values[capability.source] = capability
+        if not values:
+            raise ValueError("ingestion capability set cannot be empty")
+        self._capabilities = values
+
+    @property
+    def sources(self) -> tuple[str, ...]:
+        return tuple(sorted(self._capabilities))
+
+    def raw_normalizers(self) -> StaticRawNormalizerRegistry:
+        return StaticRawNormalizerRegistry(
+            capability.raw_normalizer for capability in self._capabilities.values()
+        )
+
+    def evidence_capabilities(self) -> StaticEvidenceCapabilityRegistry:
+        return StaticEvidenceCapabilityRegistry(
+            capability.evidence_capability for capability in self._capabilities.values()
+        )

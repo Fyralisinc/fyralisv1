@@ -89,6 +89,10 @@ class StaticEvidenceCapabilityRegistry:
             raise ValueError("Evidence capability registry cannot be empty")
         self._registrations = values
 
+    @property
+    def sources(self) -> tuple[str, ...]:
+        return tuple(sorted(self._registrations))
+
     def resolve(self, source: str) -> EvidenceCapabilityRegistrationV1:
         try:
             return self._registrations[source]

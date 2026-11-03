@@ -13219,3 +13219,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   remain GF-live facts.
 - Evidence: injected-client capture/replay, interruption-resume, disabled/no-ack/no-secret,
   protected-path, strict custody-codec and content-redaction tests plus the Grafana live runbook.
+
+## DEC-20261103-507 — Bind full-path source stages through one closed capability row
+
+- Status: accepted for the provider-free C17-backbone-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. No runtime role, provider or
+  production deployment is approved.
+- Context: the raw normalizer and Evidence coordinator correctly remain separate workers with
+  separate closed registries. Constructing those registries from unrelated source lists at the
+  application root could nevertheless publish normalized output for a source with no corresponding
+  canonical consumer, or bind a different source identity on the second stage.
+- Decision: represent every source admitted to the complete raw-to-canonical path with one static
+  row containing its existing raw-normalizer and Evidence-capability registrations. Require all
+  three source identities to match, reject empty and duplicate sets, and derive both stage
+  registries from that one set. Keep the registries and worker processes separate.
+- Consequences: deployed composition has one deterministic fail-fast inventory without a new
+  runtime, dynamic plugin system or cross-stage worker. Raw-only source qualification can continue
+  outside this full-path set until its canonical capability is complete; it cannot be presented as
+  an activated full path. Role activation and operational qualification remain C19–C21.
+- Evidence: two-source construction, source-drift, duplicate and empty-set contract tests plus the
+  unchanged raw/Evidence registry regressions.
