@@ -9,7 +9,9 @@ dated journey entries are append-only and preserve what happened, including mist
 - The closed full-path source inventory now composes the existing raw-normalizer and
   Evidence-coordinator workers directly into their readiness-gated role processes. Raw object,
   broker, delivery consumer, PostgreSQL connection factory, clock and lifecycle callbacks remain
-  injected ports; the composition layer reads no credentials and performs no I/O itself. One
+  injected ports; the composition layer reads no credentials and performs no I/O itself. The role
+  runtime now closes its owned resources after either clean termination or an escaping worker
+  failure, without adding retries or acknowledgement behavior. One
   provider-free run dispatches Jira and Grafana raw deliveries through the same admitted inventory,
   and another selects Jira's canonical capability and commits its declared durable pending-
   grounding outcome. Concrete adapter/environment construction and CLI activation remain absent.
@@ -25426,3 +25428,26 @@ Validation: focused capability, worker-composition, role/runtime, worker and arc
 public-contract snapshots, Ruff, formatting and strict typing pass. The opt-in service integration
 selection remains explicitly non-green when PostgreSQL/Kafka/MinIO are absent. No external service,
 credential, provider or model was used.
+
+## 2026-11-03 — Ingestion role shutdown now owns adapter cleanup
+
+Concrete Kafka, S3 and PostgreSQL construction was not safe to add while the polling runtime had no
+cleanup boundary. The runtime now invokes one injected close callback after clean shutdown and also
+while a worker failure escapes to process supervision. The two full-path worker factories forward
+that callback without taking ownership of offsets, receipts or retries.
+
+Lifecycle accounting:
+
+- Added: one runtime cleanup callback and focused clean/failure/factory-forwarding tests.
+- Modified: the polling runtime and both ingestion worker composition signatures.
+- Superseded, retired or deleted: nothing; no compatibility path or second lifecycle exists.
+- Preserved: source capability selection, worker durability and acknowledgement rules, readiness,
+  disabled defaults, unbound CLI behavior, schemas, migrations, deployment and Think.
+- No change: environment fields, credentials, adapters, providers, external I/O or production
+  claims.
+- Remaining: the next boundary may construct concrete Kafka/S3/PostgreSQL resources only after
+  settings validate, bind their cleanup here and keep deployed roles disabled by default.
+
+Validation: focused role/capability/worker tests, the complete producer/consumer search, Ruff,
+formatting and strict typing pass. No service, credential, provider or model was used. `todo.md`
+did not change because this boundary created no new deferral.

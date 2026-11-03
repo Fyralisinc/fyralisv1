@@ -7919,3 +7919,13 @@ failed custody and could create a second recovery policy above Kafka and Postgre
 Future guardrail: keep the role loop limited to readiness, polling, idle waiting and shutdown.
 Propagate worker failures to process supervision, and let the existing delivery position and
 durable receipt determine replay after restart.
+
+## LRN-20261103-INGESTION-199 — Resource ownership must precede concrete runtime composition
+
+A correct one-item worker is not yet a safe long-running process when the outer role has no cleanup
+boundary. Adding clients first would leave Kafka group membership, producer buffers or object-store
+connections alive after termination and make restart behavior depend on process destruction.
+
+Future guardrail: before constructing an external client, identify the process that owns it and
+prove cleanup on both clean termination and escaping failure. Keep cleanup outside worker custody
+semantics: it must not commit offsets, synthesize receipts, suppress failures or retry work.

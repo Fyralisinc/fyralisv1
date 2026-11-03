@@ -13279,3 +13279,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: provider-free mixed-source raw execution proves routed outputs and commits for Jira and
   Grafana; normalized Jira execution proves capability selection and one exact durable outcome
   commit without contacting the non-Evidence PostgreSQL store.
+
+## DEC-20261103-510 — Close ingestion runtime resources at the process lifecycle boundary
+
+- Status: accepted for the provider-free C17-backbone-lifecycle-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. Concrete adapters, credentials,
+  deployment activation and production operation remain unapproved.
+- Context: the admitted capabilities and workers could run in a polling role, but that role had no
+  cleanup contract. Constructing real Kafka consumers/publishers or S3 clients at that point would
+  leak them after normal shutdown or an escaping worker failure.
+- Decision: bind one injected close callback to the polling runtime and invoke it in the runtime's
+  unconditional shutdown path. Forward that callback through both full-path worker factories. Do
+  not catch worker failures, retry work or change acknowledgement ownership.
+- Consequences: future concrete composition has one resource-ownership boundary while process
+  supervision still observes failures directly. Callers that inject no owned resources retain the
+  no-op default. Settings validation must precede resource construction in the next boundary so a
+  disabled or invalid role allocates nothing.
+- Evidence: focused tests prove one cleanup after clean shutdown, cleanup while the original worker
+  error escapes, and callback forwarding through the raw worker factory.

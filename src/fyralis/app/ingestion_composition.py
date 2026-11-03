@@ -23,6 +23,10 @@ from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
 from fyralis.connectors import NormalizationBroker, RawObjectReader
 
 
+def _no_cleanup() -> None:
+    return None
+
+
 @dataclass(frozen=True)
 class IngestionSourceCapabilityV1:
     """One source's complete raw-to-canonical application registration."""
@@ -76,6 +80,7 @@ def compose_raw_normalizer_role_process(
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
+    close: Callable[[], None] = _no_cleanup,
 ) -> RoleProcess:
     worker = RawNormalizerWorker(
         consumer=consumer,
@@ -90,6 +95,7 @@ def compose_raw_normalizer_role_process(
         shutdown_requested=shutdown_requested,
         idle_wait=idle_wait,
         readiness=readiness,
+        close=close,
     )
 
 
@@ -104,6 +110,7 @@ def compose_evidence_coordinator_role_process(
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
+    close: Callable[[], None] = _no_cleanup,
 ) -> RoleProcess:
     worker = EvidenceCoordinatorWorker(
         consumer=consumer,
@@ -118,4 +125,5 @@ def compose_evidence_coordinator_role_process(
         shutdown_requested=shutdown_requested,
         idle_wait=idle_wait,
         readiness=readiness,
+        close=close,
     )

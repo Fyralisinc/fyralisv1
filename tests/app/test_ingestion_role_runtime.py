@@ -132,8 +132,14 @@ def test_ingestion_runtime_binding_rejects_non_ingestion_roles() -> None:
 
 
 def test_worker_failure_escapes_without_being_acknowledged_or_retried() -> None:
+    closes = 0
+
     def fail() -> object:
         raise RuntimeError("worker failed before durable completion")
+
+    def close() -> None:
+        nonlocal closes
+        closes += 1
 
     process = compose_ingestion_role_process(
         RuntimeRole.RAW_NORMALIZER,
@@ -142,10 +148,35 @@ def test_worker_failure_escapes_without_being_acknowledged_or_retried() -> None:
         shutdown_requested=lambda: False,
         idle_wait=_never_idle,
         readiness=lambda: True,
+        close=close,
     )
 
     with pytest.raises(RuntimeError, match="before durable completion"):
         process.run()
+
+    assert closes == 1
+
+
+def test_ingestion_runtime_closes_once_after_clean_shutdown() -> None:
+    closes = 0
+
+    def close() -> None:
+        nonlocal closes
+        closes += 1
+
+    process = compose_ingestion_role_process(
+        RuntimeRole.RAW_NORMALIZER,
+        _environment(RuntimeRole.RAW_NORMALIZER, enabled=True),
+        process_one=lambda: None,
+        shutdown_requested=lambda: True,
+        idle_wait=_never_idle,
+        readiness=lambda: True,
+        close=close,
+    )
+
+    process.run()
+
+    assert closes == 1
 
 
 def test_composed_role_is_not_ready_until_its_dependencies_are_ready() -> None:

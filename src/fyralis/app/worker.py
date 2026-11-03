@@ -21,21 +21,29 @@ class RoleRuntimeUnavailableError(RuntimeError):
     pass
 
 
+def _no_cleanup() -> None:
+    return None
+
+
 @dataclass(frozen=True)
 class PollingRoleRuntime:
     process_one: Callable[[], object | None]
     shutdown_requested: Callable[[], bool]
     idle_wait: Callable[[], None]
     readiness: Callable[[], bool]
+    close: Callable[[], None] = _no_cleanup
 
     def run(self) -> None:
-        while not self.shutdown_requested():
-            if not self.readiness():
-                self.idle_wait()
-                continue
-            outcome = self.process_one()
-            if outcome is None and not self.shutdown_requested():
-                self.idle_wait()
+        try:
+            while not self.shutdown_requested():
+                if not self.readiness():
+                    self.idle_wait()
+                    continue
+                outcome = self.process_one()
+                if outcome is None and not self.shutdown_requested():
+                    self.idle_wait()
+        finally:
+            self.close()
 
 
 @dataclass(frozen=True)
@@ -117,6 +125,7 @@ def compose_ingestion_role_process(
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
+    close: Callable[[], None] = _no_cleanup,
 ) -> RoleProcess:
     if role not in {RuntimeRole.RAW_NORMALIZER, RuntimeRole.EVIDENCE_COORDINATOR}:
         raise ValueError(
@@ -129,5 +138,6 @@ def compose_ingestion_role_process(
             shutdown_requested=shutdown_requested,
             idle_wait=idle_wait,
             readiness=readiness,
+            close=close,
         ),
     )

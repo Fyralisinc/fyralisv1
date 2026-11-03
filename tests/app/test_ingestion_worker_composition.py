@@ -220,10 +220,15 @@ def test_raw_role_factory_executes_two_admitted_sources_through_one_registry() -
     )
     normalized_broker = InMemoryNormalizationBroker()
     shutdown = False
+    closes = 0
 
     def idle_wait() -> None:
         nonlocal shutdown
         shutdown = True
+
+    def close() -> None:
+        nonlocal closes
+        closes += 1
 
     process = compose_raw_normalizer_role_process(
         _environment("raw-normalizer", database_connections=0),
@@ -234,6 +239,7 @@ def test_raw_role_factory_executes_two_admitted_sources_through_one_registry() -
         shutdown_requested=lambda: shutdown,
         idle_wait=idle_wait,
         readiness=lambda: True,
+        close=close,
     )
 
     process.run()
@@ -243,6 +249,7 @@ def test_raw_role_factory_executes_two_admitted_sources_through_one_registry() -
         ingestion_topic_v1("control", "grafana"),
     ]
     assert len(consumer.commits) == 2
+    assert closes == 1
 
 
 def test_evidence_role_factory_uses_admitted_capability_and_commits_its_outcome() -> None:
