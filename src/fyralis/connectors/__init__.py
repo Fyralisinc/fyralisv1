@@ -393,6 +393,7 @@ from fyralis.connectors.jira import (
     JiraCloudDiscoveryResultV1,
     JiraCloudTrialInstallationConfigV1,
     JiraNormalizationSummaryV2,
+    normalize_jira_resource_page_v3,
     normalize_jira_trial_capture_v2,
 )
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
@@ -988,6 +989,7 @@ __all__ = [
     "normalize_grafana_raw_capture_v1",
     "normalize_grafana_saved_queries_v1",
     "normalize_grafana_webhook_v1",
+    "normalize_jira_resource_page_v3",
     "normalize_jira_trial_capture_v2",
     "normalize_notion_document_v1",
     "normalize_slack_message_event_v1",

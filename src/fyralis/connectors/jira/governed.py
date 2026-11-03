@@ -27,9 +27,9 @@ from fyralis.connectors.runtime import (
     AcquisitionStateConflict,
     PostgresAcquisitionState,
     RawBroker,
-    RawCaptureCommandV2,
+    RawCaptureCommandV3,
     RawObjectStore,
-    capture_raw_page_v2,
+    capture_raw_page_v3,
 )
 from fyralis.foundation import Contract
 
@@ -244,18 +244,37 @@ class JiraGovernedAcquisitionWorker:
             capture_id = _capture_id(
                 self.installation, resource, cursor.cursor_value, cursor.cursor_version
             )
+            try:
+                prior_attempt = self.state.capture_attempt(self.installation, capture_id)
+                prior_command = self.state.capture_command(self.installation, capture_id)
+            except AcquisitionStateConflict as error:
+                if str(error) != "capture attempt is not prepared":
+                    raise
+                prior_attempt = None
+                captured_at = now
+            else:
+                if not isinstance(prior_command, RawCaptureCommandV3):
+                    raise JiraAcquisitionError(
+                        "current Jira capture cannot resume a pre-V3 prepared attempt"
+                    )
+                captured_at = prior_command.captured_at
             resumed = self._resume_page(resource, capture_id)
             if resumed is None:
                 page = self.client.fetch(resource, cursor=cursor.cursor_value)
-                next_eligible = now if not page.complete else now + self.live_poll_interval
+                next_eligible = (
+                    prior_attempt.next_eligible_at
+                    if prior_attempt is not None
+                    else (now if not page.complete else now + self.live_poll_interval)
+                )
             else:
                 page, next_eligible = resumed
-            command = RawCaptureCommandV2(
+            command = RawCaptureCommandV3(
                 tenant_id=self.installation.tenant_id,
                 source_instance_id=self.installation.source_instance_id,
                 connector_installation_id=self.installation.connector_installation_id,
                 installation_generation=self.installation.installation_generation,
                 capture_id=capture_id,
+                captured_at=captured_at,
                 ingress_kind="jira_poll",
                 resource_kind=page.resource_kind,
                 resource_id=page.resource_id,
@@ -272,8 +291,10 @@ class JiraGovernedAcquisitionWorker:
                 next_eligible_at=next_eligible,
                 now=now,
             )
+            if self.after_stage is not None:
+                self.after_stage("capture_prepared")
             if attempt.receipt is None:
-                receipt = capture_raw_page_v2(
+                receipt = capture_raw_page_v3(
                     command, page, objects=self.objects, broker=self.broker
                 )
                 attempt = self.state.record_custody(

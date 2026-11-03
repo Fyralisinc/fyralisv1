@@ -7972,3 +7972,13 @@ Future guardrail: persist the minimal credential-free typed authority under the 
 digest as the generic installation fence. On every use, reload it through current tenant/source/
 installation/generation state and verify both the canonical digest and embedded identity. Preserve
 old generations for audit, but never let a stale generation authorize current work.
+
+## LRN-20261103-INGESTION-204 — A retry must reload capture intent, not only captured bytes
+
+V3 made acquisition time part of the immutable command, but a retry clock also changed the prepared
+command's next-eligibility intent. Reusing only an already-custodied response was insufficient: a
+failure immediately after preparation still rebuilt a conflicting command.
+
+Future guardrail: persist every value that defines a prepared capture before external custody and
+reload that exact command plus cursor intent on retry. Provider refetch may be necessary before raw
+custody exists, but it must complete the already-prepared identity rather than invent a new one.

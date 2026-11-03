@@ -8,6 +8,7 @@ from fyralis.connectors.runtime.types import (
     NormalizationOutputV1,
     RawCaptureMessage,
     RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
 )
 from fyralis.ingestion import (
@@ -33,6 +34,8 @@ from .reconciliation import (
     deserialize_jira_reconciliation_request_v1,
     plan_jira_reconciliation_v1,
 )
+
+JiraResourceCaptureMessage = RawCaptureMessageV2 | RawCaptureMessageV3
 
 _RICH_ISSUE_FIELDS = {
     "assignee",
@@ -174,10 +177,10 @@ def normalize_jira_resource_page_v1(
     producer_versions: ProducerVersionsV1,
     normalized_at: datetime,
 ) -> tuple[NormalizationOutputV1, ...]:
-    """Normalize one resource-bound Jira V2 capture without database or provider access."""
+    """Replay a historical V2 or current V3 Jira resource capture."""
 
-    if not isinstance(message, RawCaptureMessageV2):
-        raise ValueError("Jira resource normalization requires raw capture V2")
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+        raise ValueError("Jira resource normalization requires resource-bound raw capture")
     _validate_inputs(message, raw_page, delivery, authority, normalized_at)
     if message.resource_kind == "jira_project_issues":
         project_id = _issue_resource(message.resource_id)
@@ -232,8 +235,30 @@ def normalize_jira_resource_page_v1(
     raise ValueError("unsupported Jira resource kind")
 
 
+def normalize_jira_resource_page_v3(
+    message: RawCaptureMessage,
+    raw_page: bytes,
+    delivery: RawDeliveryV1,
+    *,
+    authority: TrustedJiraAuthorityV1,
+    producer_versions: ProducerVersionsV1,
+) -> tuple[NormalizationOutputV1, ...]:
+    """Normalize current Jira custody using its immutable acquisition time."""
+
+    if not isinstance(message, RawCaptureMessageV3):
+        raise ValueError("current Jira normalization requires raw capture V3")
+    return normalize_jira_resource_page_v1(
+        message,
+        raw_page,
+        delivery,
+        authority=authority,
+        producer_versions=producer_versions,
+        normalized_at=message.captured_at,
+    )
+
+
 def _normalize_rich_issues(
-    message: RawCaptureMessageV2,
+    message: JiraResourceCaptureMessage,
     raw_page: bytes,
     delivery: RawDeliveryV1,
     *,
@@ -286,7 +311,7 @@ def _normalize_rich_issues(
 
 
 def _normalize_comments(
-    message: RawCaptureMessageV2,
+    message: JiraResourceCaptureMessage,
     raw_page: bytes,
     delivery: RawDeliveryV1,
     *,
@@ -352,7 +377,7 @@ def _normalize_comments(
 
 
 def _snapshot_output(
-    message: RawCaptureMessageV2,
+    message: JiraResourceCaptureMessage,
     delivery: RawDeliveryV1,
     *,
     authority: TrustedJiraAuthorityV1,
@@ -480,7 +505,10 @@ def _decode_comment_page(raw: bytes) -> dict[str, object]:
 
 
 def _resource_control(
-    message: RawCaptureMessageV2, source_item_key: str, revision_key: str, reason: str
+    message: JiraResourceCaptureMessage,
+    source_item_key: str,
+    revision_key: str,
+    reason: str,
 ) -> NormalizationOutputV1:
     body = {
         "capture_id": message.capture_id,

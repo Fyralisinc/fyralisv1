@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Jira's governed acquisition worker and sole admitted full-path capability now use raw custody V3.
+  The producer persists one acquisition timestamp before custody, restart reuses that timestamp and
+  next-eligibility intent, the raw normalizer reloads exact typed authority and derives
+  `normalized_at` only from custody, and the Evidence worker reaches the durable pending-grounding
+  outcome with exact replay. Historical V2 Jira messages remain readable but no current Jira
+  governed producer or capability emits or accepts them. Provider access and deployment remain off.
 - Jira installation scope can now be recorded as an immutable typed authority per installation
   generation and reloaded only while the generic installation row still names that exact tenant,
   source, installation, generation, source type and authority digest. Project narrowing therefore
@@ -25588,3 +25594,33 @@ least-privilege database policy test pass; the database, container and anonymous
 afterward. Migration, contract, architecture, strict typing and scoped lint/format checks also pass.
 No provider, credential, model or production service was used. `todo.md` did not change because the
 existing source-row migration deferral already owns the remaining work.
+
+## 2026-11-03 — Jira is the first full-path V3 source row
+
+The governed Jira producer previously emitted resource-bound V2 messages while its normalizer took
+a caller-supplied processing clock. Jira now stamps V3 custody at the first durable capture attempt,
+and a restart reloads both the exact prepared command and next-eligibility intent before repeating
+provider-free capture. Its current capability accepts only V3, reloads the typed authority for raw
+normalization and again at Evidence consumption, then invokes the existing pure adapter and durable
+coordinator. Exact replay returns the same pending-grounding outcome.
+
+Lifecycle accounting:
+
+- Added: one closed Jira V3 capability factory, one strict current V3 normalizer entry point,
+  durable capture-command reload and provider-free full raw-to-Evidence restart proof.
+- Modified: the governed Jira producer emits V3; reconciliation helpers accept the common V2/V3
+  resource fields; the public connector surface exports the current V3 normalizer.
+- Superseded: V2 is no longer the governed Jira producer/current capability contract.
+- Preserved for compatibility: historical Jira V2 decoding and normalization, immutable fixtures,
+  receipts and reconciliation evidence. V1 trial behavior is unchanged.
+- Retired or deleted: no historical reader or artifact. No temporary dual-write path exists.
+- No change: Jira HTTP behavior, credentials, source polling activation, deployment/CLI/Helm,
+  grounding execution, authorization release, routes or Think.
+- Remaining: source-independent deployment binding and live Jira qualification remain C19/C12-live;
+  other active source rows still require their own V3 migration under TODO-20261103-121.
+
+Validation: a fresh digest-pinned disposable PostgreSQL database proves prepared-before-custody and
+custodied-before-cursor restart, stable capture time, durable typed-authority reload, normalized
+Evidence custody and exact pending-outcome replay. Jira normalization/reconciliation/coordinator,
+architecture and public-contract regressions, strict typing and scoped lint pass. The disposable
+database/container is removed. No live provider, real credential, model or Think path was used.

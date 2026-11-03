@@ -1051,6 +1051,14 @@ class PostgresAcquisitionState:
                 self._attempt_row(cursor, installation, capture_id, for_update=False)
             )
 
+    def capture_command(
+        self, installation: AcquisitionInstallationV1, capture_id: str
+    ) -> RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            row = self._attempt_row(cursor, installation, capture_id, for_update=False)
+        return _capture_command_from_row(row)
+
     def reset_cursor(
         self,
         installation: AcquisitionInstallationV1,
@@ -1636,6 +1644,23 @@ def _attempt_from_row(row: dict[str, Any]) -> AcquisitionCaptureAttemptV1:
         status=cast(Literal["prepared", "custody_recorded", "complete"], str(row["status"])),
         receipt=receipt,
     )
+
+
+def _capture_command_from_row(
+    row: dict[str, Any],
+) -> RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3:
+    payload = row["command_payload"]
+    if not isinstance(payload, dict):
+        raise AcquisitionStateConflict("capture command payload is malformed")
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    try:
+        if "captured_at" in payload:
+            return RawCaptureCommandV3.model_validate_json(encoded, strict=True)
+        if "resource_kind" in payload:
+            return RawCaptureCommandV2.model_validate_json(encoded, strict=True)
+        return RawCaptureCommandV1.model_validate_json(encoded, strict=True)
+    except ValueError as error:
+        raise AcquisitionStateConflict("capture command payload is invalid") from error
 
 
 def _operator_event_from_row(row: dict[str, Any]) -> AcquisitionOperatorEventV1:

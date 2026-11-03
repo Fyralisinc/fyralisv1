@@ -17,6 +17,7 @@ from fyralis.connectors.jira.governed import (
 from fyralis.connectors.jira.normalizer import (
     normalize_jira_raw_page_v1,
     normalize_jira_resource_page_v1,
+    normalize_jira_resource_page_v3,
 )
 from fyralis.connectors.jira.poller import poll_jira_pages_v1
 from fyralis.connectors.jira.reconciliation import (
@@ -105,6 +106,7 @@ __all__ = [
     "jira_trial_configuration_digest_v1",
     "normalize_jira_raw_page_v1",
     "normalize_jira_resource_page_v1",
+    "normalize_jira_resource_page_v3",
     "normalize_jira_trial_capture_v2",
     "plan_jira_reconciliation_v1",
     "poll_jira_pages_v1",

@@ -13384,3 +13384,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: fresh-database restart, idempotence, narrowing, historical-generation, disablement,
   corruption and cross-authority tests pass together with migration and least-privilege role
   checks.
+
+## DEC-20261103-515 — Make Jira the first current V3 full-path source row
+
+- Status: accepted for the provider-free C17-backbone-jira-v3-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. Live Jira, deployed activation,
+  route release and Think remain unapproved.
+- Context: Jira's governed producer emitted resource-bound V2 custody and normalization required a
+  caller clock. The generic V3 contract and typed Jira authority existed, but no admitted source row
+  joined them to the durable Evidence outcome.
+- Decision: emit V3 from the governed Jira acquisition worker and persist the acquisition time in
+  the prepared capture command. On retry, reload that command and the original next-eligibility
+  intent rather than deriving either from the retry clock. Admit one Jira capability whose raw stage
+  accepts only V3, reloads current typed authority and uses `captured_at` as `normalized_at`; reload
+  authority again at the Evidence boundary and reuse the existing adapter/coordinator. Preserve V2
+  readers only for historical replay.
+- Consequences: raw replay cannot change normalized bytes or command IDs, and current Jira has one
+  source row shared by both ingestion roles. A stranded pre-V3 prepared attempt fails explicitly
+  instead of silently crossing custody versions. No deployed process receives this capability yet.
+- Evidence: provider-free crash tests cover failure immediately after prepare and after custody;
+  full raw-to-Evidence replay reaches the same durable pending-grounding outcome after restart.

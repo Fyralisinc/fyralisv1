@@ -20,6 +20,8 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
+    RawCaptureMessageV3,
+    deserialize_raw_capture_message,
 )
 from tests.connectors.test_jira_acquisition_runtime import config, mock_jira
 
@@ -72,6 +74,9 @@ def test_issue_custody_registers_comments_before_cursor_and_resumes(connection_f
     assert comment.attempt.resource_id == "project/10001/issue/20001"
     assert idle is None
     assert objects.write_count == broker.publish_count == 2
+    first_message = deserialize_raw_capture_message(broker.messages[0])
+    assert isinstance(first_message, RawCaptureMessageV3)
+    assert first_message.captured_at == NOW
     restarted = PostgresAcquisitionState(connection_factory)
     assert restarted.capture_attempt(installation, issue.attempt.capture_id) == issue.attempt
     assert restarted.capture_attempt(installation, comment.attempt.capture_id) == comment.attempt
@@ -153,6 +158,57 @@ def test_restart_after_custody_discovers_comments_without_refetch(connection_fac
     assert result is not None
     assert result.cursor.cursor_version == 1
     assert objects.write_count == broker.publish_count == 1
+
+
+def test_restart_after_prepare_reuses_the_original_capture_time(connection_factory) -> None:
+    page = _fixture("issues_page_1.json")
+    with mock_jira([(200, {}, page), (200, {}, page)]) as (base_url, _server):
+        configuration = config(base_url)
+        installation = jira_acquisition_installation_v1(
+            configuration, authority_digest="e" * 64
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        project = jira_project_resource_v1(installation, project_id="10001")
+        state.register_installation(installation, now=NOW)
+        state.register_resource(project, now=NOW)
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+
+        def stop_after_prepare(stage: str) -> None:
+            if stage == "capture_prepared":
+                raise RuntimeError("injected after prepare")
+
+        first = JiraGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=JiraResourceClientV1(
+                configuration, JiraRuntimeCredentialV1(secret=SecretStr("synthetic-token"))
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="jira-prepare-a",
+            after_stage=stop_after_prepare,
+        )
+        with pytest.raises(RuntimeError, match="after prepare"):
+            first.process_one(now=NOW)
+        assert broker.messages == ()
+
+        restarted = JiraGovernedAcquisitionWorker(
+            state=PostgresAcquisitionState(connection_factory),
+            installation=installation,
+            client=JiraResourceClientV1(
+                configuration, JiraRuntimeCredentialV1(secret=SecretStr("synthetic-token"))
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="jira-prepare-b",
+        )
+        result = restarted.process_one(now=NOW + timedelta(minutes=1))
+
+    assert result is not None
+    message = deserialize_raw_capture_message(broker.messages[0])
+    assert isinstance(message, RawCaptureMessageV3)
+    assert message.captured_at == NOW
 
 
 def test_nonfinal_pagination_stops_at_configured_cycle_bound(connection_factory) -> None:

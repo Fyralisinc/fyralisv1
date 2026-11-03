@@ -12,6 +12,7 @@ from fyralis.connectors.runtime import (
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
 )
 from fyralis.foundation import Contract
@@ -37,6 +38,8 @@ from fyralis.ingestion import (
 )
 
 from .governed import JiraResourcePageV1
+
+JiraReconciliationCaptureMessage = RawCaptureMessageV2 | RawCaptureMessageV3
 
 JiraId = Annotated[str, Field(pattern=r"^[1-9][0-9]{0,19}$")]
 PositiveInteger = Annotated[int, Field(ge=1)]
@@ -322,7 +325,7 @@ def _unix_microseconds(value: datetime) -> int:
 
 
 def plan_jira_reconciliation_v1(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     *,
     authority: TrustedJiraAuthorityV1,
@@ -532,7 +535,7 @@ def _validate_access_fact(
 
 
 def _validate_context(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     authority: TrustedJiraAuthorityV1,
     normalized_at: datetime,
@@ -573,7 +576,7 @@ class _EnvelopeHeader:
 
 
 def _header(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     authority: TrustedJiraAuthorityV1,
     producer_versions: ProducerVersionsV1,
@@ -620,7 +623,7 @@ def _command_assertion(domain: str, payload: object) -> str:
 
 
 def _access_output(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     authority: TrustedJiraAuthorityV1,
     versions: ProducerVersionsV1,
@@ -655,7 +658,7 @@ def _access_output(
 
 
 def _move_output(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     authority: TrustedJiraAuthorityV1,
     versions: ProducerVersionsV1,
@@ -678,7 +681,7 @@ def _move_output(
 
 
 def _deletion_output(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     authority: TrustedJiraAuthorityV1,
     versions: ProducerVersionsV1,
@@ -695,7 +698,7 @@ def _deletion_output(
 
 
 def _lifecycle_output(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     authority: TrustedJiraAuthorityV1,
     versions: ProducerVersionsV1,
@@ -722,7 +725,7 @@ def _lifecycle_output(
 
 
 def _project_removal_outputs(
-    message: RawCaptureMessageV2,
+    message: JiraReconciliationCaptureMessage,
     delivery: RawDeliveryV1,
     authority: TrustedJiraAuthorityV1,
     versions: ProducerVersionsV1,
