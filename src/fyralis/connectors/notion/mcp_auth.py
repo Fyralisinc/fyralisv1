@@ -201,10 +201,16 @@ def notion_oauth_provider_v1(
 def notion_oauth_client_v1(
     authority: McpInstallationAuthorityV1,
     provider: OAuthClientProvider,
+    *,
+    timeout_seconds: float = 300,
 ) -> StreamableHttpMcpClientV1:
     if authority.server_url != NOTION_MCP_URL or authority.source_type != "notion":
         raise ValueError("Notion OAuth requires the official Notion MCP authority")
-    return StreamableHttpMcpClientV1(authority, auth=provider)
+    return StreamableHttpMcpClientV1(
+        authority,
+        auth=provider,
+        timeout_seconds=timeout_seconds,
+    )
 
 
 def notion_workspace_token_client_v1(

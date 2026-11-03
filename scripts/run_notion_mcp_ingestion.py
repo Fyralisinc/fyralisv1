@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import webbrowser
 from datetime import UTC, datetime
@@ -96,11 +97,35 @@ class _LoopbackOAuthCallback:
     async def wait(self) -> AuthorizationCodeResult:
         if self._future is None or self._server is None:
             raise RuntimeError("Notion OAuth callback server was not started")
+        prompt = (
+            "If the browser shows 127.0.0.1 refused to connect, paste its complete address URL: "
+        )
+        manual = asyncio.create_task(asyncio.to_thread(input, prompt))
         try:
-            return await asyncio.wait_for(self._future, timeout=300)
+            done, _ = await asyncio.wait(
+                (self._future, manual),
+                timeout=300,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if self._future in done:
+                return self._future.result()
+            if manual in done:
+                return self._result_from_url(manual.result())
+            raise TimeoutError("Notion OAuth callback timed out")
         finally:
+            manual.cancel()
             self._server.close()
             await self._server.wait_closed()
+
+    def _result_from_url(self, callback_url: str) -> AuthorizationCodeResult:
+        parsed = urlsplit(callback_url.strip())
+        query = parse_qs(parsed.query)
+        code = query.get("code", [None])[0]
+        state = query.get("state", [None])[0]
+        issuer = query.get("iss", [None])[0]
+        if parsed.path != self._path or not code:
+            raise ValueError("pasted Notion OAuth callback URL is malformed")
+        return AuthorizationCodeResult(code=code, state=state, iss=issuer)
 
     async def _receive(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
@@ -114,10 +139,13 @@ class _LoopbackOAuthCallback:
             query = parse_qs(parsed.query)
             code = query.get("code", [None])[0]
             state = query.get("state", [None])[0]
+            issuer = query.get("iss", [None])[0]
             if method != "GET" or parsed.path != self._path or not code:
                 raise ValueError("malformed Notion OAuth callback")
             if self._future is not None and not self._future.done():
-                self._future.set_result(AuthorizationCodeResult(code=code, state=state))
+                self._future.set_result(
+                    AuthorizationCodeResult(code=code, state=state, iss=issuer)
+                )
         except Exception as error:
             status = "400 Bad Request"
             body = b"Notion authorization callback was rejected."
@@ -145,7 +173,7 @@ def _authority(config: NotionMcpLiveConfigV1) -> NotionMcpInstallationAuthorityV
         connector_installation_id=config.connector_installation_id,
         installation_generation=config.installation_generation,
         source_type="notion",
-        protocol_mode="modern",
+        protocol_mode="legacy",
         server_url="https://mcp.notion.com/mcp",
         credential_reference=(
             "secret://encrypted-vault/notion-mcp-oauth"
@@ -283,8 +311,30 @@ def main() -> None:
     try:
         asyncio.run(_run(args))
     except Exception as error:
-        print(str(error), file=sys.stderr)
+        print(_safe_error_summary(error), file=sys.stderr)
         raise SystemExit(1) from error
+
+
+def _safe_error_summary(error: BaseException) -> str:
+    pending = [error]
+    seen: set[int] = set()
+    messages: list[str] = []
+    while pending:
+        current = pending.pop()
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        message = re.sub(
+            r"(?i)(code|state|access_token|refresh_token)=([^&\s]+)",
+            r"\1=**********",
+            str(current),
+        )
+        messages.append(f"{type(current).__name__}: {message}")
+        if isinstance(current, BaseExceptionGroup):
+            pending.extend(current.exceptions)
+        if current.__cause__ is not None:
+            pending.append(current.__cause__)
+    return " | ".join(dict.fromkeys(messages))
 
 
 if __name__ == "__main__":

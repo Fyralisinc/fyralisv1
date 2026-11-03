@@ -20,6 +20,8 @@ Status: provider-free implementation complete; live OAuth and workspace-token qu
    chat or the terminal. The MCP SDK performs protected-resource discovery, authorization-server
    discovery, dynamic client registration, PKCE and refresh. Fyralis stores the rotating OAuth and
    dynamic-client credentials only in the AES-GCM vault.
+   Notion sessions use the hosted server's standard `initialize` negotiation; the newer
+   `server/discover` negotiation used by other MCP servers is not selected for Notion.
 6. Review the credential-free identity and catalog. Copy the actual workspace/principal IDs, every
    approved read tool name and the catalog digest into the config, then set `enabled` true.
 7. Run `ingest --output <proof.json>`. Identity is checked before content calls. The command fails
