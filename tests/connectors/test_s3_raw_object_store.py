@@ -17,6 +17,7 @@ from fyralis.connectors.runtime import (
     RawObjectIntegrityError,
     RawObjectMissing,
     RawObjectPermissionDenied,
+    RawObjectReceiptV3,
     RawObjectStoreUnavailable,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
@@ -24,6 +25,7 @@ from fyralis.connectors.runtime import (
 )
 
 KEY = "raw/v1/" + "a" * 64
+KEY_V3 = "raw/v3/" + "c" * 64
 BODY = b'{"sanitized":"payload"}'
 DIGEST = hashlib.sha256(BODY).hexdigest()
 
@@ -138,6 +140,15 @@ def test_create_is_conditional_and_verifies_content_metadata_and_encryption() ->
     assert [name for name, _ in client.calls] == ["put", "head"]
 
 
+def test_v3_key_uses_the_timestamped_receipt_without_changing_s3_custody() -> None:
+    store = S3RawObjectStore(_configuration(), client=FakeS3Client())
+
+    receipt = store.put_if_absent(KEY_V3, BODY, DIGEST)
+
+    assert isinstance(receipt, RawObjectReceiptV3)
+    assert store.read_verified(KEY_V3, expected_digest=DIGEST, expected_length=len(BODY)) == BODY
+
+
 def test_duplicate_delivery_verifies_existing_bytes_and_conflicting_bytes_fail_closed() -> None:
     client = FakeS3Client()
     store = S3RawObjectStore(_configuration(), client=client)
@@ -227,9 +238,13 @@ def test_disposable_minio_create_duplicate_conflict_and_verified_read() -> None:
         receipt = store.put_if_absent(KEY, BODY, DIGEST)
         assert receipt.content_digest == DIGEST
         assert store.put_if_absent(KEY, BODY, DIGEST) == receipt
-        assert store.read_verified(
-            KEY, expected_digest=DIGEST, expected_length=len(BODY)
-        ) == BODY
+        v3_receipt = store.put_if_absent(KEY_V3, BODY, DIGEST)
+        assert isinstance(v3_receipt, RawObjectReceiptV3)
+        assert store.put_if_absent(KEY_V3, BODY, DIGEST) == v3_receipt
+        assert store.read_verified(KEY, expected_digest=DIGEST, expected_length=len(BODY)) == BODY
+        assert (
+            store.read_verified(KEY_V3, expected_digest=DIGEST, expected_length=len(BODY)) == BODY
+        )
 
         changed = b"different live local bytes"
         with pytest.raises(RawCustodyConflict, match="different bytes"):

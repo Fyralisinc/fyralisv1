@@ -1,6 +1,7 @@
 import hashlib
 import json
 import unicodedata
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -60,9 +61,7 @@ class RawCaptureCommandV2(Contract):
     resource_id: ResourceId
     stream_name: SafeName
 
-    @field_validator(
-        "tenant_id", "source_instance_id", "connector_installation_id", "resource_id"
-    )
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "resource_id")
     @classmethod
     def normalized_identity(cls, value: str) -> str:
         normalized = unicodedata.normalize("NFC", value)
@@ -87,7 +86,59 @@ class RawCaptureMessageV2(Contract):
     object_content_length: NonNegativeInteger
 
 
-RawCaptureMessage = RawCaptureMessageV1 | RawCaptureMessageV2
+class RawCaptureCommandV3(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    capture_id: CaptureId
+    captured_at: datetime
+    ingress_kind: SafeName
+    resource_kind: SafeName
+    resource_id: ResourceId
+    stream_name: SafeName
+
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "resource_id")
+    @classmethod
+    def normalized_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("capture authority and resource identity cannot be blank")
+        return normalized
+
+    @field_validator("captured_at")
+    @classmethod
+    def canonical_capture_time(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("captured_at must be timezone-aware")
+        return value.astimezone(UTC)
+
+
+class RawCaptureMessageV3(Contract):
+    schema_version: Literal["raw-capture-message-v3"]
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    capture_id: CaptureId
+    captured_at: datetime
+    ingress_kind: SafeName
+    resource_kind: SafeName
+    resource_id: ResourceId
+    stream_name: SafeName
+    object_key: Annotated[str, Field(pattern=r"^raw/v3/[a-f0-9]{64}$")]
+    object_content_digest: Sha256Hex
+    object_content_length: NonNegativeInteger
+
+    @field_validator("captured_at")
+    @classmethod
+    def canonical_capture_time(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("captured_at must be timezone-aware")
+        return value.astimezone(UTC)
+
+
+RawCaptureMessage = RawCaptureMessageV1 | RawCaptureMessageV2 | RawCaptureMessageV3
 
 
 class RawDeliveryV1(Contract):
@@ -120,7 +171,7 @@ class NormalizationDlqV1(Contract):
     raw_partition: NonNegativeInteger
     raw_offset: NonNegativeInteger
     raw_message_digest: Sha256Hex
-    object_key: Annotated[str, Field(pattern=r"^raw/v[12]/[a-f0-9]{64}$")] | None
+    object_key: Annotated[str, Field(pattern=r"^raw/v[123]/[a-f0-9]{64}$")] | None
     object_content_digest: Sha256Hex | None
     reason: NormalizationDlqReasonV1
     attempt_generation: PositiveInteger
@@ -285,6 +336,12 @@ class RawObjectReceiptV2(Contract):
     content_length: NonNegativeInteger
 
 
+class RawObjectReceiptV3(Contract):
+    object_key: Annotated[str, Field(pattern=r"^raw/v3/[a-f0-9]{64}$")]
+    content_digest: Sha256Hex
+    content_length: NonNegativeInteger
+
+
 class RawBrokerReceiptV1(Contract):
     stream_name: NonBlank
     partition: NonNegativeInteger
@@ -347,9 +404,7 @@ class RawCustodyReceiptV2(Contract):
     broker_receipt: RawBrokerReceiptV1
     raw_message_digest: Sha256Hex
 
-    @field_validator(
-        "tenant_id", "source_instance_id", "connector_installation_id", "resource_id"
-    )
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "resource_id")
     @classmethod
     def authority_is_not_blank(cls, value: str) -> str:
         if not value.strip():
@@ -369,6 +424,54 @@ class RawCustodyReceiptV2(Contract):
         if self.raw_message_digest != digest or self.broker_receipt.message_digest != digest:
             raise ValueError("raw broker receipt does not match message digest")
         if self.broker_receipt.message_key != raw_capture_identity_digest_v2(self):
+            raise ValueError("raw broker receipt does not match capture identity")
+        return self
+
+
+class RawCustodyReceiptV3(Contract):
+    schema_version: Literal["raw-custody-receipt-v3"] = "raw-custody-receipt-v3"
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    capture_id: CaptureId
+    captured_at: datetime
+    ingress_kind: SafeName
+    resource_kind: SafeName
+    resource_id: ResourceId
+    stream_name: SafeName
+    page_digest: Sha256Hex
+    object_receipt: RawObjectReceiptV3
+    broker_receipt: RawBrokerReceiptV1
+    raw_message_digest: Sha256Hex
+
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "resource_id")
+    @classmethod
+    def authority_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("custody authority and resource identity cannot be blank")
+        return value
+
+    @field_validator("captured_at")
+    @classmethod
+    def canonical_capture_time(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("captured_at must be timezone-aware")
+        return value.astimezone(UTC)
+
+    @model_validator(mode="after")
+    def receipts_agree(self) -> "RawCustodyReceiptV3":
+        if self.object_receipt.content_digest != self.page_digest:
+            raise ValueError("raw object receipt does not match page digest")
+        if self.object_receipt.object_key != raw_object_key_v3(self):
+            raise ValueError("raw object receipt does not match capture identity")
+        if self.broker_receipt.stream_name != self.stream_name:
+            raise ValueError("raw broker receipt does not match stream")
+        message = raw_broker_message_bytes_v3(self)
+        digest = hashlib.sha256(message).hexdigest()
+        if self.raw_message_digest != digest or self.broker_receipt.message_digest != digest:
+            raise ValueError("raw broker receipt does not match message digest")
+        if self.broker_receipt.message_key != raw_capture_identity_digest_v3(self):
             raise ValueError("raw broker receipt does not match capture identity")
         return self
 
@@ -405,6 +508,24 @@ def raw_capture_identity_digest_v2(value: RawCaptureCommandV2 | RawCustodyReceip
 
 def raw_object_key_v2(value: RawCaptureCommandV2 | RawCustodyReceiptV2) -> str:
     return f"raw/v2/{raw_capture_identity_digest_v2(value)}"
+
+
+def raw_capture_identity_digest_v3(value: RawCaptureCommandV3 | RawCustodyReceiptV3) -> str:
+    basis = {
+        "capture_id": value.capture_id,
+        "connector_installation_id": value.connector_installation_id,
+        "installation_generation": value.installation_generation,
+        "resource_id": value.resource_id,
+        "resource_kind": value.resource_kind,
+        "source_instance_id": value.source_instance_id,
+        "tenant_id": value.tenant_id,
+    }
+    raw = json.dumps(basis, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def raw_object_key_v3(value: RawCaptureCommandV3 | RawCustodyReceiptV3) -> str:
+    return f"raw/v3/{raw_capture_identity_digest_v3(value)}"
 
 
 def raw_broker_message_bytes_v1(value: RawCustodyReceiptV1) -> bytes:
@@ -459,6 +580,40 @@ def raw_broker_message_for_capture_v2(
         connector_installation_id=command.connector_installation_id,
         installation_generation=command.installation_generation,
         capture_id=command.capture_id,
+        ingress_kind=command.ingress_kind,
+        resource_kind=command.resource_kind,
+        resource_id=command.resource_id,
+        stream_name=command.stream_name,
+        object_receipt=object_receipt,
+    )
+
+
+def raw_broker_message_bytes_v3(value: RawCustodyReceiptV3) -> bytes:
+    return _raw_broker_message_bytes_v3(
+        tenant_id=value.tenant_id,
+        source_instance_id=value.source_instance_id,
+        connector_installation_id=value.connector_installation_id,
+        installation_generation=value.installation_generation,
+        capture_id=value.capture_id,
+        captured_at=value.captured_at,
+        ingress_kind=value.ingress_kind,
+        resource_kind=value.resource_kind,
+        resource_id=value.resource_id,
+        stream_name=value.stream_name,
+        object_receipt=value.object_receipt,
+    )
+
+
+def raw_broker_message_for_capture_v3(
+    command: RawCaptureCommandV3, object_receipt: RawObjectReceiptV3
+) -> bytes:
+    return _raw_broker_message_bytes_v3(
+        tenant_id=command.tenant_id,
+        source_instance_id=command.source_instance_id,
+        connector_installation_id=command.connector_installation_id,
+        installation_generation=command.installation_generation,
+        capture_id=command.capture_id,
+        captured_at=command.captured_at,
         ingress_kind=command.ingress_kind,
         resource_kind=command.resource_kind,
         resource_id=command.resource_id,
@@ -537,6 +692,41 @@ def deserialize_raw_capture_message_v2(payload: bytes) -> RawCaptureMessageV2:
     return message
 
 
+def deserialize_raw_capture_message_v3(payload: bytes) -> RawCaptureMessageV3:
+    if not isinstance(payload, bytes):
+        raise TypeError("raw capture message must be bytes")
+
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate field")
+            result[key] = value
+        return result
+
+    try:
+        decoded = json.loads(payload, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise ValueError("invalid raw capture message UTF-8 JSON") from error
+    if not isinstance(decoded, dict):
+        raise ValueError("invalid raw capture message object")
+    if decoded.get("schema_version") != "raw-capture-message-v3":
+        raise ValueError("unsupported raw capture message schema version")
+    try:
+        message = RawCaptureMessageV3.model_validate_json(payload, strict=True)
+    except ValidationError as error:
+        raise ValueError("invalid raw capture message contract") from error
+    canonical = json.dumps(
+        message.model_dump(mode="json"),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    if canonical != payload:
+        raise ValueError("invalid raw capture message canonical bytes")
+    return message
+
+
 def deserialize_raw_capture_message(payload: bytes) -> RawCaptureMessage:
     if not isinstance(payload, bytes):
         raise TypeError("raw capture message must be bytes")
@@ -551,6 +741,8 @@ def deserialize_raw_capture_message(payload: bytes) -> RawCaptureMessage:
         return deserialize_raw_capture_message_v1(payload)
     if version == "raw-capture-message-v2":
         return deserialize_raw_capture_message_v2(payload)
+    if version == "raw-capture-message-v3":
+        return deserialize_raw_capture_message_v3(payload)
     raise ValueError("unsupported raw capture message schema version")
 
 
@@ -605,6 +797,39 @@ def _raw_broker_message_bytes_v2(
         "resource_id": resource_id,
         "resource_kind": resource_kind,
         "schema_version": "raw-capture-message-v2",
+        "source_instance_id": source_instance_id,
+        "stream_name": stream_name,
+        "tenant_id": tenant_id,
+    }
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _raw_broker_message_bytes_v3(
+    *,
+    tenant_id: str,
+    source_instance_id: str,
+    connector_installation_id: str,
+    installation_generation: int,
+    capture_id: str,
+    captured_at: datetime,
+    ingress_kind: str,
+    resource_kind: str,
+    resource_id: str,
+    stream_name: str,
+    object_receipt: RawObjectReceiptV3,
+) -> bytes:
+    payload = {
+        "capture_id": capture_id,
+        "captured_at": captured_at.astimezone(UTC).isoformat().replace("+00:00", "Z"),
+        "connector_installation_id": connector_installation_id,
+        "ingress_kind": ingress_kind,
+        "installation_generation": installation_generation,
+        "object_content_digest": object_receipt.content_digest,
+        "object_content_length": object_receipt.content_length,
+        "object_key": object_receipt.object_key,
+        "resource_id": resource_id,
+        "resource_kind": resource_kind,
+        "schema_version": "raw-capture-message-v3",
         "source_instance_id": source_instance_id,
         "stream_name": stream_name,
         "tenant_id": tenant_id,

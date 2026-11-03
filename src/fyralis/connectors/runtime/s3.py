@@ -11,10 +11,14 @@ from fyralis.connectors.runtime.custody import (
     RawCustodyConflict,
     RawCustodyError,
 )
-from fyralis.connectors.runtime.types import RawObjectReceiptV1, RawObjectReceiptV2
+from fyralis.connectors.runtime.types import (
+    RawObjectReceiptV1,
+    RawObjectReceiptV2,
+    RawObjectReceiptV3,
+)
 from fyralis.foundation import Contract
 
-_RAW_KEY = re.compile(r"^raw/v[12]/[a-f0-9]{64}$")
+_RAW_KEY = re.compile(r"^raw/v[123]/[a-f0-9]{64}$")
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 _MISSING_CODES = {"404", "NoSuchKey", "NotFound"}
 _PERMISSION_CODES = {"401", "403", "AccessDenied", "InvalidAccessKeyId", "SignatureDoesNotMatch"}
@@ -146,7 +150,7 @@ class S3RawObjectStore:
 
     def put_if_absent(
         self, key: str, content: bytes, content_digest: str
-    ) -> RawObjectReceiptV1 | RawObjectReceiptV2:
+    ) -> RawObjectReceiptV1 | RawObjectReceiptV2 | RawObjectReceiptV3:
         self._validate_identity(key, content, content_digest)
         metadata = self._metadata(content_digest, len(content))
         request: dict[str, object] = {
@@ -209,11 +213,16 @@ class S3RawObjectStore:
                 expected_kms_key_id=self._configuration.kms_key_id,
             )
 
-        receipt_type = RawObjectReceiptV2 if key.startswith("raw/v2/") else RawObjectReceiptV1
-        return receipt_type(
-            object_key=key,
-            content_digest=content_digest,
-            content_length=len(content),
+        if key.startswith("raw/v1/"):
+            return RawObjectReceiptV1(
+                object_key=key, content_digest=content_digest, content_length=len(content)
+            )
+        if key.startswith("raw/v2/"):
+            return RawObjectReceiptV2(
+                object_key=key, content_digest=content_digest, content_length=len(content)
+            )
+        return RawObjectReceiptV3(
+            object_key=key, content_digest=content_digest, content_length=len(content)
         )
 
     def read(self, key: str) -> bytes:

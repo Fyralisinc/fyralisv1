@@ -19,12 +19,15 @@ from fyralis.connectors.runtime.custody import (
     RawObjectStore,
     capture_raw_page_v1,
     capture_raw_page_v2,
+    capture_raw_page_v3,
 )
 from fyralis.connectors.runtime.types import (
     RawCaptureCommandV1,
     RawCaptureCommandV2,
+    RawCaptureCommandV3,
     RawCustodyReceiptV1,
     RawCustodyReceiptV2,
+    RawCustodyReceiptV3,
 )
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
@@ -147,7 +150,7 @@ class AcquisitionCaptureAttemptV1(Contract):
     next_eligible_at: datetime
     command_digest: Sha256Hex
     status: Literal["prepared", "custody_recorded", "complete"]
-    receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2 | None = None
+    receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2 | RawCustodyReceiptV3 | None = None
 
     @field_validator("next_eligible_at")
     @classmethod
@@ -158,7 +161,7 @@ class AcquisitionCaptureAttemptV1(Contract):
 
 class AcquisitionCaptureResultV1(Contract):
     attempt: AcquisitionCaptureAttemptV1
-    receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2
+    receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2 | RawCustodyReceiptV3
     cursor: AcquisitionCursorV1
 
 
@@ -190,7 +193,9 @@ def _lease_digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _command_values(command: RawCaptureCommandV1 | RawCaptureCommandV2) -> dict[str, object]:
+def _command_values(
+    command: RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3,
+) -> dict[str, object]:
     return cast(dict[str, object], command.model_dump(mode="json"))
 
 
@@ -803,7 +808,7 @@ class PostgresAcquisitionState:
         installation: AcquisitionInstallationV1,
         lease: AcquisitionLeaseV1,
         resource: AcquisitionResourceV1,
-        command: RawCaptureCommandV1 | RawCaptureCommandV2,
+        command: RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3,
         *,
         page_digest: str,
         cursor_after: str | None,
@@ -905,8 +910,8 @@ class PostgresAcquisitionState:
         self,
         installation: AcquisitionInstallationV1,
         lease: AcquisitionLeaseV1,
-        command: RawCaptureCommandV1 | RawCaptureCommandV2,
-        receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2,
+        command: RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3,
+        receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2 | RawCustodyReceiptV3,
         *,
         now: datetime,
     ) -> AcquisitionCaptureAttemptV1:
@@ -1367,6 +1372,57 @@ def capture_and_advance_raw_page_v2(
     return state.advance_cursor(installation, lease, command.capture_id, now=now)
 
 
+def capture_and_advance_raw_page_v3(
+    state: PostgresAcquisitionState,
+    installation: AcquisitionInstallationV1,
+    lease: AcquisitionLeaseV1,
+    command: RawCaptureCommandV3,
+    page: AcquiredRawPage,
+    *,
+    cursor_after: str | None,
+    cycle_complete: bool,
+    next_eligible_at: datetime,
+    objects: RawObjectStore,
+    broker: RawBroker,
+    now: datetime,
+    after_stage: AcquisitionFaultHook | None = None,
+) -> AcquisitionCaptureResultV1:
+    observed_digest = hashlib.sha256(page.raw_response).hexdigest()
+    if page.raw_digest != observed_digest:
+        raise AcquisitionStateConflict("captured page digest does not match bytes")
+    if page.installation_generation != command.installation_generation:
+        raise AcquisitionStateConflict(
+            "captured page installation generation does not match command"
+        )
+    resource = state.resource_for_lease(installation, lease, now=now)
+    attempt = state.prepare_capture(
+        installation,
+        lease,
+        resource,
+        command,
+        page_digest=page.raw_digest,
+        cursor_after=cursor_after,
+        cycle_complete=cycle_complete,
+        next_eligible_at=next_eligible_at,
+        now=now,
+    )
+    if attempt.status == "complete":
+        assert attempt.receipt is not None
+        return AcquisitionCaptureResultV1(
+            attempt=attempt,
+            receipt=attempt.receipt,
+            cursor=state.cursor(installation, resource),
+        )
+    if attempt.receipt is None:
+        receipt = capture_raw_page_v3(command, page, objects=objects, broker=broker)
+        if after_stage is not None:
+            after_stage("custody_confirmed")
+        attempt = state.record_custody(installation, lease, command, receipt, now=now)
+    if after_stage is not None:
+        after_stage("receipt_persisted")
+    return state.advance_cursor(installation, lease, command.capture_id, now=now)
+
+
 def _require_aware(value: datetime, label: str) -> None:
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{label} must be timezone-aware")
@@ -1416,21 +1472,24 @@ def _validate_command(
     installation: AcquisitionInstallationV1,
     lease: AcquisitionLeaseV1,
     resource: AcquisitionResourceV1,
-    command: RawCaptureCommandV1 | RawCaptureCommandV2,
+    command: RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3,
 ) -> None:
     _validate_command_authority(installation, command)
     _validate_authority(installation, lease)
     _validate_authority(installation, resource)
     if _resource_key(resource) != _lease_key(lease):
         raise AcquisitionStateConflict("capture resource does not match lease")
-    if isinstance(command, RawCaptureCommandV2) and command.resource_id != resource.resource_id:
+    if isinstance(command, (RawCaptureCommandV2, RawCaptureCommandV3)) and (
+        command.resource_id != resource.resource_id
+    ):
         raise AcquisitionStateConflict("capture command resource identity does not match lease")
     if command.stream_name != f"fyralis.v1.raw.{installation.source_type}":
         raise AcquisitionStateConflict("capture stream does not match source type")
 
 
 def _validate_command_authority(
-    installation: AcquisitionInstallationV1, command: RawCaptureCommandV1 | RawCaptureCommandV2
+    installation: AcquisitionInstallationV1,
+    command: RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3,
 ) -> None:
     authority = (
         command.tenant_id,
@@ -1469,8 +1528,8 @@ def _validate_authority(
 
 
 def _validate_receipt(
-    command: RawCaptureCommandV1 | RawCaptureCommandV2,
-    receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2,
+    command: RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3,
+    receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2 | RawCustodyReceiptV3,
 ) -> None:
     fields = (
         "tenant_id",
@@ -1483,7 +1542,14 @@ def _validate_receipt(
     )
     if any(getattr(command, field) != getattr(receipt, field) for field in fields):
         raise AcquisitionStateConflict("custody receipt does not match capture command")
-    if isinstance(command, RawCaptureCommandV2):
+    if isinstance(command, RawCaptureCommandV3):
+        if not isinstance(receipt, RawCustodyReceiptV3) or (
+            command.resource_kind,
+            command.resource_id,
+            command.captured_at,
+        ) != (receipt.resource_kind, receipt.resource_id, receipt.captured_at):
+            raise AcquisitionStateConflict("custody receipt does not match capture resource")
+    elif isinstance(command, RawCaptureCommandV2):
         if not isinstance(receipt, RawCustodyReceiptV2) or (
             command.resource_kind,
             command.resource_id,
@@ -1541,14 +1607,17 @@ def _cursor_from_row(row: dict[str, Any]) -> AcquisitionCursorV1:
 
 def _attempt_from_row(row: dict[str, Any]) -> AcquisitionCaptureAttemptV1:
     receipt_payload = row["receipt_payload"]
-    receipt = None
+    receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2 | RawCustodyReceiptV3 | None = None
     if receipt_payload is not None:
-        receipt_type = (
-            RawCustodyReceiptV2
-            if receipt_payload.get("schema_version") == "raw-custody-receipt-v2"
-            else RawCustodyReceiptV1
-        )
-        receipt = receipt_type.model_validate(receipt_payload, strict=True)
+        version = receipt_payload.get("schema_version")
+        if version == "raw-custody-receipt-v3":
+            receipt = RawCustodyReceiptV3.model_validate_json(
+                json.dumps(receipt_payload, sort_keys=True, separators=(",", ":")), strict=True
+            )
+        elif version == "raw-custody-receipt-v2":
+            receipt = RawCustodyReceiptV2.model_validate(receipt_payload, strict=True)
+        else:
+            receipt = RawCustodyReceiptV1.model_validate(receipt_payload, strict=True)
     return AcquisitionCaptureAttemptV1(
         tenant_id=TenantId(str(row["tenant_id"])),
         source_instance_id=SourceInstanceId(str(row["source_instance_id"])),

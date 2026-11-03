@@ -13338,3 +13338,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and lifecycle. This does not select a production object store or qualify production recovery.
 - Evidence: exact compose contracts pass; the full stack creates a versioned bucket; 28 S3/Kafka/
   raw-normalizer checks pass; and teardown removes every container, network and volume.
+
+## DEC-20261103-513 — Bind normalization time to immutable raw custody
+
+- Status: accepted for the provider-free C17-backbone-capture-time-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. No existing source is
+  migrated or deployed by this decision.
+- Context: source normalizers require `normalized_at`, but V1/V2 raw messages carry no durable
+  acquisition time. Supplying a worker wall clock would make an exact raw replay produce different
+  normalized bytes and command IDs, violating deterministic recovery.
+- Decision: add a V3 raw command/message/receipt that requires one timezone-aware `captured_at`,
+  canonicalizes it to UTC before wire serialization, and includes it in the immutable broker
+  message and durable acquisition receipt. Keep the capture identity independent of time so a
+  changed timestamp under the same authority/resource/capture ID conflicts instead of creating a
+  second logical capture. Preserve V1/V2 reads and receipts unchanged; migrate producers only with
+  their matching source normalizer.
+- Consequences: a V3 normalizer can derive its deterministic `normalized_at` from trusted custody,
+  and offset replay does not consult a live clock. The contract adds no database migration because
+  command and receipt payloads are already versioned JSON. Active source producers remain V2 until
+  individually qualified, as recorded in TODO-20261103-121.
+- Evidence: canonical timezone-equivalence, strict/unknown-field rejection, changed-time conflict,
+  byte-identical duplicate custody, PostgreSQL receipt replay, S3 V3 custody and V1/V2 regressions
+  pass locally.

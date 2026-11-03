@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Raw custody now has an additive V3 command, message and receipt carrying one immutable acquisition
+  timestamp canonicalized to UTC. Exact duplicate capture reuses the same S3/Kafka/PostgreSQL
+  custody result; a different timestamp under the same capture identity conflicts. V1/V2 remain
+  readable and all active sources remain on their existing versions until each source's producer
+  and normalizer are migrated together. No CLI, Helm or provider path is activated.
 - The closed full-path source inventory now composes the existing raw-normalizer and
   Evidence-coordinator workers directly into their readiness-gated role processes. Raw object,
   broker, delivery consumer and PostgreSQL connection ports can now be supplied by one strict
@@ -25512,3 +25517,35 @@ Validation: six local-stack contract checks pass. The complete pinned stack star
 creates and versions the raw bucket; and all 28 selected S3, Kafka and raw-normalizer checks pass
 with no skips. `docker compose ps -a` is empty after teardown. This is local dependency proof, not
 production object-storage qualification.
+
+## 2026-11-03 — Raw custody now owns deterministic acquisition time
+
+The next production capability could not safely close a source normalizer over the worker clock:
+an exact Kafka replay would then change `normalized_at`, normalized bytes and derived command IDs.
+Raw custody now has an additive V3 contract that requires one acquisition timestamp, normalizes
+equivalent offsets to UTC and carries that value through the canonical broker message and durable
+PostgreSQL capture receipt.
+
+Lifecycle accounting:
+
+- Added: V3 raw command/message/object/custody contracts, canonical codec dispatch, in-memory and S3
+  object support, custody execution, PostgreSQL capture-and-advance/replay support and focused tests.
+- Modified: raw-message/DLQ unions, acquisition receipt unions, runtime/public connector exports and
+  the reviewed public contract snapshot.
+- Superseded: V3 is the required contract for newly migrated production source rows that need a
+  deterministic normalization clock. It does not silently supersede active V2 producers.
+- Preserved for compatibility: all historical and active V1/V2 message, receipt, object-key and
+  acquisition-read behavior. Their schemas and stored evidence are unchanged.
+- Retired or deleted: nothing. TODO-20261103-121 names the exact per-source migration and eventual
+  V2-write cleanup gate; historical reads remain permanent evidence compatibility.
+- No change: migrations, provider clients, source polling, authority persistence, capability rows,
+  CLI/Helm wiring, credentials, model calls, routes or Think.
+- Remaining: the next source boundary must persist typed Jira authority, then register one Jira V3
+  producer/normalizer/Evidence capability and prove the complete replay before activation.
+
+Validation: 66 focused custody, normalization, worker, architecture and contract checks pass
+against the digest-pinned disposable PostgreSQL image, including V3 durable receipt replay; ten
+unrelated opt-in service cases remain honestly skipped in that selection. All eight S3 adapter
+cases, including V3 duplicate/read behavior, separately pass against pinned disposable MinIO and
+complete volume/network teardown. Full-source strict typing and scoped Ruff pass. No provider,
+credential, model or production service was used.

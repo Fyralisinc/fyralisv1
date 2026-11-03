@@ -7949,3 +7949,14 @@ minor but carried its own registry availability and immutable identity.
 Future guardrail: minimize independent runtime images. When an already-required immutable image
 contains the exact bounded tool, prefer reusing it in a separate one-shot service and prove its
 command/version plus complete teardown. Never repair an unavailable pin with a floating tag.
+
+## LRN-20261103-INGESTION-202 — Replay clocks belong in custody, not workers
+
+An immutable raw payload is not enough for deterministic normalization when the normalized contract
+also records when processing observed it. Reading the wall clock during replay changes canonical
+bytes even though the provider response, offset and authority are identical.
+
+Future guardrail: capture one trusted timezone-aware acquisition instant before durable handoff,
+canonicalize it on the versioned raw wire, and make the normalizer consume that value. Keep it out
+of the logical capture key so a different time for the same capture ID fails as a conflict rather
+than silently forking history.
