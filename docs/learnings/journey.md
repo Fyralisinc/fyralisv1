@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF8b-local plus GF9a–GF9b-local now bind one disabled-by-default installation to an exact
+- Grafana GF1–GF9c-local now bind one disabled-by-default installation to an exact
   organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
@@ -38,8 +38,10 @@ dated journey entries are append-only and preserve what happened, including mist
   custody now replays to shared Grafana normalized/control topics; Evidence delivery resumes from a
   durable receipt; current visible context is the only selector for saved-query telemetry; and a
   dedicated least-privilege Grafana runtime role cannot read Evidence, Memory or retrieval indexes.
-  Representative load, live provider access, deployed composition, model tools and Think wiring
-  remain absent.
+  A deterministic provider-free workload covering 100 folders, 1,000 dashboards, 1,000 alert rules,
+  5,000 alert occurrences and 2,000 annotations passes its local time/RSS ceiling while producing
+  zero telemetry queries, model calls and Think routes. Live provider access, production deployment,
+  model tools and Think wiring remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -25215,3 +25217,36 @@ Kafka failed because that container intentionally exposes no host port; using th
 corrected the environment rather than changing code. Repository-wide formatting remains non-green
 on the same 100 unrelated pre-existing files. No provider, credential, external write, model call
 or Think activation is used.
+
+## 2026-11-03 — Grafana GF9c-local closes the provider-free composition gate
+
+GF9c adds one deterministic synthetic workload that exercises the already-implemented Grafana
+normalizers and context builder at representative local scale: 100 folders, 1,000 dashboards,
+1,000 alert rules, 5,000 alert occurrences and 2,000 annotations. It produces 2,100 configuration
+revisions, 1,000 saved-query templates and a 5,100-node/6,000-edge context manifest. The recorded
+run completed in 2,377 milliseconds with 524,709,888 bytes peak RSS and the same aggregate semantic
+digest on replay. It deliberately issued zero telemetry queries, zero physical model calls and zero
+ready Think routes.
+
+Lifecycle accounting:
+
+- Added: one representative-load contract test and one content-free, digest-sealed local receipt.
+- Modified: the Grafana plan, product execution table and current implementation records now mark
+  GF9c and the provider-free GF9 gate complete.
+- Superseded: the open GF9c placeholder; no runtime contract or schema was superseded.
+- Retired or deleted: nothing. No temporary compatibility path, schema or historical receipt was
+  removed.
+- Preserved: all Grafana runtime paths, exact custody and Evidence semantics, downstream batching,
+  other connectors, model prompts and Think behavior.
+- No change: runtime code, dependencies, migrations, configuration, provider access, credentials,
+  telemetry execution, production infrastructure, model calls or Think activation.
+- Remaining: a protected live runner, separately authorized live shadow, production qualification
+  and bounded model-quality comparison remain explicit later gates.
+
+Validation: the opt-in representative workload and its replay/content-free receipt tests pass;
+the recorded local workload stays below the 120-second and 1.5-GiB ceilings. Full Grafana,
+architecture, contract, migration and database-access regressions pass against fresh disposable
+PostgreSQL 16/pgvector, which is removed afterward. Repository Ruff lint, strict mypy across all
+365 source files and release inputs pass. The repository-wide formatter remains explicitly
+non-green on the same 100 unrelated pre-existing files (1,113 files pass); the new test is
+formatted. This is provider-free component evidence, not provider throughput or production sizing.

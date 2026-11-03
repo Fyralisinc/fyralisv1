@@ -469,9 +469,9 @@ GF9b-local closed the provider-free staged composition and runtime-role portion 
 Exact raw custody now replays through the shared Grafana topics, normalized Evidence restart is
 idempotent, configuration controls retain an exact content-free custody reference, and authorized
 context is now the only route to saved-query execution. The dedicated `grafana-runtime` role is
-limited to shared acquisition and Grafana lifecycle/replay/telemetry tables. GF9c still owns the
-representative storm/load and zero-model/Think proof; live/deployed operation remains a separate
-gate.
+limited to shared acquisition and Grafana lifecycle/replay/telemetry tables. GF9c-local closed the
+representative storm/load and zero-model/Think proof on 2026-11-03 with the committed content-free
+receipt. The provider-free GF9 gate is closed; live/deployed operation remains a separate gate.
 
 Learned-belief persistence on this particular demo corpus remains a separate quality question, not
 unfinished plumbing: the observed frontier lacked the outcome histories needed to support a write.
@@ -496,5 +496,6 @@ GF9 gate therefore remains open.
 GF9b-local closed the governed GF8a-to-GF8b connection and explicit runtime-role policy on
 2026-11-03. A saved query can execute only when current visible Evidence reaches its exact template
 through the authorized context map; its snapshot carries only the Evidence IDs that established
-that reachability. GF9c remains open for representative load and zero-model/Think proof, so the
-broader GF9 gate remains open.
+that reachability. GF9c-local closed representative load and zero-model/Think proof on 2026-11-03.
+The next Grafana boundary is the protected one-command live runner implemented and tested without
+provider credentials before any separately authorized live shadow.

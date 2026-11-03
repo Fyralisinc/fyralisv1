@@ -13179,3 +13179,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: deterministic raw-custody replay, normalized Evidence restart, strict content-free
   control, persisted lifecycle-to-visible-context-to-query tests and disposable-PostgreSQL release-
   role tests proving allowed Grafana writes and denied Evidence/Memory/retrieval access.
+
+## DEC-20261103-505 — Close provider-free Grafana composition with content-free representative load
+
+- Status: accepted for GF9c-local under the requesting project/change owner's standing
+  authorization to continue the accepted Grafana plan on 2026-11-03. Live provider access,
+  production capacity, model egress and Think remain later gates.
+- Context: recovery-safe composition alone did not prove that a representative mix of Grafana
+  configuration, alert and annotation facts stayed deterministic and bounded, or that configuration
+  and telemetry context could accidentally create model or Think work under load.
+- Decision: qualify GF9 locally with one deterministic synthetic workload of 100 folders, 1,000
+  dashboards, 1,000 alert rules, 5,000 alert occurrences and 2,000 annotations. Record only counts,
+  digests, elapsed time, peak RSS and zero-work counters in a committed content-free receipt. Run no
+  telemetry query because query-execution bounds are independently proven by GF8b; require zero
+  physical model calls and zero ready Think routes.
+- Consequences: the local workload proves deterministic semantic output and the declared local
+  time/RSS ceiling, not Grafana quotas, network throughput, cloud sizing or production capacity.
+  The receipt contains no provider content, URL or credential. Live shadow and production gates
+  remain unchanged.
+- Evidence: `grafana-representative-load-v1/local.json` and its replay-stable, digest, count,
+  content-exclusion, local ceiling and zero-query/model/Think tests.

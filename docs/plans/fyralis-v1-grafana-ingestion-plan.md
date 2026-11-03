@@ -450,7 +450,13 @@ query carries only the Evidence IDs whose authorized traversal reached it. A ded
 replay and telemetry-custody tables; it cannot read Evidence, Memory or retrieval indexes.
 Configuration controls remain content-free but retain the exact raw-object key and digest needed
 for deterministic replay. This is a recovery-tested staged worker chain, not one monolithic process.
-GF9c owns representative load proof. No model-facing query tool or Think wiring exists.
+GF9c-local closes the provider-free GF9 gate with a deterministic content-free workload covering
+100 folders, 1,000 dashboards, 1,000 alert rules, 5,000 alert occurrences and 2,000 annotations.
+It produces 2,100 configuration revisions, 1,000 saved-query templates and a 5,100-node/6,000-edge
+context manifest in 2,377 milliseconds with 524,709,888 bytes observed peak RSS on the recorded
+local run. It executes no telemetry query, model call or Think route. These measurements prove the
+local workload ceiling only; they are not provider throughput or production capacity. No
+model-facing query tool or Think wiring exists.
 
 ### 9.2 Qualified query kinds
 
@@ -817,7 +823,7 @@ production capacity.
 | GF8c-later | Individually justified Loki, Tempo or additional data-source profiles | Separate redaction/access/load gates for each current product need; not required for GF8b |
 | GF9a-local — implemented | Durable shared replay and telemetry snapshot custody | Cross-worker/restart webhook claim; exact request/response object pair is receipted only after both immutable writes; current authority and tenant RLS fail closed |
 | GF9b-local — implemented | Governed provider-free worker chain and restart recovery | Exact raw replay reaches shared Grafana normalized/control topics; existing Evidence receipts restart idempotently; current authorization and persisted lifecycle gate context before saved-query telemetry; dedicated Grafana runtime role cannot access Evidence/Memory/retrieval; no model/Think |
-| GF9c-local | Representative provider-free storm/load proof | Content-free load receipt covering alert/config/annotation storm, bounded query work and zero accidental Think/model calls |
+| GF9c-local — implemented | Representative provider-free storm/load proof | Content-free deterministic receipt covers 100 folders, 1,000 dashboards, 1,000 rules, 5,000 alerts and 2,000 annotations; 2,100 revisions, 1,000 templates and a 5,100-node/6,000-edge map pass the local time/RSS ceiling with zero query, model or Think work |
 | GF-live-runner | Protected one-command bounded live capture and provider-off replay | Exact selected installation capture, seal, replay and content-free receipt; no production/Think claim |
 | GF-live | Approved live Grafana shadow | Exact edition/version/org, folders/rules/dashboards, webhook, history capability, quotas, permissions and query profiles; Think off |
 | GF-think | Separately approved bounded quality comparison | Exact Evidence/query scope, model/egress/cost cap and before/after retrieval quality |
@@ -826,9 +832,9 @@ Every boundary is one reviewable local commit. Tests precede the smallest code. 
 pulled forward because its file is nearby. In particular, GF1 must not create speculative graph,
 telemetry, incident, SLO or model infrastructure.
 
-GF9 is complete only when GF9a, GF9b and GF9c all pass. The split narrows review and recovery proof;
-it does not weaken the original GF9 gate or authorize live provider access, production deployment,
-model egress or Think.
+GF9a, GF9b and GF9c now pass locally. The split narrowed review and recovery proof; completion of
+this provider-free gate does not authorize live provider access, production deployment, model
+egress or Think.
 
 ## 18. Accepted local defaults; external gates remain
 
