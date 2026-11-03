@@ -77,6 +77,10 @@ class RoleProcess:
             )
         self.runtime.run()
 
+    def close(self) -> None:
+        if self.runtime is not None:
+            self.runtime.close()
+
     def probe(self, kind: ProbeKind) -> RoleProbe:
         if kind is ProbeKind.LIVE:
             return RoleProbe(

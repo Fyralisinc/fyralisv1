@@ -68,8 +68,9 @@ dated journey entries are append-only and preserve what happened, including mist
   loops are never multiplexed. A secret-free exact environment setting now chooses that workload;
   absence preserves normalized delivery and malformed values fail before resource construction.
   The enabled aggregate path now loads exact non-secret Kafka/S3 coordinates and lazy database/raw-
-  transport secret callbacks, while a disabled role needs none of them. CLI/Helm binding remains
-  absent.
+  transport secret callbacks, while a disabled role needs none of them. The local role command can
+  now run only the explicitly selected aggregate workload with graceful signal shutdown and probe
+  cleanup. Helm/Kubernetes binding remains absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26598,3 +26599,36 @@ The affected 137-test runtime, selection, worker, architecture, role and release
 with one explicit external Kafka/S3 integration skip. Affected-file Ruff and strict mypy over 383
 source files pass. `todo.md` and `learnings.md` are unchanged because no deferral or reusable lesson
 changed.
+
+## 2026-11-03 — The explicit Notion aggregate workload reached the local role command
+
+`fyralis role run evidence-coordinator` now consults the exact workload selector and binds the
+complete aggregate runtime only for `notion-aggregate`. Leaving the setting absent still selects
+normalized delivery, which remains deliberately unbound rather than being replaced. Other roles
+retain their existing fail-closed process. Live probes construct no runtime resources; readiness
+probes construct the selected process and close it after checking dependencies.
+
+The command installs SIGINT/SIGTERM handlers before constructing resources. Either signal marks a
+shared lifecycle event, wakes the bounded idle wait and lets the polling runtime close its Kafka/S3
+resource stack in its existing `finally` path. Previous process handlers are restored afterward.
+
+Lifecycle accounting:
+
+- Added: one local role lifecycle/entrypoint and focused workload, signal, wait, command and probe-
+  cleanup tests.
+- Modified: the CLI uses the new entrypoint for run and ready commands; `RoleProcess` exposes its
+  existing runtime cleanup for finite probes.
+- Superseded: the always-unbound evidence-coordinator local run path only when the exact aggregate
+  workload is selected. The normalized default and every other unbound role remain unchanged.
+- Preserved: role gates, disabled defaults, live probe semantics, concrete dependency composition,
+  acknowledgement behavior, migrations and receipts.
+- Retired or deleted: nothing; no alternate command or compatibility flag was introduced.
+- No change: Helm/Kubernetes, provider access, ACL sync, route release, models or Think.
+- Remaining: render a separately disabled aggregate deployment only after its exact service-account,
+  secret, database-policy and resource contracts are proven locally.
+
+The 104-test local-entrypoint, CLI, runtime, selection and worker set passes 103 with one explicit
+external Kafka/S3 skip. The 56-test architecture, contract, release and Helm selection passes 42;
+fourteen Helm renders skip because no pinned Helm executable is configured. Affected-file Ruff and
+strict mypy over 384 source files pass. `todo.md` and `learnings.md` are unchanged because no
+deferral or reusable lesson changed.

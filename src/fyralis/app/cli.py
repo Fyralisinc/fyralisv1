@@ -7,6 +7,8 @@ import sys
 from collections.abc import Mapping, Sequence
 from typing import TextIO
 
+from fyralis.app.local_role_entrypoint import LocalRoleLifecycle, compose_local_role_process
+
 
 def _parser() -> argparse.ArgumentParser:
     from fyralis.app.commands import RuntimeRole
@@ -80,12 +82,23 @@ def main(
         )
 
         try:
-            process = compose_role_process(RuntimeRole(args.role), environment)
+            role = RuntimeRole(args.role)
+            lifecycle = LocalRoleLifecycle()
             if args.role_command == "probe":
-                result = process.probe(ProbeKind(args.kind))
+                process = (
+                    compose_role_process(role, environment)
+                    if args.kind == "live"
+                    else compose_local_role_process(role, environment, lifecycle=lifecycle)
+                )
+                try:
+                    result = process.probe(ProbeKind(args.kind))
+                finally:
+                    process.close()
                 _print_json(result.as_dict(), output)
                 return 0 if result.ok else 1
-            process.run()
+            with lifecycle.installed_shutdown_handlers():
+                process = compose_local_role_process(role, environment, lifecycle=lifecycle)
+                process.run()
             return 0
         except (ValueError, RoleDisabledError, RoleRuntimeUnavailableError) as error:
             error_output.write(f"{error}\n")

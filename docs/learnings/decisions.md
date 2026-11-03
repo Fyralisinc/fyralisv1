@@ -13953,3 +13953,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: tests prove exact secure configuration bytes, required/canonical value rejection,
   loopback-only plaintext opt-in, disabled-without-config behavior, lazy synthetic secret binding
   and unchanged environment/config forwarding into the qualified concrete factory.
+
+## DEC-20261103-541 — Activate only the selected aggregate workload in the local role command
+
+- Status: accepted for the provider-free C17-backbone-notion-cli-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Helm/Kubernetes, live
+  Notion, production infrastructure and Think remain unapproved.
+- Context: the aggregate runtime and exact environment binding were complete but unreachable from
+  the standard local role command. A command process also needs graceful termination before it may
+  own Kafka, S3 and PostgreSQL resources; constructing those resources merely for a live probe would
+  be incorrect, and a readiness probe must not leak them.
+- Decision: route only evidence-coordinator run/ready commands through the local workload selector.
+  Keep live probes configuration-only. Bind a concrete runtime only for exact `notion-aggregate`;
+  preserve the unbound normalized default and all other roles. Install SIGINT/SIGTERM handlers
+  before process construction, use a bounded interruptible idle wait and close resources after a
+  readiness probe or any runtime exit.
+- Consequences: an operator can intentionally run or readiness-probe the provider-free Notion
+  aggregate process locally, while absence of the workload setting remains unavailable rather than
+  silently changing behavior. Command shutdown is graceful and dependency ownership is explicit.
+  Helm still supplies no workload setting or aggregate dependency environment, so no cluster path
+  is activated by this decision.
+- Evidence: tests prove exact selected composition, default and non-coordinator fail-closed behavior,
+  shutdown wakeup, signal handler installation/restoration before construction, cleanup after run
+  and readiness probe, plus all existing CLI, runtime, role and architecture contracts.
