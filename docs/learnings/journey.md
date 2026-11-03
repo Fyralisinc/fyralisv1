@@ -24820,6 +24820,10 @@ Lifecycle accounting:
   downloads and workspace-token qualification under TODO-20261103-103. No provider or production
   activation claim is made.
 
-Validation: 18 focused provider-free checks, Ruff and strict mypy pass. The live runner help and
-configuration validation execute locally. A real workspace is now the required next evidence; it
-cannot be replaced by more synthetic success claims.
+Validation: the 117-test generic-MCP plus native/MCP Notion regression selection passes (with its
+declared environment skips); Ruff and strict mypy pass. The live runner help and configuration
+validation execute locally. The repository-wide attempt reaches completion but remains red on the
+pre-existing missing evaluation-artifact corpus, stale GitHub public-contract snapshot, absent
+PostgreSQL services and a wheel test that assumes `.venv/bin/uv`; none is caused by or repaired in
+this Notion scope. A real workspace is now the required next evidence and cannot be replaced by
+more synthetic success claims.
