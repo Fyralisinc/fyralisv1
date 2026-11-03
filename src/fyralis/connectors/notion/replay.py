@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import InitVar, dataclass
+from types import MappingProxyType
 
 from fyralis.connectors.runtime import (
     RawCaptureMessageV3,
@@ -10,6 +12,18 @@ from fyralis.connectors.runtime import (
     deserialize_raw_capture_message,
 )
 
+from .data_source_inventory import (
+    NotionDataSourceCaptureInventoryV1,
+    NotionDataSourcePropertyCaptureInventoryV1,
+    NotionDataSourceRowCaptureInventoryV1,
+    NotionPreparedDataSourceCaptureV1,
+    NotionPreparedDataSourcePropertyCaptureV1,
+    bind_notion_data_source_resource_delivery_v1,
+    build_notion_data_source_property_capture_inventory_v1,
+    build_notion_data_source_row_capture_inventory_v1,
+    prepare_notion_data_source_capture_v1,
+    prepare_notion_data_source_property_capture_v1,
+)
 from .governed import NotionResourcePageV1
 from .inventory import (
     NotionAttachmentInventoryV1,
@@ -18,9 +32,14 @@ from .inventory import (
     build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
-from .types import NotionInstallationAuthorityV1, canonical_notion_object_id
+from .types import (
+    NotionDataSourceAuthorityV1,
+    NotionInstallationAuthorityV1,
+    canonical_notion_object_id,
+)
 
 _PREPARED_DOCUMENT_CAPTURE_TOKEN = object()
+_PREPARED_DATA_SOURCE_CAPTURE_TOKEN = object()
 
 
 @dataclass(frozen=True, slots=True, repr=False, eq=False)
@@ -50,6 +69,37 @@ class NotionPreparedDocumentCaptureV1:
 
     def attachment_pages(self) -> tuple[NotionResourcePageV1, ...]:
         return self._attachment_pages
+
+
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
+class NotionPreparedDataSourceRowV1:
+    inventory: NotionDataSourceRowCaptureInventoryV1
+    block_pages: tuple[NotionResourcePageV1, ...]
+    closing_metadata: NotionResourcePageV1
+    property_inventory: NotionDataSourcePropertyCaptureInventoryV1 | None
+    property_capture: NotionPreparedDataSourcePropertyCaptureV1 | None
+    property_pages: tuple[NotionResourcePageV1, ...]
+
+
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
+class NotionPreparedDataSourceWindowV1:
+    """Process-local rows from one verified V3 data-source query window."""
+
+    inventory: NotionDataSourceCaptureInventoryV1
+    query: NotionPreparedDataSourceCaptureV1
+    _rows: Mapping[str, NotionPreparedDataSourceRowV1]
+    _token: InitVar[object]
+
+    def __post_init__(self, _token: object) -> None:
+        if _token is not _PREPARED_DATA_SOURCE_CAPTURE_TOKEN:
+            raise TypeError("prepared Notion data-source window must be created by its verifier")
+        object.__setattr__(self, "_rows", MappingProxyType(dict(self._rows)))
+
+    def row_capture(self, row_page_id: str) -> NotionPreparedDataSourceRowV1:
+        try:
+            return self._rows[canonical_notion_object_id(row_page_id)]
+        except KeyError as error:
+            raise ValueError("row is outside the complete Notion data-source window") from error
 
 
 def prepare_notion_document_capture_from_v3(
@@ -164,6 +214,185 @@ def prepare_notion_document_capture_from_v3(
     )
 
 
+def prepare_notion_data_source_capture_from_v3(
+    captures: tuple[tuple[RawDeliveryV1, bytes], ...],
+    *,
+    authority: NotionDataSourceAuthorityV1,
+    data_source_id: str,
+    max_depth: int = 32,
+) -> NotionPreparedDataSourceWindowV1:
+    """Reconstruct one complete V3 query and every returned row capture."""
+    if type(captures) is not tuple:
+        raise TypeError("Notion V3 data-source captures must be an exact tuple")
+    if not captures:
+        raise ValueError("Notion V3 data-source capture is empty")
+    canonical_data_source_id = canonical_notion_object_id(data_source_id)
+    expected_query = f"data_source/{canonical_data_source_id}/query"
+    partition = captures[0][0].partition
+    previous_offset = -1
+    capture_ids: set[str] = set()
+    next_cursor_by_resource: dict[str, str | None] = {}
+    completed_resources: set[str] = set()
+    pages: list[NotionResourcePageV1] = []
+
+    paginated_kinds = frozenset(
+        {
+            "notion_data_source_query",
+            "notion_data_source_block_children",
+            "notion_data_source_property_items",
+        }
+    )
+    for delivery, raw_response in captures:
+        if delivery.partition != partition:
+            raise ValueError("Notion V3 data-source capture must remain on one partition")
+        if delivery.offset <= previous_offset:
+            raise ValueError("Notion V3 data-source deliveries must be strictly ordered")
+        previous_offset = delivery.offset
+        try:
+            message = deserialize_raw_capture_message(delivery.message)
+        except ValueError as error:
+            raise ValueError("Notion V3 data-source delivery message is invalid") from error
+        if not isinstance(message, RawCaptureMessageV3):
+            raise ValueError("Notion data-source reconstruction accepts only V3 custody")
+        if message.capture_id in capture_ids:
+            raise ValueError("Notion V3 data-source capture identity is duplicated")
+        capture_ids.add(message.capture_id)
+        if (
+            hashlib.sha256(raw_response).hexdigest() != message.object_content_digest
+            or len(raw_response) != message.object_content_length
+        ):
+            raise ValueError("Notion V3 data-source raw object failed digest verification")
+        if message.resource_kind in paginated_kinds:
+            if message.resource_id in completed_resources:
+                raise ValueError("Notion V3 data-source capture contains more than one page cycle")
+            request_cursor = next_cursor_by_resource.get(message.resource_id)
+            next_cursor, complete = _pagination(raw_response)
+            next_cursor_by_resource[message.resource_id] = next_cursor
+            if complete:
+                completed_resources.add(message.resource_id)
+        elif message.resource_kind == "notion_data_source_page_metadata":
+            request_cursor = None
+            next_cursor = None
+            complete = True
+        else:
+            raise ValueError("Notion V3 data-source capture contains an unsupported resource")
+        page = NotionResourcePageV1(
+            installation_generation=message.installation_generation,
+            resource_kind=message.resource_kind,
+            resource_id=message.resource_id,
+            request_cursor=request_cursor,
+            next_cursor=next_cursor,
+            complete=complete,
+            raw_response=raw_response,
+            raw_digest=message.object_content_digest,
+        )
+        pages.append(
+            bind_notion_data_source_resource_delivery_v1(page, delivery, authority=authority)
+        )
+
+    query_pages = tuple(page for page in pages if page.resource_id == expected_query)
+    prepared_query = prepare_notion_data_source_capture_v1(
+        query_pages,
+        authority=authority,
+        data_source_id=canonical_data_source_id,
+    )
+    metadata_by_row: dict[str, NotionResourcePageV1] = {}
+    blocks_by_row: dict[str, list[NotionResourcePageV1]] = {}
+    properties_by_row: dict[str, list[NotionResourcePageV1]] = {}
+    for page in pages:
+        if page.resource_id == expected_query:
+            continue
+        row_id = _data_source_row_id(page.resource_id, canonical_data_source_id)
+        if page.resource_kind == "notion_data_source_page_metadata":
+            if row_id in metadata_by_row:
+                raise ValueError("Notion V3 data-source row closing metadata is duplicated")
+            metadata_by_row[row_id] = page
+        elif page.resource_kind == "notion_data_source_block_children":
+            blocks_by_row.setdefault(row_id, []).append(page)
+        else:
+            properties_by_row.setdefault(row_id, []).append(page)
+    expected_rows = set(prepared_query.inventory.row_page_ids)
+    supplied_rows = set(metadata_by_row) | set(blocks_by_row) | set(properties_by_row)
+    if supplied_rows - expected_rows:
+        raise ValueError("Notion V3 row is outside the complete data-source inventory")
+    if set(metadata_by_row) != expected_rows:
+        raise ValueError("Notion V3 data-source row closing metadata is incomplete")
+
+    rows: dict[str, NotionPreparedDataSourceRowV1] = {}
+    for row_id in sorted(expected_rows):
+        block_pages = tuple(blocks_by_row.get(row_id, ()))
+        closing = metadata_by_row[row_id]
+        inventory = build_notion_data_source_row_capture_inventory_v1(
+            prepared_query.inventory,
+            prepared_query,
+            block_pages,
+            closing,
+            authority=authority,
+            row_page_id=row_id,
+            max_depth=max_depth,
+        )
+        property_pages = tuple(properties_by_row.get(row_id, ()))
+        opening, _opening_order = prepared_query.opening_row(row_id)
+        property_inventory: NotionDataSourcePropertyCaptureInventoryV1 | None = None
+        property_capture: NotionPreparedDataSourcePropertyCaptureV1 | None = None
+        if _has_paginated_properties(opening):
+            property_inventory = build_notion_data_source_property_capture_inventory_v1(
+                prepared_query.inventory,
+                prepared_query,
+                property_pages,
+                closing,
+                authority=authority,
+                row_page_id=row_id,
+            )
+            property_capture = prepare_notion_data_source_property_capture_v1(
+                property_inventory,
+                prepared_query.inventory,
+                prepared_query,
+                property_pages,
+                closing,
+                authority=authority,
+            )
+        elif property_pages:
+            raise ValueError("Notion V3 row has undeclared property-item custody")
+        rows[row_id] = NotionPreparedDataSourceRowV1(
+            inventory,
+            block_pages,
+            closing,
+            property_inventory,
+            property_capture,
+            property_pages,
+        )
+    return NotionPreparedDataSourceWindowV1(
+        prepared_query.inventory,
+        prepared_query,
+        rows,
+        _token=_PREPARED_DATA_SOURCE_CAPTURE_TOKEN,
+    )
+
+
+def _data_source_row_id(resource_id: str, data_source_id: str) -> str:
+    parts = resource_id.split("/")
+    if (
+        len(parts) < 5
+        or parts[0] != "data_source"
+        or parts[1] != data_source_id
+        or parts[2] != "page"
+    ):
+        raise ValueError("Notion V3 data-source row resource is malformed")
+    return canonical_notion_object_id(parts[3])
+
+
+def _has_paginated_properties(row: dict[str, object]) -> bool:
+    properties = row.get("properties")
+    if type(properties) is not dict:
+        raise ValueError("Notion V3 row properties are malformed")
+    return any(
+        type(value) is dict
+        and value.get("type") in {"people", "relation", "rich_text", "rollup", "title"}
+        for value in properties.values()
+    )
+
+
 def _pagination(raw_response: bytes) -> tuple[str | None, bool]:
     def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
@@ -193,6 +422,9 @@ def _pagination(raw_response: bytes) -> tuple[str | None, bool]:
 
 
 __all__ = [
+    "NotionPreparedDataSourceRowV1",
+    "NotionPreparedDataSourceWindowV1",
     "NotionPreparedDocumentCaptureV1",
+    "prepare_notion_data_source_capture_from_v3",
     "prepare_notion_document_capture_from_v3",
 ]

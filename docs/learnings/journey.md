@@ -13,8 +13,10 @@ dated journey entries are append-only and preserve what happened, including mist
   key, preserving scalable aggregate order across the three-partition topic. An ordered V3 page
   family now reconstructs strict cursor-aware resource pages and earns the existing complete,
   same-revision document and hosted-attachment inventories before any semantic work. Its pure
-  shared-envelope section adapter remains unregistered. Restart-durable assembly, data-source reconstruction,
-  aggregate commit, source-row admission and deployed composition remain absent.
+  shared-envelope section adapter remains unregistered. Ordered V3 data-source custody also earns
+  the complete query plus every returned row's recursive blocks, closing metadata and declared
+  property-item values. Restart-durable assembly, aggregate commit, source-row admission and
+  deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -25920,3 +25922,31 @@ All 22 focused replay/inventory/adapter tests, scoped Ruff, source typing and di
 external service or credential was used. No decision or reusable learning changed beyond the
 already-recorded DEC-523/LRN-210 replay boundary; `todo.md` and the execution plan were narrowed to
 the remaining work.
+
+## 2026-11-03 — Ordered V3 data-source custody now earns complete row captures
+
+The page-family replay boundary now has a data-source counterpart. It verifies canonical V3 query,
+recursive row-block, declared property-item and closing-metadata deliveries on one authority-bound
+partition, reconstructs every cursor chain and delegates query, row and property completeness to
+the existing inventory/preparation authorities. Every row returned by the query must have its exact
+closing metadata and all declared supported property custody.
+
+Lifecycle accounting:
+
+- Added: process-local prepared data-source window/row types, a pure V3 replay verifier and focused
+  deterministic, V2, partial-query, partial-row and extra-row tests.
+- Modified: Notion/connector exports and the C17 execution record.
+- Superseded: the need for a caller to manually recreate data-source query/row cursor metadata from
+  current V3 custody.
+- Preserved: all existing query, row and property inventory schemas/digests, strict unsupported-
+  semantic rejection, canonical row adapter, raw objects, historical V2 binders and migrations.
+- Retired or deleted: nothing; no generic normalized message or second canonical writer was added.
+- No change: provider acquisition, databases, Evidence, Objects, access, routes, deployed runtime,
+  models or Think.
+- Remaining: durable restart assembly and one invocation of the existing aggregate document
+  transaction for each verified page or row.
+
+The 31-test focused data-source replay/inventory/adapter selection has 29 passes and two existing
+database-dependent skips. Scoped Ruff, source typing, architecture, contract snapshots and diff
+checks pass. No external service, credential, database or model was used. `learnings.md` is
+unchanged because LRN-210 already captures the reusable ordered-custody rule.

@@ -13576,3 +13576,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   cross-partition/order rejection, raw-digest failure, incomplete/duplicate chains,
   same-revision/different-content conflict and missing/unreferenced attachment tests pass with the
   existing inventory and adapter suite.
+
+## DEC-20261103-524 — Verify every selected data-source row under one query fence
+
+- Status: accepted for the provider-free C17-backbone-notion-data-source-replay-local boundary
+  under the requesting project/change owner's standing authorization on 2026-11-03. Durable
+  assembly, canonical Evidence, deployment and Think remain unapproved.
+- Context: a selected Notion data source is not one document. One complete query inventories row
+  identities and opening row bytes; every row separately requires recursive blocks, declared
+  property-item chains and byte-equivalent closing metadata. Treating resource pages independently
+  could project a partial row or silently omit a row returned by the query.
+- Decision: reconstruct all V3 resource cursors under one ordered partition, first earn the existing
+  complete query inventory, then require and verify the existing row and property inventories for
+  every returned row. Reject extra rows, missing closing metadata, incomplete descendants and
+  unsupported property semantics before canonical adaptation. Keep the prepared result
+  process-local.
+- Consequences: current V3 custody can reproduce every supported selected-data-source row without
+  changing canonical row bytes. Schema custody remains a separate semantically inert resource;
+  durable cross-crash collection and aggregate commit remain later boundaries.
+- Evidence: deterministic query/row/property replay plus V2, incomplete query, incomplete nested
+  row and omitted/unrelated row rejection pass with the complete existing data-source inventory and
+  adapter regressions.

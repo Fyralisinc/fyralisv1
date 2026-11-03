@@ -46,7 +46,10 @@ from fyralis.connectors.notion.reconciliation import (
     restrictive_notion_data_source_authority_delta_v1,
 )
 from fyralis.connectors.notion.replay import (
+    NotionPreparedDataSourceRowV1,
+    NotionPreparedDataSourceWindowV1,
     NotionPreparedDocumentCaptureV1,
+    prepare_notion_data_source_capture_from_v3,
     prepare_notion_document_capture_from_v3,
 )
 from fyralis.connectors.notion.types import (
@@ -89,6 +92,8 @@ __all__ = [
     "NotionNormalizationSummaryV1",
     "NotionPreparedDataSourceCaptureV1",
     "NotionPreparedDataSourcePropertyCaptureV1",
+    "NotionPreparedDataSourceRowV1",
+    "NotionPreparedDataSourceWindowV1",
     "NotionPreparedDocumentCaptureV1",
     "NotionProviderFreeAcquisitionConfigV1",
     "NotionProviderFreeDataSourceConfigV1",
@@ -111,6 +116,7 @@ __all__ = [
     "notion_data_source_acquisition_installation_v1",
     "notion_selected_data_source_resources_v1",
     "notion_selected_page_resources_v1",
+    "prepare_notion_data_source_capture_from_v3",
     "prepare_notion_data_source_capture_v1",
     "prepare_notion_data_source_property_capture_v1",
     "prepare_notion_document_capture_from_v3",
