@@ -17,6 +17,7 @@ from fyralis.connectors.github import (
     github_collection_resource_v1,
     github_initial_work_resources_v1,
     normalize_github_resource_page_v1,
+    normalize_github_resource_page_v3,
 )
 from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
@@ -24,6 +25,8 @@ from fyralis.connectors.runtime import (
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
     RawCaptureMessageV2,
+    RawCaptureMessageV3,
+    RawCustodyReceiptV3,
     RawDeliveryV1,
     deserialize_raw_capture_message,
 )
@@ -64,6 +67,25 @@ def _delivery() -> RawDeliveryV1:
     )
 
 
+def _message_v3(raw: bytes, *, captured_at: datetime = NOW) -> RawCaptureMessageV3:
+    return RawCaptureMessageV3(
+        schema_version="raw-capture-message-v3",
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=7,
+        capture_id="1" * 32,
+        captured_at=captured_at,
+        ingress_kind="github_poll",
+        resource_kind="github_work_items",
+        resource_id="repository/501/work_items/none",
+        stream_name="fyralis.v1.raw.github",
+        object_key=f"raw/v3/{'2' * 64}",
+        object_content_digest=hashlib.sha256(raw).hexdigest(),
+        object_content_length=len(raw),
+    )
+
+
 def test_governed_raw_page_normalizes_with_durable_lineage_and_manifest_topic() -> None:
     raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
 
@@ -83,6 +105,31 @@ def test_governed_raw_page_normalizes_with_durable_lineage_and_manifest_topic() 
     assert envelope.raw_lineage.partition == 3
     assert envelope.raw_lineage.offset == 41
     assert envelope.raw_lineage.delivery_id == "fyralis.v1.raw.github:3:41"
+
+
+def test_current_governed_page_derives_normalization_time_only_from_v3_custody() -> None:
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
+    captured_at = NOW - timedelta(days=3)
+
+    outputs = normalize_github_resource_page_v3(
+        _message_v3(raw, captured_at=captured_at),
+        raw,
+        _delivery(),
+        authority=trusted(),
+        producer_versions=versions(),
+    )
+
+    assert len(outputs) == 4
+    envelopes = tuple(deserialize_normalized_envelope(item.payload).root for item in outputs)
+    assert {item.normalized_at for item in envelopes} == {captured_at}
+    with pytest.raises(ValueError, match="V3"):
+        normalize_github_resource_page_v3(
+            _message(raw),
+            raw,
+            _delivery(),
+            authority=trusted(),
+            producer_versions=versions(),
+        )
 
 
 def test_governed_normalizer_rejects_resource_context_mismatch() -> None:
@@ -146,8 +193,12 @@ def test_two_repositories_are_custodied_fairly_and_resume_without_refetch(
     assert objects.write_count == broker.publish_count == 2
     assert len(server.requests) == 2
     assert all(
-        deserialize_raw_capture_message(message).stream_name == "fyralis.v1.raw.github"
+        isinstance(deserialize_raw_capture_message(message), RawCaptureMessageV3)
+        and deserialize_raw_capture_message(message).stream_name == "fyralis.v1.raw.github"
         for message in broker.messages
+    )
+    assert all(
+        isinstance(result.attempt.receipt, RawCustodyReceiptV3) for result in (first, second)
     )
 
 
@@ -205,6 +256,71 @@ def test_restart_after_custody_advances_without_refetch(connection_factory) -> N
     assert result is not None and result.cursor.cursor_version == 1
     assert len(server.requests) == 1
     assert objects.write_count == broker.publish_count == 1
+
+
+def test_restart_after_prepare_reuses_first_capture_time_and_retry_schedule(
+    connection_factory,
+) -> None:
+    raw = (NORMALIZATION_FIXTURES / "work_items.json").read_bytes()
+    with mock_github([(200, {}, raw), (200, {}, raw)]) as (base_url, server):
+        configuration = config(base_url)
+        installation = github_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="f" * 64,
+            credential_reference="secret://synthetic/github/installation-token",
+        )
+        state = PostgresAcquisitionState(connection_factory)
+        resource = github_collection_resource_v1(
+            installation,
+            authority=configuration.authority,
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+        )
+        state.register_installation(installation, now=NOW)
+        state.register_resource(resource, now=NOW)
+        objects = InMemoryRawObjectStore()
+        broker = InMemoryRawBroker()
+
+        def stop(stage: str) -> None:
+            if stage == "capture_prepared":
+                raise RuntimeError("injected after prepare")
+
+        first = GitHubGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="github-prepare-a",
+            live_poll_interval=timedelta(minutes=7),
+            after_stage=stop,
+        )
+        with pytest.raises(RuntimeError, match="after prepare"):
+            first.process_one(now=NOW)
+
+        restarted = GitHubGovernedAcquisitionWorker(
+            state=PostgresAcquisitionState(connection_factory),
+            installation=installation,
+            client=GitHubResourceClientV1(
+                configuration, credential(), current_authority=lambda: configuration.authority
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="github-prepare-b",
+            live_poll_interval=timedelta(minutes=7),
+        )
+        result = restarted.process_one(now=NOW + timedelta(seconds=5))
+
+    assert result is not None
+    assert isinstance(result.receipt, RawCustodyReceiptV3)
+    assert result.receipt.captured_at == NOW
+    assert result.attempt.next_eligible_at == NOW + timedelta(microseconds=1)
+    assert len(server.requests) == 2
+    message = deserialize_raw_capture_message(broker.messages[0])
+    assert isinstance(message, RawCaptureMessageV3)
+    assert message.captured_at == NOW
 
 
 def test_ambiguous_provider_absence_never_advances_or_emits_deletion(

@@ -42,6 +42,7 @@ from fyralis.connectors.github.normalizer import (
     github_capture_configuration_digest_v1,
     normalize_github_capture_v1,
     normalize_github_resource_page_v1,
+    normalize_github_resource_page_v3,
     seal_github_poll_outcomes_v1,
 )
 from fyralis.connectors.github.pull_context import (
@@ -130,6 +131,7 @@ __all__ = [
     "normalize_github_capture_v1",
     "normalize_github_pull_code_context_responses_v1",
     "normalize_github_resource_page_v1",
+    "normalize_github_resource_page_v3",
     "poll_github_collection_v1",
     "poll_github_initial_history_v1",
     "replay_github_pull_code_context_v1",

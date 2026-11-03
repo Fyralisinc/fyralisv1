@@ -616,7 +616,8 @@ coordinator.
 - qualify lexical baseline first; vectors remain optional until the selected runtime meets its gate.
 
 Local/provider-free delivery is split without weakening the C13 gate. C13A moves GitHub work pages
-onto the shared PostgreSQL lease/cursor, raw-custody V2 and raw-normalizer path. It bootstraps a
+onto the shared PostgreSQL lease/cursor, timestamped raw-custody V3 and raw-normalizer path. It
+retains historical V2 reads but no current V2 writes. It bootstraps a
 deterministic per-Repository open/closed/comment inventory plus an all-state live refresh, discovers pull-review resources only
 from already-custodied work pages, yields between pages and newly discovered children for
 multi-Repository fairness, and preserves the historical trial codec. C13B binds immutable default
@@ -1351,7 +1352,7 @@ fetchers or manifests alone do not meet this gate.
 | C12B — locally complete | Jira durable poll/custody and issue/comment normalization | Mock Jira plus disposable Kafka/MinIO/PostgreSQL restart, ambiguity, bounds and deterministic normalization |
 | C12C — locally complete | Jira reconciliation and representative load | Strict custodied reconciliation manifests prove delete ambiguity/confirmation, access narrowing, move/removal, generation fencing and deterministic 11,301-record replay; live provider facts remain C12-live |
 | C12-live | Jira approved live shadow | Exact consenting site/Projects/auth/history scope, Think off |
-| C13A — locally complete | GitHub work through governed path | Durable multi-Repository page custody, restart/fairness, bounded history resources and deterministic normalization; no live provider or code snapshot |
+| C13A — locally complete | GitHub work through governed path | Timestamped V3 multi-Repository page custody, retry-stable acquisition time and schedule, restart/fairness, bounded history resources and deterministic normalization; historical V2 reads remain, with no live provider or code snapshot |
 | C13B1 — locally complete | GitHub exact code custody | Upstream receipt-bound deterministic archives cross immutable S3 custody into the C11 worker; source/cache tamper and generation mismatch fail closed |
 | C13B2 — locally complete | GitHub code lifecycle through governed path | Default/PR refresh, complete open-PR inventory, access removal/restore, overlay retirement and multi-Repository recovery |
 | C13-live | GitHub approved live shadow | Exact consenting installation/Repositories/scopes/history, Think off |

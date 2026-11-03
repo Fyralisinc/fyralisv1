@@ -12,9 +12,12 @@ from fyralis.connectors import (
     AcquisitionInstallationV1,
     AcquisitionResourceV1,
     RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawCustodyReceiptV2,
+    RawCustodyReceiptV3,
     deserialize_raw_capture_message,
     raw_broker_message_bytes_v2,
+    raw_broker_message_bytes_v3,
 )
 from fyralis.foundation import Contract, TenantId
 
@@ -177,11 +180,14 @@ def build_github_open_pull_inventory_v1(
             or (index == len(attempts) - 1 and not attempt.cycle_complete)
         ):
             raise ValueError("GitHub open pull inventory cycle is incomplete or incoherent")
-        if not isinstance(attempt.receipt, RawCustodyReceiptV2):
-            raise ValueError("GitHub open pull inventory requires raw custody V2")
-        message = deserialize_raw_capture_message(raw_broker_message_bytes_v2(attempt.receipt))
-        if not isinstance(message, RawCaptureMessageV2):
-            raise ValueError("GitHub open pull inventory requires raw capture V2")
+        if isinstance(attempt.receipt, RawCustodyReceiptV3):
+            message = deserialize_raw_capture_message(raw_broker_message_bytes_v3(attempt.receipt))
+        elif isinstance(attempt.receipt, RawCustodyReceiptV2):
+            message = deserialize_raw_capture_message(raw_broker_message_bytes_v2(attempt.receipt))
+        else:
+            raise ValueError("GitHub open pull inventory requires resource-bound raw custody")
+        if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+            raise ValueError("GitHub open pull inventory requires resource-bound raw capture")
         if (
             message.tenant_id != installation.tenant_id
             or message.source_instance_id != installation.source_instance_id

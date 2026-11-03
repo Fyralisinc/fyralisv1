@@ -11,6 +11,7 @@ from fyralis.connectors.runtime import (
     NormalizationOutputV1,
     RawCaptureMessage,
     RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
     TrialCaptureAuthorityV1,
     TrialCaptureManifestV1,
@@ -48,6 +49,8 @@ from .types import (
     GitHubWorkRecordModeV1,
     GitHubWorkRecordV1,
 )
+
+GitHubResourceCaptureMessage = RawCaptureMessageV2 | RawCaptureMessageV3
 
 _RESOURCE = re.compile(
     r"^repository:(?P<repository>[1-9][0-9]*):(?P<collection>[a-z_]+):(?P<parent>none|[1-9][0-9]*)$"
@@ -223,10 +226,10 @@ def normalize_github_resource_page_v1(
     producer_versions: ProducerVersionsV1,
     normalized_at: datetime,
 ) -> tuple[NormalizationOutputV1, ...]:
-    """Normalize one resource-bound GitHub V2 page without provider or database access."""
+    """Replay a historical V2 or current V3 GitHub resource capture."""
 
-    if not isinstance(message, RawCaptureMessageV2):
-        raise ValueError("GitHub resource normalization requires raw capture V2")
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)):
+        raise ValueError("GitHub resource normalization requires resource-bound raw capture")
     _validate_governed_inputs(message, raw_page, delivery, authority, normalized_at)
     repository_id, collection, parent = _parse_governed_resource(message)
     if repository_id not in authority.allowed_repository_ids:
@@ -256,6 +259,28 @@ def normalize_github_resource_page_v1(
         output
         for record in ordered
         for output in _outputs(record, lineage, authority, producer_versions, normalized_at)
+    )
+
+
+def normalize_github_resource_page_v3(
+    message: RawCaptureMessage,
+    raw_page: bytes,
+    delivery: RawDeliveryV1,
+    *,
+    authority: TrustedGitHubAuthorityV1,
+    producer_versions: ProducerVersionsV1,
+) -> tuple[NormalizationOutputV1, ...]:
+    """Normalize current GitHub custody using its immutable acquisition time."""
+
+    if not isinstance(message, RawCaptureMessageV3):
+        raise ValueError("current GitHub normalization requires raw capture V3")
+    return normalize_github_resource_page_v1(
+        message,
+        raw_page,
+        delivery,
+        authority=authority,
+        producer_versions=producer_versions,
+        normalized_at=message.captured_at,
     )
 
 
@@ -646,7 +671,7 @@ def _parse_resource_id(value: str) -> tuple[int, GitHubCollectionV1, int | None]
 
 
 def _parse_governed_resource(
-    message: RawCaptureMessageV2,
+    message: GitHubResourceCaptureMessage,
 ) -> tuple[int, GitHubCollectionV1, int | None]:
     parts = message.resource_id.split("/")
     if len(parts) != 4 or parts[0] != "repository":
@@ -665,7 +690,7 @@ def _parse_governed_resource(
 
 
 def _validate_governed_inputs(
-    message: RawCaptureMessageV2,
+    message: GitHubResourceCaptureMessage,
     raw_page: bytes,
     delivery: RawDeliveryV1,
     authority: TrustedGitHubAuthorityV1,

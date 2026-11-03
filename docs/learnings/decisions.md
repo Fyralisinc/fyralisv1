@@ -13737,3 +13737,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: a PostgreSQL test proves missing entitlement rejection, first projection, restart replay,
   later closed-cycle update and exact predecessor lineage. The 212-test Notion/Evidence/acquisition
   selection passes with two explicit skips.
+
+## DEC-20261103-532 — Current governed GitHub work custody uses immutable V3 acquisition time
+
+- Status: accepted for the provider-free C13A V3 migration boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. Live GitHub, complete capability
+  admission, deployment, models and Think remain unapproved.
+- Context: the governed GitHub work producer still wrote V2 custody, whose normalization time came
+  from its caller. A crash after preparing but before custody could also recompute scheduling intent
+  from a later retry clock.
+- Decision: persist one UTC acquisition time in the V3 capture command before custody, reuse the
+  prepared command time and next-eligibility intent on retry, write only V3 raw custody and derive
+  current normalization time from `captured_at`. Reject a prepared pre-V3 attempt in the current
+  producer rather than silently changing its identity. Preserve the explicit historical replay
+  reader for V2 and V3 evidence.
+- Consequences: retry and restart cannot change normalized bytes merely because wall-clock time
+  advanced. Current GitHub writes have one custody version; historical evidence remains readable.
+  This does not admit GitHub to the downstream capability inventory or alter code indexing.
+- Evidence: provider-free PostgreSQL/mock tests prove V3 messages/receipts, pre-custody timestamp
+  and schedule reuse, post-custody no-refetch replay, current-normalizer V3 rejection and V3
+  open-PR inventory consumption. All 94 GitHub connector tests pass; the broader 224-test GitHub
+  application/connector/shared-custody selection passes 223 with one external-endpoint skip.

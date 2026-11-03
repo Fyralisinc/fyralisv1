@@ -6,6 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
+  reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
+  replays verified object bytes without refetching. The current normalizer derives `normalized_at`
+  only from that immutable timestamp and rejects non-V3 current input; the explicit historical
+  replay entry point still accepts V2. The open-PR inventory reader accepts both verified receipt
+  generations so V3 work custody still drives overlay retirement. Code snapshots, graph/search,
+  live GitHub, deployment, routes, models and Think are unchanged.
 - Notion governed page, data-source and attachment capture now writes timestamped V3 custody. The
   first prepared acquisition time and next-eligibility intent survive retry; both document delivery
   binders accept current V3 plus historical V2. Every page family or selected data-source family now
@@ -26177,3 +26184,38 @@ The full applicable Notion, Evidence and acquisition-state selection contains 21
 with two explicit skips: representative external/load coverage and separately configured S3/Kafka
 endpoints. Ruff, strict mypy, architecture, public contracts and diff checks pass. No provider
 credential, model or production infrastructure was used.
+
+## 2026-11-03 — GitHub governed work custody moved from V2 to timestamped V3
+
+The current GitHub work producer now freezes one acquisition timestamp in its prepared command and
+reuses that exact command time and prepared next-eligibility schedule after a pre-custody restart.
+It writes only V3 raw objects, messages and receipts. The current normalizer accepts only V3 and
+derives `normalized_at` from custody; the historical replay function continues to read both V2 and
+V3 when an explicit normalization time is supplied.
+
+Lifecycle accounting:
+
+- Added: current V3 GitHub normalizer entry point, capture-prepared fault injection and V3
+  timestamp/retry/restart assertions.
+- Modified: the governed GitHub work producer, resume integrity check, open-PR inventory receipt
+  reader, public connector export, C13 execution record and current-position record.
+- Superseded: V2 writes from the governed GitHub work producer and caller-selected normalization
+  time for current GitHub custody.
+- Preserved: historical V1/V2 messages and receipts, trial replay, semantic Evidence bytes, code
+  snapshot/index/graph paths, schemas, migrations and every live/deployed/model switch.
+- Retired or deleted: no historical codec or evidence. The active producer has no V2 write path.
+- No change: GitHub provider behavior, code acquisition, capability admission, grounding,
+  authorization, route release, deployment, models or Think.
+- Remaining: admit GitHub through the complete current capability/downstream path and qualify live
+  provider behavior separately; migrate other source producers independently.
+
+All 94 GitHub connector tests pass against a fresh disposable PostgreSQL service, including
+pre-custody and post-custody restart. The broader 224-test GitHub application, connector and shared
+custody selection passes 223 tests with one explicit S3/Kafka-endpoint skip. Its first run found the
+open-PR inventory's V2-only receipt check; that consumer now accepts verified historical V2 and
+current V3 custody, and the complete selection passes. Ruff, strict mypy, architecture, public
+contracts and diff checks pass. The earlier full repository run remains explicitly non-green
+because 149 historical evaluation/script tests require absent frozen artifact bundles; no GitHub
+or changed-path test failed in that run. No provider credential, external service, model or
+production infrastructure was used. `learnings.md` is unchanged because retry-stable V3 time and
+schedule were already recorded as a reusable lesson.
