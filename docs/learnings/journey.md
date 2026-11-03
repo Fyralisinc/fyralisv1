@@ -27,8 +27,11 @@ dated journey entries are append-only and preserve what happened, including mist
   predecessor for a first revision, the stored original predecessor for exact replay and the
   current head for a newer revision. First/update/replay projection passes. For selected data
   sources, the acquisition ledger now also returns the exact prior query cycle and descendants
-  bounded by the two newest query-cycle starts, excluding the new cycle itself. Data-source raw
-  replay/projection composition, source-row admission and deployed composition remain absent.
+  bounded by the two newest query-cycle starts, excluding the new cycle itself. A local application
+  service replays that closed window, requires exact entitlement coverage for every returned row
+  and projects each verified row through the existing aggregate Evidence/Object transaction with
+  automatic first/update/replay lineage. Source-row admission and deployed composition remain
+  absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26137,3 +26140,40 @@ All nine applicable acquisition-state PostgreSQL tests pass; the separate S3/Kaf
 remains explicitly skipped because those endpoints were not configured. Ruff, strict mypy,
 architecture, public contracts and diff checks pass. No provider credential, model or production
 infrastructure was used.
+
+## 2026-11-03 — Closed Notion data-source cycles reach the aggregate document writer
+
+A narrow application service now rehydrates the latest closed data-source cycle from V3 receipts
+and immutable raw objects, invokes the existing complete query/row verifier, requires one current
+entitlement for exactly every returned row and projects each row through the sole document and
+Object transaction. First insert, exact restart replay and a later closed-cycle update preserve
+document lineage. Query absence still creates no deletion or access claim.
+
+The update proof exposed and corrected an older aggregate command defect: Object registration used
+a stable page reference as its command ID while the request also contained the mutable document
+title. The command now includes the title, so a renamed page produces a new idempotent registration
+request and resolves to the same source-grounded Object instead of conflicting with the old receipt.
+
+Lifecycle accounting:
+
+- Added: `NotionDataSourceIngestionService` and a database-backed test for entitlement completeness,
+  first/replay/update/replay and exact predecessor lineage.
+- Modified: the existing Notion Object-registration command derivation and C17 execution/current-
+  position records.
+- Superseded: process-local handoff of prepared rows to the aggregate projector and incomplete
+  registration command identity.
+- Preserved: row/query/property verifiers, immutable raw objects and receipts, Evidence/Object
+  schemas, source-reference identity, pending routes, explicit-tombstone rules, acquisition state,
+  migrations and historical command receipts.
+- Retired or deleted: no compatibility path. Historical shorter command receipts remain audit
+  evidence; new requests use the complete registration payload identity and source-reference lookup
+  safely matches an existing Object.
+- No change: query absence semantics, authority restriction, provider acquisition, source admission,
+  deployment, models or Think.
+- Remaining: admit the complete Notion source capability through the closed runtime inventory, then
+  qualify provider-free end-to-end restart and failure behavior before any live gate.
+
+The full applicable Notion, Evidence and acquisition-state selection contains 212 tests and passes
+with two explicit skips: representative external/load coverage and separately configured S3/Kafka
+endpoints. Ruff, strict mypy, architecture, public contracts and diff checks pass. No provider
+credential, model or production infrastructure was used.

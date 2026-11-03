@@ -13716,3 +13716,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: PostgreSQL tests prove a two-page query plus descendant is selected, another data
   source is excluded, a newer partial query and its descendants are excluded, and fewer than two
   starts fail closed.
+
+## DEC-20261103-531 — Project each row from one closed verified data-source cycle
+
+- Status: accepted for the provider-free C17-backbone-notion-data-source-projection-local boundary
+  under the requesting project/change owner's standing authorization on 2026-11-03. Source
+  admission, deployment and Think remain unapproved.
+- Context: closed V3 custody, complete query/row/property replay and canonical row projection were
+  proven separately. A selected data source contains independently revisioned documents, so forcing
+  the entire query into one document or the singleton Evidence coordinator would discard existing
+  row lineage and aggregate semantics.
+- Decision: rehydrate exactly the bounded closed cycle, require trusted entitlements whose canonical
+  row-ID set equals the returned inventory, and project rows in stable ID order through the existing
+  document aggregate writer. Derive each predecessor from its current canonical head and each
+  command from the complete adaptation. Do not interpret a missing row as deletion or revocation.
+- Consequences: a crash after some rows commit is recoverable by deterministic replay; already
+  committed rows replay and remaining rows continue. Each row retains its own Object and revision
+  lineage. This is not an atomic transaction across every row and intentionally makes no absence
+  claim.
+- Evidence: a PostgreSQL test proves missing entitlement rejection, first projection, restart replay,
+  later closed-cycle update and exact predecessor lineage. The 212-test Notion/Evidence/acquisition
+  selection passes with two explicit skips.

@@ -261,6 +261,7 @@ class NotionDocumentProjectionService:
                 str(occurrence.tenant_id),
                 str(occurrence.source_instance_id),
                 claim.reference_value,
+                occurrence.title,
             ),
         )
         prior = self._evidence.prior_document_sections(

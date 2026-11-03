@@ -8081,3 +8081,14 @@ Future guardrail: identify cycle starts from the persisted request cursor, selec
 start-to-next-start interval and let the source-native verifier prove the prior query reached its
 terminal page and every declared child completed. Never include the new cycle or scan backward for
 an older interval that happens to validate.
+
+## LRN-20261103-INGESTION-214 — Idempotency commands must cover mutable request fields
+
+A stable source reference is enough to resolve Object identity, but it is not a complete command
+identity when the mutation request also contains a mutable canonical name. Reusing that command ID
+after a title change correctly triggers a payload conflict rather than silently replaying different
+bytes.
+
+Future guardrail: derive an idempotency command from every field consumed by the mutation. Let the
+stable source-reference constraint match the existing Object across legitimate rename requests;
+do not weaken receipt conflict checks or pretend a partial command identity covers the full payload.

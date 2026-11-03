@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from fyralis.app.notion_documents import (
@@ -10,12 +11,16 @@ from fyralis.app.notion_documents import (
 )
 from fyralis.connectors import (
     AcquisitionInstallationV1,
+    NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     PostgresAcquisitionState,
     RawCustodyReceiptV3,
     RawObjectReader,
+    adapt_notion_data_source_row_capture_v1,
     adapt_notion_document_capture_v1,
     canonical_notion_object_id,
+    load_notion_v3_capture_receipts,
+    prepare_notion_data_source_capture_from_v3,
     prepare_notion_document_capture_from_v3_receipts,
 )
 from fyralis.evidence import DocumentEntitlement, DocumentEvidenceWriter
@@ -48,6 +53,10 @@ class NotionPageIngestionService:
             authority.model_dump(mode="python"), strict=True
         )
         canonical_page_id = canonical_notion_object_id(page_id)
+        if not trusted.enabled or canonical_page_id not in {
+            item.page_id for item in trusted.selected_pages
+        }:
+            raise ValueError("Notion page is outside current enabled authority")
         if (
             installation.tenant_id != trusted.tenant_id
             or installation.source_instance_id != trusted.source_instance_id
@@ -103,6 +112,114 @@ class NotionPageIngestionService:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class NotionDataSourceIngestionService:
+    """Compose one closed V3 data-source cycle through the aggregate document authority."""
+
+    acquisition: PostgresAcquisitionState
+    objects: RawObjectReader
+    evidence: DocumentEvidenceWriter
+    projection: NotionDocumentProjectionService
+
+    def project_latest(
+        self,
+        *,
+        installation: AcquisitionInstallationV1,
+        authority: NotionDataSourceAuthorityV1,
+        data_source_id: str,
+        entitlements: Mapping[str, DocumentEntitlement],
+        principal: PrincipalContext,
+    ) -> tuple[NotionDocumentProjectionReceiptV1, ...]:
+        if installation.source_type != "notion":
+            raise ValueError("Notion data-source ingestion requires a Notion installation")
+        if type(authority) is not NotionDataSourceAuthorityV1:
+            raise TypeError("Notion data-source ingestion requires exact trusted authority")
+        trusted = NotionDataSourceAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        canonical_data_source_id = canonical_notion_object_id(data_source_id)
+        if not trusted.enabled or canonical_data_source_id not in {
+            item.data_source_id for item in trusted.selected_data_sources
+        }:
+            raise ValueError("Notion data source is outside current enabled authority")
+        if (
+            installation.tenant_id != trusted.tenant_id
+            or installation.source_instance_id != trusted.source_instance_id
+            or installation.connector_installation_id != trusted.connector_installation_id
+            or installation.installation_generation != trusted.installation_generation
+        ):
+            raise ValueError("Notion data-source installation does not match trusted authority")
+        attempts = self.acquisition.completed_attempts_before_latest_cycle_start(
+            installation,
+            resource_id_prefix=f"data_source/{canonical_data_source_id}/",
+            cycle_resource_id=f"data_source/{canonical_data_source_id}/query",
+        )
+        receipts: list[RawCustodyReceiptV3] = []
+        for attempt in attempts:
+            if not isinstance(attempt.receipt, RawCustodyReceiptV3):
+                raise ValueError(
+                    "Notion data-source ingestion requires complete V3 custody receipts"
+                )
+            receipts.append(attempt.receipt)
+        captures = load_notion_v3_capture_receipts(tuple(receipts), objects=self.objects)
+        prepared = prepare_notion_data_source_capture_from_v3(
+            captures,
+            authority=trusted,
+            data_source_id=canonical_data_source_id,
+        )
+        supplied_entitlements: dict[str, DocumentEntitlement] = {}
+        for row_id, entitlement in entitlements.items():
+            canonical_row_id = canonical_notion_object_id(row_id)
+            if canonical_row_id in supplied_entitlements:
+                raise ValueError("Notion row entitlements contain a duplicate canonical row")
+            if type(entitlement) is not DocumentEntitlement:
+                raise TypeError("Notion row entitlement must be exact")
+            supplied_entitlements[canonical_row_id] = DocumentEntitlement.model_validate(
+                entitlement.model_dump(mode="python"), strict=True
+            )
+        expected_rows = set(prepared.inventory.row_page_ids)
+        if set(supplied_entitlements) != expected_rows:
+            raise ValueError("Notion entitlements must cover exactly every returned row")
+
+        projected: list[NotionDocumentProjectionReceiptV1] = []
+        for row_id in sorted(expected_rows):
+            row = prepared.row_capture(row_id)
+            if row.property_capture is None:
+                raise ValueError("Notion row lacks complete required property custody")
+            document_key = f"notion:page:{row_id}"
+            lineage = self.evidence.current_document_lineage(
+                trusted.tenant_id,
+                trusted.source_instance_id,
+                document_key,
+            )
+            predecessor_revision_key = (
+                None
+                if lineage is None
+                else lineage.predecessor_revision_key
+                if lineage.current_revision_key == row.inventory.revision_key
+                else lineage.current_revision_key
+            )
+            adaptation = adapt_notion_data_source_row_capture_v1(
+                row.inventory,
+                prepared.inventory,
+                prepared.query,
+                row.block_pages,
+                row.closing_metadata,
+                authority=trusted,
+                entitlement=supplied_entitlements[row_id],
+                property_capture=row.property_capture,
+                predecessor_revision_key=predecessor_revision_key,
+            )
+            projected.append(
+                self.projection.project(
+                    adaptation,
+                    principal=principal,
+                    command_id=_projection_command_id(adaptation.model_dump(mode="json")),
+                )
+            )
+        return tuple(projected)
+
+
 def _projection_command_id(adaptation: object) -> str:
     payload = json.dumps(
         adaptation,
@@ -113,4 +230,4 @@ def _projection_command_id(adaptation: object) -> str:
     return f"notion-v3-page:{hashlib.sha256(payload).hexdigest()}"
 
 
-__all__ = ["NotionPageIngestionService"]
+__all__ = ["NotionDataSourceIngestionService", "NotionPageIngestionService"]
