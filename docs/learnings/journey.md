@@ -16,9 +16,11 @@ dated journey entries are append-only and preserve what happened, including mist
   shared-envelope section adapter remains unregistered. Ordered V3 data-source custody also earns
   the complete query plus every returned row's recursive blocks, closing metadata and declared
   property-item values. Serialized V3 custody receipts plus their immutable raw objects can now
-  rehydrate the exact ordered capture after a fresh process without a second payload schema.
-  Cross-resource window selection, aggregate commit, source-row admission and deployed composition
-  remain absent.
+  rehydrate the exact ordered capture after a fresh process without a second payload schema. For a
+  supplied page-family history, only the interval between the two newest metadata observations can
+  become the candidate snapshot; an incomplete newest interval fails rather than falling back.
+  Acquisition-state family retrieval, data-source window selection, aggregate commit, source-row
+  admission and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -25983,3 +25985,29 @@ historical evaluation artifacts absent from this checkout are still required by 
 gates; no failure is in the changed Notion path. No provider, credential, database, model or
 external infrastructure was used. `learnings.md` is unchanged because LRN-210 already records the
 reusable receipt-and-ordered-custody rule.
+
+## 2026-11-03 — Notion page replay selects only the newest metadata fence
+
+The receipt replay boundary now accepts a history for exactly one selected page family, orders it
+by broker evidence and selects only the interval between its two newest metadata observations. That
+interval must independently earn the existing complete document and attachment inventories. A
+newer incomplete interval therefore fails closed instead of silently projecting the preceding
+complete revision.
+
+Lifecycle accounting:
+
+- Added: one pure latest-fence selector plus older-history and incomplete-latest regressions.
+- Modified: Notion/connector exports and the C17 execution record.
+- Superseded: callers choosing arbitrary metadata pairs or assuming any historically complete
+  interval is safe to project as current.
+- Preserved: receipt/object restart truth, inventory and adapter semantics, aggregate projection,
+  migrations, historical custody and all source authorities.
+- Retired or deleted: nothing; no state store, compatibility path or writer was added.
+- No change: provider acquisition, Evidence, Objects, access, routes, deployed roles, models or
+  Think.
+- Remaining: retrieve an authoritative bounded family history from acquisition state, define the
+  data-source query/row fence and invoke the existing aggregate transaction exactly once.
+
+The complete Notion selection has 94 passes and 27 explicit environment/opt-in skips. Ruff, strict
+mypy over 374 source files, architecture, public contracts and diff checks pass. No provider,
+credential, database, model or external infrastructure was used.

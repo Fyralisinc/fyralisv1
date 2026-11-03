@@ -13617,3 +13617,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: serialized-receipt restart reproduces a complete document from reversed input order;
   missing or changed objects fail closed. The complete Notion suite and repository static,
   architecture and contract gates pass subject to their explicit environment skips.
+
+## DEC-20261103-526 — The newest Notion metadata fence is the only page candidate
+
+- Status: accepted for the provider-free C17-backbone-notion-page-fence-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Acquisition-state
+  retrieval, data-source selection, aggregate commit, deployment and Think remain unapproved.
+- Context: durable history can contain several complete page revisions and a newer in-progress or
+  inconsistent capture. Searching backward until some interval passes would make stale state appear
+  current and conceal acquisition failure.
+- Decision: for a supplied exact page family, sort validated V3 receipts by confirmed broker offset
+  and admit only the interval bounded by the two newest page-metadata observations. Require the
+  existing full document/attachment verifier to accept that interval; never fall back to an older
+  pair when the newest interval fails.
+- Consequences: currentness is fail-closed and deterministic, while receipt collection remains a
+  separate responsibility that must prove it supplied the authoritative bounded history. A future
+  aggregate worker may retry only after newer custody changes that candidate interval.
+- Evidence: an older metadata receipt is excluded from a later complete window; a complete older
+  window followed by an empty newer fence is rejected. All Notion and repository structural gates
+  pass subject to explicit environment skips.

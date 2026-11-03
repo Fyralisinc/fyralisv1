@@ -52,6 +52,7 @@ from fyralis.connectors.notion.replay import (
     load_notion_v3_capture_receipts,
     prepare_notion_data_source_capture_from_v3,
     prepare_notion_document_capture_from_v3,
+    prepare_notion_document_capture_from_v3_receipts,
 )
 from fyralis.connectors.notion.types import (
     NotionCaptureSummaryV1,
@@ -122,6 +123,7 @@ __all__ = [
     "prepare_notion_data_source_capture_v1",
     "prepare_notion_data_source_property_capture_v1",
     "prepare_notion_document_capture_from_v3",
+    "prepare_notion_document_capture_from_v3_receipts",
     "restrictive_notion_authority_delta_v1",
     "restrictive_notion_data_source_authority_delta_v1",
 ]

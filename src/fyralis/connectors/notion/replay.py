@@ -92,6 +92,77 @@ def load_notion_v3_capture_receipts(
     return tuple(captures)
 
 
+def prepare_notion_document_capture_from_v3_receipts(
+    receipts: tuple[RawCustodyReceiptV3, ...],
+    *,
+    objects: RawObjectReader,
+    authority: NotionInstallationAuthorityV1,
+    page_id: str,
+    max_depth: int = 32,
+) -> NotionPreparedDocumentCaptureV1:
+    """Select the newest metadata-bounded page window and verify it completely."""
+    if type(receipts) is not tuple:
+        raise TypeError("Notion V3 page-family receipts must be an exact tuple")
+    if type(authority) is not NotionInstallationAuthorityV1:
+        raise TypeError("Notion V3 page-family selection requires exact trusted authority")
+    trusted = NotionInstallationAuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    canonical_page_id = canonical_notion_object_id(page_id)
+    family_prefix = f"page/{canonical_page_id}/"
+    verified = tuple(
+        sorted(
+            (
+                RawCustodyReceiptV3.model_validate(receipt.model_dump(mode="python"), strict=True)
+                for receipt in receipts
+            ),
+            key=lambda receipt: receipt.broker_receipt.offset,
+        )
+    )
+    if not verified or any(
+        not receipt.resource_id.startswith(family_prefix) for receipt in verified
+    ):
+        raise ValueError("Notion V3 custody receipts must contain exactly one page family")
+    if not trusted.enabled or canonical_page_id not in {
+        page.page_id for page in trusted.selected_pages
+    }:
+        raise ValueError("Notion V3 page family is outside current trusted authority")
+    expected_authority = (
+        trusted.tenant_id,
+        trusted.source_instance_id,
+        trusted.connector_installation_id,
+        trusted.installation_generation,
+    )
+    if any(
+        (
+            receipt.tenant_id,
+            receipt.source_instance_id,
+            receipt.connector_installation_id,
+            receipt.installation_generation,
+        )
+        != expected_authority
+        for receipt in verified
+    ):
+        raise ValueError("Notion V3 custody receipt authority does not match")
+    metadata_resource = f"{family_prefix}metadata"
+    fences = tuple(
+        index
+        for index, receipt in enumerate(verified)
+        if receipt.resource_kind == "notion_page_metadata"
+        and receipt.resource_id == metadata_resource
+    )
+    if len(fences) < 2:
+        raise ValueError("Notion V3 page family lacks two metadata fences")
+    selected = verified[fences[-2] : fences[-1] + 1]
+    captures = load_notion_v3_capture_receipts(selected, objects=objects)
+    return prepare_notion_document_capture_from_v3(
+        captures,
+        authority=trusted,
+        page_id=canonical_page_id,
+        max_depth=max_depth,
+    )
+
+
 @dataclass(frozen=True, slots=True, repr=False, eq=False)
 class NotionPreparedDocumentCaptureV1:
     """Process-local pages from one verified V3 document-capture window."""
@@ -478,4 +549,5 @@ __all__ = [
     "load_notion_v3_capture_receipts",
     "prepare_notion_data_source_capture_from_v3",
     "prepare_notion_document_capture_from_v3",
+    "prepare_notion_document_capture_from_v3_receipts",
 ]

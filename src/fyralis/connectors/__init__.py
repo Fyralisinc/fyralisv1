@@ -440,6 +440,7 @@ from fyralis.connectors.notion import (
     prepare_notion_data_source_capture_from_v3,
     prepare_notion_data_source_capture_v1,
     prepare_notion_document_capture_from_v3,
+    prepare_notion_document_capture_from_v3_receipts,
     restrictive_notion_authority_delta_v1,
     restrictive_notion_data_source_authority_delta_v1,
 )
@@ -1019,6 +1020,7 @@ __all__ = [
     "prepare_notion_data_source_capture_from_v3",
     "prepare_notion_data_source_capture_v1",
     "prepare_notion_document_capture_from_v3",
+    "prepare_notion_document_capture_from_v3_receipts",
     "process_gmail_mailbox_cycle_v1",
     "raw_broker_message_bytes_v2",
     "raw_broker_message_bytes_v3",

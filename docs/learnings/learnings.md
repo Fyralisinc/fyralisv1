@@ -8050,3 +8050,13 @@ Future guardrail: retain exact provider bytes and sufficient trusted ordering, r
 source-native page chain in a pure verifier, and delegate semantic completeness to the existing
 aggregate authority. Persist only the minimal in-progress window needed for crash recovery; do not
 create a second normalizer or a parallel canonical writer.
+
+## LRN-20261103-INGESTION-211 — Aggregate replay must not search backward for success
+
+When durable source history contains both older complete aggregates and a newer incomplete fence,
+choosing the newest interval that happens to validate can silently publish stale state. A successful
+historical snapshot is evidence, not proof that it is still the current projection candidate.
+
+Future guardrail: define the source-native latest fence first, then validate exactly that interval.
+If it is incomplete or conflicting, fail closed and wait for new custody; never scan backward until
+an aggregate passes merely to keep the pipeline moving.

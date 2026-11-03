@@ -15,6 +15,7 @@ from fyralis.connectors.notion import (
     NotionTrustedPageV1,
     load_notion_v3_capture_receipts,
     prepare_notion_document_capture_from_v3,
+    prepare_notion_document_capture_from_v3_receipts,
 )
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
@@ -362,6 +363,59 @@ def test_v3_receipt_rehydration_rejects_missing_or_changed_object() -> None:
         load_notion_v3_capture_receipts((receipt,), objects=_ChangedObjectReader())
 
 
+def test_v3_receipt_selector_uses_only_latest_metadata_fence() -> None:
+    objects, receipts = _custody_receipts(
+        (
+            _capture("page/page-root/metadata", "page.json", offset=1),
+            *_complete_capture(),
+        )
+    )
+
+    prepared = prepare_notion_document_capture_from_v3_receipts(
+        tuple(reversed(receipts)),
+        objects=objects,
+        authority=AUTHORITY,
+        page_id="page-root",
+    )
+
+    assert prepared.inventory.opening_delivery_order == 1
+    assert prepared.inventory.closing_delivery_order == 5
+    assert prepared.inventory.complete is True
+
+
+def test_v3_receipt_selector_rejects_latest_incomplete_fence() -> None:
+    objects, receipts = _custody_receipts(
+        (
+            *_complete_capture(),
+            _capture("page/page-root/metadata", "page.json", offset=40),
+        )
+    )
+
+    with pytest.raises(ValueError, match="complete page window"):
+        prepare_notion_document_capture_from_v3_receipts(
+            receipts,
+            objects=objects,
+            authority=AUTHORITY,
+            page_id="page-root",
+        )
+
+
+def test_v3_receipt_selector_checks_authority_before_raw_object_read() -> None:
+    objects, receipts = _custody_receipts(_complete_capture())
+    guarded = _FailOnReadObjectReader(objects)
+    mismatched = AUTHORITY.model_copy(update={"tenant_id": "tenant-other"})
+
+    with pytest.raises(ValueError, match="tenant"):
+        prepare_notion_document_capture_from_v3_receipts(
+            receipts,
+            objects=guarded,
+            authority=mismatched,
+            page_id="page-root",
+        )
+
+    assert guarded.read_count == 0
+
+
 def _replace_partition(
     capture: tuple[RawDeliveryV1, bytes], partition: int
 ) -> tuple[RawDeliveryV1, bytes]:
@@ -466,3 +520,48 @@ class _MissingObjectReader:
 class _ChangedObjectReader:
     def read(self, _key: str) -> bytes:
         return b"changed"
+
+
+class _FailOnReadObjectReader:
+    def __init__(self, delegate: InMemoryRawObjectStore) -> None:
+        self._delegate = delegate
+        self.read_count = 0
+
+    def read(self, key: str) -> bytes:
+        self.read_count += 1
+        return self._delegate.read(key)
+
+
+def _custody_receipts(
+    captures: tuple[tuple[RawDeliveryV1, bytes], ...],
+) -> tuple[InMemoryRawObjectStore, tuple[RawCustodyReceiptV3, ...]]:
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker(partition_count=3)
+    receipts: list[RawCustodyReceiptV3] = []
+    for delivery, raw in captures:
+        message = RawCaptureMessageV3.model_validate_json(delivery.message, strict=True)
+        receipts.append(
+            capture_raw_page_v3(
+                RawCaptureCommandV3(
+                    tenant_id=message.tenant_id,
+                    source_instance_id=message.source_instance_id,
+                    connector_installation_id=message.connector_installation_id,
+                    installation_generation=message.installation_generation,
+                    capture_id=message.capture_id,
+                    captured_at=message.captured_at,
+                    ingress_kind=message.ingress_kind,
+                    resource_kind=message.resource_kind,
+                    resource_id=message.resource_id,
+                    stream_name=message.stream_name,
+                ),
+                SimpleNamespace(
+                    installation_generation=message.installation_generation,
+                    raw_response=raw,
+                    raw_digest=hashlib.sha256(raw).hexdigest(),
+                ),
+                objects=objects,
+                broker=broker,
+                partition_key="a" * 64,
+            )
+        )
+    return objects, tuple(receipts)
