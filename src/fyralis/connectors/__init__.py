@@ -81,6 +81,7 @@ from fyralis.connectors.fireflies_documents import (
 from fyralis.connectors.github import (
     GitHubActorReferenceV1,
     GitHubInstallationAuthorityV1,
+    GitHubMcpCodeSourceReceiptV1,
     GitHubPrimaryRepositoryClaimV1,
     GitHubPullCodeContextCustodyReceiptV1,
     GitHubPullFileStatusV1,
@@ -505,6 +506,7 @@ __all__ = [
     "FirefliesWebhookEventV2",
     "GitHubActorReferenceV1",
     "GitHubInstallationAuthorityV1",
+    "GitHubMcpCodeSourceReceiptV1",
     "GitHubPrimaryRepositoryClaimV1",
     "GitHubPullCodeContextCustodyReceiptV1",
     "GitHubPullFileStatusV1",

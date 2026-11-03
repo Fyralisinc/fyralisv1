@@ -13032,8 +13032,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261103-499 — Replace GitHub data acquisition with stock MCP, not the GitHub product
 
-- Status: accepted as the implementation direction on 2026-11-03; implementation, provider
-  qualification, live cutover and native cleanup have not started.
+- Status: implemented and provider-free/disposable-PostgreSQL qualified on
+  `feature/mcp-github-ingestion`; live provider qualification, cutover/soak and native cleanup are
+  resumed under TODO-20261103-102.
 - Context: the implemented native GitHub path supplies canonical work Evidence, exact code
   snapshots and PR overlays, while the reusable MCP core already supplies catalog-bound calls and
   raw custody. Stock GitHub MCP omits some REST identities, headers and installation-inventory
@@ -13055,3 +13056,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   parity. Historical raw custody, Evidence, migrations, receipts and graph generations remain.
 - Evidence: `docs/plans/fyralis-v1-github-mcp-ingestion-plan.md`, the implemented MCP core and
   GitHub acceptance tests, and current official GitHub MCP read-only/tool-configuration contracts.
+
+## DEC-20261103-500 — Bind stock GitHub MCP v2.0.2 typed reads to permanent compatibility seams
+
+- Status: implemented provider-free on `feature/mcp-github-ingestion`; live catalog digest pending.
+- Context: official v2.0.2 produces typed structured content only under modern MCP protocol
+  `2026-07-28`. Its issue/PR DTOs omit REST database IDs, review-comment DTOs omit numeric actor and
+  comment IDs, PR DTOs omit exact blob relationships, and files at or above one MiB are returned as
+  links rather than embedded bytes.
+- Decision: pin the official v2.0.2 OCI index, use modern discovery, enable exactly eight read tools
+  and reject catalog/schema drift. Use `repository_id:number` for new issue/PR identity, but resolve
+  permanent native aliases before normalization so existing biographies keep their original keys.
+  Derive inline-comment IDs only from GitHub discussion permalinks and actor IDs only through exact
+  `search_users` support calls retained in the same raw bundle. Rebuild code from a complete
+  commit-pinned nonrecursive tree walk, verify every selected byte against Git blob SHA, explicitly
+  account for oversize/symlink/submodule exclusions, and derive PR file blob identities only from
+  exact base/head manifests. Bridge the existing overlay BIGINT field with a collision-free local
+  repository/number surrogate rather than pretending it is a provider database ID.
+- Consequences: existing Evidence, custody, structured code graph, overlay selection, retrieval and
+  Think contracts remain unchanged downstream. Actor kind is `unknown` when stock MCP does not
+  expose it; poll absence remains inert. The generic MCP core gains only modern negotiation and an
+  execute-before-custody replay seam—no GitHub semantics. Native work/code acquisition is not
+  removed until live shadow, rollback and soak pass.
+- Evidence: GitHub MCP fixture and drift tests, exact tree/file and PR-context tests, all focused
+  GitHub regressions, strict mypy/Ruff, clean 94-migration replay and database-backed GitHub code/
+  overlay tests. Live-only claims remain TODO-20261103-102.

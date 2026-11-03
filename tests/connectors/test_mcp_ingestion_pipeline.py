@@ -3,6 +3,7 @@ import hashlib
 from datetime import UTC, datetime
 
 import pytest
+from mcp_types import Implementation, InitializeResult, ServerCapabilities
 
 from fyralis.connectors.mcp import (
     McpExecutionV1,
@@ -13,8 +14,10 @@ from fyralis.connectors.mcp import (
     McpToolDefinitionV1,
     capture_mcp_tool_call_v1,
     deserialize_mcp_exchange_v1,
+    execute_mcp_tool_call_v1,
     mcp_capture_id_v1,
 )
+from fyralis.connectors.mcp.client import _negotiate
 from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 
 
@@ -29,6 +32,26 @@ class _Client:
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
         self.calls.append((tool_name, arguments))
         return self.execution
+
+
+class _Session:
+    def __init__(self) -> None:
+        self.discover_calls = 0
+        self.initialize_calls = 0
+        self.protocol_version = "2026-07-28"
+        self.server_info = Implementation(name="github-mcp-server", version="2.0.2")
+
+    async def discover(self) -> object:
+        self.discover_calls += 1
+        return object()
+
+    async def initialize(self) -> InitializeResult:
+        self.initialize_calls += 1
+        return InitializeResult(
+            protocolVersion="2025-11-25",
+            capabilities=ServerCapabilities(),
+            serverInfo=Implementation(name="legacy", version="1"),
+        )
 
 
 def _catalog() -> McpToolCatalogV1:
@@ -116,6 +139,32 @@ def test_mcp_call_is_discovered_bounded_and_custodied_before_publication() -> No
     assert exchange.result["structuredContent"] == {"records": [{"id": "one"}]}
     assert receipt.exchange_digest == hashlib.sha256(raw).hexdigest()
     assert broker.publish_count == 1
+
+
+def test_mcp_call_can_be_validated_before_governed_worker_assigns_custody() -> None:
+    catalog = _catalog()
+    client = _Client(
+        McpExecutionV1(
+            catalog=catalog,
+            result={"structuredContent": {"records": []}, "isError": False},
+        )
+    )
+    authority = _authority(expected_tool_catalog_digest=catalog.digest)
+
+    exchange = asyncio.run(execute_mcp_tool_call_v1(authority, _plan(authority), client))
+
+    assert exchange.tool_catalog_digest == catalog.digest
+    assert exchange.result["structuredContent"] == {"records": []}
+
+
+def test_modern_protocol_mode_uses_discovery_needed_for_typed_outputs() -> None:
+    session = _Session()
+
+    negotiated = asyncio.run(_negotiate(session, "modern"))  # type: ignore[arg-type]
+
+    assert negotiated == ("2026-07-28", "github-mcp-server", "2.0.2")
+    assert session.discover_calls == 1
+    assert session.initialize_calls == 0
 
 
 def test_mcp_replay_with_same_plan_is_idempotent() -> None:

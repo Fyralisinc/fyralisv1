@@ -25,6 +25,7 @@ class McpInstallationAuthorityV1(Contract):
     connector_installation_id: NonBlank
     installation_generation: PositiveInteger
     source_type: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
+    protocol_mode: Literal["legacy", "modern"] = "legacy"
     server_url: NonBlank
     credential_reference: Annotated[str, Field(pattern=r"^secret://[^\s]{1,500}$")]
     allowed_tool_names: Annotated[tuple[NonBlank, ...], Field(min_length=1)]

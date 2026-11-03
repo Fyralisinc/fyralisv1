@@ -25,6 +25,10 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["evidence-coordinator"]["tables"] == {}
     assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
         "connector_runtime.slack_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.github_mcp_cycle_resources": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.github_mcp_cycles": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.github_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.github_source_identity_aliases": ["SELECT", "INSERT"],
         "evidence.append_receipts": ["SELECT", "INSERT"],
         "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
         "evidence.items": ["SELECT", "INSERT"],

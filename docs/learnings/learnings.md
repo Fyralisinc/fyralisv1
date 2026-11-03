@@ -7826,3 +7826,16 @@ tool as callable is also unnecessary.
 Future guardrail: pin every accepted complete catalog explicitly, then intersect it with a narrow
 installation-owned tool allowlist and resource inventory. Provider capability never expands Fyralis
 action authority automatically; DM/MPIM rejection remains upstream of content custody.
+
+## LRN-20261103-INGESTION-191 — Exact source parity can require reconstruction, not DTO equivalence
+
+A compact MCP DTO may preserve the user-visible issue or pull request while omitting the provider
+database IDs and blob relationships that an existing canonical system used internally. Pretending
+the DTO is equivalent either duplicates biographies or weakens exact code overlays; requiring the
+MCP server to reproduce REST bytes would make stock integration impossible.
+
+Future guardrail: keep the product contract exact at the semantic boundary. Preserve old biography
+keys through explicit permanent aliases, derive missing code relationships only from independently
+verified exact trees, and label local compatibility surrogates as local rather than provider facts.
+Custody the complete set of supporting MCP calls so replay can reproduce the derivation without a
+provider or database.

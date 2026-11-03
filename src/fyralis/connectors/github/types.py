@@ -123,6 +123,20 @@ class GitHubWorkRecordModeV1(StrEnum):
     IMMUTABLE_EVENT = "immutable_event"
 
 
+class GitHubMcpIdentityAliasV1(Contract):
+    """Permanent continuation from an MCP composite identity to a native biography."""
+
+    schema_version: Literal["github-mcp-identity-alias-v1"] = "github-mcp-identity-alias-v1"
+    repository_id: PositiveInteger
+    resource_kind: Literal["issue", "pull_request"]
+    resource_number: PositiveInteger
+    native_provider_resource_id: PositiveInteger
+
+    @property
+    def lookup_key(self) -> tuple[int, str, int]:
+        return self.repository_id, self.resource_kind, self.resource_number
+
+
 class GitHubPullFileStatusV1(StrEnum):
     ADDED = "added"
     REMOVED = "removed"
@@ -400,17 +414,30 @@ class GitHubWorkRecordV1(Contract):
                 raise ValueError(
                     "GitHub commit identity must be a 40-character lowercase commit SHA"
                 )
+            expected_key = f"commit/{self.provider_resource_id}"
         elif (
-            not self.provider_resource_id.isascii()
-            or not self.provider_resource_id.isdecimal()
-            or self.provider_resource_id.startswith("0")
+            self.resource_kind
+            in {
+                GitHubResourceKindV1.ISSUE,
+                GitHubResourceKindV1.PULL_REQUEST,
+            }
+            and ":" in self.provider_resource_id
         ):
-            raise ValueError(
-                "GitHub resource identity must be a canonical positive ASCII decimal database ID"
+            parts = self.provider_resource_id.split(":")
+            if len(parts) != 2 or not all(_positive_decimal(part) for part in parts):
+                raise ValueError("GitHub V2 work identity must be repository ID and number")
+            expected_key = (
+                f"{_SOURCE_KEY_PREFIX_BY_KIND[self.resource_kind]}-v2/{parts[0]}/{parts[1]}"
             )
-        expected_key = (
-            f"{_SOURCE_KEY_PREFIX_BY_KIND[self.resource_kind]}/{self.provider_resource_id}"
-        )
+        else:
+            if not _positive_decimal(self.provider_resource_id):
+                raise ValueError(
+                    "GitHub resource identity must be a canonical positive ASCII decimal "
+                    "database ID"
+                )
+            expected_key = (
+                f"{_SOURCE_KEY_PREFIX_BY_KIND[self.resource_kind]}/{self.provider_resource_id}"
+            )
         if self.source_item_key != expected_key:
             raise ValueError("GitHub source item key does not match the resource identity")
         if self.primary_repository_claim.reference_value != self.repository_id:
@@ -427,3 +454,7 @@ class GitHubWorkRecordV1(Contract):
         ):
             raise ValueError("GitHub source updated time cannot precede its created time")
         return self
+
+
+def _positive_decimal(value: str) -> bool:
+    return value.isascii() and value.isdecimal() and not value.startswith("0")

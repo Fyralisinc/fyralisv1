@@ -6,6 +6,18 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- GitHub stock-MCP ingestion is implemented provider-free on `feature/mcp-github-ingestion` without
+  changing its downstream Evidence, code-index, overlay or retrieval product. Official
+  `github-mcp-server` v2.0.2 is OCI-digest pinned, loopback/read-only and restricted to eight read
+  tools. Typed work pages, complete conversation fan-out, permanent native identity aliases, raw
+  observation/cycle persistence, exact commit/tree/file reconstruction, exclusion manifests and
+  tree-derived PR context all fail closed on authority/catalog/shape/integrity drift. Modern MCP
+  negotiation and pre-custody execution are the only generic-core additions. Focused GitHub,
+  architecture, release/migration and strict static gates pass; clean 94-migration replay and
+  database-backed Evidence/code/overlay gates pass on disposable PostgreSQL. The bounded live
+  discover/observe command is ready, but official catalog freeze, live native/MCP shadow,
+  rollback/soak, canonical cutover and native cleanup remain TODO-20261103-102 and require the
+  selected-repository GitHub credentials.
 - A reusable read-only MCP acquisition core is committed on `feature/ingestion-via-mcp`, and its
   Slack specialization is implemented on child branch `feature/slack-mcp-ingestion`. The core
   negotiates Streamable HTTP, exhausts tool discovery, binds allowlisted calls to source authority,
@@ -24715,3 +24727,46 @@ Validation: five thread observations are `normalized`; PostgreSQL contains 129 s
 heads, five `evidence.slack_threads` rows and 18 members comprising five roots plus 13 replies. The
 member counts are 2, 4, 3, 3 and 6, matching each custodied thread response. Focused parser/static,
 PostgreSQL and broader Slack regression checks pass; no message body or token is printed or stored.
+
+## 2026-11-03 — GitHub stock-MCP producer reaches provider-free parity and live handoff
+
+The GitHub producer now reads work and code exclusively through qualified stock-MCP calls at its
+new boundary. The generic client negotiates the official modern typed protocol and can separate
+execution from custody for source-specific multi-call bundles. GitHub owns repository authority,
+issue/PR split planning, pagination, history bounds, child fan-out, stable identity, actor support
+calls and semantic projection. Existing native normalization output and downstream Evidence remain
+the publication boundary.
+
+Exact code acquisition resolves one ref to a commit, walks every nonrecursive tree to completion,
+verifies selected bytes against Git blob identity and preserves selected/excluded manifests before
+the existing immutable snapshot and graph pipeline. PR detail/files are combined with exact
+base/head manifests to reconstruct omitted blob relationships and feed the existing overlay
+contract. Native issue/PR biographies continue through permanent aliases; unmapped items retain the
+new repository-plus-number identity and must be reported before cutover.
+
+Lifecycle accounting:
+
+- Added: GitHub MCP authority/planning/projection, review identity bundles, code materializer,
+  PR-context bridge, observation/cycle/alias tables with tenant RLS, pinned sidecar configuration,
+  live discover/observe smoke command, runbook and acceptance manifest.
+- Modified: generic MCP protocol negotiation/execution seam, governed GitHub source-client seam,
+  normalizer identity boundary, code custody adapter, release migration/access inventories and
+  their exact tests.
+- Superseded after cutover: native REST work/tree/file/PR-detail acquisition and REST headers as
+  runtime inputs. They remain available only for GHM-8 shadow/rollback now.
+- Retired or deleted now: nothing. Removing native acquisition before live parity and soak would
+  violate the accepted cleanup gate.
+- Preserved: GitHub App token mint, webhook verifier, all historical raw bytes/Evidence/receipts/
+  migrations, trusted adapters, code generations, graph schema, overlay history, retrieval and
+  Think behavior.
+- No change: GitHub write capability, deletion semantics, fork overlays, arbitrary branch indexing,
+  model behavior or production activation.
+- Remaining: official live catalog/schema freeze, selected-repository shadow, alias conflict report,
+  code/graph comparison, rollback rehearsal, soak and owner-approved GHM-9 cleanup under
+  TODO-20261103-102.
+
+Validation: Ruff and strict mypy pass; focused GitHub connector/app/code-index regression suites
+pass; release, migration and database-access contract suites pass; a clean 94-migration disposable
+PostgreSQL replay passes; database-backed GitHub Evidence, code lifecycle, index worker and overlay
+composition pass. The repository-wide suite also exposes pre-existing missing evaluation artifacts
+and a PostgreSQL-16-client mismatch outside this change, so no false whole-suite pass is claimed.

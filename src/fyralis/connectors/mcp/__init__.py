@@ -4,8 +4,10 @@ from fyralis.connectors.mcp.client import (
     StreamableHttpMcpClientV1,
 )
 from fyralis.connectors.mcp.pipeline import (
+    capture_mcp_exchange_v1,
     capture_mcp_tool_call_v1,
     deserialize_mcp_exchange_v1,
+    execute_mcp_tool_call_v1,
 )
 from fyralis.connectors.mcp.types import (
     McpCapturedExchangeV1,
@@ -31,7 +33,9 @@ __all__ = [
     "McpToolCatalogV1",
     "McpToolDefinitionV1",
     "StreamableHttpMcpClientV1",
+    "capture_mcp_exchange_v1",
     "capture_mcp_tool_call_v1",
     "deserialize_mcp_exchange_v1",
+    "execute_mcp_tool_call_v1",
     "mcp_capture_id_v1",
 ]

@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "39694c93c9a998bae0eaab841b1078ac69c6bd53bba965d7f046a8f9d8d3ab03"
+_EXPECTED_POLICY_DIGEST = "729e5e3711db0e35a861268bfb21ea5295eab1ecd6217c56085e30afa422c6cb"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -253,6 +253,10 @@ def _specified_principal_policy() -> dict[str, object]:
             "database": ["CONNECT"],
             "tables": {},
             "table_overrides": {
+                "connector_runtime.github_mcp_cycle_resources": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.github_mcp_cycles": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.github_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.github_source_identity_aliases": ["SELECT", "INSERT"],
                 "connector_runtime.slack_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
                 "evidence.append_receipts": ["SELECT", "INSERT"],
                 "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],

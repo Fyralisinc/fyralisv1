@@ -1,7 +1,9 @@
 # Fyralis V1 GitHub MCP ingestion implementation plan
 
 - Date: 2026-11-03
-- Status: implementation plan accepted for review; no runtime implementation has started.
+- Status: provider-free implementation and disposable PostgreSQL proof complete on
+  `feature/mcp-github-ingestion`; official live catalog qualification, shadow comparison, cutover,
+  soak and native-producer cleanup require the selected-repository credentials and owner gates.
 - Target: replace native GitHub REST data acquisition with the stock official GitHub MCP server
   while preserving the existing GitHub Evidence, custody, code-index, PR-overlay, access and
   retrieval product.
@@ -1120,3 +1122,24 @@ Implementation may begin at GHM-0 after this plan is approved. Boundaries procee
 not automatically authorize live GitHub access, credentials, model calls, deployment or native
 cleanup. Each boundary closes with its tests, lifecycle accounting and required repository records
 before the next begins.
+
+## 28. Implementation record — 2026-11-03
+
+Provider-free GHM-0 through GHM-7 implementation is present on
+`feature/mcp-github-ingestion`, with these evidence limits:
+
+- the stock v2.0.2 OCI artifact, source commit, modern protocol and minimal read-tool set are pinned;
+- work acquisition, child fan-out, history/open/live planning, exact raw replay, V2 identity and
+  permanent alias resolution are executable;
+- exact commit/tree/file materialization, selected/excluded manifests and existing code-custody
+  adaptation are executable;
+- exact base/head-derived PR file context feeds the existing overlay contract;
+- observation, complete-cycle and identity-alias persistence has forward migrations and tenant RLS;
+- focused GitHub/static/release tests and clean disposable PostgreSQL migration/code/overlay proofs
+  pass; and
+- the disabled example, bounded live discover/observe command and operator runbook are present.
+
+GHM-8 and GHM-9 are deliberately not marked complete. The official token-visible catalog digest,
+live coverage/identity/code comparison, rollback rehearsal and soak require the selected-repository
+credentials. Native acquisition therefore remains preserved for shadow and bounded rollback; it is
+not called as an MCP fallback. TODO-20261103-102 owns that live gate and the exact cleanup audit.

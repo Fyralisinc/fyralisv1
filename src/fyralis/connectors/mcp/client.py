@@ -65,8 +65,8 @@ class StreamableHttpMcpClientV1:
                 ) as streams,
                 ClientSession(*streams) as session,
             ):
-                initialized = await session.initialize()
-                return await _catalog(session, initialized)
+                negotiated = await _negotiate(session, self._authority.protocol_mode)
+                return await _catalog(session, negotiated)
         except Exception as error:
             raise McpIngestionError("MCP discovery failed") from error
 
@@ -83,8 +83,8 @@ class StreamableHttpMcpClientV1:
                 ) as streams,
                 ClientSession(*streams) as session,
             ):
-                initialized = await session.initialize()
-                catalog = await _catalog(session, initialized)
+                negotiated = await _negotiate(session, self._authority.protocol_mode)
+                catalog = await _catalog(session, negotiated)
                 result = await session.call_tool(
                     tool_name,
                     arguments,
@@ -104,7 +104,22 @@ class StreamableHttpMcpClientV1:
         )
 
 
-async def _catalog(session: ClientSession, initialized: Any) -> McpToolCatalogV1:
+async def _negotiate(session: ClientSession, mode: str) -> tuple[str, str, str]:
+    if mode == "modern":
+        await session.discover()
+        server = session.server_info
+        if session.protocol_version is None or server is None:
+            raise McpIngestionError("modern MCP server omitted negotiated identity")
+        return session.protocol_version, server.name, server.version
+    initialized = await session.initialize()
+    return (
+        initialized.protocol_version,
+        initialized.server_info.name,
+        initialized.server_info.version,
+    )
+
+
+async def _catalog(session: ClientSession, negotiated: tuple[str, str, str]) -> McpToolCatalogV1:
     tools: list[McpToolDefinitionV1] = []
     cursor: str | None = None
     while True:
@@ -115,9 +130,9 @@ async def _catalog(session: ClientSession, initialized: Any) -> McpToolCatalogV1
         if cursor is None:
             break
     return McpToolCatalogV1(
-        protocol_version=initialized.protocol_version,
-        server_name=initialized.server_info.name,
-        server_version=initialized.server_info.version,
+        protocol_version=negotiated[0],
+        server_name=negotiated[1],
+        server_version=negotiated[2],
         tools=tuple(tools),
     )
 
