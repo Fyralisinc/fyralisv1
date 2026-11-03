@@ -133,7 +133,8 @@ class NotionMcpInstallationAuthorityV1(Contract):
             parsed = urlsplit(value)
             if (
                 parsed.scheme != "https"
-                or parsed.hostname not in {"notion.so", "www.notion.so", "notion.site"}
+                or parsed.hostname
+                not in {"app.notion.com", "notion.so", "www.notion.so", "notion.site"}
                 or parsed.username is not None
                 or parsed.password is not None
                 or parsed.fragment

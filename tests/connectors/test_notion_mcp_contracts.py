@@ -191,6 +191,23 @@ Use view://view_123 and <mention-page
     }
 
 
+def test_current_app_notion_sidebar_url_has_stable_identity() -> None:
+    from fyralis.connectors.notion.mcp_results import notion_id_from_target_v1
+
+    assert notion_id_from_target_v1(
+        "https://app.notion.com/0123456789abcdef0123456789abcdef"
+    ) == "01234567-89ab-cdef-0123-456789abcdef"
+    assert notion_id_from_target_v1(
+        "01234567-89ab-cdef-0123-456789abcdef"
+    ) == "01234567-89ab-cdef-0123-456789abcdef"
+    assert notion_id_from_target_v1(
+        "page-slug-0123456789abcdef0123456789abcdef"
+    ) == "01234567-89ab-cdef-0123-456789abcdef"
+    assert notion_id_from_target_v1(
+        "{{https://app.notion.com/0123456789abcdef0123456789abcdef}}"
+    ) == "01234567-89ab-cdef-0123-456789abcdef"
+
+
 def test_cycle_manifest_requires_an_explicit_disposition_for_all_fifteen_categories() -> None:
     coverage = tuple(
         NotionMcpCoverageV1(

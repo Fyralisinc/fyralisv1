@@ -1,16 +1,18 @@
 # Fyralis V1 Notion MCP ingestion plan
 
 - Date: 2026-11-03
-- Status: implementation-ready design; no runtime implementation or live authorization yet.
+- Status: OAuth Free/base implementation and live personal-workspace qualification complete;
+  paid-capability and workspace-token qualification remain open.
 - Scope: read-only ingestion through Notion's hosted MCP server, using either user OAuth or a
   workspace-owned MCP token.
-- Recommended principal: the dedicated Alpen member `fyralis-notion@alpen.com`.
+- Recommended production principal: a company-controlled dedicated Alpen member; any email shown
+  in this document is illustrative, not a provisioned account.
 
 ## Decision summary
 
 Fyralis can implement Notion ingestion through the existing generic MCP capture pipeline. The
-recommended production and full-discovery path is user OAuth performed by the dedicated Alpen
-account `fyralis-notion@alpen.com`. That connection acts with exactly the pages, databases,
+recommended production and full-discovery path is user OAuth performed by a dedicated Alpen
+workspace account. That connection acts with exactly the pages, databases,
 comments, users and other Notion features that this account can see in the selected Alpen
 workspace.
 
@@ -96,7 +98,7 @@ remove or reshape tools.
 
 ### Profile A: OAuth full discovery — recommended
 
-Use the dedicated Alpen member `fyralis-notion@alpen.com` to complete the browser flow.
+Use a dedicated company-controlled Alpen member to complete the production browser flow.
 
 The account should:
 
@@ -120,7 +122,7 @@ data.
 3. Fyralis dynamically registers its callback URI when the advertised registration endpoint is
    present.
 4. Fyralis creates a one-time `state`, PKCE verifier and S256 challenge.
-5. The operator signs into Notion as `fyralis-notion@alpen.com` and chooses the Alpen workspace.
+5. The operator signs into Notion as the configured dedicated member and chooses the Alpen workspace.
 6. Fyralis validates `state`, exchanges the code, encrypts the access and refresh tokens at rest,
    and deletes the one-time verifier.
 7. Fyralis verifies the token response workspace ID, calls `notion-get-self`, and rejects any
@@ -288,7 +290,8 @@ One cycle uses a fixed observation time and performs:
    - parse Notion-flavored Markdown for `<page>`, `<folder>`, `<database>`, page mentions, database
      mentions, synced-block references and file references;
    - add every newly disclosed Notion object to the queue;
-   - fetch disclosed truncated subtrees using each `unknown_block_id`;
+  - retain each disclosed `unknown_block_id` as an unresolved source reference; the qualified
+    `notion-fetch` contract accepts pages, databases, data sources and views, not block IDs;
    - stop only when the queue is empty or a recorded terminal limitation prevents expansion.
 4. **Per-object expansion**
    - query database rows through the qualified exhaustive strategy;
@@ -332,7 +335,8 @@ may expand the seed manifest without changing code or may switch the installatio
 - MCP Markdown is parsed into a typed Markdown tree with content-derived section anchors. It does
   not populate the existing native block inventory with fabricated block IDs.
 - When MCP returns stable block IDs for disclosed subtree roots, keep them as source references,
-  not proof that every rendered block has native identity.
+  not proof that every rendered block has native identity. The 2026-11-03 live catalog has no
+  read-only block-fetch tool, so any nonzero unknown-block count makes the page incomplete.
 - Opening and closing metadata observations form the snapshot fence. A changed last-edited value
   causes retry rather than combining two revisions.
 
@@ -542,7 +546,7 @@ below the documented plan rate and adapt only from successful live proof.
 
 1. Admin chooses **Connect Notion with OAuth**.
 2. Fyralis shows the required dedicated account and expected Alpen workspace.
-3. Browser opens Notion consent; admin signs in as `fyralis-notion@alpen.com` and selects Alpen.
+3. Browser opens Notion consent; admin signs in as the configured dedicated member and selects Alpen.
 4. Fyralis verifies workspace and account identity.
 5. Fyralis runs catalog/tool-access discovery and a dry-run inventory preview.
 6. Preview shows each of the 15 categories as available, limited, plan-required or unavailable,
@@ -680,8 +684,8 @@ worker is enabled for Alpen.
 - [ ] Page content, title, URL, icon, cover and last-edited time survive raw capture and replay.
 - [ ] A page with changed opening/closing revision metadata is retried and never promoted as one
   mixed snapshot.
-- [ ] Every disclosed `unknown_block_id` is resolved; an undisclosed or failed remainder marks the
-  page incomplete.
+- [x] Every disclosed `unknown_block_id` is retained without calling `notion-fetch` on an
+  unsupported block target; any unknown-block count marks the page incomplete.
 - [ ] MCP Markdown does not fabricate native block IDs.
 
 ### Databases

@@ -193,11 +193,11 @@ def test_oauth_discovery_exhausts_cursors_and_reaches_stable_fixed_point() -> No
         "notion-list-private-pages",
         {"limit": 200, "cursor": "private-2"},
     ) in client.calls
-    assert len(result.snapshots) == 4
+    assert len(result.snapshots) == 3
     coverage = {item.category: item for item in result.manifest.coverage}
     assert coverage[NotionMcpCategory.IDENTITY].disposition == "complete"
     assert coverage[NotionMcpCategory.SIDEBAR].disposition == "bounded_complete"
-    assert coverage[NotionMcpCategory.PAGES].disposition == "complete"
+    assert coverage[NotionMcpCategory.PAGES].disposition == "incomplete"
     assert coverage[NotionMcpCategory.DATABASES].item_count == 1
     assert len(result.manifest.exchange_digests) == len(result.exchanges)
 

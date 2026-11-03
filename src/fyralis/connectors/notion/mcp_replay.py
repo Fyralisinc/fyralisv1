@@ -77,9 +77,9 @@ class _CapturedNotionClient:
         if self._offset >= len(self._exchanges):
             raise McpIngestionError("Notion MCP replay requested an uncaptured call")
         exchange = self._exchanges[self._offset]
-        self._offset += 1
         if exchange.tool_definition.name != tool_name or exchange.arguments != arguments:
             raise McpIngestionError("Notion MCP replay call order or arguments diverged")
+        self._offset += 1
         return McpExecutionV1(catalog=self._catalog, result=exchange.result)
 
     def assert_exhausted(self) -> None:

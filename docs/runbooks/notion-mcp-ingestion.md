@@ -1,13 +1,15 @@
 # Notion MCP ingestion
 
-Status: provider-free implementation complete; live OAuth and workspace-token qualification pending.
+Status: provider-free implementation and personal-workspace OAuth Free/base qualification complete;
+paid-capability, file-byte and workspace-token qualification pending.
 
 ## Installation choices
 
 ### OAuth — recommended for workspace discovery
 
-1. Create a dedicated Notion member such as `fyralis-notion@alpen.com` and grant that member only
-   the Alpen workspace access Fyralis may ingest.
+1. For production, create a dedicated company-controlled Notion member and grant it only the
+   workspace access Fyralis may ingest. A personal member is acceptable for an explicitly scoped
+   test workspace when its private pages are intended test data.
 2. Copy `docs/runbooks/notion-mcp-live-config.example.json` outside the repository and fill the
    expected workspace, principal ID and company email. Keep `enabled` false initially.
 3. Generate a vault key with `openssl rand -base64 32` and expose it only as
@@ -15,9 +17,12 @@ Status: provider-free implementation complete; live OAuth and workspace-token qu
 4. Run `uv run python scripts/run_notion_mcp_ingestion.py discover --config <config>`. The pending
    installation may use placeholder expected IDs; discovery prints the actual credential-free
    workspace/principal preflight so they can be reviewed and pinned before activation.
-5. Open the printed Notion authorization URL, choose the intended workspace and approve it. The
-   loopback callback is received automatically, so the authorization code is never pasted into
-   chat or the terminal. The MCP SDK performs protected-resource discovery, authorization-server
+5. Open the printed Notion authorization URL, choose the intended workspace and approve it. When
+   the browser and runner share localhost, the loopback callback is received automatically. If the
+   browser cannot reach the runner's loopback address, paste the complete callback URL only into
+   the runner's guarded terminal prompt—never into chat, logs or configuration. The callback is
+   one-time sensitive input and its `state` and RFC 9207 `iss` values are validated. The MCP SDK
+   performs protected-resource discovery, authorization-server
    discovery, dynamic client registration, PKCE and refresh. Fyralis stores the rotating OAuth and
    dynamic-client credentials only in the AES-GCM vault.
    Notion sessions use the hosted server's standard `initialize` negotiation; the newer
@@ -46,8 +51,9 @@ exposed by the token catalog remain explicitly `unavailable`, `plan_required`, o
 
 - Every run has one disposition for all 15 required categories.
 - Sidebar/directory/list cursors are exhausted, including empty pages with a continuation cursor.
-- Disclosed pages, folders, databases, data sources, views, mentions and omitted block roots are
-  followed to a stable opening/closing fixed point.
+- Disclosed pages, folders, databases, data sources, views and mentions are followed to a stable
+  opening/closing fixed point. Omitted block-root IDs are retained but cannot be fetched by the
+  qualified live `notion-fetch` schema, so any such resource remains incomplete.
 - Database rows are accepted as exhaustive only when continuation is safe and two full ordered
   inventories have the same row-ID digest. `has_more` without continuation is `incomplete`.
 - Connected-source observations are opt-in and retain their source type; they never become native

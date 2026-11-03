@@ -219,12 +219,20 @@ async def _enumerate(
     values: list[dict[str, JsonValue]] = []
     while True:
         arguments = _arguments(schema, target, source_type, cursor)
-        exchange = await session.call(
-            tool,
-            arguments,
-            resource_kind=f"notion_mcp_{tool.removeprefix('notion-')}",
-            resource_id=target.resource_id if target is not None else source_type or "workspace",
-        )
+        required = schema.get("required", [])
+        if isinstance(required, list) and any(item not in arguments for item in required):
+            return tuple(values), False
+        try:
+            exchange = await session.call(
+                tool,
+                arguments,
+                resource_kind=f"notion_mcp_{tool.removeprefix('notion-')}",
+                resource_id=(
+                    target.resource_id if target is not None else source_type or "workspace"
+                ),
+            )
+        except McpIngestionError:
+            return tuple(values), False
         result = notion_result_object_v1(exchange, expected_tool=tool)
         values.extend(_items(result))
         cursor = _cursor(result)
@@ -250,11 +258,20 @@ def _arguments(
     properties = schema.get("properties", {})
     names = set(properties) if isinstance(properties, dict) else set()
     arguments: dict[str, object] = {}
+    if target is not None and "data" in names:
+        data_source_url = target.url or f"collection://{target.resource_id}"
+        arguments["data"] = {
+            "mode": "rows",
+            "data_source_url": data_source_url,
+            "limit": 100,
+        }
+        return arguments
     if target is not None:
         candidates = (
             "data_source_id",
             "database_id",
             "page_id",
+            "page",
             "id",
         )
         key = next((item for item in candidates if item in names), None)
@@ -266,6 +283,8 @@ def _arguments(
             arguments[key] = source_type
     if "query" in names:
         arguments["query"] = ""
+    if "scope" in names:
+        arguments["scope"] = "workspace"
     if cursor is not None:
         key = next((item for item in ("cursor", "start_cursor") if item in names), None)
         if key is None:
@@ -379,7 +398,11 @@ def _coverage(
         tool_names=tools,
         item_count=len(observations),
         documented_bound=min(bounds) if bounds else None,
-        reason=None if complete else "Notion reported more data without a safe continuation",
+        reason=(
+            None
+            if complete
+            else "Notion did not expose a complete callable enumeration for this category"
+        ),
     )
 
 

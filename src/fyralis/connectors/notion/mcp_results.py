@@ -184,20 +184,48 @@ def notion_content_references_v1(
 
 
 def notion_id_from_target_v1(target: str) -> str:
+    target = _normalized_notion_target(target)
     scheme = _NOTION_SCHEME.fullmatch(target)
     if scheme is not None:
         return canonical_notion_object_id(scheme.group(2))
+    bare_id = _UUID_IN_TEXT.fullmatch(target)
+    if bare_id is not None:
+        return canonical_notion_object_id(bare_id.group(1))
     parsed = urlsplit(target)
+    relative_id = _UUID_IN_TEXT.search(target)
+    if (
+        parsed.scheme == ""
+        and parsed.netloc == ""
+        and "/" not in target
+        and relative_id is not None
+        and relative_id.end() == len(target)
+    ):
+        return canonical_notion_object_id(relative_id.group(1))
     if parsed.scheme != "https" or parsed.hostname not in {
+        "app.notion.com",
         "notion.so",
         "www.notion.so",
         "notion.site",
     }:
-        raise ValueError("Notion target is not an approved URL")
+        raise ValueError(
+            "Notion target is not an approved URL "
+            f"(scheme={parsed.scheme!r}, hostname={parsed.hostname!r}, "
+            f"length={len(target)}, leading_slash={target.startswith('/')}, "
+            f"contains_space={any(item.isspace() for item in target)}, "
+            f"slashes={target.count('/')}, colons={target.count(':')}, "
+            f"dots={target.count('.')}, hyphens={target.count('-')}, "
+            f"underscores={target.count('_')})"
+        )
     matches = _UUID_IN_TEXT.findall(parsed.path)
     if not matches:
         raise ValueError("Notion target URL has no stable object ID")
     return canonical_notion_object_id(matches[-1])
+
+
+def _normalized_notion_target(target: str) -> str:
+    if target.startswith("{{") and target.endswith("}}"):
+        return target[2:-2]
+    return target
 
 
 class _NotionTagParser(HTMLParser):
@@ -218,26 +246,39 @@ class _NotionTagParser(HTMLParser):
         kind = kinds.get(tag)
         attributes = dict(attrs)
         if kind is not None:
-            target = attributes.get("url") or attributes.get("href")
+            attribute_name = "url" if attributes.get("url") else "href"
+            target = attributes.get(attribute_name)
             if target is not None:
+                target = _normalized_notion_target(target)
+                try:
+                    self.references.append(
+                        NotionMcpResourceReferenceV1(
+                            kind=kind,
+                            resource_id=notion_id_from_target_v1(target),
+                            url=target,
+                            parent_id=self._parent_id,
+                        )
+                    )
+                except ValueError as error:
+                    raise ValueError(
+                        f"Notion {tag} {attribute_name} reference is malformed: {error}"
+                    ) from error
+        data_source = attributes.get("data-source-url")
+        if data_source is not None:
+            data_source = _normalized_notion_target(data_source)
+            try:
                 self.references.append(
                     NotionMcpResourceReferenceV1(
-                        kind=kind,
-                        resource_id=notion_id_from_target_v1(target),
-                        url=target,
+                        kind=NotionMcpResourceKind.DATA_SOURCE,
+                        resource_id=notion_id_from_target_v1(data_source),
+                        url=data_source,
                         parent_id=self._parent_id,
                     )
                 )
-        data_source = attributes.get("data-source-url")
-        if data_source is not None:
-            self.references.append(
-                NotionMcpResourceReferenceV1(
-                    kind=NotionMcpResourceKind.DATA_SOURCE,
-                    resource_id=notion_id_from_target_v1(data_source),
-                    url=data_source,
-                    parent_id=self._parent_id,
-                )
-            )
+            except ValueError as error:
+                raise ValueError(
+                    f"Notion {tag} data-source-url reference is malformed: {error}"
+                ) from error
 
 
 def _json_object(raw: str) -> dict[str, JsonValue]:

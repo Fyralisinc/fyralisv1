@@ -246,6 +246,16 @@ async def _run(args: argparse.Namespace) -> None:
     )
     authority = _authority(runtime_config)
     client = await _client(runtime_config, authority)
+    async with client:
+        await _run_connected(args, config, authority, client)
+
+
+async def _run_connected(
+    args: argparse.Namespace,
+    config: NotionMcpLiveConfigV1,
+    authority: NotionMcpInstallationAuthorityV1,
+    client: StreamableHttpMcpClientV1,
+) -> None:
     if args.command == "discover":
         catalog = await client.discover()
         observed_at = datetime.now(UTC)
@@ -271,18 +281,29 @@ async def _run(args: argparse.Namespace) -> None:
         if identity_exchange.tool_catalog_digest != catalog.digest:
             raise RuntimeError("Notion MCP catalog changed during preflight")
         identity = notion_identity_v1(identity_exchange)
-        print(
-            json.dumps(
-                {
-                    "catalog_digest": catalog.digest,
-                    "preflight_identity": identity.model_dump(mode="json"),
-                    **catalog.model_dump(mode="json"),
-                },
-                ensure_ascii=False,
-                indent=2,
-                sort_keys=True,
+        proof = {
+            "catalog_digest": catalog.digest,
+            "preflight_identity": identity.model_dump(mode="json"),
+            **catalog.model_dump(mode="json"),
+        }
+        encoded = json.dumps(proof, ensure_ascii=False, indent=2, sort_keys=True).encode()
+        if args.output is not None:
+            args.output.write_bytes(encoded + b"\n")
+            print(
+                json.dumps(
+                    {
+                        "catalog_digest": catalog.digest,
+                        "output": str(args.output),
+                        "preflight_identity": identity.model_dump(mode="json"),
+                        "tool_count": len(catalog.tools),
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                    sort_keys=True,
+                )
             )
-        )
+        else:
+            print(encoded.decode())
         return
     if not config.enabled or config.expected_tool_catalog_digest is None:
         raise RuntimeError("pin the discovered catalog digest and set enabled=true before ingest")
@@ -299,7 +320,24 @@ async def _run(args: argparse.Namespace) -> None:
     encoded = json.dumps(proof, ensure_ascii=False, indent=2, sort_keys=True).encode()
     if args.output is not None:
         args.output.write_bytes(encoded + b"\n")
-    print(encoded.decode())
+        print(
+            json.dumps(
+                {
+                    "exchange_count": len(result.exchanges),
+                    "manifest_digest": result.manifest.digest,
+                    "observation_count": len(result.observations),
+                    "offline_replay_digest": replay.manifest.digest,
+                    "output": str(args.output),
+                    "resource_count": len(result.manifest.resources),
+                    "snapshot_count": len(result.snapshots),
+                },
+                ensure_ascii=False,
+                indent=2,
+                sort_keys=True,
+            )
+        )
+    else:
+        print(encoded.decode())
 
 
 def main() -> None:

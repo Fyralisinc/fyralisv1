@@ -299,7 +299,7 @@ class NotionMcpIngestionV1:
                 snapshots[actual_key] = snapshot
                 resources[actual_key] = snapshot.resource
                 if snapshot.truncated:
-                    if snapshot.unknown_block_count != len(snapshot.unknown_block_ids):
+                    if snapshot.unknown_block_count:
                         truncation_complete = False
                     for block_id in snapshot.unknown_block_ids:
                         block = NotionMcpResourceReferenceV1(
@@ -310,7 +310,6 @@ class NotionMcpIngestionV1:
                         block_key = (block.kind, block.resource_id)
                         if block_key not in resources:
                             resources[block_key] = block
-                            pending.append(block)
                 for disclosed in snapshot.disclosed_references:
                     disclosed_key = (disclosed.kind, disclosed.resource_id)
                     if disclosed_key not in resources:
@@ -319,7 +318,10 @@ class NotionMcpIngestionV1:
                                 "Notion MCP discovery exceeded its resource bound"
                             )
                         resources[disclosed_key] = disclosed
-                        pending.append(disclosed)
+                        if disclosed.kind is NotionMcpResourceKind.BLOCK:
+                            truncation_complete = False
+                        else:
+                            pending.append(disclosed)
 
             changed = False
             closing: dict[tuple[NotionMcpResourceKind, str], NotionMcpPageSnapshotV1] = {}
@@ -336,7 +338,7 @@ class NotionMcpIngestionV1:
                 ):
                     changed = True
                 if value.truncated:
-                    if value.unknown_block_count != len(value.unknown_block_ids):
+                    if value.unknown_block_count:
                         truncation_complete = False
                     for block_id in value.unknown_block_ids:
                         block = NotionMcpResourceReferenceV1(
@@ -347,12 +349,14 @@ class NotionMcpIngestionV1:
                         block_key = (block.kind, block.resource_id)
                         if block_key not in resources:
                             resources[block_key] = block
-                            pending.append(block)
                 for disclosed in value.disclosed_references:
                     disclosed_key = (disclosed.kind, disclosed.resource_id)
                     if disclosed_key not in resources:
                         resources[disclosed_key] = disclosed
-                        pending.append(disclosed)
+                        if disclosed.kind is NotionMcpResourceKind.BLOCK:
+                            truncation_complete = False
+                        else:
+                            pending.append(disclosed)
             snapshots = closing
             if not changed and not pending:
                 stable = True
@@ -445,6 +449,10 @@ class _NotionCallSession:
                 if attempt == 3:
                     raise
                 await asyncio.sleep(error.retry_after_seconds)
+            except McpIngestionError as error:
+                raise McpIngestionError(
+                    f"Notion MCP read tool {tool_name!r} failed for {resource_kind!r}"
+                ) from error
         self.exchanges.append(exchange)
         return exchange
 
