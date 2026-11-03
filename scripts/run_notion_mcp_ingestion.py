@@ -14,7 +14,13 @@ from mcp.shared.auth import AuthorizationCodeResult
 from pydantic import Field, SecretStr
 
 from fyralis.connectors.http import EnvironmentSecretReferenceV1
-from fyralis.connectors.mcp import McpInstallationAuthorityV1, StreamableHttpMcpClientV1
+from fyralis.connectors.mcp import (
+    McpInstallationAuthorityV1,
+    McpToolCallPlanV1,
+    StreamableHttpMcpClientV1,
+    execute_mcp_tool_call_v1,
+    mcp_capture_id_v1,
+)
 from fyralis.connectors.notion.mcp_auth import (
     NotionMcpEncryptedSecretStoreV1,
     NotionOAuthTokenStorageV1,
@@ -24,6 +30,7 @@ from fyralis.connectors.notion.mcp_auth import (
 )
 from fyralis.connectors.notion.mcp_ingestion import NotionMcpIngestionV1
 from fyralis.connectors.notion.mcp_replay import replay_notion_mcp_run_v1
+from fyralis.connectors.notion.mcp_results import notion_identity_v1
 from fyralis.connectors.notion.mcp_types import (
     NotionMcpAuthProfile,
     NotionMcpDiscoveryPolicyV1,
@@ -167,9 +174,36 @@ async def _run(args: argparse.Namespace) -> None:
     client = await _client(runtime_config, authority)
     if args.command == "discover":
         catalog = await client.discover()
+        observed_at = datetime.now(UTC)
+        identity_plan = McpToolCallPlanV1(
+            capture_id=mcp_capture_id_v1(
+                authority.mcp,
+                resource_kind="notion_mcp_identity",
+                resource_id="self",
+                tool_name="notion-get-self",
+                arguments={},
+                observed_at=observed_at,
+            ),
+            resource_kind="notion_mcp_identity",
+            resource_id="self",
+            raw_stream_name="fyralis.v1.raw.notion",
+            tool_name="notion-get-self",
+            arguments={},
+            observed_at=observed_at,
+        )
+        identity_exchange = await execute_mcp_tool_call_v1(
+            authority.mcp, identity_plan, client
+        )
+        if identity_exchange.tool_catalog_digest != catalog.digest:
+            raise RuntimeError("Notion MCP catalog changed during preflight")
+        identity = notion_identity_v1(identity_exchange)
         print(
             json.dumps(
-                {"catalog_digest": catalog.digest, **catalog.model_dump(mode="json")},
+                {
+                    "catalog_digest": catalog.digest,
+                    "preflight_identity": identity.model_dump(mode="json"),
+                    **catalog.model_dump(mode="json"),
+                },
                 ensure_ascii=False,
                 indent=2,
                 sort_keys=True,
