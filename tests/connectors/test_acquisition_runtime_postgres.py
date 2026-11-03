@@ -18,6 +18,7 @@ from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     AcquisitionStateConflict,
+    AcquisitionWindowUnavailable,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     KafkaConfirmedPublisher,
@@ -396,7 +397,7 @@ def test_latest_completed_family_is_bounded_by_two_newest_durable_fences(
         resource_kind="notion_page_metadata",
         at=NOW,
     )
-    with pytest.raises(AcquisitionStateConflict, match="two completed V3 fences"):
+    with pytest.raises(AcquisitionWindowUnavailable, match="two completed V3 fences"):
         state.completed_attempts_between_latest_fences(
             current,
             resource_id_prefix="page/page-root/",
@@ -522,7 +523,7 @@ def test_completed_family_before_latest_cycle_start_excludes_the_new_cycle(
         cursor_after="query-next",
         cycle_complete=False,
     )
-    with pytest.raises(AcquisitionStateConflict, match="two V3 cycle starts"):
+    with pytest.raises(AcquisitionWindowUnavailable, match="two V3 cycle starts"):
         state.completed_attempts_before_latest_cycle_start(
             current,
             resource_id_prefix="data_source/data-source-atlas/",

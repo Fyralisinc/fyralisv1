@@ -47,6 +47,10 @@ class AcquisitionStateConflict(AcquisitionStateError):
     pass
 
 
+class AcquisitionWindowUnavailable(AcquisitionStateConflict):
+    """A valid aggregate family has not accumulated both of its durable boundaries yet."""
+
+
 class AcquisitionLaneV1(StrEnum):
     LIVE = "live"
     BACKFILL = "backfill"
@@ -840,7 +844,9 @@ class PostgresAcquisitionState:
             if len(fences) != 2 or any(
                 not isinstance(item.receipt, RawCustodyReceiptV3) for item in fences
             ):
-                raise AcquisitionStateConflict("acquisition family lacks two completed V3 fences")
+                raise AcquisitionWindowUnavailable(
+                    "acquisition family lacks two completed V3 fences"
+                )
             newer_receipt = cast(RawCustodyReceiptV3, fences[0].receipt)
             older_receipt = cast(RawCustodyReceiptV3, fences[1].receipt)
             if (
@@ -922,7 +928,7 @@ class PostgresAcquisitionState:
             if len(starts) != 2 or any(
                 not isinstance(item.receipt, RawCustodyReceiptV3) for item in starts
             ):
-                raise AcquisitionStateConflict("acquisition family lacks two V3 cycle starts")
+                raise AcquisitionWindowUnavailable("acquisition family lacks two V3 cycle starts")
             newer_receipt = cast(RawCustodyReceiptV3, starts[0].receipt)
             older_receipt = cast(RawCustodyReceiptV3, starts[1].receipt)
             if (

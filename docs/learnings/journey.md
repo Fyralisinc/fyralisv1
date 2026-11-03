@@ -53,7 +53,12 @@ dated journey entries are append-only and preserve what happened, including mist
   that input to an immutable trusted local operator per selected resource. Exact deterministic
   page/data-source compartments remain enforced, returned rows inherit their selected data-source
   audience, and pause or generation drift revokes loading. Login/session identity, OIDC, live
-  provider ACL sync and deployed activation remain absent.
+  provider ACL sync and deployed activation remain absent. A provider-free aggregate worker now
+  consumes only exact V3 page-metadata and data-source-query boundaries, reloads the persisted
+  installation/authority/operator chain and acknowledges only after the existing aggregate
+  transaction returns. The first opening boundary is the sole benign not-ready state; every other
+  conflict remains fail-closed. A failed broker acknowledgement and fresh-process replay leave
+  canonical Evidence counts unchanged. Concrete Kafka/CLI/Helm binding is still absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26390,3 +26395,42 @@ infrastructure was used. The earlier repository-wide run remains explicitly non-
 historical evaluation/script tests require absent frozen artifact bundles. `learnings.md` is
 unchanged because this boundary applies the existing current-authority and resource-scope
 guardrails rather than adding a new reusable lesson.
+
+## 2026-11-03 — Notion aggregate projection gained provider-free restart composition
+
+The persisted Notion installation, typed authority and single-operator assignment now feed one
+dedicated aggregate worker. It consumes raw V3 Notion deliveries rather than normalized singleton
+sections, recognizes only exact page-metadata and data-source-query boundaries, and invokes the
+existing page/data-source aggregate capability. The first durable boundary is explicitly typed as
+not ready and acknowledged without projection; malformed custody, stale authority and all other
+window conflicts escape without acknowledgement.
+
+Aggregate completion happens before the consumer offset is accepted. A disposable PostgreSQL and
+pgvector test injects failure after the canonical document transaction but before acknowledgement,
+starts a fresh process, replays the same closing page boundary and confirms unchanged Evidence and
+append-receipt counts before successful `EVIDENCE_STORED_PENDING_GROUNDING` acknowledgement.
+
+Lifecycle accounting:
+
+- Added: one provider-free aggregate worker/outcome, exact active-installation reload, role-process
+  composition and restart/acknowledgement proof.
+- Modified: the acquisition window error taxonomy distinguishes a valid family lacking its second
+  boundary from every other state conflict; the page aggregate regression now binds persisted
+  authority and operator policy.
+- Superseded: direct caller orchestration as the strongest provider-free Notion runtime proof.
+  Direct aggregate service calls remain supported and tested.
+- Preserved: canonical document candidates, command IDs, Evidence/Object transaction, historical
+  V1/V2 receipts, V3 custody, migrations, routes and existing per-row entitlement callers.
+- Retired or deleted: nothing. No temporary compatibility writer or background queue was added.
+- No change: provider API access, credentials, concrete Kafka/S3 construction, CLI/Helm activation,
+  live ACL truth, route release, model calls or Think.
+- Remaining: concrete deployed composition and live/provider access qualification stay behind their
+  existing gates; TODO-20261103-094 still owns replacement of the bootstrap authorization policy.
+
+The focused worker, page, data-source and acquisition-window selection passes against a disposable
+PostgreSQL/pgvector database. The acquisition suite has one explicit external Kafka/S3 integration
+skip. Architecture, contract, release, lint and strict type checks are the closeout gates. The
+repository-wide suite remains explicitly non-green from the previously recorded 149 historical
+evaluation/script failures caused by absent frozen artifact bundles; this boundary does not relabel
+that result. `todo.md` and `learnings.md` are unchanged because no deferral changed and the worker
+applies existing durable-before-acknowledgement and fail-closed lessons.

@@ -6,8 +6,24 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
+from fyralis.app.commands import RuntimeRole
+from fyralis.app.notion_aggregate_worker import (
+    PostgresNotionAcquisitionInstallationLoader,
+    compose_notion_aggregate_role_process,
+)
 from fyralis.app.notion_documents import NotionDocumentProjectionService
 from fyralis.app.notion_ingestion import NotionPageIngestionService
+from fyralis.app.notion_ingestion_capability import NotionV3AggregateCapability
+from fyralis.app.notion_installation_authority import (
+    PostgresNotionInstallationAuthorityStore,
+    notion_authority_digest_v1,
+)
+from fyralis.app.notion_single_operator_authorization import (
+    NotionSingleOperatorAuthorizationV1,
+    PostgresNotionSingleOperatorAuthorizationStore,
+)
 from fyralis.connectors.notion import (
     NotionInstallationAuthorityV1,
     NotionTrustedPageV1,
@@ -16,10 +32,12 @@ from fyralis.connectors.notion import (
 from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
+    DurableDeliveryReceiptV1,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
     RawCaptureCommandV3,
+    RawDeliveryV1,
     capture_and_advance_raw_page_v3,
 )
 from fyralis.evidence import (
@@ -30,10 +48,39 @@ from fyralis.evidence import (
     SourceDescriptor,
 )
 from fyralis.foundation import AccessLabel, FrozenClock, PrincipalContext, PrincipalId, TenantId
+from fyralis.ingestion import AuthorityAssertionV1
 from fyralis.objects import ObjectRegistry
 
 FIXTURES = Path(__file__).parents[1] / "connectors" / "fixtures" / "notion" / "trial_v1"
 NOW = datetime(2026, 11, 3, 12, 0, tzinfo=UTC)
+
+
+class _AggregateConsumer:
+    def __init__(self, delivery: RawDeliveryV1, *, fail_commit: bool = False) -> None:
+        self.delivery: RawDeliveryV1 | None = delivery
+        self.commits: list[DurableDeliveryReceiptV1] = []
+        self.fail_commit = fail_commit
+
+    def poll(self) -> RawDeliveryV1 | None:
+        delivery, self.delivery = self.delivery, None
+        return delivery
+
+    def commit_durable(self, receipt: DurableDeliveryReceiptV1) -> None:
+        if self.fail_commit:
+            raise RuntimeError("synthetic Notion aggregate offset commit failed")
+        self.commits.append(receipt)
+
+
+def _aggregate_environment() -> dict[str, str]:
+    return {
+        "FYRALIS_ROLE": RuntimeRole.EVIDENCE_COORDINATOR.value,
+        "FYRALIS_RELEASE_VERSION": "0.1.0",
+        "FYRALIS_ROLE_ENABLED": "true",
+        "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
+        "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+        "FYRALIS_THINK_ENABLED": "false",
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": "1",
+    }
 
 
 def test_latest_v3_page_family_projects_once_through_existing_aggregate_transaction(
@@ -51,17 +98,37 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
             NotionTrustedPageV1(
                 page_id="page-root",
                 display_name="Synthetic root",
-                access=AccessLabel(tenant_id=tenant),
+                access=AccessLabel(
+                    tenant_id=tenant,
+                    required_compartments=frozenset({"notion.page:page-root"}),
+                ),
             ),
         ),
     )
     installation = notion_acquisition_installation_v1(
         authority,
-        authority_digest="a" * 64,
+        authority_digest=notion_authority_digest_v1(authority),
         credential_reference="secret://synthetic/notion/token",
     )
     state = PostgresAcquisitionState(connection_factory)
     state.register_installation(installation, now=NOW)
+    authority_store = PostgresNotionInstallationAuthorityStore(connection_factory)
+    authority_store.record(authority, recorded_at=NOW)
+    authorization_store = PostgresNotionSingleOperatorAuthorizationStore(connection_factory)
+    authorization_store.record(
+        NotionSingleOperatorAuthorizationV1(
+            tenant_id=tenant,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            authority_kind="pages",
+            resource_id="page-root",
+            principal_id=PrincipalId("notion-reader"),
+            policy_version=1,
+            observed_at=NOW,
+        ),
+        authority=authority,
+    )
     resources = {
         resource_id: AcquisitionResourceV1(
             tenant_id=tenant,
@@ -174,6 +241,7 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
     principal = PrincipalContext(
         tenant_id=tenant,
         principal_id=PrincipalId("notion-reader"),
+        compartments=frozenset({"notion.page:page-root"}),
         policy_version=1,
     )
     service = NotionPageIngestionService(
@@ -196,19 +264,91 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         observed_at=NOW + timedelta(seconds=1),
     )
 
-    first = service.project_latest(
-        installation=installation,
-        authority=authority,
-        page_id="page-root",
-        entitlement=entitlement,
-        principal=principal,
+    capability = NotionV3AggregateCapability(
+        authority_store=authority_store,
+        pages=service,
+        data_sources=SimpleNamespace(),
+        page_authorization=authorization_store.load_page,
+        data_source_authorization=authorization_store.load_data_source,
     )
-    replay = service.project_latest(
+    assertion = AuthorityAssertionV1(
+        tenant_id=tenant,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="notion",
+    )
+    closing_delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.notion",
+        partition=0,
+        offset=4,
+        message=broker.messages[4],
+    )
+    with connection_factory() as connection:
+        empty_counts = (
+            connection.execute("SELECT count(*) FROM evidence.items").fetchone(),
+            connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone(),
+        )
+    assert empty_counts == ((0,), (0,))
+    close_count = 0
+
+    def close() -> None:
+        nonlocal close_count
+        close_count += 1
+
+    failed_consumer = _AggregateConsumer(closing_delivery, fail_commit=True)
+    failed_process = compose_notion_aggregate_role_process(
+        _aggregate_environment(),
+        consumer=failed_consumer,
+        installation_loader=PostgresNotionAcquisitionInstallationLoader(connection_factory),
+        capability=capability,
+        shutdown_requested=lambda: False,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        close=close,
+    )
+    with pytest.raises(RuntimeError, match="aggregate offset commit failed"):
+        failed_process.run()
+    assert failed_consumer.commits == []
+    assert close_count == 1
+    with connection_factory() as connection:
+        durable_counts = (
+            connection.execute("SELECT count(*) FROM evidence.items").fetchone(),
+            connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone(),
+        )
+    assert durable_counts != empty_counts
+
+    restarted_consumer = _AggregateConsumer(closing_delivery)
+    restarted_process = compose_notion_aggregate_role_process(
+        _aggregate_environment(),
+        consumer=restarted_consumer,
+        installation_loader=PostgresNotionAcquisitionInstallationLoader(connection_factory),
+        capability=capability,
+        shutdown_requested=lambda: bool(restarted_consumer.commits),
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        close=close,
+    )
+    restarted_process.run()
+    assert [receipt.outcome for receipt in restarted_consumer.commits] == [
+        "EVIDENCE_STORED_PENDING_GROUNDING"
+    ]
+    assert close_count == 2
+    with connection_factory() as connection:
+        assert (
+            connection.execute("SELECT count(*) FROM evidence.items").fetchone(),
+            connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone(),
+        ) == durable_counts
+
+    first = capability.project_page(
         installation=installation,
-        authority=authority,
+        assertion=assertion,
         page_id="page-root",
-        entitlement=entitlement,
-        principal=principal,
+    )
+    replay = capability.project_page(
+        installation=installation,
+        assertion=assertion,
+        page_id="page-root",
     )
 
     assert replay == first

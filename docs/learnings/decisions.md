@@ -13833,3 +13833,33 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   secret-free persistence, immutable assignment conflicts, selected-resource fencing, pause and
   generation revocation, and data-source inheritance. Migration, RLS, least-privilege database
   policy and aggregate document regressions pass locally.
+
+## DEC-20261103-536 — Drive aggregate Notion projection from durable family boundaries
+
+- Status: accepted for the provider-free C17-backbone-notion-aggregate-runtime-local boundary
+  under the requesting project/change owner's standing authorization on 2026-11-03. Concrete
+  Kafka deployment, live Notion, ACL synchronization, route release, models and Think remain
+  unapproved.
+- Context: Notion cannot enter the singleton normalized-envelope coordinator because its canonical
+  transaction requires a complete page or data-source family. The first metadata observation or
+  query-cycle start is a valid durable boundary but cannot yet define a closed family. Treating it
+  as an ordinary conflict would poison-block the raw topic; treating every conflict as benign would
+  discard corrupt or incomplete custody.
+- Decision: consume raw V3 Notion deliveries in a dedicated group and recognize only exact page
+  metadata and data-source-query resource identities as aggregate triggers. Classify only the
+  absence of a second durable boundary as `AcquisitionWindowUnavailable` and acknowledge it with
+  `NO_ROUTE_COMPLETE`; let every other authority, custody and window failure escape without an
+  offset acknowledgement. Reload the exact active generic installation before invoking the
+  existing authority-reloading aggregate capability. Acknowledge a non-empty successful projection
+  as `EVIDENCE_STORED_PENDING_GROUNDING`, and an empty closed data-source result as
+  `NO_ROUTE_COMPLETE`, only after the aggregate call returns.
+- Consequences: opening boundaries do not poison the consumer, while malformed windows cannot be
+  silently skipped. A crash after canonical commit and before broker acknowledgement replays the
+  same idempotent aggregate command. No work queue or second canonical writer is introduced. The
+  provider-free process may share the Evidence-coordinator role lifecycle, but concrete consumer
+  construction and deployed activation remain a later gate.
+- Evidence: unit tests cover exact trigger parsing, ignored records, opening boundaries, page and
+  data-source dispatch, empty cycles, malformed/old messages and no-ack failure. A disposable
+  PostgreSQL/pgvector proof binds the persisted installation, typed authority and operator store;
+  a failed acknowledgement followed by a fresh process leaves Evidence and append-receipt counts
+  unchanged and then commits the pending-grounding broker receipt.
