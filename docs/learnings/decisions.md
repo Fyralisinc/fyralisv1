@@ -13565,14 +13565,14 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   verifier requires those cursor facts and already owns revision, topology and completeness
   semantics. Duplicating them in a second normalizer would create two aggregate authorities.
 - Decision: reconstruct each resource's request cursor from ordered same-partition delivery and its
-  next cursor/completion from exact provider response bytes. Accept only canonical V3 messages and
-  require a metadata-bounded page window before calling the existing inventory builder. Return a
-  process-local prepared capture; do not emit envelopes, persist state or bypass the document
-  transaction.
+  next cursor/completion from exact provider response bytes. Accept only canonical V3 messages,
+  require a metadata-bounded page window, then call the existing document and hosted-attachment
+  inventory builders. Return a process-local prepared capture; do not emit envelopes, persist state
+  or bypass the document transaction.
 - Consequences: current V3 page custody can deterministically reproduce the already-proven inventory
-  without changing its digest or section semantics. A crash-spanning worker still needs durable
-  window state, attachments need their separate inventory and data-source families need their own
-  replay boundary.
+  without changing its digest, attachment or section semantics. A crash-spanning worker still needs
+  durable window state and data-source families need their own replay boundary.
 - Evidence: deterministic replay, multi-page/nested cursor reconstruction, V2 rejection,
-  cross-partition/order rejection, raw-digest failure, incomplete/duplicate chains and
-  same-revision/different-content conflict tests pass with the existing inventory and adapter suite.
+  cross-partition/order rejection, raw-digest failure, incomplete/duplicate chains,
+  same-revision/different-content conflict and missing/unreferenced attachment tests pass with the
+  existing inventory and adapter suite.

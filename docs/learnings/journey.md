@@ -12,8 +12,8 @@ dated journey entries are append-only and preserve what happened, including mist
   receives one trusted Kafka partition-affinity key while each capture keeps its unique idempotency
   key, preserving scalable aggregate order across the three-partition topic. An ordered V3 page
   family now reconstructs strict cursor-aware resource pages and earns the existing complete,
-  same-revision document inventory before any semantic work. Its pure shared-envelope section
-  adapter remains unregistered. Restart-durable assembly, attachment/data-source reconstruction,
+  same-revision document and hosted-attachment inventories before any semantic work. Its pure
+  shared-envelope section adapter remains unregistered. Restart-durable assembly, data-source reconstruction,
   aggregate commit, source-row admission and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
@@ -25887,10 +25887,36 @@ Lifecycle accounting:
 - Retired or deleted: nothing; no compatibility writer or parallel document authority was added.
 - No change: provider acquisition, attachments, data-source rows, database persistence, Evidence,
   Objects, access, route release, deployed roles, models or Think.
-- Remaining: persist/recover in-progress page windows, include verified attachment custody, replay
-  data-source aggregate families and invoke the existing document transaction exactly once.
+- Remaining: persist/recover in-progress page windows, replay data-source aggregate families and
+  invoke the existing document transaction exactly once.
 
-Twenty focused reconstruction/inventory/adapter tests pass. The 85-test provider-free Notion
+Twenty-two focused reconstruction/inventory/adapter tests pass. The 85-test provider-free Notion
 connector selection has 73 passes and 12 existing environment/opt-in skips. Architecture, public
 contracts, source typing, scoped Ruff and diff checks pass. No provider, credential, database,
 model or external infrastructure was used.
+
+## 2026-11-03 — V3 page reconstruction includes exact hosted-attachment custody
+
+The same process-local page verifier now separates block and hosted-attachment deliveries inside
+the opening/closing metadata fence and invokes the existing attachment inventory builder. A file
+block without exact bytes, an unreferenced attachment or inconsistent delivery authority therefore
+fails before document adaptation; an empty attachment set remains a valid verified inventory.
+
+Lifecycle accounting:
+
+- Added: V3 text-attachment reconstruction plus missing and unreferenced custody regressions.
+- Modified: only the process-local prepared capture and its page-family proof record.
+- Superseded: the temporary page replay restriction that rejected already-supported hosted
+  attachments.
+- Preserved: attachment inventory bytes/digests/dispositions, signed-URL exclusion, binary
+  preservation, canonical document semantics and every existing adapter.
+- Retired or deleted: nothing.
+- No change: acquisition, databases, migrations, source rows, Evidence, access, routes, deployment,
+  providers, models or Think.
+- Remaining: durable aggregate assembly, data-source-family reconstruction and exact aggregate
+  document commit.
+
+All 22 focused replay/inventory/adapter tests, scoped Ruff, source typing and diff checks pass. No
+external service or credential was used. No decision or reusable learning changed beyond the
+already-recorded DEC-523/LRN-210 replay boundary; `todo.md` and the execution plan were narrowed to
+the remaining work.

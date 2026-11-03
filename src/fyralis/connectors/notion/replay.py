@@ -12,8 +12,10 @@ from fyralis.connectors.runtime import (
 
 from .governed import NotionResourcePageV1
 from .inventory import (
+    NotionAttachmentInventoryV1,
     NotionDocumentCaptureInventoryV1,
     bind_notion_resource_delivery_v1,
+    build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
 from .types import NotionInstallationAuthorityV1, canonical_notion_object_id
@@ -26,8 +28,10 @@ class NotionPreparedDocumentCaptureV1:
     """Process-local pages from one verified V3 document-capture window."""
 
     inventory: NotionDocumentCaptureInventoryV1
+    attachment_inventory: NotionAttachmentInventoryV1
     _opening_metadata: NotionResourcePageV1
     _block_pages: tuple[NotionResourcePageV1, ...]
+    _attachment_pages: tuple[NotionResourcePageV1, ...]
     _closing_metadata: NotionResourcePageV1
     _token: InitVar[object]
 
@@ -43,6 +47,9 @@ class NotionPreparedDocumentCaptureV1:
         NotionResourcePageV1,
     ]:
         return self._opening_metadata, self._block_pages, self._closing_metadata
+
+    def attachment_pages(self) -> tuple[NotionResourcePageV1, ...]:
+        return self._attachment_pages
 
 
 def prepare_notion_document_capture_from_v3(
@@ -102,6 +109,10 @@ def prepare_notion_document_capture_from_v3(
             next_cursor_by_resource[message.resource_id] = next_cursor
             if complete:
                 completed_resources.add(message.resource_id)
+        elif message.resource_kind == "notion_block_attachment":
+            request_cursor = None
+            next_cursor = None
+            complete = True
         else:
             raise ValueError("Notion V3 document capture contains an unsupported resource")
 
@@ -119,11 +130,13 @@ def prepare_notion_document_capture_from_v3(
 
     opening = pages[0]
     closing = pages[-1]
-    blocks = tuple(pages[1:-1])
+    middle = pages[1:-1]
+    blocks = tuple(page for page in middle if page.resource_kind == "notion_block_children")
+    attachments = tuple(page for page in middle if page.resource_kind == "notion_block_attachment")
     if (
         opening.resource_kind != "notion_page_metadata"
         or closing.resource_kind != "notion_page_metadata"
-        or any(page.resource_kind != "notion_block_children" for page in blocks)
+        or len(blocks) + len(attachments) != len(middle)
     ):
         raise ValueError("Notion V3 document capture window must be metadata-bounded")
 
@@ -135,10 +148,17 @@ def prepare_notion_document_capture_from_v3(
         page_id=canonical_page_id,
         max_depth=max_depth,
     )
+    attachment_inventory = build_notion_attachment_inventory_v1(
+        inventory,
+        blocks,
+        attachments,
+    )
     return NotionPreparedDocumentCaptureV1(
         inventory,
+        attachment_inventory,
         opening,
         blocks,
+        attachments,
         closing,
         _token=_PREPARED_DOCUMENT_CAPTURE_TOKEN,
     )

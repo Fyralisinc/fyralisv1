@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from fyralis.connectors.notion import (
+    NotionAttachmentDispositionV1,
     NotionInstallationAuthorityV1,
     NotionTrustedPageV1,
     prepare_notion_document_capture_from_v3,
@@ -175,6 +176,91 @@ def test_v3_replay_rejects_incomplete_or_ambiguous_resource_chains() -> None:
         prepare_notion_document_capture_from_v3(
             (*captures[:2], *captures[3:]), authority=AUTHORITY, page_id="page-root"
         )
+
+
+def test_v3_replay_verifies_and_prepares_text_attachment_custody() -> None:
+    captures = _complete_capture()
+    payload = json.loads(captures[1][1])
+    payload["results"][0] = {
+        "object": "block",
+        "id": "block-a",
+        "type": "file",
+        "has_children": False,
+        "file": {
+            "caption": [],
+            "name": "decision.md",
+            "type": "file",
+            "file": {"url": "https://temporary.invalid/signed-value"},
+        },
+    }
+    changed_block = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    attachment_raw = "Decision: use café-safe custody.\n".encode()
+    prepared = prepare_notion_document_capture_from_v3(
+        (
+            captures[0],
+            _capture_with_raw(captures[1][0], changed_block),
+            captures[2],
+            captures[3],
+            _raw_capture(
+                "page/page-root/attachment/block-a",
+                "notion_block_attachment",
+                attachment_raw,
+                offset=25,
+            ),
+            captures[4],
+        ),
+        authority=AUTHORITY,
+        page_id="page-root",
+    )
+
+    assert len(prepared.attachment_pages()) == 1
+    assert prepared.attachment_inventory.entries[0].block_id == "block-a"
+    assert (
+        prepared.attachment_inventory.entries[0].disposition
+        is NotionAttachmentDispositionV1.PROMOTED_UTF8_TEXT
+    )
+    assert "temporary.invalid" not in repr(prepared.attachment_inventory)
+
+
+def test_v3_replay_rejects_missing_or_unreferenced_attachment_custody() -> None:
+    captures = _complete_capture()
+    payload = json.loads(captures[1][1])
+    payload["results"][0] = {
+        "object": "block",
+        "id": "block-a",
+        "type": "file",
+        "has_children": False,
+        "file": {
+            "caption": [],
+            "name": "decision.md",
+            "type": "file",
+            "file": {"url": "https://temporary.invalid/signed-value"},
+        },
+    }
+    changed_block = _capture_with_raw(
+        captures[1][0], json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    )
+    with pytest.raises(ValueError, match="attachment custody is incomplete"):
+        prepare_notion_document_capture_from_v3(
+            (captures[0], changed_block, *captures[2:]),
+            authority=AUTHORITY,
+            page_id="page-root",
+        )
+    with pytest.raises(ValueError, match="attachment custody is incomplete"):
+        prepare_notion_document_capture_from_v3(
+            (
+                *captures[:-1],
+                _raw_capture(
+                    "page/page-root/attachment/unreferenced",
+                    "notion_block_attachment",
+                    b"unreferenced",
+                    offset=25,
+                ),
+                captures[-1],
+            ),
+            authority=AUTHORITY,
+            page_id="page-root",
+        )
     with pytest.raises(ValueError, match="one page cycle"):
         prepare_notion_document_capture_from_v3(
             (
@@ -241,6 +327,47 @@ def _capture_with_raw(delivery: RawDeliveryV1, raw: bytes) -> tuple[RawDeliveryV
                     separators=(",", ":"),
                 ).encode()
             }
+        ),
+        raw,
+    )
+
+
+def _raw_capture(
+    resource_id: str,
+    resource_kind: str,
+    raw: bytes,
+    *,
+    offset: int,
+    partition: int = 2,
+) -> tuple[RawDeliveryV1, bytes]:
+    digest = hashlib.sha256(raw).hexdigest()
+    message = RawCaptureMessageV3(
+        schema_version="raw-capture-message-v3",
+        tenant_id=AUTHORITY.tenant_id,
+        source_instance_id=AUTHORITY.source_instance_id,
+        connector_installation_id=AUTHORITY.connector_installation_id,
+        installation_generation=AUTHORITY.installation_generation,
+        capture_id=hashlib.sha256(f"{resource_id}:{offset}".encode()).hexdigest()[:32],
+        captured_at=datetime(2026, 11, 3, 12, 0, tzinfo=UTC),
+        ingress_kind="notion_poll",
+        resource_kind=resource_kind,
+        resource_id=resource_id,
+        stream_name="fyralis.v1.raw.notion",
+        object_key=f"raw/v3/{digest}",
+        object_content_digest=digest,
+        object_content_length=len(raw),
+    )
+    return (
+        RawDeliveryV1(
+            stream_name="fyralis.v1.raw.notion",
+            partition=partition,
+            offset=offset,
+            message=json.dumps(
+                message.model_dump(mode="json"),
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode(),
         ),
         raw,
     )
