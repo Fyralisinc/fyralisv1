@@ -321,6 +321,21 @@ class IngestionCoordinator:
                 work_id = (
                     f"ground_{hashlib.sha256(f'{tenant_id}:{route_id}'.encode()).hexdigest()[:32]}"
                 )
+                arrival_access_assertion: dict[str, object] = {
+                    "tenant_id": str(adapted.candidate.access.tenant_id),
+                    "required_compartments": sorted(adapted.candidate.access.required_compartments),
+                }
+                if adapted.custody_fence_compartments:
+                    arrival_access_assertion = {
+                        "tenant_id": str(adapted.candidate.access.tenant_id),
+                        "required_compartments": sorted(
+                            adapted.candidate.access.required_compartments.difference(
+                                adapted.custody_fence_compartments
+                            )
+                        ),
+                        "grounding_entitlement_groups": sorted(adapted.custody_fence_compartments),
+                        "custody_fence_compartments": sorted(adapted.custody_fence_compartments),
+                    }
                 work_values = {
                     "tenant_id": tenant_id,
                     "grounding_work_id": work_id,
@@ -329,12 +344,7 @@ class IngestionCoordinator:
                     "route_event_id": route_id,
                     "primary_object_claim": adapted.primary_object_claim.model_dump(mode="json"),
                     "captured_primary_reference": adapted.primary_object_claim.reference_value,
-                    "arrival_access_assertion": {
-                        "tenant_id": str(adapted.candidate.access.tenant_id),
-                        "required_compartments": sorted(
-                            adapted.candidate.access.required_compartments
-                        ),
-                    },
+                    "arrival_access_assertion": arrival_access_assertion,
                     "source_grounding_policy_version": self._source_grounding_policy_version,
                     "source_instance_id": str(authority.installation.source_instance_id),
                     "connector_installation_id": authority.installation.connector_installation_id,

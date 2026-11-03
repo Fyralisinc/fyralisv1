@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF4-local now bind one disabled-by-default installation to an exact organization,
+- Grafana GF1–GF5-local now bind one disabled-by-default installation to an exact organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
   in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
@@ -16,10 +16,12 @@ dated journey entries are append-only and preserve what happened, including mist
   revisions and secret-free operational-resource revisions with stable repeat/stale/conflict
   classification. Exact alert and annotation occurrences now pass through the shared normalized
   envelope, trusted adapter, canonical Evidence ledger and exact grounding worker. Durable receipts
-  stop at `EVIDENCE_STORED_PENDING_GROUNDING`; a deterministic non-user pending compartment and
-  unset readiness decision prevent visibility before GF5. Current audience authorization,
-  lifecycle reconciliation, context maps, telemetry queries, deployed workers, provider access and
-  Think remain absent.
+  stop at `EVIDENCE_STORED_PENDING_GROUNDING`; a deterministic non-user pending compartment keeps
+  custody distinct from reader access. Explicit current alert-rule, dashboard and organization
+  annotation audiences can now release exact grounded occurrences, while missing access,
+  narrowing, deselection, disconnect and authority/generation drift hide retained Evidence
+  immediately. Lifecycle reconciliation, context maps, telemetry queries, deployed workers,
+  provider access and Think remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -24926,3 +24928,46 @@ Validation: focused Grafana normalization/Evidence/custody/acquisition tests, sh
 Evidence regressions, architecture guards and public snapshots pass. Disposable PostgreSQL proves
 durable pending receipts, exact replay, conflict quarantine and exact Object grounding. Ruff and
 strict mypy pass. No provider, credential, model call or Think path was used.
+
+## 2026-11-03 — Grafana GF5-local separates durable custody from current reader authority
+
+GF5 keeps GF4's canonical occurrence bytes and non-user custody fence immutable. The coordinator
+now records that fence separately from the logical arrival audience, so the shared grounding
+authorization evaluator may inspect the stored occurrence without granting the fence to an end
+user. A Grafana-specific projector accepts only the trusted adapted occurrence and exact current
+installation configuration, then projects installation, primary, item and lifecycle heads through
+the shared authorization coordinator.
+
+An alert inherits only its explicitly configured selected-rule audience. A dashboard annotation
+inherits only its explicitly configured selected-dashboard audience, while an organization
+annotation requires its own explicit audience. Missing audience is unknown and fails closed.
+Deselection, disablement, authority-digest drift and installation-generation changes revoke current
+visibility without deleting Evidence. A later exact authority restoration can reauthorize the same
+immutable occurrence. The ledger permits this transition only for a trusted pending-custody
+candidate that also has an explicit authorized head and already passes current database visibility.
+
+Lifecycle accounting:
+
+- Added: explicit Grafana rule/dashboard and organization-annotation audience contracts, one current
+  authorization projector, custody-fence metadata on the adapted command, and provider-free
+  PostgreSQL authorization/revocation tests.
+- Modified: the shared coordinator distinguishes logical customer access from the pending custody
+  fence; the shared grounding evaluator uses that fence only for internal grounding visibility; the
+  Evidence ledger recognizes the trusted custody mode only after current visibility and an explicit
+  authorized head pass; public contracts and snapshots include the audience contract.
+- Superseded: GF4's intentional no-READY state. GF4 custody, canonical Evidence and exact grounding
+  remain unchanged and are not duplicated.
+- Retired or deleted: nothing. No temporary compatibility path, alternate authorization store or
+  second Evidence writer was introduced.
+- Preserved: every migration, raw/normalized contract, other connector, downstream batching,
+  retrieval/model behavior, Think, failed-run artifact and historical receipt.
+- No change: dependencies, database schema, provider credentials/access, deployed workers,
+  lifecycle reconciliation, context maps, telemetry queries or model behavior.
+- Remaining: GF6 owns exact alert/configuration/annotation lifecycle and reconciliation. GF7 and
+  later boundaries retain context-map, retrieval, telemetry, worker, live-provider and production
+  qualification work.
+
+Validation: focused GF5 and shared authorization tests pass against disposable PostgreSQL; broader
+Grafana, ingestion, Evidence and grounding regressions pass with their declared skips. Ruff, strict
+mypy, architecture policy and public-contract snapshots pass. No provider, credential, model call,
+Think activation, migration or production runtime was used.

@@ -7830,3 +7830,18 @@ audiences, bind arrival access to an authority-derived compartment that no end u
 keep route readiness unset. Require the later authorization boundary to prove current access
 explicitly before admitting its internal route principal to the custody fence; never reinterpret
 the fence itself as a customer audience.
+
+## LRN-20261103-INGESTION-191 — Immutable custody access and current reader access are distinct
+
+An immutable Evidence candidate cannot be rewritten when a configured customer audience changes.
+Conversely, its non-user custody fence cannot remain the final read policy. GF5 showed that both
+facts can be preserved without a second Evidence architecture: the arrival assertion records the
+custody fence separately, current scopes derive the customer audience, and an explicit current
+authorization head is required before the normal database visibility result may supersede the
+candidate's placeholder fence.
+
+Future guardrail: any connector that stores Evidence before audience resolution must keep the
+custody marker trusted and source-specific, exclude it from the final required audience, and require
+both current visibility and an explicit authorized head for reads. Never treat a marker alone as a
+read bypass, and prove that narrowing, disablement and authority-generation drift hide retained
+Evidence without mutating its canonical bytes.

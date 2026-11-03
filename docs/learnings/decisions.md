@@ -13022,3 +13022,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   not a real customer audience and must never be exposed as one.
 - Evidence: GF4 adapter substitution tests plus disposable-PostgreSQL receipt, replay, conflict,
   Object-grounding and unset-readiness tests.
+
+## DEC-20261103-498 — Separate Grafana custody access from current customer audience
+
+- Status: accepted for GF5-local under the requesting project/change owner's standing authorization
+  to continue the accepted Grafana plan on 2026-11-03. Provider access, lifecycle reconciliation,
+  deployed composition, model egress and Think remain later gates.
+- Context: GF4 stores immutable Evidence behind an authority-derived non-user compartment. Replacing
+  that immutable arrival assertion with a later customer audience would falsify canonical Evidence,
+  while treating the custody compartment as an end-user entitlement would leak pending Evidence.
+- Decision: preserve the custody fence on the Evidence candidate and record its logical exclusion
+  from the customer audience in durable grounding work. The authorization projector may evaluate
+  grounding through that exact fence, but only an explicit current rule, dashboard or
+  organization-annotation audience can write an authorized head and release the route. Ordinary
+  Evidence reads still require current database visibility; bypassing the immutable custody
+  assertion additionally requires the trusted custody-mode marker and an explicit authorized head.
+  Missing audiences, deselection, disablement and authority-digest or installation-generation drift
+  fail closed.
+- Consequences: canonical bytes and custody lineage never change when access changes, while stored
+  Evidence becomes visible or hidden immediately from current authority. The projector adds no
+  Grafana RBAC inference: configured audiences are exact, and unknown remains parked. GF6 still owns
+  source lifecycle facts and reconciliation.
+- Evidence: disposable-PostgreSQL GF5 tests for pre-authorization hiding, explicit alert/dashboard
+  release, narrowing, deselection, disconnect, generation fencing, restoration and missing-audience
+  failure, plus shared authorization and Evidence-ledger regressions.

@@ -26356,6 +26356,45 @@
         "title": "GrafanaApiProfileV1",
         "type": "string"
       },
+      "GrafanaResourceAudienceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "resource_kind": {
+            "enum": [
+              "alert_rule",
+              "dashboard"
+            ],
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "resource_uid": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_kind",
+          "resource_uid",
+          "required_compartments"
+        ],
+        "title": "GrafanaResourceAudienceV1",
+        "type": "object"
+      },
       "GrafanaWebhookConfigV1": {
         "additionalProperties": false,
         "properties": {
@@ -26534,6 +26573,34 @@
           "minimum_annotation_slice_milliseconds": 1000,
           "page_size": 100
         }
+      },
+      "organization_annotation_required_compartments": {
+        "anyOf": [
+          {
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Organization Annotation Required Compartments"
+      },
+      "resource_audiences": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GrafanaResourceAudienceV1"
+        },
+        "maxItems": 200000,
+        "title": "Resource Audiences",
+        "type": "array"
       },
       "selected_alert_rule_uids": {
         "default": [],
@@ -26838,6 +26905,43 @@
       "item_count",
       "raw_response",
       "raw_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.types.GrafanaResourceAudienceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "required_compartments": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "resource_kind": {
+        "enum": [
+          "alert_rule",
+          "dashboard"
+        ],
+        "title": "Resource Kind",
+        "type": "string"
+      },
+      "resource_uid": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Uid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "resource_kind",
+      "resource_uid",
+      "required_compartments"
     ]
   },
   "fyralis.connectors.grafana.types.GrafanaResourceDiscoveryV1": {
@@ -48501,6 +48605,17 @@
         "pattern": "^evappend_v1_[a-f0-9]{64}$",
         "title": "Command Id",
         "type": "string"
+      },
+      "custody_fence_compartments": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Custody Fence Compartments",
+        "type": "array",
+        "uniqueItems": true
       },
       "primary_object_claim": {
         "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"

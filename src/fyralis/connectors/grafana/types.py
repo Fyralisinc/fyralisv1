@@ -81,6 +81,19 @@ class GrafanaAnnotationScopeV1(Contract):
         return self
 
 
+class GrafanaResourceAudienceV1(Contract):
+    resource_kind: Literal["alert_rule", "dashboard"]
+    resource_uid: ProviderUid
+    required_compartments: Annotated[frozenset[NonBlank], Field(min_length=1)]
+
+    @field_validator("required_compartments")
+    @classmethod
+    def compartments_are_normalized(cls, values: frozenset[str]) -> frozenset[str]:
+        return frozenset(
+            _normalized_identity(value, label="audience compartment") for value in values
+        )
+
+
 def grafana_annotation_scope_resource_id_v1(scope: GrafanaAnnotationScopeV1) -> str:
     raw = json.dumps(
         scope.model_dump(mode="json"),
@@ -148,6 +161,10 @@ class GrafanaInstallationConfigV1(Contract):
     annotation_scopes: Annotated[
         tuple[GrafanaAnnotationScopeV1, ...], Field(max_length=10_000)
     ] = ()
+    resource_audiences: Annotated[
+        tuple[GrafanaResourceAudienceV1, ...], Field(max_length=200_000)
+    ] = ()
+    organization_annotation_required_compartments: frozenset[NonBlank] | None = None
     webhook: GrafanaWebhookConfigV1 = GrafanaWebhookConfigV1()
     limits: GrafanaAcquisitionLimitsV1 = GrafanaAcquisitionLimitsV1()
     http_limits: SourceHttpLimitsV1 = SourceHttpLimitsV1()
@@ -176,6 +193,29 @@ class GrafanaInstallationConfigV1(Contract):
     def selection_is_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
         return _selected_uids(values)
 
+    @field_validator("resource_audiences")
+    @classmethod
+    def audiences_are_unique_and_sorted(
+        cls, values: tuple[GrafanaResourceAudienceV1, ...]
+    ) -> tuple[GrafanaResourceAudienceV1, ...]:
+        identities = tuple((value.resource_kind, value.resource_uid) for value in values)
+        if len(identities) != len(set(identities)):
+            raise ValueError("Grafana resource audiences contain a duplicate")
+        return tuple(sorted(values, key=lambda value: (value.resource_kind, value.resource_uid)))
+
+    @field_validator("organization_annotation_required_compartments")
+    @classmethod
+    def organization_audience_is_normalized(
+        cls, values: frozenset[str] | None
+    ) -> frozenset[str] | None:
+        if values is None:
+            return None
+        if not values:
+            raise ValueError("Grafana organization annotation audience cannot be empty")
+        return frozenset(
+            _normalized_identity(value, label="audience compartment") for value in values
+        )
+
     @model_validator(mode="after")
     def profile_and_selection_are_explicit(self) -> GrafanaInstallationConfigV1:
         if self.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1:
@@ -198,6 +238,14 @@ class GrafanaInstallationConfigV1(Contract):
         identities = {(scope.dashboard_uid, scope.tags) for scope in self.annotation_scopes}
         if len(identities) != len(self.annotation_scopes):
             raise ValueError("Grafana annotation scopes contain a duplicate")
+        for audience in self.resource_audiences:
+            selected = (
+                self.selected_alert_rule_uids
+                if audience.resource_kind == "alert_rule"
+                else self.selected_dashboard_uids
+            )
+            if audience.resource_uid not in selected:
+                raise ValueError("Grafana audience must reference a selected resource")
         return self
 
 

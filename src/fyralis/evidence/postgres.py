@@ -465,15 +465,20 @@ class EvidenceLedger:
             raise ValueError("unsupported Evidence visibility function")
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                "SELECT * FROM evidence.items WHERE tenant_id = %s AND evidence_id = %s",
+                """
+                SELECT item.*, auth_head.authorized AS current_authorized
+                FROM evidence.items AS item
+                LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                  ON auth_head.tenant_id = item.tenant_id
+                 AND auth_head.evidence_id = item.evidence_id
+                WHERE item.tenant_id = %s AND item.evidence_id = %s
+                """,
                 (str(tenant_id), str(evidence_id)),
             )
             row = cursor.fetchone()
             if row is None:
                 return None
             evidence = _row_to_evidence(row)
-            if not can_read(evidence.candidate.access, principal):
-                return None
             cursor.execute(
                 sql.SQL("SELECT evidence.{}(%s, %s, %s, %s::text[]) AS visible").format(
                     sql.Identifier(visibility_function)
@@ -486,7 +491,15 @@ class EvidenceLedger:
                 ),
             )
             visibility = cursor.fetchone()
-            return evidence if visibility is not None and visibility["visible"] else None
+            if visibility is None or not visibility["visible"]:
+                return None
+            if can_read(evidence.candidate.access, principal):
+                return evidence
+            if visibility_function != "current_document_evidence_visible" or not _custody_fenced(
+                evidence.candidate
+            ):
+                return None
+            return evidence if row["current_authorized"] is True else None
 
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
@@ -498,12 +511,16 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                    SELECT * FROM evidence.items
-                    WHERE tenant_id = %s AND evidence_sequence <= %s
+                    SELECT item.*, auth_head.authorized AS current_authorized
+                    FROM evidence.items AS item
+                    LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                      ON auth_head.tenant_id = item.tenant_id
+                     AND auth_head.evidence_id = item.evidence_id
+                    WHERE item.tenant_id = %s AND item.evidence_sequence <= %s
                       AND evidence.current_document_evidence_visible(
-                          tenant_id, evidence_id, %s, %s::text[]
+                          item.tenant_id, item.evidence_id, %s, %s::text[]
                       )
-                    ORDER BY evidence_sequence
+                    ORDER BY item.evidence_sequence
                     """,
                 (
                     str(tenant_id),
@@ -512,14 +529,17 @@ class EvidenceLedger:
                     sorted(principal.compartments),
                 ),
             )
-            return tuple(
-                evidence
-                for row in cursor.fetchall()
-                if can_read(
-                    (evidence := _row_to_evidence(row)).candidate.access,
-                    principal,
-                )
-            )
+            result: list[Evidence] = []
+            for row in cursor.fetchall():
+                evidence = _row_to_evidence(row)
+                if can_read(evidence.candidate.access, principal):
+                    result.append(evidence)
+                    continue
+                if not _custody_fenced(evidence.candidate):
+                    continue
+                if row["current_authorized"] is True:
+                    result.append(evidence)
+            return tuple(result)
 
     def append_document_revision(
         self,
@@ -1240,3 +1260,15 @@ def _row_to_route_event(row: dict[str, Any]) -> EvidenceRouteEvent:
 
 def _optional_evidence_id(value: str | None) -> EvidenceId | None:
     return None if value is None else EvidenceId(value)
+
+
+def _custody_fenced(candidate: EvidenceCandidate) -> bool:
+    return (
+        dict(candidate.attributes).get("ingestion_access_mode")
+        == "grafana_pending_authorization_custody_v1"
+        and bool(candidate.access.required_compartments)
+        and all(
+            value.startswith("grafana-pending-authorization:")
+            for value in candidate.access.required_compartments
+        )
+    )

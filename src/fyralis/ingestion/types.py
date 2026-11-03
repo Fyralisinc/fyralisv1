@@ -556,6 +556,15 @@ class AdaptedEvidenceCommandV1(Contract):
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
     command_id: Annotated[str, Field(pattern=r"^evappend_v1_[a-f0-9]{64}$")]
     command_basis_digest: Sha256Hex
+    custody_fence_compartments: frozenset[NonBlank] = frozenset()
+
+    @model_validator(mode="after")
+    def custody_fence_is_exact_candidate_access(self) -> "AdaptedEvidenceCommandV1":
+        if self.custody_fence_compartments and (
+            self.candidate.access.required_compartments != self.custody_fence_compartments
+        ):
+            raise ValueError("custody fence must exactly match candidate access")
+        return self
 
 
 NormalizedPayloadV1 = (

@@ -21,6 +21,7 @@ from fyralis.connectors.grafana import (
     GrafanaInstallationConfigV1,
     GrafanaMalformedResponse,
     GrafanaReadOnlyClientV1,
+    GrafanaResourceAudienceV1,
     grafana_authority_digest_v1,
 )
 from fyralis.connectors.http import (
@@ -170,6 +171,30 @@ def test_installation_is_disabled_strict_and_authority_is_deterministic() -> Non
     values["unexpected"] = True
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
         GrafanaInstallationConfigV1.model_validate(values, strict=True)
+
+
+def test_resource_audience_is_explicit_selected_and_separate_from_acquisition_authority() -> None:
+    operations = GrafanaResourceAudienceV1(
+        resource_kind="alert_rule",
+        resource_uid="rule-checkout-latency",
+        required_compartments=frozenset({"operations"}),
+    )
+    configuration = _configuration("http://127.0.0.1:43123", resource_audiences=(operations,))
+    security = operations.model_copy(update={"required_compartments": frozenset({"security"})})
+
+    assert grafana_authority_digest_v1(configuration) == grafana_authority_digest_v1(
+        configuration.model_copy(update={"resource_audiences": (security,)})
+    )
+    with pytest.raises(ValidationError, match="selected resource"):
+        _configuration(
+            "http://127.0.0.1:43123",
+            resource_audiences=(operations.model_copy(update={"resource_uid": "unselected-rule"}),),
+        )
+    with pytest.raises(ValidationError, match="cannot be empty"):
+        _configuration(
+            "http://127.0.0.1:43123",
+            organization_annotation_required_compartments=frozenset(),
+        )
 
 
 @pytest.mark.parametrize(

@@ -126,9 +126,7 @@ class AuthorizationCoordinator:
         values = tuple(
             sorted(
                 (
-                    ScopeAuthorizationV1.model_validate(
-                        item.model_dump(mode="python"), strict=True
-                    )
+                    ScopeAuthorizationV1.model_validate(item.model_dump(mode="python"), strict=True)
                     for item in items
                 ),
                 key=lambda item: (
@@ -212,9 +210,7 @@ class AuthorizationCoordinator:
     def record_item_lifecycle(self, item: ItemLifecycleAuthorizationV1) -> None:
         self.record_item_lifecycle_batch((item,))
 
-    def record_item_lifecycle_batch(
-        self, items: tuple[ItemLifecycleAuthorizationV1, ...]
-    ) -> None:
+    def record_item_lifecycle_batch(self, items: tuple[ItemLifecycleAuthorizationV1, ...]) -> None:
         """Atomically project one source-authority revision across item lifecycles."""
         if not items:
             return
@@ -498,13 +494,20 @@ class AuthorizationCoordinator:
             return snapshot, frozenset(), "evidence_is_not_current_head"
         if work["primary_object_id"] is None:
             return snapshot, frozenset(), "required_primary_is_not_resolved"
+        arrival = work["arrival_access_assertion"]
+        custody_fence = arrival.get("custody_fence_compartments", [])
+        if not isinstance(custody_fence, list) or not all(
+            isinstance(item, str) for item in custody_fence
+        ):
+            return snapshot, frozenset(), "custody_fence_malformed"
+        visibility_compartments = principal.compartments.union(custody_fence)
         cursor.execute(
             "SELECT evidence.current_grounding_evidence_visible(%s,%s,%s,%s::text[]) AS visible",
             (
                 tenant,
                 work["evidence_id"],
                 str(principal.principal_id),
-                sorted(principal.compartments),
+                sorted(visibility_compartments),
             ),
         )
         visibility = cursor.fetchone()
@@ -512,7 +515,6 @@ class AuthorizationCoordinator:
             return snapshot, frozenset(), "document_entitlement_denied"
         if any(scope is None or scope["access_state"] != "allowed" for scope in scopes):
             return snapshot, frozenset(), "access_scope_denied_or_unknown"
-        arrival = work["arrival_access_assertion"]
         required = frozenset(arrival["required_compartments"]).union(
             *(frozenset(scope["required_compartments"]) for scope in scopes)
         )

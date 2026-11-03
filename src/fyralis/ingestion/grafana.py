@@ -96,6 +96,7 @@ def adapt_grafana_snapshot_v1(
     organization = attributes.get("grafana_organization_id")
     occurrence_id = attributes.get("grafana_occurrence_id")
     signal_type = attributes.get("native_signal_type")
+    access_mode = attributes.get("ingestion_access_mode")
     alert = signal_type == "observability.alert.occurrence"
     annotation = signal_type == "observability.annotation.occurrence"
     alert_valid = (
@@ -137,6 +138,7 @@ def adapt_grafana_snapshot_v1(
     if (
         claim.object_kind != "other"
         or organization != str(trusted.organization_id)
+        or access_mode != "grafana_pending_authorization_custody_v1"
         or not (alert_valid or annotation_valid)
         or (
             payload.author_locator is not None
@@ -199,6 +201,7 @@ def adapt_grafana_snapshot_v1(
         primary_object_claim=claim,
         command_id=str(command.command_id),
         command_basis_digest=command.command_basis_digest,
+        custody_fence_compartments=expected_access.required_compartments,
     )
 
 
