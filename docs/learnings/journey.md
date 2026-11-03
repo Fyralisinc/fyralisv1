@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Slack installation scope now has an immutable typed generation in PostgreSQL. The stored
+  credential-free contract retains exactly the workspace, selected public/restricted conversations,
+  display metadata, authorized user, history boundary and access labels required for deterministic
+  normalization; its digest is fenced by current generic installation state. The smaller Evidence
+  authority is derived from that one payload, and disable/pause state narrows it without rewriting
+  history. No Slack producer, provider or deployed runtime is activated.
 - The two concrete ingestion process factories now stay unready until bounded startup checks prove
   their exact owned Kafka topics plus, respectively, the configured raw bucket or a fresh
   PostgreSQL `SELECT 1`. A failed check retries without exposing provider detail; one complete
@@ -25660,3 +25666,34 @@ Validation: focused Kafka, S3 and concrete-process tests pass, including exact t
 content-free dependency failures, retry-to-success, startup latching and reverse-order cleanup.
 Strict typing and scoped lint pass. No provider, credential, model or production service was used.
 `todo.md` did not change because no new cleanup or deferral was created.
+
+## 2026-11-03 — Slack authority is durable without duplicating pipeline scope
+
+Slack's generic acquisition row previously retained only an opaque digest, while deterministic raw
+replay needs trusted workspace identity, selected public and restricted conversation metadata, the
+authorized user and approved history boundary. The canonical Evidence stage needs a smaller view.
+PostgreSQL now stores the existing credential-free installation authority once per generation and
+derives that smaller downstream authority from the exact stored value.
+
+Lifecycle accounting:
+
+- Added: one immutable typed Slack authority table, tenant RLS policy, canonical digest and
+  record/load store, deterministic Evidence-authority conversion and focused restart/security tests.
+- Modified: the migration manifest/hash lock/count/digest, reviewed database object inventory and
+  the Evidence coordinator's read-only table policy.
+- Superseded: digest-only Slack authority reconstruction is no longer sufficient for the upcoming
+  V3 normalizer; the digest remains the generic installation fence and is deliberately preserved.
+- Preserved: the current V2 Slack producer/normalizer, trial paths, historical authority generations,
+  current access/lifecycle behavior, credentials by reference and every disabled activation gate.
+- Retired or deleted: nothing. No dual authority writer or compatibility path was introduced.
+- No change: Slack HTTP/event behavior, S3/Kafka custody, source capability registration, CLI/Helm,
+  Evidence writes, Object grounding, route authorization, models or Think.
+- Remaining: the next Slack boundary must migrate its producer/event custody and normalizer to V3,
+  consume this store through one closed capability and prove exact pending-grounding replay.
+
+Validation uses a fresh digest-pinned disposable PostgreSQL/pgvector database. Slack authority,
+migration, release, RLS and least-privilege database-policy tests pass; service-specific recovery
+cases outside this boundary remain explicitly skipped. The container and tmpfs data are removed.
+Strict typing and full scoped validation follow before commit. No provider, credential, model or
+production service was used. `todo.md` did not change because TODO-20261103-121 already owns the
+remaining per-source V3 migration.

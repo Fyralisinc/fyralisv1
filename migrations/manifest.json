@@ -57,7 +57,8 @@
         "connector_runtime/014_telegram_lifecycle.sql",
         "connector_runtime/015_grafana_lifecycle.sql",
         "connector_runtime/016_grafana_runtime_durability.sql",
-        "connector_runtime/017_jira_installation_authority.sql"
+        "connector_runtime/017_jira_installation_authority.sql",
+        "connector_runtime/018_slack_installation_authority.sql"
       ]
     },
     {
@@ -142,7 +143,8 @@
         "security/008_telegram_lifecycle_rls.sql",
         "security/009_grafana_lifecycle_rls.sql",
         "security/010_grafana_runtime_durability_rls.sql",
-        "security/011_jira_installation_authority_rls.sql"
+        "security/011_jira_installation_authority_rls.sql",
+        "security/012_slack_installation_authority_rls.sql"
       ]
     }
   ]

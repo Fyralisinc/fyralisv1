@@ -20,7 +20,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "678d6ba1d4f33d1dc9ca6128153200def8d42bd29a0a3905a33ea42fd5c720fe"
+_EXPECTED_POLICY_DIGEST = "4de75f5f6749f37e7bb95228f0bf225250d9a83d9f4aa65d2b6e3094ad8eb9fd"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -274,6 +274,7 @@ def _specified_principal_policy() -> dict[str, object]:
             "tables": {},
             "table_overrides": {
                 "connector_runtime.jira_installation_authorities": ["SELECT"],
+                "connector_runtime.slack_installation_authorities": ["SELECT"],
                 "evidence.append_receipts": ["SELECT", "INSERT"],
                 "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
                 "evidence.items": ["SELECT", "INSERT"],

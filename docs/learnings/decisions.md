@@ -13426,3 +13426,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   the runtime outage signal. No CLI, Helm, role grant, schema, source, provider or Think path changes.
 - Evidence: focused tests prove bounded calls, exact topic and bucket scope, content-free failures,
   retry-to-success, post-success latching, rotating database credentials and reverse-order cleanup.
+
+## DEC-20261103-517 — Persist one Slack normalization authority and derive Evidence scope
+
+- Status: accepted for the provider-free C17-backbone-slack-authority-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Live Slack, V3 source-row
+  activation, deployment, route release and Think remain unapproved.
+- Context: the generic installation retained only an authority digest. Slack normalization also
+  requires exact channel display names and kinds, the approved history boundary, workspace and
+  authorized-user identity, while `TrustedSlackAuthorityV1` deliberately contains only the smaller
+  authority needed at the Evidence boundary. Persisting only that smaller contract would make raw
+  replay unreconstructable; persisting both would create two authorities that could drift.
+- Decision: store the existing credential-free `SlackInstallationAuthorityV1` once per immutable
+  installation generation and bind its canonical digest to the generic installation row. Derive
+  `TrustedSlackAuthorityV1` deterministically from that exact stored value. Normalize equivalent
+  timezone offsets and unordered access compartments in the authority digest. Preserve historical
+  generations, expose only the current joined generation and dynamically narrow disabled/paused
+  installations without rewriting history.
+- Consequences: both ingestion stages can later recover their exact minimum authority from one
+  source of truth. The payload contains no token, signing secret, credential reference or provider
+  response. This boundary adds persistence and read-only Evidence-coordinator access only; it does
+  not migrate the Slack producer or normalizer to V3 and does not bind a runtime role.
+- Evidence: fresh-database restart, idempotence, timezone/order equivalence, same-generation scope
+  conflict, generation narrowing, disablement, corruption, cross-authority denial, RLS and
+  least-privilege role tests pass.

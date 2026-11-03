@@ -7993,3 +7993,15 @@ Future guardrail: prove exact owned dependencies with bounded startup probes, re
 closed and latch only after the complete set succeeds. Let later I/O failures escape to process
 supervision so a replacement process reruns the gate; do not add a per-delivery health round trip or
 an outer retry policy.
+
+## LRN-20261103-INGESTION-206 — Persist the richest trusted replay authority only once
+
+The authority needed to reproduce normalization can legitimately be richer than the authority
+needed to append canonical Evidence. For Slack, channel display metadata and the approved history
+boundary affect deterministic acquisition/normalization but do not belong in the generic Evidence
+authority. Persisting only the smaller view loses replay inputs; persisting both creates drift.
+
+Future guardrail: identify the credential-free trusted authority that can reproduce the earliest
+durable semantic stage, persist that immutable generation once and derive narrower downstream views
+deterministically. Never reconstruct trusted scope from provider payloads or maintain duplicate
+mutable authority records for different pipeline stages.
