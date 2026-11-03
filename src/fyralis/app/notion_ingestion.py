@@ -18,7 +18,7 @@ from fyralis.connectors import (
     canonical_notion_object_id,
     prepare_notion_document_capture_from_v3_receipts,
 )
-from fyralis.evidence import DocumentEntitlement
+from fyralis.evidence import DocumentEntitlement, DocumentEvidenceWriter
 from fyralis.foundation import PrincipalContext
 
 
@@ -28,6 +28,7 @@ class NotionPageIngestionService:
 
     acquisition: PostgresAcquisitionState
     objects: RawObjectReader
+    evidence: DocumentEvidenceWriter
     projection: NotionDocumentProjectionService
 
     def project_latest(
@@ -38,7 +39,6 @@ class NotionPageIngestionService:
         page_id: str,
         entitlement: DocumentEntitlement,
         principal: PrincipalContext,
-        predecessor_revision_key: str | None,
     ) -> NotionDocumentProjectionReceiptV1:
         if installation.source_type != "notion":
             raise ValueError("Notion page ingestion requires a Notion installation")
@@ -70,6 +70,19 @@ class NotionPageIngestionService:
             objects=self.objects,
             authority=trusted,
             page_id=canonical_page_id,
+        )
+        document_key = f"notion:page:{canonical_page_id}"
+        lineage = self.evidence.current_document_lineage(
+            trusted.tenant_id,
+            trusted.source_instance_id,
+            document_key,
+        )
+        predecessor_revision_key = (
+            None
+            if lineage is None
+            else lineage.predecessor_revision_key
+            if lineage.current_revision_key == prepared.inventory.revision_key
+            else lineage.current_revision_key
         )
         opening, blocks, closing = prepared.document_pages()
         adaptation = adapt_notion_document_capture_v1(

@@ -10,6 +10,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentRouteEvent,
@@ -620,6 +621,21 @@ class EvidenceLedger:
             source_instance_id,
             document_key,
             revision_key,
+        )
+
+    def current_document_lineage(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+    ) -> DocumentHeadLineage | None:
+        from fyralis.evidence.document_store import current_document_lineage
+
+        return current_document_lineage(
+            self._connect,
+            tenant_id,
+            source_instance_id,
+            document_key,
         )
 
     def current_document_keys_by_attribute(

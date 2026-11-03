@@ -23,9 +23,10 @@ dated journey entries are append-only and preserve what happened, including mist
   under current installation authority without scanning unrelated or older family history.
   A local application service now composes that page interval through exact raw replay, the existing
   page/attachment adapter and the existing aggregate Evidence/Object transaction with a
-  content-derived command ID. First-revision projection and exact replay pass. Current-predecessor
-  selection for updates, data-source window composition, source-row admission and deployed
-  composition remain absent.
+  content-derived command ID. A content-free tenant-scoped Evidence lineage read now derives no
+  predecessor for a first revision, the stored original predecessor for exact replay and the
+  current head for a newer revision. First/update/replay projection passes. Data-source window
+  composition, source-row admission and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26077,3 +26078,32 @@ The service and databases were removed. Ruff, strict mypy over 375 source files,
 public contracts and diff checks pass. No provider credential, external service, model or production
 infrastructure was used. `learnings.md` is unchanged because this boundary composes existing proven
 authorities without introducing a new reusable rule.
+
+## 2026-11-03 — Notion page updates derive predecessor lineage from durable Evidence state
+
+The page-ingestion service no longer accepts a caller-selected predecessor. A new content-free
+Evidence writer read returns the current document revision and that revision's stored predecessor.
+The service uses no predecessor for an absent head, the stored predecessor when replaying the same
+revision and the current revision when projecting a newer one. The document transaction remains the
+race authority: concurrent head movement still rejects and a retry rereads lineage.
+
+Lifecycle accounting:
+
+- Added: `DocumentHeadLineage`, one tenant/source/document-key lookup, automatic page predecessor
+  derivation and first/replay/update/replay plus cross-tenant tests.
+- Modified: the trusted document-writer protocol, Evidence ledger, public contract snapshot, Notion
+  page composition and C17 execution/current-position records.
+- Superseded: caller-supplied Notion page predecessors in the current V3 composition path.
+- Preserved: document revision/head schema, aggregate locking and conflicts, immutable revisions,
+  route-pending behavior, acquisition/raw custody, Objects, migrations and historical receipts.
+- Retired or deleted: the `predecessor_revision_key` service input; no compatibility overload remains.
+- No change: provider behavior, data-source rows, access reconciliation, route release, deployment,
+  models or Think.
+- Remaining: compose data-source rows through equivalent source-native fences, then admit the
+  complete Notion source row.
+
+A fresh disposable pgvector/PostgreSQL service runs 183 Notion and Evidence regressions with two
+explicit skips: representative Notion database load and external spammer E2E. All 183 pass; the
+service and databases are removed. Ruff, strict mypy over 375 source files, architecture, the
+reviewed public contract snapshot and diff checks pass. No provider credential, model or production
+infrastructure was used.

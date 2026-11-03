@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,7 +29,7 @@ from fyralis.evidence import (
     RevisionCapability,
     SourceDescriptor,
 )
-from fyralis.foundation import AccessLabel, FrozenClock, PrincipalContext, PrincipalId
+from fyralis.foundation import AccessLabel, FrozenClock, PrincipalContext, PrincipalId, TenantId
 from fyralis.objects import ObjectRegistry
 
 FIXTURES = Path(__file__).parents[1] / "connectors" / "fixtures" / "notion" / "trial_v1"
@@ -83,12 +84,13 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
 
     def capture(
         resource_id: str,
-        fixture: str,
+        fixture: str | None,
         resource_kind: str,
         *,
         index: int,
         cursor_after: str | None = None,
         complete: bool = True,
+        raw_override: bytes | None = None,
     ) -> None:
         observed_at = NOW + timedelta(microseconds=index)
         lease = state.acquire_next_lease(
@@ -98,7 +100,11 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
             ttl=timedelta(minutes=1),
             resource_id=resource_id,
         )
-        raw = (FIXTURES / fixture).read_bytes()
+        if raw_override is None:
+            assert fixture is not None
+            raw = (FIXTURES / fixture).read_bytes()
+        else:
+            raw = raw_override
         capture_and_advance_raw_page_v3(
             state,
             installation,
@@ -173,6 +179,7 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
     service = NotionPageIngestionService(
         acquisition=state,
         objects=objects,
+        evidence=evidence,
         projection=NotionDocumentProjectionService(
             evidence,
             ObjectRegistry(
@@ -195,7 +202,6 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         page_id="page-root",
         entitlement=entitlement,
         principal=principal,
-        predecessor_revision_key=None,
     )
     replay = service.project_latest(
         installation=installation,
@@ -203,7 +209,6 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         page_id="page-root",
         entitlement=entitlement,
         principal=principal,
-        predecessor_revision_key=None,
     )
 
     assert replay == first
@@ -214,3 +219,89 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
     )
     assert manifest is not None
     assert manifest.revision_key == "2026-09-01T00:00:00.000000+00:00"
+    first_lineage = evidence.current_document_lineage(
+        tenant, authority.source_instance_id, "notion:page:page-root"
+    )
+    assert first_lineage is not None
+    assert first_lineage.current_revision_key == "2026-09-01T00:00:00.000000+00:00"
+    assert first_lineage.predecessor_revision_key is None
+    assert (
+        evidence.current_document_lineage(
+            TenantId("tenant-other"),
+            authority.source_instance_id,
+            "notion:page:page-root",
+        )
+        is None
+    )
+
+    changed_metadata = json.loads((FIXTURES / "page.json").read_bytes())
+    changed_metadata["last_edited_time"] = "2026-11-04T00:00:00.000Z"
+    changed_raw = json.dumps(changed_metadata, sort_keys=True, separators=(",", ":")).encode()
+    capture(
+        "page/page-root/metadata",
+        None,
+        "notion_page_metadata",
+        index=5,
+        raw_override=changed_raw,
+    )
+    capture(
+        "page/page-root/depth/1/block/page-root",
+        "blocks_page_1.json",
+        "notion_block_children",
+        index=6,
+        cursor_after="blocks-next",
+        complete=False,
+    )
+    capture(
+        "page/page-root/depth/1/block/page-root",
+        "blocks_page_2.json",
+        "notion_block_children",
+        index=7,
+    )
+    capture(
+        "page/page-root/depth/2/block/block-child",
+        "nested_blocks.json",
+        "notion_block_children",
+        index=8,
+    )
+    capture(
+        "page/page-root/metadata",
+        None,
+        "notion_page_metadata",
+        index=9,
+        raw_override=changed_raw,
+    )
+    changed_entitlement = entitlement.model_copy(
+        update={
+            "source_acl_version": "notion-page-root-acl-v2",
+            "observed_at": datetime(2026, 11, 5, tzinfo=UTC),
+        }
+    )
+
+    updated = service.project_latest(
+        installation=installation,
+        authority=authority,
+        page_id="page-root",
+        entitlement=changed_entitlement,
+        principal=principal,
+    )
+    updated_replay = service.project_latest(
+        installation=installation,
+        authority=authority,
+        page_id="page-root",
+        entitlement=changed_entitlement,
+        principal=principal,
+    )
+
+    assert updated_replay == updated
+    updated_manifest = evidence.document_manifest(
+        tenant, authority.source_instance_id, "notion:page:page-root", principal
+    )
+    assert updated_manifest is not None
+    assert updated_manifest.revision_key == "2026-11-04T00:00:00.000000+00:00"
+    updated_lineage = evidence.current_document_lineage(
+        tenant, authority.source_instance_id, "notion:page:page-root"
+    )
+    assert updated_lineage is not None
+    assert updated_lineage.current_revision_key == "2026-11-04T00:00:00.000000+00:00"
+    assert updated_lineage.predecessor_revision_key == "2026-09-01T00:00:00.000000+00:00"

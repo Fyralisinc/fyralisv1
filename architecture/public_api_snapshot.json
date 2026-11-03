@@ -45074,6 +45074,47 @@
       "committed_at"
     ]
   },
+  "fyralis.evidence.document_types.DocumentHeadLineage": {
+    "additionalProperties": false,
+    "properties": {
+      "current_revision_key": {
+        "minLength": 1,
+        "title": "Current Revision Key",
+        "type": "string"
+      },
+      "document_key": {
+        "minLength": 1,
+        "title": "Document Key",
+        "type": "string"
+      },
+      "predecessor_revision_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Predecessor Revision Key"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "document_key",
+      "current_revision_key"
+    ]
+  },
   "fyralis.evidence.document_types.DocumentIngestReceipt": {
     "$defs": {
       "AccessLabel": {

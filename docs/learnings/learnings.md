@@ -8060,3 +8060,13 @@ historical snapshot is evidence, not proof that it is still the current projecti
 Future guardrail: define the source-native latest fence first, then validate exactly that interval.
 If it is incomplete or conflicting, fail closed and wait for new custody; never scan backward until
 an aggregate passes merely to keep the pipeline moving.
+
+## LRN-20261103-INGESTION-212 — Exact revision replay needs the original predecessor
+
+The current document head is the correct predecessor for a genuinely newer total-order revision,
+but not for replay of that same current revision. Replacing its immutable original predecessor with
+itself changes request bytes and turns a safe retry into a conflict.
+
+Future guardrail: read both the current revision and its stored predecessor from the canonical head
+authority. Reuse the stored predecessor for same-revision replay, use the current revision only for
+a different successor and keep the locked commit as the final race check.

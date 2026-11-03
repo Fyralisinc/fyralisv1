@@ -241,6 +241,14 @@ class DocumentManifest(Contract):
     sections: tuple[DocumentManifestSection, ...]
 
 
+class DocumentHeadLineage(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    document_key: NonEmpty
+    current_revision_key: NonEmpty
+    predecessor_revision_key: str | None = None
+
+
 class DocumentCitationMetadata(Contract):
     evidence_id: EvidenceId
     document_key: NonEmpty

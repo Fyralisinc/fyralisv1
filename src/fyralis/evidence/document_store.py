@@ -20,6 +20,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentManifestSection,
@@ -785,6 +786,47 @@ def prior_document_sections(
             )
             for row in cursor.fetchall()
         )
+
+
+def current_document_lineage(
+    connect: ConnectionFactory,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+) -> DocumentHeadLineage | None:
+    """Read only the current revision linkage needed by a trusted document writer."""
+
+    if not document_key.strip():
+        raise ValueError("document key cannot be blank")
+    with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            """
+            SELECT head.current_revision_key, revision.predecessor_revision_key
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revisions AS revision
+              ON revision.tenant_id = head.tenant_id
+             AND revision.source_instance_id = head.source_instance_id
+             AND revision.document_key = head.document_key
+             AND revision.revision_key = head.current_revision_key
+            WHERE head.tenant_id = %s AND head.source_instance_id = %s
+              AND head.document_key = %s
+            """,
+            (str(tenant_id), str(source_instance_id), document_key),
+        )
+        row = cursor.fetchone()
+    if row is None:
+        return None
+    return DocumentHeadLineage(
+        tenant_id=tenant_id,
+        source_instance_id=source_instance_id,
+        document_key=document_key,
+        current_revision_key=str(row["current_revision_key"]),
+        predecessor_revision_key=(
+            str(row["predecessor_revision_key"])
+            if row["predecessor_revision_key"] is not None
+            else None
+        ),
+    )
 
 
 def current_document_keys_by_attribute(

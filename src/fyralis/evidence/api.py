@@ -5,6 +5,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentRouteEvent,
@@ -77,6 +78,13 @@ class DocumentEvidenceWriter(Protocol):
         document_key: str,
         revision_key: str | None,
     ) -> tuple[PriorDocumentSection, ...]: ...
+
+    def current_document_lineage(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+    ) -> DocumentHeadLineage | None: ...
 
 
 class DocumentCatalog(Protocol):

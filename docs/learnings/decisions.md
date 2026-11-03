@@ -13677,3 +13677,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: a fresh PostgreSQL integration captures metadata, multi-page root blocks, nested blocks
   and closing metadata into V3 custody, then projects once and replays to the same receipt and
   visible manifest. The complete 120-test Notion selection passes with two explicit skips.
+
+## DEC-20261103-529 — Derive page revision lineage from the current Evidence head
+
+- Status: accepted for the provider-free C17-backbone-notion-page-lineage-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Data-source composition,
+  source admission, deployment and Think remain unapproved.
+- Context: accepting a predecessor from a caller let orchestration choose document history. Simply
+  using the current head also breaks exact replay: a revision's immutable original predecessor is
+  not itself. Visibility-filtered manifests cannot supply lineage when a retained document is
+  currently unavailable but a later complete restoration may be valid.
+- Decision: expose one content-free trusted-writer lookup for current revision plus its stored
+  predecessor. For an absent head use `None`; for exact current-revision replay reuse the stored
+  predecessor; for a different new revision use the current head. Let the existing locked document
+  transition remain the concurrency authority.
+- Consequences: first projection, update and restart replay no longer trust caller lineage and keep
+  immutable request bytes stable. The read does not expose content or bypass entitlements, and a
+  stale concurrent decision still fails safely at commit.
+- Evidence: database-backed tests prove first/replay/update/replay, exact stored predecessor and
+  cross-tenant `None`; 183 Notion/Evidence regressions pass with two explicit skips.
