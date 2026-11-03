@@ -13129,3 +13129,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: immutable dashboard/query fixtures plus deterministic extraction, secret/variable/
   arbitrary-query rejection, exact graph-edge, stale-head/audience, byte/window/cardinality/point,
   malformed-response, changed-snapshot and custody-receipt tests.
+
+## DEC-20261103-503 — Receipt telemetry only after both exact objects and share replay claims across workers
+
+- Status: accepted for GF9a-local under the requesting project/change owner's standing
+  authorization to continue the accepted Grafana plan on 2026-11-03. Governed worker composition,
+  load qualification, provider access, production operation, model egress and Think remain later
+  gates.
+- Context: GF8b's custody port did not survive process restart, while GF2's in-process webhook guard
+  could not reject an alternate delivery identity across workers. A telemetry response also cannot
+  be treated as durably paired with its request when only one immutable object write succeeded.
+- Decision: store one atomic PostgreSQL replay claim per exact installation generation and signed
+  payload digest; an exact original delivery identity is idempotent and every alternate identity is
+  rejected. Store exact telemetry request and response bytes through deterministic `raw/v2` object
+  keys, then write the tenant-bound PostgreSQL pair receipt only after both exact object receipts
+  match. Revalidate current Grafana authority before object creation and again while committing the
+  receipt. Retain replay claims rather than expiring them earlier than the provider replay window.
+- Consequences: workers and restarts share one replay decision. A partial telemetry object failure
+  may leave one harmless immutable orphan, never an authoritative snapshot; retry reuses it and
+  completes the pair. PostgreSQL contains digests and references, not telemetry payload bytes. GF9b
+  must select and grant the deployed runtime database role when it composes the worker.
+- Evidence: disposable-PostgreSQL concurrency, restart, alternate-delivery, generation-fence,
+  exact-byte replay, changed-response and partial-write recovery tests plus migration/RLS/release
+  bundle checks.

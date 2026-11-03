@@ -434,9 +434,16 @@ unbound variables, verifies the exact current dashboard head and audience again 
 applies fixed time, response-byte, series, point and concurrency ceilings. Exact canonical request
 and response bytes pass through a custody port before response parsing. Malformed or over-limit
 responses expose no partial series. The resulting typed snapshot carries Evidence lineage and
-digests but is retrieval context, not canonical Evidence and not a Think trigger. GF9 still owns
-durable deployed custody, worker composition and the connection from a GF8a trusted result; no
-model-facing query tool or Think wiring exists in GF8b.
+digests but is retrieval context, not canonical Evidence and not a Think trigger.
+
+GF9a-local implements the durable provider-free custody boundary. A PostgreSQL replay claim binds
+one signed webhook payload to its first exact delivery identity across workers and restarts; only
+that identity may retry. Exact telemetry request and response bytes are placed independently into
+the existing immutable raw-object port, and PostgreSQL records the tenant/installation-bound pair
+only after both objects succeed. A failed second write therefore leaves no authoritative pair
+receipt, while an exact retry reuses the first immutable object. GF9b still owns governed worker
+composition and the connection from a GF8a trusted result; GF9c owns representative load proof.
+No model-facing query tool or Think wiring exists.
 
 ### 9.2 Qualified query kinds
 
@@ -681,6 +688,7 @@ src/fyralis/connectors/grafana/
   lifecycle.py      occurrence/configuration/access head transitions
   context_map.py    deterministic operational node/edge manifest
   telemetry.py      typed bounded query requests/results; introduced only at GF8
+  durability.py     shared webhook replay claims and exact telemetry object-pair receipts
   governed.py       shared acquisition/custody composition
 ```
 
@@ -800,7 +808,9 @@ production capacity.
 | GF8a-local — implemented | Trusted retrieval request and exact config/runbook context | Strict Evidence-ID-only internal request; current visibility and authority derive exact origin before authorized traversal; inert credential-free runbook coordinates only; no model wiring or query execution |
 | GF8b-local — implemented | Disabled-by-default bounded Prometheus/Mimir query profile | Typed secret-reviewed static saved queries, exact query/data-source context edges, current-head/audience revalidation, time/cardinality/point/byte/concurrency ceilings, exact request/response custody port and no Evidence/Think trigger |
 | GF8c-later | Individually justified Loki, Tempo or additional data-source profiles | Separate redaction/access/load gates for each current product need; not required for GF8b |
-| GF9-local | Governed provider-free worker, recovery and representative load | End-to-end raw-to-authorized Evidence plus context retrieval, content-free load receipt and zero accidental Think/model calls |
+| GF9a-local — implemented | Durable shared replay and telemetry snapshot custody | Cross-worker/restart webhook claim; exact request/response object pair is receipted only after both immutable writes; current authority and tenant RLS fail closed |
+| GF9b-local | Governed provider-free worker and restart recovery | Existing acquisition, custody, normalization, Evidence, authorization, lifecycle, context and telemetry components compose through one recovery-tested worker; no model/Think |
+| GF9c-local | Representative provider-free storm/load proof | Content-free load receipt covering alert/config/annotation storm, bounded query work and zero accidental Think/model calls |
 | GF-live-runner | Protected one-command bounded live capture and provider-off replay | Exact selected installation capture, seal, replay and content-free receipt; no production/Think claim |
 | GF-live | Approved live Grafana shadow | Exact edition/version/org, folders/rules/dashboards, webhook, history capability, quotas, permissions and query profiles; Think off |
 | GF-think | Separately approved bounded quality comparison | Exact Evidence/query scope, model/egress/cost cap and before/after retrieval quality |
@@ -808,6 +818,10 @@ production capacity.
 Every boundary is one reviewable local commit. Tests precede the smallest code. No later boundary is
 pulled forward because its file is nearby. In particular, GF1 must not create speculative graph,
 telemetry, incident, SLO or model infrastructure.
+
+GF9 is complete only when GF9a, GF9b and GF9c all pass. The split narrows review and recovery proof;
+it does not weaken the original GF9 gate or authorize live provider access, production deployment,
+model egress or Think.
 
 ## 18. Accepted local defaults; external gates remain
 

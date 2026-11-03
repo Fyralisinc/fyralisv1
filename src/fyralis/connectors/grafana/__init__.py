@@ -14,6 +14,10 @@ from fyralis.connectors.grafana.custody import (
     capture_grafana_raw_page_v1,
     capture_grafana_webhook_v1,
 )
+from fyralis.connectors.grafana.durability import (
+    PostgresGrafanaTelemetryCustody,
+    PostgresGrafanaWebhookReplayGuard,
+)
 from fyralis.connectors.grafana.errors import (
     GrafanaAccessOrExistenceUnknown,
     GrafanaAcquisitionError,
@@ -147,6 +151,8 @@ __all__ = [
     "GrafanaWebhookReplayGuard",
     "InMemoryGrafanaWebhookReplayGuard",
     "PostgresGrafanaLifecycleState",
+    "PostgresGrafanaTelemetryCustody",
+    "PostgresGrafanaWebhookReplayGuard",
     "build_grafana_context_manifest_v1",
     "capture_grafana_raw_page_v1",
     "capture_grafana_webhook_v1",

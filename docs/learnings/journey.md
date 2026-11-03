@@ -6,7 +6,8 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- Grafana GF1–GF8a-local now bind one disabled-by-default installation to an exact organization,
+- Grafana GF1–GF8b-local plus GF9a-local now bind one disabled-by-default installation to an exact
+  organization,
   API profile, selected configuration and annotation scopes, plus an optional exact-body signed
   webhook. Provider-free tests prove Grafana's documented timestamp-prefixed HMAC, freshness,
   in-process and durable raw-custody replay rejection, complete grouped-delivery preservation,
@@ -24,13 +25,17 @@ dated journey entries are append-only and preserve what happened, including mist
   custodied annotation/configuration polls, keep resolution terminal, preserve exact moves and
   deletions, and leave ambiguous absence inert. A deterministic typed context manifest now binds
   lifecycle-verified folder, dashboard and alert-rule heads to authority-bound raw-custody
-  references and explicit configured audiences. It derives only exact folder containment and
-  rule-to-dashboard/panel-coordinate links, then filters access before bounded traversal. Query
-  bodies, data sources, saved-query execution, deployed workers, provider access and Think remain
-  absent. Trusted application code can now accept only already-resolved visible Evidence IDs,
+  references and explicit configured audiences. It derives exact folder containment,
+  rule-to-dashboard/panel coordinates and typed saved-query/data-source-use links, then filters
+  access before bounded traversal. Trusted application code can now accept only already-resolved
+  visible Evidence IDs,
   verify their immutable authority fence, derive the exact map origin without caller-selected
   provider coordinates and return access-filtered configuration plus inert credential-free
-  runbook coordinates. No model tool or Think wiring exists.
+  runbook coordinates. Static Prometheus/Mimir queries are disabled by default, revalidate current
+  resource/audience authority and enforce time, byte, series, point and concurrency ceilings.
+  Shared PostgreSQL claims now reject cross-worker webhook replay, and exact telemetry request and
+  response objects receive a durable pair receipt only after both immutable writes. Governed
+  workers, provider access, model tools and Think wiring remain absent.
 - Fireflies now has a protected one-command live-qualification runner around its existing strict
   GraphQL and meeting-dossier contracts. It verifies the configured principal, captures bounded
   transcript-index pages and individual transcripts into exact restartable local custody, seals
@@ -25120,3 +25125,43 @@ against disposable pgvector PostgreSQL with no skips. Repository Ruff checks, sc
 strict source typing and public-contract snapshots pass. The repository-wide format check remains
 non-green on 100 pre-existing unrelated files and is not claimed green. No live provider,
 credential, model call, migration, Evidence write or Think activation was used.
+
+## 2026-11-03 — Grafana GF9a-local makes replay and telemetry custody restart-safe
+
+GF9a replaces GF2's process-local webhook replay decision with one atomic PostgreSQL claim bound to
+the exact tenant, source, installation generation and signed payload. Concurrent workers can accept
+only one delivery identity; an exact original retry is idempotent after restart and a substituted
+identity fails closed. Claims are retained rather than expiring before the configured replay window.
+
+GF8b telemetry custody now derives deterministic tenant/authority-bound `raw/v2` keys for the exact
+request and response. It validates both immutable object receipts before committing one PostgreSQL
+pair receipt, and fences current installation authority both before object creation and at receipt
+commit. A failed second object write leaves no authoritative database snapshot; exact retry safely
+reuses the first object. PostgreSQL stores only digests and object references. Telemetry remains
+retrieval context and creates no Evidence, route, model call or Think work.
+
+Lifecycle accounting:
+
+- Added: shared replay and telemetry custody adapters, two tenant-RLS PostgreSQL tables, concurrency,
+  restart, authority-drift and partial-write recovery tests, and the GF9a plan/decision record.
+- Modified: connector exports, migration manifest, release migration hash lock and expected bundle
+  count. The lock now also includes the already-preserved GF6 lifecycle migrations that had entered
+  the manifest without advancing the release snapshot.
+- Superseded: the process-local replay guard and in-memory telemetry custody are no longer sufficient
+  for governed composition. They remain deliberately available as provider-free unit-test ports;
+  no runtime dual-write or compatibility route was added.
+- Retired or deleted: nothing. Historical migrations, custody objects and receipts remain immutable.
+- Preserved: raw S3/Kafka custody contracts, canonical Evidence and digest semantics, authorization,
+  lifecycle heads, context manifest, batching, every other connector and Think.
+- No change: dependencies, provider credentials/access, production deployment, model prompts or
+  production claims.
+- Remaining: GF9b must choose the deployed runtime database role, grant only its required tables and
+  compose recovery-tested acquisition-to-context work. GF9c must prove representative storm/load
+  behavior and zero accidental model/Think work. GF9 remains open until both pass.
+
+Validation: focused GF9a tests pass against disposable PostgreSQL with no skips, including a real
+two-worker replay race and restart. Migration/RLS, release-bundle, database-role policy, Grafana,
+architecture and public-contract checks pass; Ruff, scoped formatting and strict source mypy pass.
+The repository-wide pre-existing formatting baseline remains non-green on the same 100 unrelated
+files and is not claimed green. No provider, credential, production deployment, model call,
+Evidence write or Think activation was used.

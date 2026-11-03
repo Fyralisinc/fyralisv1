@@ -459,6 +459,12 @@ retention at least equal to the configured replay window. Add it only with the G
 The owner is the Grafana runtime/composition boundary; closure requires a cross-process restart test
 showing one accepted delivery, exact retry idempotence and alternate-ID replay rejection. Do not
 treat Kafka deduplication as signature replay protection.
+
+GF9a-local closed the shared replay adapter on 2026-11-03 with an atomic PostgreSQL claim,
+cross-worker concurrency and restart proof. Exact original retries remain idempotent and alternate
+delivery identities fail closed. The historical GF2 limitation above remains accurate; GF9b still
+owns deployed worker composition and runtime-role grants, while GF9c owns representative load.
+
 Learned-belief persistence on this particular demo corpus remains a separate quality question, not
 unfinished plumbing: the observed frontier lacked the outcome histories needed to support a write.
 
@@ -472,3 +478,9 @@ governed worker, trusted GF8a-to-GF8b composition, restart proof and representat
 Tempo, variables and other plugin profiles remain GF8c work only when a concrete need justifies
 them. The owner is the Grafana runtime/composition boundary; closure requires durable restart proof
 with no Evidence write or Think trigger from telemetry snapshots.
+
+GF9a-local closed the durable custody-adapter and restart portion on 2026-11-03. Exact telemetry
+request and response bytes now use the immutable raw-object port and receive a PostgreSQL pair
+receipt only after both writes. GF9b still owns the governed GF8a-to-GF8b worker and explicit
+runtime-role policy; GF9c still owns representative load and zero-model/Think proof. The broader
+GF9 gate therefore remains open.

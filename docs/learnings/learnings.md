@@ -7888,3 +7888,14 @@ Future guardrail: bind each executable saved query to the exact current resource
 collection revision, then reload both the lifecycle head and current audience immediately before
 execution. Treat exact request/response custody as preceding semantic parsing, and expose no partial
 result when schema or resource ceilings fail.
+
+## LRN-20261103-INGESTION-196 — A two-object snapshot is not durable after its first write
+
+Request and response objects are individually immutable, but a request object alone does not prove
+that its provider response was captured. Writing the database receipt before both objects succeed
+would make recovery expose a snapshot that cannot be replayed exactly.
+
+Future guardrail: derive deterministic keys for both sides, validate each exact object receipt, and
+commit the authoritative pair only afterward under the current installation authority. Treat a
+single object left by failure as an unreferenced retryable orphan, not as a snapshot or corruption;
+an exact retry must reuse it safely.
