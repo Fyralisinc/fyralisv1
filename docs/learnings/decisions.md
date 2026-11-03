@@ -13931,3 +13931,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: tests cover absence, exact aggregate selection, empty/abbreviated/case/whitespace
   rejection, secret-rejecting environment access and selected-only factory construction. Existing
   concrete runtime, role lifecycle, architecture and release tests remain green.
+
+## DEC-20261103-540 — Bind aggregate dependencies through credential-free exact configuration
+
+- Status: accepted for the provider-free C17-backbone-notion-runtime-env-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. CLI/Helm activation,
+  live Notion and production infrastructure remain unapproved.
+- Context: the selected aggregate factory needs Kafka, raw S3 and PostgreSQL coordinates, but secret
+  values must not enter typed configuration, logs or disabled-role validation. Local plaintext
+  Kafka and HTTP S3 are useful for disposable qualification but must not become remote defaults.
+- Decision: load exact credential-free raw-Kafka, raw-S3, consumer-group and database-timeout
+  environment values only for an enabled aggregate role. Default Kafka to SSL and require explicit
+  opt-in plus loopback endpoints for plaintext. Default S3 to secure transport and require explicit
+  opt-in for HTTP. Resolve the raw-transport password and database URL only through lazy callbacks
+  passed to the existing concrete factory. A disabled role returns before dependency configuration
+  or secret access.
+- Consequences: the complete aggregate dependency graph can be constructed from a deployment-neutral
+  environment without copying credentials into contracts. Cloud SDK credentials remain on the
+  standard provider chain. Configuration mistakes fail before resource construction; CLI/Helm must
+  later expose these exact names and preserve disabled defaults rather than invent another schema.
+- Evidence: tests prove exact secure configuration bytes, required/canonical value rejection,
+  loopback-only plaintext opt-in, disabled-without-config behavior, lazy synthetic secret binding
+  and unchanged environment/config forwarding into the qualified concrete factory.

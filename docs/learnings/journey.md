@@ -67,7 +67,9 @@ dated journey entries are append-only and preserve what happened, including mist
   and constructs Notion aggregate only as an independently supervised workload; the two polling
   loops are never multiplexed. A secret-free exact environment setting now chooses that workload;
   absence preserves normalized delivery and malformed values fail before resource construction.
-  CLI/Helm binding remains absent.
+  The enabled aggregate path now loads exact non-secret Kafka/S3 coordinates and lazy database/raw-
+  transport secret callbacks, while a disabled role needs none of them. CLI/Helm binding remains
+  absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26565,3 +26567,34 @@ The 43-test selection, concrete-runtime, lifecycle and worker-composition select
 architecture, contract, role and release selection pass. Affected-file Ruff and strict mypy over
 382 source files pass. `todo.md` and `learnings.md` are unchanged because no deferral or reusable
 lesson changed.
+
+## 2026-11-03 — Notion aggregate gained strict environment dependency binding
+
+The selected aggregate workload can now build its already-qualified concrete process from exact
+credential-free environment values. Kafka defaults to SSL; plaintext requires an explicit local
+opt-in and loopback endpoint. S3 defaults to secure transport and retains the existing explicit
+HTTP opt-in, addressing, encryption and KMS validation. Consumer identity and PostgreSQL timeout
+are bounded by their existing contracts. Raw-transport and database credentials remain lazy
+callbacks and never enter the typed configuration. Disabled roles return before any of these
+values or secrets are required.
+
+Lifecycle accounting:
+
+- Added: one Notion aggregate environment loader/composer and focused secure-default, exact-value,
+  missing-field, plaintext-fence, disabled-role and lazy-secret tests.
+- Modified: the C17 plan and current-position record now describe the complete selected dependency
+  binding.
+- Superseded: manual construction of `NotionAggregateRuntimeConfigV1` at the environment boundary.
+  Direct typed construction remains the lower-level test and application seam.
+- Preserved: workload selection, concrete Kafka/S3/PostgreSQL factory, source authority,
+  authorization, canonical projection, disabled defaults, migrations and receipts.
+- Retired or deleted: nothing; no alternate configuration schema or embedded secret field exists.
+- No change: CLI/Helm, live providers, credentials themselves, ACL sync, route release, models or
+  Think.
+- Remaining: bind the already-complete configured selector to a local command/process lifecycle,
+  then qualify deployment rendering separately without weakening external production gates.
+
+The affected 137-test runtime, selection, worker, architecture, role and release set passes 136
+with one explicit external Kafka/S3 integration skip. Affected-file Ruff and strict mypy over 383
+source files pass. `todo.md` and `learnings.md` are unchanged because no deferral or reusable lesson
+changed.
