@@ -15,6 +15,7 @@ from fyralis.connectors import (
     GrafanaInstallationConfigV1,
     GrafanaLifecycleStateV1,
     GrafanaOperationalResourceRevisionV1,
+    GrafanaSavedQueryTemplateV1,
     build_grafana_context_manifest_v1,
     grafana_authority_digest_v1,
     retrieve_grafana_context_v1,
@@ -84,6 +85,7 @@ class GrafanaTrustedContextResolverV1:
         resources: tuple[GrafanaOperationalResourceRevisionV1, ...],
         lifecycle_heads: tuple[GrafanaLifecycleStateV1, ...],
         custody_references: tuple[GrafanaContextCustodyReferenceV1, ...],
+        query_templates: tuple[GrafanaSavedQueryTemplateV1, ...] = (),
         principal: PrincipalContext,
         need: GrafanaContextNeedV1,
     ) -> GrafanaTrustedContextResultV1:
@@ -114,7 +116,11 @@ class GrafanaTrustedContextResolverV1:
             evidence_inputs.append((evidence_id, attributes))
 
         manifest = build_grafana_context_manifest_v1(
-            config, resources, lifecycle_heads, custody_references
+            config,
+            resources,
+            lifecycle_heads,
+            custody_references,
+            query_templates,
         )
         nodes = {(node.kind.value, node.resource_uid): node for node in manifest.nodes}
         origins: list[GrafanaContextOriginV1] = []

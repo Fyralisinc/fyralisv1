@@ -25078,3 +25078,45 @@ Lifecycle accounting:
 Validation: focused GF8a plus all Grafana connector/app/adapter and architecture tests pass against
 disposable pgvector PostgreSQL with no skips. Ruff, strict source mypy and public-contract checks
 pass. No provider, credential, model call, migration or Think activation was used.
+
+## 2026-11-03 — Grafana GF8b-local adds disabled bounded saved-query telemetry context
+
+GF8b extracts only static Prometheus/Mimir expressions from a secret-reviewed custodied dashboard
+revision. The template retains exact dashboard, panel, reference, data-source, lifecycle, custody,
+authority and audience facts. The existing operational manifest now emits query-template and
+query-scoped data-source-use nodes plus exact panel relationships from those typed facts; it still
+infers nothing from opaque digests.
+
+The executor is disabled by default and accepts no query text. Before a request it revalidates the
+installation, exact active dashboard head, configured dashboard audience, allowed data source,
+principal compartments, Evidence lineage and trusted time window. It applies response-byte,
+series, point and nonblocking concurrency ceilings. Exact canonical request and provider response
+bytes pass through a custody port before parsing. Malformed or over-limit responses are parked with
+no partial series, and changed result bytes produce a distinct snapshot digest. The typed snapshot
+is retrieval context only; it writes no Evidence and triggers no Think work.
+
+Lifecycle accounting:
+
+- Added: typed data-source policy, saved-query template, query window, metric series, custody
+  receipt and telemetry snapshot contracts; static query extraction; disabled bounded executor;
+  immutable fixtures and focused provider-free tests.
+- Modified: the shared HTTP client exposes exact bounded POST response bytes; the GF7 manifest and
+  GF8a resolver can include typed query/data-source relationships; Grafana/public exports and
+  governing records include GF8b.
+- Superseded: GF7's deliberate query-level omission. The original folder/dashboard/rule manifest
+  remains the sole context architecture and is extended rather than duplicated.
+- Retired or deleted: no runtime path, schema or historical artifact. No compatibility path,
+  arbitrary-query route or alternate graph was introduced.
+- Preserved: canonical Evidence and digest semantics, authorization/lifecycle persistence,
+  downstream batching, every other connector, migrations, model behavior and Think.
+- No change: dependencies, database schema, provider credentials/access, deployed configuration,
+  production custody, workers, model prompts or production claims.
+- Remaining: GF9 owns the durable custody adapter, governed GF8a-to-GF8b worker composition,
+  restart/recovery and representative load. GF8c profiles remain need-driven; live access and any
+  model-quality run retain separate authority gates.
+
+Validation: focused telemetry/context tests and the full Grafana/architecture regression set pass
+against disposable pgvector PostgreSQL with no skips. Repository Ruff checks, scoped formatting,
+strict source typing and public-contract snapshots pass. The repository-wide format check remains
+non-green on 100 pre-existing unrelated files and is not claimed green. No live provider,
+credential, model call, migration, Evidence write or Think activation was used.

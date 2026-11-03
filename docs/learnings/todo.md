@@ -462,12 +462,13 @@ treat Kafka deduplication as signature replay protection.
 Learned-belief persistence on this particular demo corpus remains a separate quality question, not
 unfinished plumbing: the observed frontier lacked the outcome histories needed to support a write.
 
-### 2026-11-03 — Grafana query-level context remains GF8b work
+### 2026-11-03 — Grafana query-level context contract is complete; deployed custody remains GF9
 
-GF7 intentionally stops at exact folder, dashboard, rule and provider panel-coordinate context.
-Current provider-free dashboard fixtures and normalized contracts do not expose typed panel query
-bodies, data-source identities or saved query templates, and the provider-detail digest cannot
-supply those facts. GF8b owns the smallest typed secret-reviewed capture extension and must prove
-query/data-source edges before enabling any saved-query telemetry. The cleanup gate is a GF8b diff
-that replaces this explicit omission with typed fixtures, redaction tests and bounded disabled
-execution; until then, no placeholder node, inferred edge or compatibility path may be added.
+GF8b closed the GF7 omission with typed secret-reviewed static Prometheus/Mimir templates, exact
+panel/query/data-source-use edges and a disabled bounded executor. No edge is inferred from the old
+opaque provider-detail digest. Exact query request/response bytes now pass through a custody port
+before parsing, but only an in-memory provider-free adapter is proven. GF9 owns the durable adapter,
+governed worker, trusted GF8a-to-GF8b composition, restart proof and representative load. Loki,
+Tempo, variables and other plugin profiles remain GF8c work only when a concrete need justifies
+them. The owner is the Grafana runtime/composition boundary; closure requires durable restart proof
+with no Evidence write or Think trigger from telemetry snapshots.

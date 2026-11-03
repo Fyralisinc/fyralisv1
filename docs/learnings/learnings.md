@@ -7877,3 +7877,14 @@ Future guardrail: resolve issued handles to canonical Evidence inside trusted ru
 Evidence through current visibility first, verify its immutable source authority, and derive every
 provider coordinate from canonical attributes. Keep limits and query templates trusted rather than
 request-selectable, and filter any related topology before traversal.
+
+## LRN-20261103-INGESTION-195 — Installation authority does not prove saved-query currency
+
+A saved dashboard query can remain installation-bound after the dashboard content, lifecycle head
+or audience changes. Checking only tenant, source and installation generation would permit stale
+query execution or retain access that was narrowed after extraction.
+
+Future guardrail: bind each executable saved query to the exact current resource content digest and
+collection revision, then reload both the lifecycle head and current audience immediately before
+execution. Treat exact request/response custody as preceding semantic parsing, and expose no partial
+result when schema or resource ceilings fail.

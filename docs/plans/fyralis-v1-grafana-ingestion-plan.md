@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-03
 - **Status:** GF0 accepted for local/provider-free implementation direction; GF1-local through
-  GF6-local implemented; provider access, context maps, telemetry query, model route and
+  GF8b-local implemented; live provider access, deployed workers, model route, Think and
   production operation remain unauthorized
 - **Target:** Grafana OSS, Grafana Enterprise and Grafana Cloud as a company operational-signal and
   bounded operational-context source
@@ -339,15 +339,17 @@ GF7 first proves one deterministic typed manifest and current head per installat
 does not introduce a generic graph database. The manifest contains stable node/edge IDs, source
 revision, semantic digest, raw-custody references and selection/access compartment.
 
-GF7-local implements that core from lifecycle-verified current folder, dashboard and alert-rule
+GF7-local implements the base core from lifecycle-verified current folder, dashboard and alert-rule
 heads. It emits exact folder containment and exact rule-to-dashboard/panel-coordinate links when
 the custodied rule annotations contain those provider IDs. Folder, dashboard and rule nodes require
 an explicit configured audience; a derived panel coordinate inherits its containing dashboard's
-compartments. Retrieval filters nodes before bounded traversal. The current provider-free
-dashboard fixtures do not contain panel definitions, query bodies or data-source inventory, so GF7
-does not manufacture panel-query, data-source or saved-query-template relationships from opaque
-detail digests. GF8b must first extend capture with a typed, secret-reviewed saved-query contract
-before those relationships or telemetry execution can exist.
+compartments. Retrieval filters nodes before bounded traversal.
+
+GF8b-local extends the same manifest only from a typed, secret-reviewed dashboard capture. Each
+qualified static Prometheus/Mimir target adds an exact query-template node and a data-source-use
+node scoped to that query, with exact panel relationships and the stricter union of dashboard and
+data-source compartments. It does not infer these facts from the old opaque digest. Scoping a
+data-source use to its query avoids sharing topology between dashboards with different audiences.
 
 A separate graph persistence schema is justified only if representative retrieval proves that the
 existing typed manifest and bounded in-memory adjacency are insufficient. This preserves the
@@ -416,7 +418,7 @@ Trusted Fyralis code then:
 
 No arbitrary model-generated PromQL, LogQL, SQL, TraceQL, URL or plugin payload is executed.
 
-GF8a-local implements steps 1–3 for configuration context only. Its strict internal request accepts
+GF8a-local implements steps 1–3 for configuration context. Its strict internal request accepts
 only one to sixteen canonical Evidence IDs after the existing runtime has resolved any issued model
 handles; it accepts no tenant, source, installation, node, query, time range or result-limit field.
 Trusted application code reads every Evidence item through current visibility, verifies its
@@ -424,7 +426,17 @@ immutable Grafana authority fence against the current installation, derives the 
 panel origin from canonical attributes and traverses the authorized GF7 manifest under a trusted
 fixed ceiling. Credential-free absolute runbook URLs may be returned as inert untrusted coordinates;
 they are never fetched, and userinfo, query strings, fragments and malformed/control-bearing URLs
-are excluded. Steps 4–10 remain GF8b work and no model/Think wiring exists in GF8a.
+are excluded.
+
+GF8b-local implements the smallest provider-free static-query core for steps 4 and 6–9. It extracts
+only exact saved Prometheus/Mimir expressions from a custodied selected dashboard, rejects all
+unbound variables, verifies the exact current dashboard head and audience again at execution, and
+applies fixed time, response-byte, series, point and concurrency ceilings. Exact canonical request
+and response bytes pass through a custody port before response parsing. Malformed or over-limit
+responses expose no partial series. The resulting typed snapshot carries Evidence lineage and
+digests but is retrieval context, not canonical Evidence and not a Think trigger. GF9 still owns
+durable deployed custody, worker composition and the connection from a GF8a trusted result; no
+model-facing query tool or Think wiring exists in GF8b.
 
 ### 9.2 Qualified query kinds
 
@@ -786,7 +798,7 @@ production capacity.
 | GF6-local — implemented | Complete alert/config/annotation lifecycle and reconciliation | Generation-fenced immutable heads retain exact webhook/poll transitions, terminal alert resolution, confirmed annotation deletion and resource moves/deletions; ambiguous absence is inert and restart replay is idempotent; no telemetry query |
 | GF7-local — implemented | Deterministic operational context map and authorized config retrieval | Lifecycle-verified folder/dashboard/rule heads, exact panel coordinates, authority-bound custody references, access-first bounded traversal and quality fixtures; no generic graph database or query inference |
 | GF8a-local — implemented | Trusted retrieval request and exact config/runbook context | Strict Evidence-ID-only internal request; current visibility and authority derive exact origin before authorized traversal; inert credential-free runbook coordinates only; no model wiring or query execution |
-| GF8b-local | Disabled-by-default bounded Prometheus/Mimir query profile | Saved-query-only execution, variable/time/cardinality/byte ceilings, exact query snapshot custody and no Evidence/Think trigger |
+| GF8b-local — implemented | Disabled-by-default bounded Prometheus/Mimir query profile | Typed secret-reviewed static saved queries, exact query/data-source context edges, current-head/audience revalidation, time/cardinality/point/byte/concurrency ceilings, exact request/response custody port and no Evidence/Think trigger |
 | GF8c-later | Individually justified Loki, Tempo or additional data-source profiles | Separate redaction/access/load gates for each current product need; not required for GF8b |
 | GF9-local | Governed provider-free worker, recovery and representative load | End-to-end raw-to-authorized Evidence plus context retrieval, content-free load receipt and zero accidental Think/model calls |
 | GF-live-runner | Protected one-command bounded live capture and provider-off replay | Exact selected installation capture, seal, replay and content-free receipt; no production/Think claim |

@@ -13,6 +13,7 @@ from fyralis.foundation import Contract, PrincipalContext, SourceInstanceId, Ten
 
 from .errors import GrafanaAcquisitionError
 from .lifecycle import GrafanaLifecycleStateV1
+from .telemetry import GrafanaSavedQueryTemplateV1
 from .types import (
     GrafanaInstallationConfigV1,
     GrafanaOperationalResourceKindV1,
@@ -28,6 +29,8 @@ class GrafanaContextNodeKindV1(StrEnum):
     DASHBOARD = "dashboard"
     FOLDER = "folder"
     PANEL = "panel"
+    QUERY_TEMPLATE = "query_template"
+    DATA_SOURCE = "data_source"
 
 
 class GrafanaContextEdgeKindV1(StrEnum):
@@ -36,6 +39,8 @@ class GrafanaContextEdgeKindV1(StrEnum):
     DASHBOARD_CONTAINS_PANEL = "dashboard_contains_panel"
     FOLDER_CONTAINS_ALERT_RULE = "folder_contains_alert_rule"
     FOLDER_CONTAINS_DASHBOARD = "folder_contains_dashboard"
+    PANEL_QUERIES_DATA_SOURCE = "panel_queries_data_source"
+    PANEL_USES_QUERY_TEMPLATE = "panel_uses_query_template"
 
 
 class GrafanaContextCustodyReferenceV1(Contract):
@@ -147,6 +152,7 @@ def build_grafana_context_manifest_v1(
     resources: tuple[GrafanaOperationalResourceRevisionV1, ...],
     lifecycle_heads: tuple[GrafanaLifecycleStateV1, ...],
     custody_references: tuple[GrafanaContextCustodyReferenceV1, ...],
+    query_templates: tuple[GrafanaSavedQueryTemplateV1, ...] = (),
 ) -> GrafanaContextManifestV1:
     """Build the exact current map; opaque provider-detail digests create no inferred edges."""
     config = GrafanaInstallationConfigV1.model_validate(
@@ -169,6 +175,10 @@ def build_grafana_context_manifest_v1(
             reference.model_dump(mode="python"), strict=True
         )
         for reference in custody_references
+    )
+    templates = tuple(
+        GrafanaSavedQueryTemplateV1.model_validate(template.model_dump(mode="python"), strict=True)
+        for template in query_templates
     )
     resource_by_key = _unique(validated_resources, lambda value: (value.kind.value, value.uid))
     head_by_key = _unique(heads, lambda value: (value.resource_kind.value, value.resource_id))
@@ -268,6 +278,115 @@ def build_grafana_context_manifest_v1(
                 nodes_by_key[key].node_id,
                 panel.node_id,
                 qualifier=panel_id,
+            )
+        )
+
+    for template in sorted(
+        templates,
+        key=lambda value: (value.dashboard_uid, value.panel_id, value.ref_id),
+    ):
+        dashboard_key = (GrafanaOperationalResourceKindV1.DASHBOARD.value, template.dashboard_uid)
+        dashboard = nodes_by_key.get(dashboard_key)
+        dashboard_head = head_by_key.get(dashboard_key)
+        if dashboard is None or dashboard_head is None:
+            raise GrafanaAcquisitionError("Grafana saved query dashboard is not current")
+        if (
+            template.tenant_id != config.tenant_id
+            or template.source_instance_id != config.source_instance_id
+            or template.connector_installation_id != config.connector_installation_id
+            or template.installation_generation != config.installation_generation
+            or template.authority_digest != authority_digest
+            or template.organization_id != config.expected_organization_id
+            or template.poll_revision != dashboard_head.collection_version
+            or template.dashboard_content_digest != dashboard_head.fact_digest
+            or not dashboard.required_compartments <= template.required_compartments
+        ):
+            raise GrafanaAcquisitionError("Grafana saved query authority is not current")
+        panel_uid = f"{template.dashboard_uid}:{template.panel_id}"
+        panel_key = (GrafanaContextNodeKindV1.PANEL.value, panel_uid)
+        panel = nodes_by_key.get(panel_key)
+        if panel is None:
+            panel = GrafanaContextNodeV1(
+                node_id=_digest(("node", authority_digest, *panel_key)),
+                kind=GrafanaContextNodeKindV1.PANEL,
+                resource_uid=panel_uid,
+                title=f"Panel {template.panel_id}",
+                collection_version=template.poll_revision,
+                revision_digest=dashboard_head.revision_digest,
+                semantic_digest=_digest(
+                    (template.dashboard_content_digest, str(template.panel_id))
+                ),
+                raw_custody_reference=template.raw_custody_reference,
+                raw_digest=template.raw_digest,
+                required_compartments=dashboard.required_compartments,
+            )
+            nodes_by_key[panel_key] = panel
+            edges.append(
+                _edge(
+                    authority_digest,
+                    GrafanaContextEdgeKindV1.DASHBOARD_CONTAINS_PANEL,
+                    dashboard.node_id,
+                    panel.node_id,
+                )
+            )
+        elif panel.required_compartments != dashboard.required_compartments:
+            raise GrafanaAcquisitionError("Grafana saved query panel audience is not current")
+
+        query_uid = f"query:{template.template_digest}"
+        query_key = (GrafanaContextNodeKindV1.QUERY_TEMPLATE.value, query_uid)
+        if query_key in nodes_by_key:
+            raise GrafanaAcquisitionError("Grafana saved query identity is duplicated")
+        query_node = GrafanaContextNodeV1(
+            node_id=_digest(("node", authority_digest, *query_key)),
+            kind=GrafanaContextNodeKindV1.QUERY_TEMPLATE,
+            resource_uid=query_uid,
+            title=f"Query {template.ref_id}",
+            collection_version=template.poll_revision,
+            revision_digest=dashboard_head.revision_digest,
+            semantic_digest=template.template_digest,
+            raw_custody_reference=template.raw_custody_reference,
+            raw_digest=template.raw_digest,
+            required_compartments=template.required_compartments,
+            annotations={"data_source_uid": template.data_source_uid},
+        )
+        nodes_by_key[query_key] = query_node
+
+        # Scope the data-source use to this template. A shared node would have to union
+        # unrelated dashboard audiences and could reveal otherwise hidden topology.
+        data_source_uid = (
+            f"data-source-use:{_digest((template.template_digest, template.data_source_uid))}"
+        )
+        data_source_key = (GrafanaContextNodeKindV1.DATA_SOURCE.value, data_source_uid)
+        data_source_node = GrafanaContextNodeV1(
+            node_id=_digest(("node", authority_digest, *data_source_key)),
+            kind=GrafanaContextNodeKindV1.DATA_SOURCE,
+            resource_uid=data_source_uid,
+            title=template.data_source_uid,
+            collection_version=template.poll_revision,
+            revision_digest=dashboard_head.revision_digest,
+            semantic_digest=_digest((template.data_source_uid, template.plugin_kind)),
+            raw_custody_reference=template.raw_custody_reference,
+            raw_digest=template.raw_digest,
+            required_compartments=template.required_compartments,
+            annotations={"plugin_kind": template.plugin_kind},
+        )
+        nodes_by_key[data_source_key] = data_source_node
+        edges.extend(
+            (
+                _edge(
+                    authority_digest,
+                    GrafanaContextEdgeKindV1.PANEL_USES_QUERY_TEMPLATE,
+                    panel.node_id,
+                    query_node.node_id,
+                    qualifier=template.ref_id,
+                ),
+                _edge(
+                    authority_digest,
+                    GrafanaContextEdgeKindV1.PANEL_QUERIES_DATA_SOURCE,
+                    panel.node_id,
+                    data_source_node.node_id,
+                    qualifier=template.data_source_uid,
+                ),
             )
         )
 

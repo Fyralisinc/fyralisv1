@@ -13106,3 +13106,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   trusted origin but must add its own typed saved-query and telemetry controls.
 - Evidence: request extra-field rejection, visible alert and annotation derivation, runbook
   sanitization, current-access denial and installation-generation authority-drift tests.
+
+## DEC-20261103-502 — Execute only current custodied static Grafana queries behind exact bounds
+
+- Status: accepted for GF8b-local under the requesting project/change owner's standing
+  authorization to continue the accepted Grafana plan on 2026-11-03. Live telemetry, deployed
+  custody/workers, model wiring, production operation and Think remain later gates.
+- Context: a selected dashboard can contain useful Prometheus expressions, but installation
+  authority alone does not prove that an extracted query or its audience is still current. A model-
+  supplied query, stale template or partially exposed oversized response would escape the trusted
+  Evidence-to-context path.
+- Decision: extract only exact static Prometheus/Mimir expressions from secret-reviewed custodied
+  selected dashboards; reject variables and unapproved data sources; represent query and scoped
+  data-source-use relationships explicitly; and revalidate the exact dashboard lifecycle head,
+  configured audience and data-source policy immediately before execution. Enforce fixed time,
+  response-byte, series, point and concurrency bounds. Pass exact request and response bytes through
+  custody before parsing, and park malformed or over-limit output without exposing partial series.
+- Consequences: GF8b supplies a disabled provider-free retrieval-context primitive, not canonical
+  Evidence or a model tool. Query result changes have distinct custody digests. GF9 must provide the
+  durable custody adapter and governed connection from GF8a; Loki, Tempo, variables and additional
+  plugins remain separate need-driven qualifications.
+- Evidence: immutable dashboard/query fixtures plus deterministic extraction, secret/variable/
+  arbitrary-query rejection, exact graph-edge, stale-head/audience, byte/window/cardinality/point,
+  malformed-response, changed-snapshot and custody-receipt tests.

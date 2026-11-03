@@ -205,6 +205,21 @@ class SourceHttpClient:
             extra_headers={"Content-Type": "application/json"},
         )
 
+    def post_json_bytes(
+        self,
+        path: str,
+        payload: Mapping[str, object],
+    ) -> SourceBinaryResponseV1:
+        """Return exact bounded response bytes so callers can custody before parsing."""
+        body = json.dumps(dict(payload), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return self._request_raw(
+            "POST",
+            path,
+            body=body,
+            extra_headers={"Content-Type": "application/json"},
+            accept="application/json",
+        )
+
     def _request(
         self,
         method: str,

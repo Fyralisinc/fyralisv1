@@ -25707,7 +25707,9 @@
           "alert_rule_links_panel",
           "dashboard_contains_panel",
           "folder_contains_alert_rule",
-          "folder_contains_dashboard"
+          "folder_contains_dashboard",
+          "panel_queries_data_source",
+          "panel_uses_query_template"
         ],
         "title": "GrafanaContextEdgeKindV1",
         "type": "string"
@@ -25760,7 +25762,9 @@
           "alert_rule",
           "dashboard",
           "folder",
-          "panel"
+          "panel",
+          "query_template",
+          "data_source"
         ],
         "title": "GrafanaContextNodeKindV1",
         "type": "string"
@@ -25960,7 +25964,9 @@
           "alert_rule_links_panel",
           "dashboard_contains_panel",
           "folder_contains_alert_rule",
-          "folder_contains_dashboard"
+          "folder_contains_dashboard",
+          "panel_queries_data_source",
+          "panel_uses_query_template"
         ],
         "title": "GrafanaContextEdgeKindV1",
         "type": "string"
@@ -26014,7 +26020,9 @@
           "alert_rule_links_panel",
           "dashboard_contains_panel",
           "folder_contains_alert_rule",
-          "folder_contains_dashboard"
+          "folder_contains_dashboard",
+          "panel_queries_data_source",
+          "panel_uses_query_template"
         ],
         "title": "GrafanaContextEdgeKindV1",
         "type": "string"
@@ -26067,7 +26075,9 @@
           "alert_rule",
           "dashboard",
           "folder",
-          "panel"
+          "panel",
+          "query_template",
+          "data_source"
         ],
         "title": "GrafanaContextNodeKindV1",
         "type": "string"
@@ -26232,7 +26242,9 @@
           "alert_rule",
           "dashboard",
           "folder",
-          "panel"
+          "panel",
+          "query_template",
+          "data_source"
         ],
         "title": "GrafanaContextNodeKindV1",
         "type": "string"
@@ -26775,6 +26787,635 @@
       "parent_uid",
       "revision_digest",
       "observed_at"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaDataSourcePolicyV1": {
+    "additionalProperties": false,
+    "properties": {
+      "plugin_kind": {
+        "const": "prometheus_mimir",
+        "title": "Plugin Kind",
+        "type": "string"
+      },
+      "required_compartments": {
+        "items": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "uid": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Uid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "uid",
+      "plugin_kind",
+      "required_compartments"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaMetricSeriesV1": {
+    "additionalProperties": false,
+    "properties": {
+      "labels": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Labels",
+        "type": "array"
+      },
+      "points": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Points",
+        "type": "array"
+      }
+    },
+    "required": [
+      "labels",
+      "points"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaSavedQueryPageCustodyV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "custody_resource_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Custody Resource Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "page_resource_id": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Page Resource Id",
+        "type": "string"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "authority_digest",
+      "page_resource_id",
+      "custody_resource_id",
+      "raw_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaSavedQueryTemplateV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "dashboard_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Dashboard Content Digest",
+        "type": "string"
+      },
+      "dashboard_uid": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Dashboard Uid",
+        "type": "string"
+      },
+      "data_source_uid": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Data Source Uid",
+        "type": "string"
+      },
+      "expression": {
+        "maxLength": 16384,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Expression",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "organization_id": {
+        "minimum": 1,
+        "title": "Organization Id",
+        "type": "integer"
+      },
+      "panel_id": {
+        "minimum": 0,
+        "title": "Panel Id",
+        "type": "integer"
+      },
+      "plugin_kind": {
+        "const": "prometheus_mimir",
+        "title": "Plugin Kind",
+        "type": "string"
+      },
+      "poll_revision": {
+        "minimum": 1,
+        "title": "Poll Revision",
+        "type": "integer"
+      },
+      "raw_custody_reference": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Raw Custody Reference",
+        "type": "string"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "ref_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Ref Id",
+        "type": "string"
+      },
+      "required_compartments": {
+        "items": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "template_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Template Digest",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "organization_id",
+      "dashboard_uid",
+      "panel_id",
+      "ref_id",
+      "data_source_uid",
+      "plugin_kind",
+      "expression",
+      "poll_revision",
+      "raw_custody_reference",
+      "raw_digest",
+      "dashboard_content_digest",
+      "required_compartments",
+      "template_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaTelemetryCustodyReceiptV1": {
+    "additionalProperties": false,
+    "properties": {
+      "request_custody_reference": {
+        "maxLength": 16384,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Request Custody Reference",
+        "type": "string"
+      },
+      "request_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Request Digest",
+        "type": "string"
+      },
+      "response_custody_reference": {
+        "maxLength": 16384,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Response Custody Reference",
+        "type": "string"
+      },
+      "response_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Response Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "request_custody_reference",
+      "response_custody_reference",
+      "request_digest",
+      "response_digest"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaTelemetryPolicyV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "GrafanaDataSourcePolicyV1": {
+        "additionalProperties": false,
+        "properties": {
+          "plugin_kind": {
+            "const": "prometheus_mimir",
+            "title": "Plugin Kind",
+            "type": "string"
+          },
+          "required_compartments": {
+            "items": {
+              "maxLength": 16384,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "uid": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "plugin_kind",
+          "required_compartments"
+        ],
+        "title": "GrafanaDataSourcePolicyV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "credential_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "data_sources": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/GrafanaDataSourcePolicyV1"
+        },
+        "maxItems": 1000,
+        "title": "Data Sources",
+        "type": "array"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "max_concurrent_queries": {
+        "default": 2,
+        "maximum": 32,
+        "minimum": 1,
+        "title": "Max Concurrent Queries",
+        "type": "integer"
+      },
+      "max_points_per_series": {
+        "default": 2000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Points Per Series",
+        "type": "integer"
+      },
+      "max_response_bytes": {
+        "default": 8388608,
+        "maximum": 67108864,
+        "minimum": 1024,
+        "title": "Max Response Bytes",
+        "type": "integer"
+      },
+      "max_series": {
+        "default": 100,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Max Series",
+        "type": "integer"
+      },
+      "max_window_seconds": {
+        "default": 7200,
+        "maximum": 604800,
+        "minimum": 60,
+        "title": "Max Window Seconds",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "credential_reference"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaTelemetryQueryWindowV1": {
+    "additionalProperties": false,
+    "properties": {
+      "from_time": {
+        "format": "date-time",
+        "title": "From Time",
+        "type": "string"
+      },
+      "to_time": {
+        "format": "date-time",
+        "title": "To Time",
+        "type": "string"
+      }
+    },
+    "required": [
+      "from_time",
+      "to_time"
+    ]
+  },
+  "fyralis.connectors.grafana.telemetry.GrafanaTelemetrySnapshotV1": {
+    "$defs": {
+      "GrafanaMetricSeriesV1": {
+        "additionalProperties": false,
+        "properties": {
+          "labels": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "labels",
+          "points"
+        ],
+        "title": "GrafanaMetricSeriesV1",
+        "type": "object"
+      },
+      "GrafanaTelemetryCustodyReceiptV1": {
+        "additionalProperties": false,
+        "properties": {
+          "request_custody_reference": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Request Custody Reference",
+            "type": "string"
+          },
+          "request_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Request Digest",
+            "type": "string"
+          },
+          "response_custody_reference": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Response Custody Reference",
+            "type": "string"
+          },
+          "response_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Response Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_custody_reference",
+          "response_custody_reference",
+          "request_digest",
+          "response_digest"
+        ],
+        "title": "GrafanaTelemetryCustodyReceiptV1",
+        "type": "object"
+      },
+      "GrafanaTelemetryQueryWindowV1": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "format": "date-time",
+            "title": "From Time",
+            "type": "string"
+          },
+          "to_time": {
+            "format": "date-time",
+            "title": "To Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_time",
+          "to_time"
+        ],
+        "title": "GrafanaTelemetryQueryWindowV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "custody": {
+        "$ref": "#/$defs/GrafanaTelemetryCustodyReceiptV1"
+      },
+      "data_source_uid": {
+        "maxLength": 16384,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Data Source Uid",
+        "type": "string"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "parked_reason": {
+        "anyOf": [
+          {
+            "enum": [
+              "malformed_response",
+              "series_limit_exceeded",
+              "point_limit_exceeded"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Parked Reason"
+      },
+      "plugin_kind": {
+        "const": "prometheus_mimir",
+        "title": "Plugin Kind",
+        "type": "string"
+      },
+      "series": {
+        "items": {
+          "$ref": "#/$defs/GrafanaMetricSeriesV1"
+        },
+        "title": "Series",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "available",
+          "parked"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "template_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Template Digest",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "window": {
+        "$ref": "#/$defs/GrafanaTelemetryQueryWindowV1"
+      }
+    },
+    "required": [
+      "status",
+      "parked_reason",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "authority_digest",
+      "template_digest",
+      "data_source_uid",
+      "plugin_kind",
+      "window",
+      "observed_at",
+      "evidence_ids",
+      "custody",
+      "series"
     ]
   },
   "fyralis.connectors.grafana.types.GrafanaAcquisitionLimitsV1": {
