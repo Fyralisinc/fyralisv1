@@ -13656,3 +13656,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: a fresh PostgreSQL test proves fewer than two fences fail, an unrelated family between
   historical offsets is excluded and the newest fence/child/fence interval returns exact offsets
   2–4 in order.
+
+## DEC-20261103-528 — Compose V3 page replay through the existing aggregate writer
+
+- Status: accepted for the provider-free C17-backbone-notion-page-projection-local boundary under
+  the requesting project/change owner's standing authorization on 2026-11-03. Automatic update
+  predecessor selection, data-source rows, source admission, deployment and Think remain
+  unapproved.
+- Context: V3 custody, bounded family selection, canonical document adaptation and aggregate
+  projection were individually proven but no application path connected them. Registering each
+  section with the singleton Evidence coordinator would bypass the existing document manifest,
+  Object binding and one-route transaction.
+- Decision: add one Notion page application service that loads the latest fenced attempts, requires
+  exact V3 receipts, replays raw objects, calls the existing page/attachment adapter and invokes
+  `NotionDocumentProjectionService`. Derive the projection command ID from the complete canonical
+  adaptation. Keep predecessor identity explicit until a current-head authority is proven.
+- Consequences: an initial page revision and exact restart replay now reach the established atomic
+  document path without a second writer or receipt schema. Later revisions cannot be claimed as
+  automatic until their exact predecessor is derived from durable current state.
+- Evidence: a fresh PostgreSQL integration captures metadata, multi-page root blocks, nested blocks
+  and closing metadata into V3 custody, then projects once and replays to the same receipt and
+  visible manifest. The complete 120-test Notion selection passes with two explicit skips.

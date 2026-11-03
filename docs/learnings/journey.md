@@ -21,8 +21,11 @@ dated journey entries are append-only and preserve what happened, including mist
   become the candidate snapshot; an incomplete newest interval fails rather than falling back.
   The existing acquisition ledger now retrieves exactly that bounded, same-partition V3 interval
   under current installation authority without scanning unrelated or older family history.
-  Data-source window selection, aggregate commit, source-row admission and deployed composition
-  remain absent.
+  A local application service now composes that page interval through exact raw replay, the existing
+  page/attachment adapter and the existing aggregate Evidence/Object transaction with a
+  content-derived command ID. First-revision projection and exact replay pass. Current-predecessor
+  selection for updates, data-source window composition, source-row admission and deployed
+  composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26043,3 +26046,34 @@ endpoints were not configured. The container was removed. Ruff, strict mypy over
 architecture, public contracts and diff checks pass. No provider credential, model or production
 infrastructure was used. `learnings.md` is unchanged because LRN-211 already states the reusable
 latest-fence rule.
+
+## 2026-11-03 — V3 page custody reaches the existing Notion aggregate transaction
+
+A narrow application service now loads the bounded latest page family from acquisition state,
+revalidates exact V3 receipt/object custody, earns the existing document and attachment inventories,
+adapts them through the sole canonical Notion document adapter and invokes the existing aggregate
+Evidence/Object projection. The projection command ID is derived from the complete canonical
+adaptation, so exact restart replay is idempotent without a new receipt table.
+
+Lifecycle accounting:
+
+- Added: one page-ingestion composition service and a database-backed raw-to-document replay test.
+- Modified: public connector exports needed by the architecture-safe application boundary and the
+  C17 execution/current-position records.
+- Superseded: manually passing process-local `NotionResourcePageV1` values to the projection in the
+  only current V3 page path.
+- Preserved: the existing document adapter, Evidence ledger, Object registry, aggregate transaction,
+  route-pending behavior, raw/acquisition schemas, historical receipts and migrations.
+- Retired or deleted: nothing; no generic normalizer registration, alternate writer or compatibility
+  path was added.
+- No change: provider acquisition, access reconciliation, route release, deployed roles, models or
+  Think.
+- Remaining: derive or load the exact current predecessor for later revisions, add the equivalent
+  data-source-row composition and only then admit the complete Notion source row.
+
+The complete Notion suite passes against a fresh disposable pgvector/PostgreSQL service: 120 tests
+pass and only the explicit representative database-load flag plus external spammer E2E are skipped.
+The service and databases were removed. Ruff, strict mypy over 375 source files, architecture,
+public contracts and diff checks pass. No provider credential, external service, model or production
+infrastructure was used. `learnings.md` is unchanged because this boundary composes existing proven
+authorities without introducing a new reusable rule.

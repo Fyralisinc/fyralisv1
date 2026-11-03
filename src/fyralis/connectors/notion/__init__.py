@@ -67,6 +67,7 @@ from fyralis.connectors.notion.types import (
     NotionTrialLimitsV1,
     NotionTrustedDataSourceV1,
     NotionTrustedPageV1,
+    canonical_notion_object_id,
 )
 
 __all__ = [
@@ -112,6 +113,7 @@ __all__ = [
     "build_notion_data_source_property_capture_inventory_v1",
     "build_notion_data_source_row_capture_inventory_v1",
     "build_notion_document_capture_inventory_v1",
+    "canonical_notion_object_id",
     "load_notion_v3_capture_receipts",
     "normalize_notion_capture_v1",
     "notion_acquisition_installation_v1",
