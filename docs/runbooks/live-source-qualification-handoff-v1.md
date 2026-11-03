@@ -10,7 +10,7 @@ real provider accounts. It covers only source connectors already implemented in 
 - Google Drive, including Docs, Sheets, text and PDF;
 - Gmail;
 - Google Calendar;
-- Fireflies; and
+- Fireflies;
 - Telegram; and
 - Grafana.
 
@@ -89,7 +89,7 @@ run unless an incremental/restart test explicitly requires the prior state.
    behavior.
 8. **Restart:** interrupt after durable custody but before downstream completion, then restart.
    The cursor must not skip content and replay must not duplicate canonical effects.
-9. **Source-specific retrieval:** run the checks in sections 5-13. Retrieval must use only currently
+9. **Source-specific retrieval:** run the checks in sections 5-14. Retrieval must use only currently
    visible material and preserve exact source/commit/conversation lineage.
 10. **Provider-free Think:** freeze exact batches and run the scripted/no-change model. This proves
     composition and batching with zero external model calls.
@@ -422,7 +422,90 @@ session; flood waits and resource telemetry are bounded; access narrowing hides 
 reply/topic/album/neighborhood retrieval never crosses current visibility. This gate qualifies the
 actual provider and current terms only. It does not authorize model egress or production activation.
 
-## 14. Cross-source checks
+## 14. Grafana
+
+Read:
+
+- `docs/runbooks/grafana-live-qualification-v1.md`; and
+- `docs/plans/fyralis-v1-grafana-ingestion-plan.md`.
+
+### How it is implemented
+
+Grafana has three deliberately separate planes. Selected Grafana-managed alert transitions and
+annotations are durable source signals. Selected folder, dashboard, panel, alert-rule, saved-query
+and data-source relationships form a small versioned **operational context map**; configuration
+revisions do not independently trigger Think. Metrics remain in their existing backend. Only an
+already-visible alert or other trusted context result may select an exact saved Prometheus/Mimir
+query for a bounded time window, and telemetry results remain cited retrieval context rather than
+canonical Evidence.
+
+The context map is the Grafana analogue of the GitHub code graph, but it is intentionally much
+smaller:
+
+```text
+folder -> dashboard -> panel -> exact saved query -> allowed data source
+alert rule -----------------> optional dashboard/panel
+visible alert Evidence -----> current authorized rule/context only
+```
+
+Fyralis never accepts an arbitrary model-written query, never infers these edges from names, and
+never copies the customer's complete metrics, logs or traces estate. Context traversal and query
+execution both recheck the current installation generation, resource lifecycle and configured
+audience. Saved-query telemetry is disabled by default and currently supports only separately
+qualified static Prometheus/Mimir expressions.
+
+### First live qualification
+
+Use `docs/runbooks/grafana-live-qualification-v1.md` with one exact organization, supported API
+profile, read-only service-account token, explicit folder/dashboard/alert-rule UIDs and one bounded
+annotation window. Run capture, unset the token and run `--replay-only`. Confirm:
+
+- the configured server major version and organization match before any selected-resource read;
+- every selected folder, dashboard and Grafana-managed alert rule appears exactly once;
+- saturated annotation windows split until every retained leaf is complete or fail closed;
+- restart skips already-custodied resources without changing the receipt;
+- provider-off replay constructs no Grafana client and reproduces the receipt byte-for-byte; and
+- neither the receipt nor ordinary logs contain the token, raw company content or data-source
+  secrets.
+
+The current live runner proves only selected configuration/annotation reads, exact local custody,
+deterministic normalization and provider-off replay. It does **not** receive alert webhooks, write
+Evidence, build the persisted operational context map from live data, execute telemetry queries or
+run Think. Record those steps as `not run`, not `passed`, unless a separately reviewed live boundary
+has composed them.
+
+Before claiming the context-map or telemetry gates, use a disposable selected dashboard and alert
+rule with exact provider IDs and verify the following through the governed path:
+
+- folder containment, dashboard-to-panel, rule-to-dashboard/panel and
+  panel-to-saved-query/data-source edges match the provider configuration exactly;
+- moving or deleting a disposable dashboard/rule replaces or retires the current node without
+  rewriting prior Evidence or context history;
+- access narrowing hides the node and prevents dependent queries before any provider query runs;
+- only the exact saved static query reachable from visible Evidence can execute, within the fixed
+  time, series, point, byte and concurrency ceilings;
+- an arbitrary query, unbound template variable, disallowed data source, stale resource head or
+  excessive response fails closed; and
+- the exact telemetry request and response receive custody while the returned series remains
+  noncanonical retrieval context and triggers no Think work by itself.
+
+Until a live webhook endpoint and governed telemetry runner exist, use the provider-free Grafana
+regressions to verify those contracts:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python -m pytest -q \
+  tests/connectors/test_grafana_context_map.py \
+  tests/connectors/test_grafana_telemetry.py \
+  tests/app/test_grafana_context.py \
+  tests/connectors/test_grafana_governed_runtime.py \
+  tests/connectors/test_grafana_runtime_durability.py
+```
+
+Passing these tests plus the live capture/replay runner does not qualify real webhook delivery,
+Grafana permissions, data-source query behavior, provider quotas, production capacity, model egress
+or Think activation.
+
+## 15. Cross-source checks
 
 After every source passes independently, use one fresh combined database and a small, owner-approved
 corpus. Prove these relationships without inventing global identity:
@@ -441,7 +524,7 @@ this proves live model quality. If a live multi-source Think check is separately
 to one reviewed batch first and verify every retrieved item against current authority before model
 handoff.
 
-## 15. Completion report template
+## 16. Completion report template
 
 Return this content-free summary to the project owner:
 

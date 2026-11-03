@@ -74,11 +74,13 @@ dated journey entries are append-only and preserve what happened, including mist
   supported Docs/Sheets/PDF/text read, stores exact bytes in restartable local custody and replays
   deterministic structure without a token or client. Long-running changes, directory-backed
   permission policy, S3/Kafka deployment, Evidence/Think and production remain separate gates.
-- A single implemented-source live-qualification handoff now inventories the nine current connector
+- A single implemented-source live-qualification handoff now inventories the ten current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
   and GitHub trial commands, the Drive, Gmail, Calendar and Fireflies snapshot runners, and
-  Telegram's native owner versus pending governed live composition. It also
+  Telegram's native owner versus pending governed live composition. Grafana now has an explicit
+  selected-read/replay gate plus separate operational-context-map, webhook and bounded saved-query
+  gates. It also
   records that expedited Slack/Notion and Jira snapshot trials do not prove continuous access or
   deletion convergence. No credential, provider call, model call or runtime behavior changed.
 - Telegram TG8a-local, TG8b1-native, TG8b2a-adapter and TG8b2b-owner are complete locally; no real persisted Telegram
@@ -25288,3 +25290,19 @@ secret-redaction, strict custody replay and credential-free byte-identical repla
 Grafana, architecture, public-contract, release, Ruff and strict source/script typing checks pass.
 All changed Python files pass formatting. The repository-wide formatter remains explicitly
 non-green on the same 100 unrelated pre-existing files while 1,116 files pass.
+
+## 2026-11-03 — External live-source handoff includes Grafana's derived-context gates
+
+The implemented-source handoff now inventories all ten connector packages and gives Grafana the
+same explicit source-specific treatment as GitHub and the other derived-context sources. It
+explains the signal, operational-context-map and telemetry planes; provides the protected selected
+read/replay gate; and separates the still-uncomposed live webhook, persisted live context-map and
+saved-query telemetry gates from what the runner can honestly prove. The documentation index now
+links the external tester entry point directly.
+
+Lifecycle accounting: no runtime path, schema, migration, dependency, configuration or proof
+artifact changed. No compatibility path was added or removed. Existing source runbooks and
+historical receipts remain preserved. This documentation-only closeout adds no credential,
+provider call, external write, model call, Think activation or production claim. No decision,
+deferral or reusable engineering lesson changed, so `decisions.md`, `todo.md` and `learnings.md`
+need no corresponding entry.

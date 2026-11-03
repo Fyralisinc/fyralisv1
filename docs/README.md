@@ -14,6 +14,10 @@
 - [`plans/fyralis-v1-github-ingestion-and-code-graph-plan.md`](plans/fyralis-v1-github-ingestion-and-code-graph-plan.md)
   specifies the accepted direct-local GitHub work-Evidence path, versioned code-graph maintenance,
   retrieval boundary, staged implementation gates, and later S3/Kafka replacement lifecycle.
+- [`runbooks/live-source-qualification-handoff-v1.md`](runbooks/live-source-qualification-handoff-v1.md)
+  is the external tester entry point for every currently implemented source. It separates
+  credentialed capture/replay from canonical import, lifecycle, source-specific retrieval,
+  scripted Think and separately authorized live-model gates.
 - [`runbooks/jira-cloud-trial-handoff-v1.md`](runbooks/jira-cloud-trial-handoff-v1.md) is the
   operator entry point for the complete local Jira trial flow. It distinguishes provider-free
   capture/import/Think and scale proof from the still-gated live-provider and model-egress steps.
