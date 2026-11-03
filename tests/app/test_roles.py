@@ -229,7 +229,7 @@ def test_fail_closed_composition_does_not_read_credentials_or_open_runtime() -> 
 
     enabled_environment = _environment(role, role_enabled="true", think="true")
     enabled = compose_role_process(role, _SecretRejectingEnvironment(enabled_environment))
-    with pytest.raises(RoleRuntimeUnavailableError, match="PR 1B"):
+    with pytest.raises(RoleRuntimeUnavailableError, match="no bound runtime"):
         enabled.run()
 
     assert enabled.probe(ProbeKind.LIVE).ok is True

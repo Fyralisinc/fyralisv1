@@ -7909,3 +7909,13 @@ independently: configuration drift could otherwise create normalized output with
 Future guardrail: admit a full-path source through one closed application capability row, validate
 the source identity at construction, and derive both process registries from that inventory. Keep
 raw-only work explicitly partial rather than silently presenting it as an end-to-end source path.
+
+## LRN-20261103-INGESTION-198 — Process loops must not duplicate worker recovery semantics
+
+The raw and Evidence workers already define the exact point at which a delivery is durable and may
+be acknowledged. Adding retries or exception suppression in the outer role loop would obscure
+failed custody and could create a second recovery policy above Kafka and PostgreSQL.
+
+Future guardrail: keep the role loop limited to readiness, polling, idle waiting and shutdown.
+Propagate worker failures to process supervision, and let the existing delivery position and
+durable receipt determine replay after restart.

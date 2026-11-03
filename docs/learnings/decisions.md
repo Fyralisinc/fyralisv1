@@ -13239,3 +13239,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   an activated full path. Role activation and operational qualification remain C19–C21.
 - Evidence: two-source construction, source-drift, duplicate and empty-set contract tests plus the
   unchanged raw/Evidence registry regressions.
+
+## DEC-20261103-508 — Run ingestion workers through one readiness-gated polling contract
+
+- Status: accepted for the provider-free C17-backbone-runtime-local boundary under the requesting
+  project/change owner's standing authorization on 2026-11-03. No CLI/deployment activation,
+  provider access or production operation is approved.
+- Context: raw normalization and Evidence custody already expose one-item worker operations with
+  their own durable acknowledgement rules. The role process could not invoke them, while copying
+  retry or acknowledgement behavior into a new runtime loop would create a competing recovery
+  architecture.
+- Decision: allow only `raw-normalizer` and `evidence-coordinator` to bind one injected
+  `process_one` callback. Check an injected dependency-readiness predicate before polling, use an
+  injected idle wait, stop on an injected shutdown predicate and propagate worker errors unchanged.
+  Keep the default CLI composition unbound.
+- Consequences: the role layer owns only process lifecycle; S3/Kafka/PostgreSQL adapters and the
+  workers continue to own custody, offsets and replay. Disabled or unready roles cannot process a
+  delivery. A process supervisor sees failures and clean termination directly. Concrete dependency
+  construction, signal handling, health policy and deployed qualification remain later boundaries.
+- Evidence: provider-free tests cover both allowed roles, exclusion of an assimilation role,
+  disabled and unready no-work behavior, idle waiting, clean shutdown and failure propagation.

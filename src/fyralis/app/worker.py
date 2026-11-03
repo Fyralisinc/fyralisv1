@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import NoReturn
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.settings import RoleSettings, load_role_settings
@@ -20,6 +19,23 @@ class RoleDisabledError(RuntimeError):
 
 class RoleRuntimeUnavailableError(RuntimeError):
     pass
+
+
+@dataclass(frozen=True)
+class PollingRoleRuntime:
+    process_one: Callable[[], object | None]
+    shutdown_requested: Callable[[], bool]
+    idle_wait: Callable[[], None]
+    readiness: Callable[[], bool]
+
+    def run(self) -> None:
+        while not self.shutdown_requested():
+            if not self.readiness():
+                self.idle_wait()
+                continue
+            outcome = self.process_one()
+            if outcome is None and not self.shutdown_requested():
+                self.idle_wait()
 
 
 @dataclass(frozen=True)
@@ -42,13 +58,16 @@ class RoleProbe:
 @dataclass(frozen=True)
 class RoleProcess:
     settings: RoleSettings
+    runtime: PollingRoleRuntime | None = None
 
-    def run(self) -> NoReturn:
+    def run(self) -> None:
         if not self.settings.execution_enabled:
             raise RoleDisabledError(f"role {self.settings.role.value!r} is disabled")
-        raise RoleRuntimeUnavailableError(
-            f"role {self.settings.role.value!r} has no runnable PR 1B production runtime"
-        )
+        if self.runtime is None:
+            raise RoleRuntimeUnavailableError(
+                f"role {self.settings.role.value!r} has no bound runtime"
+            )
+        self.runtime.run()
 
     def probe(self, kind: ProbeKind) -> RoleProbe:
         if kind is ProbeKind.LIVE:
@@ -65,6 +84,14 @@ class RoleProcess:
                 ok=False,
                 status="disabled",
             )
+        if self.runtime is not None:
+            ready = self.runtime.readiness()
+            return RoleProbe(
+                role=self.settings.role,
+                kind=kind,
+                ok=ready,
+                status="ready" if ready else "dependencies_unready",
+            )
         return RoleProbe(
             role=self.settings.role,
             kind=kind,
@@ -80,3 +107,27 @@ def compose_role_process(
     """Build only the fail-closed PR 1B process boundary; it performs no I/O."""
 
     return RoleProcess(settings=load_role_settings(role, environment))
+
+
+def compose_ingestion_role_process(
+    role: RuntimeRole,
+    environment: Mapping[str, str],
+    *,
+    process_one: Callable[[], object | None],
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    if role not in {RuntimeRole.RAW_NORMALIZER, RuntimeRole.EVIDENCE_COORDINATOR}:
+        raise ValueError(
+            "ingestion runtime binding requires raw-normalizer or evidence-coordinator"
+        )
+    return RoleProcess(
+        settings=load_role_settings(role, environment),
+        runtime=PollingRoleRuntime(
+            process_one=process_one,
+            shutdown_requested=shutdown_requested,
+            idle_wait=idle_wait,
+            readiness=readiness,
+        ),
+    )

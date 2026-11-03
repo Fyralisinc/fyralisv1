@@ -86,10 +86,10 @@ def main(
                 _print_json(result.as_dict(), output)
                 return 0 if result.ok else 1
             process.run()
+            return 0
         except (ValueError, RoleDisabledError, RoleRuntimeUnavailableError) as error:
             error_output.write(f"{error}\n")
             return 78
-        raise AssertionError("role process returned unexpectedly")
     if args.command == "migrations" and args.migration_command == "inspect":
         from fyralis.app.migrations import migration_inspection
 

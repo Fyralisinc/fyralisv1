@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- The raw-normalizer and Evidence-coordinator role contracts now support one injected polling
+  runtime without opening any other role. Disabled or dependency-unready processes perform no
+  work; idle workers use an injected wait instead of spinning; worker failures escape for process
+  supervision; and requested shutdown returns cleanly. The command-line composition deliberately
+  binds no worker yet, so every deployed role remains unavailable until concrete transport,
+  authority and readiness dependencies are supplied.
 - The cross-source ingestion composition root can now represent each admitted full-path source with
   one closed capability row. A row must bind the same source identity to the existing raw
   normalizer and Evidence capability registrations; empty, duplicate and stage-drifted sets fail
@@ -25342,3 +25348,39 @@ role regressions, Ruff and strict typing pass. The broader raw/Evidence/Grafana 
 passes its available tests but is explicitly non-green: seven opt-in integration cases skip because
 disposable PostgreSQL, Kafka and MinIO were not started for this database-free boundary. No
 database, broker, object store, provider, credential or model was used.
+
+## 2026-11-03 — Ingestion roles gain a fail-closed injected polling runtime
+
+The existing role catalog and strict environment gates could describe raw-normalizer and
+Evidence-coordinator processes, but even an explicitly enabled process always failed as runtime
+unavailable. A small polling runtime now lets application composition bind exactly one existing
+worker `process_one` operation to either ingestion role. No source, transport or credential is read
+by this layer.
+
+The loop checks dependency readiness before work, uses an injected idle wait when unready or when a
+poll returns nothing, propagates worker failure unchanged, and exits only when the injected shutdown
+signal requests it. Readiness reports `ready` only for an enabled, bound runtime whose dependencies
+currently pass. The ordinary CLI still calls the unbound composition and remains fail-closed.
+
+Lifecycle accounting:
+
+- Added: the polling runtime, ingestion-only binder and tests for both roles, readiness, idle wait,
+  disabled execution, clean shutdown, role exclusion and failure propagation.
+- Modified: `RoleProcess` may hold an injected runtime and can return after clean shutdown; the CLI
+  treats that future bound-runtime return as successful process termination.
+- Superseded: the assumption that every explicitly enabled ingestion role is inherently
+  unavailable. Unbound role composition remains deliberately unavailable.
+- Retired or deleted: the obsolete PR-1B-specific unavailable error wording was replaced with the
+  exact unbound-runtime reason. No command, flag, compatibility path or runtime implementation was
+  removed.
+- Preserved: role defaults/gates, credential classes, database ceilings, source capability
+  registries, worker durability semantics, schemas/migrations, downstream processing and Think.
+- No change: provider configuration/access, Kafka/S3/PostgreSQL construction, Helm, credentials,
+  canonical bytes, model calls or production claims.
+- Remaining: the next boundary must construct each worker from the closed source capabilities and
+  concrete transport/storage dependencies. Only then may the CLI/deployment composition become
+  ready, still disabled by default and subject to C19 qualification.
+
+Validation: focused role/runtime tests, existing role and CLI regressions, architecture and public-
+contract checks, Ruff, formatting and strict typing pass. No external service or credential was
+used.
