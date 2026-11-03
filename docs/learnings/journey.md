@@ -10,9 +10,11 @@ dated journey entries are append-only and preserve what happened, including mist
   first prepared acquisition time and next-eligibility intent survive retry; both document delivery
   binders accept current V3 plus historical V2. Every page family or selected data-source family now
   receives one trusted Kafka partition-affinity key while each capture keeps its unique idempotency
-  key, preserving scalable aggregate order across the three-partition topic. Its pure shared-envelope
-  section adapter remains unregistered. Complete-document reconstruction, aggregate commit,
-  source-row admission and deployed composition remain absent.
+  key, preserving scalable aggregate order across the three-partition topic. An ordered V3 page
+  family now reconstructs strict cursor-aware resource pages and earns the existing complete,
+  same-revision document inventory before any semantic work. Its pure shared-envelope section
+  adapter remains unregistered. Restart-durable assembly, attachment/data-source reconstruction,
+  aggregate commit, source-row admission and deployed composition remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -25864,3 +25866,31 @@ Notion page/data-source worker tests pass against fresh disposable pgvector/Post
 and their volumes are removed afterward. Architecture, public contracts, strict runtime/Notion
 typing, scoped formatting and lint pass. No provider credential, model or production infrastructure
 was used.
+
+## 2026-11-03 — Ordered Notion V3 page custody now earns a complete document inventory
+
+The raw V3 message deliberately carries custody identity rather than source-specific pagination.
+The new process-local verifier reads exact ordered page-family deliveries, verifies every V3
+message, raw digest, authority fence, partition and offset, reconstructs request/next cursors from
+the provider list responses and then delegates semantic completeness to the existing Notion
+inventory builder. It emits no normalized envelope or Evidence.
+
+Lifecycle accounting:
+
+- Added: one process-local prepared document capture, one pure V3 replay verifier and focused
+  cursor/order/conflict/replay tests.
+- Modified: Notion and connector exports plus the C17 execution record.
+- Superseded: the assumption that current V3 custody still needed a caller to recreate
+  `NotionResourcePageV1` pagination metadata manually.
+- Preserved: the existing inventory schema/digest, stable section adapter, document projection,
+  aggregate transaction, V2 historical binder compatibility, raw objects and all migrations.
+- Retired or deleted: nothing; no compatibility writer or parallel document authority was added.
+- No change: provider acquisition, attachments, data-source rows, database persistence, Evidence,
+  Objects, access, route release, deployed roles, models or Think.
+- Remaining: persist/recover in-progress page windows, include verified attachment custody, replay
+  data-source aggregate families and invoke the existing document transaction exactly once.
+
+Twenty focused reconstruction/inventory/adapter tests pass. The 85-test provider-free Notion
+connector selection has 73 passes and 12 existing environment/opt-in skips. Architecture, public
+contracts, source typing, scoped Ruff and diff checks pass. No provider, credential, database,
+model or external infrastructure was used.

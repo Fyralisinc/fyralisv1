@@ -13554,3 +13554,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   requested partition at consecutive offsets and reject malformed affinity. Raw-custody tests prove
   receipt identity remains capture-specific. Fresh PostgreSQL worker tests prove all selected-page
   descendants and all query/row descendants of one selected data source receive one non-null key.
+
+## DEC-20261103-523 — Reconstruct Notion pagination before applying existing completeness semantics
+
+- Status: accepted for the provider-free C17-backbone-notion-page-replay-local boundary under the
+  requesting project/change owner's standing authorization on 2026-11-03. Durable assembly,
+  canonical Evidence, deployed activation and Think remain unapproved.
+- Context: the generic V3 message records immutable custody authority, resource identity and object
+  integrity, but intentionally does not carry Notion request/next cursors. The existing inventory
+  verifier requires those cursor facts and already owns revision, topology and completeness
+  semantics. Duplicating them in a second normalizer would create two aggregate authorities.
+- Decision: reconstruct each resource's request cursor from ordered same-partition delivery and its
+  next cursor/completion from exact provider response bytes. Accept only canonical V3 messages and
+  require a metadata-bounded page window before calling the existing inventory builder. Return a
+  process-local prepared capture; do not emit envelopes, persist state or bypass the document
+  transaction.
+- Consequences: current V3 page custody can deterministically reproduce the already-proven inventory
+  without changing its digest or section semantics. A crash-spanning worker still needs durable
+  window state, attachments need their separate inventory and data-source families need their own
+  replay boundary.
+- Evidence: deterministic replay, multi-page/nested cursor reconstruction, V2 rejection,
+  cross-partition/order rejection, raw-digest failure, incomplete/duplicate chains and
+  same-revision/different-content conflict tests pass with the existing inventory and adapter suite.

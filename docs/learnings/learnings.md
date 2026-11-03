@@ -8037,3 +8037,16 @@ Future guardrail: keep the immutable capture identity as the broker record key a
 separate trusted partition-affinity key only when a proven aggregate requires it. Derive affinity
 from tenant-isolated installation authority plus the smallest complete aggregate identity, validate
 it strictly and retain the broker-confirmed partition and offset as delivery evidence.
+
+## LRN-20261103-INGESTION-210 — Reconstruct source pagination from ordered custody, not generic wire
+
+A provider-neutral raw message should not grow source-specific cursor fields merely because one
+aggregate needs them. For Notion, the next cursor and terminal fact already exist in exact provider
+bytes; the request cursor is the predecessor's issued next cursor when deliveries are affinity-
+ordered. Copying those facts into generic custody would duplicate provider truth and expand every
+source contract.
+
+Future guardrail: retain exact provider bytes and sufficient trusted ordering, reconstruct the
+source-native page chain in a pure verifier, and delegate semantic completeness to the existing
+aggregate authority. Persist only the minimal in-progress window needed for crash recovery; do not
+create a second normalizer or a parallel canonical writer.
