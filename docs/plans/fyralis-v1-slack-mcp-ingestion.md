@@ -2,8 +2,10 @@
 
 - Date: 2026-11-03
 - Branch: `feature/slack-mcp-ingestion`, based on `feature/ingestion-via-mcp` at `5249a4c5`.
-- Status: provider-free implementation complete; live Slack tool/result qualification requires the
-  user's approved Slack app, OAuth user token and selected synthetic workspace/channel.
+- Status: live OAuth, catalog discovery, public/private inventory and raw channel custody are
+  qualified locally. Slack MCP 1.0.0 returned JSON-wrapped human-readable text with no output
+  schema or `structuredContent`; canonical message/thread promotion remains fail-closed pending a
+  versioned parser plus cursor/thread qualification.
 
 ## How Slack follows the MCP pipeline
 
@@ -101,10 +103,11 @@ MCP polling is near-live, not live delivery.
 The operator supplies:
 
 1. an approved internal or Marketplace Slack app capable of Slack MCP;
-2. confidential OAuth setup and a user token with `mcp:connect` plus the selected conversation
-   history scopes;
-3. workspace ID, authorizing user ID, explicitly selected channel IDs/names/types and access
-   compartments;
+2. confidential OAuth setup and a user token with the selected conversation history scopes;
+   `mcp:connect` is bot-only for Slackbot acting as an MCP client and is not required for this
+   outbound Fyralis-to-Slack-MCP path;
+3. workspace ID and authorizing user ID; the runner cursor-discovers all visible public/private
+   channels, rejects every IM/MPIM resource and derives one compartment per private channel;
 4. the runtime-discovered read-channel/read-thread tool names and argument names; and
 5. the pinned catalog digest emitted by the discovery command.
 
@@ -121,7 +124,7 @@ Added:
 - Slack MCP call planning/result qualification and operational observation storage;
 - thread and thread-member projection tables/store;
 - MCP-aware reuse of the governed Slack normalizer;
-- a one-shot discovery/ingestion runner;
+- a one-shot discovery/inventory/ingestion runner;
 - PostgreSQL and pgAdmin local services, example configuration, tests and this document.
 
 Modified:
@@ -149,3 +152,12 @@ Deferred behind exact evidence:
   hydrated/reaction/permalink fields. Removal requires a synthetic live fixture proving stable
   schemas and lifecycle parity; until then the raw exchange is preserved and the native path owns
   those facts.
+
+The first live qualification observed catalog
+`c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53`, protocol
+`2025-06-18`, server `Slack MCP` 1.0.0, `slack_read_channel` and `slack_read_thread`. Six
+public-channel calls reached raw custody. Each result had a null/absent structured message payload
+and a text block containing a JSON object whose `messages` value was rendered text. Exact message
+timestamps, author IDs, reaction/file/thread labels and a terminal pagination sentence were
+observed, but no output schema, cursor-bearing page or live thread result was qualified. Therefore
+all six observations correctly remain `unsupported_shape`; no Evidence or thread row was created.

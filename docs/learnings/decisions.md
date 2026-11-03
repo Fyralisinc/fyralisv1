@@ -12959,8 +12959,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261103-495 — Preserve Slack messages canonically and represent threads as projections
 
-- Status: implemented provider-free on `feature/slack-mcp-ingestion`; live Slack MCP result
-  qualification remains pending.
+- Status: implemented on `feature/slack-mcp-ingestion`; live transport and raw custody are
+  qualified, while rendered-text semantic promotion remains deferred.
 - Context: a Slack message can begin as an ordinary message and later become a thread root, replies
   retain their own edit/access/citation lifecycle, and MCP polling cannot prove deletion by
   absence. Flattening a thread into one Evidence row would duplicate text and destroy revision-local
@@ -12973,4 +12973,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   roots and replies resolve their current revisions without copied content; native signed
   edit/delete events and bounded file bytes remain authoritative until live parity is proven.
 - Evidence: structured/markdown parser tests, PostgreSQL observation/projection tests, fresh and
-  replayed 92-migration proof, and `fyralis-v1-slack-mcp-ingestion.md`.
+  replayed 92-migration proof, six live raw-custody observations that correctly stopped as
+  `unsupported_shape`, and `fyralis-v1-slack-mcp-ingestion.md`.
+
+## DEC-20261103-496 — Auto-inventory public/private Slack channels and prohibit DMs before custody
+
+- Status: implemented and live-qualified locally on `feature/slack-mcp-ingestion`.
+- Context: requiring operators to paste tens of channel IDs is not viable, while treating one user
+  token as permission to ingest every Slack conversation would over-collect DMs and collapse
+  private-channel access boundaries.
+- Decision: use the existing cursor-bounded Slack control-plane discovery client with exactly
+  `public_channel,private_channel`, verify workspace/user identity, reject any IM/MPIM result and
+  derive one private compartment per channel ID. Message and thread content still enters only
+  through the catalog-pinned MCP path. One user OAuth grant covers the workspace-visible inventory;
+  there are no per-channel credentials.
+- Consequences: fifty-channel workspaces require no manual ID list; public channels are tenant-wide,
+  private channels remain independently guarded, and DMs cannot enter authority or raw custody.
+  The clean live token carries only `channels:history`, `groups:history`, `channels:read` and
+  `groups:read`.
+- Evidence: provider-free public/private/DM-rejection tests and a live six-public/zero-private/
+  zero-DM inventory for workspace `T0BBMDKU1KP`; no message content was emitted during inventory.

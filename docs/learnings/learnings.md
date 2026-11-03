@@ -7795,3 +7795,14 @@ Future guardrail: share MCP transport, catalog pinning, bounded result handling 
 Keep resource inventory, stable provider identity, normalization, lifecycle and authorization in a
 source-specific adapter. Retain markdown-only results as raw call evidence, but never manufacture a
 provider item key from prose.
+
+## LRN-20261103-INGESTION-188 — Workspace credentials do not justify conversation-class breadth
+
+A single Slack user token can enumerate many resource classes, but operational scalability does not
+require granting all of them. Manual channel IDs do not scale; ingesting DMs merely because the token
+can see them violates source selection before any downstream access check can help.
+
+Future guardrail: inventory the authorized resource classes with a bounded provider query, validate
+every returned kind before content custody and derive private access per resource. Treat OAuth scope
+reduction as a real credential rotation: Slack grants are additive, so revoke the broad token and
+issue a clean one rather than assuming an edited scope list narrows an existing token.

@@ -68,12 +68,15 @@ host shell:
 export FYRALIS_SLACK_MCP_ACCESS_TOKEN='replace-with-user-oauth-token'
 ```
 
-The app needs `mcp:connect` plus the history scopes matching the selected conversation types:
-`channels:history`, `groups:history`, `im:history`, and/or `mpim:history`. Private conversations and
-DMs are always bound to the authorizing user and must have non-empty Fyralis access compartments.
+The OAuth **user token** needs `channels:history`, `groups:history`, `channels:read` and
+`groups:read`. Fyralis inventories every non-archived public channel and every private channel
+visible to that user, then ingests their content through MCP. It never requests, inventories or
+ingests IM or MPIM resources. Slack's `mcp:connect` scope is bot-only for adding external MCP
+servers to Slackbot; it is not required when Fyralis connects to Slack's MCP server. Every private
+channel receives its own required Fyralis compartment.
 
-Copy the source configuration, add the workspace/user/channel IDs, and discover the exact tools
-visible to this token:
+Copy the source configuration, add only the verified workspace and user IDs, and discover the exact
+tools visible to this token:
 
 ```bash
 cp deploy/local/ingestion/slack-mcp.example.json /tmp/slack-mcp.json
@@ -84,6 +87,17 @@ uv run python scripts/run_slack_mcp_ingestion.py discover --config /tmp/slack-mc
 Use `/tmp/slack-mcp-tools.json` to replace the tool names and argument names in the configuration,
 then pin its `catalog_digest` as `expected_tool_catalog_digest`. Tool discovery is runtime-bound;
 the runner deliberately does not guess Slack's current tool names or schemas.
+
+Inspect the automatically derived public/private authority before ingestion:
+
+```bash
+uv run python scripts/run_slack_mcp_ingestion.py inventory --config /tmp/slack-mcp.json
+```
+
+Inventory uses Slack's cursor-paginated `conversations.list` control-plane method with only
+`public_channel,private_channel`. No message content is acquired there. Public channels receive no
+extra compartment; a private channel receives `slack-private-channel:<channel-id>`. Ingestion
+repeats and identity-checks this inventory before any MCP content call.
 
 Make MinIO credentials available through the standard AWS SDK chain and ingest:
 

@@ -14,6 +14,7 @@ from typing import Annotated, Literal
 import psycopg
 from pydantic import Field, SecretStr, model_validator
 
+from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV1
 from fyralis.connectors.mcp import (
     McpIngestionReceiptV1,
     McpInstallationAuthorityV1,
@@ -34,6 +35,10 @@ from fyralis.connectors.runtime import (
 from fyralis.connectors.slack import (
     PostgresSlackMcpObservationStore,
     PostgresSlackThreadProjectionStore,
+    SlackAcquisitionError,
+    SlackDiscoveryClientV1,
+    SlackDiscoveryConfigV1,
+    SlackDiscoveryResultV1,
     SlackInstallationAuthorityV1,
     SlackMcpShapeError,
     SlackMcpToolBindingsV1,
@@ -69,9 +74,7 @@ NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
 class LocalSlackChannelV1(Contract):
     channel_id: NonBlank
     display_name: NonBlank
-    conversation_kind: Literal[
-        "public_channel", "private_channel", "direct_message", "group_direct_message"
-    ] = "public_channel"
+    conversation_kind: Literal["public_channel", "private_channel"] = "public_channel"
     required_compartments: frozenset[NonBlank] = frozenset()
 
     @model_validator(mode="after")
@@ -94,11 +97,17 @@ class LocalSlackMcpConfigV1(Contract):
         default=None, pattern=r"^[a-f0-9]{64}$"
     )
     minimum_call_interval_seconds: float = Field(default=1.25, ge=1.2, le=60)
-    channels: tuple[LocalSlackChannelV1, ...] = Field(min_length=1)
+    discover_public_and_private_channels: bool = False
+    private_channel_compartment_prefix: NonBlank = "slack-private-channel:"
+    channels: tuple[LocalSlackChannelV1, ...] = ()
     tools: SlackMcpToolBindingsV1
 
     @model_validator(mode="after")
     def authority_is_coherent(self) -> LocalSlackMcpConfigV1:
+        if self.discover_public_and_private_channels and self.channels:
+            raise ValueError("Slack MCP channel authority cannot be configured and discovered")
+        if not self.discover_public_and_private_channels and not self.channels:
+            raise ValueError("Slack MCP requires configured or discovered channel authority")
         identifiers = [channel.channel_id for channel in self.channels]
         if len(identifiers) != len(set(identifiers)):
             raise ValueError("Slack MCP channels must be unique")
@@ -124,6 +133,76 @@ class _Pacer:
 
 def _load(path: Path) -> LocalSlackMcpConfigV1:
     return LocalSlackMcpConfigV1.model_validate_json(path.read_bytes(), strict=True)
+
+
+def _token(configuration: LocalSlackMcpConfigV1) -> SecretStr:
+    token = os.environ.get(configuration.token_environment_variable)
+    if not token:
+        raise RuntimeError(
+            f"set {configuration.token_environment_variable} to the Slack OAuth user token"
+        )
+    return SecretStr(token)
+
+
+def _channels_from_discovery(
+    configuration: LocalSlackMcpConfigV1,
+    result: SlackDiscoveryResultV1,
+) -> tuple[LocalSlackChannelV1, ...]:
+    if result.workspace_id != configuration.workspace_id:
+        raise SlackAcquisitionError("Slack discovered workspace does not match configuration")
+    if result.authorizing_user_id != configuration.authorized_user_id:
+        raise SlackAcquisitionError("Slack discovered user does not match configuration")
+    channels: list[LocalSlackChannelV1] = []
+    for conversation in result.conversations:
+        if conversation.kind == "public_channel":
+            channel_kind: Literal["public_channel", "private_channel"] = "public_channel"
+        elif conversation.kind == "private_channel":
+            channel_kind = "private_channel"
+        else:
+            raise SlackAcquisitionError("Slack discovery returned a prohibited DM resource")
+        if channel_kind == "private_channel" and not conversation.is_member:
+            raise SlackAcquisitionError("Slack returned an inaccessible private channel")
+        compartments = (
+            frozenset(
+                {
+                    f"{configuration.private_channel_compartment_prefix}"
+                    f"{conversation.conversation_id}"
+                }
+            )
+            if channel_kind == "private_channel"
+            else frozenset()
+        )
+        channels.append(
+            LocalSlackChannelV1(
+                channel_id=conversation.conversation_id,
+                display_name=conversation.display_name,
+                conversation_kind=channel_kind,
+                required_compartments=compartments,
+            )
+        )
+    if not channels:
+        raise SlackAcquisitionError("Slack discovery returned no public or private channels")
+    return tuple(sorted(channels, key=lambda item: item.channel_id))
+
+
+def _resolve_channels(configuration: LocalSlackMcpConfigV1) -> LocalSlackMcpConfigV1:
+    if not configuration.discover_public_and_private_channels:
+        return configuration
+    result = SlackDiscoveryClientV1(
+        SlackDiscoveryConfigV1(
+            base_url="https://slack.com",
+            include_private_channels=True,
+            include_direct_messages=False,
+            http_limits=SourceHttpLimitsV1(),
+        ),
+        SourceRuntimeCredentialV1(secret=_token(configuration)),
+    ).discover()
+    return configuration.model_copy(
+        update={
+            "discover_public_and_private_channels": False,
+            "channels": _channels_from_discovery(configuration, result),
+        }
+    )
 
 
 def _mcp_authority(configuration: LocalSlackMcpConfigV1) -> McpInstallationAuthorityV1:
@@ -218,12 +297,7 @@ def _descriptor(configuration: LocalSlackMcpConfigV1) -> SourceDescriptor:
 
 
 def _credential(configuration: LocalSlackMcpConfigV1) -> McpRuntimeCredentialV1:
-    token = os.environ.get(configuration.token_environment_variable)
-    if not token:
-        raise RuntimeError(
-            f"set {configuration.token_environment_variable} to the Slack OAuth user token"
-        )
-    return McpRuntimeCredentialV1(bearer_token=SecretStr(token))
+    return McpRuntimeCredentialV1(bearer_token=_token(configuration))
 
 
 def _connect_factory(database_url: str) -> Callable[[], psycopg.Connection[tuple[object, ...]]]:
@@ -245,12 +319,30 @@ async def _discover(configuration: LocalSlackMcpConfigV1) -> None:
     )
 
 
+async def _inventory(configuration: LocalSlackMcpConfigV1) -> None:
+    resolved = _resolve_channels(configuration)
+    print(
+        json.dumps(
+            {
+                "workspace_id": resolved.workspace_id,
+                "authorized_user_id": resolved.authorized_user_id,
+                "channel_count": len(resolved.channels),
+                "channels": [item.model_dump(mode="json") for item in resolved.channels],
+            },
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+        )
+    )
+
+
 async def _ingest(configuration: LocalSlackMcpConfigV1) -> None:
     if configuration.expected_tool_catalog_digest is None:
         raise RuntimeError("run discover and pin expected_tool_catalog_digest before ingestion")
     database_url = os.environ.get("FYRALIS_DATABASE_URL")
     if not database_url:
         raise RuntimeError("set FYRALIS_DATABASE_URL")
+    configuration = _resolve_channels(configuration)
     connect = _connect_factory(database_url)
     mcp_authority = _mcp_authority(configuration)
     slack_authority = _slack_authority(configuration)
@@ -486,7 +578,7 @@ def _normalize_and_append(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Discover or ingest Slack through Slack MCP")
-    parser.add_argument("command", choices=("discover", "ingest"))
+    parser.add_argument("command", choices=("discover", "inventory", "ingest"))
     parser.add_argument("--config", type=Path, required=True)
     return parser
 
@@ -494,9 +586,9 @@ def _parser() -> argparse.ArgumentParser:
 def main() -> None:
     arguments = _parser().parse_args()
     configuration = _load(arguments.config)
-    action = _discover if arguments.command == "discover" else _ingest
+    actions = {"discover": _discover, "inventory": _inventory, "ingest": _ingest}
     try:
-        asyncio.run(action(configuration))
+        asyncio.run(actions[arguments.command](configuration))
     except Exception as error:
         print(str(error), file=sys.stderr)
         raise SystemExit(1) from error

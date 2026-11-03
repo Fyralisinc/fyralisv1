@@ -14,9 +14,14 @@ dated journey entries are append-only and preserve what happened, including mist
   identity only when structured `ts`/`text` facts exist; human-readable-only results are retained
   as unsupported observations. Complete thread reads add ordered root/reply projections that
   reference current source items without duplicating content. Local digest-pinned PostgreSQL and
-  pgAdmin composition, credential discovery/ingestion commands and inspection SQL are ready.
-  Provider-free writes, all 92 migrations and replay are proven; an approved synthetic Slack app,
-  token and runtime result fixture remain the external live-qualification gate.
+  pgAdmin composition, credential discovery/inventory/ingestion commands and inspection SQL are
+  ready. One user OAuth grant now automatically inventories visible public/private channels,
+  rejects DMs before custody and derives a compartment per private channel. Live Slack MCP 1.0.0
+  discovery, six-channel inventory and exact raw custody are qualified. The server returned
+  JSON-wrapped rendered text without an output schema or `structuredContent`, so all six live
+  observations correctly stopped as `unsupported_shape`; no canonical Evidence or thread row was
+  invented. A versioned rendered-text parser plus cursor/thread/file fixtures remain deferred in
+  TODO-20261103-101. Provider-free writes, all 92 migrations and replay remain proven.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24593,3 +24598,41 @@ migration, database-access and architecture tests pass. All 92 migrations apply 
 digest-pinned local PostgreSQL, and the observation/thread integration test writes through that
 database. The pgAdmin composition is locally exercised. No Slack credential, provider call,
 company content or model call is used or claimed.
+
+## 2026-11-03 — Slack MCP workspace channel inventory and live raw custody are qualified
+
+The Slack runner now discovers all visible public and private channels from one OAuth user grant
+instead of requiring a channel list. Discovery uses the existing bounded Slack control-plane
+client with exactly `public_channel,private_channel`, verifies workspace and user identity, rejects
+IM/MPIM resources and assigns each private channel its own compartment. Message and thread content
+still travels only through the catalog-pinned MCP path.
+
+The clean live grant carried only channel/group read and history scopes. It discovered six public
+channels, no private channels and no DMs. Slack MCP 1.0.0 accepted all six channel reads, and every
+credential-free exchange reached raw S3/Kafka custody and PostgreSQL observation storage. Its
+result exposed no output schema or structured content: the text block contained JSON whose
+`messages` member was rendered prose and whose pagination member was a terminal sentence. Stable
+message timestamps and labelled author/reaction/file/thread facts were visible, but no
+cursor-bearing page, thread result or file read was qualified. The strict parser therefore retained
+all six observations as `unsupported_shape` and created zero Evidence/thread rows.
+
+Lifecycle accounting:
+
+- Added: automatic bounded public/private inventory, an inventory command, private-channel
+  compartment derivation, DM rejection tests and live raw-custody evidence.
+- Modified: the Slack runner/configuration, example configuration, operator documentation, Slack
+  plan, current-position, decision, TODO and learning records.
+- Superseded: manual per-channel configuration for the documented workspace-wide path. Explicit
+  configured channel authority remains supported for bounded tests and deliberately selected
+  deployments.
+- Retired or deleted: the broad OAuth token was revoked and its temporary local token file was
+  deleted. No runtime producer or historical evidence was removed.
+- Preserved: generic MCP transport/custody, native Slack acquisition, signed edit/delete handling,
+  file-byte custody, normalized message identity, Evidence and thread projection schema.
+- No change: migrations, production deployment, retrieval, model behavior or Think.
+- Remaining: TODO-20261103-101 owns catalog-bound rendered-text parsing and cursor/thread/file
+  qualification. Native semantic producers cannot be retired before that parity gate.
+
+Validation: provider-free inventory/configuration tests, focused Slack MCP tests, Ruff and strict
+changed-source mypy pass. The live run produced six raw observations and zero semantic rows by
+design; no message content or credential was emitted into documentation or test output.

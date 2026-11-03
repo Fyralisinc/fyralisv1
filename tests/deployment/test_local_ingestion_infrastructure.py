@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -52,6 +53,16 @@ def test_ingestion_runtime_dependencies_are_optional_and_exactly_pinned() -> Non
         "boto3": "1.40.61",
         "confluent-kafka": "2.14.2",
     }
+
+
+def test_slack_mcp_example_is_valid_for_pre_discovery_loading() -> None:
+    configuration = json.loads((STACK / "slack-mcp.example.json").read_text(encoding="utf-8"))
+    tools = configuration["tools"]
+
+    assert tools["read_channel_tool"] != tools["read_thread_tool"]
+    assert tools["thread_channel_id_argument"] != tools["thread_timestamp_argument"]
+    assert configuration["discover_public_and_private_channels"] is True
+    assert configuration["channels"] == []
 
 
 def test_local_stack_uses_immutable_images_explicit_storage_and_loopback_ports() -> None:

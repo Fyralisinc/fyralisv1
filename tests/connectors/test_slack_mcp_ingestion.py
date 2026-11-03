@@ -14,6 +14,9 @@ from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
 from fyralis.connectors.slack import (
     PostgresSlackMcpObservationStore,
     PostgresSlackThreadProjectionStore,
+    SlackAcquisitionError,
+    SlackDiscoveredConversationV1,
+    SlackDiscoveryResultV1,
     SlackInstallationAuthorityV1,
     SlackMcpObservationV1,
     SlackMcpShapeError,
@@ -32,6 +35,7 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import AccessLabel, FrozenClock
 from fyralis.ingestion import ProducerVersionsV1, deserialize_normalized_envelope
+from scripts.run_slack_mcp_ingestion import LocalSlackMcpConfigV1, _channels_from_discovery
 
 NOW = datetime(2026, 11, 3, 10, tzinfo=UTC)
 ROOT = "1790870400.000000"
@@ -211,6 +215,75 @@ def test_slack_mcp_structured_empty_channel_is_a_valid_complete_page() -> None:
             expected_thread_timestamp=None,
         )
     ) == {"ok": True, "messages": []}
+
+
+def test_slack_mcp_auto_inventory_includes_public_private_and_excludes_dm_authority() -> None:
+    configuration = LocalSlackMcpConfigV1.model_validate(
+        {
+            "tenant_id": "tenant-synthetic",
+            "source_instance_id": "slack:synthetic",
+            "connector_installation_id": "slack-installation-synthetic",
+            "installation_generation": 3,
+            "workspace_id": "T-SYNTHETIC",
+            "authorized_user_id": "U-OWNER",
+            "discover_public_and_private_channels": True,
+            "channels": (),
+            "tools": {
+                "read_channel_tool": "slack_read_channel",
+                "read_thread_tool": "slack_read_thread",
+                "channel_id_argument": "channel_id",
+                "thread_channel_id_argument": "channel_id",
+                "thread_timestamp_argument": "message_ts",
+            },
+        }
+    )
+    discovery = SlackDiscoveryResultV1(
+        workspace_id="T-SYNTHETIC",
+        workspace_name="Synthetic",
+        authorizing_user_id="U-OWNER",
+        conversations=(
+            SlackDiscoveredConversationV1(
+                conversation_id="C-PUBLIC",
+                display_name="#public",
+                kind="public_channel",
+                is_member=False,
+            ),
+            SlackDiscoveredConversationV1(
+                conversation_id="C-PRIVATE",
+                display_name="#private",
+                kind="private_channel",
+                is_member=True,
+            ),
+        ),
+    )
+
+    channels = _channels_from_discovery(configuration, discovery)
+
+    assert [(item.channel_id, item.conversation_kind) for item in channels] == [
+        ("C-PRIVATE", "private_channel"),
+        ("C-PUBLIC", "public_channel"),
+    ]
+    assert channels[0].required_compartments == frozenset(
+        {"slack-private-channel:C-PRIVATE"}
+    )
+    assert channels[1].required_compartments == frozenset()
+
+    with pytest.raises(SlackAcquisitionError, match="prohibited DM"):
+        _channels_from_discovery(
+            configuration,
+            discovery.model_copy(
+                update={
+                    "conversations": (
+                        SlackDiscoveredConversationV1(
+                            conversation_id="D-DM",
+                            display_name="DM",
+                            kind="direct_message",
+                            is_member=True,
+                        ),
+                    )
+                }
+            ),
+        )
 
 
 @pytest.mark.postgres
