@@ -75,6 +75,64 @@ class _EnvironmentSecrets:
         raise RuntimeError("environment secrets cannot be replaced")
 
 
+class _LoopbackOAuthCallback:
+    def __init__(self, redirect_uri: str) -> None:
+        parsed = urlsplit(redirect_uri)
+        if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost"}:
+            raise ValueError("Notion OAuth callback must use loopback HTTP")
+        self._host = parsed.hostname
+        self._port = parsed.port or 80
+        self._path = parsed.path
+        self._future: asyncio.Future[AuthorizationCodeResult] | None = None
+        self._server: asyncio.Server | None = None
+
+    async def open(self, authorization_url: str) -> None:
+        loop = asyncio.get_running_loop()
+        self._future = loop.create_future()
+        self._server = await asyncio.start_server(self._receive, self._host, self._port)
+        print(f"Authorize Notion in this URL:\n{authorization_url}", file=sys.stderr)
+        webbrowser.open(authorization_url)
+
+    async def wait(self) -> AuthorizationCodeResult:
+        if self._future is None or self._server is None:
+            raise RuntimeError("Notion OAuth callback server was not started")
+        try:
+            return await asyncio.wait_for(self._future, timeout=300)
+        finally:
+            self._server.close()
+            await self._server.wait_closed()
+
+    async def _receive(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
+        status = "200 OK"
+        body = b"Notion authorization received. You may close this tab."
+        try:
+            request_line = (await reader.readline()).decode("ascii")
+            method, target, _ = request_line.strip().split(" ", 2)
+            parsed = urlsplit(target)
+            query = parse_qs(parsed.query)
+            code = query.get("code", [None])[0]
+            state = query.get("state", [None])[0]
+            if method != "GET" or parsed.path != self._path or not code:
+                raise ValueError("malformed Notion OAuth callback")
+            if self._future is not None and not self._future.done():
+                self._future.set_result(AuthorizationCodeResult(code=code, state=state))
+        except Exception as error:
+            status = "400 Bad Request"
+            body = b"Notion authorization callback was rejected."
+            if self._future is not None and not self._future.done():
+                self._future.set_exception(error)
+        writer.write(
+            f"HTTP/1.1 {status}\r\nContent-Type: text/plain; charset=utf-8\r\n"
+            f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode()
+            + body
+        )
+        await writer.drain()
+        writer.close()
+        await writer.wait_closed()
+
+
 def _load(path: Path) -> NotionMcpLiveConfigV1:
     return NotionMcpLiveConfigV1.model_validate_json(path.read_bytes(), strict=True)
 
@@ -142,25 +200,13 @@ async def _client(
         ),
     )
 
-    async def redirect_handler(url: str) -> None:
-        print(f"Authorize Notion in this URL:\n{url}", file=sys.stderr)
-        webbrowser.open(url)
-
-    async def callback_handler() -> AuthorizationCodeResult:
-        prompt = "Paste the complete callback URL after Notion authorization: "
-        callback_url = await asyncio.to_thread(input, prompt)
-        query = parse_qs(urlsplit(callback_url).query)
-        code = query.get("code", [None])[0]
-        state = query.get("state", [None])[0]
-        if not code:
-            raise RuntimeError("Notion callback omitted the authorization code")
-        return AuthorizationCodeResult(code=code, state=state)
+    callback = _LoopbackOAuthCallback(config.oauth_redirect_uri)
 
     provider = notion_oauth_provider_v1(
         storage,
         redirect_uri=config.oauth_redirect_uri,
-        redirect_handler=redirect_handler,
-        callback_handler=callback_handler,
+        redirect_handler=callback.open,
+        callback_handler=callback.wait,
     )
     return notion_oauth_client_v1(authority.mcp, provider)
 

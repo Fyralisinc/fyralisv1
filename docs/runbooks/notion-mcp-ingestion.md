@@ -15,10 +15,11 @@ Status: provider-free implementation complete; live OAuth and workspace-token qu
 4. Run `uv run python scripts/run_notion_mcp_ingestion.py discover --config <config>`. The pending
    installation may use placeholder expected IDs; discovery prints the actual credential-free
    workspace/principal preflight so they can be reviewed and pinned before activation.
-5. Open the printed Notion authorization URL, choose the Alpen workspace, approve it, then paste
-   the complete callback URL into the terminal. The MCP SDK performs protected-resource discovery,
-   authorization-server discovery, dynamic client registration, PKCE and refresh. Fyralis stores
-   the rotating OAuth and dynamic-client credentials only in the AES-GCM vault.
+5. Open the printed Notion authorization URL, choose the intended workspace and approve it. The
+   loopback callback is received automatically, so the authorization code is never pasted into
+   chat or the terminal. The MCP SDK performs protected-resource discovery, authorization-server
+   discovery, dynamic client registration, PKCE and refresh. Fyralis stores the rotating OAuth and
+   dynamic-client credentials only in the AES-GCM vault.
 6. Review the credential-free identity and catalog. Copy the actual workspace/principal IDs, every
    approved read tool name and the catalog digest into the config, then set `enabled` true.
 7. Run `ingest --output <proof.json>`. Identity is checked before content calls. The command fails
