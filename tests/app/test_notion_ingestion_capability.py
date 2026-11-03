@@ -78,7 +78,10 @@ def _data_source_authority() -> NotionDataSourceAuthorityV1:
             NotionTrustedDataSourceV1(
                 data_source_id="data-source-atlas",
                 display_name="Atlas tracker",
-                access=AccessLabel(tenant_id=TENANT),
+                access=AccessLabel(
+                    tenant_id=TENANT,
+                    required_compartments=frozenset({"notion.data_source:data-source-atlas"}),
+                ),
             ),
         ),
     )
@@ -156,9 +159,9 @@ def test_page_capability_reloads_authority_and_authorization_before_projection()
     ]
 
 
-def test_data_source_capability_keeps_row_entitlements_outside_source_authority() -> None:
+def test_data_source_capability_inherits_one_resource_entitlement_for_rows() -> None:
     authority = _data_source_authority()
-    entitlements = {"row-one": _entitlement()}
+    entitlement = _entitlement()
     receipt = cast(Any, SimpleNamespace(kind="row-receipt"))
     calls: list[dict[str, object]] = []
 
@@ -181,7 +184,7 @@ def test_data_source_capability_keeps_row_entitlements_outside_source_authority(
         page_authorization=lambda _loaded, _page_id: (_entitlement(), _principal()),
         data_source_authorization=lambda loaded, data_source_id: (
             _principal(),
-            entitlements,
+            entitlement,
         ),
     )
     installation = _installation(installation_id="notion-data-sources")
@@ -196,7 +199,7 @@ def test_data_source_capability_keeps_row_entitlements_outside_source_authority(
             "installation": installation,
             "authority": authority,
             "data_source_id": "data-source-atlas",
-            "entitlements": entitlements,
+            "entitlements": entitlement,
             "principal": _principal(),
         }
     ]

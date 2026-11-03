@@ -273,7 +273,7 @@ def test_latest_closed_v3_data_source_cycle_projects_and_replays_rows(
         installation=installation,
         authority=authority,
         data_source_id="data-source-atlas",
-        entitlements={"row-one": first_entitlement},
+        entitlements=first_entitlement,
         principal=principal,
     )
     replay = service.project_latest(

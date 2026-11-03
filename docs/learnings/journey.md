@@ -49,7 +49,11 @@ dated journey entries are append-only and preserve what happened, including mist
   installation against its authority assertion, reloads exactly the page or data-source authority
   kind, rejects inactive or unselected resources before authorization lookup and delegates only to
   those existing aggregate services. Authorization remains an injected trusted input; no default
-  tenant-wide entitlement or deployed composition exists.
+  tenant-wide entitlement or deployed composition exists. One provider-free bootstrap now binds
+  that input to an immutable trusted local operator per selected resource. Exact deterministic
+  page/data-source compartments remain enforced, returned rows inherit their selected data-source
+  audience, and pause or generation drift revokes loading. Login/session identity, OIDC, live
+  provider ACL sync and deployed activation remain absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26343,3 +26347,46 @@ public contracts, release inputs, affected-file Ruff formatting/lint and strict 
 files pass. No provider credential, external service, model call or production infrastructure was
 used. `learnings.md` is unchanged because this boundary applies the already-recorded
 aggregate-authority rule rather than producing a new reusable lesson.
+
+## 2026-11-03 — Notion received a resource-scoped single-operator bootstrap policy
+
+The aggregate Notion capability can now bind its previously injected authorization port to one
+persisted trusted local operator per explicitly selected page or data source. The assignment is
+immutable within an installation generation and contains no credential or session. The governed
+path accepts only the exact deterministic `notion.page:<id>` or `notion.data_source:<id>` resource
+compartment, derives a fine-grained document entitlement for that operator and lets every returned
+row inherit its selected data source's audience. The underlying service retains its explicit
+per-row mapping input for compatibility.
+
+The database read joins the assignment to the exact typed authority and current generic
+installation. Missing selection, changed assignment, pause, disablement, kind/digest mismatch or
+generation drift therefore fails closed. This is the approved local BYOC bootstrap—not a login
+system, customer IAM integration, provider ACL sync or production security qualification.
+
+Lifecycle accounting:
+
+- Added: one typed assignment contract/store, deterministic Notion resource-compartment helper,
+  immutable PostgreSQL table/RLS policy and restart/revocation/security tests.
+- Modified: the aggregate data-source authorization port now supplies one inherited resource
+  entitlement; the underlying data-source service accepts either that entitlement or its preserved
+  exact row map. Migration locks/counts, least-privilege database inventory and release fixtures
+  advance with the additive table.
+- Superseded: caller-precomputed row entitlement maps at the governed aggregate capability only.
+- Preserved: explicit per-row service callers, canonical document/Evidence bytes, page/data-source
+  authority, V1/V2 history, V3 custody, Objects, routes, migrations and receipts.
+- Retired or deleted: nothing.
+- No change: provider acquisition, credentials, login/session behavior, OIDC, Notion ACL sync,
+  deployed composition, route release, models or Think.
+- Remaining: bind this store into the provider-free role/restart composition; later replace the
+  bootstrap only through the separately gated customer-IAM/provider-ACL design in TODO-20261103-094.
+
+The complete 12-test changed authorization/capability/data-source selection passes against a fresh
+disposable PostgreSQL/pgvector database. The broader Notion plus document-ledger selection passes
+with one explicit opt-in scale skip. Migration, wheel, release and database-policy checks pass;
+ten pinned-Helm render checks skip because the configured Helm executable remains absent.
+Architecture, public-contract snapshots, release checks, affected-file Ruff and strict source
+mypy are the closeout gates. No provider credential, external service, model call or production
+infrastructure was used. The earlier repository-wide run remains explicitly non-green because 149
+historical evaluation/script tests require absent frozen artifact bundles. `learnings.md` is
+unchanged because this boundary applies the existing current-authority and resource-scope
+guardrails rather than adding a new reusable lesson.

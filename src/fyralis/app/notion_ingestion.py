@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import cast
 
 from fyralis.app.notion_documents import (
     NotionDocumentProjectionReceiptV1,
@@ -127,7 +128,7 @@ class NotionDataSourceIngestionService:
         installation: AcquisitionInstallationV1,
         authority: NotionDataSourceAuthorityV1,
         data_source_id: str,
-        entitlements: Mapping[str, DocumentEntitlement],
+        entitlements: Mapping[str, DocumentEntitlement] | DocumentEntitlement,
         principal: PrincipalContext,
     ) -> tuple[NotionDocumentProjectionReceiptV1, ...]:
         if installation.source_type != "notion":
@@ -167,19 +168,27 @@ class NotionDataSourceIngestionService:
             authority=trusted,
             data_source_id=canonical_data_source_id,
         )
-        supplied_entitlements: dict[str, DocumentEntitlement] = {}
-        for row_id, entitlement in entitlements.items():
-            canonical_row_id = canonical_notion_object_id(row_id)
-            if canonical_row_id in supplied_entitlements:
-                raise ValueError("Notion row entitlements contain a duplicate canonical row")
-            if type(entitlement) is not DocumentEntitlement:
-                raise TypeError("Notion row entitlement must be exact")
-            supplied_entitlements[canonical_row_id] = DocumentEntitlement.model_validate(
-                entitlement.model_dump(mode="python"), strict=True
-            )
         expected_rows = set(prepared.inventory.row_page_ids)
-        if set(supplied_entitlements) != expected_rows:
-            raise ValueError("Notion entitlements must cover exactly every returned row")
+        if type(entitlements) is DocumentEntitlement:
+            inherited = DocumentEntitlement.model_validate(
+                entitlements.model_dump(mode="python"), strict=True
+            )
+            supplied_entitlements = {row_id: inherited for row_id in expected_rows}
+        else:
+            supplied_entitlements = {}
+            for row_id, entitlement in cast(
+                Mapping[str, DocumentEntitlement], entitlements
+            ).items():
+                canonical_row_id = canonical_notion_object_id(row_id)
+                if canonical_row_id in supplied_entitlements:
+                    raise ValueError("Notion row entitlements contain a duplicate canonical row")
+                if type(entitlement) is not DocumentEntitlement:
+                    raise TypeError("Notion row entitlement must be exact")
+                supplied_entitlements[canonical_row_id] = DocumentEntitlement.model_validate(
+                    entitlement.model_dump(mode="python"), strict=True
+                )
+            if set(supplied_entitlements) != expected_rows:
+                raise ValueError("Notion entitlements must cover exactly every returned row")
 
         projected: list[NotionDocumentProjectionReceiptV1] = []
         for row_id in sorted(expected_rows):

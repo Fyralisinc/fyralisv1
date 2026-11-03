@@ -13804,3 +13804,32 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   row entitlements remaining separate from source authority, identity mismatch rejection before
   storage access, mismatched loaded-authority rejection and inactive-authority rejection before
   authorization or projection.
+
+## DEC-20261103-535 — Bootstrap Notion with one resource-scoped trusted operator
+
+- Status: accepted for the provider-free C17-backbone-notion-operator-authorization-local boundary
+  under the requesting project/change owner's standing authorization on 2026-11-03. Multi-user
+  identity, live ACL sync, deployment, route release, models and Think remain unapproved.
+- Context: the aggregate capability deliberately had no permissive entitlement default. The first
+  BYOC use is operated by one trusted local user who may read every explicitly selected Notion
+  resource, but bypassing access checks would make already-stored Evidence impossible to narrow
+  safely when multi-user access is later required. Data-source row IDs are learned only after a
+  complete source query, so an operator should not have to precompute a separate row policy map.
+- Decision: persist one immutable assignment per selected page or data source, fenced by tenant,
+  source, logical installation, generation, authority kind and resource ID. Require that the typed
+  source authority gives the resource exactly its deterministic `notion.page:<id>` or
+  `notion.data_source:<id>` compartment. Derive one fine-grained document entitlement and one
+  principal context for the named trusted operator. Every returned data-source row inherits the
+  selected data source's entitlement. Validate the generic installation, typed authority and
+  assignment together; pause, disablement, generation drift, missing selection and conflicting
+  assignment fail closed.
+- Consequences: the initial operator can project selected Notion content without a login system or
+  a tenant-wide visibility bypass, while retained Evidence already has separable resource labels.
+  Existing callers may still supply exact per-row entitlement maps to the underlying service; only
+  the governed aggregate capability uses inheritance. A later customer-IAM/ACL boundary can replace
+  the bootstrap assignment without reingesting content, but must separately define identity
+  mapping, group expansion, revocation races and deployed policy ownership.
+- Evidence: disposable PostgreSQL tests prove idempotent restart, exact resource compartments,
+  secret-free persistence, immutable assignment conflicts, selected-resource fencing, pause and
+  generation revocation, and data-source inheritance. Migration, RLS, least-privilege database
+  policy and aggregate document regressions pass locally.

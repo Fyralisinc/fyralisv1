@@ -131,6 +131,20 @@ def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]
             )
             admin.execute(
                 """
+                INSERT INTO connector_runtime.notion_single_operator_authorizations (
+                    tenant_id, source_instance_id, connector_installation_id,
+                    installation_generation, authority_kind, resource_id,
+                    principal_id, policy_version, observed_at, authorization_digest
+                ) VALUES
+                    ('tenant-policy', 'notion:policy', 'notion-policy', 1,
+                     'pages', 'page-policy', 'operator-policy', 1, now(), %s),
+                    ('tenant-other', 'notion:other', 'notion-other', 1,
+                     'data_sources', 'data-source-other', 'operator-other', 1, now(), %s)
+                """,
+                ("3" * 64, "4" * 64),
+            )
+            admin.execute(
+                """
                 INSERT INTO connector_runtime.github_installation_authorities (
                     tenant_id, source_instance_id, connector_installation_id,
                     installation_generation, authority_digest, authority_payload, recorded_at
@@ -283,6 +297,10 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                     "SELECT count(*) FROM connector_runtime.notion_installation_authorities"
                 ).fetchone()
                 assert visible_notion_authorities == (1,)
+                visible_notion_operator_authorizations = coordinator.execute(
+                    "SELECT count(*) FROM connector_runtime.notion_single_operator_authorizations"
+                ).fetchone()
+                assert visible_notion_operator_authorizations == (1,)
                 visible_github_authorities = coordinator.execute(
                     "SELECT count(*) FROM connector_runtime.github_installation_authorities"
                 ).fetchone()
@@ -333,6 +351,10 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 _fails(
                     connector,
                     "SELECT * FROM connector_runtime.notion_installation_authorities",
+                )
+                _fails(
+                    connector,
+                    "SELECT * FROM connector_runtime.notion_single_operator_authorizations",
                 )
                 _fails(
                     connector,

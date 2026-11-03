@@ -46,6 +46,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "connector_runtime.github_installation_authorities": ["SELECT"],
         "connector_runtime.jira_installation_authorities": ["SELECT"],
         "connector_runtime.notion_installation_authorities": ["SELECT"],
+        "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
         "connector_runtime.slack_installation_authorities": ["SELECT"],
         "evidence.append_receipts": ["SELECT", "INSERT"],
         "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -25,7 +25,7 @@ PageAuthorizationLoader = Callable[
 ]
 DataSourceAuthorizationLoader = Callable[
     [NotionDataSourceAuthorityV1, str],
-    tuple[PrincipalContext, Mapping[str, DocumentEntitlement]],
+    tuple[PrincipalContext, DocumentEntitlement],
 ]
 
 
@@ -90,22 +90,14 @@ class NotionV3AggregateCapability:
             item.data_source_id for item in authority.selected_data_sources
         }:
             raise ValueError("Notion data source is outside current authority")
-        principal, supplied_entitlements = self.data_source_authorization(
-            authority, canonical_data_source_id
-        )
-        entitlements = {
-            canonical_notion_object_id(row_id): DocumentEntitlement.model_validate(
-                entitlement.model_dump(mode="python"), strict=True
-            )
-            for row_id, entitlement in supplied_entitlements.items()
-        }
-        if len(entitlements) != len(supplied_entitlements):
-            raise ValueError("Notion row entitlements contain duplicate canonical IDs")
+        principal, entitlement = self.data_source_authorization(authority, canonical_data_source_id)
         return self.data_sources.project_latest(
             installation=installation,
             authority=authority,
             data_source_id=canonical_data_source_id,
-            entitlements=entitlements,
+            entitlements=DocumentEntitlement.model_validate(
+                entitlement.model_dump(mode="python"), strict=True
+            ),
             principal=PrincipalContext.model_validate(
                 principal.model_dump(mode="python"), strict=True
             ),
