@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from fyralis.connectors.mcp import (
     McpExecutionV1,
     McpInstallationAuthorityV1,
+    McpRateLimitError,
     McpToolCatalogV1,
     McpToolDefinitionV1,
 )
@@ -115,6 +116,18 @@ class _NotionClient:
         raise AssertionError((tool, arguments))
 
 
+class _RateLimitedNotionClient(_NotionClient):
+    def __init__(self, catalog: McpToolCatalogV1) -> None:
+        super().__init__(catalog)
+        self.limited = False
+
+    async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
+        if not self.limited:
+            self.limited = True
+            raise McpRateLimitError(0)
+        return await super().execute(tool_name, arguments)
+
+
 def _catalog() -> McpToolCatalogV1:
     names = {
         "notion-get-self",
@@ -215,3 +228,13 @@ def test_wrong_oauth_principal_fails_before_content_discovery() -> None:
     else:
         raise AssertionError("wrong principal was accepted")
     assert [name for name, _ in client.calls] == ["notion-get-self"]
+
+
+def test_rate_limit_retry_reuses_original_observation_identity() -> None:
+    catalog = _catalog()
+    client = _RateLimitedNotionClient(catalog)
+    result = asyncio.run(NotionMcpIngestionV1(_authority(catalog), client).ingest(observed_at=NOW))
+
+    assert client.limited
+    assert result.exchanges[0].observed_at == NOW
+    assert result.exchanges[0].tool_definition.name == "notion-get-self"

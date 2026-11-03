@@ -22,6 +22,14 @@ class McpIngestionError(Exception):
     """A credential-free MCP ingestion failure."""
 
 
+class McpRateLimitError(McpIngestionError):
+    def __init__(self, retry_after_seconds: float) -> None:
+        if retry_after_seconds < 0 or retry_after_seconds > 300:
+            raise ValueError("MCP retry delay must be between zero and 300 seconds")
+        super().__init__("MCP server rate limited the call")
+        self.retry_after_seconds = retry_after_seconds
+
+
 class McpProtocolClient(Protocol):
     async def discover(self) -> McpToolCatalogV1: ...
 
@@ -70,6 +78,9 @@ class StreamableHttpMcpClientV1:
                 negotiated = await _negotiate(session, self._authority.protocol_mode)
                 return await _catalog(session, negotiated)
         except Exception as error:
+            retry_after = _retry_after(error)
+            if retry_after is not None:
+                raise McpRateLimitError(retry_after) from error
             raise McpIngestionError("MCP discovery failed") from error
 
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
@@ -91,6 +102,9 @@ class StreamableHttpMcpClientV1:
                     read_timeout_seconds=self._timeout_seconds,
                 )
         except Exception as error:
+            retry_after = _retry_after(error)
+            if retry_after is not None:
+                raise McpRateLimitError(retry_after) from error
             raise McpIngestionError("MCP discovery or tool call failed") from error
         if not isinstance(result, CallToolResult):
             raise McpIngestionError("MCP tool did not return a complete result")
@@ -158,3 +172,19 @@ def _tool_definition(value: object) -> McpToolDefinitionV1:
         output_schema=dumped.get("outputSchema"),
         annotations=annotations,
     )
+
+
+def _retry_after(error: Exception) -> float | None:
+    current: BaseException | None = error
+    while current is not None:
+        response = getattr(current, "response", None)
+        if response is not None and getattr(response, "status_code", None) == 429:
+            raw = response.headers.get("Retry-After")
+            if raw is None:
+                return 1.0
+            try:
+                return min(float(raw), 300.0)
+            except ValueError:
+                return 1.0
+        current = current.__cause__
+    return None

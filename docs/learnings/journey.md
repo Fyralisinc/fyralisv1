@@ -6,6 +6,19 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Notion hosted-MCP ingestion is implemented provider-free on the isolated
+  `feature/notion-mcp-ingestion` branch. Both dedicated-member OAuth and workspace-token profiles
+  are executable: the OAuth path delegates protected-resource discovery, dynamic registration,
+  PKCE and refresh to the MCP SDK while an AES-GCM vault supports credential rotation; the token
+  path resolves only a secret reference and requires approved seeds. Exact workspace/principal and
+  catalog checks precede content. Sidebar cursors, recursive Notion references, omitted blocks and
+  opening/closing snapshots reach a bounded fixed point; long-tail surfaces remain typed source
+  observations with all-15 coverage dispositions. Safe row continuation is inventoried twice,
+  connected results remain source-separated, temporary URLs do not alter semantic digests, rate
+  retries keep observation identity, and credential-free calls have idempotent raw custody plus
+  exact offline replay. The live runner/runbook are ready. Current Notion catalog/result schemas,
+  real visibility, files and paid surfaces remain TODO-20261103-103 and require workspace
+  authorization; native Notion is deliberately unchanged.
 - GitHub stock-MCP ingestion is implemented provider-free on `feature/mcp-github-ingestion` without
   changing its downstream Evidence, code-index, overlay or retrieval product. Official
   `github-mcp-server` v2.0.2 is OCI-digest pinned, loopback/read-only and restricted to eight read
@@ -24770,3 +24783,43 @@ pass; release, migration and database-access contract suites pass; a clean 94-mi
 PostgreSQL replay passes; database-backed GitHub Evidence, code lifecycle, index worker and overlay
 composition pass. The repository-wide suite also exposes pre-existing missing evaluation artifacts
 and a PostgreSQL-16-client mismatch outside this change, so no false whole-suite pass is claimed.
+
+## 2026-11-03 — Notion hosted-MCP ingestion reaches its provider-free live handoff
+
+The Notion research plan was isolated from the dirty GitHub worktree onto
+`feature/notion-mcp-ingestion`. The smallest executable core now binds the official hosted endpoint
+to an exact workspace, dedicated company principal, complete catalog and all-15 category manifest.
+It discovers sidebar roots, follows exact Notion Markdown references and omitted block IDs, fences
+opening/closing snapshots, and retains metadata/content without fabricating native block topology.
+
+Long-tail Notion surfaces are typed observations rather than forced into page Evidence. Their
+collector exhausts qualified cursors, visibly fails completeness when `has_more` has no supported
+continuation, repeats safe row inventories, separates connected-source results and excludes
+temporary file URLs from semantic hashes. Every MCP exchange can enter raw custody idempotently and
+the complete run replays offline with identical manifest and snapshot digests.
+
+OAuth uses the MCP SDK for discovery, DCR, PKCE and refresh; an AES-GCM vault permits rotated token
+and client credentials without serializing them into proof. The workspace-token profile resolves
+only a secret reference and requires explicit seeds. A live CLI and runbook cover catalog discovery,
+pinning, ingestion and offline proof for both profiles.
+
+Lifecycle accounting:
+
+- Added: Notion MCP authority, authentication/vault, discovery, strict result parsing, category
+  coverage, surface observations, replay/custody, live CLI, example configuration and runbook.
+- Modified: the generic Streamable HTTP MCP client only to accept an OAuth auth provider and expose
+  bounded structured rate-limit delays; its existing bearer-token call sites remain compatible.
+- Superseded: mandatory roots only for a future activated OAuth full-discovery installation; token
+  and native profiles still require governed selection.
+- Retired or deleted: nothing.
+- Preserved: native Notion acquisition/normalization, canonical identities, historical migrations,
+  every existing source path and raw custody contracts.
+- No schema/migration change: auxiliary surfaces remain source observations until a separate value
+  gate authorizes projections.
+- Remaining: live catalog/result fixtures, Free/base coverage, paid capability surfaces, real file
+  downloads and workspace-token qualification under TODO-20261103-103. No provider or production
+  activation claim is made.
+
+Validation: 18 focused provider-free checks, Ruff and strict mypy pass. The live runner help and
+configuration validation execute locally. A real workspace is now the required next evidence; it
+cannot be replaced by more synthetic success claims.

@@ -13084,7 +13084,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20261103-501 — Use a dedicated Alpen principal for full-discovery Notion MCP ingestion
 
-- Status: accepted design; implementation and live qualification pending.
+- Status: implemented provider-free on `feature/notion-mcp-ingestion`; live qualification remains
+  resumed under TODO-20261103-103.
 - Context: Notion user OAuth can expose everything the connected member can access, including the
   member's Private sidebar, while a workspace-owned MCP token is limited to an admin-selected tool
   subset and cannot currently enumerate several required surfaces. Connecting an ordinary
@@ -13102,3 +13103,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Search is discovery assistance, not proof of workspace completeness.
 - Evidence: `docs/plans/fyralis-v1-notion-mcp-ingestion-plan.md` and Notion's current hosted MCP,
   workspace-owned tool allowlist and plan documentation as researched on 2026-11-03.
+
+## DEC-20261103-502 — Keep Notion MCP completeness source-specific and manifest-visible
+
+- Status: implemented provider-free; live result-shape qualification pending.
+- Context: the hosted MCP catalog spans ordinary Notion pages, bounded sidebar/search surfaces,
+  data-source queries with continuation limitations, temporary file URLs and connected-source
+  results. A successful tool call does not prove exhaustive workspace coverage, and several
+  returned objects do not belong in the existing canonical page contract.
+- Decision: retain exact MCP exchanges in raw custody, reuse canonical page identity only for exact
+  Notion references, and represent directory/collaboration/history/meeting/file/search/Skill/Agent
+  results as typed source observations until a separate projection value gate exists. Require one
+  explicit disposition for all 15 categories. Accept exhaustive rows only after a safe continuation
+  and two identical ordered ID inventories; treat `has_more` without continuation as incomplete.
+  Keep connected-source observations opt-in and source-labelled, and remove temporary file URLs
+  from semantic hashes.
+- Consequences: search never stands in for full discovery, partial enumerators cannot create
+  tombstones, token installations remain visibly reduced, and catalog/identity/replay drift fails
+  closed. Live qualification may add exact parsers for observed catalog shapes but cannot weaken
+  these completeness rules. Native Notion remains available until separately approved parity and
+  cleanup.
+- Evidence: Notion MCP contract, surface, authentication, ingestion and offline replay tests plus
+  `docs/runbooks/notion-mcp-ingestion.md`.

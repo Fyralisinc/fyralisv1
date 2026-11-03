@@ -7839,3 +7839,14 @@ keys through explicit permanent aliases, derive missing code relationships only 
 verified exact trees, and label local compatibility surrogates as local rather than provider facts.
 Custody the complete set of supporting MCP calls so replay can reproduce the derivation without a
 provider or database.
+
+## LRN-20261103-INGESTION-192 — Enumerator success is not completeness without continuation proof
+
+An MCP tool may return valid items together with `has_more=true` while exposing no cursor that the
+current catalog permits a client to send. Treating the successful first page as complete would be
+more dangerous than an explicit failure because downstream absence could then look authoritative.
+
+Future guardrail: derive pagination only from the live catalog and returned continuation facts.
+Exhaust empty pages that still carry cursors, reject repeated cursors, and mark an enumerator
+incomplete whenever the provider declares more data without a qualified continuation. For
+high-value row inventories, repeat the complete ordered stable-ID walk before acceptance.

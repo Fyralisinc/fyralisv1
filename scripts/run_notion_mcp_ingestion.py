@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import sys
+import webbrowser
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from mcp.shared.auth import AuthorizationCodeResult
+from pydantic import Field, SecretStr
+
+from fyralis.connectors.http import EnvironmentSecretReferenceV1
+from fyralis.connectors.mcp import McpInstallationAuthorityV1, StreamableHttpMcpClientV1
+from fyralis.connectors.notion.mcp_auth import (
+    NotionMcpEncryptedSecretStoreV1,
+    NotionOAuthTokenStorageV1,
+    notion_oauth_client_v1,
+    notion_oauth_provider_v1,
+    notion_workspace_token_client_v1,
+)
+from fyralis.connectors.notion.mcp_ingestion import NotionMcpIngestionV1
+from fyralis.connectors.notion.mcp_replay import replay_notion_mcp_run_v1
+from fyralis.connectors.notion.mcp_types import (
+    NotionMcpAuthProfile,
+    NotionMcpDiscoveryPolicyV1,
+    NotionMcpInstallationAuthorityV1,
+)
+from fyralis.foundation import Contract, SourceInstanceId, TenantId
+
+
+class NotionMcpLiveConfigV1(Contract):
+    enabled: bool = False
+    tenant_id: str
+    source_instance_id: str
+    connector_installation_id: str
+    installation_generation: int = Field(ge=1)
+    auth_profile: NotionMcpAuthProfile
+    expected_workspace_id: str
+    expected_workspace_name: str | None = None
+    expected_principal_id: str | None = None
+    expected_principal_email: str | None = None
+    allowed_tool_names: tuple[str, ...] = ("notion-get-self",)
+    expected_tool_catalog_digest: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$"
+    )
+    approved_seed_urls: tuple[str, ...] = ()
+    approved_connected_source_types: tuple[str, ...] = ()
+    discovery_policy: NotionMcpDiscoveryPolicyV1 = NotionMcpDiscoveryPolicyV1()
+    workspace_token_variable: str = "FYRALIS_NOTION_MCP_TOKEN"
+    oauth_vault_path: Path = Path(".fyralis/notion-mcp-oauth.vault")
+    oauth_vault_key_variable: str = "FYRALIS_NOTION_MCP_VAULT_KEY"
+    oauth_redirect_uri: str = "http://127.0.0.1:8765/oauth/notion/callback"
+
+
+class _EnvironmentSecrets:
+    def resolve(self, variable_name: str) -> SecretStr:
+        value = os.environ.get(variable_name)
+        if not value:
+            raise RuntimeError(f"required secret reference {variable_name} is unavailable")
+        return SecretStr(value)
+
+    def put(self, variable_name: str, value: SecretStr) -> None:
+        del variable_name, value
+        raise RuntimeError("environment secrets cannot be replaced")
+
+
+def _load(path: Path) -> NotionMcpLiveConfigV1:
+    return NotionMcpLiveConfigV1.model_validate_json(path.read_bytes(), strict=True)
+
+
+def _authority(config: NotionMcpLiveConfigV1) -> NotionMcpInstallationAuthorityV1:
+    generic = McpInstallationAuthorityV1(
+        enabled=config.enabled,
+        tenant_id=TenantId(config.tenant_id),
+        source_instance_id=SourceInstanceId(config.source_instance_id),
+        connector_installation_id=config.connector_installation_id,
+        installation_generation=config.installation_generation,
+        source_type="notion",
+        protocol_mode="modern",
+        server_url="https://mcp.notion.com/mcp",
+        credential_reference=(
+            "secret://encrypted-vault/notion-mcp-oauth"
+            if config.auth_profile is NotionMcpAuthProfile.OAUTH_FULL_DISCOVERY
+            else f"secret://environment/{config.workspace_token_variable}"
+        ),
+        allowed_tool_names=config.allowed_tool_names,
+        expected_tool_catalog_digest=config.expected_tool_catalog_digest,
+    )
+    return NotionMcpInstallationAuthorityV1(
+        enabled=config.enabled,
+        tenant_id=TenantId(config.tenant_id),
+        source_instance_id=SourceInstanceId(config.source_instance_id),
+        connector_installation_id=config.connector_installation_id,
+        installation_generation=config.installation_generation,
+        auth_profile=config.auth_profile,
+        expected_workspace_id=config.expected_workspace_id,
+        expected_workspace_name=config.expected_workspace_name,
+        expected_principal_id=config.expected_principal_id,
+        expected_principal_email=config.expected_principal_email,
+        discovery_policy=config.discovery_policy,
+        approved_connected_source_types=config.approved_connected_source_types,
+        approved_seed_urls=config.approved_seed_urls,
+        mcp=generic,
+    )
+
+
+async def _client(
+    config: NotionMcpLiveConfigV1,
+    authority: NotionMcpInstallationAuthorityV1,
+) -> StreamableHttpMcpClientV1:
+    if config.auth_profile is NotionMcpAuthProfile.WORKSPACE_TOKEN_GOVERNED:
+        return notion_workspace_token_client_v1(
+            authority.mcp,
+            _EnvironmentSecrets(),
+            EnvironmentSecretReferenceV1(variable_name=config.workspace_token_variable),
+        )
+    raw_key = os.environ.get(config.oauth_vault_key_variable)
+    if not raw_key:
+        raise RuntimeError(f"set {config.oauth_vault_key_variable} to a base64 32-byte key")
+    vault = NotionMcpEncryptedSecretStoreV1(
+        config.oauth_vault_path,
+        encryption_key=SecretStr(raw_key),
+    )
+    storage = NotionOAuthTokenStorageV1(
+        vault,
+        token_reference=EnvironmentSecretReferenceV1(
+            variable_name="FYRALIS_NOTION_MCP_OAUTH_TOKENS"
+        ),
+        client_reference=EnvironmentSecretReferenceV1(
+            variable_name="FYRALIS_NOTION_MCP_OAUTH_CLIENT"
+        ),
+    )
+
+    async def redirect_handler(url: str) -> None:
+        print(f"Authorize Notion in this URL:\n{url}", file=sys.stderr)
+        webbrowser.open(url)
+
+    async def callback_handler() -> AuthorizationCodeResult:
+        prompt = "Paste the complete callback URL after Notion authorization: "
+        callback_url = await asyncio.to_thread(input, prompt)
+        query = parse_qs(urlsplit(callback_url).query)
+        code = query.get("code", [None])[0]
+        state = query.get("state", [None])[0]
+        if not code:
+            raise RuntimeError("Notion callback omitted the authorization code")
+        return AuthorizationCodeResult(code=code, state=state)
+
+    provider = notion_oauth_provider_v1(
+        storage,
+        redirect_uri=config.oauth_redirect_uri,
+        redirect_handler=redirect_handler,
+        callback_handler=callback_handler,
+    )
+    return notion_oauth_client_v1(authority.mcp, provider)
+
+
+async def _run(args: argparse.Namespace) -> None:
+    config = _load(args.config)
+    runtime_config = (
+        config.model_copy(update={"enabled": True}) if args.command == "discover" else config
+    )
+    authority = _authority(runtime_config)
+    client = await _client(runtime_config, authority)
+    if args.command == "discover":
+        catalog = await client.discover()
+        print(
+            json.dumps(
+                {"catalog_digest": catalog.digest, **catalog.model_dump(mode="json")},
+                ensure_ascii=False,
+                indent=2,
+                sort_keys=True,
+            )
+        )
+        return
+    if not config.enabled or config.expected_tool_catalog_digest is None:
+        raise RuntimeError("pin the discovered catalog digest and set enabled=true before ingest")
+    result = await NotionMcpIngestionV1(authority, client).ingest(observed_at=datetime.now(UTC))
+    replay = await replay_notion_mcp_run_v1(authority, result)
+    proof = {
+        "manifest": result.manifest.model_dump(mode="json"),
+        "manifest_digest": result.manifest.digest,
+        "offline_replay_digest": replay.manifest.digest,
+        "snapshot_count": len(result.snapshots),
+        "observation_count": len(result.observations),
+        "exchange_count": len(result.exchanges),
+    }
+    encoded = json.dumps(proof, ensure_ascii=False, indent=2, sort_keys=True).encode()
+    if args.output is not None:
+        args.output.write_bytes(encoded + b"\n")
+    print(encoded.decode())
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Qualify Notion hosted-MCP ingestion")
+    parser.add_argument("command", choices=("discover", "ingest"))
+    parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    try:
+        asyncio.run(_run(args))
+    except Exception as error:
+        print(str(error), file=sys.stderr)
+        raise SystemExit(1) from error
+
+
+if __name__ == "__main__":
+    main()

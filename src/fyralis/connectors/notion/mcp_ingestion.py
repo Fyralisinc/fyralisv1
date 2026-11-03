@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from collections import deque
 from datetime import datetime
@@ -11,6 +12,7 @@ from fyralis.connectors.mcp import (
     McpCapturedExchangeV1,
     McpIngestionError,
     McpProtocolClient,
+    McpRateLimitError,
     McpToolCallPlanV1,
     McpToolCatalogV1,
     execute_mcp_tool_call_v1,
@@ -435,7 +437,14 @@ class _NotionCallSession:
             arguments=json_arguments,
             observed_at=self._observed_at,
         )
-        exchange = await execute_mcp_tool_call_v1(generic, plan, self._client)
+        for attempt in range(4):
+            try:
+                exchange = await execute_mcp_tool_call_v1(generic, plan, self._client)
+                break
+            except McpRateLimitError as error:
+                if attempt == 3:
+                    raise
+                await asyncio.sleep(error.retry_after_seconds)
         self.exchanges.append(exchange)
         return exchange
 

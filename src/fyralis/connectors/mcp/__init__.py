@@ -1,6 +1,7 @@
 from fyralis.connectors.mcp.client import (
     McpIngestionError,
     McpProtocolClient,
+    McpRateLimitError,
     StreamableHttpMcpClientV1,
 )
 from fyralis.connectors.mcp.pipeline import (
@@ -28,6 +29,7 @@ __all__ = [
     "McpIngestionReceiptV1",
     "McpInstallationAuthorityV1",
     "McpProtocolClient",
+    "McpRateLimitError",
     "McpRuntimeCredentialV1",
     "McpToolCallPlanV1",
     "McpToolCatalogV1",
