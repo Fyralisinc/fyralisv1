@@ -58,7 +58,10 @@ dated journey entries are append-only and preserve what happened, including mist
   installation/authority/operator chain and acknowledges only after the existing aggregate
   transaction returns. The first opening boundary is the sole benign not-ready state; every other
   conflict remains fail-closed. A failed broker acknowledgement and fresh-process replay leave
-  canonical Evidence counts unchanged. Concrete Kafka/CLI/Helm binding is still absent.
+  canonical Evidence counts unchanged. A strict deployment-unbound concrete adapter can now
+  construct one raw-Notion Kafka consumer group plus the bounded PostgreSQL installation loader,
+  with readiness and cleanup enforced. The aggregate capability is still injected, and CLI/Helm
+  binding is absent.
 - Notion page and data-source acquisition scope can now restart from one immutable typed authority
   per logical installation. The persisted discriminant is part of the generic authority digest, so
   page scope cannot be reinterpreted as database/data-source scope. A workspace credential may be
@@ -26434,3 +26437,34 @@ repository-wide suite remains explicitly non-green from the previously recorded 
 evaluation/script failures caused by absent frozen artifact bundles; this boundary does not relabel
 that result. `todo.md` and `learnings.md` are unchanged because no deferral changed and the worker
 applies existing durable-before-acknowledgement and fail-closed lessons.
+
+## 2026-11-03 — Notion aggregate trigger gained deployment-unbound concrete adapters
+
+The provider-free aggregate worker can now be wrapped in concrete Kafka and PostgreSQL adapters
+without activating it. Its closed runtime configuration subscribes only to
+`fyralis.v1.raw.notion`, requires an explicit aggregate consumer group, resolves raw-transport SASL
+material before client construction and reloads installations through the existing bounded
+PostgreSQL factory. Readiness does not become true until both Kafka and PostgreSQL checks pass, and
+owned resources close on normal shutdown or partial construction failure.
+
+Lifecycle accounting:
+
+- Added: one strict Notion aggregate runtime configuration and concrete adapter factory plus
+  disabled, topic/group, readiness, credential and cleanup tests.
+- Modified: the current-position and C17 backbone records now distinguish worker semantics from
+  concrete trigger transport.
+- Superseded: injected consumer construction as the only local composition proof. The injected
+  worker/process seams remain the test and provider-free core.
+- Preserved: canonical projection, aggregate idempotency, V3 custody, historical reads, current
+  role contracts, all source capabilities, migrations and receipts.
+- Retired or deleted: nothing; no compatibility path was added.
+- No change: aggregate capability construction, S3 object wiring, CLI/Helm commands, provider
+  access, live credentials, route release, models or Think.
+- Remaining: combine or separately deploy the aggregate adapter only after an explicit composition
+  design proves resource ownership and fairness; live qualification remains separately gated.
+
+The concrete-runtime, shared-worker, architecture, contract-snapshot and release-build selections
+pass. A database-backed aggregate restart proof remains green from the preceding boundary. Strict
+mypy and affected-file Ruff checks pass. `decisions.md`, `todo.md` and `learnings.md` are unchanged:
+this is the already-accepted DEC-536 transport binding, no deferral changed, and no new reusable
+lesson was required.

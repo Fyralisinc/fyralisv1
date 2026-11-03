@@ -16,6 +16,11 @@ from fyralis.app.ingestion_composition import (
     compose_evidence_coordinator_role_process,
     compose_raw_normalizer_role_process,
 )
+from fyralis.app.notion_aggregate_worker import (
+    NotionAggregateCapability,
+    PostgresNotionAcquisitionInstallationLoader,
+    compose_notion_aggregate_role_process,
+)
 from fyralis.app.settings import load_role_settings
 from fyralis.app.worker import RoleProcess
 from fyralis.connectors import (
@@ -45,6 +50,12 @@ class EvidenceCoordinatorRuntimeConfigV1(Contract):
     normalized_consumer_kafka: KafkaRuntimeConfig
     consumer_group_id: str = Field(pattern=_RUNTIME_ID)
     cluster_id: str = Field(pattern=_RUNTIME_ID)
+    database_connect_timeout_seconds: int = Field(default=10, ge=1, le=300)
+
+
+class NotionAggregateRuntimeConfigV1(Contract):
+    raw_consumer_kafka: KafkaRuntimeConfig
+    consumer_group_id: str = Field(pattern=_RUNTIME_ID)
     database_connect_timeout_seconds: int = Field(default=10, ge=1, le=300)
 
 
@@ -199,9 +210,7 @@ def compose_concrete_evidence_coordinator_role_process(
             database_url,
             connect_timeout_seconds=configuration.database_connect_timeout_seconds,
         )
-        dependencies = _StartupDependencyReadinessV1(
-            (consumer.check_ready, connect.check_ready)
-        )
+        dependencies = _StartupDependencyReadinessV1((consumer.check_ready, connect.check_ready))
         return compose_evidence_coordinator_role_process(
             environment,
             capabilities=capabilities,
@@ -209,6 +218,55 @@ def compose_concrete_evidence_coordinator_role_process(
             connect=connect,
             clock=clock,
             cluster_id=configuration.cluster_id,
+            shutdown_requested=shutdown_requested,
+            idle_wait=idle_wait,
+            readiness=_combined_readiness(readiness, dependencies),
+            close=resources.close,
+        )
+    except BaseException:
+        resources.close()
+        raise
+
+
+def compose_concrete_notion_aggregate_role_process(
+    environment: Mapping[str, str],
+    *,
+    configuration: NotionAggregateRuntimeConfigV1,
+    raw_transport_password: SecretValueLoader,
+    database_url: DatabaseUrlLoader,
+    capability: NotionAggregateCapability,
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    """Bind the provider-free aggregate worker without activating a deployment entry point."""
+
+    settings = load_role_settings(RuntimeRole.EVIDENCE_COORDINATOR, environment)
+    if not settings.execution_enabled:
+        return RoleProcess(settings=settings)
+
+    resources = ExitStack()
+    try:
+        consumer = KafkaManualConsumer(
+            configuration.raw_consumer_kafka,
+            topics=(ingestion_topic_v1("raw", "notion"),),
+            group_id=configuration.consumer_group_id,
+            sasl_password=_kafka_password(
+                configuration.raw_consumer_kafka,
+                raw_transport_password,
+            ),
+        )
+        resources.callback(consumer.close)
+        connect = PostgresConnectionFactoryV1(
+            database_url,
+            connect_timeout_seconds=configuration.database_connect_timeout_seconds,
+        )
+        dependencies = _StartupDependencyReadinessV1((consumer.check_ready, connect.check_ready))
+        return compose_notion_aggregate_role_process(
+            environment,
+            consumer=consumer,
+            installation_loader=PostgresNotionAcquisitionInstallationLoader(connect),
+            capability=capability,
             shutdown_requested=shutdown_requested,
             idle_wait=idle_wait,
             readiness=_combined_readiness(readiness, dependencies),

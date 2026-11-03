@@ -13,9 +13,11 @@ from fyralis.app.ingestion_composition import (
 )
 from fyralis.app.ingestion_runtime import (
     EvidenceCoordinatorRuntimeConfigV1,
+    NotionAggregateRuntimeConfigV1,
     PostgresConnectionFactoryV1,
     RawNormalizerRuntimeConfigV1,
     compose_concrete_evidence_coordinator_role_process,
+    compose_concrete_notion_aggregate_role_process,
     compose_concrete_raw_normalizer_role_process,
 )
 from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
@@ -95,6 +97,162 @@ def _evidence_configuration() -> EvidenceCoordinatorRuntimeConfigV1:
         cluster_id="cluster-synthetic-v1",
         database_connect_timeout_seconds=7,
     )
+
+
+def _notion_aggregate_configuration() -> NotionAggregateRuntimeConfigV1:
+    return NotionAggregateRuntimeConfigV1(
+        raw_consumer_kafka=_kafka("notion-aggregate-consumer"),
+        consumer_group_id="fyralis-notion-aggregate-v1",
+        database_connect_timeout_seconds=7,
+    )
+
+
+def test_disabled_notion_aggregate_validates_without_constructing_or_reading_secrets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("disabled Notion aggregate runtime used a dependency")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", forbidden)
+
+    process = compose_concrete_notion_aggregate_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=False),
+        configuration=_notion_aggregate_configuration(),
+        raw_transport_password=forbidden,
+        database_url=forbidden,
+        capability=forbidden,  # type: ignore[arg-type]
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "disabled"
+    with pytest.raises(RoleDisabledError):
+        process.run()
+
+
+def test_notion_aggregate_runtime_constructs_exact_raw_topic_and_closes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[object] = []
+
+    class Consumer:
+        def __init__(
+            self,
+            configuration: KafkaRuntimeConfig,
+            *,
+            topics: tuple[str, ...],
+            group_id: str,
+            sasl_password: str | None,
+        ) -> None:
+            events.append((configuration.client_id, topics, group_id, sasl_password))
+
+        def poll(self) -> None:
+            return None
+
+        def check_ready(self) -> None:
+            events.append("kafka-ready")
+
+        def commit_durable(self, _receipt: object) -> None:
+            raise AssertionError("no delivery was polled")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    class Database:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def check_ready(self) -> None:
+            events.append("database-ready")
+
+        def __call__(self):
+            raise AssertionError("immediate shutdown must not query PostgreSQL")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.PostgresConnectionFactoryV1", Database)
+
+    process = compose_concrete_notion_aggregate_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=True),
+        configuration=_notion_aggregate_configuration(),
+        raw_transport_password=lambda: "raw-secret",
+        database_url=lambda: "postgresql://synthetic@db/fyralis",
+        capability=object(),  # type: ignore[arg-type]
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "ready"
+    process.run()
+
+    assert events == [
+        (
+            "notion-aggregate-consumer",
+            (ingestion_topic_v1("raw", "notion"),),
+            "fyralis-notion-aggregate-v1",
+            "raw-secret",
+        ),
+        "kafka-ready",
+        "database-ready",
+        "close-consumer",
+    ]
+
+
+@pytest.mark.parametrize("password", (None, "", "   "))
+def test_notion_aggregate_requires_raw_transport_secret_before_resource_construction(
+    monkeypatch: pytest.MonkeyPatch,
+    password: str | None,
+) -> None:
+    def forbidden(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("Notion aggregate resource constructed without a usable secret")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", forbidden)
+
+    with pytest.raises(RuntimeError, match="Kafka SASL credential is unavailable"):
+        compose_concrete_notion_aggregate_role_process(
+            _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=True),
+            configuration=_notion_aggregate_configuration(),
+            raw_transport_password=lambda: password,
+            database_url=forbidden,
+            capability=object(),  # type: ignore[arg-type]
+            shutdown_requested=lambda: True,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        )
+
+
+def test_notion_aggregate_rolls_back_consumer_when_database_factory_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[str] = []
+
+    class Consumer:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            events.append("consumer")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    def fail_database(*_args: object, **_kwargs: object) -> Any:
+        raise RuntimeError("database factory failed")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.PostgresConnectionFactoryV1", fail_database)
+
+    with pytest.raises(RuntimeError, match="database factory failed"):
+        compose_concrete_notion_aggregate_role_process(
+            _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=True),
+            configuration=_notion_aggregate_configuration(),
+            raw_transport_password=lambda: "raw-secret",
+            database_url=lambda: "postgresql://synthetic@db/fyralis",
+            capability=object(),  # type: ignore[arg-type]
+            shutdown_requested=lambda: True,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        )
+
+    assert events == ["consumer", "close-consumer"]
 
 
 def test_disabled_role_validates_settings_without_constructing_or_reading_secrets(
@@ -555,6 +713,11 @@ def test_runtime_identity_fields_are_strict(value: str) -> None:
             consumer_group_id="fyralis-evidence-coordinator-v1",
             cluster_id=value,
         )
+    with pytest.raises(ValueError):
+        NotionAggregateRuntimeConfigV1(
+            raw_consumer_kafka=_kafka("notion-aggregate-consumer"),
+            consumer_group_id=value,
+        )
 
 
 def test_runtime_configs_reject_unknown_fields() -> None:
@@ -563,3 +726,8 @@ def test_runtime_configs_reject_unknown_fields() -> None:
 
     with pytest.raises(ValueError):
         RawNormalizerRuntimeConfigV1.model_validate(values, strict=True)
+
+    notion_values = _notion_aggregate_configuration().model_dump()
+    notion_values["raw_bucket"] = "must-not-be-a-setting"
+    with pytest.raises(ValueError):
+        NotionAggregateRuntimeConfigV1.model_validate(notion_values, strict=True)
