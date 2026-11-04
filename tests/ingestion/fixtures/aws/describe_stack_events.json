@@ -1,0 +1,1 @@
+{"StackEvents":[{"EventId":"event-0001","LogicalResourceId":"AppBucket","PhysicalResourceId":"synthetic-app-bucket","ResourceStatus":"CREATE_COMPLETE","ResourceType":"AWS::S3::Bucket","StackId":"arn:aws:cloudformation:us-east-1:123456789012:stack/synthetic-app/abc123","StackName":"synthetic-app","Timestamp":"2026-11-01T09:30:00Z"}]}

@@ -14152,3 +14152,64 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: final flow, data map, persistence/API inventory, test matrix, success criteria and
   lifecycle gates are specified in
   `docs/plans/fyralis-v1-jira-mcp-end-to-end-implementation.md`.
+
+## DEC-20261104-549 — Keep MCP source trust classes explicit and activate raw custody only
+
+- Status: accepted for the provider-free five-source boundary on 2026-11-04. Live access,
+  canonical promotion, deployed workers and native-path retirement remain unapproved.
+- Context: AWS, Figma and Miro publish official MCP interfaces appropriate for bounded reads.
+  Discord did not expose a provider-operated MCP server for this work, while Signal exposed no
+  supported MCP, bot or export interface suitable for a connector. Treating all five as equivalent
+  remote MCP providers would conceal materially different authority and lifecycle guarantees.
+- Decision: use official provider MCP identities only for AWS, Figma and Miro; pin the exact
+  selected read profile per source. AWS is further restricted to caller identity and CloudFormation
+  stack list/describe/resources/events observations. Represent Discord only as a disabled
+  loopback-shim contract, never as a provider endpoint. Represent Signal as an executable negative
+  availability result with no endpoint, parser, normalizer or Evidence authority. Admit only the
+  four positive source names to raw Kafka custody; do not activate normalized, control or DLQ
+  stages and do not register any source in application or deployment composition.
+- Consequences: provider-free source semantics can be reviewed and replayed without credentials or
+  false provider claims. A local topic manifest can provision inert raw custody topics, but no
+  source can acquire, normalize or publish canonical Evidence until its explicit TODO gate passes.
+  Discord shim implementation and Signal interface discovery remain new work, not hidden fallback
+  paths.
+- Evidence: the five-source plan records official references and fourteen gates. Ninety-four
+  focused source, cross-source, Kafka and local-infrastructure checks pass with three explicit
+  environment skips; Ruff and strict mypy over all 429 source files pass.
+
+## DEC-20261104-550 — Maximize Figma and Miro through honest MCP discovery boundaries
+
+- Status: accepted for the provider-free broad-coverage revision on 2026-11-04. Credentials, live
+  provider qualification, canonical promotion, deployment and native/REST fallback remain
+  unapproved.
+- Context: the first Figma prototype required a file-and-node selection even though a known file
+  can disclose all of its pages through `get_metadata`. The first Miro prototype required selected
+  boards and pinned `layout_read` plus code-widget tools that the current official server has
+  removed. The product requirement is one provider OAuth authorization with the broadest
+  automatically discoverable MCP-only coverage, not repeated per-node/per-board setup. Figma still
+  exposes no authenticated-user/workspace file inventory; Miro discovery is team-specific and not
+  a provider-certified complete inventory.
+- Decision: represent Figma authority as bounded known file roots with no node selection. Traverse
+  every discovered Design page and top-level child, read applicable design/variable/Code
+  Connect/motion context, and read known FigJam roots as a whole. Always report workspace
+  incompleteness. Represent Miro authority as one team plus optional exact exclusions; discover
+  through spaces/sections/space boards and queryless board search when the pinned schema allows,
+  then use current Canvas SVG/search and qualified dedicated read categories. Give every discovered
+  board an observed, excluded or inaccessible terminal disposition. Both paths require current run
+  coverage before producing even an in-memory Evidence candidate.
+- Consequences: one connection can collect the broadest provider-free scope honestly available
+  without native/REST discovery, accidental sampling, stale candidate admission or a second
+  architecture. Figma libraries/shader resources and Miro read labels without a safe durable source
+  contract remain named gaps. Bounds are fail-closed: Figma defaults to 500 roots, 1,500 calls,
+  100,000 items, 200 page children, depth 16, 8 MiB per result and 128 MiB per run; Miro defaults to
+  1,000 calls, 100,000 items, depth 16, 8 MiB per result and 128 MiB per run. Absence is not
+  deletion, and neither receipt certifies provider-wide inventory.
+- Lifecycle: the unactivated Figma node-selection and Miro selected-board/legacy-tool prototypes
+  are superseded and deleted with their obsolete fixtures/exports. Shared MCP V3 custody, inert raw
+  topics, native providers, schemas/migrations, configuration, runtime composition, canonical
+  Evidence, historical artifacts and all other sources are preserved unchanged. No compatibility
+  path remains.
+- Evidence: frozen current-profile fixtures, focused source tests, shared MCP/cross-source
+  regression, architecture/public-contract checks, repository-wide Ruff and strict mypy are the
+  provider-free gate. TODO-20261104-128 and TODO-20261104-129 own exact live-schema, permission,
+  restart/load, semantic-promotion and deployment evidence.

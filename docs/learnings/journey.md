@@ -6,6 +6,19 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-04
+- AWS, Figma and Miro now have provider-free, read-only MCP source boundaries with exact selected
+  tool profiles, strict fixture parsers and raw V3 custody. Figma authority contains known file
+  roots rather than nodes: it automatically traverses every disclosed Design page/top-level child
+  and whole known FigJam roots, while always reporting that workspace file inventory is incomplete.
+  Miro authority contains one team plus optional exclusions rather than selected boards: it
+  recursively traverses spaces/sections, supplements discovery with queryless board search when
+  its pinned schema permits, uses current Canvas SVG/search plus qualified read categories and
+  assigns every discovered board an observed/excluded/inaccessible disposition. Both candidate
+  bridges require the current coverage receipt, and both sources have per-call plus aggregate run
+  bounds. Discord has only a disabled loopback-shim contract; Signal has an executable unavailable
+  boundary. The four positive boundaries own raw-only Kafka topics, but none is registered in a
+  normalizer, coordinator, application command or deployed role. No credential, provider, model or
+  Think call occurred, and no existing native source path was changed or retired.
 - Jira MCP now has a live-capable, loopback-only tenant onboarding and observation slice on
   `feature/mcp-jira-ingestion`. The shared OAuth discovery supports Atlassian's path-qualified
   protected resource and issuer, DCR and PKCE; exact `tools=all` mode is permitted without opening
@@ -26975,3 +26988,93 @@ The affected 24-check OAuth/onboarding/Jira suite, Ruff, strict mypy and `git di
 `learnings.md` records the reusable live-contract lesson. Production persistence, refresh rotation,
 scheduled convergence and canonical Evidence promotion remain the previously documented JM3–JM5
 work rather than claims of this local qualification.
+
+## 2026-11-04 — Five-source MCP boundary implemented without activation
+
+AWS, Figma and Miro now have separate provider-free read boundaries against their official MCP
+trust class. AWS admits only caller identity and CloudFormation list/describe/resources/events
+commands under exact account, region and selected-stack authority. Figma admits only selected
+metadata, design-context, variable and FigJam reads. Miro admits only selected-board layout,
+comment and code-widget reads. Each source rejects catalog/profile drift, malformed shapes and
+cross-source identity, and produces source-specific raw-custody plans plus strict Evidence
+candidates without writing canonical state.
+
+Discord is intentionally different: its code is a disabled contract and offline parser for one
+exact loopback shim endpoint. No shim, Discord provider MCP, Gateway/REST acquisition or deployment
+is claimed. Signal is a permanent negative boundary for this dated verification: it exposes empty
+endpoints/tools and denies normalization and Evidence authority. It has no parser or Kafka source
+entry.
+
+Lifecycle accounting:
+
+- Added: five isolated source packages; strict provider-free fixtures and tests; one cross-source
+  trust/topic regression; raw-only Kafka catalog entries and inert local topic-manifest rows for
+  AWS, Figma, Miro and Discord; and the reviewed implementation plan.
+- Modified: the shared Kafka source/stage catalog, local raw-topic manifest and their exact tests;
+  current-position, decision, deferral and learning records.
+- Superseded, retired or deleted: nothing. No prior source contract or runtime path was replaced.
+- Deliberately preserved: every existing native connector, historical migration, fixture, failed-
+  run artifact and receipt; the two pre-existing untracked research reports are untouched.
+- No change: database schemas or migrations, secret or source-activation configuration,
+  application/CLI/Helm composition, canonical Evidence writers, public API snapshots, models or
+  Think. The disposable local raw-topic manifest is the sole configuration artifact modified.
+- Remaining: TODO-20261104-127 through TODO-20261104-131 own live qualification, durable runtime,
+  canonical/deployed promotion, Discord shim implementation and future Signal interface discovery.
+  Removal gates are source-specific; no compatibility path was introduced to clean up now.
+
+The focused source, cross-source, Kafka and local-infrastructure proof passes 94 checks with three
+explicit environment skips. Ruff passes, all affected files are formatted and strict mypy passes
+all 429 source files. No provider, credential, deployment, model or Think operation occurred.
+The public-contract snapshot and 15 shared MCP custody/OAuth regressions also pass. The repository-
+wide release suite remains non-green for unrelated existing Jira public-import violations, stale
+migration/evaluation digests, missing preserved evaluation bundles, the isolated-wheel `--no-deps`
+contract and the installed PostgreSQL client version; none of those failures consumes this slice.
+
+## 2026-11-04 — Figma and Miro MCP boundaries broadened without native fallback or activation
+
+The narrow unactivated Figma and Miro prototypes were replaced rather than layered. Figma no longer
+requires `(file_key, node_id)` authority: one surface-specific installation accepts bounded known
+file roots, discovers every Design page, gives every top-level child a terminal read path and reads
+whole known FigJam roots. Conditional Code Connect and motion reads follow metadata/design evidence.
+Its receipt separates configured-root terminal state, capture completeness and the permanent fact
+that MCP cannot enumerate unknown workspace files. Miro no longer requires selected boards and no
+longer names removed `layout_read` or code-widget tools: one team-scoped authority recursively
+discovers spaces/sections/boards, uses queryless board enumeration when its exact pinned schema
+allows it, then reads current Canvas SVG/search, roles, comments, blog posts, tables, image data and
+prototypes. Optional exclusions narrow discovery; observed, excluded and inaccessible board sets
+are exact, disjoint and non-deletion-bearing.
+
+Root review corrected five issues before acceptance: Figma had initially invented file arguments
+for an installation-level library read, skipped direct page leaves, let completion contradict
+inaccessible dispositions, admitted stale snapshots without current coverage and lacked an
+aggregate byte cap. Miro initially let a query-required catalogue contradict its completeness type,
+did not partition every discovered board, accepted hostile SVG identities/entities and allowed a
+stale or fabricated same-team board through its in-memory candidate bridge. The final sources keep
+exact exchanges in V3 custody before parsing; replay of a post-custody failure reuses the retained
+prefix; current coverage is required again before candidate creation; and 8 MiB per-result plus
+128 MiB aggregate defaults bound both runs.
+
+Lifecycle accounting:
+
+- Added: broad Figma known-root traversal/coverage and Miro team-discovery/current-read coverage,
+  with focused fixtures and tests.
+- Modified: only the two source-local packages/tests plus this plan and closeout records. The
+  existing raw topic/catalog entries needed no revision.
+- Superseded/deleted: the Figma node-selection planner/fixtures and Miro selected-board V1,
+  `layout_read` and removed code-widget contracts/fixtures/exports. No compatibility path remains.
+- Preserved: shared MCP transport and V3 custody, raw-only topics, all native connectors, every
+  other source, historical migrations/receipts/proofs and the pre-existing untracked reports.
+- No change: schemas/migrations, secret/configuration, application/CLI/Helm composition, canonical
+  Evidence writers, routes, models or Think. No provider or credential operation occurred.
+- Remaining: TODO-20261104-128 and TODO-20261104-129 own live catalogue/schema, real permission,
+  lifecycle, restart/load, semantic-promotion and deployment evidence. Native/REST discovery is not
+  an authorized fallback.
+
+Provider-free proof is recorded narrowly in the implementation plan: the 90-check affected gate
+exits successfully with 87 passes and three explicit environment skips, the three public-contract
+snapshot checks pass, and the 1,029-check connector suite exits successfully with only its existing
+environment-gated skips. Repository-wide Ruff lint, strict mypy over 430 source files and diff
+hygiene pass; affected formatting passes. The repository-wide formatting baseline still identifies
+119 unrelated files, and the architecture boundary baseline still has one failure from four
+pre-existing Jira onboarding imports. Frozen negotiated fixtures therefore remain provider-free
+evidence rather than live-provider qualification or provider-certified workspace/team inventory.

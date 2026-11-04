@@ -1,0 +1,21 @@
+{
+  "protocol_version": "2025-11-25",
+  "server_name": "Miro MCP",
+  "server_version": "2.0.0",
+  "tools": [
+    {"name":"blog_post_list","description":"List space posts","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"space_id":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id","space_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"board_get_space","description":"Get board space","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"}},"required":["team_id","board_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"board_search_boards","description":"List accessible team boards when query is omitted","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"query":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"canvas_read_as_svg","description":"Read board as SVG","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"}},"required":["team_id","board_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"canvas_search","description":"Search canvas","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"},"result_mode":{"const":"overview"},"cursor":{"type":"string"}},"required":["team_id","board_id","result_mode"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"comment_list_comments","description":"List comments","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id","board_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"content_item_list_roles","description":"List board roles","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id","board_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"image_get_data","description":"Read bounded image pixels","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"},"item_id":{"type":"string"}},"required":["team_id","board_id","item_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"prototype_read","description":"Read prototype","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"},"item_id":{"type":"string"}},"required":["team_id","board_id","item_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"space_list","description":"List team spaces","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"space_list_boards","description":"List space boards","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"space_id":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id","space_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"space_list_children","description":"List space or section children","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"parent_id":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id","parent_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"table_list_rows","description":"Read table rows","input_schema":{"type":"object","properties":{"team_id":{"type":"string"},"board_id":{"type":"string"},"item_id":{"type":"string"},"cursor":{"type":"string"}},"required":["team_id","board_id","item_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},
+    {"name":"user_who_am_i","description":"Read authenticated identity and team","input_schema":{"type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":true}}
+  ]
+}

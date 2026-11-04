@@ -8131,3 +8131,30 @@ scope locators for authority, but allow explicit presentation fallbacks for opti
 test browser form serialization and every live numeric schema bound: a disabled checked input is not
 submitted, and sibling tools can advertise different page maxima even when their pagination shapes
 look similar.
+
+## LRN-20261104-INGESTION-218 — Provider absence is an executable source result
+
+An integration inventory can contain official provider MCP, a separately trusted local shim and no
+supported interface at all. Giving those cases the same endpoint or parser shape makes unsupported
+acquisition look implemented and erases who owns identity, consent, lifecycle and revocation.
+
+Future guardrail: classify trust before writing transport code. Pin official provider endpoints and
+selected read tools where they exist; keep local shims loopback-only and disabled until separately
+qualified; encode an unavailable source with empty capabilities and no normalization authority.
+Create custody topics only for positive boundaries, and never invent an endpoint to make a source
+matrix look complete.
+
+## LRN-20261104-INGESTION-219 — Exhausted MCP discovery is not provider inventory completeness
+
+One OAuth grant can expose materially different discovery ceilings. Miro can enumerate a selected
+team through spaces and, when its negotiated schema permits, queryless board search. Figma can
+enumerate every page only after a file root is already known; it cannot enumerate the user's or
+workspace's files. Treating either result as generic “workspace complete” would turn a transport
+capability into a false lifecycle and deletion claim.
+
+Future guardrail: make coverage receipts name the discovery surfaces actually exhausted, the roots
+that were configured rather than discovered, every explicit exclusion and every inaccessible
+resource. Separate traversal exhaustion, capture completeness and provider-certified inventory.
+Require the current receipt again at semantic-candidate admission so a previously custodied item
+cannot bypass later access narrowing. Keep call, item, depth, per-result and aggregate-byte bounds
+orthogonal; crossing a bound fails the run rather than silently sampling.

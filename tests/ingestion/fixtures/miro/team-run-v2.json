@@ -1,0 +1,22 @@
+[
+  {"tool":"user_who_am_i","arguments":{},"structuredContent":{"team_id":"team-1","user_id":"user-1","display_name":"Ada"}},
+  {"tool":"space_list","arguments":{"team_id":"team-1"},"structuredContent":{"team_id":"team-1","spaces":[{"id":"space-1","name":"Product"}],"next_cursor":null}},
+  {"tool":"blog_post_list","arguments":{"team_id":"team-1","space_id":"space-1"},"structuredContent":{"team_id":"team-1","items":[{"id":"post-1","space_id":"space-1","title":"Weekly update"}],"next_cursor":null}},
+  {"tool":"space_list_boards","arguments":{"team_id":"team-1","space_id":"space-1"},"structuredContent":{"team_id":"team-1","boards":[{"id":"board-1","name":"Launch"}],"next_cursor":null}},
+  {"tool":"space_list_children","arguments":{"team_id":"team-1","parent_id":"space-1"},"structuredContent":{"team_id":"team-1","parent_id":"space-1","children":[{"id":"section-1","kind":"section","name":"Active"}],"next_cursor":null}},
+  {"tool":"space_list_children","arguments":{"team_id":"team-1","parent_id":"section-1"},"structuredContent":{"team_id":"team-1","parent_id":"section-1","children":[{"id":"board-1","kind":"board","name":"Launch"}],"next_cursor":null}},
+  {"tool":"board_search_boards","arguments":{"team_id":"team-1"},"structuredContent":{"team_id":"team-1","boards":[{"id":"board-1","name":"Launch"},{"id":"board-2","name":"Unassigned"}],"next_cursor":null}},
+  {"tool":"board_get_space","arguments":{"team_id":"team-1","board_id":"board-1"},"structuredContent":{"team_id":"team-1","board_id":"board-1","space_id":"space-1","section_id":"section-1"}},
+  {"tool":"content_item_list_roles","arguments":{"team_id":"team-1","board_id":"board-1"},"structuredContent":{"team_id":"team-1","items":[{"principal_id":"user-1","board_id":"board-1","role":"owner"}],"next_cursor":null}},
+  {"tool":"canvas_search","arguments":{"team_id":"team-1","board_id":"board-1","result_mode":"overview"},"structuredContent":{"team_id":"team-1","board_id":"board-1","result_mode":"overview","items":[{"id":"frame-1","type":"frame","text":"Launch plan"}],"next_cursor":null}},
+  {"tool":"canvas_read_as_svg","arguments":{"team_id":"team-1","board_id":"board-1"},"structuredContent":{"team_id":"team-1","board_id":"board-1","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\"><g data-miro-id=\"table-1\" data-miro-type=\"table\"/><image data-miro-id=\"image-1\" data-miro-type=\"image\"/><g data-miro-id=\"proto-1\" data-miro-type=\"prototype\"/></svg>"}},
+  {"tool":"comment_list_comments","arguments":{"team_id":"team-1","board_id":"board-1"},"structuredContent":{"team_id":"team-1","items":[{"id":"comment-1","board_id":"board-1","content":"Ship after review"}],"next_cursor":null}},
+  {"tool":"table_list_rows","arguments":{"team_id":"team-1","board_id":"board-1","item_id":"table-1"},"structuredContent":{"team_id":"team-1","items":[{"row_id":"row-1","board_id":"board-1","table_id":"table-1","values":{"owner":"Ada"}}],"next_cursor":null}},
+  {"tool":"image_get_data","arguments":{"team_id":"team-1","board_id":"board-1","item_id":"image-1"},"structuredContent":{"team_id":"team-1","board_id":"board-1","id":"image-1","mime_type":"image/png","data":"aW1hZ2U="}},
+  {"tool":"prototype_read","arguments":{"team_id":"team-1","board_id":"board-1","item_id":"proto-1"},"structuredContent":{"team_id":"team-1","board_id":"board-1","id":"proto-1","screens":[{"id":"screen-1","title":"Home"}]}},
+  {"tool":"board_get_space","arguments":{"team_id":"team-1","board_id":"board-2"},"structuredContent":{"team_id":"team-1","board_id":"board-2","space_id":null,"section_id":null}},
+  {"tool":"content_item_list_roles","arguments":{"team_id":"team-1","board_id":"board-2"},"structuredContent":{"team_id":"team-1","items":[],"next_cursor":null}},
+  {"tool":"canvas_search","arguments":{"team_id":"team-1","board_id":"board-2","result_mode":"overview"},"structuredContent":{"team_id":"team-1","board_id":"board-2","result_mode":"overview","items":[],"next_cursor":null}},
+  {"tool":"canvas_read_as_svg","arguments":{"team_id":"team-1","board_id":"board-2"},"structuredContent":{"team_id":"team-1","board_id":"board-2","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\"/>"}},
+  {"tool":"comment_list_comments","arguments":{"team_id":"team-1","board_id":"board-2"},"structuredContent":{"team_id":"team-1","items":[],"next_cursor":null}}
+]

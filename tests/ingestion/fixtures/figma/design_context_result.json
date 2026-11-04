@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "# Checkout frame\n\nAuto-layout column with a title and primary action.\n\n```tsx\n<section aria-label=\"Checkout\">Checkout</section>\n```"
+    }
+  ],
+  "isError": false
+}
