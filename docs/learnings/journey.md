@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-11-03
+- Last updated: 2026-11-04
 - A reusable read-only MCP acquisition core is committed on `feature/ingestion-via-mcp`, and its
   Slack specialization is implemented on child branch `feature/slack-mcp-ingestion`. The core
   negotiates Streamable HTTP, exhausts tool discovery, binds allowlisted calls to source authority,
@@ -25,7 +25,16 @@ dated journey entries are append-only and preserve what happened, including mist
   approved broad grant is separately catalog-pinned but intersected with Fyralis's two read-tool
   allowlist and public/private-only inventory. Five live thread calls added 13 canonical reply
   heads and five complete projections. PostgreSQL now contains 129 current Slack heads and 18
-  thread members. Cursor/file and lifecycle parity remain resumed in TODO-20261103-101.
+  thread members. A loopback onboarding path starts at a tenant-facing Connect
+  Slack page, discovers Slack's live OAuth metadata, uses the dedicated user-token endpoints,
+  stores the token in a tenant-namespaced encrypted local vault and writes a private token-free
+  configuration consumed by the existing MCP runner. A fresh Brave consent flow is now live-
+  qualified end to end: it selected Slack's user credential rather than the companion bot token,
+  inventoried seven public/zero private/zero DM conversations, qualified the discovered catalog,
+  custodied channel/thread calls and produced 149 canonical current heads plus five complete
+  threads containing five roots and 13 replies. Cursor/file and
+  lifecycle parity remain resumed in TODO-20261103-101; production OAuth operation remains deferred
+  in TODO-20261104-103.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24715,3 +24724,75 @@ Validation: five thread observations are `normalized`; PostgreSQL contains 129 s
 heads, five `evidence.slack_threads` rows and 18 members comprising five roots plus 13 replies. The
 member counts are 2, 4, 3, 3 and 6, matching each custodied thread response. Focused parser/static,
 PostgreSQL and broader Slack regression checks pass; no message body or token is printed or stored.
+
+## 2026-11-04 — Slack MCP onboarding now starts at Connect Slack
+
+The local Slack MCP path no longer requires a human to begin by copying an issued token into the
+runner environment. A loopback browser page now discovers Slack's protected-resource and
+authorization-server metadata, requests only public/private channel read/history scopes and uses a
+one-time state-bound callback. The user token is stored under a tenant-derived key in the existing
+GPG-encrypted disposable vault. The callback then resolves that reference into the existing MCP
+client, exhausts tool discovery, verifies the exact channel/thread input properties, cross-checks
+the OAuth workspace/user against DM-free inventory and writes a private token-free worker config.
+The unchanged ingestion command can resolve that same vault entry for inventory, custody,
+normalization and thread projection. The former environment token remains only as an explicit
+local escape hatch.
+
+Lifecycle accounting:
+
+- Added: generic HTTPS MCP OAuth metadata contracts/discovery, Slack-specific user-token onboarding,
+  tenant-namespaced local vault resolution, a minimal responsive loopback frontend, private worker
+  handoff generation and provider-free tests.
+- Modified: the Slack MCP runner configuration/credential resolver, connector public exports and
+  contract snapshot, local operator runbook, Slack MCP plan and lifecycle records.
+- Superseded: environment-only onboarding for the documented browser demo. The environment token
+  path remains deliberately supported for bounded debugging; it is not an accidental second
+  production architecture.
+- Retired or deleted: nothing. No migration, native producer, raw object, observation, Evidence row
+  or historical receipt changed.
+- Preserved: the generic MCP client/custody boundary, Slack parser/normalizer, catalog pinning,
+  public/private-only inventory, DM rejection, thread projection and existing local infrastructure.
+- Deferred: production state/session persistence, managed secrets, refresh/revocation, hosted
+  multi-tenancy and scheduled ingestion are recorded in TODO-20261104-103. Cursor/file/lifecycle
+  parity remains in TODO-20261103-101.
+- No change: database schema, canonical identity, authorization semantics, Retrieval/Think, deployed
+  services or native Slack lifecycle authority.
+
+Validation: metadata and onboarding tests, existing Slack MCP/configuration regressions, Ruff,
+strict changed-source mypy and the architecture gate pass. Live unauthenticated reads confirm
+Slack's published authorization and token endpoints plus thirty supported scopes. The frontend was
+rendered and visually inspected on loopback. No real consent, token exchange, workspace content,
+database write, Kafka/MinIO capture or model call occurred through the new path.
+
+## 2026-11-04 — Connect Slack completes live ingestion and canonical thread projection
+
+A fresh tenant used only the Brave **Connect Slack** UI after the Fyralis operator registered the
+fixed callback. Slack returned a companion bot credential plus the usable user credential, and its
+MCP-specific response did not always provide the conventional `authed_user` identity object.
+Fyralis now selects only the user credential, validates its granted user scopes, and obtains the
+authoritative user/workspace identity from the authenticated DM-free channel inventory when the
+OAuth response omits it. The resulting tenant vault reference drove the existing runner without a
+manual token handoff.
+
+Lifecycle accounting:
+
+- Added: one verified Slack MCP 1.0.0 complete-catalog digest, safe browser-visible OAuth failure
+  details and a fresh-tenant/operator onboarding runbook; no token, code or message content enters
+  diagnostics.
+- Modified: OAuth user-token response parsing, callback diagnostics, the redirect transition page,
+  live catalog qualification and the current Slack plan/runbook records.
+- Superseded: the assumptions that Slack always returns the user token at the top level and always
+  includes an `authed_user` object. Authenticated inventory now owns the fallback identity proof.
+- Retired or deleted: no schema, migration, raw capture, failed observation or historical receipt.
+- Preserved: fixed server-side Slack app credentials, one-time OAuth state, tenant vault custody,
+  public/private-only inventory, DM rejection, exact catalog/tool authority and immutable raw
+  lineage. Seven earlier drift observations remain as `unsupported_shape` evidence of the gate.
+- Deferred: hosted durable OAuth state, managed secrets, refresh/revocation, scheduling and
+  cursor/file/edit-delete parity remain in their existing TODOs.
+- No change: database schema, canonical Slack identity, Retrieval/Think or native lifecycle owner.
+
+Live proof: workspace `T0BBMDKU1KP`, user `U0BCK5BEN00`, seven public channels, zero DMs; the
+qualified channel pages contained 136 messages. The completed run reported 149 normalized messages
+and five projected threads. PostgreSQL contains 149 current source items across all seven channels,
+five thread rows and 18 members (five roots plus 13 replies). Focused OAuth/Slack tests, Ruff and
+strict changed-source mypy pass.

@@ -26217,6 +26217,230 @@
       "truncation_reasons"
     ]
   },
+  "fyralis.connectors.mcp.types.McpInstallationAuthorityV1": {
+    "additionalProperties": false,
+    "properties": {
+      "allowed_tool_names": {
+        "items": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Allowed Tool Names",
+        "type": "array"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "pattern": "^secret://[^\\s]{1,500}$",
+        "title": "Credential Reference",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "expected_tool_catalog_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Tool Catalog Digest"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "max_result_bytes": {
+        "default": 8388608,
+        "maximum": 67108864,
+        "minimum": 1024,
+        "title": "Max Result Bytes",
+        "type": "integer"
+      },
+      "server_url": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Server Url",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_type": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "title": "Source Type",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "source_type",
+      "server_url",
+      "credential_reference",
+      "allowed_tool_names"
+    ]
+  },
+  "fyralis.connectors.mcp.types.McpRuntimeCredentialV1": {
+    "additionalProperties": false,
+    "properties": {
+      "bearer_token": {
+        "format": "password",
+        "title": "Bearer Token",
+        "type": "string",
+        "writeOnly": true
+      }
+    },
+    "required": [
+      "bearer_token"
+    ]
+  },
+  "fyralis.connectors.mcp.types.McpToolCatalogV1": {
+    "$defs": {
+      "JsonValue": {},
+      "McpToolDefinitionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "annotations": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Annotations"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "input_schema": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "output_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Output Schema"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          }
+        },
+        "required": [
+          "name",
+          "input_schema"
+        ],
+        "title": "McpToolDefinitionV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "protocol_version": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Protocol Version",
+        "type": "string"
+      },
+      "server_name": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Server Name",
+        "type": "string"
+      },
+      "server_version": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Server Version",
+        "type": "string"
+      },
+      "tools": {
+        "items": {
+          "$ref": "#/$defs/McpToolDefinitionV1"
+        },
+        "minItems": 1,
+        "title": "Tools",
+        "type": "array"
+      }
+    },
+    "required": [
+      "protocol_version",
+      "server_name",
+      "server_version",
+      "tools"
+    ]
+  },
   "fyralis.connectors.normalization.SyntheticRawEvent": {
     "$defs": {
       "EvidenceKind": {
@@ -30313,6 +30537,70 @@
       "complete",
       "raw_response",
       "raw_digest"
+    ]
+  },
+  "fyralis.connectors.slack.mcp_ingestion.SlackMcpToolBindingsV1": {
+    "$defs": {
+      "JsonValue": {}
+    },
+    "additionalProperties": false,
+    "properties": {
+      "channel_id_argument": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Channel Id Argument",
+        "type": "string"
+      },
+      "channel_static_arguments": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "Channel Static Arguments",
+        "type": "object"
+      },
+      "read_channel_tool": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Read Channel Tool",
+        "type": "string"
+      },
+      "read_thread_tool": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Read Thread Tool",
+        "type": "string"
+      },
+      "thread_channel_id_argument": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Channel Id Argument",
+        "type": "string"
+      },
+      "thread_static_arguments": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "Thread Static Arguments",
+        "type": "object"
+      },
+      "thread_timestamp_argument": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Thread Timestamp Argument",
+        "type": "string"
+      }
+    },
+    "required": [
+      "read_channel_tool",
+      "read_thread_tool",
+      "channel_id_argument",
+      "thread_channel_id_argument",
+      "thread_timestamp_argument"
     ]
   },
   "fyralis.connectors.slack.types.SlackDiscoveryConfigV1": {

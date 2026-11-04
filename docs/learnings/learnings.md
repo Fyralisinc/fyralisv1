@@ -7826,3 +7826,27 @@ tool as callable is also unnecessary.
 Future guardrail: pin every accepted complete catalog explicitly, then intersect it with a narrow
 installation-owned tool allowlist and resource inventory. Provider capability never expands Fyralis
 action authority automatically; DM/MPIM rejection remains upstream of content custody.
+
+## LRN-20261104-INGESTION-191 — OAuth metadata discovery does not own client or tenant authority
+
+Standard MCP OAuth metadata can safely remove hardcoded authorization/token endpoints and expose
+supported scopes, but it does not register the application, decide collection scope or establish
+which tenant owns the returned credential. Treating discovery as complete onboarding would leave
+client identity, CSRF binding, secret custody and worker handoff implicit.
+
+Future guardrail: identity-check the protected resource and issuer, intersect advertised capability
+with installation-owned scopes, bind one-time state to tenant/user, keep the fixed client secret on
+the backend and hand workers only a tenant-scoped secret reference. Validate the provider identity
+and MCP catalog after token exchange before enabling ingestion. Keep local environment tokens as
+explicit engineering overrides, not the customer onboarding contract.
+
+## LRN-20261104-INGESTION-192 — OAuth response shape is not the credential authority
+
+Slack can return a companion bot token alongside the requested user token, and its MCP-specific
+user-token flow may omit the conventional `authed_user` identity object. Requiring one response
+shape either rejects a valid grant or risks selecting the wrong credential.
+
+Future guardrail: select the explicitly user-typed credential when nested, reject bot token types,
+validate the granted user scopes, and re-establish workspace/user identity with an authenticated
+read-only provider call before activating ingestion. Never derive tenant authority from token
+prefixes, display names or the mere presence of an OAuth success response.

@@ -52,7 +52,68 @@ export FYRALIS_MINIO_INTEGRATION=1
 pytest tests/connectors/test_s3_raw_object_store.py
 ```
 
-## Slack MCP one-shot ingestion
+## Slack MCP browser onboarding demo
+
+The default demo path no longer starts with a pre-issued token in an environment variable. It
+starts with a tenant-facing **Connect Slack** page, discovers Slack's OAuth metadata, completes the
+user-token consent flow, stores the token in a tenant-namespaced encrypted local vault and writes a
+private token-free configuration that the existing ingestion runner can consume.
+
+This is intentionally a loopback throwaway experience, not a production web service. OAuth state
+is memory-local, one process represents one tenant, the vault uses the existing local GPG adapter,
+and no scheduler or refresh-token worker is included.
+
+In the Slack app configuration:
+
+1. enable Slack MCP for the internal or Marketplace app;
+2. configure only the user scopes `channels:history`, `channels:read`, `groups:history` and
+   `groups:read`; and
+3. add the exact callback URL shown by the demo. For a public HTTPS tunnel forwarding local port
+   `8787`, it is `<public-base-url>/oauth/slack/callback`.
+
+Start the local services as described above, then run the browser onboarding:
+
+```bash
+export FYRALIS_SLACK_CLIENT_ID='replace-with-app-client-id'
+export FYRALIS_SLACK_CLIENT_SECRET='replace-with-app-client-secret'
+export FYRALIS_SLACK_MCP_DEMO_VAULT_PASSPHRASE='replace-with-a-disposable-strong-passphrase'
+export FYRALIS_SLACK_MCP_DEMO_PUBLIC_BASE_URL='https://replace-with-your-tunnel.example'
+
+uv run python scripts/run_slack_mcp_onboarding_demo.py --port 8787
+```
+
+Open `http://127.0.0.1:8787`, click **Connect Slack**, choose the workspace and approve the four
+channel scopes. The backend reads both standard metadata documents at runtime:
+
+```text
+https://mcp.slack.com/.well-known/oauth-protected-resource
+https://mcp.slack.com/.well-known/oauth-authorization-server
+```
+
+After callback it verifies the OAuth workspace/user against channel inventory, rejects DM/MPIM
+resources, resolves the vaulted token into `StreamableHttpMcpClientV1`, exhausts tool discovery,
+checks the exact channel/thread argument schemas and pins the resulting catalog digest. It writes:
+
+```text
+/tmp/fyralis-slack-mcp-demo/credentials.gpg
+/tmp/fyralis-slack-mcp-demo/slack-mcp-ingestion.json
+```
+
+The JSON file contains only a tenant-scoped vault reference, never the access token. With the vault
+passphrase still present, inspect inventory or begin the existing custody/normalization flow:
+
+```bash
+uv run python scripts/run_slack_mcp_ingestion.py inventory \
+  --config /tmp/fyralis-slack-mcp-demo/slack-mcp-ingestion.json
+
+uv run python scripts/run_slack_mcp_ingestion.py ingest \
+  --config /tmp/fyralis-slack-mcp-demo/slack-mcp-ingestion.json
+```
+
+Delete the disposable vault and handoff files after the local exercise. Slack token revocation is a
+separate provider action.
+
+## Slack MCP environment-token escape hatch
 
 Install the local Kafka/S3 runtime dependencies:
 
@@ -60,9 +121,8 @@ Install the local Kafka/S3 runtime dependencies:
 uv sync --extra ingestion-runtime
 ```
 
-Create an internal or Marketplace-listed Slack app approved for Slack MCP. Complete Slack OAuth for
-the user whose visibility is being ingested and export the returned user access token only in the
-host shell:
+For non-browser local debugging, an already-issued user access token can still be supplied only in
+the host shell:
 
 ```bash
 export FYRALIS_SLACK_MCP_ACCESS_TOKEN='replace-with-user-oauth-token'
