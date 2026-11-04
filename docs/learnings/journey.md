@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current qualification position — 2026-11-04 — Shared live-source test protocol specified
+
+Real-credential qualification may begin from integration commit `9f68a520` for sources with guarded
+live entry points. Both testers now share one capability-by-capability protocol, sanitized report
+template and machine-checkable receipt schema. The protocol keeps credentials and company captures
+outside Git, keeps Think/model egress and production activation off, prevents MCP/native duplicate
+canonical writes, and requires provider-off replay, pagination, restart, access and lifecycle proof.
+Slack, Notion, Jira and GitHub can begin MCP/native comparison within their stated limits; Fireflies,
+Google Workspace, Grafana and Telegram can begin native baselines. Provider-free-only sources must
+first gain a reviewed live runner. No ownership, source activation or native retirement changed.
+
 ## Current integration position — 2026-11-04 — MCP ingestion and company harness consolidated
 
 The current `integration/v1-mcp-v3` ingestion runtime and the company-harness model/product branch
@@ -40682,3 +40693,14 @@ two environment-bound Alpen tests require socket PostgreSQL. The unchanged impor
 but its local full suite remains non-green at 272 passed and 83 failed, predominantly timeouts. No
 compatibility flag or dual runtime was introduced; no source branch, historical artifact, migration
 evidence, production state or remote repository was modified.
+
+## 2026-11-04 — Specify a shared live-source qualification protocol
+
+Authorize no provider action, but make the two-tester live qualification procedure executable and
+comparable. Pin the shared integration code, classify each source by actual live-runner maturity,
+split current source ownership, keep secrets and company captures outside Git, and require the same
+discovery, pagination, replay, restart, access and lifecycle proof. Add a sanitized report template
+and strict machine receipt covering ten acquisition capabilities while preserving the shared
+canonical writer. MCP/native ownership remains unchanged until evidence is reviewed and a separate
+cutover is approved. Documentation schema and representative receipt validation pass; no runtime,
+contract, migration, configuration or test code changes.

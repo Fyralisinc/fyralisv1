@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fyralis:schema:mcp-source-qualification-receipt-v1",
+  "title": "Fyralis MCP/native source qualification receipt V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "tester",
+    "branch",
+    "commit_sha",
+    "working_tree_clean",
+    "started_at",
+    "finished_at",
+    "authorization_reference",
+    "scope_digest",
+    "production_activation",
+    "model_egress",
+    "think_enabled",
+    "credential_logged",
+    "company_content_committed",
+    "canonical_write_target",
+    "canonical_writer_owner",
+    "proof_artifacts",
+    "capabilities",
+    "overall_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "mcp-source-qualification-receipt-v1"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "tester": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "working_tree_clean": {
+      "const": true
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "authorization_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "scope_digest": {
+      "$ref": "#/$defs/sha256"
+    },
+    "native_profile_digest": {
+      "oneOf": [
+        { "$ref": "#/$defs/sha256" },
+        { "type": "null" }
+      ]
+    },
+    "mcp_profile_digest": {
+      "oneOf": [
+        { "$ref": "#/$defs/sha256" },
+        { "type": "null" }
+      ]
+    },
+    "production_activation": {
+      "const": false
+    },
+    "model_egress": {
+      "const": false
+    },
+    "think_enabled": {
+      "const": false
+    },
+    "credential_logged": {
+      "const": false
+    },
+    "company_content_committed": {
+      "const": false
+    },
+    "canonical_write_target": {
+      "enum": ["none", "disposable_local"]
+    },
+    "canonical_writer_owner": {
+      "const": "shared_pipeline"
+    },
+    "proof_artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "reference", "sha256", "contains_company_content"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "contains_company_content": {
+            "const": false
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capability",
+          "verdict",
+          "native_evidence",
+          "mcp_evidence",
+          "recommended_owner",
+          "reason"
+        ],
+        "properties": {
+          "capability": {
+            "enum": [
+              "connection",
+              "resource_discovery",
+              "historical_backfill",
+              "incremental_scan",
+              "live_wakeup",
+              "item_hydration",
+              "attachments",
+              "reconciliation",
+              "deletion_revocation",
+              "fresh_retrieval"
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "MCP_REPLACE_NATIVE",
+              "HYBRID_MCP_NATIVE",
+              "NATIVE_REMAINS_OWNER",
+              "INCONCLUSIVE"
+            ]
+          },
+          "native_evidence": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/sha256" }
+          },
+          "mcp_evidence": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/sha256" }
+          },
+          "recommended_owner": {
+            "enum": ["native", "mcp", "shared_pipeline", "unsupported"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "connection" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "resource_discovery" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "historical_backfill" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "incremental_scan" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "live_wakeup" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "item_hydration" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "attachments" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "reconciliation" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "deletion_revocation" } },
+            "required": ["capability"]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": { "capability": { "const": "fresh_retrieval" } },
+            "required": ["capability"]
+          }
+        }
+      ]
+    },
+    "overall_status": {
+      "enum": ["complete", "partial", "blocked"]
+    },
+    "remaining_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "default": []
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
