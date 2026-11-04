@@ -12,7 +12,12 @@ from fyralis.connectors.mcp import (
     McpToolCatalogV1,
     capture_mcp_exchange_v1,
 )
-from fyralis.connectors.runtime import RawBroker, RawObjectStore
+from fyralis.connectors.runtime import (
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
+    RawBroker,
+    RawObjectStore,
+)
 
 from .mcp_ingestion import NotionMcpIngestionV1
 from .mcp_types import (
@@ -66,9 +71,12 @@ async def replay_notion_mcp_run_v1(
     run: NotionMcpRunResultV1,
 ) -> NotionMcpRunResultV1:
     client = _CapturedNotionClient(run.catalog, run.exchanges)
-    replay = await NotionMcpIngestionV1(authority, client).ingest(
-        observed_at=run.manifest.observed_at
-    )
+    replay = await NotionMcpIngestionV1(
+        authority,
+        client,
+        objects=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+    ).ingest(observed_at=run.manifest.observed_at)
     client.assert_exhausted()
     if replay.manifest.digest != run.manifest.digest or replay.snapshots != run.snapshots:
         raise McpIngestionError("Notion MCP offline replay diverged from captured output")

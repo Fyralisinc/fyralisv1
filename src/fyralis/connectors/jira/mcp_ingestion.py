@@ -228,6 +228,7 @@ class JiraMcpIngestionRunner:
         definition = _tool(catalog, "listJiraProjects")
         projects: dict[str, JiraMcpProjectV1] = {}
         cursor: str | None = None
+        seen_cursors: set[str] = set()
         for _ in range(self._max_pages):
             values: dict[str, JsonValue] = {
                 "cloudId": cloud_id,
@@ -250,6 +251,9 @@ class JiraMcpIngestionRunner:
                 return tuple(
                     sorted(projects.values(), key=lambda item: (item.display_name, item.project_id))
                 )
+            if cursor in seen_cursors:
+                raise JiraMcpContractError("Jira MCP Project inventory repeated a cursor")
+            seen_cursors.add(cursor)
         raise JiraMcpContractError("Jira MCP Project inventory exceeded the page bound")
 
     async def ingest(
@@ -297,6 +301,7 @@ class JiraMcpIngestionRunner:
         counts: dict[str, int],
     ) -> None:
         cursor: str | None = None
+        seen_cursors: set[str] = set()
         for page in range(self._max_pages):
             values: dict[str, JsonValue] = {
                 "cloudId": cloud_id,
@@ -333,7 +338,7 @@ class JiraMcpIngestionRunner:
                 issue_id = _first_string(issue, ("id", "issueId"), "issue ID")
                 issue_key = _first_string(issue, ("key", "issueKey"), "issue key")
                 returned_project = _issue_project_id(issue)
-                if returned_project is not None and returned_project not in selected_project_ids:
+                if returned_project not in selected_project_ids:
                     counts["rejected"] += 1
                     observe(
                         JiraMcpObservationV1(
@@ -347,7 +352,7 @@ class JiraMcpIngestionRunner:
                         )
                     )
                     continue
-                if returned_project is not None and returned_project != project.project_id:
+                if returned_project != project.project_id:
                     raise JiraMcpContractError("Jira issue escaped its Project inventory call")
                 counts["normalized"] += 1
                 counts["canonical"] += 1
@@ -400,6 +405,9 @@ class JiraMcpIngestionRunner:
             cursor = _next_cursor(exchange.derived_structured_content)
             if cursor is None:
                 return
+            if cursor in seen_cursors:
+                raise JiraMcpContractError("Jira MCP issue inventory repeated a cursor")
+            seen_cursors.add(cursor)
         raise JiraMcpContractError("Jira MCP issue inventory exceeded the page bound")
 
     async def _ingest_children(
@@ -417,6 +425,7 @@ class JiraMcpIngestionRunner:
         counts: dict[str, int],
     ) -> None:
         cursor: str | None = None
+        seen_cursors: set[str] = set()
         for page in range(self._max_pages):
             values: dict[str, JsonValue] = {
                 "cloudId": cloud_id,
@@ -441,9 +450,9 @@ class JiraMcpIngestionRunner:
             children = _collection(
                 exchange.derived_structured_content, collection_names, resource_kind
             )
-            for index, raw in enumerate(children):
+            for raw in children:
                 item = _object(raw, resource_kind)
-                child_id = _optional_string(item, ("id", "historyId")) or f"{issue_id}:{index}"
+                child_id = _first_string(item, ("id", "historyId"), "stable child ID")
                 counts["normalized"] += 1
                 counts["canonical"] += 1
                 observe(
@@ -469,6 +478,9 @@ class JiraMcpIngestionRunner:
             cursor = _next_cursor(exchange.derived_structured_content)
             if cursor is None:
                 return
+            if cursor in seen_cursors:
+                raise JiraMcpContractError("Jira MCP child inventory repeated a cursor")
+            seen_cursors.add(cursor)
         raise JiraMcpContractError("Jira MCP child inventory exceeded the page bound")
 
     async def _qualified_catalog(self) -> McpToolCatalogV1:
@@ -575,34 +587,76 @@ def _issue_records(value: object) -> list[dict[str, JsonValue]]:
     ]
 
 
-def _issue_project_id(issue: dict[str, JsonValue]) -> str | None:
+def _issue_project_id(issue: dict[str, JsonValue]) -> str:
     fields = issue.get("fields")
     if type(fields) is not dict:
-        return None
+        raise JiraMcpContractError("Jira issue omitted Project ID")
     project = fields.get("project")
     if type(project) is not dict:
-        return None
-    return _optional_string(project, ("id", "projectId"))
+        raise JiraMcpContractError("Jira issue omitted Project ID")
+    project_id = _optional_string(project, ("id", "projectId"))
+    if project_id is None:
+        raise JiraMcpContractError("Jira issue omitted Project ID")
+    return project_id
 
 
 def _next_cursor(value: object) -> str | None:
     if type(value) is not dict:
-        return None
+        raise JiraMcpContractError("Jira MCP returned malformed pagination state")
     item = cast(dict[str, JsonValue], value)
-    if item.get("isLast") is True or item.get("hasMore") is False:
+    layers = [item]
+    data = item.get("data")
+    if type(data) is dict:
+        layers.append(data)
+    is_last_values = [layer["isLast"] for layer in layers if layer.get("isLast") is not None]
+    has_more_values = [
+        layer["hasMore"] for layer in layers if layer.get("hasMore") is not None
+    ]
+    if any(type(value) is not bool for value in is_last_values):
+        raise JiraMcpContractError("Jira MCP returned malformed pagination state")
+    if any(type(value) is not bool for value in has_more_values):
+        raise JiraMcpContractError("Jira MCP returned malformed pagination state")
+    if len(set(is_last_values)) > 1 or len(set(has_more_values)) > 1:
+        raise JiraMcpContractError("Jira MCP returned conflicting pagination state")
+    is_last = cast(bool, is_last_values[0]) if is_last_values else None
+    has_more = cast(bool, has_more_values[0]) if has_more_values else None
+    if is_last is True and has_more is True:
+        raise JiraMcpContractError("Jira MCP returned conflicting pagination state")
+    cursors = [cursor for layer in layers if (cursor := _explicit_cursor(layer)) is not None]
+    if len(set(cursors)) > 1:
+        raise JiraMcpContractError("Jira MCP returned conflicting pagination cursors")
+    cursor = cursors[0] if cursors else None
+    if is_last is True or has_more is False:
+        if cursor is not None:
+            raise JiraMcpContractError("Jira MCP returned a cursor after a terminal page")
         return None
-    for name in ("nextPageToken", "nextCursor", "cursor"):
-        cursor = item.get(name)
-        if type(cursor) is str and cursor:
-            return cursor
-    start = item.get("startAt")
-    maximum = item.get("maxResults")
-    total = item.get("total")
+    if cursor is not None:
+        return cursor
+    pagination = layers[-1]
+    start = pagination.get("startAt")
+    maximum = pagination.get("maxResults")
+    total = pagination.get("total")
     if all(type(number) is int and number >= 0 for number in (start, maximum, total)):
         assert isinstance(start, int) and isinstance(maximum, int) and isinstance(total, int)
         following = start + maximum
         return str(following) if following < total else None
+    if is_last is False or has_more is True:
+        raise JiraMcpContractError("Jira MCP indicated more pages without a cursor")
     return None
+
+
+def _explicit_cursor(item: dict[str, JsonValue]) -> str | None:
+    present = [
+        item[name]
+        for name in ("nextPageToken", "nextCursor", "cursor")
+        if item.get(name) is not None
+    ]
+    if any(type(value) is not str or not value for value in present):
+        raise JiraMcpContractError("Jira MCP returned a malformed pagination cursor")
+    cursors = cast(list[str], present)
+    if len(set(cursors)) > 1:
+        raise JiraMcpContractError("Jira MCP returned conflicting pagination cursors")
+    return cursors[0] if cursors else None
 
 
 def _first_string(value: dict[str, JsonValue], names: tuple[str, ...], label: str) -> str:

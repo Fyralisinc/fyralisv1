@@ -126,6 +126,12 @@ class MiroResourceSnapshotV2(Contract):
         return _semantic_digest(self.model_dump(mode="json"))
 
 
+class MiroDiscoveryGapV2(Contract):
+    board_id: MiroId
+    disposition: Literal["inaccessible", "unsearchable"]
+    detail: NonBlank
+
+
 class MiroCoverageReceiptV2(Contract):
     schema_version: Literal["miro-coverage-receipt-v2"] = "miro-coverage-receipt-v2"
     team_id: MiroId
@@ -136,6 +142,7 @@ class MiroCoverageReceiptV2(Contract):
     inaccessible_board_ids: tuple[MiroId, ...] = ()
     unassigned_board_ids: tuple[MiroId, ...] = ()
     unsearchable_board_ids: tuple[MiroId, ...] = ()
+    discovery_gaps: tuple[MiroDiscoveryGapV2, ...] = ()
     coverage_gaps: tuple[NonBlank, ...] = MIRO_COVERAGE_GAPS
     discovery_surfaces_exhausted: Literal[True] = True
     board_search_enumeration_available: bool
@@ -144,6 +151,9 @@ class MiroCoverageReceiptV2(Contract):
     board_capture_complete: bool
     certified_team_inventory_complete: Literal[False] = False
     absence_is_deletion_evidence: Literal[False] = False
+    current_board_absence_disposition: Literal["absence_is_not_deletion"] = (
+        "absence_is_not_deletion"
+    )
 
     @model_validator(mode="after")
     def discovered_boards_have_one_terminal_disposition(self) -> MiroCoverageReceiptV2:
@@ -167,6 +177,13 @@ class MiroCoverageReceiptV2(Contract):
             raise ValueError("Miro MCP coverage claim contradicts board-search enumeration")
         if self.board_capture_complete != (not self.inaccessible_board_ids):
             raise ValueError("Miro board capture claim contradicts inaccessible dispositions")
+        gaps = {(gap.board_id, gap.disposition) for gap in self.discovery_gaps}
+        expected_gaps = {
+            *((board_id, "inaccessible") for board_id in self.inaccessible_board_ids),
+            *((board_id, "unsearchable") for board_id in self.unsearchable_board_ids),
+        }
+        if len(gaps) != len(self.discovery_gaps) or gaps != expected_gaps:
+            raise ValueError("Miro discovery gaps changed from coverage dispositions")
         return self
 
 

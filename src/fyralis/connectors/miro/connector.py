@@ -34,6 +34,7 @@ from .types import (
     MIRO_COVERAGE_GAPS,
     MIRO_READ_TOOLS,
     MiroCoverageReceiptV2,
+    MiroDiscoveryGapV2,
     MiroMcpAuthorityV2,
     MiroMcpRunV2,
     MiroResourceSnapshotV2,
@@ -170,6 +171,25 @@ class MiroMcpConnectorV2:
                 inaccessible_board_ids=tuple(inaccessible),
                 unassigned_board_ids=tuple(sorted(searched_board_ids - traversed_board_ids)),
                 unsearchable_board_ids=tuple(sorted(traversed_board_ids - searched_board_ids)),
+                discovery_gaps=tuple(
+                    MiroDiscoveryGapV2(
+                        board_id=board_id,
+                        disposition="inaccessible",
+                        detail="discovered board could not be read through current MCP authority",
+                    )
+                    for board_id in inaccessible
+                )
+                + tuple(
+                    MiroDiscoveryGapV2(
+                        board_id=board_id,
+                        disposition="unsearchable",
+                        detail=(
+                            "space traversal disclosed the board but queryless team search did "
+                            "not enumerate it"
+                        ),
+                    )
+                    for board_id in sorted(traversed_board_ids - searched_board_ids)
+                ),
                 coverage_gaps=tuple(coverage_gaps),
                 board_search_enumeration_available=search_used,
                 mcp_discoverable_coverage_complete=search_used,

@@ -15,15 +15,16 @@ from fyralis.connectors.mcp import (
     McpRateLimitError,
     McpToolCallPlanV1,
     McpToolCatalogV1,
+    capture_mcp_exchange_v1,
     execute_mcp_tool_call_v1,
 )
+from fyralis.connectors.runtime import RawBroker, RawObjectStore
 
 from .mcp_capabilities import notion_capability_preview_v1
 from .mcp_results import (
     notion_content_references_v1,
     notion_id_from_target_v1,
     notion_identity_v1,
-    notion_paginated_results_v1,
     notion_resource_reference_v1,
     notion_result_object_v1,
     notion_tool_access_v1,
@@ -56,6 +57,8 @@ class NotionMcpIngestionV1:
         authority: NotionMcpInstallationAuthorityV1,
         client: McpProtocolClient,
         *,
+        objects: RawObjectStore,
+        broker: RawBroker,
         maximum_snapshot_rounds: int = 3,
     ) -> None:
         if not authority.enabled:
@@ -64,12 +67,20 @@ class NotionMcpIngestionV1:
             raise ValueError("Notion MCP snapshot rounds must be between one and ten")
         self._authority = authority
         self._client = client
+        self._objects = objects
+        self._broker = broker
         self._maximum_snapshot_rounds = maximum_snapshot_rounds
 
     async def ingest(self, *, observed_at: datetime) -> NotionMcpRunResultV1:
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("Notion MCP observation time must be timezone-aware")
-        session = _NotionCallSession(self._authority, self._client, observed_at)
+        session = _NotionCallSession(
+            self._authority,
+            self._client,
+            observed_at,
+            objects=self._objects,
+            broker=self._broker,
+        )
         catalog = await self._client.discover()
         self._validate_catalog(catalog)
         visible = {item.name for item in catalog.tools}
@@ -256,11 +267,15 @@ class NotionMcpIngestionV1:
                     resource_kind="notion_mcp_sidebar",
                     resource_id=f"{tool}/{cursor or 'first'}",
                 )
-                results, cursor = notion_paginated_results_v1(exchange)
+                results, cursor, has_more = _paginated_results(exchange)
                 for raw in results:
                     reference = notion_resource_reference_v1(raw)
                     resources[(reference.kind, reference.resource_id)] = reference
                 if cursor is None:
+                    if has_more:
+                        raise McpIngestionError(
+                            "Notion MCP sidebar indicated more pages without a cursor"
+                        )
                     break
                 if cursor in seen_cursors:
                     raise McpIngestionError("Notion MCP sidebar cursor repeated")
@@ -412,10 +427,15 @@ class _NotionCallSession:
         authority: NotionMcpInstallationAuthorityV1,
         client: McpProtocolClient,
         observed_at: datetime,
+        *,
+        objects: RawObjectStore,
+        broker: RawBroker,
     ) -> None:
         self._authority = authority
         self._client = client
         self._observed_at = observed_at
+        self._objects = objects
+        self._broker = broker
         self.exchanges: list[McpCapturedExchangeV1] = []
 
     async def call(
@@ -459,8 +479,67 @@ class _NotionCallSession:
                 raise McpIngestionError(
                     f"Notion MCP read tool {tool_name!r} failed for {resource_kind!r}"
                 ) from error
+        capture_mcp_exchange_v1(
+            generic,
+            plan,
+            exchange,
+            objects=self._objects,
+            broker=self._broker,
+        )
         self.exchanges.append(exchange)
         return exchange
+
+
+def _paginated_results(
+    exchange: McpCapturedExchangeV1,
+) -> tuple[tuple[dict[str, JsonValue], ...], str | None, bool]:
+    value = notion_result_object_v1(exchange)
+    candidates = [value]
+    current = value
+    for _ in range(4):
+        nested = [
+            current[key]
+            for key in ("data", "result")
+            if type(current.get(key)) is dict
+        ]
+        if not nested:
+            break
+        if len(nested) != 1:
+            raise McpIngestionError("Notion MCP pagination wrapper is ambiguous")
+        current = cast(dict[str, JsonValue], nested[0])
+        candidates.append(current)
+    result_candidates = [item for item in candidates if "results" in item]
+    if len(result_candidates) != 1:
+        raise McpIngestionError("Notion MCP paginated result omitted one results collection")
+    raw_results = result_candidates[0].get("results")
+    if type(raw_results) is not list:
+        raise McpIngestionError("Notion MCP paginated result omitted results")
+    if any(type(item) is not dict for item in raw_results):
+        raise McpIngestionError("Notion MCP paginated result contains a non-object")
+    cursors = [
+        candidate[key]
+        for candidate in candidates
+        for key in ("nextCursor", "next_cursor", "cursor")
+        if candidate.get(key) is not None
+    ]
+    if any(type(cursor) is not str or not cursor for cursor in cursors):
+        raise McpIngestionError("Notion MCP result has a malformed cursor")
+    typed_cursors = cast(list[str], cursors)
+    if len(set(typed_cursors)) > 1:
+        raise McpIngestionError("Notion MCP result has conflicting cursors")
+    states = [
+        candidate[key]
+        for candidate in candidates
+        for key in ("hasMore", "has_more")
+        if candidate.get(key) is not None
+    ]
+    if any(type(state) is not bool for state in states) or len(set(states)) > 1:
+        raise McpIngestionError("Notion MCP result has malformed continuation state")
+    cursor = typed_cursors[0] if typed_cursors else None
+    has_more = cast(bool, states[0]) if states else cursor is not None
+    if not has_more and cursor is not None:
+        raise McpIngestionError("Notion MCP returned a cursor after a terminal page")
+    return tuple(cast(dict[str, JsonValue], item) for item in raw_results), cursor, has_more
 
 
 def _fetched_reference(

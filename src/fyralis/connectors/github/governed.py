@@ -297,8 +297,11 @@ class GitHubGovernedAcquisitionWorker:
                 )
             if self.after_stage is not None:
                 self.after_stage("custody_recorded")
+            semantic_response = page.semantic_response
+            if semantic_response is None:
+                semantic_response = self.client.replay_semantic_page(resource, page.raw_response)
             self._register_child_resources(
-                resource, page.semantic_response or page.raw_response, now=now
+                resource, semantic_response, now=now
             )
             self.client.assert_current_authority()
             return self.state.advance_cursor(self.installation, lease, command.capture_id, now=now)

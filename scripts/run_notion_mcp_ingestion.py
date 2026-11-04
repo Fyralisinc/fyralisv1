@@ -37,6 +37,12 @@ from fyralis.connectors.notion.mcp_types import (
     NotionMcpDiscoveryPolicyV1,
     NotionMcpInstallationAuthorityV1,
 )
+from fyralis.connectors.runtime import (
+    KafkaConfirmedPublisher,
+    KafkaRuntimeConfig,
+    S3RawObjectStore,
+    S3RawObjectStoreConfig,
+)
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 
@@ -312,7 +318,33 @@ async def _run_connected(
         raise RuntimeError(
             "pin the discovered selected-tool profile digest and set enabled=true before ingest"
         )
-    result = await NotionMcpIngestionV1(authority, client).ingest(observed_at=datetime.now(UTC))
+    objects = S3RawObjectStore(
+        S3RawObjectStoreConfig(
+            bucket=os.environ.get("FYRALIS_LOCAL_RAW_BUCKET", "fyralis-v1-raw"),
+            endpoint_url=os.environ.get("FYRALIS_S3_ENDPOINT_URL", "http://127.0.0.1:9000"),
+            allow_insecure_http=True,
+            region=os.environ.get("AWS_DEFAULT_REGION", "us-east-1"),
+            retention_class="local-notion-mcp",
+        )
+    )
+    broker = KafkaConfirmedPublisher(
+        KafkaRuntimeConfig(
+            bootstrap_servers=os.environ.get("FYRALIS_KAFKA_BOOTSTRAP", "127.0.0.1:9092"),
+            client_id="fyralis-local-notion-mcp",
+            security_protocol="PLAINTEXT",
+            allow_insecure_plaintext=True,
+        )
+    )
+    try:
+        result = await NotionMcpIngestionV1(
+            authority,
+            client,
+            objects=objects,
+            broker=broker,
+        ).ingest(observed_at=datetime.now(UTC))
+    finally:
+        broker.close()
+        objects.close()
     replay = await replay_notion_mcp_run_v1(authority, result)
     proof = {
         "manifest": result.manifest.model_dump(mode="json"),

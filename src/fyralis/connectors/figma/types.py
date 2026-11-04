@@ -27,6 +27,13 @@ FIGMA_READ_TOOLS = (
     "get_motion_context",
     "get_variable_defs",
 )
+FIGMA_COVERAGE_GAPS = (
+    "version_history:not exposed by the selected MCP read profile",
+    "binary_assets:durable bytes are not exposed; temporary asset URLs are not custody",
+    "workspace_inventory:no authenticated-user or workspace file inventory is exposed",
+    "get_libraries:installation-level schema not provider-free qualified",
+    "list_file_shaders:resource-source traversal not provider-free qualified",
+)
 FigmaReadTool = Literal[
     "get_code_connect_map",
     "get_design_context",
@@ -180,12 +187,15 @@ class FigmaKnownFileCoverageV1(Contract):
     explicitly_excluded_node_ids: tuple[NodeId, ...] = ()
     inaccessible_targets: tuple[NonBlank, ...] = ()
     bounded_failures: tuple[NonBlank, ...] = ()
-    coverage_gaps: tuple[NonBlank, ...] = ()
+    coverage_gaps: tuple[NonBlank, ...] = FIGMA_COVERAGE_GAPS
     applicability_dispositions: tuple[NonBlank, ...] = ()
     root_terminal: Literal[True] = True
     planned_traversal_exhausted: bool
     capture_complete: bool
     workspace_complete: Literal[False] = False
+    version_history_complete: Literal[False] = False
+    binary_asset_capture_complete: Literal[False] = False
+    absence_is_deletion_evidence: Literal[False] = False
     deletion_claims: tuple[()] = ()
 
     @model_validator(mode="after")

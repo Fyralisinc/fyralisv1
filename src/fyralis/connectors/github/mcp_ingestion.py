@@ -181,8 +181,26 @@ class GitHubMcpCycleResourceV1(Contract):
     resource_id: str = Field(min_length=1, max_length=512)
     provider_repository_id: int = Field(ge=1)
     resource_kind: str = Field(min_length=1, max_length=128)
-    final_capture_id: str = Field(pattern=r"^[a-f0-9]{32}$")
-    page_count: int = Field(ge=1)
+    final_capture_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
+    page_count: int = Field(ge=0)
+    outcome: Literal[
+        "normalized",
+        "recovery_incomplete",
+        "inaccessible",
+        "unsupported",
+        "capped",
+        "rejected",
+    ]
+    detail: str | None = Field(default=None, min_length=1, max_length=1024)
+
+    @model_validator(mode="after")
+    def terminal_evidence_matches_outcome(self) -> GitHubMcpCycleResourceV1:
+        if self.outcome == "normalized":
+            if self.final_capture_id is None or self.page_count < 1 or self.detail is not None:
+                raise ValueError("normalized GitHub MCP cycle resources require terminal custody")
+        elif self.detail is None:
+            raise ValueError("incomplete GitHub MCP cycle resources require explicit detail")
+        return self
 
 
 class GitHubMcpCycleManifestV1(Contract):
@@ -195,6 +213,7 @@ class GitHubMcpCycleManifestV1(Contract):
     capture_started_at: AwareDatetime
     completed_at: AwareDatetime
     resources: tuple[GitHubMcpCycleResourceV1, ...] = Field(min_length=1)
+    status: Literal["complete", "incomplete"]
 
     @field_validator("resources")
     @classmethod
@@ -210,6 +229,9 @@ class GitHubMcpCycleManifestV1(Contract):
     def completion_follows_capture(self) -> GitHubMcpCycleManifestV1:
         if self.completed_at < self.capture_started_at:
             raise ValueError("GitHub MCP cycle completion predates capture")
+        all_normalized = all(resource.outcome == "normalized" for resource in self.resources)
+        if (self.status == "complete") != all_normalized:
+            raise ValueError("GitHub MCP cycle status does not match terminal evidence")
         return self
 
     @property
@@ -231,24 +253,122 @@ def github_mcp_cycle_manifest_v1(
     cycle_kind: Literal["initial", "incremental", "open_inventory"],
     capture_started_at: datetime,
     completed_at: datetime,
-    terminal_results: tuple[AcquisitionCaptureResultV1, ...],
+    expected_resources: tuple[AcquisitionResourceV1, ...],
+    capture_results: tuple[AcquisitionCaptureResultV1, ...],
+    terminal_observations: tuple[GitHubMcpObservationV1, ...],
 ) -> GitHubMcpCycleManifestV1:
-    resources = []
-    for result in terminal_results:
-        if not result.cursor.cycle_complete or result.cursor.cursor_version < 1:
-            raise ValueError("GitHub MCP cycle contains an incomplete resource")
+    expected_by_id = {resource.resource_id: resource for resource in expected_resources}
+    if len(expected_by_id) != len(expected_resources) or not expected_by_id:
+        raise ValueError("GitHub MCP expected cycle resources must be non-empty and unique")
+    results_by_id = {result.cursor.resource_id: result for result in capture_results}
+    if len(results_by_id) != len(capture_results) or not set(results_by_id) <= set(expected_by_id):
+        raise ValueError("GitHub MCP capture results do not match expected cycle resources")
+    observations_by_capture = {
+        observation.capture_id: observation for observation in terminal_observations
+    }
+    if len(observations_by_capture) != len(terminal_observations):
+        raise ValueError("GitHub MCP terminal observations must have unique capture IDs")
+
+    resources: list[GitHubMcpCycleResourceV1] = []
+    for resource_id in sorted(expected_by_id):
+        repository_id, collection, _parent = _resource_context(resource_id)
+        result = results_by_id.get(resource_id)
+        if result is None:
+            resources.append(
+                GitHubMcpCycleResourceV1(
+                    resource_id=resource_id,
+                    provider_repository_id=repository_id,
+                    resource_kind=f"github_{collection.value}",
+                    page_count=0,
+                    outcome="recovery_incomplete",
+                    detail="resource has no completed custody result",
+                )
+            )
+            continue
         if not isinstance(result.receipt, RawCustodyReceiptV3):
             raise TypeError("GitHub MCP cycle requires raw custody V3")
-        repository_id, _collection, _parent = _resource_context(result.cursor.resource_id)
+        receipt = result.receipt
+        if not result.cursor.cycle_complete or result.cursor.cursor_version < 1:
+            resources.append(
+                GitHubMcpCycleResourceV1(
+                    resource_id=resource_id,
+                    provider_repository_id=repository_id,
+                    resource_kind=receipt.resource_kind,
+                    final_capture_id=receipt.capture_id,
+                    page_count=result.cursor.cursor_version,
+                    outcome="recovery_incomplete",
+                    detail="resource cursor has not reached a terminal page",
+                )
+            )
+            continue
+        observation = observations_by_capture.get(receipt.capture_id)
+        if observation is None:
+            resources.append(
+                GitHubMcpCycleResourceV1(
+                    resource_id=resource_id,
+                    provider_repository_id=repository_id,
+                    resource_kind=receipt.resource_kind,
+                    final_capture_id=receipt.capture_id,
+                    page_count=result.cursor.cursor_version,
+                    outcome="recovery_incomplete",
+                    detail="terminal custody has no normalization observation",
+                )
+            )
+            continue
+        expected_observation = (
+            str(authority.tenant_id),
+            str(authority.source_instance_id),
+            authority.connector_installation_id,
+            authority.installation_generation,
+            repository_id,
+            receipt.resource_kind,
+            receipt.resource_id,
+            receipt.page_digest,
+            receipt.object_receipt.object_key,
+        )
+        actual_observation = (
+            str(observation.tenant_id),
+            str(observation.source_instance_id),
+            observation.connector_installation_id,
+            observation.installation_generation,
+            observation.provider_repository_id,
+            observation.resource_kind,
+            observation.resource_id,
+            observation.exchange_digest,
+            observation.raw_object_key,
+        )
+        if actual_observation != expected_observation:
+            raise ValueError("GitHub MCP terminal observation conflicts with raw custody")
+        outcome: Literal["normalized", "recovery_incomplete", "unsupported", "rejected"]
+        if observation.normalization_status == "normalized":
+            outcome = "normalized"
+        elif observation.normalization_status == "custodied":
+            outcome = "recovery_incomplete"
+        elif observation.normalization_status == "unsupported_shape":
+            outcome = "unsupported"
+        else:
+            outcome = "rejected"
         resources.append(
             GitHubMcpCycleResourceV1(
-                resource_id=result.cursor.resource_id,
+                resource_id=resource_id,
                 provider_repository_id=repository_id,
-                resource_kind=result.receipt.resource_kind,
-                final_capture_id=result.receipt.capture_id,
+                resource_kind=receipt.resource_kind,
+                final_capture_id=receipt.capture_id,
                 page_count=result.cursor.cursor_version,
+                outcome=outcome,
+                detail=(
+                    None
+                    if outcome == "normalized"
+                    else observation.normalization_detail
+                    or f"terminal observation is {observation.normalization_status}"
+                ),
             )
         )
+    status: Literal["complete", "incomplete"] = (
+        "complete"
+        if all(resource.outcome == "normalized" for resource in resources)
+        else "incomplete"
+    )
     return GitHubMcpCycleManifestV1(
         tenant_id=str(authority.tenant_id),
         source_instance_id=str(authority.source_instance_id),
@@ -258,6 +378,7 @@ def github_mcp_cycle_manifest_v1(
         capture_started_at=capture_started_at,
         completed_at=completed_at,
         resources=tuple(sorted(resources, key=lambda item: item.resource_id)),
+        status=status,
     )
 
 
@@ -364,6 +485,8 @@ class PostgresGitHubMcpCycleStore:
         self._clock = clock
 
     def record_complete(self, manifest: GitHubMcpCycleManifestV1) -> str:
+        if manifest.status != "complete":
+            raise ValueError("incomplete GitHub MCP cycle cannot be sealed complete")
         cycle_id = manifest.digest
         with self._connect() as connection, connection.transaction():
             cursor = connection.execute(
@@ -651,18 +774,6 @@ class GitHubMcpResourceClientV1:
         if collection is GitHubCollectionV1.REVIEW_COMMENTS:
             supporting, resolved = self._resolve_review_comment_actors(exchange, resource)
             actor_ids = {**actor_ids, **resolved}
-        semantic = github_mcp_native_page_v1(
-            exchange,
-            repository_id=repository_id,
-            owner=selected.owner,
-            repository=selected.name,
-            collection=collection,
-            parent_number=parent,
-            actor_ids_by_login=actor_ids,
-        )
-        semantic, reached_history_boundary = self._bounded_semantic_page(resource, semantic)
-        if reached_history_boundary:
-            next_cursor, complete = None, True
         raw = (
             exchange.serialize()
             if not supporting
@@ -678,7 +789,7 @@ class GitHubMcpResourceClientV1:
             raw_response=raw,
             raw_digest=hashlib.sha256(raw).hexdigest(),
             ingress_kind="mcp_tool_call",
-            semantic_response=semantic,
+            semantic_response=None,
         )
 
     def replay_semantic_page(self, resource: AcquisitionResourceV1, raw_response: bytes) -> bytes:
@@ -686,7 +797,7 @@ class GitHubMcpResourceClientV1:
         repository_id, collection, parent = _resource_context(resource.resource_id)
         selected = self._repository(repository_id)
         exchange, actor_ids = github_mcp_exchange_and_actor_ids_v1(raw_response)
-        return github_mcp_native_page_v1(
+        semantic = github_mcp_native_page_v1(
             exchange,
             repository_id=repository_id,
             owner=selected.owner,
@@ -695,6 +806,8 @@ class GitHubMcpResourceClientV1:
             parent_number=parent,
             actor_ids_by_login={**self.actor_ids_by_login(), **actor_ids},
         )
+        semantic, _reached_history_boundary = self._bounded_semantic_page(resource, semantic)
+        return semantic
 
     def _resolve_review_comment_actors(
         self, exchange: McpCapturedExchangeV1, resource: AcquisitionResourceV1

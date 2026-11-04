@@ -150,6 +150,8 @@ def test_team_discovery_traversal_and_current_read_context_are_custodied() -> No
     assert run.coverage.board_search_enumeration_available is True
     assert run.coverage.certified_team_inventory_complete is False
     assert run.coverage.absence_is_deletion_evidence is False
+    assert run.coverage.current_board_absence_disposition == "absence_is_not_deletion"
+    assert run.coverage.discovery_gaps == ()
     kinds = {record.resource_kind for record in run.records}
     assert {
         "identity",
@@ -210,6 +212,9 @@ def test_query_required_search_schema_is_an_explicit_coverage_gap() -> None:
     assert run.coverage.mcp_discoverable_coverage_complete is False
     assert run.coverage.discovery_methods == ("space_traversal",)
     assert run.coverage.unsearchable_board_ids == ("board-1",)
+    assert [(gap.board_id, gap.disposition) for gap in run.coverage.discovery_gaps] == [
+        ("board-1", "unsearchable")
+    ]
     assert any("required a query" in gap for gap in run.coverage.coverage_gaps)
 
 
@@ -297,6 +302,9 @@ def test_custodied_board_access_error_becomes_inaccessible_terminal_disposition(
     run = asyncio.run(connector.ingest_team(observed_at=_OBSERVED))
     assert run.coverage.observed_board_ids == ("board-1",)
     assert run.coverage.inaccessible_board_ids == ("board-2",)
+    assert [(gap.board_id, gap.disposition) for gap in run.coverage.discovery_gaps] == [
+        ("board-2", "inaccessible")
+    ]
     assert run.coverage.all_discovered_boards_disposed is True
     assert run.coverage.board_capture_complete is False
     assert run.coverage.absence_is_deletion_evidence is False
