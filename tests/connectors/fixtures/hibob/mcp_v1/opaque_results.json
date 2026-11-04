@@ -1,0 +1,28 @@
+{
+  "directory": {
+    "content": [
+      {
+        "text": "Sanitized HiBob directory qualification result",
+        "type": "text"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "sanitized": true,
+      "value": "opaque-directory-result"
+    }
+  },
+  "tasks": {
+    "content": [
+      {
+        "text": "Sanitized HiBob task qualification result",
+        "type": "text"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "sanitized": true,
+      "value": "opaque-task-result"
+    }
+  }
+}

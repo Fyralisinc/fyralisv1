@@ -96,6 +96,18 @@
       "fyralis.workflows",
       "fyralis.app"
     ],
+    "connectors/hibob": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/ashby": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
     "connectors/telegram": [
       "fyralis.evidence",
       "fyralis.objects",
