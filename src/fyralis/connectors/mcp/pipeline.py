@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import hashlib
 
-from fyralis.connectors.mcp.client import McpIngestionError, McpProtocolClient
+from fyralis.connectors.mcp.client import (
+    McpIngestionError,
+    McpProtocolClient,
+    McpResourceProtocolClient,
+)
 from fyralis.connectors.mcp.types import (
     McpCapturedExchangeV1,
     McpIngestionReceiptV1,
@@ -162,7 +166,7 @@ async def execute_mcp_tool_call_v1(
 async def execute_mcp_resource_read_v1(
     authority: McpInstallationAuthorityV1,
     plan: McpToolCallPlanV1,
-    client: McpProtocolClient,
+    client: McpResourceProtocolClient,
 ) -> McpCapturedExchangeV1:
     """Execute one exact MCP ``resources/read`` operation in the custody envelope."""
     if not authority.enabled:

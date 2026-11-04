@@ -13135,3 +13135,44 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: Notion MCP contract, surface, authentication, ingestion and offline replay tests,
   `docs/runbooks/notion-mcp-ingestion.md`, and the 445-exchange personal-workspace live proof whose
   online and replay manifest digests match.
+
+## DEC-20261104-503 — Discover Slack MCP OAuth metadata but retain fixed app and tenant authority
+
+- Status: implemented and live-qualified locally through consent, vaulted handoff, MCP ingestion and
+  canonical Evidence projection.
+- Context: the Slack MCP runner previously began with a user token supplied in an environment
+  variable. That is acceptable for bounded engineering work but is not a tenant onboarding
+  experience. Slack publishes standard protected-resource and authorization-server metadata, yet
+  explicitly does not support dynamic client registration; discovery therefore cannot create or
+  approve a Fyralis Slack app.
+- Decision: begin the documented demo at a tenant-facing Connect Slack page. Discover and identity-
+  check both metadata documents, intersect advertised scopes with exactly the four public/private
+  channel scopes, and use one-time tenant-local state with Slack's discovered dedicated user-token
+  endpoints. Keep Fyralis's pre-registered client ID/secret server-side. Store the returned token
+  only under a tenant-derived key in the encrypted local vault, resolve that key into the existing
+  `StreamableHttpMcpClientV1`, verify workspace/user inventory and exact channel/thread tool schemas,
+  then emit a mode-0600 token-free runner configuration with the pinned catalog digest. Preserve the
+  environment-token path only as an explicit local escape hatch.
+- Consequences: the browser never receives a token, MCP/server metadata cannot broaden requested DM
+  scope or tool-call authority, and the existing custody/normalization pipeline consumes the same
+  credential by reference. The demo is not a production OAuth service: durable state, managed
+  secrets, refresh/revocation, hosted multi-tenancy and scheduling remain TODO-20261104-103.
+- Evidence: provider-free metadata/OAuth/vault/catalog/inventory/UI tests, live reads of both public
+  Slack metadata documents, vault-aware runner regressions, visual inspection of the Connect Slack
+  page, one fresh Brave consent, seven-channel DM-free inventory, 149 canonical heads and five
+  complete thread projections. Slack may return both bot and user credentials and may omit the
+  conventional OAuth user object; Fyralis selects only the user credential and uses authenticated
+  inventory as the fallback user/workspace identity proof.
+
+## DEC-20261104-504 — Keep resource reads as an MCP protocol extension
+
+- Status: implemented on the unified MCP ingestion branch.
+- Context: GitHub requires exact `resources/read` calls for large repository objects, while Notion
+  and ordinary tool-call adapters do not. Making resource reads part of the common client protocol
+  made valid tool-only replay clients fail the unified static contract.
+- Decision: keep discovery and tool execution in `McpProtocolClient`; require
+  `McpResourceProtocolClient` only at the resource-read pipeline and GitHub code materializer.
+- Consequences: source adapters implement only the capability they consume, while the concrete
+  Streamable HTTP client still supports both paths. No runtime fallback or duplicate transport is
+  introduced.
+- Evidence: combined strict mypy, focused source suites and architecture/public-contract gates.

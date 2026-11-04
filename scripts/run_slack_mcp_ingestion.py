@@ -10,11 +10,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Literal
 
 import psycopg
-from pydantic import Field, SecretStr, model_validator
+from pydantic import SecretStr
 
+from fyralis.app.slack_mcp_runtime import (
+    LocalSlackChannelV1,
+    LocalSlackMcpConfigV1,
+    resolve_local_slack_mcp_token_v1,
+)
 from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV1
 from fyralis.connectors.mcp import (
     McpIngestionReceiptV1,
@@ -44,7 +49,6 @@ from fyralis.connectors.slack import (
     SlackDiscoveryResultV1,
     SlackInstallationAuthorityV1,
     SlackMcpShapeError,
-    SlackMcpToolBindingsV1,
     SlackTrustedChannelV1,
     normalize_slack_resource_page_v1,
     slack_mcp_channel_plan_v1,
@@ -60,7 +64,7 @@ from fyralis.evidence import (
     RouteReadinessPolicy,
     SourceDescriptor,
 )
-from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
+from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
 from fyralis.ingestion import (
     ProducerVersionsV1,
     RejectedNormalizedEnvelopeV1,
@@ -71,8 +75,6 @@ from fyralis.ingestion import (
     deserialize_normalized_envelope,
 )
 
-NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
-
 
 @dataclass(frozen=True)
 class _ReplayObservation:
@@ -82,54 +84,6 @@ class _ReplayObservation:
     exchange_digest: str
     raw_object_key: str
     observed_at: datetime
-
-
-class LocalSlackChannelV1(Contract):
-    channel_id: NonBlank
-    display_name: NonBlank
-    conversation_kind: Literal["public_channel", "private_channel"] = "public_channel"
-    required_compartments: frozenset[NonBlank] = frozenset()
-
-    @model_validator(mode="after")
-    def restricted_access_is_explicit(self) -> LocalSlackChannelV1:
-        if self.conversation_kind != "public_channel" and not self.required_compartments:
-            raise ValueError("restricted Slack channels require an access compartment")
-        return self
-
-
-class LocalSlackMcpConfigV1(Contract):
-    tenant_id: NonBlank
-    source_instance_id: NonBlank
-    connector_installation_id: NonBlank
-    installation_generation: int = Field(ge=1)
-    workspace_id: NonBlank
-    authorized_user_id: str | None = None
-    server_url: NonBlank = "https://mcp.slack.com/mcp"
-    token_environment_variable: NonBlank = "FYRALIS_SLACK_MCP_ACCESS_TOKEN"
-    expected_tool_catalog_digest: str | None = Field(
-        default=None, pattern=r"^[a-f0-9]{64}$"
-    )
-    minimum_call_interval_seconds: float = Field(default=1.25, ge=1.2, le=60)
-    discover_public_and_private_channels: bool = False
-    private_channel_compartment_prefix: NonBlank = "slack-private-channel:"
-    channels: tuple[LocalSlackChannelV1, ...] = ()
-    tools: SlackMcpToolBindingsV1
-
-    @model_validator(mode="after")
-    def authority_is_coherent(self) -> LocalSlackMcpConfigV1:
-        if self.discover_public_and_private_channels and self.channels:
-            raise ValueError("Slack MCP channel authority cannot be configured and discovered")
-        if not self.discover_public_and_private_channels and not self.channels:
-            raise ValueError("Slack MCP requires configured or discovered channel authority")
-        identifiers = [channel.channel_id for channel in self.channels]
-        if len(identifiers) != len(set(identifiers)):
-            raise ValueError("Slack MCP channels must be unique")
-        if (
-            any(channel.conversation_kind != "public_channel" for channel in self.channels)
-            and self.authorized_user_id is None
-        ):
-            raise ValueError("restricted Slack MCP ingestion requires authorized_user_id")
-        return self
 
 
 class _Pacer:
@@ -149,12 +103,15 @@ def _load(path: Path) -> LocalSlackMcpConfigV1:
 
 
 def _token(configuration: LocalSlackMcpConfigV1) -> SecretStr:
-    token = os.environ.get(configuration.token_environment_variable)
-    if not token:
-        raise RuntimeError(
-            f"set {configuration.token_environment_variable} to the Slack OAuth user token"
-        )
-    return SecretStr(token)
+    return resolve_local_slack_mcp_token_v1(configuration)
+
+
+def _credential_reference(configuration: LocalSlackMcpConfigV1) -> str:
+    if configuration.token_environment_variable is not None:
+        return f"secret://environment/{configuration.token_environment_variable}"
+    if configuration.token_vault is None:
+        raise RuntimeError("Slack MCP credential source is unavailable")
+    return f"secret://trial-vault/{configuration.token_vault.key}"
 
 
 def _channels_from_discovery(
@@ -227,9 +184,7 @@ def _mcp_authority(configuration: LocalSlackMcpConfigV1) -> McpInstallationAutho
         installation_generation=configuration.installation_generation,
         source_type="slack",
         server_url=configuration.server_url,
-        credential_reference=(
-            f"secret://environment/{configuration.token_environment_variable}"
-        ),
+        credential_reference=_credential_reference(configuration),
         allowed_tool_names=(
             configuration.tools.read_channel_tool,
             configuration.tools.read_thread_tool,
@@ -318,9 +273,7 @@ def _connect_factory(database_url: str) -> Callable[[], psycopg.Connection[tuple
 
 
 async def _discover(configuration: LocalSlackMcpConfigV1) -> None:
-    client = StreamableHttpMcpClientV1(
-        _mcp_authority(configuration), _credential(configuration)
-    )
+    client = StreamableHttpMcpClientV1(_mcp_authority(configuration), _credential(configuration))
     catalog = await client.discover()
     print(
         json.dumps(
@@ -349,9 +302,7 @@ async def _inventory(configuration: LocalSlackMcpConfigV1) -> None:
     )
 
 
-async def _ingest(
-    configuration: LocalSlackMcpConfigV1, *, threads_only: bool = False
-) -> None:
+async def _ingest(configuration: LocalSlackMcpConfigV1, *, threads_only: bool = False) -> None:
     if configuration.expected_tool_catalog_digest is None:
         raise RuntimeError("run discover and pin expected_tool_catalog_digest before ingestion")
     database_url = os.environ.get("FYRALIS_DATABASE_URL")
@@ -840,9 +791,7 @@ def _normalize_delivery_and_append(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Discover or ingest Slack through Slack MCP")
-    parser.add_argument(
-        "command", choices=("discover", "inventory", "ingest", "threads", "replay")
-    )
+    parser.add_argument("command", choices=("discover", "inventory", "ingest", "threads", "replay"))
     parser.add_argument("--config", type=Path, required=True)
     return parser
 

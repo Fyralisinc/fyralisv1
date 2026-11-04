@@ -7890,3 +7890,36 @@ incomplete; never invent a fetch capability or silently drop the unresolved edge
 
 Evidence: live Notion fetch schema/result behavior and the fixed-point regression that retains
 unknown block references without invoking fetch on them.
+
+## LRN-20261104-INGESTION-196 — OAuth metadata discovery does not own client or tenant authority
+
+Standard MCP OAuth metadata can safely remove hardcoded authorization/token endpoints and expose
+supported scopes, but it does not register the application, decide collection scope or establish
+which tenant owns the returned credential. Treating discovery as complete onboarding would leave
+client identity, CSRF binding, secret custody and worker handoff implicit.
+
+Future guardrail: identity-check the protected resource and issuer, intersect advertised capability
+with installation-owned scopes, bind one-time state to tenant/user, keep the fixed client secret on
+the backend and hand workers only a tenant-scoped secret reference. Validate the provider identity
+and MCP catalog after token exchange before enabling ingestion. Keep local environment tokens as
+explicit engineering overrides, not the customer onboarding contract.
+
+## LRN-20261104-INGESTION-197 — OAuth response shape is not the credential authority
+
+Slack can return a companion bot token alongside the requested user token, and its MCP-specific
+user-token flow may omit the conventional `authed_user` identity object. Requiring one response
+shape either rejects a valid grant or risks selecting the wrong credential.
+
+Future guardrail: select the explicitly user-typed credential when nested, reject bot token types,
+validate the granted user scopes, and re-establish workspace/user identity with an authenticated
+read-only provider call before activating ingestion. Never derive tenant authority from token
+prefixes, display names or the mere presence of an OAuth success response.
+
+## LRN-20261104-INGESTION-198 — Shared protocols should express the smallest common capability
+
+Adding one source's optional operation to the common protocol can silently turn every unrelated
+adapter and replay fixture into an implementation of that source's needs. This is coupling even
+when the concrete transport happens to support the operation.
+
+Future guardrail: keep the base protocol at the operations every consumer needs, and introduce a
+narrow capability extension at the first boundary that actually invokes the optional operation.

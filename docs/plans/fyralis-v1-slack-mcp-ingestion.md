@@ -7,6 +7,13 @@
   captures produced 116 current canonical Evidence heads. A user-approved broad grant then
   custodied all five `slack_read_thread` results; replay added 13 reply heads and five complete
   projections. PostgreSQL now contains 129 current Slack Evidence heads and 18 thread members.
+  A loopback onboarding demo now starts from a tenant-facing Connect Slack page,
+  discovers Slack's RFC metadata, performs the dedicated user-token flow, stores the token in a
+  tenant-namespaced encrypted vault and emits a private token-free worker configuration. A fresh
+  live UI consent qualified the full handoff: seven public/zero DM channels produced 149 canonical
+  current heads and five complete thread projections (five roots plus 13 replies).
+  Operator setup, tenant UX, backend sequencing and the live proof are recorded in
+  `docs/runbooks/slack-mcp-tenant-onboarding-v1.md`.
 
 ## How Slack follows the MCP pipeline
 
@@ -102,7 +109,20 @@ MCP polling is near-live, not live delivery.
 
 ## Credential and setup boundary
 
-The operator supplies:
+The browser onboarding path now requires:
+
+1. a fixed client ID/secret for an approved internal or Marketplace Slack app;
+2. the exact public callback URL registered in that app; and
+3. one local disposable vault passphrase.
+
+The tenant clicks **Connect Slack**. Fyralis discovers the protected-resource and authorization-
+server metadata from `https://mcp.slack.com`, intersects Slack's advertised scopes with the exact
+four channel scopes, issues one-time state, follows the discovered user authorization/token
+endpoints, verifies the returned workspace/user, stores the token under a tenant-derived vault key,
+then resolves that reference into the existing MCP client. Channel inventory and complete tool
+discovery must succeed before a token-free runner configuration is written.
+
+The lower-level operator escape hatch still accepts:
 
 1. an approved internal or Marketplace Slack app capable of Slack MCP;
 2. confidential OAuth setup and a user token with the selected conversation history scopes;
@@ -113,8 +133,9 @@ The operator supplies:
 4. the runtime-discovered read-channel/read-thread tool names and argument names; and
 5. the pinned catalog digest emitted by the discovery command.
 
-The token exists only in `FYRALIS_SLACK_MCP_ACCESS_TOKEN`. It is not stored in configuration,
-PostgreSQL, Kafka, MinIO receipts, logs or pgAdmin.
+In that escape hatch the token exists only in `FYRALIS_SLACK_MCP_ACCESS_TOKEN`. In browser
+onboarding it exists only inside the mode-0600 GPG-encrypted disposable vault. Neither path stores
+it in configuration, PostgreSQL, Kafka, MinIO receipts, logs or pgAdmin.
 
 The complete local procedure and inspection SQL are in
 `deploy/local/ingestion/README.md` and `slack-mcp.example.json`.
@@ -129,6 +150,8 @@ Added:
 - a one-shot discovery/inventory/ingestion runner;
 - a bounded Kafka/S3 replay command for promoting already custodied calls after parser qualification;
 - PostgreSQL and pgAdmin local services, example configuration, tests and this document.
+- metadata-driven OAuth discovery, a loopback Connect Slack frontend, tenant-namespaced encrypted
+  token handoff and vault-aware local runner configuration.
 
 Modified:
 
@@ -138,7 +161,8 @@ Modified:
 
 Superseded or retired:
 
-- nothing. Native Slack acquisition, signed edit/delete events and file custody remain active.
+- environment-only onboarding is superseded for the documented browser demo but remains a local
+  escape hatch. Native Slack acquisition, signed edit/delete events and file custody remain active.
 
 Deleted:
 
@@ -154,6 +178,9 @@ Still gated by exact evidence:
 - cursor-bearing rendered pages, native file-byte parity, edit/delete event replacement and typed
   promotion of hydrated/reaction/permalink fields. Native producers remain authoritative until
   each explicit parity gate passes.
+- production OAuth state/session persistence, a managed secret-store adapter, refresh-token
+  rotation, multi-tenant deployment and scheduled ingestion remain deferred; the loopback UI makes
+  no production-readiness claim.
 
 The first live qualification observed catalog
 `c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53`, protocol

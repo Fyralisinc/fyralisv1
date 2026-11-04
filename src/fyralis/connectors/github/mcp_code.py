@@ -20,7 +20,7 @@ from pydantic import Field, JsonValue, model_validator
 from fyralis.connectors.mcp import (
     McpCapturedExchangeV1,
     McpInstallationAuthorityV1,
-    McpProtocolClient,
+    McpResourceProtocolClient,
     McpToolCallPlanV1,
     capture_mcp_exchange_v1,
     execute_mcp_resource_read_v1,
@@ -92,7 +92,7 @@ class GitHubMcpCodeMaterializerV1:
     def __init__(
         self,
         authority: McpInstallationAuthorityV1,
-        client: McpProtocolClient,
+        client: McpResourceProtocolClient,
         *,
         current_authority: Callable[[], McpInstallationAuthorityV1],
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),

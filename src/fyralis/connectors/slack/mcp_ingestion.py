@@ -25,6 +25,7 @@ _SLACK_RENDERED_CATALOG_DIGESTS = frozenset(
     {
         "c38c1ffffb43e34cf10fa012a264a7eadaa8452bf91229ad5050268187f50a53",
         "962462e2ef515403deb0c051ff42c090a6a7cb7aefa846ecec525ba2f0a8d747",
+        "0e294b90c28ae6fd7f697a87b1cfd0da054c896b6a9a0fe07bc56cd64be0f013",
     }
 )
 _RENDERED_CHANNEL = re.compile(r"^Channel: (?P<name>.+) \((?P<id>[A-Z0-9-]+)\)$")

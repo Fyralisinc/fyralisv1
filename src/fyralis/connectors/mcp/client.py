@@ -38,6 +38,8 @@ class McpProtocolClient(Protocol):
 
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1: ...
 
+
+class McpResourceProtocolClient(McpProtocolClient, Protocol):
     async def read_resource(self, uri: str) -> McpExecutionV1: ...
 
 
@@ -161,7 +163,7 @@ class StreamableHttpMcpClientV1:
                 ):
                     negotiated = await _negotiate(session, self._authority.protocol_mode)
                     catalog = await _catalog(session, negotiated)
-                result = await _post_json_rpc_without_sdk_event_limit(
+                raw_result = await _post_json_rpc_without_sdk_event_limit(
                     http_client,
                     self._authority.server_url,
                     method="tools/call",
@@ -172,14 +174,14 @@ class StreamableHttpMcpClientV1:
             if retry_after is not None:
                 raise McpRateLimitError(retry_after) from error
             raise McpIngestionError("MCP discovery or tool call failed") from error
-        if type(result.get("content")) is not list:
+        if type(raw_result.get("content")) is not list:
             raise McpIngestionError("MCP tool did not return a complete result")
-        if result.get("isError") is True:
+        if raw_result.get("isError") is True:
             raise McpIngestionError("MCP tool returned an error result")
-        result = _with_structured_content(result)
+        raw_result = _with_structured_content(raw_result)
         return McpExecutionV1(
             catalog=catalog,
-            result=result,
+            result=raw_result,
         )
 
     async def read_resource(self, uri: str) -> McpExecutionV1:
