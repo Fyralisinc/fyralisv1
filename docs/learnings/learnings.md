@@ -8293,3 +8293,14 @@ separately proven. Never describe `signal-cli` as official Signal support.
 
 Evidence: native Signal authority/privacy contracts, strict receive fixtures and incomplete coverage
 receipt, plus the official linked-device/offline/ephemerality material cited in the native plan.
+
+## LRN-20261104-INGESTION-224 — Ownership proof belongs at the existing runtime admission seam
+
+Capability ownership and durable scheduling solve different problems. A capability manifest can
+prevent an unqualified transport from becoming active, but giving that manifest its own scheduler
+duplicates leases, cursors and restart authority already owned elsewhere.
+
+Future guardrail: add ownership proof at the composition boundary of the one durable runtime. Bind
+active ownership to exact live source/profile evidence before constructing provider clients, and
+keep provider-free results shadow-only. When reconciling parallel branches, forward-port the
+missing invariant rather than the duplicate mechanism that first exercised it.

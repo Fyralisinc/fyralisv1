@@ -3661,6 +3661,587 @@
       "text"
     ]
   },
+  "fyralis.connectors.acquisition_ownership.CapabilityOwnershipV1": {
+    "$defs": {
+      "AcquisitionCapabilityV1": {
+        "enum": [
+          "connection",
+          "resource_discovery",
+          "historical_backfill",
+          "incremental_scan",
+          "live_wakeup",
+          "item_hydration",
+          "attachments",
+          "reconciliation",
+          "deletion_revocation",
+          "fresh_retrieval",
+          "canonical_writer"
+        ],
+        "title": "AcquisitionCapabilityV1",
+        "type": "string"
+      },
+      "AcquisitionOwnerV1": {
+        "enum": [
+          "native",
+          "mcp",
+          "shared_pipeline",
+          "unsupported"
+        ],
+        "title": "AcquisitionOwnerV1",
+        "type": "string"
+      },
+      "CapabilityProfileBindingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "profile_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Profile Digest",
+            "type": "string"
+          },
+          "service": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Service",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "profile_digest"
+        ],
+        "title": "CapabilityProfileBindingV1",
+        "type": "object"
+      },
+      "CapabilityQualificationV1": {
+        "additionalProperties": false,
+        "description": "Immutable proof binding one owner to one source capability.",
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/AcquisitionCapabilityV1"
+          },
+          "level": {
+            "$ref": "#/$defs/QualificationLevelV1"
+          },
+          "owner": {
+            "const": "mcp",
+            "default": "mcp",
+            "title": "Owner",
+            "type": "string"
+          },
+          "parity_proven": {
+            "default": false,
+            "title": "Parity Proven",
+            "type": "boolean"
+          },
+          "profiles": {
+            "items": {
+              "$ref": "#/$defs/CapabilityProfileBindingV1"
+            },
+            "minItems": 1,
+            "title": "Profiles",
+            "type": "array"
+          },
+          "proof_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Proof Digest",
+            "type": "string"
+          },
+          "proof_reference": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Proof Reference",
+            "type": "string"
+          },
+          "qualification_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Qualification Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "capability-qualification-v1",
+            "default": "capability-qualification-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qualification_id",
+          "source",
+          "capability",
+          "level",
+          "profiles",
+          "proof_reference",
+          "proof_digest"
+        ],
+        "title": "CapabilityQualificationV1",
+        "type": "object"
+      },
+      "NativePathStatusV1": {
+        "enum": [
+          "preserved",
+          "retired",
+          "not_applicable"
+        ],
+        "title": "NativePathStatusV1",
+        "type": "string"
+      },
+      "QualificationLevelV1": {
+        "enum": [
+          "provider_free",
+          "live"
+        ],
+        "title": "QualificationLevelV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "active_owner": {
+        "$ref": "#/$defs/AcquisitionOwnerV1"
+      },
+      "capability": {
+        "$ref": "#/$defs/AcquisitionCapabilityV1"
+      },
+      "native_path_status": {
+        "$ref": "#/$defs/NativePathStatusV1"
+      },
+      "native_retirement_approval": {
+        "anyOf": [
+          {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Native Retirement Approval"
+      },
+      "qualifications": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/CapabilityQualificationV1"
+        },
+        "title": "Qualifications",
+        "type": "array"
+      },
+      "selected_mcp_qualification_id": {
+        "anyOf": [
+          {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Selected Mcp Qualification Id"
+      },
+      "shadow_owner": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AcquisitionOwnerV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "capability",
+      "active_owner",
+      "native_path_status"
+    ]
+  },
+  "fyralis.connectors.acquisition_ownership.CapabilityProfileBindingV1": {
+    "additionalProperties": false,
+    "properties": {
+      "profile_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Profile Digest",
+        "type": "string"
+      },
+      "service": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "title": "Service",
+        "type": "string"
+      }
+    },
+    "required": [
+      "service",
+      "profile_digest"
+    ]
+  },
+  "fyralis.connectors.acquisition_ownership.CapabilityQualificationV1": {
+    "$defs": {
+      "AcquisitionCapabilityV1": {
+        "enum": [
+          "connection",
+          "resource_discovery",
+          "historical_backfill",
+          "incremental_scan",
+          "live_wakeup",
+          "item_hydration",
+          "attachments",
+          "reconciliation",
+          "deletion_revocation",
+          "fresh_retrieval",
+          "canonical_writer"
+        ],
+        "title": "AcquisitionCapabilityV1",
+        "type": "string"
+      },
+      "CapabilityProfileBindingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "profile_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Profile Digest",
+            "type": "string"
+          },
+          "service": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Service",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "profile_digest"
+        ],
+        "title": "CapabilityProfileBindingV1",
+        "type": "object"
+      },
+      "QualificationLevelV1": {
+        "enum": [
+          "provider_free",
+          "live"
+        ],
+        "title": "QualificationLevelV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "capability": {
+        "$ref": "#/$defs/AcquisitionCapabilityV1"
+      },
+      "level": {
+        "$ref": "#/$defs/QualificationLevelV1"
+      },
+      "owner": {
+        "const": "mcp",
+        "default": "mcp",
+        "title": "Owner",
+        "type": "string"
+      },
+      "parity_proven": {
+        "default": false,
+        "title": "Parity Proven",
+        "type": "boolean"
+      },
+      "profiles": {
+        "items": {
+          "$ref": "#/$defs/CapabilityProfileBindingV1"
+        },
+        "minItems": 1,
+        "title": "Profiles",
+        "type": "array"
+      },
+      "proof_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Proof Digest",
+        "type": "string"
+      },
+      "proof_reference": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Proof Reference",
+        "type": "string"
+      },
+      "qualification_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Qualification Id",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "capability-qualification-v1",
+        "default": "capability-qualification-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "qualification_id",
+      "source",
+      "capability",
+      "level",
+      "profiles",
+      "proof_reference",
+      "proof_digest"
+    ]
+  },
+  "fyralis.connectors.acquisition_ownership.SourceCapabilityOwnershipV1": {
+    "$defs": {
+      "AcquisitionCapabilityV1": {
+        "enum": [
+          "connection",
+          "resource_discovery",
+          "historical_backfill",
+          "incremental_scan",
+          "live_wakeup",
+          "item_hydration",
+          "attachments",
+          "reconciliation",
+          "deletion_revocation",
+          "fresh_retrieval",
+          "canonical_writer"
+        ],
+        "title": "AcquisitionCapabilityV1",
+        "type": "string"
+      },
+      "AcquisitionOwnerV1": {
+        "enum": [
+          "native",
+          "mcp",
+          "shared_pipeline",
+          "unsupported"
+        ],
+        "title": "AcquisitionOwnerV1",
+        "type": "string"
+      },
+      "CapabilityOwnershipV1": {
+        "additionalProperties": false,
+        "description": "One capability's sole active owner plus an optional non-writing shadow.",
+        "properties": {
+          "active_owner": {
+            "$ref": "#/$defs/AcquisitionOwnerV1"
+          },
+          "capability": {
+            "$ref": "#/$defs/AcquisitionCapabilityV1"
+          },
+          "native_path_status": {
+            "$ref": "#/$defs/NativePathStatusV1"
+          },
+          "native_retirement_approval": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Native Retirement Approval"
+          },
+          "qualifications": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/CapabilityQualificationV1"
+            },
+            "title": "Qualifications",
+            "type": "array"
+          },
+          "selected_mcp_qualification_id": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Selected Mcp Qualification Id"
+          },
+          "shadow_owner": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AcquisitionOwnerV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "capability",
+          "active_owner",
+          "native_path_status"
+        ],
+        "title": "CapabilityOwnershipV1",
+        "type": "object"
+      },
+      "CapabilityProfileBindingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "profile_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Profile Digest",
+            "type": "string"
+          },
+          "service": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Service",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "profile_digest"
+        ],
+        "title": "CapabilityProfileBindingV1",
+        "type": "object"
+      },
+      "CapabilityQualificationV1": {
+        "additionalProperties": false,
+        "description": "Immutable proof binding one owner to one source capability.",
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/AcquisitionCapabilityV1"
+          },
+          "level": {
+            "$ref": "#/$defs/QualificationLevelV1"
+          },
+          "owner": {
+            "const": "mcp",
+            "default": "mcp",
+            "title": "Owner",
+            "type": "string"
+          },
+          "parity_proven": {
+            "default": false,
+            "title": "Parity Proven",
+            "type": "boolean"
+          },
+          "profiles": {
+            "items": {
+              "$ref": "#/$defs/CapabilityProfileBindingV1"
+            },
+            "minItems": 1,
+            "title": "Profiles",
+            "type": "array"
+          },
+          "proof_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Proof Digest",
+            "type": "string"
+          },
+          "proof_reference": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Proof Reference",
+            "type": "string"
+          },
+          "qualification_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Qualification Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "capability-qualification-v1",
+            "default": "capability-qualification-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "qualification_id",
+          "source",
+          "capability",
+          "level",
+          "profiles",
+          "proof_reference",
+          "proof_digest"
+        ],
+        "title": "CapabilityQualificationV1",
+        "type": "object"
+      },
+      "NativePathStatusV1": {
+        "enum": [
+          "preserved",
+          "retired",
+          "not_applicable"
+        ],
+        "title": "NativePathStatusV1",
+        "type": "string"
+      },
+      "QualificationLevelV1": {
+        "enum": [
+          "provider_free",
+          "live"
+        ],
+        "title": "QualificationLevelV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "capabilities": {
+        "items": {
+          "$ref": "#/$defs/CapabilityOwnershipV1"
+        },
+        "minItems": 1,
+        "title": "Capabilities",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "source-capability-ownership-v1",
+        "default": "source-capability-ownership-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "source",
+      "capabilities"
+    ]
+  },
   "fyralis.connectors.document_runtime.DocumentCheckpoint": {
     "additionalProperties": false,
     "properties": {
@@ -29930,6 +30511,310 @@
       "duplicates",
       "skip_reasons",
       "truncation_reasons"
+    ]
+  },
+  "fyralis.connectors.mcp.runtime.McpCyclePlanV1": {
+    "$defs": {
+      "McpLanePolicyV1": {
+        "additionalProperties": false,
+        "description": "Source-owned cadence and retry bounds for one named acquisition lane.",
+        "properties": {
+          "changed_interval": {
+            "format": "duration",
+            "title": "Changed Interval",
+            "type": "string"
+          },
+          "incomplete_interval": {
+            "format": "duration",
+            "title": "Incomplete Interval",
+            "type": "string"
+          },
+          "lane": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Lane",
+            "type": "string"
+          },
+          "max_retry_after": {
+            "format": "duration",
+            "title": "Max Retry After",
+            "type": "string"
+          },
+          "retry_limit": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Retry Limit",
+            "type": "integer"
+          },
+          "stable_interval": {
+            "format": "duration",
+            "title": "Stable Interval",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lane",
+          "changed_interval",
+          "stable_interval",
+          "incomplete_interval",
+          "max_retry_after",
+          "retry_limit"
+        ],
+        "title": "McpLanePolicyV1",
+        "type": "object"
+      },
+      "McpSourceV1": {
+        "enum": [
+          "aws",
+          "figma",
+          "github",
+          "jira",
+          "miro",
+          "notion",
+          "slack"
+        ],
+        "title": "McpSourceV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "cycle_id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Cycle Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "lane_policy": {
+        "$ref": "#/$defs/McpLanePolicyV1"
+      },
+      "opened_at": {
+        "format": "date-time",
+        "title": "Opened At",
+        "type": "string"
+      },
+      "reconciliation": {
+        "title": "Reconciliation",
+        "type": "boolean"
+      },
+      "resource_ids": {
+        "items": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Resource Ids",
+        "type": "array"
+      },
+      "source": {
+        "$ref": "#/$defs/McpSourceV1"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "source",
+      "authority_digest",
+      "cycle_id",
+      "opened_at",
+      "lane_policy",
+      "resource_ids",
+      "reconciliation"
+    ]
+  },
+  "fyralis.connectors.mcp.source_policies.McpSourcePolicyV1": {
+    "$defs": {
+      "McpLanePolicyV1": {
+        "additionalProperties": false,
+        "description": "Source-owned cadence and retry bounds for one named acquisition lane.",
+        "properties": {
+          "changed_interval": {
+            "format": "duration",
+            "title": "Changed Interval",
+            "type": "string"
+          },
+          "incomplete_interval": {
+            "format": "duration",
+            "title": "Incomplete Interval",
+            "type": "string"
+          },
+          "lane": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Lane",
+            "type": "string"
+          },
+          "max_retry_after": {
+            "format": "duration",
+            "title": "Max Retry After",
+            "type": "string"
+          },
+          "retry_limit": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Retry Limit",
+            "type": "integer"
+          },
+          "stable_interval": {
+            "format": "duration",
+            "title": "Stable Interval",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lane",
+          "changed_interval",
+          "stable_interval",
+          "incomplete_interval",
+          "max_retry_after",
+          "retry_limit"
+        ],
+        "title": "McpLanePolicyV1",
+        "type": "object"
+      },
+      "McpLanePurposeV1": {
+        "enum": [
+          "source_refresh",
+          "child_refresh",
+          "complete_reconciliation",
+          "discovery_reconciliation",
+          "async_task_completion"
+        ],
+        "title": "McpLanePurposeV1",
+        "type": "string"
+      },
+      "McpSourceLaneV1": {
+        "additionalProperties": false,
+        "description": "One source-owned lane and its role in source convergence.",
+        "properties": {
+          "full_accounting": {
+            "title": "Full Accounting",
+            "type": "boolean"
+          },
+          "policy": {
+            "$ref": "#/$defs/McpLanePolicyV1"
+          },
+          "purpose": {
+            "$ref": "#/$defs/McpLanePurposeV1"
+          },
+          "reconciliation": {
+            "title": "Reconciliation",
+            "type": "boolean"
+          },
+          "refreshes_source": {
+            "title": "Refreshes Source",
+            "type": "boolean"
+          },
+          "scope_statement": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Scope Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policy",
+          "purpose",
+          "scope_statement",
+          "refreshes_source",
+          "reconciliation",
+          "full_accounting"
+        ],
+        "title": "McpSourceLaneV1",
+        "type": "object"
+      },
+      "McpSourceV1": {
+        "enum": [
+          "aws",
+          "figma",
+          "github",
+          "jira",
+          "miro",
+          "notion",
+          "slack"
+        ],
+        "title": "McpSourceV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "absence_is_deletion": {
+        "const": false,
+        "default": false,
+        "title": "Absence Is Deletion",
+        "type": "boolean"
+      },
+      "completeness_statement": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Completeness Statement",
+        "type": "string"
+      },
+      "gap_statements": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Gap Statements",
+        "type": "array"
+      },
+      "lanes": {
+        "items": {
+          "$ref": "#/$defs/McpSourceLaneV1"
+        },
+        "minItems": 1,
+        "title": "Lanes",
+        "type": "array"
+      },
+      "root_semantics": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Root Semantics",
+        "type": "string"
+      },
+      "source": {
+        "$ref": "#/$defs/McpSourceV1"
+      }
+    },
+    "required": [
+      "source",
+      "root_semantics",
+      "completeness_statement",
+      "gap_statements",
+      "lanes"
     ]
   },
   "fyralis.connectors.mcp.types.McpInstallationAuthorityV1": {

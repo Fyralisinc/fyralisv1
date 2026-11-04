@@ -1,3 +1,13 @@
+from fyralis.connectors.acquisition_ownership import (
+    AcquisitionCapabilityV1,
+    AcquisitionOwnerV1,
+    CapabilityOwnershipV1,
+    CapabilityProfileBindingV1,
+    CapabilityQualificationV1,
+    NativePathStatusV1,
+    QualificationLevelV1,
+    SourceCapabilityOwnershipV1,
+)
 from fyralis.connectors.api import SourceConnector
 from fyralis.connectors.document_runtime import (
     DocumentCheckpoint,
@@ -405,14 +415,19 @@ from fyralis.connectors.jira import (
     normalize_jira_trial_capture_v2,
 )
 from fyralis.connectors.mcp import (
+    McpCyclePlanV1,
     McpIngestionError,
     McpInstallationAuthorityV1,
     McpOAuthMetadataV1,
     McpRuntimeCredentialV1,
+    McpSourceV1,
     McpToolCatalogV1,
+    PostgresMcpCycleStore,
     StreamableHttpMcpClientV1,
     discover_mcp_oauth_metadata_v1,
 )
+from fyralis.connectors.mcp.runtime import ConnectionFactory
+from fyralis.connectors.mcp.source_policies import McpSourcePolicyV1, mcp_source_policy_v1
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
     NotionAttachmentDispositionV1,
@@ -586,10 +601,16 @@ __all__ = [
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
     "JIRA_MCP_REQUIRED_TOOLS",
+    "AcquisitionCapabilityV1",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
+    "AcquisitionOwnerV1",
     "AcquisitionResourceV1",
     "AcquisitionWindowUnavailable",
+    "CapabilityOwnershipV1",
+    "CapabilityProfileBindingV1",
+    "CapabilityQualificationV1",
+    "ConnectionFactory",
     "DocumentCheckpoint",
     "DocumentConnector",
     "DocumentConnectorRunner",
@@ -861,11 +882,15 @@ __all__ = [
     "KafkaManualConsumer",
     "KafkaNormalizationBroker",
     "KafkaRuntimeConfig",
+    "McpCyclePlanV1",
     "McpIngestionError",
     "McpInstallationAuthorityV1",
     "McpOAuthMetadataV1",
     "McpRuntimeCredentialV1",
+    "McpSourcePolicyV1",
+    "McpSourceV1",
     "McpToolCatalogV1",
+    "NativePathStatusV1",
     "NormalizationBroker",
     "NormalizationDeliveryReceiptV1",
     "NormalizationDlqReasonV1",
@@ -912,6 +937,8 @@ __all__ = [
     "PostgresGrafanaLifecycleState",
     "PostgresGrafanaTelemetryCustody",
     "PostgresGrafanaWebhookReplayGuard",
+    "PostgresMcpCycleStore",
+    "QualificationLevelV1",
     "RawBroker",
     "RawCaptureMessage",
     "RawCaptureMessageV1",
@@ -940,6 +967,7 @@ __all__ = [
     "SlackTrialLimitsV1",
     "SlackTrustedChannelV1",
     "SlackVerifiedEventV1",
+    "SourceCapabilityOwnershipV1",
     "SourceConnector",
     "SourceHttpLimitsV1",
     "SourceRuntimeCredentialV1",
@@ -1055,6 +1083,7 @@ __all__ = [
     "ingestion_topic_v1",
     "load_notion_v3_capture_receipts",
     "load_tdlib_native_pin_v1",
+    "mcp_source_policy_v1",
     "normalize_document",
     "normalize_fireflies_transcript_capture_v1",
     "normalize_github_resource_page_v3",

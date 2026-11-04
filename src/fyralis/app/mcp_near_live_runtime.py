@@ -8,13 +8,18 @@ from typing import Annotated, Protocol
 
 from pydantic import Field, field_validator, model_validator
 
-from fyralis.connectors.mcp.runtime import (
+from fyralis.connectors import (
+    AcquisitionCapabilityV1,
+    AcquisitionOwnerV1,
     ConnectionFactory,
     McpCyclePlanV1,
+    McpSourcePolicyV1,
     McpSourceV1,
     PostgresMcpCycleStore,
+    QualificationLevelV1,
+    SourceCapabilityOwnershipV1,
+    mcp_source_policy_v1,
 )
-from fyralis.connectors.mcp.source_policies import McpSourcePolicyV1, mcp_source_policy_v1
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 CredentialLoader = Callable[[str], str]
@@ -44,6 +49,7 @@ class McpNearLiveInstallationConfigV1(Contract):
     connector_installation_id: NonBlank
     installation_generation: Annotated[int, Field(ge=1)]
     authority_digest: Sha256Hex
+    selected_tool_profile_digest: Sha256Hex
     credential_reference: CredentialReference
 
 
@@ -147,6 +153,7 @@ def compose_mcp_near_live_worker(
     load_secret: CredentialLoader,
     connect_factory: DatabaseConnectionFactory,
     driver_factories: Mapping[McpSourceV1, McpNearLiveDriverFactory],
+    ownership_manifests: Mapping[McpSourceV1, SourceCapabilityOwnershipV1],
     plan_factory: McpCyclePlanFactory,
     clock: Callable[[], datetime],
 ) -> McpNearLiveWorker:
@@ -157,6 +164,18 @@ def compose_mcp_near_live_worker(
 
     if set(driver_factories) != set(McpSourceV1):
         raise ValueError("MCP near-live driver registry must name every supported source")
+    enabled_sources = {
+        installation.source for installation in configuration.installations if installation.enabled
+    }
+    if not enabled_sources.issubset(ownership_manifests):
+        raise ValueError("MCP near-live ownership registry must name every enabled source")
+
+    for installation in configuration.installations:
+        if installation.enabled:
+            _assert_mcp_runtime_ownership(
+                installation,
+                ownership_manifests[installation.source],
+            )
 
     resources = ExitStack()
     try:
@@ -217,6 +236,43 @@ def _load_credential(load_secret: CredentialLoader, reference: str) -> str:
     if not credential or not credential.strip():
         raise RuntimeError(f"credential reference is unavailable: {reference}")
     return credential
+
+
+_MCP_RUNTIME_CAPABILITIES = (
+    AcquisitionCapabilityV1.RESOURCE_DISCOVERY,
+    AcquisitionCapabilityV1.HISTORICAL_BACKFILL,
+    AcquisitionCapabilityV1.INCREMENTAL_SCAN,
+    AcquisitionCapabilityV1.ITEM_HYDRATION,
+    AcquisitionCapabilityV1.RECONCILIATION,
+)
+
+
+def _assert_mcp_runtime_ownership(
+    installation: McpNearLiveInstallationConfigV1,
+    manifest: SourceCapabilityOwnershipV1,
+) -> None:
+    if manifest.source != installation.source.value:
+        raise ValueError("MCP capability ownership source differs from installation")
+    for capability in _MCP_RUNTIME_CAPABILITIES:
+        ownership = manifest.resolve(capability)
+        if ownership.active_owner is not AcquisitionOwnerV1.MCP:
+            raise ValueError(f"{capability.value} requires an active MCP owner")
+        qualification = next(
+            (
+                item
+                for item in ownership.qualifications
+                if item.qualification_id == ownership.selected_mcp_qualification_id
+            ),
+            None,
+        )
+        if qualification is None or qualification.level is not QualificationLevelV1.LIVE:
+            raise ValueError(f"{capability.value} requires a selected live MCP qualification")
+        if not any(
+            profile.service == installation.source.value
+            and profile.profile_digest == installation.selected_tool_profile_digest
+            for profile in qualification.profiles
+        ):
+            raise ValueError(f"{capability.value} qualification differs from selected tool profile")
 
 
 def _assert_plan_matches_installation(
