@@ -29,6 +29,15 @@ def secret_store(path: Path) -> TrialSecretStore:
     return TrialSecretStore(path, passphrase=VAULT_PASSPHRASE)
 
 
+def test_secret_store_accepts_large_bounded_oauth_tokens(tmp_path: Path) -> None:
+    store = secret_store(tmp_path / "vault.gpg")
+    token = "t" * 12_000
+
+    store.put("FYRALIS_TEST_LARGE_OAUTH_TOKEN", SecretStr(token))
+
+    assert store.resolve("FYRALIS_TEST_LARGE_OAUTH_TOKEN").get_secret_value() == token
+
+
 def settings(base_url: str) -> TrialOAuthSettingsV1:
     return TrialOAuthSettingsV1(
         public_base_url="https://trial.example",

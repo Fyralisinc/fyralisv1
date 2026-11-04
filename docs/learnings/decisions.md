@@ -14102,3 +14102,53 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   external PostgreSQL skips. Tests cover identity mismatch, cursor exhaustion, fixed-point fetch,
   rate-limit retry, exact/derived separation, unrelated catalog growth, explicit incomplete
   coverage, offline replay and idempotent V3 custody. Ruff, strict mypy and diff checks pass.
+
+## DEC-20261104-547 — Make Atlassian MCP the sole target Jira ingestion boundary
+
+- Status: accepted design; implementation in progress on `feature/mcp-jira-ingestion`.
+- Context: the comparative assessment recommended MCP snapshots plus native Jira lifecycle APIs.
+  The owner explicitly selected full MCP mode instead, including tenant onboarding and ongoing
+  ingestion. Atlassian MCP exposes deterministic Jira issue, comment, changelog, worklog,
+  attachment, agile, release and schema reads, but it exposes no Jira webhook registration or
+  durable change cursor and cannot distinguish deletion from loss of visibility.
+- Decision: acquire new Jira Cloud data only through Atlassian MCP. Use direct selected-profile
+  read/search tools, raw custody V3 and Jira-specific strict parsers. Converge through a fast
+  overlapping JQL lane, independent rolling child-resource sweeps and proven-complete Project
+  inventories. A complete absence may restrict current visibility as
+  `no_longer_observable_by_principal`; it must not be described as confirmed deletion. Never grant
+  Jira write, delete or manage tool authority to an ingestion connection.
+- Consequences: Jira gets one eventual-consistent MCP acquisition architecture and a uniform tenant
+  connection experience, without new native API credentials or webhooks. Freshness depends on scan
+  cadence, Data Center is unsupported, arbitrary entity properties and manage-group-only workflow
+  details are excluded, and TWG remains optional lower-authority context. Existing native runtime
+  remains only until the Jira MCP parity and global consumer-audit gate owned by
+  TODO-20261104-126.
+- Evidence: official Atlassian MCP v2 tools/authentication/OAuth/changelog documentation and the
+  integration branch's V3 MCP, Jira normalization, authority and custody seams were inventoried in
+  `docs/plans/fyralis-v1-jira-mcp-end-to-end-implementation.md`. Runtime evidence is added only as
+  implementation gates pass.
+
+## DEC-20261104-548 — Use one tenant-admin Atlassian OAuth flow for Jira MCP onboarding
+
+- Status: accepted product/implementation design; implementation in progress.
+- Supersedes: only any earlier owner-only personal OAuth or required service-identity onboarding
+  recommendation. DEC-20261104-547's full-MCP acquisition boundary remains accepted.
+- Context: the owner requires a normal tenant experience: select Connect Jira, authorize through
+  Atlassian, choose one or many Projects and data categories, then start ingestion and see
+  observations land. Requiring a separate connection per Project, API token, hand-created service
+  account or operator handoff would contradict that experience.
+- Decision: V1 has one tenant-admin OAuth 2.1 onboarding route. One connection binds one Atlassian
+  account and one `cloudId`; after OAuth the admin may admit all visible Projects or multi-select any
+  subset in one submission. Fyralis enforces Project/data-module authority independently of OAuth
+  scope, requests incremental consent only when an enabled product module requires it, and starts
+  the initial sync atomically with activation. The connecting account's Jira visibility is the
+  source ceiling; explicit setup copy confirms admitted content becomes tenant-governed data. No
+  service-account/API-token/manual MCP configuration appears in V1. The connected-source UI shows
+  raw, normalized, canonical and rejected/skipped observation progress.
+- Consequences: tenant-admin role, explicit audience confirmation and Project allowlists prevent a
+  personal OAuth grant from silently broadening tenant collection. A future non-human Atlassian
+  identity is a separate product decision. Changing site, Project set or data modules creates a new
+  installation authority generation.
+- Evidence: final flow, data map, persistence/API inventory, test matrix, success criteria and
+  lifecycle gates are specified in
+  `docs/plans/fyralis-v1-jira-mcp-end-to-end-implementation.md`.

@@ -5,6 +5,7 @@ import json
 import os
 import sys
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import TextIO
 
 from fyralis.app.local_role_entrypoint import LocalRoleLifecycle, compose_local_role_process
@@ -16,6 +17,17 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="fyralis")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("version")
+
+    jira_mcp = commands.add_parser("jira-mcp-onboarding")
+    jira_mcp.add_argument("--host", default="127.0.0.1")
+    jira_mcp.add_argument("--port", type=int, default=8788)
+    jira_mcp.add_argument("--tenant-id", default="tenant-local")
+    jira_mcp.add_argument("--tenant-name", default="Fyralis test tenant")
+    jira_mcp.add_argument("--admin-name", default="Tenant administrator")
+    jira_mcp.add_argument(
+        "--vault-path",
+        default=str(Path.cwd() / ".fyralis-local" / "jira-mcp-credentials.gpg"),
+    )
 
     release = commands.add_parser("release")
     release_commands = release.add_subparsers(dest="release_command", required=True)
@@ -61,6 +73,43 @@ def main(
         from fyralis import __version__
 
         print(__version__, file=output)
+        return 0
+    if args.command == "jira-mcp-onboarding":
+        from fyralis.app.jira_mcp_onboarding import (
+            JiraMcpOnboardingSettingsV1,
+            build_local_jira_mcp_onboarding_service,
+        )
+        from fyralis.app.jira_mcp_onboarding_http import (
+            JiraMcpOnboardingHttpApp,
+            build_jira_mcp_onboarding_server,
+        )
+        from fyralis.foundation import TenantId
+
+        if args.host != "127.0.0.1" or not 1 <= args.port <= 65535:
+            error_output.write("Jira MCP onboarding must use 127.0.0.1 and a valid port\n")
+            return 78
+        try:
+            settings = JiraMcpOnboardingSettingsV1(
+                tenant_id=TenantId(args.tenant_id),
+                tenant_display_name=args.tenant_name,
+                tenant_admin_display_name=args.admin_name,
+                public_base_url=f"http://{args.host}:{args.port}",
+                vault_path=Path(args.vault_path).resolve(),
+            )
+            service = build_local_jira_mcp_onboarding_service(settings)
+            server = build_jira_mcp_onboarding_server(
+                JiraMcpOnboardingHttpApp(service), host=args.host, port=args.port
+            )
+        except ValueError as exception:
+            error_output.write(f"{exception}\n")
+            return 78
+        print(f"Jira MCP onboarding: http://{args.host}:{args.port}", file=output)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
         return 0
     if args.command == "release":
         from fyralis.app.release import runtime_release_inspection

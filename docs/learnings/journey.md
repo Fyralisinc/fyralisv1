@@ -6,6 +6,16 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-04
+- Jira MCP now has a live-capable, loopback-only tenant onboarding and observation slice on
+  `feature/mcp-jira-ingestion`. The shared OAuth discovery supports Atlassian's path-qualified
+  protected resource and issuer, DCR and PKCE; exact `tools=all` mode is permitted without opening
+  arbitrary endpoint queries. The UI treats a fixed local tenant/admin as authority, redirects to
+  Atlassian, discovers identity/sites/Projects, supports multi-Project/data-category selection and
+  starts background issue/comment/changelog reads. Every ingestion call enters raw custody V3
+  before strict Project-scoped observation parsing. The running UI reports raw, normalized,
+  Evidence-ready and rejected counts. Live metadata and DCR are proven, but user consent, live Jira
+  tool/result schemas, durable production persistence/token refresh, canonical Evidence promotion,
+  scheduling and native retirement remain open; native Jira is unchanged.
 - A disabled-by-default shared MCP transport core now exists on the V3 convergence branch. It
   negotiates legacy/modern Streamable HTTP, discovers paginated tool catalogs, supports bounded
   tool and resource reads, validates OAuth metadata, binds calls to tenant/source/install generation
@@ -26893,3 +26903,75 @@ Lifecycle accounting:
 `decisions.md`, `todo.md` and `learnings.md` are unchanged because the implementation decisions,
 explicit source deferrals and reusable lessons were already recorded at their individual
 boundaries.
+
+## 2026-11-04 — Jira MCP tenant onboarding and observation core implemented locally
+
+The Jira work branch was created directly from remote `integration/v1-mcp-v3` and anchored to the
+final end-to-end Jira MCP specification. Shared OAuth discovery now handles Atlassian's actual
+path-qualified protected-resource URL, path-scoped issuer metadata, DCR and PKCE without weakening
+the existing Slack origin-scoped flow. MCP authority admits the one exact Atlassian flat-catalog
+query and still rejects every other query string.
+
+A new Jira MCP runner qualifies the six core read/search tools, binds arguments only from their live
+input schemas, inventories identity/sites/Projects, custodies issue/comment/changelog exchanges in
+raw V3 and rejects returned Projects outside the selected immutable IDs. A loopback tenant service
+implements DCR OAuth, encrypted server-side token handoff, multi-Project/data-module selection,
+automatic background execution and safe observation counters. The new CLI launches a responsive
+tenant UI; it is running locally at `http://127.0.0.1:8788`.
+
+Lifecycle accounting:
+
+- Added: Jira MCP adapter/runner, onboarding service, HTTP UI, CLI entry point and focused tests.
+- Modified: generic MCP OAuth metadata discovery and exact server-URL query validation; Jira public
+  connector exports.
+- Superseded: no runtime contract; only the old service-account/manual-token V1 onboarding advice.
+- Preserved: all native Jira acquisition/reconciliation, V3 canonical contracts, migrations,
+  historical fixtures/receipts and Slack/GitHub/Notion MCP behavior.
+- Retired or deleted: no active path.
+- No change: production schemas, deployed roles, models or Think.
+- Remaining: live user consent/tool fixtures, durable connection/refresh/run storage, canonical
+  Evidence promotion, scheduled convergence/optional modules and TODO-20261104-126 cleanup.
+
+Provider-free and regression evidence: 53 affected cross-MCP checks pass; 77 existing Jira checks
+pass with 17 explicit PostgreSQL skips; strict mypy passes all 407 source files; Ruff and diff checks
+pass. Live Atlassian protected-resource metadata, issuer metadata and DCR succeed. No Jira content,
+model or Think call has occurred, so this is a local executable slice rather than production or full
+JM0–JM5 qualification.
+
+## 2026-11-04 — First Jira OAuth callback exposed and fixed stateful MCP session handling
+
+A real tenant completed Atlassian authorization far enough for the token exchange to succeed. The
+first identity tool call returned HTTP 400 because the generic one-shot MCP client negotiated a
+Streamable HTTP session, closed it, and then issued a raw `tools/call` request without the negotiated
+session context. The callback exception escaped the browser-safe boundary; a browser replay then
+replaced the useful failure with the correct but secondary `OAuth state is invalid or already used`
+message.
+
+One-shot tool calls now execute through the still-open SDK session. Jira onboarding translates MCP
+verification failures into a browser-safe retry message, and a pre-connection degraded state renders
+the Connect Jira recovery action. Focused Jira onboarding, ingestion and OAuth checks pass after the
+correction. The restarted local UI is healthy; a new human OAuth attempt is still required to qualify
+the corrected live Jira tool call. `decisions.md` and `todo.md` are unchanged because this repairs the
+accepted MCP lifecycle rather than choosing a new architecture or deferring work.
+
+## 2026-11-04 — Jira MCP live tenant onboarding and core ingestion qualified
+
+The same real tenant connection now completes OAuth, identity, accessible-site discovery, two-Project
+inventory, scope selection and immediate issue/comment/changelog ingestion without another manual
+credential. The successful live run selected `FET` and `KAN`, ended in `connected`, custodied 18 MCP
+calls, produced 18 normalized observations and 18 Evidence-ready candidates, and rejected zero
+records.
+
+The live qualification exposed four concrete integration defects that provider-free fixtures had
+hidden: Atlassian OAuth identity/site labels may be absent while immutable IDs remain present; the
+combined access/refresh/registration bundle exceeded the local vault's per-entry bound; disabled
+HTML inputs do not submit required module values; and `listJiraIssueChangelogs` caps `maxResults` at
+50 while comments allow 100. The implementation now uses presentation-only fallbacks, separately
+encrypted credential entries, restart recovery from the stored connection, an explicit hidden
+required module field, idempotent duplicate callbacks and the live changelog page bound.
+
+The affected 24-check OAuth/onboarding/Jira suite, Ruff, strict mypy and `git diff --check` pass.
+`decisions.md` and `todo.md` are unchanged because no accepted architecture or deferral changed;
+`learnings.md` records the reusable live-contract lesson. Production persistence, refresh rotation,
+scheduled convergence and canonical Evidence promotion remain the previously documented JM3–JM5
+work rather than claims of this local qualification.

@@ -40,6 +40,10 @@ class McpAuthorizationServerMetadataV1:
     code_challenge_methods_supported: tuple[str, ...] = ()
     scopes_supported: tuple[str, ...] = ()
     authorization_grant_profiles_supported: tuple[str, ...] = ()
+    registration_endpoint: str | None = None
+    revocation_endpoint: str | None = None
+    pushed_authorization_request_endpoint: str | None = None
+    client_id_metadata_document_supported: bool | None = None
 
     def __post_init__(self) -> None:
         if "code" not in self.response_types_supported:
@@ -64,9 +68,16 @@ def discover_mcp_oauth_metadata_v1(
     Slack does not support dynamic client registration. This function discovers endpoints and
     capabilities only; the caller still supplies its pre-registered client identity.
     """
-    origin = _https_origin(server_url)
+    resource = _https_resource(server_url)
+    origin = _https_origin(resource)
     getter = get_json or _get_json
-    protected_raw = getter(f"{origin}/.well-known/oauth-protected-resource")
+    protected_raw = _first_metadata(
+        getter,
+        (
+            f"{origin}/.well-known/oauth-protected-resource{urlsplit(resource).path}",
+            f"{origin}/.well-known/oauth-protected-resource",
+        ),
+    )
     protected = McpProtectedResourceMetadataV1(
         resource=_required_string(protected_raw, "resource"),
         authorization_servers=_string_tuple(protected_raw, "authorization_servers", required=True),
@@ -78,12 +89,20 @@ def discover_mcp_oauth_metadata_v1(
             protected_raw, "tls_client_certificate_bound_access_tokens"
         ),
     )
-    if protected.resource.rstrip("/") != origin:
+    protected_identity = protected.resource.rstrip("/")
+    if protected_identity not in {resource.rstrip("/"), origin}:
         raise McpOAuthDiscoveryError("MCP protected-resource identity does not match the server")
     if len(protected.authorization_servers) != 1:
         raise McpOAuthDiscoveryError("MCP resource did not declare one authorization server")
-    authorization_origin = _https_origin(protected.authorization_servers[0])
-    authorization_raw = getter(f"{authorization_origin}/.well-known/oauth-authorization-server")
+    authorization_issuer = _https_resource(protected.authorization_servers[0])
+    authorization_origin = _https_origin(authorization_issuer)
+    authorization_raw = _first_metadata(
+        getter,
+        (
+            f"{authorization_issuer.rstrip('/')}/.well-known/oauth-authorization-server",
+            f"{authorization_origin}/.well-known/oauth-authorization-server",
+        ),
+    )
     authorization = McpAuthorizationServerMetadataV1(
         issuer=_required_string(authorization_raw, "issuer"),
         authorization_endpoint=_required_string(authorization_raw, "authorization_endpoint"),
@@ -104,11 +123,26 @@ def discover_mcp_oauth_metadata_v1(
         authorization_grant_profiles_supported=_string_tuple(
             authorization_raw, "authorization_grant_profiles_supported"
         ),
+        registration_endpoint=_optional_string(authorization_raw, "registration_endpoint"),
+        revocation_endpoint=_optional_string(authorization_raw, "revocation_endpoint"),
+        pushed_authorization_request_endpoint=_optional_string(
+            authorization_raw, "pushed_authorization_request_endpoint"
+        ),
+        client_id_metadata_document_supported=_optional_bool(
+            authorization_raw, "client_id_metadata_document_supported"
+        ),
     )
-    if authorization.issuer.rstrip("/") != authorization_origin:
+    if authorization.issuer.rstrip("/") != authorization_issuer.rstrip("/"):
         raise McpOAuthDiscoveryError("MCP authorization-server identity changed during discovery")
     _https_origin(authorization.authorization_endpoint)
     _https_origin(authorization.token_endpoint)
+    for endpoint in (
+        authorization.registration_endpoint,
+        authorization.revocation_endpoint,
+        authorization.pushed_authorization_request_endpoint,
+    ):
+        if endpoint is not None:
+            _https_origin(endpoint)
     return McpOAuthMetadataV1(
         protected_resource=protected,
         authorization_server=authorization,
@@ -121,6 +155,29 @@ def _https_origin(value: str) -> str:
         raise McpOAuthDiscoveryError("MCP OAuth URLs must use credential-free HTTPS origins")
     port = f":{parsed.port}" if parsed.port is not None else ""
     return f"https://{parsed.hostname}{port}"
+
+
+def _https_resource(value: str) -> str:
+    parsed = urlsplit(value)
+    origin = _https_origin(value)
+    if parsed.fragment:
+        raise McpOAuthDiscoveryError("MCP OAuth URLs cannot contain fragments")
+    path = parsed.path.rstrip("/")
+    return f"{origin}{path}"
+
+
+def _first_metadata(getter: JsonGetter, candidates: tuple[str, ...]) -> dict[str, object]:
+    attempted: set[str] = set()
+    last_error: Exception | None = None
+    for candidate in candidates:
+        if candidate in attempted:
+            continue
+        attempted.add(candidate)
+        try:
+            return getter(candidate)
+        except (McpOAuthDiscoveryError, KeyError, OSError) as error:
+            last_error = error
+    raise McpOAuthDiscoveryError("MCP OAuth metadata request failed") from last_error
 
 
 def _required_string(value: dict[str, object], field: str) -> str:

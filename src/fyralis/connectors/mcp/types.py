@@ -5,7 +5,7 @@ import json
 import unicodedata
 from datetime import datetime
 from typing import Annotated, Literal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from pydantic import AwareDatetime, Field, JsonValue, SecretStr, field_validator, model_validator
 
@@ -49,10 +49,11 @@ class McpInstallationAuthorityV1(Contract):
             or not parsed.hostname
             or parsed.username is not None
             or parsed.password is not None
-            or parsed.query
             or parsed.fragment
         ):
             raise ValueError("MCP server URL must be an unambiguous HTTP(S) URL")
+        if parsed.query and parse_qsl(parsed.query, keep_blank_values=True) != [("tools", "all")]:
+            raise ValueError("MCP server URL query is not an approved catalog mode")
         if parsed.scheme == "http" and parsed.hostname not in {"127.0.0.1", "::1", "localhost"}:
             raise ValueError("plain HTTP MCP is restricted to loopback")
         return value.rstrip("/")

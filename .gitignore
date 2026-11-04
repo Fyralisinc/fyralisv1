@@ -9,6 +9,7 @@ htmlcov/
 dist/
 *.egg-info/
 .fyralis-trial/
+.fyralis-local/
 fyralis-company-trial/
 credentials.gpg
 .demo-runs/
