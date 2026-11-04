@@ -1,5 +1,20 @@
 # Implementation journey
 
+## Current Grafana qualification position — 2026-11-04 — Synthetic Cloud baseline passes
+
+One disposable Grafana Cloud 13.4 stack now proves the guarded native live-read boundary against
+one selected folder, three dashboards, three paused alert rules and eight synthetic annotations.
+The read-only Viewer service account captured `1/3/3/8`; provider-off replay reproduced receipt
+SHA-256 `56bf7978d08e1949f1ae773a1578c9d8666c6d23b8509a2cbb00910714ce186c`
+byte-for-byte. The temporary Admin population token was revoked and its local secret removed.
+
+The first live attempt failed closed because current Grafana Cloud adds non-semantic
+`enterpriseCommit` and organization `address` metadata, and App Platform inventory uses the exact
+`stacks-<stack-id>` namespace rather than `default`. The strict client now admits only those two
+additional top-level metadata fields while preserving exact version and organization verification;
+sanitized immutable fixtures cover the current shape. This is a synthetic live-provider baseline,
+not webhook, telemetry-query, MCP parity, production-capacity, Evidence, model or Think proof.
+
 ## Current qualification position — 2026-11-04 — Shared live-source test protocol specified
 
 Real-credential qualification may begin from integration commit `9f68a520` for sources with guarded

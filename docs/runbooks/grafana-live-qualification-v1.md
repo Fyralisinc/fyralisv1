@@ -17,7 +17,13 @@ An authorized Grafana operator must provide:
 2. the supported API profile: `app_platform_v1` for Grafana 12/13 or `legacy_v11` for Grafana 11;
 3. a read-only service-account token able to read the selected inventories and annotations;
 4. explicit folder, dashboard and Grafana-managed alert-rule UIDs; and
-5. one approved half-open annotation window in Unix milliseconds.
+5. one approved half-open annotation window in Unix milliseconds; and
+6. for Grafana Cloud App Platform reads, the exact stack namespace in `stacks-<stack-id>` form.
+
+Do not assume that a Cloud stack uses the `default` namespace. Obtain the stack ID from the
+authorized Cloud stack details or its authenticated frontend settings, then pin the resulting
+namespace in the installation generation. `default` remains appropriate only where the qualified
+deployment actually reports that namespace.
 
 Put only the token in the environment variable named by `credential_reference`. Never store it in
 the configuration, command line, chat, capture, receipt or Git.
@@ -40,7 +46,7 @@ Create a mode-`0600` file outside the repository, for example
   "expected_organization_name": "Approved Organization",
   "api_profile": "app_platform_v1",
   "expected_major_version": 12,
-  "api_namespace": "default",
+  "api_namespace": "stacks-123456",
   "selected_folder_uids": ["operations"],
   "selected_dashboard_uids": ["checkout-overview"],
   "selected_alert_rule_uids": ["checkout-latency"],

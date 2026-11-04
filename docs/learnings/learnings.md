@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261104-GRAFANA-CLOUD-NAMESPACE — Cloud App Platform identity is not the organization ID
+
+Grafana Cloud 13 accepted legacy organization-scoped reads while rejecting App Platform inventory
+under `default` and `org-1`. The authenticated stack identity exposed the actual namespace as
+`stacks-<stack-id>`. Treat that namespace as installation authority: discover it from the trusted
+stack, pin it, and never infer it from the ordinary Grafana organization ID. Current Cloud health
+and organization responses also include non-semantic enterprise/address metadata. A strict parser
+should admit qualified additive metadata without weakening exact server-version or organization
+identity checks. Provider-free fixtures alone did not establish this live response shape.
+
 ## 2026-11-02 — Recovery includes geometry, layering and the state after writing
 
 The earlier offscreen Resume incident recurs in decision review: a correct confirmation can be

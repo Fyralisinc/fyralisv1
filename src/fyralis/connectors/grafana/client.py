@@ -451,7 +451,7 @@ class GrafanaReadOnlyClientV1:
         health = _exact_object(
             self._http.get("/api/health").payload,
             required=frozenset({"database", "version"}),
-            optional=frozenset({"commit"}),
+            optional=frozenset({"commit", "enterpriseCommit"}),
             label="health response",
         )
         version = _string(health["version"], label="server version", maximum=128)
@@ -465,6 +465,7 @@ class GrafanaReadOnlyClientV1:
         organization = _exact_object(
             self._http.get("/api/org/").payload,
             required=frozenset({"id", "name"}),
+            optional=frozenset({"address"}),
             label="organization response",
         )
         organization_id = _integer(organization["id"], label="organization ID")
