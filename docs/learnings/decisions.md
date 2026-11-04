@@ -14414,3 +14414,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: provider-free tests prove endpoint/source/profile fencing, independent organization and
   principal matching, write/tool-drift rejection, exact bounded plans, V3 custody, opaque result
   preservation, explicit incomplete manifests and provider-off byte replay with tamper rejection.
+
+## DEC-20261104-559 — Give Telegram the shared operator lifecycle without an MCP facade
+
+- Status: accepted for the provider-free Telegram boundary under the requesting project/change
+  owner's instruction to finish Telegram after merging the MCP-supported sources. Live Telegram
+  access, company content, deployment, model egress and Think remain unapproved.
+- Context: Telegram needs a user-account session to inventory existing chats and backfill history.
+  Bot/MCP paths do not remove Telegram's platform limitations and would weaken the already qualified
+  TDLib authority. The missing product capability was easy operator connection, not another
+  acquisition protocol.
+- Decision: keep official pinned TDLib as Telegram's sole provider boundary and add a loopback
+  application lifecycle over it: QR or phone/code/2FA, exact human-account verification, exhaustive
+  dialog inventory, reviewed selection and write-once activation. Preserve fail-closed defaults:
+  DMs require consent, secret chats are unsupported, every non-private dialog has an explicit
+  audience and activation requires current-terms acknowledgement.
+- Consequences: connector onboarding feels consistent even though transport differs by source.
+  The status API never exposes QR secrets and configuration stores only references. A live test is
+  still required for provider auth/session/restart/rate behavior, and Telegram-to-Think remains
+  closed behind the existing legal/continued-consent gate.
+- Evidence: provider-free lifecycle, HTTP and CLI tests plus the pre-existing TDLib owner, contract,
+  process and runtime regression suites.

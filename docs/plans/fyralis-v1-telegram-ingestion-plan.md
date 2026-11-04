@@ -3,8 +3,9 @@
 - **Date:** 2026-10-29
 - **Status:** TG0 accepted, TG1–TG8a-local provider-free work, TG8b1's exact official TDLib
   supply-chain/ABI qualification, TG8b2a's native adapter/session core and TG8b2b's executable
-  owner/interactive authorization implementation plus the provider-free live-runner composition
-  are complete locally. Telegram provider access, a real persisted session/restart qualification
+  owner/interactive authorization implementation, TG8b2c's loopback operator lifecycle and the
+  provider-free live-runner composition are complete locally. Telegram provider access, a real
+  persisted session/restart qualification
   and every model route remain closed
 - **Target:** regular Telegram cloud chats visible to explicitly connected user accounts, using the
   user-account API through TDLib; provider-free qualification first
@@ -576,6 +577,7 @@ counts. Synthetic throughput is not a provider-rate or production-capacity claim
 | TG8b1-native — locally complete | Exact official TDLib source/build/distribution pin and bounded JSON ABI | The owner approved the official native direction on 2026-11-02. Commit `4c6377aa7386c39217878a9a56d581922ad37ca4`, its archive, Debian build image, Linux AMD64 target and locally built `libtdjson.so` are digest-pinned. A cold Docker build and exported ELF/C-ABI/version probe pass; correlated send/receive is size-, timeout- and update-buffer-bounded. This proves no provider or session behavior |
 | TG8b2a-adapter — locally complete | Exact native-response adapter and encrypted-session core | Official TDLib replies/selected updates are retained byte-for-byte with independent digests before semantic translation. Private encrypted-session directories, parameter bootstrap/reuse, strict process commands, response ceilings, selected-dialog filtering and native message/edit/delete translation pass without provider access. The old provider-free payload schemas remain only for historical fixtures/readers |
 | TG8b2b-owner — locally complete | Long-lived executable owner and interactive authorization path | One official owner entry point resolves secret references only in-process, loads the pinned library, prepares/reuses the private encrypted session root and serves strict bounded line-framed commands. QR, phone/code fallback and password actions cross only the private process pipe and are never serialized into configuration or errors. Provider-free loop restart and logical session-root reuse pass; actual native session restart remains a TG-test-live provider fact. The old mock remains a topology fixture only, never a production fallback |
+| TG8b2c-onboarding — locally complete | One-command loopback operator lifecycle over the native owner | The operator can connect by QR or phone/code/2FA, verify the exact human account, exhaust dialog inventory, bulk-select chats and activate one write-once reference-only installation. DMs require explicit consent, secret chats remain unsupported, non-private dialogs require an audience, terms acknowledgement is explicit and the status API never serializes the ephemeral QR secret. No MCP facade, provider call or production activation is claimed |
 | TG-live-runner — locally complete | Protected one-command selected-dialog capture after one-time owner authorization | Parent validates the pinned official-owner handshake, ready state and exact human account; bounded update/history pages enter restartable exact local custody, normalize from sealed bytes and replay without secrets/owner/provider. No real-session or provider claim |
 | TG-test-live | Telegram test-account read qualification | Current terms review plus exact API app/account/dialog/history/rate/session behavior, non-sensitive test content and Think off |
 | TG-company-live | Consented company shadow, only after legal/terms gate | Exact accounts/dialogs/retention/audiences plus counsel-approved continued-consent scope or Telegram exception, parity and revocation, Think off |
@@ -663,14 +665,16 @@ mandatory before every later live or model gate.
 - existing retrieval and Think batching; and
 - historical migrations, receipts, fixtures and failed-run artifacts.
 
-### No change through TG8a-local
+### No change through TG8b2c-onboarding
 
 The provider-free contract/custody/normalization/access/lifecycle/media/process package, tests and
 disposable local raw-topic manifest are new. Schemas, migrations, runtime dependencies,
 credentials, provider access, session storage, routes, semantic/vector indexing, models and Think
 are unchanged. TG4–TG7 reuse existing Evidence/Object/entitlement schemas and writers without
 migrations. TG8a composes only shared acquisition/custody ports in tests; no deployed worker or
-concrete TDLib/Kafka/S3 client is composed by Telegram.
+concrete TDLib/Kafka/S3 worker is deployed by Telegram. TG8b2c composes the pinned owner only from
+the explicitly invoked loopback command, writes one protected installation contract and leaves
+provider qualification, acquisition startup, routes, indexes, models and Think unchanged.
 
 ## 18. Official research sources
 

@@ -29285,6 +29285,175 @@
       "secret"
     ]
   },
+  "fyralis.connectors.jira.mcp_ingestion.JiraMcpObservationV1": {
+    "additionalProperties": false,
+    "properties": {
+      "display_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Display Key"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "project_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Project Id"
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reason"
+      },
+      "resource_kind": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Kind",
+        "type": "string"
+      },
+      "source_id": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Id",
+        "type": "string"
+      },
+      "stage": {
+        "enum": [
+          "raw",
+          "normalized",
+          "canonical_candidate",
+          "rejected"
+        ],
+        "title": "Stage",
+        "type": "string"
+      }
+    },
+    "required": [
+      "stage",
+      "resource_kind",
+      "source_id",
+      "observed_at"
+    ]
+  },
+  "fyralis.connectors.jira.mcp_ingestion.JiraMcpPrincipalV1": {
+    "additionalProperties": false,
+    "properties": {
+      "account_id": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Account Id",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "account_id",
+      "display_name"
+    ]
+  },
+  "fyralis.connectors.jira.mcp_ingestion.JiraMcpProjectV1": {
+    "additionalProperties": false,
+    "properties": {
+      "display_name": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "project_id": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Id",
+        "type": "string"
+      },
+      "project_key": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Key",
+        "type": "string"
+      },
+      "project_type": {
+        "default": "software",
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Type",
+        "type": "string"
+      }
+    },
+    "required": [
+      "project_id",
+      "project_key",
+      "display_name"
+    ]
+  },
+  "fyralis.connectors.jira.mcp_ingestion.JiraMcpSiteV1": {
+    "additionalProperties": false,
+    "properties": {
+      "cloud_id": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Cloud Id",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Url",
+        "type": "string"
+      }
+    },
+    "required": [
+      "cloud_id",
+      "display_name",
+      "url"
+    ]
+  },
   "fyralis.connectors.jira.types.JiraCloudCaptureLimitsV1": {
     "additionalProperties": false,
     "properties": {
@@ -35616,6 +35785,135 @@
       "access_state"
     ]
   },
+  "fyralis.connectors.telegram.types.TelegramAccountIdentityV1": {
+    "additionalProperties": false,
+    "properties": {
+      "display_name": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "is_bot": {
+        "title": "Is Bot",
+        "type": "boolean"
+      },
+      "user_id": {
+        "maximum": 9007199254740991,
+        "minimum": 1,
+        "title": "User Id",
+        "type": "integer"
+      },
+      "usernames": {
+        "default": [],
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Usernames",
+        "type": "array"
+      }
+    },
+    "required": [
+      "user_id",
+      "is_bot",
+      "display_name"
+    ]
+  },
+  "fyralis.connectors.telegram.types.TelegramAuthorizationStateV1": {
+    "$defs": {
+      "TelegramAuthorizationStateKindV1": {
+        "enum": [
+          "wait_parameters",
+          "wait_phone_number",
+          "wait_other_device_confirmation",
+          "wait_code",
+          "wait_password",
+          "ready",
+          "closed"
+        ],
+        "title": "TelegramAuthorizationStateKindV1",
+        "type": "string"
+      },
+      "TelegramCodeDeliveryKindV1": {
+        "enum": [
+          "telegram_message",
+          "email",
+          "sms",
+          "call",
+          "fragment",
+          "other"
+        ],
+        "title": "TelegramCodeDeliveryKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "code_delivery_kind": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TelegramCodeDeliveryKindV1"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "code_timeout_seconds": {
+        "anyOf": [
+          {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Code Timeout Seconds"
+      },
+      "password_hint": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Password Hint"
+      },
+      "qr_link": {
+        "anyOf": [
+          {
+            "format": "password",
+            "type": "string",
+            "writeOnly": true
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Qr Link"
+      },
+      "state": {
+        "$ref": "#/$defs/TelegramAuthorizationStateKindV1"
+      }
+    },
+    "required": [
+      "state"
+    ]
+  },
   "fyralis.connectors.telegram.types.TelegramDialogAudienceV1": {
     "additionalProperties": false,
     "properties": {
@@ -35638,6 +35936,128 @@
     "required": [
       "chat_id",
       "allowed_principal_ids"
+    ]
+  },
+  "fyralis.connectors.telegram.types.TelegramDialogSelectionPolicyV1": {
+    "additionalProperties": false,
+    "properties": {
+      "explicitly_excluded_dialog_ids": {
+        "default": [],
+        "items": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "maxItems": 100000,
+        "title": "Explicitly Excluded Dialog Ids",
+        "type": "array"
+      },
+      "explicitly_included_dialog_ids": {
+        "default": [],
+        "items": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "maxItems": 100000,
+        "title": "Explicitly Included Dialog Ids",
+        "type": "array"
+      },
+      "include_archived": {
+        "default": true,
+        "title": "Include Archived",
+        "type": "boolean"
+      },
+      "include_basic_groups": {
+        "default": true,
+        "title": "Include Basic Groups",
+        "type": "boolean"
+      },
+      "include_channels": {
+        "default": true,
+        "title": "Include Channels",
+        "type": "boolean"
+      },
+      "include_private_chats": {
+        "default": false,
+        "title": "Include Private Chats",
+        "type": "boolean"
+      },
+      "include_supergroups": {
+        "default": true,
+        "title": "Include Supergroups",
+        "type": "boolean"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.telegram.types.TelegramDialogV1": {
+    "$defs": {
+      "TelegramChatKindV1": {
+        "enum": [
+          "private",
+          "basic_group",
+          "supergroup",
+          "channel",
+          "secret"
+        ],
+        "title": "TelegramChatKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "archived": {
+        "title": "Archived",
+        "type": "boolean"
+      },
+      "chat_id": {
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "title": "Chat Id",
+        "type": "integer"
+      },
+      "has_protected_content": {
+        "title": "Has Protected Content",
+        "type": "boolean"
+      },
+      "is_forum": {
+        "title": "Is Forum",
+        "type": "boolean"
+      },
+      "kind": {
+        "$ref": "#/$defs/TelegramChatKindV1"
+      },
+      "title": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Title",
+        "type": "string"
+      },
+      "username": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Username"
+      }
+    },
+    "required": [
+      "chat_id",
+      "kind",
+      "title",
+      "username",
+      "archived",
+      "is_forum",
+      "has_protected_content"
     ]
   },
   "fyralis.connectors.telegram.types.TelegramInstallationConfigV1": {
@@ -35836,6 +36256,140 @@
       "expected_account_user_id",
       "account_owner_principal_id",
       "selected_dialogs"
+    ]
+  },
+  "fyralis.connectors.telegram.types.TelegramOnboardingAuthorityV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "TelegramOnboardingLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_dialogs_per_page": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Dialogs Per Page",
+            "type": "integer"
+          },
+          "max_history_items_per_page": {
+            "default": 1000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max History Items Per Page",
+            "type": "integer"
+          },
+          "max_process_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Process Response Bytes",
+            "type": "integer"
+          },
+          "max_updates_per_batch": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Updates Per Batch",
+            "type": "integer"
+          }
+        },
+        "title": "TelegramOnboardingLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "account_owner_principal_id": {
+        "title": "Account Owner Principal Id",
+        "type": "string"
+      },
+      "api_hash_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "api_id_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "limits": {
+        "$ref": "#/$defs/TelegramOnboardingLimitsV1",
+        "default": {
+          "max_dialogs_per_page": 10000,
+          "max_history_items_per_page": 1000,
+          "max_process_response_bytes": 8388608,
+          "max_updates_per_batch": 10000
+        }
+      },
+      "session_encryption_key_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "api_id_reference",
+      "api_hash_reference",
+      "session_encryption_key_reference",
+      "account_owner_principal_id"
+    ]
+  },
+  "fyralis.connectors.telegram.types.TelegramSelectedDialogV1": {
+    "additionalProperties": false,
+    "properties": {
+      "chat_id": {
+        "maximum": 9007199254740991,
+        "minimum": -9007199254740991,
+        "title": "Chat Id",
+        "type": "integer"
+      },
+      "kind": {
+        "enum": [
+          "private",
+          "basic_group",
+          "supergroup",
+          "channel"
+        ],
+        "title": "Kind",
+        "type": "string"
+      }
+    },
+    "required": [
+      "chat_id",
+      "kind"
     ]
   },
   "fyralis.connectors.telegram_documents.TelegramActorReferenceV1": {
@@ -43321,9 +43875,9 @@
             "type": "string"
           },
           "match_confidence": {
-            "default": 0.0,
-            "maximum": 1.0,
-            "minimum": 0.0,
+            "default": 0,
+            "maximum": 1,
+            "minimum": 0,
             "title": "Match Confidence",
             "type": "number"
           },
@@ -43779,9 +44333,9 @@
             "type": "integer"
           },
           "minimum_full_system_pass_rate": {
-            "default": 1.0,
-            "maximum": 1.0,
-            "minimum": 0.0,
+            "default": 1,
+            "maximum": 1,
+            "minimum": 0,
             "title": "Minimum Full System Pass Rate",
             "type": "number"
           },
@@ -43817,15 +44371,15 @@
         "properties": {
           "adjudication_threshold": {
             "default": 0.6,
-            "exclusiveMaximum": 1.0,
-            "minimum": 0.0,
+            "exclusiveMaximum": 1,
+            "minimum": 0,
             "title": "Adjudication Threshold",
             "type": "number"
           },
           "automatic_match_threshold": {
-            "default": 1.0,
-            "exclusiveMinimum": 0.0,
-            "maximum": 1.0,
+            "default": 1,
+            "exclusiveMinimum": 0,
+            "maximum": 1,
             "title": "Automatic Match Threshold",
             "type": "number"
           },
@@ -44123,9 +44677,9 @@
             "type": "string"
           },
           "match_confidence": {
-            "default": 0.0,
-            "maximum": 1.0,
-            "minimum": 0.0,
+            "default": 0,
+            "maximum": 1,
+            "minimum": 0,
             "title": "Match Confidence",
             "type": "number"
           },
@@ -44266,8 +44820,8 @@
         "type": "array"
       },
       "pass_rate": {
-        "maximum": 1.0,
-        "minimum": 0.0,
+        "maximum": 1,
+        "minimum": 0,
         "title": "Pass Rate",
         "type": "number"
       },
@@ -44352,9 +44906,9 @@
         "type": "integer"
       },
       "minimum_full_system_pass_rate": {
-        "default": 1.0,
-        "maximum": 1.0,
-        "minimum": 0.0,
+        "default": 1,
+        "maximum": 1,
+        "minimum": 0,
         "title": "Minimum Full System Pass Rate",
         "type": "number"
       },
@@ -44415,9 +44969,9 @@
             "type": "string"
           },
           "match_confidence": {
-            "default": 0.0,
-            "maximum": 1.0,
-            "minimum": 0.0,
+            "default": 0,
+            "maximum": 1,
+            "minimum": 0,
             "title": "Match Confidence",
             "type": "number"
           },
@@ -44509,15 +45063,15 @@
     "properties": {
       "adjudication_threshold": {
         "default": 0.6,
-        "exclusiveMaximum": 1.0,
-        "minimum": 0.0,
+        "exclusiveMaximum": 1,
+        "minimum": 0,
         "title": "Adjudication Threshold",
         "type": "number"
       },
       "automatic_match_threshold": {
-        "default": 1.0,
-        "exclusiveMinimum": 0.0,
-        "maximum": 1.0,
+        "default": 1,
+        "exclusiveMinimum": 0,
+        "maximum": 1,
         "title": "Automatic Match Threshold",
         "type": "number"
       },
@@ -44547,9 +45101,9 @@
         "type": "string"
       },
       "match_confidence": {
-        "default": 0.0,
-        "maximum": 1.0,
-        "minimum": 0.0,
+        "default": 0,
+        "maximum": 1,
+        "minimum": 0,
         "title": "Match Confidence",
         "type": "number"
       },
@@ -57563,8 +58117,8 @@
             "type": "integer"
           },
           "similarity": {
-            "maximum": 1.0,
-            "minimum": -1.0,
+            "maximum": 1,
+            "minimum": -1,
             "title": "Similarity",
             "type": "number"
           }
@@ -60485,8 +61039,8 @@
         "type": "integer"
       },
       "similarity": {
-        "maximum": 1.0,
-        "minimum": -1.0,
+        "maximum": 1,
+        "minimum": -1,
         "title": "Similarity",
         "type": "number"
       }

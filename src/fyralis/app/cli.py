@@ -29,6 +29,16 @@ def _parser() -> argparse.ArgumentParser:
         default=str(Path.cwd() / ".fyralis-local" / "jira-mcp-credentials.gpg"),
     )
 
+    telegram = commands.add_parser("telegram-onboarding")
+    telegram.add_argument("--host", default="127.0.0.1")
+    telegram.add_argument("--port", type=int, default=8789)
+    telegram.add_argument("--authority", type=Path, required=True)
+    telegram.add_argument("--library", type=Path, required=True)
+    telegram.add_argument("--native-pin", type=Path, required=True)
+    telegram.add_argument("--session-root", type=Path, required=True)
+    telegram.add_argument("--output", type=Path, required=True)
+    telegram.add_argument("--application-version", default="fyralis-v1")
+
     release = commands.add_parser("release")
     release_commands = release.add_subparsers(dest="release_command", required=True)
     release_commands.add_parser("inspect")
@@ -110,6 +120,52 @@ def main(
             pass
         finally:
             server.server_close()
+        return 0
+    if args.command == "telegram-onboarding":
+        from fyralis.app.telegram_onboarding import write_telegram_installation_v1
+        from fyralis.app.telegram_onboarding_http import (
+            TelegramOnboardingHttpApp,
+            build_telegram_onboarding_server,
+        )
+        from fyralis.app.telegram_onboarding_runtime import (
+            compose_live_telegram_onboarding_v1,
+        )
+
+        if args.host != "127.0.0.1" or not 1 <= args.port <= 65535:
+            error_output.write("Telegram onboarding must use 127.0.0.1 and a valid port\n")
+            return 78
+        transport = None
+        try:
+            telegram_service, transport = compose_live_telegram_onboarding_v1(
+                authority_path=args.authority,
+                library_path=args.library,
+                native_pin_path=args.native_pin,
+                session_root=args.session_root,
+                application_version=args.application_version,
+                environment=environment,
+            )
+            app = TelegramOnboardingHttpApp(
+                telegram_service,
+                on_activation=lambda installation: write_telegram_installation_v1(
+                    args.output,
+                    installation,
+                ),
+            )
+            server = build_telegram_onboarding_server(app, host=args.host, port=args.port)
+        except ValueError as exception:
+            error_output.write(f"{exception}\n")
+            if transport is not None:
+                transport.close()
+            return 78
+        print(f"Telegram onboarding: http://{args.host}:{args.port}", file=output)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
+            assert transport is not None
+            transport.close()
         return 0
     if args.command == "release":
         from fyralis.app.release import runtime_release_inspection

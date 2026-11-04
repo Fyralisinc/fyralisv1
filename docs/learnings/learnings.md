@@ -8252,3 +8252,13 @@ prototype targets a removed tool, replace its authority, fixtures and consumers 
 preserve only historical Git/docs evidence. Convert a general execution surface into a finite
 source contract with byte-identical generated programs, explicit API-call audit reconciliation,
 least-privilege provider controls, terminal coverage and hard item/call/byte bounds.
+
+## LRN-20261104-INGESTION-221 — Unify onboarding experience, not incompatible provider protocols
+
+A consistent Connect/verify/select/activate experience does not require every provider to use MCP.
+For Telegram, wrapping the existing user-account TDLib authority in a fake MCP layer would lose
+history/session semantics without reducing operator work.
+
+Future guardrail: keep the provider protocol that proves the required source semantics, then expose
+it through the same application lifecycle states as other connectors. Share product behavior only
+where it is actually common; do not make transport uniformity a product requirement.
