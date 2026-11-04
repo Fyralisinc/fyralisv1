@@ -37,7 +37,10 @@ The provider-free implementation establishes:
 - source-specific treatment of provider caps, inaccessible resources and unsupported history;
 - absence-as-non-deletion across all seven sources; and
 - disabled-by-default application composition that does not construct secrets, clients or database
-  dependencies while disabled.
+  dependencies while disabled; and
+- capability-scoped ownership admission: an enabled MCP runtime requires selected live proof for
+  discovery, history, incremental scanning, hydration and reconciliation, bound to the exact
+  selected tool-profile digest.
 
 The shared runtime is under `src/fyralis/connectors/mcp/runtime.py`, source scheduling and boundary
 statements are under `src/fyralis/connectors/mcp/source_policies.py`, and application composition is
@@ -116,6 +119,8 @@ contracts may still act where separately proven. The generic runtime does not in
 - disabled application runtime composition;
 - additive connector-runtime and RLS migrations; and
 - provider-free tests for restart, fencing, custody ordering, terminal accounting and source gaps.
+- one exhaustive source capability-ownership contract plus provider-free shadow manifests for the
+  currently qualified MCP source surfaces.
 
 ### Modified
 
@@ -124,12 +129,18 @@ contracts may still act where separately proven. The generic runtime does not in
 - AWS, Figma and Miro coverage receipts;
 - local GitHub and Notion ingestion scripts for the strengthened contracts; and
 - migration and database-access manifests.
+- disabled runtime composition now admits an enabled installation only through an exact live
+  capability-ownership manifest and selected tool-profile digest.
 
 ### Superseded
 
 One-shot source acquisition is superseded as the only proposed execution model. Existing source
 utilities remain inputs to the new bounded runtime rather than being silently treated as durable
 schedulers.
+
+The separate scheduled-MCP worker prototyped on `codex/mcp-capability-ownership-v1` is deliberately
+not forward-ported. This runtime's cycle/checkpoint/coverage store remains the sole MCP scheduling
+and recovery authority.
 
 ### Retired or deleted
 
@@ -174,6 +185,8 @@ The following gates remain before the system may be described as operational nea
 5. demonstrate sustained cycles and recovery against representative installations;
 6. compare MCP coverage with existing native paths where a native path exists; and
 7. record a separate activation or retirement decision only for sources that pass their gates.
+8. issue a complete live capability manifest whose source and selected profile exactly match the
+   enabled installation; provider-free shadow proof cannot activate the runtime.
 
 Even after those gates, a source with provider or retention limitations must be described as
 bounded rather than universally historically complete.
@@ -188,6 +201,7 @@ Stop the investigation and report a defect if the change:
 - treats absence as deletion;
 - treats AWS task polling as a new source refresh;
 - constructs credentials, clients or database connections while disabled;
+- enables an MCP installation from provider-free proof or a mismatched tool profile;
 - claims provider, workspace or team completeness beyond the source policy; or
 - presents provider-free test success as live or production proof.
 

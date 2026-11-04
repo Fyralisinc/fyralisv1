@@ -13,6 +13,16 @@ from fyralis.app.mcp_near_live_runtime import (
     compose_mcp_near_live_worker,
     run_mcp_near_live_worker,
 )
+from fyralis.connectors.acquisition_ownership import (
+    AcquisitionCapabilityV1,
+    AcquisitionOwnerV1,
+    CapabilityOwnershipV1,
+    CapabilityProfileBindingV1,
+    CapabilityQualificationV1,
+    NativePathStatusV1,
+    QualificationLevelV1,
+    SourceCapabilityOwnershipV1,
+)
 from fyralis.connectors.mcp.runtime import (
     McpCyclePlanV1,
     McpSourceV1,
@@ -37,8 +47,80 @@ def _installation(source: McpSourceV1, *, enabled: bool = False) -> McpNearLiveI
         connector_installation_id=f"{source.value}-installation",
         installation_generation=3,
         authority_digest=hashlib.sha256(source.value.encode()).hexdigest(),
+        selected_tool_profile_digest=hashlib.sha256(f"{source.value}:profile".encode()).hexdigest(),
         credential_reference=f"vault://mcp/{source.value}/credential",
     )
+
+
+def _ownership(
+    source: McpSourceV1,
+    *,
+    level: QualificationLevelV1 = QualificationLevelV1.LIVE,
+    profile_digest: str | None = None,
+) -> SourceCapabilityOwnershipV1:
+    selected_profile = (
+        profile_digest or hashlib.sha256(f"{source.value}:profile".encode()).hexdigest()
+    )
+    runtime_capabilities = {
+        AcquisitionCapabilityV1.RESOURCE_DISCOVERY,
+        AcquisitionCapabilityV1.HISTORICAL_BACKFILL,
+        AcquisitionCapabilityV1.INCREMENTAL_SCAN,
+        AcquisitionCapabilityV1.ITEM_HYDRATION,
+        AcquisitionCapabilityV1.RECONCILIATION,
+    }
+    rows: list[CapabilityOwnershipV1] = []
+    for capability in AcquisitionCapabilityV1:
+        if capability is AcquisitionCapabilityV1.CANONICAL_WRITER:
+            rows.append(
+                CapabilityOwnershipV1(
+                    capability=capability,
+                    active_owner=AcquisitionOwnerV1.SHARED_PIPELINE,
+                    native_path_status=NativePathStatusV1.NOT_APPLICABLE,
+                )
+            )
+            continue
+        qualification = None
+        if capability in runtime_capabilities:
+            qualification = CapabilityQualificationV1(
+                qualification_id=f"{source.value}-{capability.value}-live-v1",
+                source=source.value,
+                capability=capability,
+                level=level,
+                profiles=(
+                    CapabilityProfileBindingV1(
+                        service=source.value,
+                        profile_digest=selected_profile,
+                    ),
+                ),
+                parity_proven=False,
+                proof_reference=f"proof://{source.value}/{capability.value}",
+                proof_digest="a" * 64,
+            )
+        rows.append(
+            CapabilityOwnershipV1(
+                capability=capability,
+                active_owner=(
+                    AcquisitionOwnerV1.MCP
+                    if qualification is not None and level is QualificationLevelV1.LIVE
+                    else AcquisitionOwnerV1.NATIVE
+                ),
+                shadow_owner=(
+                    AcquisitionOwnerV1.MCP
+                    if qualification is not None and level is QualificationLevelV1.PROVIDER_FREE
+                    else None
+                ),
+                qualifications=(() if qualification is None else (qualification,)),
+                selected_mcp_qualification_id=(
+                    None if qualification is None else qualification.qualification_id
+                ),
+                native_path_status=NativePathStatusV1.PRESERVED,
+            )
+        )
+    return SourceCapabilityOwnershipV1(source=source.value, capabilities=tuple(rows))
+
+
+def _ownership_registry() -> dict[McpSourceV1, SourceCapabilityOwnershipV1]:
+    return {source: _ownership(source) for source in McpSourceV1}
 
 
 def _configuration(
@@ -91,6 +173,7 @@ def test_configuration_names_exactly_one_installation_for_every_supported_source
         "connector_installation_id",
         "installation_generation",
         "authority_digest",
+        "selected_tool_profile_digest",
         "credential_reference",
     }
 
@@ -124,6 +207,7 @@ def test_disabled_runtime_returns_before_secret_client_or_database_construction(
         load_secret=unexpected,
         connect_factory=unexpected,
         driver_factories=cast(Any, unexpected),
+        ownership_manifests=cast(Any, unexpected),
         plan_factory=unexpected,
         clock=lambda: NOW,
     )
@@ -139,6 +223,7 @@ def test_enabled_runtime_requires_an_explicit_driver_registration_for_every_sour
             load_secret=lambda _: "secret",
             connect_factory=lambda _: cast(Any, object()),
             driver_factories={},
+            ownership_manifests=_ownership_registry(),
             plan_factory=_plan,
             clock=lambda: NOW,
         )
@@ -184,6 +269,7 @@ def test_process_one_runs_one_bounded_source_cycle_and_uses_postgres_store(
         load_secret=lambda reference: f"secret-for:{reference}",
         connect_factory=connect_factory,
         driver_factories=factories,
+        ownership_manifests=_ownership_registry(),
         plan_factory=_plan,
         clock=lambda: NOW,
     )
@@ -227,11 +313,10 @@ def test_worker_rejects_a_plan_that_does_not_match_registered_installation() -> 
         load_secret=lambda _: "secret",
         connect_factory=lambda _: cast(Any, object()),
         driver_factories={
-            source: (
-                lambda installation, credential: McpNearLiveDriverResourceV1(driver=Driver())
-            )
+            source: (lambda installation, credential: McpNearLiveDriverResourceV1(driver=Driver()))
             for source in McpSourceV1
         },
+        ownership_manifests=_ownership_registry(),
         plan_factory=wrong_plan,
         clock=lambda: NOW,
     )
@@ -263,17 +348,70 @@ def test_worker_rejects_a_plan_that_substitutes_source_owned_cadence() -> None:
         load_secret=lambda _: "secret",
         connect_factory=lambda _: cast(Any, object()),
         driver_factories={
-            source: (
-                lambda installation, credential: McpNearLiveDriverResourceV1(driver=Driver())
-            )
+            source: (lambda installation, credential: McpNearLiveDriverResourceV1(driver=Driver()))
             for source in McpSourceV1
         },
+        ownership_manifests=_ownership_registry(),
         plan_factory=drifted_plan,
         clock=lambda: NOW,
     )
 
     with pytest.raises(RuntimeError, match="registered source policy"):
         worker.process_one()
+
+
+def test_enabled_runtime_requires_capability_ownership_for_every_enabled_source() -> None:
+    ownership = _ownership_registry()
+    ownership.pop(McpSourceV1.JIRA)
+
+    with pytest.raises(ValueError, match="ownership registry"):
+        compose_mcp_near_live_worker(
+            _configuration(enabled=True, enabled_sources=(McpSourceV1.JIRA,)),
+            load_secret=lambda _: "secret",
+            connect_factory=lambda _: cast(Any, object()),
+            driver_factories=cast(Any, {source: object() for source in McpSourceV1}),
+            ownership_manifests=ownership,
+            plan_factory=_plan,
+            clock=lambda: NOW,
+        )
+
+
+def test_provider_free_shadow_cannot_activate_mcp_runtime() -> None:
+    ownership = _ownership_registry()
+    ownership[McpSourceV1.JIRA] = _ownership(
+        McpSourceV1.JIRA,
+        level=QualificationLevelV1.PROVIDER_FREE,
+    )
+
+    with pytest.raises(ValueError, match="active MCP owner"):
+        compose_mcp_near_live_worker(
+            _configuration(enabled=True, enabled_sources=(McpSourceV1.JIRA,)),
+            load_secret=lambda _: "secret",
+            connect_factory=lambda _: cast(Any, object()),
+            driver_factories=cast(Any, {source: object() for source in McpSourceV1}),
+            ownership_manifests=ownership,
+            plan_factory=_plan,
+            clock=lambda: NOW,
+        )
+
+
+def test_runtime_rejects_live_qualification_for_a_different_tool_profile() -> None:
+    ownership = _ownership_registry()
+    ownership[McpSourceV1.JIRA] = _ownership(
+        McpSourceV1.JIRA,
+        profile_digest="f" * 64,
+    )
+
+    with pytest.raises(ValueError, match="tool profile"):
+        compose_mcp_near_live_worker(
+            _configuration(enabled=True, enabled_sources=(McpSourceV1.JIRA,)),
+            load_secret=lambda _: "secret",
+            connect_factory=lambda _: cast(Any, object()),
+            driver_factories=cast(Any, {source: object() for source in McpSourceV1}),
+            ownership_manifests=ownership,
+            plan_factory=_plan,
+            clock=lambda: NOW,
+        )
 
 
 def test_worker_loop_owns_cleanup_and_does_not_swallow_driver_failure() -> None:

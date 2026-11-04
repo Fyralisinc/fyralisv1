@@ -14465,3 +14465,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: `docs/plans/fyralis-v1-native-discord-signal-ingestion-plan.md`, strict source fixtures,
   focused source tests, shared raw-topic/trust tests, consumer search and the closeout validation
   recorded in `journey.md`.
+
+## DEC-20261104-561 — Admit MCP runtime per proved capability without a second scheduler
+
+- Status: accepted for local implementation under the requesting project/change owner's approved
+  MCP capability-ownership plan on 2026-11-04. This does not approve live credentials, source
+  activation, native retirement, production deployment, model egress or Think.
+- Context: the shared integration branch already has one durable MCP cycle/checkpoint/coverage
+  runtime. A parallel branch added a useful exhaustive capability-ownership contract but also
+  prototyped another scheduler over older acquisition state. Forward-porting both would create two
+  recovery and cursor authorities. Provider-free source fixtures also cannot justify active MCP
+  ownership.
+- Decision: keep the shared durable runtime as the sole MCP scheduler. Require every enabled
+  installation to supply one exhaustive ownership manifest selecting MCP with live qualification
+  for discovery, historical backfill, incremental scanning, item hydration and reconciliation.
+  Bind those qualifications to the installation's exact selected tool-profile digest. Keep the
+  shared source-specific Fyralis pipeline as the only canonical writer. Retain provider-free MCP
+  results as shadows and retain every native path until separate live parity and named retirement
+  approval exist.
+- Consequences: disabled composition remains dependency-free; provider-free manifests cannot
+  accidentally activate provider calls; one capability may later cut over without transferring
+  unrelated capabilities. The unmerged parallel scheduler and its source adapters are superseded
+  and not forward-ported. No current source is activated by this decision.
+- Evidence: immutable ownership fixtures, source-manifest tests and runtime composition tests cover
+  exhaustive matrices, provider-free rejection, source/profile binding, canonical-writer
+  exclusivity and disabled-first composition.

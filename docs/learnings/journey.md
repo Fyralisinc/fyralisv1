@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-04
+- MCP history/near-live composition now has an explicit capability-ownership admission gate. An
+  enabled installation must select MCP with live qualification for discovery, history,
+  incremental scanning, hydration and reconciliation, and every selection must match the exact
+  configured tool-profile digest. Provider-free source manifests remain shadows, all native paths
+  remain present and the existing cycle/checkpoint/coverage runtime remains the sole scheduler.
+  No source is activated by this gate.
 - Telegram now has a provider-free one-command loopback onboarding lifecycle over its existing
   official TDLib owner. QR and phone/code/2FA actions remain inside the private owner process; the
   operator verifies the exact human account, inventories every visible dialog, selects scope and
@@ -27468,3 +27474,35 @@ environment/provider skips. After rebasing onto the current integration target, 
 across all 453 source files; affected Ruff lint and format, the refreshed generated contract
 snapshot, architecture check and `git diff --check` pass. No live Discord/Signal credential,
 provider, model or Think operation occurred.
+
+## 2026-11-04 — Capability ownership joined the existing MCP runtime without duplicating it
+
+The latest shared integration already contained the durable MCP cycle, checkpoint, coverage and
+source-policy runtime. The parallel capability-ownership work was therefore reconciled at its
+admission seam rather than merged wholesale. Tests were written first to prove that provider-free
+shadow evidence cannot enable a runtime and that a live qualification for a different tool profile
+also fails before secrets, database connections or provider drivers are constructed.
+
+Lifecycle accounting:
+
+- Added: the exhaustive capability-ownership contract, immutable contract fixture, provider-free
+  ownership manifests for Slack, Notion, Gmail, Calendar, Drive, GitHub, Fireflies, Jira and
+  Grafana, and focused admission/manifest tests.
+- Modified: each MCP runtime installation now binds its selected tool-profile digest; enabled
+  composition requires live MCP ownership of discovery, backfill, incremental scan, hydration and
+  reconciliation for that exact source/profile. The governing runtime plan records this gate.
+- Superseded: the separate scheduled-MCP worker and GitHub/Jira/Grafana scheduler adapters from the
+  unmerged capability branch. They were deliberately not forward-ported because the shared branch
+  already has the sole durable scheduler/recovery authority.
+- Retired or deleted from the shared runtime: nothing.
+- Preserved: the existing MCP cycle/checkpoint/coverage store, source policies, migrations, raw V3
+  custody, native acquisition paths, source normalizers, canonical Evidence writers, historical
+  proof artifacts, retrieval, models and Think.
+- No change: provider credentials or calls, deployed composition, database schema, source
+  activation, native retirement, production data, model egress or Think.
+- Remaining: source-specific live schema/coverage/parity/restart/load qualification must issue the
+  exact live manifests required by this gate; native cleanup still needs separate named approval.
+
+`todo.md` is unchanged because these are existing live qualification gates rather than a newly
+agreed postponement. Focused validation is recorded with the integration commit; no provider,
+credential, model or Think operation occurred.
