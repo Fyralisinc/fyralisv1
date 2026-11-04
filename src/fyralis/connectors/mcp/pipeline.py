@@ -106,6 +106,7 @@ def capture_mcp_exchange_v1(
         resource_id=plan.resource_id,
         tool_name=plan.tool_name,
         catalog_digest=exchange.tool_catalog_digest,
+        profile_digest=exchange.tool_profile_digest,
         exchange_digest=hashlib.sha256(raw).hexdigest(),
         observed_at=plan.observed_at,
         custody=custody,

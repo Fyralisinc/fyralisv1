@@ -14028,3 +14028,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: fourteen provider-free transport/OAuth tests pass, including V3 custody/idempotence,
   exact-versus-derived separation, selected-profile drift, modern/legacy negotiation, resource
   reads, byte bounds and malformed OAuth metadata. Affected Ruff, strict mypy and diff checks pass.
+
+## DEC-20261104-544 — Keep Slack MCP as an explicit V3 hybrid acquisition path
+
+- Status: accepted for the local convergence branch by the requesting project/change owner on
+  2026-11-04. Live Slack, deployed activation and native-path retirement remain unapproved.
+- Context: Slack MCP offers familiar OAuth and read tools, but its result and lifecycle guarantees
+  do not prove complete history, edits, deletions, files, access changes or restart cursors. The
+  donor path wrote V2 custody, persisted a token before validating its identity, auto-accepted every
+  visible channel and pinned the entire server catalog.
+- Decision: retain native Slack history/events as the completeness path and add MCP as a separate
+  read-only local path. Validate OAuth scopes, selected tool schemas and workspace/user inventory
+  before vaulting the token. Require an operator to inspect inventory and explicitly accept
+  discovered channels (or configure exact channels). Pin only the approved channel/thread tool
+  profile, custody exact exchanges as V3, translate strict Slack shapes through the existing Slack
+  normalizer and maintain a bounded thread projection for retrieval.
+- Consequences: onboarding and bounded MCP reads can be tested without granting model-directed or
+  write authority, while native lifecycle coverage remains intact. The current runner is one-shot
+  and local, not a production scheduler; its new persistence receives only the existing
+  evidence-coordinator privileges needed by this path. TODO-20261104-123 owns live parity,
+  supervision and any eventual cleanup decision.
+- Evidence: the targeted MCP/Slack/onboarding/migration/database-policy set passes with one explicit
+  PostgreSQL skip; OAuth tests prove secret-free handoff and post-validation vaulting, while source
+  tests prove V3 normalization, thread integrity and tenant-scoped persistence. Affected Ruff and
+  strict mypy pass.

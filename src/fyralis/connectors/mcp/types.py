@@ -165,6 +165,7 @@ class McpIngestionReceiptV1(Contract):
     resource_id: NonBlank
     tool_name: NonBlank
     catalog_digest: Sha256Hex
+    profile_digest: Sha256Hex
     exchange_digest: Sha256Hex
     observed_at: AwareDatetime
     custody: RawCustodyReceiptV3

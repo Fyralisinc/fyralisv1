@@ -14,6 +14,12 @@ dated journey entries are append-only and preserve what happened, including mist
   selected read-only tool profile, so unrelated catalog additions do not halt a source while a
   selected schema change fails closed. No source adapter is active yet, and all native source paths
   remain unchanged.
+- Slack now has a local hybrid MCP path on the convergence branch: official OAuth metadata and
+  scope validation, selected read-tool binding, workspace/user inventory, explicit discovered-
+  channel acceptance, V3 exchange custody, existing Slack normalization/Evidence semantics and a
+  tenant-scoped thread projection. Credentials are vaulted only after identity/capability checks.
+  The runner remains one-shot and disabled from deployed composition; native Slack history/events
+  remain authoritative for completeness and lifecycle.
 - GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
   reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
   replays verified object bytes without refetching. The current normalizer derives `normalized_at`
@@ -26722,3 +26728,37 @@ Lifecycle accounting:
 Fourteen MCP transport/OAuth tests pass. Affected Ruff, strict mypy and `git diff --check` pass.
 `todo.md` is unchanged because no previously agreed deferral changed; `learnings.md` is unchanged
 because this boundary applies existing custody and exact-contract lessons.
+
+## 2026-11-04 — Slack MCP converged as a local V3 hybrid path
+
+The coworker Slack implementation was forward-ported behind the shared MCP transport. OAuth
+metadata and fixed channel-read scopes are validated before exchanging a code. Catalog tool schemas
+and authenticated workspace/user inventory are then verified before the user token is written to
+the local encrypted vault. The handoff pins the selected channel/thread profile rather than the
+whole catalog. Automatic inventory remains convenient, but acquisition requires an explicit
+`--accept-discovered-channels` acknowledgement or exact configured channels.
+
+Channel and thread results enter exact raw custody V3, then reuse the current Slack normalizer and
+adapter. A small tenant-scoped projection records complete thread membership for later bounded
+conversation retrieval. The one-shot local runner can append canonical Evidence, but no deployed
+source role invokes it and no claim of complete Slack lifecycle parity is made.
+
+Lifecycle accounting:
+
+- Added: Slack MCP OAuth/onboarding, configuration, channel/thread acquisition, observation/thread
+  persistence, local runner, migrations, RLS, policy inventory, tests and runbook.
+- Modified: the shared MCP receipt now carries its selected-profile digest; governed Slack accepts
+  V3 `mcp_tool_call` pages through its existing semantic normalizer.
+- Superseded: donor V2 custody, pre-validation token persistence, whole-catalog authority and
+  implicit discovered-channel activation.
+- Preserved: native Slack history, events, files, current V3 authority, normalized/Evidence bytes,
+  historical migrations/readers and all production gates.
+- Retired or deleted: nothing from an active runtime.
+- No change: Jira, GitHub, Notion MCP, models, Think or deployed source composition.
+- Remaining: TODO-20261104-123 owns live/provider parity, restart/load, scheduling and any native
+  cleanup; next convergence boundary is GitHub MCP.
+
+The affected transport, OAuth, Slack, onboarding, migration-lock and database-policy tests pass
+with one explicit PostgreSQL skip. Release checks are green except the pre-existing isolated-wheel
+environment failure caused by installing the wheel with `--no-deps` and then importing Pydantic.
+Affected Ruff, strict mypy and `git diff --check` pass.

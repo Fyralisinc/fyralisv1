@@ -21,7 +21,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "48a54a65390fb8b48bb23908fb95ac2d955f8d33725dc3b8cee06ea58c9f80d6"
+_EXPECTED_POLICY_DIGEST = "7406a19e8653fb043069d1a56da04bb2024b9ed8d223572fc161b74ff06b35c6"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -279,12 +279,15 @@ def _specified_principal_policy() -> dict[str, object]:
                 "connector_runtime.notion_installation_authorities": ["SELECT"],
                 "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
                 "connector_runtime.slack_installation_authorities": ["SELECT"],
+                "connector_runtime.slack_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
                 "evidence.append_receipts": ["SELECT", "INSERT"],
                 "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
                 "evidence.items": ["SELECT", "INSERT"],
                 "evidence.revision_anomalies": ["INSERT"],
                 "evidence.route_outbox": ["SELECT", "INSERT"],
                 "evidence.route_readiness": ["SELECT", "INSERT"],
+                "evidence.slack_thread_members": ["SELECT", "INSERT"],
+                "evidence.slack_threads": ["SELECT", "INSERT", "UPDATE"],
                 "evidence.source_descriptors": ["SELECT"],
                 "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
                 "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
