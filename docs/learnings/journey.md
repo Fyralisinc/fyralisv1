@@ -6,13 +6,40 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
-- A reusable read-only MCP acquisition core is implemented locally on
-  `feature/ingestion-via-mcp`. It negotiates Streamable HTTP, discovers all visible tool pages,
-  binds calls to enabled source authority and an allowed tool, optionally pins the complete tool
-  catalog digest, bounds the logical result, and retains the schema/arguments/result through raw
-  custody V2 on the source's existing topic. It creates no generic MCP source, canonical Evidence,
-  schema, migration, cursor or source semantics. Slack MCP adaptation, thread projection, local
-  PostgreSQL/pgAdmin composition and live credential qualification remain the child-branch work.
+- GitHub stock-MCP ingestion is implemented provider-free on `feature/mcp-github-ingestion` without
+  changing its downstream Evidence, code-index, overlay or retrieval product. Official
+  `github-mcp-server` v2.0.2 is OCI-digest pinned, loopback/read-only and restricted to eight read
+  tools. Typed work pages, complete conversation fan-out, permanent native identity aliases, raw
+  observation/cycle persistence, exact commit/tree/file reconstruction, exclusion manifests and
+  tree-derived PR context all fail closed on authority/catalog/shape/integrity drift. Modern MCP
+  negotiation, pre-custody execution and bounded large-event Streamable-HTTP parsing are the only
+  generic-core additions. Focused GitHub, architecture, release/migration and strict static gates
+  pass; clean 94-migration replay and database-backed Evidence/code/overlay gates pass on
+  disposable PostgreSQL. The selected-repository live preflight now freezes the exact eight-tool
+  catalog, seals a 13-resource work cycle with six current PR Evidence items and promotes a
+  4,778-file graph containing 56,735 chunks, 15,347 symbols and 213,015 edges. Live PR-overlay
+  composition, native/MCP shadow, rollback/soak, canonical cutover and native cleanup remain
+  TODO-20261103-102; native acquisition stays preserved for that gate and is not an MCP fallback.
+- A reusable read-only MCP acquisition core is committed on `feature/ingestion-via-mcp`, and its
+  Slack specialization is implemented on child branch `feature/slack-mcp-ingestion`. The core
+  negotiates Streamable HTTP, exhausts tool discovery, binds allowlisted calls to source authority,
+  optionally pins the complete catalog and retains the bounded credential-free exchange through
+  raw custody V2. Slack reuses its existing governed normalizer, trusted adapter and Evidence
+  identity only when exact structured or explicitly catalog-qualified rendered identity/text facts
+  exist; other human-readable results remain unsupported. Complete thread reads add ordered
+  root/reply projections that reference current source items without duplicating content. Local
+  digest-pinned PostgreSQL and
+  pgAdmin composition, credential discovery/inventory/ingestion commands and inspection SQL are
+  ready. One user OAuth grant now automatically inventories visible public/private channels,
+  rejects DMs before custody and derives a compartment per private channel. Live Slack MCP 1.0.0
+  discovery, six-channel inventory and exact raw custody are qualified. Its JSON-wrapped rendering
+  is now accepted only under the exact qualified server/catalog contract. Replay of the original
+  Kafka deliveries and verified MinIO objects promoted all six observations into 116 canonical
+  current Evidence heads across six channels while retaining their raw lineage. An explicitly
+  approved broad grant is separately catalog-pinned but intersected with Fyralis's two read-tool
+  allowlist and public/private-only inventory. Five live thread calls added 13 canonical reply
+  heads and five complete projections. PostgreSQL now contains 129 current Slack heads and 18
+  thread members. Cursor/file and lifecycle parity remain resumed in TODO-20261103-101.
 - A single implemented-source live-qualification handoff now inventories the nine current connector
   packages and gives an external tester the credential, custody/replay, import, lifecycle,
   retrieval and scripted-Think gates for each. It distinguishes the existing Slack/Notion, Jira
@@ -24555,3 +24582,231 @@ Lifecycle accounting:
 
 Validation: focused MCP and raw-custody tests, architecture tests, Ruff and strict changed-source
 mypy pass. No MCP server, provider credential, company data, database or model is used.
+
+## 2026-11-03 — Slack MCP specialization and thread projection are implemented
+
+The child branch now binds selected Slack workspace/user/channel authority and runtime-discovered
+read-channel/read-thread tools to the generic MCP call-and-custody core. Structured Slack results
+reuse the existing governed normalizer, trusted adapter, Evidence ledger and source identity.
+Human-readable-only results stop after raw custody and an `unsupported_shape` observation rather
+than acquiring guessed message identities. Complete thread reads retain ordered root/reply
+membership as a projection over current source items, so content and revision facts remain in one
+canonical place.
+
+Lifecycle accounting:
+
+- Added: Slack MCP call planning/result qualification, operational observation storage, thread and
+  member projection storage, a discovery/one-shot ingestion runner, local PostgreSQL/pgAdmin
+  composition, operator setup, provider-free tests and the Slack MCP plan.
+- Modified: the governed Slack normalizer accepts exact MCP channel/thread resources; package
+  exports, migration manifest/digest, database-access policy/digest and local environment records
+  changed.
+- Superseded, retired or deleted: nothing. Native Slack acquisition and its signed edit/delete and
+  bounded file-byte facts remain active.
+- Preserved: every historical migration/receipt, raw custody V2, normalized Slack envelope,
+  trusted adapter, per-message Evidence revisions, access behavior and downstream routing.
+- Deferred: markdown parsing, file parity, hydrated-field promotion and any native producer
+  retirement require an approved synthetic live fixture and explicit parity/cleanup gate in
+  TODO-20261103-101.
+- No change: production deployment, real credentials/content, source event delivery, retrieval,
+  model behavior or Think.
+
+Validation: Ruff and strict changed-source mypy pass; focused MCP, Slack acquisition/event/adapter,
+migration, database-access and architecture tests pass. All 92 migrations apply and replay on
+digest-pinned local PostgreSQL, and the observation/thread integration test writes through that
+database. The pgAdmin composition is locally exercised. No Slack credential, provider call,
+company content or model call is used or claimed.
+
+## 2026-11-03 — Slack MCP workspace channel inventory and live raw custody are qualified
+
+The Slack runner now discovers all visible public and private channels from one OAuth user grant
+instead of requiring a channel list. Discovery uses the existing bounded Slack control-plane
+client with exactly `public_channel,private_channel`, verifies workspace and user identity, rejects
+IM/MPIM resources and assigns each private channel its own compartment. Message and thread content
+still travels only through the catalog-pinned MCP path.
+
+The clean live grant carried only channel/group read and history scopes. It discovered six public
+channels, no private channels and no DMs. Slack MCP 1.0.0 accepted all six channel reads, and every
+credential-free exchange reached raw S3/Kafka custody and PostgreSQL observation storage. Its
+result exposed no output schema or structured content: the text block contained JSON whose
+`messages` member was rendered prose and whose pagination member was a terminal sentence. Stable
+message timestamps and labelled author/reaction/file/thread facts were visible, but no
+cursor-bearing page, thread result or file read was qualified. The strict parser therefore retained
+all six observations as `unsupported_shape` and created zero Evidence/thread rows.
+
+Lifecycle accounting:
+
+- Added: automatic bounded public/private inventory, an inventory command, private-channel
+  compartment derivation, DM rejection tests and live raw-custody evidence.
+- Modified: the Slack runner/configuration, example configuration, operator documentation, Slack
+  plan, current-position, decision, TODO and learning records.
+- Superseded: manual per-channel configuration for the documented workspace-wide path. Explicit
+  configured channel authority remains supported for bounded tests and deliberately selected
+  deployments.
+- Retired or deleted: the broad OAuth token was revoked and its temporary local token file was
+  deleted. No runtime producer or historical evidence was removed.
+- Preserved: generic MCP transport/custody, native Slack acquisition, signed edit/delete handling,
+  file-byte custody, normalized message identity, Evidence and thread projection schema.
+- No change: migrations, production deployment, retrieval, model behavior or Think.
+- Remaining: TODO-20261103-101 owns catalog-bound rendered-text parsing and cursor/thread/file
+  qualification. Native semantic producers cannot be retired before that parity gate.
+
+Validation: provider-free inventory/configuration tests, focused Slack MCP tests, Ruff and strict
+changed-source mypy pass. The live run produced six raw observations and zero semantic rows by
+design; no message content or credential was emitted into documentation or test output.
+
+## 2026-11-03 — qualified Slack MCP rendering reaches canonical Evidence through immutable replay
+
+The exact Slack MCP 1.0.0 channel rendering is now a versioned source adapter rather than generic
+markdown. It is enabled only for the qualified server URL/name/version and complete tool-catalog
+digest. The parser requires the JSON wrapper, requested channel ID, labelled message timestamps,
+labelled author IDs, unique message identities and the exact terminal-pagination fact. Changed,
+ambiguous or incomplete rendering still stops at `unsupported_shape`; no model parses source data.
+
+A new bounded replay command reads the original raw Slack Kafka deliveries, verifies every capture
+against its PostgreSQL observation and MinIO digest, and sends it through the same governed Slack
+normalizer, trusted adapter and Evidence ledger used by structured/native data. Replay requires an
+explicit channel authority snapshot and cannot rediscover or infer private access from content.
+The six retained deliveries produced 116 canonical source items and 116 current Evidence heads;
+all six observations are now `normalized`. Five channel messages advertise replies, but no thread
+reply body was ever captured, so thread rows remain zero rather than being fabricated.
+
+Lifecycle accounting:
+
+- Added: a catalog/server-bound rendered-result parser, incomplete/drift rejection tests, an
+  original-lineage Kafka/S3 replay command and rendered-to-native-normalizer proof.
+- Modified: the Slack MCP parser version, operational status of the six existing observations,
+  canonical Evidence state, setup/plan and learning/decision/TODO records.
+- Superseded: the prior assumption that all human-readable Slack MCP results must remain raw-only;
+  only the one qualified rendering is promoted. Arbitrary markdown remains unsupported.
+- Retired or deleted: no native producer, schema, migration, raw object, receipt or historical
+  evidence. The temporary replay authority file is local and not committed.
+- Preserved: original Kafka offsets/object digests, `channel_id:message_ts` identity, private-channel
+  compartment rules, native edit/delete/file authority and the thread projection contract.
+- No change: database schema, production deployment, retrieval, model behavior or Think.
+- Remaining: five live `slack_read_thread` captures, cursor-bearing pagination, file output and
+  native lifecycle overlap require a fresh least-privilege OAuth token; TODO-20261103-101 is resumed.
+
+Validation: the parser accepts all six retained live channel shapes, yielding 116 messages and five
+roots without printing message bodies. Immutable replay reports six observations and 116 normalized
+messages. PostgreSQL reports six normalized observations, 116 current source-item heads distributed
+5/32/5/12/57/5 across the six channels, and zero thread projections for the uncaptured replies.
+
+## 2026-11-03 — live Slack thread replies reach canonical Evidence and projections
+
+The user explicitly approved their existing broad additive Slack grant. Discovery exposed a new
+complete catalog digest, but Fyralis did not inherit its broad actions: the installation authority
+still permits only `slack_read_channel` and `slack_read_thread`, and inventory still requests only
+public/private channels while rejecting IM/MPIM resources. A new thread-only command reuses roots
+from qualified normalized channel observations, avoiding a channel-history refetch whose rendered
+metadata could conflict with an already admitted message revision.
+
+All five roots were read through MCP and entered raw custody. Slack's thread rendering differs from
+channel history: it has explicit parent, reply-count, ordered-reply and per-item author/time/message
+timestamp markers plus a thread-specific terminal pagination sentence. The first strict pass parked
+all five as `unsupported_shape`; inspecting only their label grammar showed the exact difference.
+The versioned parser now accepts that catalog-bound shape, requires the requested root, exact reply
+count/order, unique timestamps and terminal thread pagination, and assigns each reply the requested
+`thread_ts`. Immutable replay normalized 13 replies and projected all five complete threads.
+
+Lifecycle accounting:
+
+- Added: thread-only hydration, cross-qualified-catalog root reuse, exact rendered thread parsing,
+  thread terminal-pagination qualification and live five-thread proof.
+- Modified: the approved Slack catalog set, runner command surface, channel/thread result tests,
+  11 observation statuses, canonical Evidence/thread state and operating/architecture records.
+- Superseded: the assumption that the channel and thread tools share one rendered grammar; each now
+  has its own exact qualified contract.
+- Retired or deleted: no source data, schema, migration, producer or historical evidence. The live
+  token existed only in one bounded shell session and was unset when calls completed.
+- Preserved: public/private-only inventory, DM/MPIM rejection, two-tool runtime allowlist, original
+  Kafka/S3 lineage, native edit/delete/file authority and all six channel observations.
+- No change: production deployment, retrieval, model behavior or Think.
+- Remaining: cursor-bearing continuation, file reads, typed hydrated fields and native lifecycle
+  overlap remain resumed under TODO-20261103-101.
+
+Validation: five thread observations are `normalized`; PostgreSQL contains 129 source items/current
+heads, five `evidence.slack_threads` rows and 18 members comprising five roots plus 13 replies. The
+member counts are 2, 4, 3, 3 and 6, matching each custodied thread response. Focused parser/static,
+PostgreSQL and broader Slack regression checks pass; no message body or token is printed or stored.
+
+## 2026-11-03 — GitHub stock-MCP producer reaches provider-free parity and live handoff
+
+The GitHub producer now reads work and code exclusively through qualified stock-MCP calls at its
+new boundary. The generic client negotiates the official modern typed protocol and can separate
+execution from custody for source-specific multi-call bundles. GitHub owns repository authority,
+issue/PR split planning, pagination, history bounds, child fan-out, stable identity, actor support
+calls and semantic projection. Existing native normalization output and downstream Evidence remain
+the publication boundary.
+
+Exact code acquisition resolves one ref to a commit, walks every nonrecursive tree to completion,
+verifies selected bytes against Git blob identity and preserves selected/excluded manifests before
+the existing immutable snapshot and graph pipeline. PR detail/files are combined with exact
+base/head manifests to reconstruct omitted blob relationships and feed the existing overlay
+contract. Native issue/PR biographies continue through permanent aliases; unmapped items retain the
+new repository-plus-number identity and must be reported before cutover.
+
+Lifecycle accounting:
+
+- Added: GitHub MCP authority/planning/projection, review identity bundles, code materializer,
+  PR-context bridge, observation/cycle/alias tables with tenant RLS, pinned sidecar configuration,
+  live discover/observe smoke command, runbook and acceptance manifest.
+- Modified: generic MCP protocol negotiation/execution seam, governed GitHub source-client seam,
+  normalizer identity boundary, code custody adapter, release migration/access inventories and
+  their exact tests.
+- Superseded after cutover: native REST work/tree/file/PR-detail acquisition and REST headers as
+  runtime inputs. They remain available only for GHM-8 shadow/rollback now.
+- Retired or deleted now: nothing. Removing native acquisition before live parity and soak would
+  violate the accepted cleanup gate.
+- Preserved: GitHub App token mint, webhook verifier, all historical raw bytes/Evidence/receipts/
+  migrations, trusted adapters, code generations, graph schema, overlay history, retrieval and
+  Think behavior.
+- No change: GitHub write capability, deletion semantics, fork overlays, arbitrary branch indexing,
+  model behavior or production activation.
+- Remaining: official live catalog/schema freeze, selected-repository shadow, alias conflict report,
+  code/graph comparison, rollback rehearsal, soak and owner-approved GHM-9 cleanup under
+  TODO-20261103-102.
+
+Validation: Ruff and strict mypy pass; focused GitHub connector/app/code-index regression suites
+pass; release, migration and database-access contract suites pass; a clean 94-migration disposable
+PostgreSQL replay passes; database-backed GitHub Evidence, code lifecycle, index worker and overlay
+composition pass. The repository-wide suite also exposes pre-existing missing evaluation artifacts
+and a PostgreSQL-16-client mismatch outside this change, so no false whole-suite pass is claimed.
+
+## 2026-11-03 — GitHub stock-MCP live work and default-code preflight pass
+
+The selected-repository installation authority was supplied without placing its private key or
+token in repository artifacts. The pinned official v2.0.2 sidecar exposed exactly the approved
+eight read tools at the frozen catalog digest. One complete initial work cycle sealed 13 resources
+and produced the authored/lifecycle Evidence pair for each of three open pull requests.
+
+Default-code acquisition then walked the exact commit tree and retained every logical exchange
+before progress. Interrupted attempts exposed three stock/client boundaries: the SDK SSE decoder
+dropped large single events, the repository resource rendered one application/octet-stream spool
+as text, and the root-tree response echoed the requested commit SHA. The final path parses standard
+Streamable HTTP JSON-RPC without the SDK event-size ceiling, uses the file tool below one MiB and the
+official exact-commit resource above it, verifies every file against Git blob identity, and derives
+the actual Git tree object SHA from canonical entries. Retries are durable and provider throttling
+uses bounded exponential backoff.
+
+The complete 4,778-file workspace entered existing immutable custody and promoted the existing
+CocoIndex graph contract: 56,735 chunks, 15,347 symbols and 213,015 edges. A custody-backed replay
+returned the same archive, generation and graph digests with one fresh moving-ref resolution.
+
+Lifecycle accounting:
+
+- Added: MCP repository-resource execution, large-event JSON-RPC parsing, durable code-call resume,
+  live work/code commands and a bounded preflight report.
+- Modified: code materialization now verifies canonical root/subtree Git identities and separates
+  moving-ref refresh from immutable commit/tree/file replay.
+- Superseded: the assumption that the file tool alone can return every code byte, and the assumption
+  that the stock root response's `sha` field is a root-tree SHA.
+- Retired or deleted: only the temporary resource-test sidecar container; it is not recoverable and
+  held no persistent data. No native producer or historical artifact was removed.
+- Preserved: all failed/interrupted raw observations, current Evidence identities, code schema,
+  graph/retrieval contracts, native auth/webhook boundaries and native rollback path.
+- Remaining: exact live PR-overlay composition, native/MCP alias and semantic shadow, rollback,
+  soak, owner-approved cutover and the GHM-9 global consumer cleanup audit.
+
+Evidence is bounded to the selected repository and observed window. See
+`docs/reports/github-mcp-live-preflight-20261103.md`.

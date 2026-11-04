@@ -12956,3 +12956,131 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   retired.
 - Evidence: provider-free discovery/call/custody/replay and rejection tests in
   `tests/connectors/test_mcp_ingestion_pipeline.py`, plus the versioned MCP pipeline plan.
+
+## DEC-20261103-495 — Preserve Slack messages canonically and represent threads as projections
+
+- Status: implemented on `feature/slack-mcp-ingestion`; live transport, raw custody and qualified
+  rendered channel-message promotion are proven. Live thread replies remain pending.
+- Context: a Slack message can begin as an ordinary message and later become a thread root, replies
+  retain their own edit/access/citation lifecycle, and MCP polling cannot prove deletion by
+  absence. Flattening a thread into one Evidence row would duplicate text and destroy revision-local
+  identity; changing the root's identity when the first reply arrives would break replay.
+- Decision: keep every structured Slack message on the existing `channel_id:message_ts` Evidence
+  path. Add a complete-observation thread row plus append-only ordered root/reply membership that
+  references `evidence.source_items`. Treat poll absence as inert. Custody human-readable MCP
+  output, but do not create Evidence unless stable structured timestamps and text exist.
+- Consequences: ordinary messages remain ordinary until a membership projection is justified;
+  roots and replies resolve their current revisions without copied content; native signed
+  edit/delete events and bounded file bytes remain authoritative until live parity is proven.
+- Evidence: structured/rendered parser tests, PostgreSQL observation/projection tests, fresh and
+  replayed 92-migration proof, and immutable replay of six live captures into 116 canonical heads.
+
+## DEC-20261103-496 — Auto-inventory public/private Slack channels and prohibit DMs before custody
+
+- Status: implemented and live-qualified locally on `feature/slack-mcp-ingestion`.
+- Context: requiring operators to paste tens of channel IDs is not viable, while treating one user
+  token as permission to ingest every Slack conversation would over-collect DMs and collapse
+  private-channel access boundaries.
+- Decision: use the existing cursor-bounded Slack control-plane discovery client with exactly
+  `public_channel,private_channel`, verify workspace/user identity, reject any IM/MPIM result and
+  derive one private compartment per channel ID. Message and thread content still enters only
+  through the catalog-pinned MCP path. One user OAuth grant covers the workspace-visible inventory;
+  there are no per-channel credentials.
+- Consequences: fifty-channel workspaces require no manual ID list; public channels are tenant-wide,
+  private channels remain independently guarded, and DMs cannot enter authority or raw custody.
+  The clean live token carries only `channels:history`, `groups:history`, `channels:read` and
+  `groups:read`.
+- Evidence: provider-free public/private/DM-rejection tests and a live six-public/zero-private/
+  zero-DM inventory for workspace `T0BBMDKU1KP`; no message content was emitted during inventory.
+
+## DEC-20261103-497 — Promote only one catalog-bound Slack rendering and replay original lineage
+
+- Status: implemented and live-replay-qualified locally on `feature/slack-mcp-ingestion`.
+- Context: Slack MCP intentionally returned human-readable text, but the retained result had exact
+  labelled channel IDs, message timestamps, author IDs, bounded message segments and an explicit
+  terminal pagination sentence. Discarding those six immutable captures would force a provider
+  refetch; accepting arbitrary prose or LLM extraction would manufacture source identity.
+- Decision: bind the rendered parser to the exact Slack MCP URL, server name/version and complete
+  tool-catalog digest. Require its exact JSON wrapper, requested channel ID, labelled message/author
+  IDs, unique timestamps and terminal page. Any drift fails closed. Reprocess only the original
+  Kafka delivery plus digest-verified S3 object through the existing Slack normalizer, trusted
+  adapter and Evidence ledger. Replay requires an explicit acquisition-time channel authority and
+  never rediscovers or assumes private access.
+- Consequences: the six retained channel calls now yield 116 canonical message heads with original
+  raw lineage. Five subsequently custodied thread calls add 13 reply heads and five complete
+  projections. Cursor, file and edit/delete parity stay open.
+- Evidence: qualified rendered parser/rejection tests, original six Kafka/S3 capture replay,
+  five thread captures/replay, normalized observation counts and PostgreSQL canonical-head/member
+  counts.
+
+## DEC-20261103-498 — Accept the approved broad Slack grant but keep runtime call authority narrow
+
+- Status: implemented and live-qualified on `feature/slack-mcp-ingestion` by explicit user choice.
+- Context: Slack restored an additive 30-scope user grant and exposed a broader MCP catalog. The
+  user explicitly chose to use that grant. Automatically trusting the expanded catalog would make
+  write/search/DM tools callable even though ingestion targets only public/private channels.
+- Decision: explicitly pin the broad catalog digest as a second qualified Slack MCP 1.0.0 rendering
+  contract, while retaining the existing source installation allowlist containing only
+  `slack_read_channel` and `slack_read_thread`. Inventory requests only public/private channels and
+  rejects every IM/MPIM result. The broad token is held only in the bounded live process.
+- Consequences: thread hydration can run under the user's existing grant without enabling broad
+  Fyralis behavior. Catalog drift still fails closed; a tool present in Slack's catalog is not
+  callable unless it is also in Fyralis authority. Credential least privilege is weaker than the
+  preferred four-scope grant, but resource and action authority remain narrow.
+- Evidence: broad catalog discovery, zero channel refetch in thread-only mode, five read-thread
+  calls, 13 canonical reply heads, five projections and zero DM/MPIM observations.
+
+## DEC-20261103-499 — Replace GitHub data acquisition with stock MCP, not the GitHub product
+
+- Status: implemented and provider-free/disposable-PostgreSQL qualified on
+  `feature/mcp-github-ingestion`; live provider qualification, cutover/soak and native cleanup are
+  resumed under TODO-20261103-102.
+- Context: the implemented native GitHub path supplies canonical work Evidence, exact code
+  snapshots and PR overlays, while the reusable MCP core already supplies catalog-bound calls and
+  raw custody. Stock GitHub MCP omits some REST identities, headers and installation-inventory
+  facts, so changing only an HTTP client would either lose behavior or hide contract changes.
+- Decision: send every GitHub repository/work/code data read through an unmodified pinned official
+  GitHub MCP server, deployed first as a per-installation read-only minimal-tool sidecar. Preserve
+  the existing selected-repository GitHub App token mint as authentication bootstrap and retain the
+  webhook verifier only as an optional wake-up boundary. Keep GitHub-specific planning,
+  completeness, identity aliasing, normalization and lifecycle outside the generic MCP core.
+  Version issue/PR identity and PR code context where compact MCP DTOs cannot reproduce native REST
+  IDs, permanently alias historical items instead of rewriting Evidence, and reconstruct exact
+  code snapshots from commit-pinned MCP tree/file reads before reusing the unchanged code custody,
+  graph, overlay and retrieval paths.
+- Consequences: MCP replaces the native data producer rather than the GitHub source model. The
+  configured selected-repository set replaces authoritative installation inventory, and exact MCP
+  exchanges replace hidden REST response bytes/headers as custody evidence; both differences must
+  remain explicit. Temporary shadow/dual-contract paths have a named cleanup gate, cannot dual-write
+  canonical state and must be removed after identity, semantic, code-graph, recovery and live-soak
+  parity. Historical raw custody, Evidence, migrations, receipts and graph generations remain.
+- Evidence: `docs/plans/fyralis-v1-github-mcp-ingestion-plan.md`, the implemented MCP core and
+  GitHub acceptance tests, and current official GitHub MCP read-only/tool-configuration contracts.
+
+## DEC-20261103-500 — Bind stock GitHub MCP v2.0.2 typed reads to permanent compatibility seams
+
+- Status: implemented provider-free and selected-repository live work/default-code preflight
+  qualified on `feature/mcp-github-ingestion`; final PR-overlay/shadow/cutover gate pending.
+- Context: official v2.0.2 produces typed structured content only under modern MCP protocol
+  `2026-07-28`. Its issue/PR DTOs omit REST database IDs, review-comment DTOs omit numeric actor and
+  comment IDs, PR DTOs omit exact blob relationships, and files at or above one MiB are returned as
+  links rather than embedded bytes.
+- Decision: pin the official v2.0.2 OCI index, use modern discovery, enable exactly eight read tools
+  and reject catalog/schema drift. Use `repository_id:number` for new issue/PR identity, but resolve
+  permanent native aliases before normalization so existing biographies keep their original keys.
+  Derive inline-comment IDs only from GitHub discussion permalinks and actor IDs only through exact
+  `search_users` support calls retained in the same raw bundle. Rebuild code from a complete
+  commit-pinned nonrecursive tree walk, verify every selected byte against Git blob SHA, explicitly
+  read sub-one-MiB files through the file tool and larger files through the official exact-commit
+  MCP repository resource, account for symlink/submodule exclusions, and derive PR file blob
+  identities only from exact base/head manifests. Derive the real root-tree SHA from canonical Git
+  tree bytes because v2.0.2 echoes the requested commit in that response field. Bridge the existing overlay BIGINT field with a collision-free local
+  repository/number surrogate rather than pretending it is a provider database ID.
+- Consequences: existing Evidence, custody, structured code graph, overlay selection, retrieval and
+  Think contracts remain unchanged downstream. Actor kind is `unknown` when stock MCP does not
+  expose it; poll absence remains inert. The generic MCP core gains only modern negotiation and an
+  execute-before-custody replay seam—no GitHub semantics. Native work/code acquisition is not
+  removed until live shadow, rollback and soak pass.
+- Evidence: GitHub MCP fixture and drift tests, exact tree/file and PR-context tests, all focused
+  GitHub regressions, strict mypy/Ruff, clean 94-migration replay and database-backed GitHub code/
+  overlay tests. Live-only claims remain TODO-20261103-102.

@@ -170,7 +170,7 @@ def test_built_runtime_inspection_must_match_the_release_policy() -> None:
         "target_platform": "linux/amd64",
         "image_repository": "ghcr.io/fyralisinc/fyralis",
         "commands": list(APPROVED_COMMANDS),
-        "migration_count": 89,
+        "migration_count": 94,
         "migration_set_digest": load_migration_bundle().migration_set_digest,
         "release_policy_digest": hashlib.sha256(
             (ROOT / "deploy" / "release" / "policy.json").read_bytes()

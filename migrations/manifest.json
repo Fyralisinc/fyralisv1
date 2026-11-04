@@ -11,7 +11,8 @@
         "evidence/006_document_indexes.sql",
         "evidence/007_document_integrity.sql",
         "evidence/008_ingestion_route_readiness.sql",
-        "evidence/009_document_revision_attributes.sql"
+        "evidence/009_document_revision_attributes.sql",
+        "evidence/010_slack_thread_projection.sql"
       ]
     },
     {
@@ -54,7 +55,9 @@
         "connector_runtime/011_google_drive_post_promotion_authority_version.sql",
         "connector_runtime/012_gmail_mailbox_state.sql",
         "connector_runtime/013_google_calendar_lifecycle.sql",
-        "connector_runtime/014_telegram_lifecycle.sql"
+        "connector_runtime/014_telegram_lifecycle.sql",
+        "connector_runtime/015_slack_mcp_observations.sql",
+        "connector_runtime/016_github_mcp_ingestion.sql"
       ]
     },
     {
@@ -136,7 +139,9 @@
         "security/005_google_drive_post_promotion_work_rls.sql",
         "security/006_gmail_mailbox_state_rls.sql",
         "security/007_google_calendar_lifecycle_rls.sql",
-        "security/008_telegram_lifecycle_rls.sql"
+        "security/008_telegram_lifecycle_rls.sql",
+        "security/009_slack_mcp_projection_rls.sql",
+        "security/010_github_mcp_ingestion_rls.sql"
       ]
     }
   ]

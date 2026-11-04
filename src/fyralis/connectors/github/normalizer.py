@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, cast
@@ -42,6 +43,7 @@ from .types import (
     GitHubActorKindV1,
     GitHubActorReferenceV1,
     GitHubInstallationAuthorityV1,
+    GitHubMcpIdentityAliasV1,
     GitHubPrimaryRepositoryClaimV1,
     GitHubRepositoryRelationshipV1,
     GitHubResourceKindV1,
@@ -66,6 +68,16 @@ _PREFIX = {
     GitHubResourceKindV1.PULL_REQUEST_REVIEW: "pull-review",
     GitHubResourceKindV1.PULL_REQUEST_REVIEW_COMMENT: "pull-review-comment",
 }
+_MCP_WORK_COLLECTIONS = frozenset(
+    {
+        GitHubCollectionV1.MCP_ISSUES,
+        GitHubCollectionV1.MCP_OPEN_ISSUES,
+        GitHubCollectionV1.MCP_CLOSED_ISSUES,
+        GitHubCollectionV1.MCP_PULL_REQUESTS,
+        GitHubCollectionV1.MCP_OPEN_PULL_REQUESTS,
+        GitHubCollectionV1.MCP_CLOSED_PULL_REQUESTS,
+    }
+)
 
 
 def github_capture_configuration_digest_v1(authority: GitHubInstallationAuthorityV1) -> str:
@@ -204,9 +216,7 @@ def normalize_github_capture_v1(
                 continue
             records_by_revision[key] = (record, _trial_lineage(receipt))
     records = list(records_by_revision.values())
-    records.sort(
-        key=lambda pair: (_ORDER[pair[0].resource_kind], int(pair[0].provider_resource_id))
-    )
+    records.sort(key=lambda pair: (_ORDER[pair[0].resource_kind], pair[0].provider_resource_id))
     return tuple(
         output
         for record, lineage in records
@@ -222,6 +232,8 @@ def normalize_github_resource_page_v1(
     authority: TrustedGitHubAuthorityV1,
     producer_versions: ProducerVersionsV1,
     normalized_at: datetime,
+    mcp_repositories: Mapping[int, tuple[str, str]] | None = None,
+    mcp_identity_aliases: tuple[GitHubMcpIdentityAliasV1, ...] = (),
 ) -> tuple[NormalizationOutputV1, ...]:
     """Normalize one resource-bound GitHub V2 page without provider or database access."""
 
@@ -231,6 +243,38 @@ def normalize_github_resource_page_v1(
     repository_id, collection, parent = _parse_governed_resource(message)
     if repository_id not in authority.allowed_repository_ids:
         raise ValueError("GitHub resource context is outside trusted authority")
+    semantic_page = raw_page
+    if message.ingress_kind == "mcp_tool_call":
+        from .mcp_ingestion import (
+            github_mcp_exchange_and_actor_ids_v1,
+            github_mcp_native_page_v1,
+        )
+
+        if mcp_repositories is None or repository_id not in mcp_repositories:
+            raise ValueError("GitHub MCP replay requires the selected repository binding")
+        exchange, actor_ids = github_mcp_exchange_and_actor_ids_v1(raw_page)
+        installation = authority.installation
+        if (
+            exchange.tenant_id != installation.tenant_id
+            or exchange.source_instance_id != installation.source_instance_id
+            or exchange.connector_installation_id != installation.connector_installation_id
+            or exchange.installation_generation != installation.installation_generation
+            or exchange.resource_kind != message.resource_kind
+            or exchange.resource_id != message.resource_id
+        ):
+            raise ValueError("GitHub MCP exchange authority does not match raw custody")
+        owner, repository = mcp_repositories[repository_id]
+        semantic_page = github_mcp_native_page_v1(
+            exchange,
+            repository_id=repository_id,
+            owner=owner,
+            repository=repository,
+            collection=collection,
+            parent_number=parent,
+            actor_ids_by_login=actor_ids,
+        )
+    elif message.ingress_kind != "github_poll":
+        raise ValueError("unsupported GitHub raw ingress kind")
     lineage = _RawLineageInput(
         raw_object_key=message.object_key,
         raw_digest=message.object_content_digest,
@@ -241,8 +285,13 @@ def normalize_github_resource_page_v1(
         delivery_id=f"{delivery.stream_name}:{delivery.partition}:{delivery.offset}",
     )
     records: dict[tuple[str, str], GitHubWorkRecordV1] = {}
-    for item in _array_json(raw_page):
-        record = _work_record(item, repository_id, collection, parent)
+    aliases: dict[tuple[int, str, int], int] = {}
+    for alias in mcp_identity_aliases:
+        if alias.lookup_key in aliases:
+            raise ValueError("GitHub MCP identity alias is duplicated")
+        aliases[alias.lookup_key] = alias.native_provider_resource_id
+    for item in _array_json(semantic_page):
+        record = _work_record(item, repository_id, collection, parent, aliases=aliases)
         key = (record.source_item_key, record.revision_key)
         previous = records.get(key)
         if previous is not None and previous != record:
@@ -250,7 +299,7 @@ def normalize_github_resource_page_v1(
         records[key] = record
     ordered = sorted(
         records.values(),
-        key=lambda record: (_ORDER[record.resource_kind], int(record.provider_resource_id)),
+        key=lambda record: (_ORDER[record.resource_kind], record.provider_resource_id),
     )
     return tuple(
         output
@@ -462,17 +511,32 @@ def _provider_fact_projection(
 
 
 def _work_record(
-    item: dict[str, object], repository: int, collection: GitHubCollectionV1, parent: int | None
+    item: dict[str, object],
+    repository: int,
+    collection: GitHubCollectionV1,
+    parent: int | None,
+    *,
+    aliases: Mapping[tuple[int, str, int], int] | None = None,
 ) -> GitHubWorkRecordV1:
-    resource_id = _positive(item.get("id"), "resource ID")
     actor = _actor(item.get("user"))
     attributes: tuple[tuple[str, str], ...]
-    if collection in {
-        GitHubCollectionV1.WORK_ITEMS,
-        GitHubCollectionV1.OPEN_WORK_ITEMS,
-        GitHubCollectionV1.CLOSED_WORK_ITEMS,
-    }:
+    if (
+        collection
+        in {
+            GitHubCollectionV1.WORK_ITEMS,
+            GitHubCollectionV1.OPEN_WORK_ITEMS,
+            GitHubCollectionV1.CLOSED_WORK_ITEMS,
+        }
+        | _MCP_WORK_COLLECTIONS
+    ):
         number = _positive(item.get("number"), "work item number")
+        mcp_identity = item.get("_fyralis_mcp_identity")
+        if mcp_identity is None:
+            resource_identity = str(_positive(item.get("id"), "resource ID"))
+        elif mcp_identity == f"{repository}:{number}":
+            resource_identity = str(mcp_identity)
+        else:
+            raise ValueError("GitHub MCP work identity does not match repository and number")
         title = _text(item.get("title"), "work item title")
         state = _text(item.get("state"), "work item state").casefold()
         body = _nullable(item.get("body"), "work item body")
@@ -481,6 +545,11 @@ def _work_record(
         updated = _timestamp(item.get("updated_at"), "work item updated time")
         pull = type(item.get("pull_request")) is dict
         kind = GitHubResourceKindV1.PULL_REQUEST if pull else GitHubResourceKindV1.ISSUE
+        if mcp_identity is not None:
+            alias_kind = "pull_request" if pull else "issue"
+            native_identity = (aliases or {}).get((repository, alias_kind, number))
+            if native_identity is not None:
+                resource_identity = str(native_identity)
         relationship = (
             GitHubRepositoryRelationshipV1.PR_TARGETS_REPOSITORY
             if pull
@@ -501,6 +570,7 @@ def _work_record(
         )
         locator = f"github:repository:{repository}:{'pull' if pull else 'issue'}:{number}"
     elif collection is GitHubCollectionV1.ISSUE_COMMENTS:
+        resource_identity = str(_positive(item.get("id"), "resource ID"))
         number = _locator_number(item.get("issue_url"), "issue URL")
         if parent is not None and parent != number:
             raise ValueError("GitHub issue comment does not match its custody parent")
@@ -511,8 +581,9 @@ def _work_record(
         relationship = GitHubRepositoryRelationshipV1.COMMENT_BELONGS_TO_REPOSITORY
         content = _render(f"Issue comment on #{number}", repository, actor, (), "Comment", body)
         attributes = (("github_parent_number", str(number)),)
-        locator = f"github:repository:{repository}:issue-comment:{resource_id}"
+        locator = f"github:repository:{repository}:issue-comment:{resource_identity}"
     elif collection is GitHubCollectionV1.REVIEW_COMMENTS:
+        resource_identity = str(_positive(item.get("id"), "resource ID"))
         number = _locator_number(item.get("pull_request_url"), "pull request URL")
         if parent is not None and parent != number:
             raise ValueError("GitHub review comment does not match its custody parent")
@@ -536,8 +607,9 @@ def _work_record(
             ("github_parent_number", str(number)),
             ("github_path", path),
         )
-        locator = f"github:repository:{repository}:review-comment:{resource_id}"
+        locator = f"github:repository:{repository}:review-comment:{resource_identity}"
     else:
+        resource_identity = str(_positive(item.get("id"), "resource ID"))
         if parent is None:
             raise ValueError("GitHub pull review requires its parent pull number")
         body = _nullable(item.get("body"), "pull review body")
@@ -560,13 +632,13 @@ def _work_record(
             ("github_parent_number", str(parent)),
             ("github_review_state", state),
         )
-        locator = f"github:repository:{repository}:pull-review:{resource_id}"
+        locator = f"github:repository:{repository}:pull-review:{resource_identity}"
     revision = updated.astimezone(UTC).isoformat(timespec="microseconds")
     return GitHubWorkRecordV1(
         resource_kind=kind,
         record_mode=GitHubWorkRecordModeV1.MUTABLE_SNAPSHOT,
-        provider_resource_id=str(resource_id),
-        source_item_key=_source_key(kind, resource_id),
+        provider_resource_id=resource_identity,
+        source_item_key=_source_key(kind, resource_identity),
         repository_id=repository,
         revision_key=revision,
         semantic_content=unicodedata.normalize("NFC", content),
@@ -603,7 +675,10 @@ def _render(
     )
 
 
-def _source_key(kind: GitHubResourceKindV1, value: int) -> str:
+def _source_key(kind: GitHubResourceKindV1, value: str) -> str:
+    if kind in {GitHubResourceKindV1.ISSUE, GitHubResourceKindV1.PULL_REQUEST} and ":" in value:
+        repository, number = value.split(":", 1)
+        return f"{_PREFIX[kind]}-v2/{repository}/{number}"
     return f"{_PREFIX[kind]}/{value}"
 
 

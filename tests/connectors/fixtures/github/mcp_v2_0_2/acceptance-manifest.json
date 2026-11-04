@@ -1,0 +1,56 @@
+{
+  "schema_version": "github-mcp-acceptance-manifest-v1",
+  "official_server": {
+    "release": "v2.0.2",
+    "source_commit": "eb47a99",
+    "oci_index_digest": "sha256:ffced0d76e77428532a2ced185516992d77fd146d69eec2f244e6237d1a97796",
+    "protocol": "2026-07-28",
+    "read_only_tools": [
+      "get_commit",
+      "get_file_contents",
+      "get_repository_tree",
+      "issue_read",
+      "list_issues",
+      "list_pull_requests",
+      "pull_request_read",
+      "search_users"
+    ]
+  },
+  "provider_free_proof": {
+    "AC-GHM-001..005": ["test_mcp_ingestion_pipeline.py", "test_github_mcp_ingestion.py"],
+    "AC-GHM-006..012": ["test_github_mcp_ingestion.py", "test_github_governed_acquisition.py"],
+    "AC-GHM-013..018": ["test_github_mcp_ingestion.py", "test_github_normalization_adapter.py"],
+    "AC-GHM-019..022": ["test_mcp_ingestion_pipeline.py", "test_github_mcp_ingestion.py"],
+    "AC-GHM-023..030": ["test_github_mcp_code.py", "test_github_code_custody.py", "test_code_index_service.py"],
+    "AC-GHM-031..036": ["test_github_mcp_pull_context.py", "test_code_pull_overlays.py"],
+    "AC-GHM-037..041": ["test_code_retrieval.py", "test_code_pull_overlays.py"],
+    "AC-GHM-042..045": ["test_migration_bundle.py", "test_database_access_contract.py", "live-shadow-required"]
+  },
+  "qualified_shapes": [
+    "typed issue and pull pages",
+    "issue and pull conversation comments",
+    "submitted reviews",
+    "inline review threads with permalink identity",
+    "exact commit and complete nonrecursive trees",
+    "embedded file resource bytes below one MiB",
+    "pull detail and changed-file pages"
+  ],
+  "negative_shapes": [
+    "missing structuredContent",
+    "catalog or repository mismatch",
+    "ambiguous actor resolution",
+    "missing review permalink identity",
+    "truncated tree",
+    "tree/file blob mismatch",
+    "incomplete pull file coverage",
+    "stale authority"
+  ],
+  "live_only_gates": [
+    "selected-repository token and read-only server proof",
+    "official catalog digest freeze",
+    "bounded native/MCP semantic and identity shadow",
+    "exact live code byte and graph comparison",
+    "rollback rehearsal and approved soak",
+    "native runtime cleanup after owner approval"
+  ]
+}

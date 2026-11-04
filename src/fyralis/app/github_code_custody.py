@@ -41,6 +41,24 @@ class GitHubCodeSourceReceiptV1(Contract):
     upstream_custody_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+def github_mcp_code_source_receipt_v1(value: object) -> GitHubCodeSourceReceiptV1:
+    """Adapt the qualified MCP source receipt into the existing custody contract."""
+    from fyralis.connectors import GitHubMcpCodeSourceReceiptV1
+
+    if not isinstance(value, GitHubMcpCodeSourceReceiptV1):
+        raise TypeError("GitHub MCP code source receipt has the wrong contract")
+    receipt = GitHubMcpCodeSourceReceiptV1.model_validate(
+        value.model_dump(mode="python"), strict=True
+    )
+    return GitHubCodeSourceReceiptV1(
+        installation_generation=receipt.installation_generation,
+        provider_repository_id=receipt.provider_repository_id,
+        repository_commit_sha=receipt.repository_commit_sha,
+        workspace_tree_digest=receipt.workspace_tree_digest,
+        upstream_custody_digest=receipt.upstream_custody_digest,
+    )
+
+
 class GitHubCodeSnapshotCustodyV1:
     """Seal an exact local Git tree into immutable, generation-bound S3 custody."""
 

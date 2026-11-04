@@ -25,15 +25,14 @@ class McpInstallationAuthorityV1(Contract):
     connector_installation_id: NonBlank
     installation_generation: PositiveInteger
     source_type: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
+    protocol_mode: Literal["legacy", "modern"] = "legacy"
     server_url: NonBlank
     credential_reference: Annotated[str, Field(pattern=r"^secret://[^\s]{1,500}$")]
     allowed_tool_names: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
     expected_tool_catalog_digest: Sha256Hex | None = None
-    max_result_bytes: Annotated[int, Field(ge=1024, le=67_108_864)] = 8_388_608
+    max_result_bytes: Annotated[int, Field(ge=1024, le=268_435_456)] = 8_388_608
 
-    @field_validator(
-        "tenant_id", "source_instance_id", "connector_installation_id", "source_type"
-    )
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "source_type")
     @classmethod
     def normalize_identity(cls, value: str) -> str:
         normalized = unicodedata.normalize("NFC", value)

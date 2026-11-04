@@ -8,6 +8,7 @@ from fyralis.connectors.mcp.types import (
     McpIngestionReceiptV1,
     McpInstallationAuthorityV1,
     McpToolCallPlanV1,
+    McpToolDefinitionV1,
 )
 from fyralis.connectors.runtime import (
     RawBroker,
@@ -32,6 +33,90 @@ async def capture_mcp_tool_call_v1(
     objects: RawObjectStore,
     broker: RawBroker,
 ) -> McpIngestionReceiptV1:
+    exchange = await execute_mcp_tool_call_v1(authority, plan, client)
+    return capture_mcp_exchange_v1(authority, plan, exchange, objects=objects, broker=broker)
+
+
+def capture_mcp_exchange_v1(
+    authority: McpInstallationAuthorityV1,
+    plan: McpToolCallPlanV1,
+    exchange: McpCapturedExchangeV1,
+    *,
+    objects: RawObjectStore,
+    broker: RawBroker,
+) -> McpIngestionReceiptV1:
+    """Assign raw custody to an already executed and fully qualified logical exchange."""
+    expected_authority = (
+        authority.tenant_id,
+        authority.source_instance_id,
+        authority.connector_installation_id,
+        authority.installation_generation,
+        authority.source_type,
+        authority.server_url,
+    )
+    exchange_authority = (
+        exchange.tenant_id,
+        exchange.source_instance_id,
+        exchange.connector_installation_id,
+        exchange.installation_generation,
+        exchange.source_type,
+        exchange.server_url,
+    )
+    if expected_authority != exchange_authority:
+        raise McpIngestionError("MCP exchange authority changed before custody")
+    if (
+        exchange.resource_kind != plan.resource_kind
+        or exchange.resource_id != plan.resource_id
+        or exchange.tool_definition.name != plan.tool_name
+        or exchange.arguments != plan.arguments
+        or exchange.observed_at != plan.observed_at
+    ):
+        raise McpIngestionError("MCP exchange does not match its custody plan")
+    if (
+        authority.expected_tool_catalog_digest is not None
+        and exchange.tool_catalog_digest != authority.expected_tool_catalog_digest
+    ):
+        raise McpIngestionError("MCP exchange catalog changed before custody")
+    raw = exchange.serialize()
+    command = RawCaptureCommandV2(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        capture_id=plan.capture_id,
+        ingress_kind="mcp_tool_call",
+        resource_kind=plan.resource_kind,
+        resource_id=plan.resource_id,
+        stream_name=plan.raw_stream_name,
+    )
+    custody = capture_raw_page_v2(
+        command,
+        _CapturedPage(authority.installation_generation, raw),
+        objects=objects,
+        broker=broker,
+    )
+    return McpIngestionReceiptV1(
+        capture_id=plan.capture_id,
+        resource_kind=plan.resource_kind,
+        resource_id=plan.resource_id,
+        tool_name=plan.tool_name,
+        catalog_digest=exchange.tool_catalog_digest,
+        exchange_digest=hashlib.sha256(raw).hexdigest(),
+        observed_at=plan.observed_at,
+        custody=custody,
+    )
+
+
+async def execute_mcp_tool_call_v1(
+    authority: McpInstallationAuthorityV1,
+    plan: McpToolCallPlanV1,
+    client: McpProtocolClient,
+) -> McpCapturedExchangeV1:
+    """Execute and validate one logical MCP call without assigning custody.
+
+    Governed source workers use this boundary when their existing cursor-last state machine owns
+    raw custody. Ordinary one-shot ingestion should use ``capture_mcp_tool_call_v1``.
+    """
     if not authority.enabled:
         raise McpIngestionError("MCP installation is disabled")
     if plan.tool_name not in authority.allowed_tool_names:
@@ -71,33 +156,62 @@ async def capture_mcp_tool_call_v1(
         result=execution.result,
         observed_at=plan.observed_at,
     )
-    raw = exchange.serialize()
-    command = RawCaptureCommandV2(
+    return exchange
+
+
+async def execute_mcp_resource_read_v1(
+    authority: McpInstallationAuthorityV1,
+    plan: McpToolCallPlanV1,
+    client: McpProtocolClient,
+) -> McpCapturedExchangeV1:
+    """Execute one exact MCP ``resources/read`` operation in the custody envelope."""
+    if not authority.enabled:
+        raise McpIngestionError("MCP installation is disabled")
+    if plan.tool_name != "resources/read" or set(plan.arguments) != {"uri"}:
+        raise McpIngestionError("MCP resource read plan is malformed")
+    uri = plan.arguments["uri"]
+    if type(uri) is not str or not uri:
+        raise McpIngestionError("MCP resource URI is malformed")
+    if plan.raw_stream_name != f"fyralis.v1.raw.{authority.source_type}":
+        raise McpIngestionError("MCP resource read is assigned to the wrong raw stream")
+
+    execution = await client.read_resource(uri)
+    if (
+        authority.expected_tool_catalog_digest is not None
+        and execution.catalog.digest != authority.expected_tool_catalog_digest
+    ):
+        raise McpIngestionError("MCP tool catalog changed from the approved version")
+    result_bytes = _result_bytes(execution.result)
+    if len(result_bytes) > authority.max_result_bytes:
+        raise McpIngestionError("MCP resource result exceeded the approved byte bound")
+    definition = McpToolDefinitionV1(
+        name="resources/read",
+        description="Read one exact MCP resource URI",
+        input_schema={
+            "type": "object",
+            "properties": {"uri": {"type": "string"}},
+            "required": ["uri"],
+        },
+        output_schema={"type": "object"},
+        annotations={"readOnlyHint": True},
+    )
+    return McpCapturedExchangeV1(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
         connector_installation_id=authority.connector_installation_id,
         installation_generation=authority.installation_generation,
-        capture_id=plan.capture_id,
-        ingress_kind="mcp_tool_call",
+        source_type=authority.source_type,
+        server_url=authority.server_url,
+        protocol_version=execution.catalog.protocol_version,
+        server_name=execution.catalog.server_name,
+        server_version=execution.catalog.server_version,
+        tool_catalog_digest=execution.catalog.digest,
+        tool_definition=definition,
         resource_kind=plan.resource_kind,
         resource_id=plan.resource_id,
-        stream_name=plan.raw_stream_name,
-    )
-    custody = capture_raw_page_v2(
-        command,
-        _CapturedPage(authority.installation_generation, raw),
-        objects=objects,
-        broker=broker,
-    )
-    return McpIngestionReceiptV1(
-        capture_id=plan.capture_id,
-        resource_kind=plan.resource_kind,
-        resource_id=plan.resource_id,
-        tool_name=plan.tool_name,
-        catalog_digest=execution.catalog.digest,
-        exchange_digest=hashlib.sha256(raw).hexdigest(),
+        arguments=plan.arguments,
+        result=execution.result,
         observed_at=plan.observed_at,
-        custody=custody,
     )
 
 

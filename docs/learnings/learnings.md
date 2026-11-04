@@ -7795,3 +7795,58 @@ Future guardrail: share MCP transport, catalog pinning, bounded result handling 
 Keep resource inventory, stable provider identity, normalization, lifecycle and authorization in a
 source-specific adapter. Retain markdown-only results as raw call evidence, but never manufacture a
 provider item key from prose.
+
+## LRN-20261103-INGESTION-188 — Workspace credentials do not justify conversation-class breadth
+
+A single Slack user token can enumerate many resource classes, but operational scalability does not
+require granting all of them. Manual channel IDs do not scale; ingesting DMs merely because the token
+can see them violates source selection before any downstream access check can help.
+
+Future guardrail: inventory the authorized resource classes with a bounded provider query, validate
+every returned kind before content custody and derive private access per resource. Treat OAuth scope
+reduction as a real credential rotation: Slack grants are additive, so revoke the broad token and
+issue a clean one rather than assuming an edited scope list narrows an existing token.
+
+## LRN-20261103-INGESTION-189 — Immutable custody lets parser qualification advance without refetch
+
+A provider result can be semantically unsupported at acquisition time and become usable after its
+exact grammar is qualified. Recalling the provider would change observation time and bytes and can
+lose the evidence that motivated the parser.
+
+Future guardrail: retain the credential-free exchange and its original broker delivery, then replay
+that lineage through a catalog/server-bound parser and the existing semantic path. Require the
+original resource authority separately; raw content must never grant itself public/private access.
+
+## LRN-20261103-INGESTION-190 — MCP catalog capability and application call authority are separate
+
+An additive provider grant can expose many more MCP tools and change the complete catalog digest
+without changing the ingestion use case. Ignoring that drift is unsafe, but treating every catalog
+tool as callable is also unnecessary.
+
+Future guardrail: pin every accepted complete catalog explicitly, then intersect it with a narrow
+installation-owned tool allowlist and resource inventory. Provider capability never expands Fyralis
+action authority automatically; DM/MPIM rejection remains upstream of content custody.
+
+## LRN-20261103-INGESTION-191 — Exact source parity can require reconstruction, not DTO equivalence
+
+A compact MCP DTO may preserve the user-visible issue or pull request while omitting the provider
+database IDs and blob relationships that an existing canonical system used internally. Pretending
+the DTO is equivalent either duplicates biographies or weakens exact code overlays; requiring the
+MCP server to reproduce REST bytes would make stock integration impossible.
+
+Future guardrail: keep the product contract exact at the semantic boundary. Preserve old biography
+keys through explicit permanent aliases, derive missing code relationships only from independently
+verified exact trees, and label local compatibility surrogates as local rather than provider facts.
+Custody the complete set of supporting MCP calls so replay can reproduce the derivation without a
+provider or database.
+
+## LRN-20261103-INGESTION-192 — Verify Git object identity across MCP representations
+
+An MCP tool or resource can be semantically read-only while still changing the byte representation
+needed by an exact code snapshot. The official GitHub server returns large file-tool results as
+resource links, can render `application/octet-stream` resource bytes as text, and echoes a commit
+SHA where a caller might expect the root tree SHA. A client SDK may add a separate large-SSE-event
+ceiling. The reliable boundary is therefore not a tool name or MIME label: retain the logical MCP
+exchange, choose the provider's intended tool/resource representation by size, verify every file
+against its Git blob object SHA, derive tree identities from canonical Git tree bytes, and refuse
+promotion on any mismatch. This preserves exactness without a native REST fallback.
