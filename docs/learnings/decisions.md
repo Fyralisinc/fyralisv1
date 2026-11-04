@@ -14005,3 +14005,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   resource, probe and identity isolation. Database policy contracts plus disposable PostgreSQL
   prove source/Object writes and tenant-filtered Notion reads while Jira, Memory, code retrieval,
   installation mutation and deletion remain denied.
+
+## DEC-20261104-543 — Forward-port MCP acquisition onto V3 without replacing native sources
+
+- Status: accepted for the local convergence branch by the requesting project/change owner on
+  2026-11-04. Provider access, source activation, native-path retirement and production operation
+  remain unapproved.
+- Context: the coworker branch contains useful Slack, GitHub and Notion MCP work but diverged before
+  the current timestamped raw-custody V3 architecture. A direct merge would preserve two custody
+  generations in active code and create nineteen conflicts. The donor also synthesized
+  `structuredContent` inside exact server results and pinned whole catalogs, allowing unrelated
+  server-tool additions to stop ingestion.
+- Decision: forward-port the smallest shared MCP client and each source separately onto current V3.
+  Preserve exact provider results and record JSON parsed from text-only responses as explicitly
+  derived content. Retain complete catalog digests for audit but bind installation authority to a
+  digest of negotiated server identity plus only the selected read-only tool definitions. Keep all
+  native paths active until a later source-specific parity and retirement decision.
+- Consequences: the convergence branch has one current custody architecture, deterministic audit
+  bytes and fail-closed selected capabilities without treating unrelated catalog growth as schema
+  drift. MCP remains an acquisition transport, not a canonical source or model-directed backfill
+  mechanism. Source ports require their own tests and lifecycle accounting before activation.
+- Evidence: fourteen provider-free transport/OAuth tests pass, including V3 custody/idempotence,
+  exact-versus-derived separation, selected-profile drift, modern/legacy negotiation, resource
+  reads, byte bounds and malformed OAuth metadata. Affected Ruff, strict mypy and diff checks pass.

@@ -5,7 +5,15 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-11-03
+- Last updated: 2026-11-04
+- A disabled-by-default shared MCP transport core now exists on the V3 convergence branch. It
+  negotiates legacy/modern Streamable HTTP, discovers paginated tool catalogs, supports bounded
+  tool and resource reads, validates OAuth metadata, binds calls to tenant/source/install generation
+  and places exact exchanges into timestamped raw custody V3. Exact provider results are immutable;
+  JSON recovered from text-only content is stored separately as derived content. Authority pins the
+  selected read-only tool profile, so unrelated catalog additions do not halt a source while a
+  selected schema change fails closed. No source adapter is active yet, and all native source paths
+  remain unchanged.
 - GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
   reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
   replays verified object bytes without refetching. The current normalizer derives `normalized_at`
@@ -26684,3 +26692,33 @@ recovery tests still expect a 99-object migration inventory although the unchang
 contains 103. Affected-file Ruff, strict mypy and `git diff --check` pass. `learnings.md` is
 unchanged because the boundary applies existing isolation lessons rather than adding a reusable
 one.
+
+## 2026-11-04 — The MCP convergence branch gained one V3 transport core
+
+The reusable MCP client, OAuth metadata discovery and custody boundary were forward-ported from the
+coworker branch rather than merged with its older active architecture. Calls are tenant/source/
+installation-generation bound, tool-allowlisted and byte bounded before their exact exchange enters
+timestamped raw custody V3. Both legacy initialization and modern discovery are supported, as are
+exact resource reads needed by source profiles.
+
+The donor behavior that inserted parsed JSON into the provider result was removed. Text-only JSON is
+now explicitly derived alongside the unmodified result. Authority also pins a selected-tool profile
+instead of the entire discovered catalog: changes to unrelated server tools remain auditable but do
+not interrupt an approved source profile.
+
+Lifecycle accounting:
+
+- Added: shared MCP contracts/client/OAuth/custody modules, provider-free tests and an executable
+  transport plan.
+- Modified: the donor custody dependency from V2 to V3; exact/derived result semantics; catalog
+  authority from whole-catalog to selected-profile binding; current-position and decision records.
+- Superseded: only the uncommitted donor V2 transport assumptions on this convergence branch.
+- Preserved: native source acquisition, historical V1/V2 readers, current V3 migrations and
+  receipts, normalized/Evidence contracts, authorization, retrieval, models and Think.
+- Retired or deleted: nothing from an active runtime.
+- No change: source adapters, credentials, provider calls, deployed composition or activation.
+- Remaining: port and qualify Slack, GitHub and Notion one at a time before adding another source.
+
+Fourteen MCP transport/OAuth tests pass. Affected Ruff, strict mypy and `git diff --check` pass.
+`todo.md` is unchanged because no previously agreed deferral changed; `learnings.md` is unchanged
+because this boundary applies existing custody and exact-contract lessons.
