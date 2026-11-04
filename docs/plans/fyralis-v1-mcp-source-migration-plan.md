@@ -150,6 +150,12 @@ and the [2026-07-28 protocol update](https://blog.modelcontextprotocol.io/posts/
 
 ### MCP-1 — One executable Fireflies pilot
 
+Provider-free status (2026-11-04): implemented on V3 custody. The executable core pins the official
+endpoint and three read tools, verifies the principal, custodies every exact exchange before strict
+mapping, reuses the existing Fireflies transcript normalizer and proves offline deterministic
+replay. This is not a live-provider or activation claim; the exact hosted result schema and parity
+gates remain open in `fyralis-v1-fireflies-mcp-ingestion-plan.md`.
+
 - Implement the smallest Streamable HTTP client and one strict Fireflies read-only profile.
 - Run the provider-free mock MCP server through the existing Fireflies typed capture and normalizer.
 - Compare MCP and GraphQL fixtures for transcript/utterance/analysis identity and canonical output.

@@ -29,6 +29,18 @@ from fyralis.connectors.fireflies.governed import (
     fireflies_acquisition_installation_v1,
     fireflies_poll_resource_v1,
 )
+from fyralis.connectors.fireflies.mcp_ingestion import (
+    FirefliesMcpIngestionV1,
+    FirefliesMcpShapeError,
+    fireflies_mcp_native_capture_v1,
+)
+from fyralis.connectors.fireflies.mcp_types import (
+    FIREFLIES_MCP_TOOLS,
+    FirefliesMcpCycleManifestV1,
+    FirefliesMcpInstallationAuthorityV1,
+    FirefliesMcpRunResultV1,
+    FirefliesMcpTranscriptV1,
+)
 from fyralis.connectors.fireflies.normalization import normalize_fireflies_transcript_capture_v1
 from fyralis.connectors.fireflies.types import (
     FirefliesAcquisitionLimitsV1,
@@ -69,6 +81,7 @@ from fyralis.connectors.fireflies.webhooks import (
 )
 
 __all__ = [
+    "FIREFLIES_MCP_TOOLS",
     "FirefliesAccessOrExistenceUnknown",
     "FirefliesAccessPolicyV1",
     "FirefliesAcquisitionError",
@@ -82,6 +95,12 @@ __all__ = [
     "FirefliesHydrationPlanItemV1",
     "FirefliesInstallationConfigV1",
     "FirefliesMalformedResponse",
+    "FirefliesMcpCycleManifestV1",
+    "FirefliesMcpIngestionV1",
+    "FirefliesMcpInstallationAuthorityV1",
+    "FirefliesMcpRunResultV1",
+    "FirefliesMcpShapeError",
+    "FirefliesMcpTranscriptV1",
     "FirefliesMeetingAccessDecisionV1",
     "FirefliesMeetingAttendanceV1",
     "FirefliesMeetingAttendeeV1",
@@ -116,6 +135,7 @@ __all__ = [
     "derive_fireflies_meeting_access_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
+    "fireflies_mcp_native_capture_v1",
     "fireflies_poll_resource_v1",
     "fireflies_transcript_query_digest_v1",
     "fireflies_transcripts_query_digest_v1",

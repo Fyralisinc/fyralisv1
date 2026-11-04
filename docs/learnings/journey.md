@@ -32,6 +32,12 @@ dated journey entries are append-only and preserve what happened, including mist
   disposition for every requested category, preserves exact results and can replay and custody a
   run idempotently. It does not promote MCP observations into canonical Notion Evidence or replace
   the native governed page/data-source/attachment path; live parity and deployment remain open.
+- Fireflies MCP now has a provider-free executable core on V3 custody. It binds the official hosted
+  endpoint and exact three-tool read profile to the existing Fireflies installation generation,
+  verifies the authenticated principal before inventory reads, preserves every exact exchange
+  before parsing and deterministically reuses the existing meeting-dossier normalizer. Coverage is
+  explicitly principal-accessible, the native GraphQL/webhook path remains authoritative and no
+  provider, deployment, Evidence or Think path is activated.
 - GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
   reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
   replays verified object bytes without refetching. The current normalizer derives `normalized_at`
@@ -26893,3 +26899,36 @@ Lifecycle accounting:
 `decisions.md`, `todo.md` and `learnings.md` are unchanged because the implementation decisions,
 explicit source deferrals and reusable lessons were already recorded at their individual
 boundaries.
+
+## 2026-11-04 — Fireflies MCP reaches the provider-free executable core
+
+Tests were written first around the smallest MCP-1 contract. The path now binds one native
+Fireflies installation generation to the official hosted endpoint and exact `get_user`,
+`get_transcripts` and `get_transcript` profile. It verifies the expected principal before listing,
+places every exact exchange in V3 raw custody before interpreting derived structured content,
+exhausts bounded cursors, rejects reference conflicts and converts only a matching full transcript
+through the existing native capture and meeting-dossier normalizer. A custodied transcript
+exchange replays provider-off to the same capture and dossier.
+
+Lifecycle accounting:
+
+- Added: two Fireflies MCP modules, one provider-free contract suite and one source plan.
+- Modified: Fireflies and connector exports, the shared MCP migration status and implementation,
+  decision and deferral records.
+- Superseded, retired or deleted: nothing.
+- Preserved: native GraphQL polling, signed webhook wake-ups, all existing Fireflies semantic,
+  access, Evidence and retrieval behavior, historical custody/migrations and deployed defaults.
+- No change: database schemas, migrations, runtime composition, credentials, provider access,
+  models, routes or Think.
+- Remaining: TODO-20261104-126 owns exact hosted schema, live capability/parity, permission,
+  restart/load and activation evidence. Principal-accessible MCP coverage must not be advertised as
+  team-wide.
+
+The complete affected Fireflies/MCP/architecture/live-runner set passes with eight explicit
+environment skips: six local-PostgreSQL cases, one disposable S3/Kafka case and one opt-in load
+gate. Affected Ruff, strict mypy, contract snapshots and `git diff --check` pass. The broader MCP
+package formatting check remains explicitly non-green because the already-committed shared client
+has two pre-existing line-wrap differences; no Fireflies file is unformatted. No live provider,
+credential, model or Think operation occurred. `learnings.md` is unchanged because this boundary
+applies the already-recorded exact-custody, selected-profile and native-semantic-reuse lessons
+rather than adding a new reusable lesson.

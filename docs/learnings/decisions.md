@@ -14102,3 +14102,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   external PostgreSQL skips. Tests cover identity mismatch, cursor exhaustion, fixed-point fetch,
   rate-limit retry, exact/derived separation, unrelated catalog growth, explicit incomplete
   coverage, offline replay and idempotent V3 custody. Ruff, strict mypy and diff checks pass.
+
+## DEC-20261104-547 — Project Fireflies MCP reads into the existing meeting architecture
+
+- Status: accepted for the provider-free MCP-1 boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live Fireflies access, source activation, native
+  cleanup, model egress and Think remain unapproved.
+- Context: the hosted Fireflies MCP names three read tools that align with principal verification,
+  transcript discovery and full hydration, while Fyralis already has strict transcript identity,
+  revision, dossier, access, Evidence and webhook semantics. A second meeting model would split
+  history, and treating a sanitized MCP result fixture as live provider proof would overclaim.
+- Decision: bind MCP to the same typed Fireflies installation generation and principal-accessible
+  coverage. Permit exactly `get_user`, `get_transcripts` and `get_transcript`; pin their selected
+  profile; custody each exact exchange as V3 before parsing; and project only strict qualified full
+  transcripts into the existing native capture and normalizer. Keep GraphQL polling and signed
+  webhooks intact. Defer hosted-schema, live parity and deployment claims to TODO-20261104-126.
+- Consequences: MCP can provide a familiar Fireflies read/onboarding transport without creating a
+  second canonical source. Provider-free replay is deterministic and malformed or conflicting
+  identity fails closed. The current structured-result fixture is deliberately a qualification
+  contract, not evidence that a live hosted server already matches it.
+- Evidence: focused MCP/Fireflies tests prove principal mismatch before inventory, selected-schema
+  drift, write-tool rejection, generation fencing, exact exchange custody before parsing,
+  discovery/hydration conflict rejection, native-normalizer reuse and provider-off deterministic
+  replay. Ruff and strict mypy pass for the affected implementation.
