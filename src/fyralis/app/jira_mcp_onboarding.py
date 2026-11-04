@@ -19,24 +19,23 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 from pydantic import Field, SecretStr, field_validator
 
 from fyralis.app.trial_onboarding_oauth import TrialOAuthError, TrialSecretStore
-from fyralis.connectors.http import validate_trial_base_url
-from fyralis.connectors.jira.mcp_ingestion import (
+from fyralis.connectors import (
     JIRA_MCP_REQUIRED_TOOLS,
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
     JiraMcpIngestionRunner,
     JiraMcpObservationV1,
     JiraMcpPrincipalV1,
     JiraMcpProjectV1,
     JiraMcpSiteV1,
-)
-from fyralis.connectors.mcp import (
     McpIngestionError,
     McpInstallationAuthorityV1,
     McpOAuthMetadataV1,
     McpRuntimeCredentialV1,
     StreamableHttpMcpClientV1,
     discover_mcp_oauth_metadata_v1,
+    validate_trial_base_url,
 )
-from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 from fyralis.foundation import Clock, Contract, SourceInstanceId, SystemClock, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=2048, pattern=r"\S")]

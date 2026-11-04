@@ -32,6 +32,9 @@ from fyralis.connectors.telegram.lifecycle import (
     telegram_acquisition_installation_v1,
 )
 from fyralis.connectors.telegram.normalization import normalize_telegram_raw_page_v1
+from fyralis.connectors.telegram.official_owner_transport import (
+    TelegramOfficialOwnerProcessTransportV1,
+)
 from fyralis.connectors.telegram.process import (
     ProviderFreeTelegramProcessHandshakeV1,
     ProviderFreeTelegramProcessPinV1,
@@ -133,6 +136,7 @@ __all__ = [
     "TelegramNormalizationError",
     "TelegramNormalizationLimitsV1",
     "TelegramNormalizedMessageV1",
+    "TelegramOfficialOwnerProcessTransportV1",
     "TelegramOnboardingAuthorityV1",
     "TelegramOnboardingClientV1",
     "TelegramOnboardingLimitsV1",

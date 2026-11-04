@@ -6,6 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-04
+- Telegram now has a provider-free one-command loopback onboarding lifecycle over its existing
+  official TDLib owner. QR and phone/code/2FA actions remain inside the private owner process; the
+  operator verifies the exact human account, inventories every visible dialog, selects scope and
+  produces one write-once mode-`0600` installation containing only secret references. DMs require
+  explicit consent, secret chats remain unsupported, non-private dialogs require an audience and
+  current-terms acknowledgement is explicit. The status API redacts the ephemeral login link. No
+  MCP facade, provider access, real persisted session, acquisition activation, model or Think route
+  was added; those remain separate live gates.
 - AWS MCP now has a provider-free V2 broad-read boundary for the current managed server. The
   removed `aws___call_aws`/selected-CloudFormation V1 path is gone. V2 binds explicit SigV4 proxy
   profiles to accounts, discovers every enabled region and runs only source-generated scripts for
@@ -27380,3 +27388,39 @@ fabricating provider identity. The affected MCP/source/architecture set passes 1
 explicit local-PostgreSQL skip. Strict mypy passes across all 417 source files; affected Ruff lint
 and format plus `git diff --check` pass. No live provider, credential, model or Think operation
 occurred.
+
+### 2026-11-04 — Telegram native onboarding joined the common operator experience
+
+The merged MCP connector work did not make MCP a valid Telegram acquisition protocol: hosted MCP
+cannot provide Telegram's full user-account history/session semantics, and a bot would reintroduce
+chat-by-chat invitations. The smallest missing product boundary was instead an application-level
+lifecycle over the already qualified native TDLib owner.
+
+Tests were written first for QR redaction, phone/code/2FA state gating, exact human-account binding,
+complete dialog pagination, duplicate rejection, default bulk selection, explicit DM consent,
+secret-chat exclusion, required non-private audiences, terms acknowledgement and protected
+write-once output. The implementation adds a provider-neutral operator experience without changing
+the provider boundary: `fyralis telegram-onboarding` starts only on loopback, owns the pinned TDLib
+process, exposes a no-cache browser workflow and closes the process on shutdown.
+
+Lifecycle accounting:
+
+- Added: Telegram application onboarding service, loopback HTTP UI, live composition helper,
+  one-command CLI, provider-free tests and updated operator documentation.
+- Modified: the CLI command surface, connector public exports/snapshot, Telegram plan/runbook and
+  implementation records. The merged Jira onboarding imports were also redirected from connector
+  internals to the existing public boundary; Jira behavior did not change.
+- Superseded: manual assembly of owner commands and installation JSON as the primary tester path;
+  the low-level owner remains a diagnostic/runtime primitive.
+- Retired or deleted: nothing. No mock or historical fixture was removed.
+- Preserved: TDLib pin/session/owner, raw custody, normalization, Evidence/access/lifecycle,
+  migrations, schemas, MCP connectors, retrieval and Think.
+- No change: provider credentials or calls, real session persistence/restart proof, Kafka/S3 worker
+  deployment, database state, routes, semantic/vector indexes, model egress and Think.
+- Remaining: TODO-20261104-139 owns the exact live test-account onboarding/session qualification;
+  company content and model use remain TG-company-live/TG-think gates.
+
+The combined Telegram regression, merged Jira onboarding, architecture, public-contract and release
+selection passes with only eleven existing provider/native-environment skips. Changed-source Ruff
+lint and format, strict mypy, the standalone contract checker and `git diff --check` also pass. No
+provider, credential, company-data, database, model or Think operation occurred.

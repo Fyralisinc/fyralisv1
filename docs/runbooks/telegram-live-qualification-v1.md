@@ -25,12 +25,37 @@ dialogs and writes protected local qualification artifacts.
 3. Create three secret values outside the repository: API ID, API hash and a high-entropy database
    encryption key. Expose them only through the environment variable names recorded in the
    configuration.
-4. Use `scripts/run_telegram_tdlib_owner.py` once with an onboarding authority to complete QR or
-   phone/code/2FA authorization and inventory dialogs. Keep its session root private and persistent.
-5. Review one bulk dialog selection, exclude secret chats, record DM consent explicitly, assign an
-   audience to every selected non-private dialog and write the finalized enabled installation.
+4. Write one mode-`0600` `TelegramOnboardingAuthorityV1` JSON file containing tenant/source/install
+   generation, owner principal and the three environment-variable references. It contains no
+   secret values.
+5. Run the loopback onboarding command below. Keep its session root private and persistent.
 
-The finalized installation is a mode-`0600` JSON serialization of
+## One-command onboarding
+
+Expose the three referenced secrets only to the process, then start the local operator page:
+
+```bash
+PYTHONPATH=src:. .venv/bin/fyralis telegram-onboarding \
+  --authority /home/operator/fyralis-telegram/telegram-authority.json \
+  --library /home/operator/fyralis-telegram/runtime/libtdjson.so \
+  --native-pin deploy/telegram/tdlib/native-pin-linux-amd64.json \
+  --session-root /home/operator/fyralis-telegram/session \
+  --output /home/operator/fyralis-telegram/telegram-installation.json \
+  --application-version fyralis-v1-qualification
+```
+
+Open `http://127.0.0.1:8789`, connect with QR or phone/code/2FA, review the exact human account and
+visible dialog inventory, then select chats. Groups, supergroups, channels and archived chats are
+selected by default; DMs are off until explicitly authorized and secret chats cannot be selected.
+Every selected non-private dialog requires an audience principal. Activation also requires an
+explicit acknowledgement of current Telegram terms/participant authority.
+
+The browser status endpoint redacts the ephemeral QR login link. The no-cache operator page exposes
+that link only while Telegram is waiting for QR authorization. The output is created mode `0600`,
+contains only secret references and cannot overwrite different bytes. A changed account, scope or
+generation therefore requires a new reviewed output path.
+
+The resulting installation is a mode-`0600` JSON serialization of
 `TelegramInstallationConfigV1`. It contains references such as:
 
 ```json
