@@ -6,6 +6,25 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-03
+- Notion hosted-MCP ingestion is implemented and Free/base live-qualified on the isolated
+  `feature/notion-mcp-ingestion` branch. Both dedicated-member OAuth and workspace-token profiles
+  are executable: the OAuth path delegates protected-resource discovery, dynamic registration,
+  PKCE and refresh to the MCP SDK while an AES-GCM vault supports credential rotation; the token
+  path resolves only a secret reference and requires approved seeds. Exact workspace/principal and
+  catalog checks precede content. Sidebar cursors, recursive Notion references, omitted blocks and
+  opening/closing snapshots reach a bounded fixed point; disclosed block references remain
+  explicitly unresolved because the live fetch tool does not accept block IDs; long-tail surfaces remain typed source
+  observations with all-15 coverage dispositions. Safe row continuation is inventoried twice,
+  connected results remain source-separated, temporary URLs do not alter semantic digests, rate
+  retries keep observation identity, and credential-free calls have idempotent raw custody plus
+  exact offline replay. A personal Free workspace OAuth run qualified MCP 1.2.0 with 69 catalog
+  tools and the 26-tool read-only Fyralis authority: 445 credential-free exchanges produced 126
+  snapshots, 138 resources and 40 auxiliary observations, and offline replay reproduced manifest
+  digest `03de3104eaa8ae52a4690edf49aae75f9570dd8e09a49a21b46b1c18e09abcf3`.
+  Sidebar coverage is bounded-complete; identity is complete; other exercised categories remain
+  honestly incomplete where the Free workspace, live schemas or block-fetch boundary cannot prove
+  enumeration. Paid surfaces, real file bytes and workspace-token qualification remain
+  TODO-20261103-103; native Notion is deliberately unchanged.
 - GitHub stock-MCP ingestion is implemented provider-free on `feature/mcp-github-ingestion` without
   changing its downstream Evidence, code-index, overlay or retrieval product. Official
   `github-mcp-server` v2.0.2 is OCI-digest pinned, loopback/read-only and restricted to eight read
@@ -24810,3 +24829,94 @@ Lifecycle accounting:
 
 Evidence is bounded to the selected repository and observed window. See
 `docs/reports/github-mcp-live-preflight-20261103.md`.
+
+## 2026-11-03 — Notion hosted-MCP ingestion reaches its provider-free live handoff
+
+The Notion research plan was isolated from the dirty GitHub worktree onto
+`feature/notion-mcp-ingestion`. The smallest executable core now binds the official hosted endpoint
+to an exact workspace, dedicated company principal, complete catalog and all-15 category manifest.
+It discovers sidebar roots, follows exact Notion Markdown references and omitted block IDs, fences
+opening/closing snapshots, and retains metadata/content without fabricating native block topology.
+
+Long-tail Notion surfaces are typed observations rather than forced into page Evidence. Their
+collector exhausts qualified cursors, visibly fails completeness when `has_more` has no supported
+continuation, repeats safe row inventories, separates connected-source results and excludes
+temporary file URLs from semantic hashes. Every MCP exchange can enter raw custody idempotently and
+the complete run replays offline with identical manifest and snapshot digests.
+
+OAuth uses the MCP SDK for discovery, DCR, PKCE and refresh; an AES-GCM vault permits rotated token
+and client credentials without serializing them into proof. The workspace-token profile resolves
+only a secret reference and requires explicit seeds. A live CLI and runbook cover catalog discovery,
+pinning, ingestion and offline proof for both profiles.
+
+Lifecycle accounting:
+
+- Added: Notion MCP authority, authentication/vault, discovery, strict result parsing, category
+  coverage, surface observations, replay/custody, live CLI, example configuration and runbook.
+- Modified: the generic Streamable HTTP MCP client only to accept an OAuth auth provider and expose
+  bounded structured rate-limit delays; its existing bearer-token call sites remain compatible.
+- Superseded: mandatory roots only for a future activated OAuth full-discovery installation; token
+  and native profiles still require governed selection.
+- Retired or deleted: nothing.
+- Preserved: native Notion acquisition/normalization, canonical identities, historical migrations,
+  every existing source path and raw custody contracts.
+- No schema/migration change: auxiliary surfaces remain source observations until a separate value
+  gate authorizes projections.
+- Remaining: live catalog/result fixtures, Free/base coverage, paid capability surfaces, real file
+  downloads and workspace-token qualification under TODO-20261103-103. No provider or production
+  activation claim is made.
+
+Validation: the 117-test generic-MCP plus native/MCP Notion regression selection passes (with its
+declared environment skips); Ruff and strict mypy pass. The live runner help and configuration
+validation execute locally. The repository-wide attempt reaches completion but remains red on the
+pre-existing missing evaluation-artifact corpus, stale GitHub public-contract snapshot, absent
+PostgreSQL services and a wheel test that assumes `.venv/bin/uv`; none is caused by or repaired in
+this Notion scope. A real workspace is now the required next evidence and cannot be replaced by
+more synthetic success claims.
+
+## 2026-11-03 — Notion OAuth Free/base live qualification completes on a personal workspace
+
+The user explicitly authorized a personal Notion workspace for test-only qualification. The
+loopback OAuth flow completed after preserving the RFC 9207 `iss` callback parameter and using the
+server's supported initialization mode. Tokens and dynamic client credentials are held only in an
+AES-GCM local vault; the checked configuration and catalog contain no credential material. The
+installation is bound to the exact authorized workspace and user IDs. This evidence does not
+replace the recommended company-controlled principal for a future Alpen production installation.
+
+The live server identified itself as Notion MCP 1.2.0 under protocol 2025-11-25. Its 69-tool
+catalog is pinned by digest, while Fyralis permits only 26 read-only ingestion tools. One live run
+captured 445 calls, 126 opening/closing snapshots, 138 resource references and 40 long-tail
+observations. Credential-free offline replay reproduced the exact manifest digest
+`03de3104eaa8ae52a4690edf49aae75f9570dd8e09a49a21b46b1c18e09abcf3`.
+
+Live shapes required three narrow corrections: current sidebar links use `app.notion.com`; content
+may disclose bare UUIDs, terminal-UUID slugs and brace-wrapped data-source URLs; and
+`notion-query-data-sources` requires its rows request inside `data`. The catalog also demonstrated
+that listed capability is not the same as a successful call on a particular workspace: auxiliary
+tool failures now preserve partial observations and mark that category incomplete instead of
+aborting the page cycle.
+
+The live `notion-fetch` contract accepts pages, databases, data sources and views, but not block
+IDs. Disclosed `unknown_block_ids` are therefore retained as exact unresolved references and make
+the affected page/database coverage incomplete; calling fetch on those IDs would be invalid. The
+Free/base manifest proves complete identity and bounded-complete sidebar enumeration. It does not
+claim complete collaboration, directory, files, rows, meeting notes, search, Skills/Agents,
+history or page/database coverage when the source cannot prove exhaustion.
+
+Lifecycle accounting:
+
+- Added: no schema, migration or active production worker.
+- Modified: persistent-session reuse in the generic MCP client; Notion URL/reference parsing,
+  live row arguments, auxiliary-failure accounting, replay mismatch handling and concise proof
+  output.
+- Superseded: the plan assumption that `unknown_block_ids` could be fetched through
+  `notion-fetch`.
+- Retired or deleted: no native Notion path, historical artifact or compatibility contract.
+- Preserved: native ingestion, all existing migrations and receipts, exact MCP exchanges, the
+  encrypted OAuth vault and the credential-free local proof.
+- Remaining: paid-capability, file-byte and workspace-owned-token live proof plus any approved
+  Alpen production authorization under TODO-20261103-103.
+
+Validation: the focused generic-MCP and native/MCP Notion suite passes with Ruff and strict mypy.
+The local proof contains no access/refresh token, authorization header or PKCE verifier. No Notion
+write tool was authorized or invoked.

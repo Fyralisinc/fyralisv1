@@ -13084,3 +13084,54 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: GitHub MCP fixture and drift tests, exact tree/file and PR-context tests, all focused
   GitHub regressions, strict mypy/Ruff, clean 94-migration replay and database-backed GitHub code/
   overlay tests. Live-only claims remain TODO-20261103-102.
+
+## DEC-20261103-501 — Use a dedicated workspace principal for production full-discovery ingestion
+
+- Status: implemented; personal-workspace OAuth Free/base live qualification complete. Alpen
+  production-principal, paid-capability and workspace-token qualification remain under
+  TODO-20261103-103.
+- Context: Notion user OAuth can expose everything the connected member can access, including the
+  member's Private sidebar, while a workspace-owned MCP token is limited to an admin-selected tool
+  subset and cannot currently enumerate several required surfaces. Connecting an ordinary
+  employee would also risk ingesting that person's unrelated private content.
+- Decision: use a company-controlled dedicated member as the production OAuth principal, bind it
+  to the exact Alpen workspace and principal identity, and define full discovery as every
+  resource discoverable to that principal. Also support workspace-owned MCP tokens as an explicitly
+  reduced-coverage, seed-assisted profile; never label that profile full-workspace ingestion.
+  Treat the dedicated account's Private pages as Alpen data only because Alpen controls the
+  account and its use, not because Notion gives those pages a different privacy type.
+- Consequences: OAuth is the recommended path for the requested 15-category coverage and can be
+  tested on Free for base features, while complete paid-feature qualification needs an eligible
+  Business or Enterprise workspace with Notion AI. Every installation and cycle must report
+  complete, bounded, incomplete, unavailable, plan-required or restricted coverage per category.
+  Search is discovery assistance, not proof of workspace completeness.
+- Evidence: `docs/plans/fyralis-v1-notion-mcp-ingestion-plan.md` and Notion's current hosted MCP,
+  workspace-owned tool allowlist and plan documentation as researched on 2026-11-03, plus the
+  credential-free personal Free-workspace live proof. The personal test principal is qualification
+  evidence only and does not supersede the production decision.
+
+## DEC-20261103-502 — Keep Notion MCP completeness source-specific and manifest-visible
+
+- Status: implemented; personal Free-workspace result shapes and offline replay live-qualified.
+- Context: the hosted MCP catalog spans ordinary Notion pages, bounded sidebar/search surfaces,
+  data-source queries with continuation limitations, temporary file URLs and connected-source
+  results. A successful tool call does not prove exhaustive workspace coverage, and several
+  returned objects do not belong in the existing canonical page contract.
+- Decision: retain exact MCP exchanges in raw custody, reuse canonical page identity only for exact
+  Notion references, and represent directory/collaboration/history/meeting/file/search/Skill/Agent
+  results as typed source observations until a separate projection value gate exists. Require one
+  explicit disposition for all 15 categories. Accept exhaustive rows only after a safe continuation
+  and two identical ordered ID inventories; treat `has_more` without continuation as incomplete.
+  Keep connected-source observations opt-in and source-labelled, and remove temporary file URLs
+  from semantic hashes.
+- Live correction: retain disclosed block IDs as unresolved references. The qualified
+  `notion-fetch` schema cannot fetch blocks, so a nonzero unknown-block count makes that resource
+  incomplete rather than expanding the queue with an invalid call.
+- Consequences: search never stands in for full discovery, partial enumerators cannot create
+  tombstones, token installations remain visibly reduced, and catalog/identity/replay drift fails
+  closed. Live qualification may add exact parsers for observed catalog shapes but cannot weaken
+  these completeness rules. Native Notion remains available until separately approved parity and
+  cleanup.
+- Evidence: Notion MCP contract, surface, authentication, ingestion and offline replay tests,
+  `docs/runbooks/notion-mcp-ingestion.md`, and the 445-exchange personal-workspace live proof whose
+  online and replay manifest digests match.

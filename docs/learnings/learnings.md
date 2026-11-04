@@ -7850,3 +7850,43 @@ ceiling. The reliable boundary is therefore not a tool name or MIME label: retai
 exchange, choose the provider's intended tool/resource representation by size, verify every file
 against its Git blob object SHA, derive tree identities from canonical Git tree bytes, and refuse
 promotion on any mismatch. This preserves exactness without a native REST fallback.
+
+## LRN-20261103-INGESTION-193 — Enumerator success is not completeness without continuation proof
+
+An MCP tool may return valid items together with `has_more=true` while exposing no cursor that the
+current catalog permits a client to send. Treating the successful first page as complete would be
+more dangerous than an explicit failure because downstream absence could then look authoritative.
+
+Future guardrail: derive pagination only from the live catalog and returned continuation facts.
+Exhaust empty pages that still carry cursors, reject repeated cursors, and mark an enumerator
+incomplete whenever the provider declares more data without a qualified continuation. For
+high-value row inventories, repeat the complete ordered stable-ID walk before acceptance.
+
+## LRN-20261103-INGESTION-194 — A catalog-visible read tool may still be unavailable to the connection
+
+The live Notion catalog advertised directory and other read tools that did not successfully execute
+for the authorized personal Free workspace. Treating catalog membership as successful enumeration
+would either abort useful core ingestion or falsely report an empty category as complete.
+
+Future guardrail: use the catalog to constrain legal calls, but derive coverage from each executed
+enumerator and its continuation facts. A failed optional surface retains any already captured
+observations and marks its category incomplete; it does not convert failure into emptiness or erase
+the valid page cycle. Provider errors must remain visible in operational evidence without leaking
+credentials or personal content.
+
+Evidence: the Notion MCP 1.2.0 personal-workspace live proof, auxiliary surface failure handling and
+exact offline replay.
+
+## LRN-20261103-INGESTION-195 — Provider reference disclosure does not imply a fetchable object type
+
+Notion page output can disclose stable unknown-block IDs, but the same live catalog's
+`notion-fetch` tool accepts pages, databases, data sources and views—not blocks. Enqueuing every
+stable-looking reference caused a syntactically valid client strategy to make semantically invalid
+calls.
+
+Future guardrail: qualify traversal edges against the destination tool schema, not the appearance
+of an identifier. Retain unsupported stable references as source evidence and mark traversal
+incomplete; never invent a fetch capability or silently drop the unresolved edge.
+
+Evidence: live Notion fetch schema/result behavior and the fixed-point regression that retains
+unknown block references without invoking fetch on them.

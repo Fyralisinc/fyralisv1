@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from contextlib import AsyncExitStack
+from types import TracebackType
 from typing import Any, Protocol, cast
 
 import httpx2
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+from mcp_types import CallToolResult
 from pydantic import JsonValue
 
 from fyralis.connectors.mcp.types import (
@@ -22,6 +25,14 @@ class McpIngestionError(Exception):
     """A credential-free MCP ingestion failure."""
 
 
+class McpRateLimitError(McpIngestionError):
+    def __init__(self, retry_after_seconds: float) -> None:
+        if retry_after_seconds < 0 or retry_after_seconds > 300:
+            raise ValueError("MCP retry delay must be between zero and 300 seconds")
+        super().__init__("MCP server rate limited the call")
+        self.retry_after_seconds = retry_after_seconds
+
+
 class McpProtocolClient(Protocol):
     async def discover(self) -> McpToolCatalogV1: ...
 
@@ -34,8 +45,9 @@ class StreamableHttpMcpClientV1:
     def __init__(
         self,
         authority: McpInstallationAuthorityV1,
-        credential: McpRuntimeCredentialV1,
+        credential: McpRuntimeCredentialV1 | None = None,
         *,
+        auth: httpx2.Auth | None = None,
         timeout_seconds: float = 30,
         client_factory: Callable[..., httpx2.AsyncClient] = httpx2.AsyncClient,
     ) -> None:
@@ -43,10 +55,16 @@ class StreamableHttpMcpClientV1:
             raise McpIngestionError("MCP installation is disabled")
         if timeout_seconds <= 0 or timeout_seconds > 300:
             raise ValueError("MCP timeout must be between zero and 300 seconds")
+        if (credential is None) == (auth is None):
+            raise ValueError("MCP client requires exactly one credential or OAuth provider")
         self._authority = authority
         self._credential = credential
+        self._auth = auth
         self._timeout_seconds = timeout_seconds
         self._client_factory = client_factory
+        self._connected_stack: AsyncExitStack | None = None
+        self._connected_session: ClientSession | None = None
+        self._connected_catalog: McpToolCatalogV1 | None = None
 
     def __repr__(self) -> str:
         return (
@@ -54,11 +72,54 @@ class StreamableHttpMcpClientV1:
             f"server_url={self._authority.server_url!r}, credential=**********)"
         )
 
+    async def __aenter__(self) -> StreamableHttpMcpClientV1:
+        if self._connected_stack is not None:
+            raise McpIngestionError("MCP client session is already open")
+        stack = AsyncExitStack()
+        try:
+            http_client = await stack.enter_async_context(
+                self._client_factory(**self._client_options())
+            )
+            streams = await stack.enter_async_context(
+                streamable_http_client(
+                    self._authority.server_url,
+                    http_client=http_client,
+                )
+            )
+            session = await stack.enter_async_context(ClientSession(*streams))
+            negotiated = await _negotiate(session, self._authority.protocol_mode)
+            catalog = await _catalog(session, negotiated)
+        except Exception as error:
+            await stack.aclose()
+            retry_after = _retry_after(error)
+            if retry_after is not None:
+                raise McpRateLimitError(retry_after) from error
+            raise McpIngestionError("MCP persistent session setup failed") from error
+        self._connected_stack = stack
+        self._connected_session = session
+        self._connected_catalog = catalog
+        return self
+
+    async def __aexit__(
+        self,
+        exception_type: type[BaseException] | None,
+        exception: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        del exception_type, exception, traceback
+        stack = self._connected_stack
+        self._connected_stack = None
+        self._connected_session = None
+        self._connected_catalog = None
+        if stack is not None:
+            await stack.aclose()
+
     async def discover(self) -> McpToolCatalogV1:
-        headers = {"Authorization": f"Bearer {self._credential.bearer_token.get_secret_value()}"}
+        if self._connected_catalog is not None:
+            return self._connected_catalog
         try:
             async with (
-                self._client_factory(headers=headers, timeout=self._timeout_seconds) as http_client,
+                self._client_factory(**self._client_options()) as http_client,
                 streamable_http_client(
                     self._authority.server_url,
                     http_client=http_client,
@@ -68,13 +129,28 @@ class StreamableHttpMcpClientV1:
                 negotiated = await _negotiate(session, self._authority.protocol_mode)
                 return await _catalog(session, negotiated)
         except Exception as error:
+            retry_after = _retry_after(error)
+            if retry_after is not None:
+                raise McpRateLimitError(retry_after) from error
             raise McpIngestionError("MCP discovery failed") from error
 
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
-        headers = {"Authorization": f"Bearer {self._credential.bearer_token.get_secret_value()}"}
+        if self._connected_session is not None and self._connected_catalog is not None:
+            try:
+                result = await self._connected_session.call_tool(
+                    tool_name,
+                    arguments,
+                    read_timeout_seconds=self._timeout_seconds,
+                )
+            except Exception as error:
+                retry_after = _retry_after(error)
+                if retry_after is not None:
+                    raise McpRateLimitError(retry_after) from error
+                raise McpIngestionError("MCP tool call failed") from error
+            return _execution(self._connected_catalog, result)
         try:
             async with self._client_factory(
-                headers=headers, timeout=self._timeout_seconds
+                **self._client_options()
             ) as http_client:
                 async with (
                     streamable_http_client(
@@ -92,6 +168,9 @@ class StreamableHttpMcpClientV1:
                     params={"name": tool_name, "arguments": arguments},
                 )
         except Exception as error:
+            retry_after = _retry_after(error)
+            if retry_after is not None:
+                raise McpRateLimitError(retry_after) from error
             raise McpIngestionError("MCP discovery or tool call failed") from error
         if type(result.get("content")) is not list:
             raise McpIngestionError("MCP tool did not return a complete result")
@@ -104,10 +183,9 @@ class StreamableHttpMcpClientV1:
         )
 
     async def read_resource(self, uri: str) -> McpExecutionV1:
-        headers = {"Authorization": f"Bearer {self._credential.bearer_token.get_secret_value()}"}
         try:
             async with self._client_factory(
-                headers=headers, timeout=self._timeout_seconds
+                **self._client_options()
             ) as http_client:
                 async with (
                     streamable_http_client(
@@ -125,11 +203,24 @@ class StreamableHttpMcpClientV1:
                     params={"uri": uri},
                 )
         except Exception as error:
+            retry_after = _retry_after(error)
+            if retry_after is not None:
+                raise McpRateLimitError(retry_after) from error
             raise McpIngestionError("MCP discovery or resource read failed") from error
         return McpExecutionV1(
             catalog=catalog,
             result=result,
         )
+
+    def _client_options(self) -> dict[str, object]:
+        options: dict[str, object] = {"timeout": self._timeout_seconds}
+        if self._credential is not None:
+            options["headers"] = {
+                "Authorization": f"Bearer {self._credential.bearer_token.get_secret_value()}"
+            }
+        else:
+            options["auth"] = self._auth
+        return options
 
 
 async def _negotiate(session: ClientSession, mode: str) -> tuple[str, str, str]:
@@ -175,6 +266,17 @@ def _tool_definition(value: object) -> McpToolDefinitionV1:
         input_schema=dumped["inputSchema"],
         output_schema=dumped.get("outputSchema"),
         annotations=annotations,
+    )
+
+
+def _execution(catalog: McpToolCatalogV1, result: object) -> McpExecutionV1:
+    if not isinstance(result, CallToolResult):
+        raise McpIngestionError("MCP tool did not return a complete result")
+    if result.is_error:
+        raise McpIngestionError("MCP tool returned an error result")
+    return McpExecutionV1(
+        catalog=catalog,
+        result=cast(dict[str, JsonValue], result.model_dump(mode="json", by_alias=True)),
     )
 
 
@@ -244,3 +346,19 @@ async def _post_json_rpc_without_sdk_event_limit(
     if type(result) is not dict:
         raise McpIngestionError("MCP request omitted its result")
     return cast(dict[str, JsonValue], result)
+
+
+def _retry_after(error: Exception) -> float | None:
+    current: BaseException | None = error
+    while current is not None:
+        response = getattr(current, "response", None)
+        if response is not None and getattr(response, "status_code", None) == 429:
+            raw = response.headers.get("Retry-After")
+            if raw is None:
+                return 1.0
+            try:
+                return min(float(raw), 300.0)
+            except ValueError:
+                return 1.0
+        current = current.__cause__
+    return None
