@@ -47,6 +47,24 @@ from fyralis.connectors.google_drive.lifecycle import (
     plan_google_drive_change_page_v1,
     resolve_google_drive_membership_v1,
 )
+from fyralis.connectors.google_drive.mcp_ingestion import (
+    GoogleDriveMcpIngestionV1,
+    GoogleDriveMcpShapeError,
+)
+from fyralis.connectors.google_drive.mcp_types import (
+    GOOGLE_DOCS_MCP_TOOLS,
+    GOOGLE_DRIVE_MCP_DRIVE_TOOLS,
+    GOOGLE_PEOPLE_MCP_TOOLS,
+    GOOGLE_SHEETS_MCP_TOOLS,
+    GoogleDriveMcpCycleManifestV1,
+    GoogleDriveMcpFileSnapshotV1,
+    GoogleDriveMcpInstallationAuthorityV1,
+    GoogleDriveMcpLimitsV1,
+    GoogleDriveMcpPrincipalV1,
+    GoogleDriveMcpRunResultV1,
+    GoogleDriveMcpSelectedResourceV1,
+    google_drive_mcp_exchange_digest_v1,
+)
 from fyralis.connectors.google_drive.mixed_adapter import (
     GoogleDriveMixedContentAdaptationV1,
     adapt_google_drive_mixed_content_v1,
@@ -113,6 +131,10 @@ from fyralis.connectors.google_drive.types import (
 )
 
 __all__ = [
+    "GOOGLE_DOCS_MCP_TOOLS",
+    "GOOGLE_DRIVE_MCP_DRIVE_TOOLS",
+    "GOOGLE_PEOPLE_MCP_TOOLS",
+    "GOOGLE_SHEETS_MCP_TOOLS",
     "GoogleDocsStructuralNormalizationV1",
     "GoogleDriveAcquisitionError",
     "GoogleDriveCapturedPageV1",
@@ -144,6 +166,15 @@ __all__ = [
     "GoogleDriveInstallationAuthorityV1",
     "GoogleDriveInventoryCoverageV1",
     "GoogleDriveLifecycleActionV1",
+    "GoogleDriveMcpCycleManifestV1",
+    "GoogleDriveMcpFileSnapshotV1",
+    "GoogleDriveMcpIngestionV1",
+    "GoogleDriveMcpInstallationAuthorityV1",
+    "GoogleDriveMcpLimitsV1",
+    "GoogleDriveMcpPrincipalV1",
+    "GoogleDriveMcpRunResultV1",
+    "GoogleDriveMcpSelectedResourceV1",
+    "GoogleDriveMcpShapeError",
     "GoogleDriveMembershipResolutionV1",
     "GoogleDriveMixedContentAdaptationV1",
     "GoogleDriveMixedContentLimitsV1",
@@ -185,6 +216,7 @@ __all__ = [
     "google_drive_acquisition_installation_v1",
     "google_drive_authority_digest_v1",
     "google_drive_incremental_change_resource_v1",
+    "google_drive_mcp_exchange_digest_v1",
     "google_drive_selected_root_resources_v1",
     "google_drive_stable_inventory_digest_v1",
     "normalize_google_drive_document_custody_v1",

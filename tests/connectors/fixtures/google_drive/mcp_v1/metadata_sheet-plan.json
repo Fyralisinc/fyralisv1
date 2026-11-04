@@ -1,0 +1,10 @@
+{
+  "id": "sheet-plan",
+  "title": "Launch plan",
+  "parentId": "folder-root",
+  "mimeType": "application/vnd.google-apps.spreadsheet",
+  "createdTime": "2026-10-03T00:00:00Z",
+  "modifiedTime": "2026-11-01T07:00:00Z",
+  "owner": "operator@example.invalid",
+  "canAddChildren": false
+}

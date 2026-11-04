@@ -135,6 +135,8 @@ def test_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None
         "gmail",
         "google_calendar",
         "grafana",
+        "hibob",
+        "ashby",
     ):
         forbidden = FIXTURE_SOURCE / "connectors" / provider / "forbidden.py"
         messages = {item.message for item in check_file(forbidden, FIXTURE_SOURCE)}

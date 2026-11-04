@@ -1,0 +1,12 @@
+{
+  "content": {
+    "documentId": "doc-brief",
+    "title": "Architecture brief",
+    "tabs": [
+      {
+        "tabProperties": {"tabId": "t.0"},
+        "documentTab": {"body": {"content": []}}
+      }
+    ]
+  }
+}

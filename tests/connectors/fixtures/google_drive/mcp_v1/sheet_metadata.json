@@ -1,0 +1,20 @@
+{
+  "content": {
+    "spreadsheetId": "sheet-plan",
+    "properties": {
+      "title": "Launch plan",
+      "locale": "en_US",
+      "timeZone": "Asia/Kathmandu"
+    },
+    "sheets": [
+      {
+        "properties": {
+          "sheetId": 1,
+          "title": "Roadmap",
+          "index": 0,
+          "gridProperties": {"rowCount": 100, "columnCount": 10}
+        }
+      }
+    ]
+  }
+}
