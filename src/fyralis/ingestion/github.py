@@ -29,12 +29,12 @@ _SHAPE_BY_RELATIONSHIP = {
     "repository_is_primary_subject": (EvidenceKind.DOCUMENT, r"repository/[1-9][0-9]*"),
     "issue_belongs_to_repository": (
         EvidenceKind.TICKET,
-        r"issue/[1-9][0-9]*(?:/provider-lifecycle)?",
+        r"(?:issue/[1-9][0-9]*|issue-v2/[1-9][0-9]*/[1-9][0-9]*)(?:/provider-lifecycle)?",
     ),
     "comment_belongs_to_repository": (EvidenceKind.MESSAGE, r"issue-comment/[1-9][0-9]*"),
     "pr_targets_repository": (
         EvidenceKind.TICKET,
-        r"pull-request/[1-9][0-9]*(?:/provider-lifecycle)?",
+        r"(?:pull-request/[1-9][0-9]*|pull-request-v2/[1-9][0-9]*/[1-9][0-9]*)(?:/provider-lifecycle)?",
     ),
     "review_belongs_to_repository": (
         EvidenceKind.MESSAGE,

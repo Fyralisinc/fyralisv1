@@ -1,0 +1,42 @@
+{
+  "enabled": false,
+  "tenant_id": "tenant-local",
+  "source_instance_id": "github:local-mcp",
+  "connector_installation_id": "github-local-mcp-installation",
+  "installation_generation": 1,
+  "github_app_id": 0,
+  "provider_installation_id": 0,
+  "provider_account_id": 0,
+  "provider_account_type": "organization",
+  "approved_closed_history_days": 90,
+  "selected_repositories": [
+    {
+      "repository_id": 0,
+      "owner": "REPLACE_WITH_OWNER",
+      "name": "REPLACE_WITH_REPOSITORY",
+      "default_branch": "main"
+    }
+  ],
+  "server": {
+    "image": "ghcr.io/github/github-mcp-server:v2.0.2@sha256:ffced0d76e77428532a2ced185516992d77fd146d69eec2f244e6237d1a97796",
+    "release": "v2.0.2",
+    "source_commit": "eb47a99",
+    "url": "http://127.0.0.1:8082/mcp",
+    "protocol_mode": "modern",
+    "expected_tool_profile_digest": null,
+    "allowed_tools": [
+      "get_commit",
+      "get_file_contents",
+      "get_repository_tree",
+      "issue_read",
+      "list_issues",
+      "list_pull_requests",
+      "pull_request_read",
+      "search_users"
+    ]
+  },
+  "credential_references": {
+    "private_key": "secret://github/local-app-private-key",
+    "mcp_bearer": "secret://github/local-installation-token"
+  }
+}

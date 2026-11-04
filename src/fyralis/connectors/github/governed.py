@@ -51,6 +51,24 @@ class GitHubRawCustody(RawObjectStore, Protocol):
     def read(self, key: str) -> bytes: ...
 
 
+class GitHubGovernedResourceClientV1(Protocol):
+    @property
+    def max_pages(self) -> int: ...
+
+    @property
+    def ingress_kind(self) -> str: ...
+
+    def assert_current_authority(self) -> None: ...
+
+    def fetch(
+        self, resource: AcquisitionResourceV1, *, cursor: str | None
+    ) -> GitHubResourcePageV1: ...
+
+    def replay_semantic_page(
+        self, resource: AcquisitionResourceV1, raw_response: bytes
+    ) -> bytes: ...
+
+
 class GitHubResourcePageV1(Contract):
     installation_generation: int = Field(ge=1)
     resource_kind: NonBlank
@@ -60,6 +78,8 @@ class GitHubResourcePageV1(Contract):
     complete: bool
     raw_response: bytes
     raw_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    ingress_kind: str = "github_poll"
+    semantic_response: bytes | None = None
 
 
 class GitHubResourceClientV1:
@@ -87,6 +107,14 @@ class GitHubResourceClientV1:
     def assert_current_authority(self) -> None:
         _assert_enabled(self._configuration)
         _assert_current_authority(self._configuration.authority, self._current_authority)
+
+    @property
+    def ingress_kind(self) -> str:
+        return "github_poll"
+
+    def replay_semantic_page(self, resource: AcquisitionResourceV1, raw_response: bytes) -> bytes:
+        del resource
+        return raw_response
 
     def fetch(self, resource: AcquisitionResourceV1, *, cursor: str | None) -> GitHubResourcePageV1:
         self.assert_current_authority()
@@ -172,6 +200,7 @@ class GitHubResourceClientV1:
             complete=complete,
             raw_response=raw,
             raw_digest=hashlib.sha256(raw).hexdigest(),
+            semantic_response=raw,
         )
 
 
@@ -179,7 +208,7 @@ class GitHubResourceClientV1:
 class GitHubGovernedAcquisitionWorker:
     state: PostgresAcquisitionState
     installation: AcquisitionInstallationV1
-    client: GitHubResourceClientV1
+    client: GitHubGovernedResourceClientV1
     objects: GitHubRawCustody
     broker: RawBroker
     owner_id: str
@@ -241,7 +270,7 @@ class GitHubGovernedAcquisitionWorker:
                 installation_generation=self.installation.installation_generation,
                 capture_id=capture_id,
                 captured_at=captured_at,
-                ingress_kind="github_poll",
+                ingress_kind=page.ingress_kind,
                 resource_kind=page.resource_kind,
                 resource_id=page.resource_id,
                 stream_name="fyralis.v1.raw.github",
@@ -268,7 +297,9 @@ class GitHubGovernedAcquisitionWorker:
                 )
             if self.after_stage is not None:
                 self.after_stage("custody_recorded")
-            self._register_pull_review_resources(resource, page.raw_response, now=now)
+            self._register_child_resources(
+                resource, page.semantic_response or page.raw_response, now=now
+            )
             self.client.assert_current_authority()
             return self.state.advance_cursor(self.installation, lease, command.capture_id, now=now)
         finally:
@@ -302,11 +333,13 @@ class GitHubGovernedAcquisitionWorker:
                 complete=attempt.cycle_complete,
                 raw_response=raw,
                 raw_digest=attempt.page_digest,
+                ingress_kind=self.client.ingress_kind,
+                semantic_response=self.client.replay_semantic_page(resource, raw),
             ),
             attempt.next_eligible_at,
         )
 
-    def _register_pull_review_resources(
+    def _register_child_resources(
         self, parent: AcquisitionResourceV1, raw_page: bytes, *, now: datetime
     ) -> None:
         repository_id, collection, _ = _parse_resource_id(parent.resource_id)
@@ -314,6 +347,12 @@ class GitHubGovernedAcquisitionWorker:
             GitHubCollectionV1.WORK_ITEMS,
             GitHubCollectionV1.OPEN_WORK_ITEMS,
             GitHubCollectionV1.CLOSED_WORK_ITEMS,
+            GitHubCollectionV1.MCP_ISSUES,
+            GitHubCollectionV1.MCP_OPEN_ISSUES,
+            GitHubCollectionV1.MCP_CLOSED_ISSUES,
+            GitHubCollectionV1.MCP_PULL_REQUESTS,
+            GitHubCollectionV1.MCP_OPEN_PULL_REQUESTS,
+            GitHubCollectionV1.MCP_CLOSED_PULL_REQUESTS,
         }:
             return
         try:
@@ -323,24 +362,36 @@ class GitHubGovernedAcquisitionWorker:
         if type(values) is not list:
             raise GitHubAcquisitionError("GitHub work page changed after validation")
         for value in values:
-            if type(value) is not dict or type(value.get("pull_request")) is not dict:
+            if type(value) is not dict:
                 continue
             number = _positive_integer(value.get("number"), "pull number")
-            self.state.register_resource(
-                AcquisitionResourceV1(
-                    tenant_id=parent.tenant_id,
-                    source_instance_id=parent.source_instance_id,
-                    connector_installation_id=parent.connector_installation_id,
-                    installation_generation=parent.installation_generation,
-                    resource_id=(
-                        f"repository/{repository_id}/"
-                        f"{GitHubCollectionV1.PULL_REVIEWS.value}/{number}"
+            is_mcp = collection.value.startswith("mcp_")
+            is_pull = type(value.get("pull_request")) is dict
+            children: tuple[GitHubCollectionV1, ...]
+            if is_mcp:
+                children = (GitHubCollectionV1.ISSUE_COMMENTS,)
+                if is_pull:
+                    children += (
+                        GitHubCollectionV1.PULL_REVIEWS,
+                        GitHubCollectionV1.REVIEW_COMMENTS,
+                    )
+            elif is_pull:
+                children = (GitHubCollectionV1.PULL_REVIEWS,)
+            else:
+                children = ()
+            for child in children:
+                self.state.register_resource(
+                    AcquisitionResourceV1(
+                        tenant_id=parent.tenant_id,
+                        source_instance_id=parent.source_instance_id,
+                        connector_installation_id=parent.connector_installation_id,
+                        installation_generation=parent.installation_generation,
+                        resource_id=f"repository/{repository_id}/{child.value}/{number}",
+                        lane=AcquisitionLaneV1.LIVE,
                     ),
-                    lane=AcquisitionLaneV1.LIVE,
-                ),
-                # Existing due Repositories retain priority over newly discovered children.
-                now=now + timedelta(microseconds=1),
-            )
+                    # Existing due Repositories retain priority over newly discovered children.
+                    now=now + timedelta(microseconds=1),
+                )
 
 
 def github_acquisition_installation_v1(

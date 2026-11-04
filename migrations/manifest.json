@@ -63,7 +63,8 @@
         "connector_runtime/019_notion_installation_authority.sql",
         "connector_runtime/020_github_installation_authority.sql",
         "connector_runtime/021_notion_single_operator_authorization.sql",
-        "connector_runtime/022_slack_mcp_observations.sql"
+        "connector_runtime/022_slack_mcp_observations.sql",
+        "connector_runtime/023_github_mcp_ingestion.sql"
       ]
     },
     {
@@ -153,7 +154,8 @@
         "security/013_notion_installation_authority_rls.sql",
         "security/014_github_installation_authority_rls.sql",
         "security/015_notion_single_operator_authorization_rls.sql",
-        "security/016_slack_mcp_projection_rls.sql"
+        "security/016_slack_mcp_projection_rls.sql",
+        "security/017_github_mcp_ingestion_rls.sql"
       ]
     }
   ]

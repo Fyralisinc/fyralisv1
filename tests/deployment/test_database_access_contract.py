@@ -44,6 +44,10 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     }
     assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
         "connector_runtime.github_installation_authorities": ["SELECT"],
+        "connector_runtime.github_mcp_cycle_resources": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.github_mcp_cycles": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.github_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.github_source_identity_aliases": ["SELECT", "INSERT"],
         "connector_runtime.jira_installation_authorities": ["SELECT"],
         "connector_runtime.notion_installation_authorities": ["SELECT"],
         "connector_runtime.notion_single_operator_authorizations": ["SELECT"],

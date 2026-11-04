@@ -21,7 +21,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "7406a19e8653fb043069d1a56da04bb2024b9ed8d223572fc161b74ff06b35c6"
+_EXPECTED_POLICY_DIGEST = "e91ac1e310d4fe8f55e176ae33b204a5a6a81f62c93046121c29033519cbc750"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -275,6 +275,10 @@ def _specified_principal_policy() -> dict[str, object]:
             "tables": {},
             "table_overrides": {
                 "connector_runtime.github_installation_authorities": ["SELECT"],
+                "connector_runtime.github_mcp_cycle_resources": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.github_mcp_cycles": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.github_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
+                "connector_runtime.github_source_identity_aliases": ["SELECT", "INSERT"],
                 "connector_runtime.jira_installation_authorities": ["SELECT"],
                 "connector_runtime.notion_installation_authorities": ["SELECT"],
                 "connector_runtime.notion_single_operator_authorizations": ["SELECT"],

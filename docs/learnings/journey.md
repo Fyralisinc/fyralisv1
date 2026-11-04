@@ -20,6 +20,12 @@ dated journey entries are append-only and preserve what happened, including mist
   tenant-scoped thread projection. Credentials are vaulted only after identity/capability checks.
   The runner remains one-shot and disabled from deployed composition; native Slack history/events
   remain authoritative for completeness and lifecycle.
+- GitHub MCP now converges into the existing GitHub work and code architecture. Selected repositories
+  and eight read tools are bound to the current installation generation; exact exchanges use V3
+  custody and paginated work cycles close explicitly. Work pages reuse the governed normalizer and
+  stable native identity aliases. Exact commits reuse immutable snapshot custody, CocoIndex chunks,
+  graph generations and PR overlays rather than forming another index. The local runner remains
+  disabled by default and no provider or model call was made.
 - GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
   reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
   replays verified object bytes without refetching. The current normalizer derives `normalized_at`
@@ -26762,3 +26768,34 @@ The affected transport, OAuth, Slack, onboarding, migration-lock and database-po
 with one explicit PostgreSQL skip. Release checks are green except the pre-existing isolated-wheel
 environment failure caused by installing the wheel with `--no-deps` and then importing Pydantic.
 Affected Ruff, strict mypy and `git diff --check` pass.
+
+## 2026-11-04 — GitHub MCP reused the existing work, code and graph pipeline
+
+The coworker GitHub implementation was forward-ported onto current V3 custody. Typed issue, pull,
+comment, review and code reads remain bounded by the existing GitHub installation generation and
+exact selected repository set. Work acquisition records explicit complete cycles and permanent
+identity aliases, then replays strict semantic pages through the existing GitHub normalizer. An MCP
+composite repository/number key is used only when no native database ID is known.
+
+Code acquisition does not introduce another graph. Exact commit/tree/file results are custodied,
+materialized with blob verification and handed to the current immutable code-snapshot path. That
+path still owns CocoIndex chunks, graph generations, lexical/vector retrieval and PR overlays.
+
+Lifecycle accounting:
+
+- Added: GitHub MCP work/code/pull-context profiles, local disabled runner, exact config, cycle/
+  observation/identity persistence, migrations, RLS, policy inventory, fixtures, tests and docs.
+- Modified: the governed worker now accepts a typed resource-client protocol and preserves a
+  semantic replay page beside exact custody; the normalizer accepts MCP collections and identity
+  aliases; existing work identity contracts admit explicit repository/number fallback keys.
+- Superseded: donor V2 raw custody and whole-catalog authority assumptions.
+- Preserved: GitHub App authority, native polling/webhooks, current V3 work capture, immutable code
+  archives, CocoIndex, graph/search, PR overlays, historical receipts and all production gates.
+- Retired or deleted: nothing from an active runtime; no second graph/index was created.
+- No change: Slack, Jira, Notion MCP, source activation, model calls or Think.
+- Remaining: TODO-20261104-124 owns live parity, restart/load and capability-level cleanup; next
+  convergence boundary is Notion MCP.
+
+The 159-test affected GitHub/native/release set passes with nine explicit PostgreSQL skips.
+Affected Ruff, strict mypy and `git diff --check` pass. `learnings.md` is unchanged because this
+boundary applies the existing single-code-architecture lesson rather than introducing a new one.

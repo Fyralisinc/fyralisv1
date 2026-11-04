@@ -14052,3 +14052,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   PostgreSQL skip; OAuth tests prove secret-free handoff and post-validation vaulting, while source
   tests prove V3 normalization, thread integrity and tenant-scoped persistence. Affected Ruff and
   strict mypy pass.
+
+## DEC-20261104-545 — Converge GitHub MCP into the existing work and code architecture
+
+- Status: accepted for the local convergence branch by the requesting project/change owner on
+  2026-11-04. Live GitHub, deployed activation, model egress and native cleanup remain unapproved.
+- Context: the coworker branch implemented typed GitHub MCP work and code acquisition against an
+  older raw-custody generation. Fyralis already has stronger GitHub App authority, V3 governed work
+  capture, immutable commit custody, CocoIndex generations, graph/search and PR overlays. Building
+  a parallel MCP graph or treating search results as deletion truth would split source identity and
+  weaken exact-snapshot semantics.
+- Decision: use MCP only as another bounded read transport under the same installation/repository
+  authority. Store work exchanges and code-source calls in V3 custody, close paginated cycles, map
+  MCP repository/number identities to stable native IDs when known and otherwise use explicit V2
+  composite keys. Feed semantic work pages through the current normalizer; feed exact commit
+  materializations into the current code snapshot, CocoIndex, graph-generation and PR-overlay
+  contracts. Pin the selected eight-tool profile and preserve the complete catalog for audit.
+- Consequences: GitHub MCP gains onboarding/read portability without creating a second Evidence or
+  code-retrieval architecture. GitHub App/webhook/native acquisition remains authoritative for
+  lifecycle and completeness until TODO-20261104-124 proves capability parity. MCP V2 work keys are
+  a deliberate identity fallback, not a custody version; permanent aliases prevent biography
+  splitting when native database IDs are available later.
+- Evidence: the affected GitHub work/code/native regression and release-policy set passes with only
+  explicit PostgreSQL skips. Tests cover exact tree/blob verification, incomplete/oversize files,
+  custodied resume, typed work pagination, actor resolution, identity aliases, thread fan-out,
+  cycle manifests, PR context reuse and existing V3 capability behavior. Ruff and strict mypy pass.
