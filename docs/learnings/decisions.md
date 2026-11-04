@@ -14125,3 +14125,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   drift, write-tool rejection, generation fencing, exact exchange custody before parsing,
   discovery/hydration conflict rejection, native-normalizer reuse and provider-off deterministic
   replay. Ruff and strict mypy pass for the affected implementation.
+
+## DEC-20261104-548 — Keep Grafana MCP metadata-only and preserve native operational authority
+
+- Status: accepted for the provider-free source boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live access, deployment, credentials and native
+  cleanup remain unapproved.
+- Context: the provider-maintained Grafana MCP server exposes useful identity, dashboard, alerting,
+  annotation and datasource tools, but read-only mode can still execute datasource queries and
+  search is not a completeness proof. Fyralis already has signed alert custody, complete selected
+  inventories, lifecycle reconciliation, an operational context map and bounded saved-query
+  telemetry.
+- Decision: admit only identity, exact selected-dashboard reads, exact selected-alert-rule reads
+  and bounded selected-annotation reads. Pin the four-tool schema profile, custody each exact
+  exchange before parsing and reuse existing Grafana normalizers. Reject folder-only MCP inventory
+  and all query/write capabilities. Preserve native webhooks, complete inventory/lifecycle and
+  saved-query telemetry as authority.
+- Consequences: MCP adds a familiar read transport without creating a second operational graph or
+  arbitrary model-selected PromQL/LogQL path. Installations requiring selected folder inventory
+  continue through native acquisition. TODO-20261104-127 owns live schema/parity and any later
+  capability-level activation or cleanup decision.
+- Evidence: provider-free tests prove identity fencing, schema drift, no query/write expansion,
+  selected-resource conflicts after custody, native-normalizer reuse, saturation splitting and
+  deterministic replay. The affected Grafana/native/architecture validation is recorded in the
+  journey closeout.

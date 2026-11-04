@@ -47,6 +47,18 @@ from fyralis.connectors.grafana.lifecycle import (
     grafana_resource_lifecycle_mutation_v1,
     plan_grafana_lifecycle_reconciliation_v1,
 )
+from fyralis.connectors.grafana.mcp_ingestion import (
+    GrafanaMcpIngestionV1,
+    GrafanaMcpShapeError,
+)
+from fyralis.connectors.grafana.mcp_types import (
+    GRAFANA_MCP_TOOLS,
+    GrafanaMcpCycleManifestV1,
+    GrafanaMcpInstallationAuthorityV1,
+    GrafanaMcpPrincipalV1,
+    GrafanaMcpRunResultV1,
+    grafana_mcp_exchange_digest_v1,
+)
 from fyralis.connectors.grafana.normalization import (
     classify_grafana_alert_revision_v1,
     classify_grafana_annotation_revision_v1,
@@ -102,6 +114,7 @@ from fyralis.connectors.grafana.webhook import (
 __all__ = [
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
+    "GRAFANA_MCP_TOOLS",
     "GrafanaAccessOrExistenceUnknown",
     "GrafanaAcquisitionError",
     "GrafanaAcquisitionLimitsV1",
@@ -132,6 +145,12 @@ __all__ = [
     "GrafanaLifecycleStateReceiptV1",
     "GrafanaLifecycleStateV1",
     "GrafanaMalformedResponse",
+    "GrafanaMcpCycleManifestV1",
+    "GrafanaMcpIngestionV1",
+    "GrafanaMcpInstallationAuthorityV1",
+    "GrafanaMcpPrincipalV1",
+    "GrafanaMcpRunResultV1",
+    "GrafanaMcpShapeError",
     "GrafanaMetricSeriesV1",
     "GrafanaOperationalResourceKindV1",
     "GrafanaOperationalResourceRevisionV1",
@@ -166,6 +185,7 @@ __all__ = [
     "grafana_annotation_lifecycle_mutation_v1",
     "grafana_annotation_scope_resource_id_v1",
     "grafana_authority_digest_v1",
+    "grafana_mcp_exchange_digest_v1",
     "grafana_raw_page_custody_bytes_v1",
     "grafana_resource_lifecycle_mutation_v1",
     "normalize_grafana_alert_evidence_v1",
