@@ -1,3 +1,6 @@
+fyralis.v1.raw.aws
+fyralis.v1.raw.discord
+fyralis.v1.raw.figma
 fyralis.v1.raw.fireflies
 fyralis.v1.raw.grafana
 fyralis.v1.normalized.grafana
@@ -18,6 +21,7 @@ fyralis.v1.raw.jira
 fyralis.v1.normalized.jira
 fyralis.v1.control.jira
 fyralis.v1.dlq.jira
+fyralis.v1.raw.miro
 fyralis.v1.raw.notion
 fyralis.v1.normalized.notion
 fyralis.v1.control.notion

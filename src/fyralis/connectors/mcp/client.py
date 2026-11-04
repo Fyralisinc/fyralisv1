@@ -151,44 +151,31 @@ class StreamableHttpMcpClientV1:
                 raise McpIngestionError("MCP tool call failed") from error
             return _execution(self._connected_catalog, result)
         try:
-            async with self._client_factory(
-                **self._client_options()
-            ) as http_client:
-                async with (
-                    streamable_http_client(
-                        self._authority.server_url,
-                        http_client=http_client,
-                    ) as streams,
-                    ClientSession(*streams) as session,
-                ):
-                    negotiated = await _negotiate(session, self._authority.protocol_mode)
-                    catalog = await _catalog(session, negotiated)
-                raw_result = await _post_json_rpc_without_sdk_event_limit(
-                    http_client,
+            async with (
+                self._client_factory(**self._client_options()) as http_client,
+                streamable_http_client(
                     self._authority.server_url,
-                    method="tools/call",
-                    params={"name": tool_name, "arguments": arguments},
+                    http_client=http_client,
+                ) as streams,
+                ClientSession(*streams) as session,
+            ):
+                negotiated = await _negotiate(session, self._authority.protocol_mode)
+                catalog = await _catalog(session, negotiated)
+                result = await session.call_tool(
+                    tool_name,
+                    arguments,
+                    read_timeout_seconds=self._timeout_seconds,
                 )
         except Exception as error:
             retry_after = _retry_after(error)
             if retry_after is not None:
                 raise McpRateLimitError(retry_after) from error
             raise McpIngestionError("MCP discovery or tool call failed") from error
-        if type(raw_result.get("content")) is not list:
-            raise McpIngestionError("MCP tool did not return a complete result")
-        if raw_result.get("isError") is True:
-            raise McpIngestionError("MCP tool returned an error result")
-        return McpExecutionV1(
-            catalog=catalog,
-            result=raw_result,
-            derived_structured_content=_derive_structured_content(raw_result),
-        )
+        return _execution(catalog, result)
 
     async def read_resource(self, uri: str) -> McpExecutionV1:
         try:
-            async with self._client_factory(
-                **self._client_options()
-            ) as http_client:
+            async with self._client_factory(**self._client_options()) as http_client:
                 async with (
                     streamable_http_client(
                         self._authority.server_url,

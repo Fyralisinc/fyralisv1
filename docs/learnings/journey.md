@@ -6,6 +6,39 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-04
+- AWS MCP now has a provider-free V2 broad-read boundary for the current managed server. The
+  removed `aws___call_aws`/selected-CloudFormation V1 path is gone. V2 binds explicit SigV4 proxy
+  profiles to accounts, discovers every enabled region and runs only source-generated scripts for
+  12 global/regional collector families spanning governance, inventory, cost, compute, network,
+  storage, databases, applications, security, observability and data/AI. Every exact script/task
+  exchange enters V3 custody before strict API-call-audit/result parsing; every expected operation
+  is observed, excluded, inaccessible or unsupported. Secret values, decrypted parameters,
+  credentials, object bodies, rows, snapshots, layers, presigned URLs, caller scripts and writes
+  remain denied. The path is disabled and provider-free; live catalogue/IAM/task/load and canonical
+  or deployed ownership remain TODO-20261104-134.
+- Figma and Miro have provider-free, read-only MCP source boundaries with exact selected tool
+  profiles, strict fixture parsers and raw V3 custody. Figma authority contains known file
+  roots rather than nodes: it automatically traverses every disclosed Design page/top-level child
+  and whole known FigJam roots, while always reporting that workspace file inventory is incomplete.
+  Miro authority contains one team plus optional exclusions rather than selected boards: it
+  recursively traverses spaces/sections, supplements discovery with queryless board search when
+  its pinned schema permits, uses current Canvas SVG/search plus qualified read categories and
+  assigns every discovered board an observed/excluded/inaccessible disposition. Both candidate
+  bridges require the current coverage receipt, and both sources have per-call plus aggregate run
+  bounds. Discord has only a disabled loopback-shim contract; Signal has an executable unavailable
+  boundary. The four positive boundaries own raw-only Kafka topics, but none is registered in a
+  normalizer, coordinator, application command or deployed role. No credential, provider, model or
+  Think call occurred, and no existing native source path was changed or retired.
+- Jira MCP now has a live-capable, loopback-only tenant onboarding and observation slice on
+  `feature/mcp-jira-ingestion`. The shared OAuth discovery supports Atlassian's path-qualified
+  protected resource and issuer, DCR and PKCE; exact `tools=all` mode is permitted without opening
+  arbitrary endpoint queries. The UI treats a fixed local tenant/admin as authority, redirects to
+  Atlassian, discovers identity/sites/Projects, supports multi-Project/data-category selection and
+  starts background issue/comment/changelog reads. Every ingestion call enters raw custody V3
+  before strict Project-scoped observation parsing. The running UI reports raw, normalized,
+  Evidence-ready and rejected counts. Live metadata and DCR are proven, but user consent, live Jira
+  tool/result schemas, durable production persistence/token refresh, canonical Evidence promotion,
+  scheduling and native retirement remain open; native Jira is unchanged.
 - A disabled-by-default shared MCP transport core now exists on the V3 convergence branch. It
   negotiates legacy/modern Streamable HTTP, discovers paginated tool catalogs, supports bounded
   tool and resource reads, validates OAuth metadata, binds calls to tenant/source/install generation
@@ -26943,6 +26976,214 @@ Lifecycle accounting:
 `decisions.md`, `todo.md` and `learnings.md` are unchanged because the implementation decisions,
 explicit source deferrals and reusable lessons were already recorded at their individual
 boundaries.
+
+## 2026-11-04 — Jira MCP tenant onboarding and observation core implemented locally
+
+The Jira work branch was created directly from remote `integration/v1-mcp-v3` and anchored to the
+final end-to-end Jira MCP specification. Shared OAuth discovery now handles Atlassian's actual
+path-qualified protected-resource URL, path-scoped issuer metadata, DCR and PKCE without weakening
+the existing Slack origin-scoped flow. MCP authority admits the one exact Atlassian flat-catalog
+query and still rejects every other query string.
+
+A new Jira MCP runner qualifies the six core read/search tools, binds arguments only from their live
+input schemas, inventories identity/sites/Projects, custodies issue/comment/changelog exchanges in
+raw V3 and rejects returned Projects outside the selected immutable IDs. A loopback tenant service
+implements DCR OAuth, encrypted server-side token handoff, multi-Project/data-module selection,
+automatic background execution and safe observation counters. The new CLI launches a responsive
+tenant UI; it is running locally at `http://127.0.0.1:8788`.
+
+Lifecycle accounting:
+
+- Added: Jira MCP adapter/runner, onboarding service, HTTP UI, CLI entry point and focused tests.
+- Modified: generic MCP OAuth metadata discovery and exact server-URL query validation; Jira public
+  connector exports.
+- Superseded: no runtime contract; only the old service-account/manual-token V1 onboarding advice.
+- Preserved: all native Jira acquisition/reconciliation, V3 canonical contracts, migrations,
+  historical fixtures/receipts and Slack/GitHub/Notion MCP behavior.
+- Retired or deleted: no active path.
+- No change: production schemas, deployed roles, models or Think.
+- Remaining: live user consent/tool fixtures, durable connection/refresh/run storage, canonical
+  Evidence promotion, scheduled convergence/optional modules and TODO-20261104-133 cleanup.
+
+Provider-free and regression evidence: 53 affected cross-MCP checks pass; 77 existing Jira checks
+pass with 17 explicit PostgreSQL skips; strict mypy passes all 407 source files; Ruff and diff checks
+pass. Live Atlassian protected-resource metadata, issuer metadata and DCR succeed. No Jira content,
+model or Think call has occurred, so this is a local executable slice rather than production or full
+JM0–JM5 qualification.
+
+## 2026-11-04 — First Jira OAuth callback exposed and fixed stateful MCP session handling
+
+A real tenant completed Atlassian authorization far enough for the token exchange to succeed. The
+first identity tool call returned HTTP 400 because the generic one-shot MCP client negotiated a
+Streamable HTTP session, closed it, and then issued a raw `tools/call` request without the negotiated
+session context. The callback exception escaped the browser-safe boundary; a browser replay then
+replaced the useful failure with the correct but secondary `OAuth state is invalid or already used`
+message.
+
+One-shot tool calls now execute through the still-open SDK session. Jira onboarding translates MCP
+verification failures into a browser-safe retry message, and a pre-connection degraded state renders
+the Connect Jira recovery action. Focused Jira onboarding, ingestion and OAuth checks pass after the
+correction. The restarted local UI is healthy; a new human OAuth attempt is still required to qualify
+the corrected live Jira tool call. `decisions.md` and `todo.md` are unchanged because this repairs the
+accepted MCP lifecycle rather than choosing a new architecture or deferring work.
+
+## 2026-11-04 — Jira MCP live tenant onboarding and core ingestion qualified
+
+The same real tenant connection now completes OAuth, identity, accessible-site discovery, two-Project
+inventory, scope selection and immediate issue/comment/changelog ingestion without another manual
+credential. The successful live run selected `FET` and `KAN`, ended in `connected`, custodied 18 MCP
+calls, produced 18 normalized observations and 18 Evidence-ready candidates, and rejected zero
+records.
+
+The live qualification exposed four concrete integration defects that provider-free fixtures had
+hidden: Atlassian OAuth identity/site labels may be absent while immutable IDs remain present; the
+combined access/refresh/registration bundle exceeded the local vault's per-entry bound; disabled
+HTML inputs do not submit required module values; and `listJiraIssueChangelogs` caps `maxResults` at
+50 while comments allow 100. The implementation now uses presentation-only fallbacks, separately
+encrypted credential entries, restart recovery from the stored connection, an explicit hidden
+required module field, idempotent duplicate callbacks and the live changelog page bound.
+
+The affected 24-check OAuth/onboarding/Jira suite, Ruff, strict mypy and `git diff --check` pass.
+`decisions.md` and `todo.md` are unchanged because no accepted architecture or deferral changed;
+`learnings.md` records the reusable live-contract lesson. Production persistence, refresh rotation,
+scheduled convergence and canonical Evidence promotion remain the previously documented JM3–JM5
+work rather than claims of this local qualification.
+
+## 2026-11-04 — Five-source MCP boundary implemented without activation
+
+AWS, Figma and Miro now have separate provider-free read boundaries against their official MCP
+trust class. AWS admits only caller identity and CloudFormation list/describe/resources/events
+commands under exact account, region and selected-stack authority. Figma admits only selected
+metadata, design-context, variable and FigJam reads. Miro admits only selected-board layout,
+comment and code-widget reads. Each source rejects catalog/profile drift, malformed shapes and
+cross-source identity, and produces source-specific raw-custody plans plus strict Evidence
+candidates without writing canonical state.
+
+Discord is intentionally different: its code is a disabled contract and offline parser for one
+exact loopback shim endpoint. No shim, Discord provider MCP, Gateway/REST acquisition or deployment
+is claimed. Signal is a permanent negative boundary for this dated verification: it exposes empty
+endpoints/tools and denies normalization and Evidence authority. It has no parser or Kafka source
+entry.
+
+Lifecycle accounting:
+
+- Added: five isolated source packages; strict provider-free fixtures and tests; one cross-source
+  trust/topic regression; raw-only Kafka catalog entries and inert local topic-manifest rows for
+  AWS, Figma, Miro and Discord; and the reviewed implementation plan.
+- Modified: the shared Kafka source/stage catalog, local raw-topic manifest and their exact tests;
+  current-position, decision, deferral and learning records.
+- Superseded, retired or deleted: nothing. No prior source contract or runtime path was replaced.
+- Deliberately preserved: every existing native connector, historical migration, fixture, failed-
+  run artifact and receipt; the two pre-existing untracked research reports are untouched.
+- No change: database schemas or migrations, secret or source-activation configuration,
+  application/CLI/Helm composition, canonical Evidence writers, public API snapshots, models or
+  Think. The disposable local raw-topic manifest is the sole configuration artifact modified.
+- Remaining: TODO-20261104-134 through TODO-20261104-138 own live qualification, durable runtime,
+  canonical/deployed promotion, Discord shim implementation and future Signal interface discovery.
+  Removal gates are source-specific; no compatibility path was introduced to clean up now.
+
+The focused source, cross-source, Kafka and local-infrastructure proof passes 94 checks with three
+explicit environment skips. Ruff passes, all affected files are formatted and strict mypy passes
+all 429 source files. No provider, credential, deployment, model or Think operation occurred.
+The public-contract snapshot and 15 shared MCP custody/OAuth regressions also pass. The repository-
+wide release suite remains non-green for unrelated existing Jira public-import violations, stale
+migration/evaluation digests, missing preserved evaluation bundles, the isolated-wheel `--no-deps`
+contract and the installed PostgreSQL client version; none of those failures consumes this slice.
+
+## 2026-11-04 — Figma and Miro MCP boundaries broadened without native fallback or activation
+
+The narrow unactivated Figma and Miro prototypes were replaced rather than layered. Figma no longer
+requires `(file_key, node_id)` authority: one surface-specific installation accepts bounded known
+file roots, discovers every Design page, gives every top-level child a terminal read path and reads
+whole known FigJam roots. Conditional Code Connect and motion reads follow metadata/design evidence.
+Its receipt separates configured-root terminal state, capture completeness and the permanent fact
+that MCP cannot enumerate unknown workspace files. Miro no longer requires selected boards and no
+longer names removed `layout_read` or code-widget tools: one team-scoped authority recursively
+discovers spaces/sections/boards, uses queryless board enumeration when its exact pinned schema
+allows it, then reads current Canvas SVG/search, roles, comments, blog posts, tables, image data and
+prototypes. Optional exclusions narrow discovery; observed, excluded and inaccessible board sets
+are exact, disjoint and non-deletion-bearing.
+
+Root review corrected five issues before acceptance: Figma had initially invented file arguments
+for an installation-level library read, skipped direct page leaves, let completion contradict
+inaccessible dispositions, admitted stale snapshots without current coverage and lacked an
+aggregate byte cap. Miro initially let a query-required catalogue contradict its completeness type,
+did not partition every discovered board, accepted hostile SVG identities/entities and allowed a
+stale or fabricated same-team board through its in-memory candidate bridge. The final sources keep
+exact exchanges in V3 custody before parsing; replay of a post-custody failure reuses the retained
+prefix; current coverage is required again before candidate creation; and 8 MiB per-result plus
+128 MiB aggregate defaults bound both runs.
+
+Lifecycle accounting:
+
+- Added: broad Figma known-root traversal/coverage and Miro team-discovery/current-read coverage,
+  with focused fixtures and tests.
+- Modified: only the two source-local packages/tests plus this plan and closeout records. The
+  existing raw topic/catalog entries needed no revision.
+- Superseded/deleted: the Figma node-selection planner/fixtures and Miro selected-board V1,
+  `layout_read` and removed code-widget contracts/fixtures/exports. No compatibility path remains.
+- Preserved: shared MCP transport and V3 custody, raw-only topics, all native connectors, every
+  other source, historical migrations/receipts/proofs and the pre-existing untracked reports.
+- No change: schemas/migrations, secret/configuration, application/CLI/Helm composition, canonical
+  Evidence writers, routes, models or Think. No provider or credential operation occurred.
+- Remaining: TODO-20261104-135 and TODO-20261104-136 own live catalogue/schema, real permission,
+  lifecycle, restart/load, semantic-promotion and deployment evidence. Native/REST discovery is not
+  an authorized fallback.
+
+Provider-free proof is recorded narrowly in the implementation plan: the 90-check affected gate
+exits successfully with 87 passes and three explicit environment skips, the three public-contract
+snapshot checks pass, and the 1,029-check connector suite exits successfully with only its existing
+environment-gated skips. Repository-wide Ruff lint, strict mypy over 430 source files and diff
+hygiene pass; affected formatting passes. The repository-wide formatting baseline still identifies
+119 unrelated files, and the architecture boundary baseline still has one failure from four
+pre-existing Jira onboarding imports. Frozen negotiated fixtures therefore remain provider-free
+evidence rather than live-provider qualification or provider-certified workspace/team inventory.
+
+## 2026-11-04 — AWS MCP broadened after the provider removed `call_aws`
+
+The selected-CloudFormation AWS prototype was replaced, not extended. Official evidence showed
+that `aws___call_aws` had been removed from the managed server after the V1 plan was written. The
+current V2 profile pins only `aws___run_script` and `aws___get_tasks`. Its authority binds up to 32
+explicit proxy profiles to exact accounts, discovers up to 40 enabled regions per account and never
+requires resource selection. Twelve fixed collector families contain more than 100 named safe AWS
+operations across identity/Organizations/IAM, edge/storage, cost, broad inventory, network,
+compute, storage, databases, applications, security, observability and data/AI.
+
+The scripts are generated byte-for-byte by the source and callers cannot add code or operations.
+Every collector calls STS again to fence account identity, and the returned provider API-call audit
+must equal the planned service/operation/region set exactly. Immediate and background-task exchanges
+enter raw custody V3 before parsing. Generic observations preserve the returned operation payload
+without inventing one cross-service schema. Current coverage partitions every expected operation
+as observed, explicitly excluded, inaccessible or unsupported before even an in-memory Evidence
+candidate is allowed. Bounds cover accounts, regions, exchanges, task polls, recursive item count,
+per-exchange bytes and aggregate bytes.
+
+Lifecycle accounting:
+
+- Added: the V2 account/profile authority, 12-family collector manifest, fixed script/task plans,
+  strict API-audit/result parser, broad orchestrator, current coverage receipt, candidate guard,
+  V2 fixtures/tests and the dedicated broad AWS plan.
+- Modified: AWS source exports, the five-source cross-source tool-profile assertion, the historical
+  five-source plan's current AWS position and the journey/decision/TODO/learning records.
+- Superseded/deleted: V1 selected stack/status contracts, `aws___call_aws` CLI plans,
+  CloudFormation-specific parsers/normalizers, exports, fixtures and tests. No compatibility path or
+  feature flag remains because V1 was disabled and its provider tool no longer exists.
+- Preserved: shared MCP transport and V3 custody, the inert raw AWS topic, native paths, every other
+  connector, schemas/migrations, historical commits/receipts/proofs and the two unrelated untracked
+  reports.
+- No change: secrets/configuration, application/CLI/Helm composition, deployed workers, canonical
+  normalizer/Evidence writers, routes, models or Think. No AWS credential or provider call occurred.
+- Remaining: TODO-20261104-134 owns live catalogue/profile, SigV4 proxy injection/read-only mode,
+  IAM denial/condition keys, real multi-account/region coverage, task/quota/truncation behavior,
+  restart/load, semantic comparison, deployment and canonical promotion.
+
+Provider-free validation passed all 15 focused AWS/cross-source checks, the affected shared gate
+(54 passes and three explicit environment skips), the 1,029-check connector suite and all three
+public-contract snapshots. Repository-wide Ruff lint, strict mypy over 431 source files and diff
+hygiene pass. The architecture boundary retains one known unrelated failure from four pre-existing
+Jira onboarding imports, and the formatter retains its unchanged baseline of 119 unrelated files.
+The manifest is broad current coverage, not a claim that IAM-hidden, provider-truncated,
+new-service, identifier-dependent or deliberately excluded payloads were read.
 
 ## 2026-11-04 — Fireflies MCP reaches the provider-free executable core
 

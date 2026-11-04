@@ -172,7 +172,7 @@ class TrialSecretStore:
         with self._lock:
             tokens = self._read_tokens()
             secret = value.get_secret_value()
-            if not secret or len(secret) > 4096:
+            if not secret or len(secret) > 16_384:
                 raise TrialOAuthError("provider credential length is invalid")
             current = tokens.get(variable_name)
             if current is not None and current != secret:

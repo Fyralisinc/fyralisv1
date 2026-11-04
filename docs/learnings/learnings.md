@@ -8173,3 +8173,82 @@ bytes.
 Future guardrail: derive an idempotency command from every field consumed by the mutation. Let the
 stable source-reference constraint match the existing Object across legitimate rename requests;
 do not weaken receipt conflict checks or pretend a partial command identity covers the full payload.
+
+## LRN-20261104-INGESTION-215 — OAuth metadata identity may be path-scoped
+
+An MCP server URL is not always governed by origin-level OAuth metadata. Atlassian publishes its
+protected-resource document at a URL derived from `/v2/mcp` and advertises an authorization-server
+issuer with its own path. Reducing either identity to an origin makes valid DCR/PKCE onboarding
+impossible, while accepting any discovered path would permit authority drift.
+
+Future guardrail: derive the path-aware well-known candidate from the exact credential-free MCP
+resource, verify the returned resource against either that exact resource or an explicitly
+supported origin-scoped fallback, and fetch authorization metadata from the exact advertised
+issuer before any origin fallback. Keep endpoint query modes separately allowlisted and never let a
+query string silently alter OAuth resource identity.
+
+## LRN-20261104-INGESTION-216 — A negotiated Streamable HTTP MCP session must own its tool calls
+
+The first live Jira OAuth callback exchanged its authorization code successfully, then Atlassian
+rejected the identity tool request with HTTP 400. The client had initialized and catalogued through
+an SDK-managed Streamable HTTP session, closed that session, and sent `tools/call` as an independent
+raw JSON-RPC POST. Stateless test doubles and providers can hide this invalid lifecycle.
+
+Future guardrail: execute tool calls before leaving the negotiated session; use a deliberately
+session-aware transport if raw response handling is later required for large events. Provider-free
+MCP tests should model stateful session rejection, and each first live provider qualification should
+prove initialize, catalogue and one harmless read tool in one session before broader ingestion
+claims.
+
+## LRN-20261104-INGESTION-217 — Qualify authority and presentation fields separately
+
+Atlassian's live OAuth identity and accessible-site results retained immutable `account_id`,
+`cloudId` and URL authority while omitting optional human-readable labels. Treating those labels as
+authority fields caused a valid connection to fail even though the identifiers required for tenant
+fencing were present.
+
+Future guardrail: freeze live schemas before requiring provider fields; require immutable IDs and
+scope locators for authority, but allow explicit presentation fallbacks for optional labels. Also
+test browser form serialization and every live numeric schema bound: a disabled checked input is not
+submitted, and sibling tools can advertise different page maxima even when their pagination shapes
+look similar.
+
+## LRN-20261104-INGESTION-218 — Provider absence is an executable source result
+
+An integration inventory can contain official provider MCP, a separately trusted local shim and no
+supported interface at all. Giving those cases the same endpoint or parser shape makes unsupported
+acquisition look implemented and erases who owns identity, consent, lifecycle and revocation.
+
+Future guardrail: classify trust before writing transport code. Pin official provider endpoints and
+selected read tools where they exist; keep local shims loopback-only and disabled until separately
+qualified; encode an unavailable source with empty capabilities and no normalization authority.
+Create custody topics only for positive boundaries, and never invent an endpoint to make a source
+matrix look complete.
+
+## LRN-20261104-INGESTION-219 — Exhausted MCP discovery is not provider inventory completeness
+
+One OAuth grant can expose materially different discovery ceilings. Miro can enumerate a selected
+team through spaces and, when its negotiated schema permits, queryless board search. Figma can
+enumerate every page only after a file root is already known; it cannot enumerate the user's or
+workspace's files. Treating either result as generic “workspace complete” would turn a transport
+capability into a false lifecycle and deletion claim.
+
+Future guardrail: make coverage receipts name the discovery surfaces actually exhausted, the roots
+that were configured rather than discovered, every explicit exclusion and every inaccessible
+resource. Separate traversal exhaustion, capture completeness and provider-certified inventory.
+Require the current receipt again at semantic-candidate admission so a previously custodied item
+cannot bypass later access narrowing. Keep call, item, depth, per-result and aggregate-byte bounds
+orthogonal; crossing a bound fails the run rather than silently sampling.
+
+## LRN-20261104-INGESTION-220 — A removed generic provider tool requires contract replacement
+
+An exact allowlist does not make a source durable when the provider removes the allowlisted tool.
+AWS removed `aws___call_aws`; retaining its parser or adding a V2 fallback would have left either a
+dead source or two accidental architectures. Its replacement, `run_script`, is more powerful and
+therefore cannot safely accept caller-authored code even under nominal read-only IAM.
+
+Future guardrail: re-qualify the live tool catalogue before broadening a source. When a disabled
+prototype targets a removed tool, replace its authority, fixtures and consumers completely and
+preserve only historical Git/docs evidence. Convert a general execution surface into a finite
+source contract with byte-identical generated programs, explicit API-call audit reconciliation,
+least-privilege provider controls, terminal coverage and hard item/call/byte bounds.

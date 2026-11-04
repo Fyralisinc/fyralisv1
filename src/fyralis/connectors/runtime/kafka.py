@@ -19,6 +19,9 @@ from fyralis.connectors.runtime.types import (
 from fyralis.foundation import Contract
 
 _SOURCES = (
+    "aws",
+    "discord",
+    "figma",
     "fireflies",
     "grafana",
     "github",
@@ -26,12 +29,16 @@ _SOURCES = (
     "google_calendar",
     "google_drive",
     "jira",
+    "miro",
     "notion",
     "slack",
     "telegram",
 )
 _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
+    "aws": frozenset({"raw"}),
+    "discord": frozenset({"raw"}),
+    "figma": frozenset({"raw"}),
     "fireflies": frozenset({"raw"}),
     "grafana": frozenset(_STAGES),
     "gmail": frozenset({"raw"}),
@@ -39,6 +46,7 @@ _SOURCE_STAGES = {
     "google_calendar": frozenset({"raw"}),
     "google_drive": frozenset(_STAGES),
     "jira": frozenset(_STAGES),
+    "miro": frozenset({"raw"}),
     "notion": frozenset(_STAGES),
     "slack": frozenset(_STAGES),
     "telegram": frozenset({"raw"}),

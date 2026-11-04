@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "checkout-step: 0% opacity 0; 100% opacity 1; easing ease-out"
+    }
+  ],
+  "isError": false
+}
