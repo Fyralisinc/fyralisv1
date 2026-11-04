@@ -1,0 +1,1 @@
+{"annotations":{"dashboard_uid":"dashboard-checkout","panel_id":"7"},"condition":"C","data":[],"exec_err_state":"Error","folder_uid":"folder-ops","for":"5m","health":"ok","is_paused":false,"labels":{"service":"checkout"},"no_data_state":"NoData","rule_group":"checkout-slo","state":"normal","title":"Checkout latency","uid":"rule-checkout-latency"}

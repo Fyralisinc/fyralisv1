@@ -137,6 +137,8 @@ and the [2026-07-28 protocol update](https://blog.modelcontextprotocol.io/posts/
 | **Google Calendar** | Official Calendar MCP can list events and is suitable for OAuth onboarding and bounded current lookups. | Retain CalendarList/Event/ACL pages, sync tokens, recurring-series exceptions, watch behavior and access/lifecycle convergence through native APIs. It is also Developer Preview. |
 | **Fireflies** | The provider-operated MCP exposes transcript search and full transcript retrieval. This is the best first MCP acquisition pilot because it closely matches the existing index/get-transcript boundary. | Keep signed webhooks and the native GraphQL path until MCP proves complete utterance attribution, summaries/action items, visibility, pagination, revision behavior and restart-safe backfill. Even if MCP wins snapshot reads, webhooks may remain native. [Fireflies MCP](https://guide.fireflies.ai/articles/3039542843-learn-about-fireflies-mcp-server-connect-your-ai-tool) |
 | **Grafana** | Grafana maintains `mcp-grafana`; a pinned BYOC instance can provide dashboard/alert discovery and bounded telemetry or incident retrieval. | Retain signed alert webhooks, exact configuration/annotation inventories, lifecycle heads, saved-query authority and telemetry ceilings. MCP becomes another governed read transport, not authority to execute arbitrary PromQL/LogQL. [Grafana MCP](https://github.com/grafana/mcp-grafana) |
+| **HiBob** | HiBob operates an employee-OAuth MCP server whose access follows the signed-in user's Bob permissions. Public official pages name broad people/org, time, task and other module capabilities but keep the exact current tool catalog behind authenticated documentation. Provider-free V1 therefore qualifies only externally reviewed read profiles and custodies opaque results. | Do not invent public tool schemas or map opaque results. Keep semantic promotion and any native/webhook lifecycle ownership open until an authorized live catalog/result capture proves exact contracts, permissions, history and lifecycle behavior. [HiBob MCP](https://www.hibob.com/platform/core/ai/mcp/) |
+| **Ashby** | The provider-operated Open Beta supports user-OAuth reads across recruiting records. Qualify only a live-discovered, pinned read profile and preapproved calls; keep results opaque until exact schemas are recorded. | User OAuth is not organization authority and Ashby says MCP tool I/O may change. Use the public API/webhooks for stable complete backfill, incremental synchronization, access and lifecycle. Never infer deletion from search/filter absence. [Ashby MCP](https://docs.ashbyhq.com/ashby-mcp-server-beta) |
 | **Telegram** | No provider-operated Telegram MCP server was found. Community servers do not replace Telegram authority. | Keep the official TDLib owner process, encrypted session, dialog allowlist, update/history custody and media/lifecycle path. Wrapping TDLib in a Fyralis MCP server would add indirection without improving Telegram onboarding, so it is not proposed for V1. [TDLib](https://core.telegram.org/tdlib) |
 
 ## 6. Implementation sequence
@@ -149,6 +151,12 @@ and the [2026-07-28 protocol update](https://blog.modelcontextprotocol.io/posts/
 - Specify lifecycle accounting before code: MCP is additive; no native path is retired here.
 
 ### MCP-1 — One executable Fireflies pilot
+
+Provider-free status (2026-11-04): implemented on V3 custody. The executable core pins the official
+endpoint and three read tools, verifies the principal, custodies every exact exchange before strict
+mapping, reuses the existing Fireflies transcript normalizer and proves offline deterministic
+replay. This is not a live-provider or activation claim; the exact hosted result schema and parity
+gates remain open in `fyralis-v1-fireflies-mcp-ingestion-plan.md`.
 
 - Implement the smallest Streamable HTTP client and one strict Fireflies read-only profile.
 - Run the provider-free mock MCP server through the existing Fireflies typed capture and normalizer.
@@ -168,6 +176,43 @@ contract instead of inventing one.
   installation generation.
 
 ### MCP-3 — Official-server migration wave
+
+Provider-free Grafana status (2026-11-04): a disabled selected-resource snapshot core now binds
+`user_info`, exact dashboard and alert-rule reads, and bounded annotation reads to V3 custody and the
+existing Grafana normalizers. It deliberately excludes folder search and all telemetry-query/write
+tools; native webhooks, complete inventories, lifecycle and saved-query authority remain unchanged.
+Live schema/parity and deployment are still open in
+`fyralis-v1-grafana-mcp-ingestion-plan.md`.
+
+Provider-free Google Drive status (2026-11-04): a disabled source-local core now binds the separate
+official People, Drive, Docs and Sheets MCP services to one existing Drive installation generation.
+It verifies the expected principal, custodies exact exchanges before strict parsing and reads only
+preselected files or explicit Sheet ranges. Search is excluded from the executable core and
+`inventory_complete` is always false. Native change feeds, inventories, exports, permissions,
+lifecycle and canonical projection remain unchanged. Live Developer Preview schema/parity and
+deployment are open in `fyralis-v1-google-drive-mcp-ingestion-plan.md`.
+
+Provider-free Gmail status (2026-11-04): a disabled authenticated-user snapshot core now binds one
+trusted OAuth mailbox/principal and exact `list_labels`, `search_threads`, `get_thread` and
+`get_message` profile to V3 custody. It exhausts unfiltered bounded thread cursors and reconciles
+hydrated threads/messages but explicitly remains lifecycle-incomplete. Native History, watch,
+MIME, attachments and multi-mailbox acquisition remain authoritative. Live Developer Preview
+schema/identity/parity and deployment are open in `fyralis-v1-gmail-mcp-ingestion-plan.md`.
+
+Provider-free HiBob status (2026-11-04): the current public official documentation does not expose
+the exact authenticated catalog or result schemas. The implemented boundary therefore binds an
+independently verified OAuth company/principal, reviewed exact HTTPS endpoint whose provider
+identity/origin remains unqualified, externally
+approved exact read profile and explicit call plans, then custodies opaque exchanges with an
+incomplete pending-schema disposition. It makes no people/org/time-off/task or lifecycle claim.
+Authenticated catalog capture, semantic mapping and activation remain open in
+`fyralis-v1-hibob-mcp-ingestion-plan.md`.
+
+Provider-free Ashby status (2026-11-04): a disabled user-scoped custody core binds the official
+Open Beta endpoint, independently verified OAuth organization/principal and an exact four-tool
+read profile. Preapproved calls are custodied as opaque V3 exchanges and remain explicitly
+inventory- and lifecycle-incomplete. Live schemas, semantic mapping, native organization backfill
+and deployment are open in `fyralis-v1-ashby-mcp-ingestion-plan.md`.
 
 In order: Fireflies, GitHub, Jira, Slack, Notion, Grafana, then Google Workspace after preview and
 coverage review. For each source:

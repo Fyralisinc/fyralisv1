@@ -490,7 +490,7 @@ After JM0-JM4 for the enabled production scope:
   adapters, tests, artifacts, snapshots and docs for the superseded contract;
 - retain historical migrations, fixtures, custody and receipts;
 - remove live REST credentials/webhook configuration and user-facing native onboarding;
-- update TODO-20261104-126 with exact retirement evidence.
+- update TODO-20261104-133 with exact retirement evidence.
 
 Gate: one active Jira acquisition architecture remains: Atlassian MCP.
 
@@ -556,7 +556,7 @@ health, freshness and authority semantics.
 
 ### Deferred cleanup
 
-- native Jira active-path retirement is owned by TODO-20261104-126 and occurs only at JM5.
+- native Jira active-path retirement is owned by TODO-20261104-133 and occurs only at JM5.
 
 ## 10. Sources used for this plan
 

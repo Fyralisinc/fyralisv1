@@ -152,5 +152,5 @@ Proof remains deliberately narrower than live-provider qualification:
 Closeout records changed because the provider tool removal materially changed the architecture:
 `journey.md` records the current position and proof, `decisions.md` records the full V1 replacement,
 `learnings.md` records the reusable contract-replacement lesson, and `todo.md` assigns all live
-qualification and activation work to TODO-20261104-127. No schema, migration, configuration,
+qualification and activation work to TODO-20261104-134. No schema, migration, configuration,
 runtime-composition or deployment record required a change.

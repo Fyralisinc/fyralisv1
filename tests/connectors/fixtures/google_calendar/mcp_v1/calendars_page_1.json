@@ -1,0 +1,17 @@
+{
+  "calendars": [
+    {
+      "id": "operator@example.invalid",
+      "summary": "Operator",
+      "description": "Synthetic principal calendar",
+      "timeZone": "Asia/Kathmandu"
+    },
+    {
+      "id": "unselected@example.invalid",
+      "summary": "Unselected",
+      "description": "Visible but not selected",
+      "timeZone": "UTC"
+    }
+  ],
+  "nextPageToken": "page-2"
+}

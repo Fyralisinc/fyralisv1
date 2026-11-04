@@ -1,0 +1,17 @@
+{
+  "summary": "Operator",
+  "description": "Synthetic principal calendar",
+  "updated": "2026-11-04T10:00:00Z",
+  "timeZone": "Asia/Kathmandu",
+  "accessRole": "owner",
+  "defaultReminders": [],
+  "events": [
+    {
+      "id": "event-subject-1",
+      "status": "confirmed",
+      "updated": "2026-11-04T09:00:00Z",
+      "summary": "Authorization review",
+      "eventType": "DEFAULT"
+    }
+  ]
+}

@@ -14103,7 +14103,7 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   rate-limit retry, exact/derived separation, unrelated catalog growth, explicit incomplete
   coverage, offline replay and idempotent V3 custody. Ruff, strict mypy and diff checks pass.
 
-## DEC-20261104-547 — Make Atlassian MCP the sole target Jira ingestion boundary
+## DEC-20261104-554 — Make Atlassian MCP the sole target Jira ingestion boundary
 
 - Status: accepted design; implementation in progress on `feature/mcp-jira-ingestion`.
 - Context: the comparative assessment recommended MCP snapshots plus native Jira lifecycle APIs.
@@ -14122,17 +14122,17 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   cadence, Data Center is unsupported, arbitrary entity properties and manage-group-only workflow
   details are excluded, and TWG remains optional lower-authority context. Existing native runtime
   remains only until the Jira MCP parity and global consumer-audit gate owned by
-  TODO-20261104-126.
+  TODO-20261104-133.
 - Evidence: official Atlassian MCP v2 tools/authentication/OAuth/changelog documentation and the
   integration branch's V3 MCP, Jira normalization, authority and custody seams were inventoried in
   `docs/plans/fyralis-v1-jira-mcp-end-to-end-implementation.md`. Runtime evidence is added only as
   implementation gates pass.
 
-## DEC-20261104-548 — Use one tenant-admin Atlassian OAuth flow for Jira MCP onboarding
+## DEC-20261104-555 — Use one tenant-admin Atlassian OAuth flow for Jira MCP onboarding
 
 - Status: accepted product/implementation design; implementation in progress.
 - Supersedes: only any earlier owner-only personal OAuth or required service-identity onboarding
-  recommendation. DEC-20261104-547's full-MCP acquisition boundary remains accepted.
+  recommendation. DEC-20261104-554's full-MCP acquisition boundary remains accepted.
 - Context: the owner requires a normal tenant experience: select Connect Jira, authorize through
   Atlassian, choose one or many Projects and data categories, then start ingestion and see
   observations land. Requiring a separate connection per Project, API token, hand-created service
@@ -14153,7 +14153,7 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   lifecycle gates are specified in
   `docs/plans/fyralis-v1-jira-mcp-end-to-end-implementation.md`.
 
-## DEC-20261104-549 — Keep MCP source trust classes explicit and activate raw custody only
+## DEC-20261104-556 — Keep MCP source trust classes explicit and activate raw custody only
 
 - Status: accepted for the provider-free five-source boundary on 2026-11-04. Live access,
   canonical promotion, deployed workers and native-path retirement remain unapproved.
@@ -14177,7 +14177,7 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   focused source, cross-source, Kafka and local-infrastructure checks pass with three explicit
   environment skips; Ruff and strict mypy over all 429 source files pass.
 
-## DEC-20261104-550 — Maximize Figma and Miro through honest MCP discovery boundaries
+## DEC-20261104-557 — Maximize Figma and Miro through honest MCP discovery boundaries
 
 - Status: accepted for the provider-free broad-coverage revision on 2026-11-04. Credentials, live
   provider qualification, canonical promotion, deployment and native/REST fallback remain
@@ -14211,10 +14211,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   path remains.
 - Evidence: frozen current-profile fixtures, focused source tests, shared MCP/cross-source
   regression, architecture/public-contract checks, repository-wide Ruff and strict mypy are the
-  provider-free gate. TODO-20261104-128 and TODO-20261104-129 own exact live-schema, permission,
+  provider-free gate. TODO-20261104-135 and TODO-20261104-136 own exact live-schema, permission,
   restart/load, semantic-promotion and deployment evidence.
 
-## DEC-20261104-551 — Replace removed AWS call tooling with fixed broad-read scripts
+## DEC-20261104-558 — Replace removed AWS call tooling with fixed broad-read scripts
 
 - Status: accepted for provider-free implementation by the requesting project/change owner on
   2026-11-04. Credentials, live AWS calls, deployment, canonical promotion and native retirement
@@ -14241,5 +14241,176 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   preserved. The broad AWS plan owns the exact replacement inventory.
 - Evidence: fixed current-tool fixtures, focused and cross-source tests, source-wide consumer search,
   architecture/public-contract checks, Ruff, strict mypy and broader connector regression form the
-  provider-free gate. TODO-20261104-127 owns live catalogue, IAM, task, quota, load, semantic and
+  provider-free gate. TODO-20261104-134 owns live catalogue, IAM, task, quota, load, semantic and
   deployment evidence.
+
+## DEC-20261104-547 — Project Fireflies MCP reads into the existing meeting architecture
+
+- Status: accepted for the provider-free MCP-1 boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live Fireflies access, source activation, native
+  cleanup, model egress and Think remain unapproved.
+- Context: the hosted Fireflies MCP names three read tools that align with principal verification,
+  transcript discovery and full hydration, while Fyralis already has strict transcript identity,
+  revision, dossier, access, Evidence and webhook semantics. A second meeting model would split
+  history, and treating a sanitized MCP result fixture as live provider proof would overclaim.
+- Decision: bind MCP to the same typed Fireflies installation generation and principal-accessible
+  coverage. Permit exactly `get_user`, `get_transcripts` and `get_transcript`; pin their selected
+  profile; custody each exact exchange as V3 before parsing; and project only strict qualified full
+  transcripts into the existing native capture and normalizer. Keep GraphQL polling and signed
+  webhooks intact. Defer hosted-schema, live parity and deployment claims to TODO-20261104-126.
+- Consequences: MCP can provide a familiar Fireflies read/onboarding transport without creating a
+  second canonical source. Provider-free replay is deterministic and malformed or conflicting
+  identity fails closed. The current structured-result fixture is deliberately a qualification
+  contract, not evidence that a live hosted server already matches it.
+- Evidence: focused MCP/Fireflies tests prove principal mismatch before inventory, selected-schema
+  drift, write-tool rejection, generation fencing, exact exchange custody before parsing,
+  discovery/hydration conflict rejection, native-normalizer reuse and provider-off deterministic
+  replay. Ruff and strict mypy pass for the affected implementation.
+
+## DEC-20261104-548 — Keep Grafana MCP metadata-only and preserve native operational authority
+
+- Status: accepted for the provider-free source boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live access, deployment, credentials and native
+  cleanup remain unapproved.
+- Context: the provider-maintained Grafana MCP server exposes useful identity, dashboard, alerting,
+  annotation and datasource tools, but read-only mode can still execute datasource queries and
+  search is not a completeness proof. Fyralis already has signed alert custody, complete selected
+  inventories, lifecycle reconciliation, an operational context map and bounded saved-query
+  telemetry.
+- Decision: admit only identity, exact selected-dashboard reads, exact selected-alert-rule reads
+  and bounded selected-annotation reads. Pin the four-tool schema profile, custody each exact
+  exchange before parsing and reuse existing Grafana normalizers. Reject folder-only MCP inventory
+  and all query/write capabilities. Preserve native webhooks, complete inventory/lifecycle and
+  saved-query telemetry as authority.
+- Consequences: MCP adds a familiar read transport without creating a second operational graph or
+  arbitrary model-selected PromQL/LogQL path. Installations requiring selected folder inventory
+  continue through native acquisition. TODO-20261104-127 owns live schema/parity and any later
+  capability-level activation or cleanup decision.
+- Evidence: provider-free tests prove identity fencing, schema drift, no query/write expansion,
+  selected-resource conflicts after custody, native-normalizer reuse, saturation splitting and
+  deterministic replay. The affected Grafana/native/architecture validation is recorded in the
+  journey closeout.
+
+## DEC-20261104-549 — Compose official Google MCP services under native Drive authority
+
+- Status: accepted for the provider-free source boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live access, deployment, credentials, canonical
+  promotion and native cleanup remain unapproved.
+- Context: Google exposes separate Developer Preview MCP services for People, Drive, Docs and
+  Sheets. Fyralis already has stronger native contracts for complete selected-root inventory,
+  changes, permissions, exports, revisions, mixed content and lifecycle. MCP search and formatted
+  content are not complete provider facts and may change during preview.
+- Decision: compose four service-specific MCP authorities inside the Google Drive package and bind
+  all of them to one existing typed Drive installation generation. Verify the expected People
+  principal before source reads; pin exact read-only service profiles; custody every exact exchange
+  before parsing; and read only preselected files or explicit Sheet ranges. Exclude search from
+  executable authority, require an exact trusted MIME kind, make each cycle instance
+  single-use and permanently record `inventory_complete=false`. Do not register an MCP canonical
+  adapter or alter native Drive acquisition.
+- Consequences: Google Workspace MCP can become a familiar OAuth/onboarding and exact selected-read
+  transport without creating a second Drive identity or lifecycle architecture. Native Drive
+  remains authoritative. TODO-20261104-128 owns live schemas, OAuth policy, parity,
+  permission/lifecycle, restart/load and any later capability-specific promotion decision.
+- Evidence: provider-free tests cover disabled/generation/tenant/source/principal fencing, exact
+  endpoints and read-only profiles, schema drift, search/write rejection, exact MIME fencing,
+  custody before malformed/scope rejection, single-use cycles, replay/conflict, result/request
+  ceilings and provider failures. The affected Drive and repository validation is recorded in the
+  journey closeout.
+## DEC-20261104-550 — Treat Gmail MCP as an authenticated-user snapshot, not lifecycle authority
+
+- Status: accepted for the provider-free source boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live mailbox access, deployment, credentials,
+  canonical promotion and native cleanup remain unapproved.
+- Context: Google's Developer Preview Gmail MCP exposes useful label, thread and message reads but
+  no principal-identification tool and no History/watch lifecycle contract. Its search operation
+  can exhaust one query without proving deletion, permission change or complete mailbox history.
+  Fyralis already has governed native History, watch, MIME, attachment and mailbox authority.
+- Decision: admit exactly `list_labels`, `search_threads`, `get_thread` and `get_message` for one
+  trusted `USER_OAUTH` mailbox. Bind an independently verified OAuth mailbox/principal to the
+  installation generation, pin the selected tool profile and custody every exact exchange before
+  strict parsing. Require a trusted current-authority reader around discovery, calls and custody,
+  and keep each ingestion instance single-use. Mark a completed run query-exhausted and
+  lifecycle-incomplete. Reject query/label filters, native spam-plus-trash semantics, domain-wide
+  delegation and multiple mailboxes from this MCP path because thread matches do not prove every
+  hydrated message independently in scope.
+- Consequences: MCP can provide a familiar read transport without letting message content choose
+  authority or creating a second canonical Gmail architecture. Native History, watch, MIME,
+  attachments, multi-mailbox acquisition and lifecycle remain authoritative. TODO-20261104-129
+  owns live schema/identity/parity, permission, restart/load and any later capability activation.
+- Evidence: provider-free tests prove trusted mailbox/principal and generation fencing, exact
+  read-tool schema pinning, bounded cursor exhaustion and hydration, custody-before-parse,
+  replay/collision behavior, result ceilings and safe transport failures.
+## DEC-20261104-551 — Keep Calendar MCP bounded and preserve native lifecycle authority
+
+- Status: accepted for the provider-free source boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live access, OAuth onboarding, deployment,
+  canonical promotion and native cleanup remain unapproved.
+- Context: Google's hosted Calendar MCP exposes useful list, exact-read and semantic-search tools,
+  but those results do not carry the native connector's sync-token progression, ACL stream, ETags
+  or sufficient deletion and recurrence lifecycle proof. Treating a bounded MCP listing as a
+  complete calendar would silently weaken access and deletion handling.
+- Decision: bind user OAuth, the externally verified principal, selected calendars, official
+  endpoint and exact four-tool read profile to the existing Calendar installation generation.
+  Custody every exact exchange before strict parsing. Expose bounded selected-calendar snapshots,
+  exact selected-calendar event lookup and primary-calendar semantic search with
+  `complete=false`. Preserve native list/event/ACL acquisition as the only lifecycle and canonical
+  Evidence authority.
+- Consequences: Calendar receives a familiar MCP read/onboarding option without creating a second
+  canonical event history. MCP cannot claim deletions, permission narrowing or route release.
+  TODO-20261104-130 owns live schema, identity, parity, restart/load and activation evidence.
+- Evidence: provider-free tests cover identity/generation/endpoint/tool authority, schema drift,
+  bounded pagination and resource identity, selected event-type enforcement across all read paths,
+  transport and result-size failures, custody-before-parse, exact lookup, primary search,
+  deterministic replay and same-capture conflict. Native Calendar behavior remains covered by its
+  existing regression suite.
+
+## DEC-20261104-552 — Stop HiBob at opaque custody until the authenticated catalog is evidenced
+
+- Status: accepted for the provider-free source boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live access, OAuth onboarding, semantic mapping,
+  deployment, Evidence promotion and lifecycle ownership remain unapproved.
+- Context: current official HiBob pages prove employee OAuth, per-user permission enforcement and
+  broad people/org/time/task capabilities, but move exact tool documentation behind an
+  authenticated Help Center. Inventing tool names, arguments or result DTOs would create a passing
+  local test for a provider contract that Fyralis has never observed.
+- Decision: bind an independently verified company/principal, reviewed exact HTTPS endpoint whose
+  provider identity/origin remains unqualified, externally approved exact read-profile digest and
+  explicit bounded call plans. Require selected-profile agreement at discovery and exact catalog
+  identity across one capture's call exchanges, custody each opaque exchange in V3 and replay it
+  deterministically. Return an
+  explicit pending-live-schema, lifecycle-incomplete manifest. Do not interpret HiBob content or
+  promote it to canonical ingestion.
+- Consequences: the provider-free core proves the controls Fyralis owns without overstating live
+  compatibility. People/employment/org/team/time-off/task mapping and native/webhook lifecycle
+  comparison wait for TODO-20261104-131. No existing source path is superseded.
+- Evidence: sanitized tests cover company/principal/source/endpoint authority, disabled state,
+  exact selected-profile schema drift, unrelated discovery tools, inconsistent call-exchange
+  identity, unapproved calls, credential-shaped arguments, request/result bounds, custody and
+  custody-digest-verified provider-off deterministic replay.
+
+## DEC-20261104-553 — Keep Ashby Open Beta results opaque until live schema qualification
+
+- Status: accepted for the provider-free source boundary under the requesting project/change
+  owner's standing authorization on 2026-11-04. Live Ashby access, semantic mapping, organization
+  backfill, deployment, canonical promotion and native cleanup remain unapproved.
+- Context: Ashby documents a provider-operated Open Beta, per-user OAuth and named recruiting read
+  tools, but explicitly says MCP tool inputs and outputs may change without notice and recommends
+  the public API for stable contracts. The listed tools do not independently establish the OAuth
+  subject or organization. Inventing a result envelope would create false provider semantics,
+  especially for sensitive feedback, notes and offers.
+- Decision: bind the official endpoint, exact four-tool read profile, independently verified OAuth
+  organization/principal and externally approved bounded call plans to one tenant/source/install
+  generation. Custody exact exchanges as V3 and emit only opaque `custodied_unmapped`
+  dispositions. Keep organization, inventory and lifecycle completeness permanently false for this
+  boundary. The exact allowlist—not MCP annotations—is call authority; `readOnlyHint` is only a
+  defense-in-depth check. Reject all write/unapproved tools, selected-schema drift and oversized
+  canonical arguments before I/O. Replay exact custodied exchange bytes only after authority,
+  receipt-digest, profile, argument, resource, call-order and catalog validation. Do not parse or
+  promote provider results until a live qualification records their exact schemas.
+- Consequences: Ashby gets a real authority/custody seam without a fabricated semantic adapter or
+  organization-wide claim. Search/filter absence cannot prove deletion or revocation. The public
+  API/webhooks remain the proposed owner of complete stable history and lifecycle, and
+  TODO-20261104-132 owns every live, semantic and deployment gate.
+- Evidence: provider-free tests prove endpoint/source/profile fencing, independent organization and
+  principal matching, write/tool-drift rejection, exact bounded plans, V3 custody, opaque result
+  preservation, explicit incomplete manifests and provider-off byte replay with tamper rejection.

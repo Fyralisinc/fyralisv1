@@ -15,7 +15,7 @@ dated journey entries are append-only and preserve what happened, including mist
   is observed, excluded, inaccessible or unsupported. Secret values, decrypted parameters,
   credentials, object bodies, rows, snapshots, layers, presigned URLs, caller scripts and writes
   remain denied. The path is disabled and provider-free; live catalogue/IAM/task/load and canonical
-  or deployed ownership remain TODO-20261104-127.
+  or deployed ownership remain TODO-20261104-134.
 - Figma and Miro have provider-free, read-only MCP source boundaries with exact selected tool
   profiles, strict fixture parsers and raw V3 custody. Figma authority contains known file
   roots rather than nodes: it automatically traverses every disclosed Design page/top-level child
@@ -65,6 +65,56 @@ dated journey entries are append-only and preserve what happened, including mist
   disposition for every requested category, preserves exact results and can replay and custody a
   run idempotently. It does not promote MCP observations into canonical Notion Evidence or replace
   the native governed page/data-source/attachment path; live parity and deployment remain open.
+- Fireflies MCP now has a provider-free executable core on V3 custody. It binds the official hosted
+  endpoint and exact three-tool read profile to the existing Fireflies installation generation,
+  verifies the authenticated principal before inventory reads, preserves every exact exchange
+  before parsing and deterministically reuses the existing meeting-dossier normalizer. Coverage is
+  explicitly principal-accessible, the native GraphQL/webhook path remains authoritative and no
+  provider, deployment, Evidence or Think path is activated.
+- Grafana MCP now has a provider-free selected-resource snapshot core on V3 custody. It verifies the
+  principal and exact organization before source reads, pins four metadata-only tools, reads only
+  preselected dashboards, alert rules and annotation scopes, splits saturated annotation windows
+  and reuses the existing configuration/annotation normalizers. Folder search, datasource queries,
+  writes and model-selected execution are excluded. Native signed webhooks, complete inventory,
+  lifecycle, context-map and saved-query telemetry authority remain unchanged; live schema/parity
+  and deployment are still open.
+- Google Drive MCP now has a provider-free selected-resource snapshot core on V3 custody. It binds
+  the separate official People, Drive, Docs and Sheets endpoints to one existing Drive installation
+  generation, verifies the expected principal before source reads and snapshots only preselected
+  files or explicit Sheet ranges with an exact expected MIME kind. Search is excluded and the core
+  never claims complete inventory. Native Drive inventory, changes, permissions, exports, parsing and canonical projection
+  remain authoritative; live Developer Preview schemas, parity and deployment remain open.
+- Gmail MCP now has a provider-free authenticated-user snapshot core on V3 custody. Trusted OAuth
+  onboarding binds one verified mailbox and canonical principal to the native installation
+  generation and exact four-tool read profile. The path exhausts unfiltered bounded label/thread
+  cursors, hydrates every thread and message, reconciles identities and content, and marks the
+  result query-exhausted but lifecycle-incomplete. Native History, watch, MIME, attachment,
+  multi-mailbox and lifecycle authority remain unchanged; live Developer Preview
+  schema/identity/parity and deployment are still open.
+- Google Calendar MCP now has a provider-free bounded snapshot and lookup core on V3 custody. It
+  binds user OAuth, an externally verified principal, selected calendars/event types, the official
+  hosted endpoint and exactly four read tools to the existing installation generation. Exact exchanges
+  are stored before strict parsing, snapshots explicitly remain incomplete, and exact event plus
+  primary-calendar search are separate bounded operations. Native sync-token, ACL, lifecycle,
+  canonical Evidence and Think paths remain unchanged; live OAuth/schema/parity and deployment are
+  still open.
+- HiBob MCP now has a provider-free custody-only qualification core. It binds tenant/source/install
+  generation, expected company, independently verified employee-OAuth principal, one externally
+  reviewed exact HTTPS endpoint whose provider identity/origin remains unqualified, an exact
+  selected read-profile digest and explicit bounded call plans. Unselected discovery changes do
+  not invalidate that profile, while one capture still requires identical catalog identity across
+  its call exchanges. Credential-shaped call arguments fail closed. Every exact exchange enters V3
+  custody and replays deterministically only after its custody digest is verified, but remains
+  opaque with `captured_pending_live_schema_qualification`, lifecycle-incomplete and
+  semantic-mapping-unqualified dispositions. No tool name/result DTO was inferred from public
+  capability marketing; authenticated catalog/schema evidence, native lifecycle comparison and
+  activation remain open.
+- Ashby MCP now has a provider-free user-scoped custody core on V3. It binds the official Open Beta
+  endpoint, tenant/source/installation generation, an independently verified OAuth organization and
+  principal, an exact four-tool read profile and preapproved bounded call plans. Because Ashby does
+  not publish stable MCP input/output schemas, results remain opaque `custodied_unmapped`
+  dispositions with organization, inventory and lifecycle completeness all false. No provider,
+  semantic adapter, canonical Evidence, deployment or Think path is activated.
 - GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
   reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
   replays verified object bytes without refetching. The current normalizer derives `normalized_at`
@@ -26953,7 +27003,7 @@ Lifecycle accounting:
 - Retired or deleted: no active path.
 - No change: production schemas, deployed roles, models or Think.
 - Remaining: live user consent/tool fixtures, durable connection/refresh/run storage, canonical
-  Evidence promotion, scheduled convergence/optional modules and TODO-20261104-126 cleanup.
+  Evidence promotion, scheduled convergence/optional modules and TODO-20261104-133 cleanup.
 
 Provider-free and regression evidence: 53 affected cross-MCP checks pass; 77 existing Jira checks
 pass with 17 explicit PostgreSQL skips; strict mypy passes all 407 source files; Ruff and diff checks
@@ -27028,7 +27078,7 @@ Lifecycle accounting:
 - No change: database schemas or migrations, secret or source-activation configuration,
   application/CLI/Helm composition, canonical Evidence writers, public API snapshots, models or
   Think. The disposable local raw-topic manifest is the sole configuration artifact modified.
-- Remaining: TODO-20261104-127 through TODO-20261104-131 own live qualification, durable runtime,
+- Remaining: TODO-20261104-134 through TODO-20261104-138 own live qualification, durable runtime,
   canonical/deployed promotion, Discord shim implementation and future Signal interface discovery.
   Removal gates are source-specific; no compatibility path was introduced to clean up now.
 
@@ -27076,7 +27126,7 @@ Lifecycle accounting:
   other source, historical migrations/receipts/proofs and the pre-existing untracked reports.
 - No change: schemas/migrations, secret/configuration, application/CLI/Helm composition, canonical
   Evidence writers, routes, models or Think. No provider or credential operation occurred.
-- Remaining: TODO-20261104-128 and TODO-20261104-129 own live catalogue/schema, real permission,
+- Remaining: TODO-20261104-135 and TODO-20261104-136 own live catalogue/schema, real permission,
   lifecycle, restart/load, semantic-promotion and deployment evidence. Native/REST discovery is not
   an authorized fallback.
 
@@ -27123,7 +27173,7 @@ Lifecycle accounting:
   reports.
 - No change: secrets/configuration, application/CLI/Helm composition, deployed workers, canonical
   normalizer/Evidence writers, routes, models or Think. No AWS credential or provider call occurred.
-- Remaining: TODO-20261104-127 owns live catalogue/profile, SigV4 proxy injection/read-only mode,
+- Remaining: TODO-20261104-134 owns live catalogue/profile, SigV4 proxy injection/read-only mode,
   IAM denial/condition keys, real multi-account/region coverage, task/quota/truncation behavior,
   restart/load, semantic comparison, deployment and canonical promotion.
 
@@ -27134,3 +27184,199 @@ hygiene pass. The architecture boundary retains one known unrelated failure from
 Jira onboarding imports, and the formatter retains its unchanged baseline of 119 unrelated files.
 The manifest is broad current coverage, not a claim that IAM-hidden, provider-truncated,
 new-service, identifier-dependent or deliberately excluded payloads were read.
+
+## 2026-11-04 — Fireflies MCP reaches the provider-free executable core
+
+Tests were written first around the smallest MCP-1 contract. The path now binds one native
+Fireflies installation generation to the official hosted endpoint and exact `get_user`,
+`get_transcripts` and `get_transcript` profile. It verifies the expected principal before listing,
+places every exact exchange in V3 raw custody before interpreting derived structured content,
+exhausts bounded cursors, rejects reference conflicts and converts only a matching full transcript
+through the existing native capture and meeting-dossier normalizer. A custodied transcript
+exchange replays provider-off to the same capture and dossier.
+
+Lifecycle accounting:
+
+- Added: two Fireflies MCP modules, one provider-free contract suite and one source plan.
+- Modified: Fireflies and connector exports, the shared MCP migration status and implementation,
+  decision and deferral records.
+- Superseded, retired or deleted: nothing.
+- Preserved: native GraphQL polling, signed webhook wake-ups, all existing Fireflies semantic,
+  access, Evidence and retrieval behavior, historical custody/migrations and deployed defaults.
+- No change: database schemas, migrations, runtime composition, credentials, provider access,
+  models, routes or Think.
+- Remaining: TODO-20261104-126 owns exact hosted schema, live capability/parity, permission,
+  restart/load and activation evidence. Principal-accessible MCP coverage must not be advertised as
+  team-wide.
+
+The complete affected Fireflies/MCP/architecture/live-runner set passes with eight explicit
+environment skips: six local-PostgreSQL cases, one disposable S3/Kafka case and one opt-in load
+gate. Affected Ruff, strict mypy, contract snapshots and `git diff --check` pass. The broader MCP
+package formatting check remains explicitly non-green because the already-committed shared client
+has two pre-existing line-wrap differences; no Fireflies file is unformatted. No live provider,
+credential, model or Think operation occurred. `learnings.md` is unchanged because this boundary
+applies the already-recorded exact-custody, selected-profile and native-semantic-reuse lessons
+rather than adding a new reusable lesson.
+
+## 2026-11-04 — Grafana MCP selected-resource core completed provider-free
+
+The Grafana MCP boundary is additive and deliberately narrower than the native connector. Exact
+`user_info`, selected dashboard, selected alert-rule and bounded annotation calls enter raw custody
+V3 before parsing. Principal/organization and selected-resource identity fail closed; annotation
+saturation is split; derived source pages reuse the existing Grafana normalizers. The four-tool
+profile contains no write or datasource-query operation, and folder search is rejected as a
+completeness authority.
+
+No native path, schema or migration changed. Signed alerts, complete configuration inventory,
+lifecycle reconciliation, the operational context map and bounded saved-query telemetry remain
+authoritative. Live catalog/result shapes, deployment, credentials, permission narrowing,
+restart/load and capability parity remain TODO-20261104-127; no provider or model call occurred.
+
+## 2026-11-04 — Google Drive MCP selected-resource core completed provider-free
+
+The Google Drive MCP boundary is additive and deliberately narrower than native Drive acquisition.
+It binds the separate official People, Drive, Docs and Sheets endpoints to one existing typed Drive
+installation generation, verifies the expected principal and selected tool profiles first, and
+places every exact result into raw custody V3 before strict source-local parsing. It snapshots only
+preselected files and explicit Sheet ranges whose exact MIME kind remains unchanged. Search is not
+an admitted tool, each runner instance is single-use and the cycle contract permanently records that
+it is not a complete inventory.
+
+No shared MCP contract, native Drive path, schema, migration, persistence, canonical Evidence,
+retrieval, Think, CLI, Helm or deployment composition changed. Native change feeds, selected-root
+inventories, permissions, exports, mixed-content parsing and canonical projection remain
+authoritative. Live Developer Preview schemas, OAuth/client policy, parity, permission/lifecycle,
+restart/load and deployment remain TODO-20261104-128; no provider or model call occurred.
+
+## 2026-11-04 — Gmail MCP authenticated-user snapshot core completed provider-free
+
+Tests were written first for the smallest Gmail MCP boundary. One trusted OAuth mailbox and
+canonical principal now bind the existing source installation generation to the official hosted
+endpoint and exact `list_labels`, `search_threads`, `get_thread` and `get_message` profile. Exact
+exchanges enter V3 raw custody before parsing; label and thread cursors exhaust within existing
+source ceilings; every discovered thread and message is fully hydrated and reconciled. The run
+states only query exhaustion and explicitly remains lifecycle-incomplete.
+
+Final review closed three fail-closed gaps before amendment. Query and label filters are now
+rejected because a matching Gmail thread may contain nonmatching messages. A trusted current
+authority is rechecked around discovery, every source read and custody, and one ingestion object
+cannot be reused. Identical repeated label/thread identities now fail rather than silently merging.
+
+Lifecycle accounting:
+
+- Added: Gmail MCP authority/result contracts, strict snapshot acquisition, immutable sanitized
+  fixtures, provider-free tests and a source plan.
+- Modified: Gmail public exports, the shared MCP migration status and implementation, decision,
+  deferral and learning records.
+- Superseded, retired or deleted: nothing.
+- Preserved: native Gmail History, watch, MIME, attachment and multi-mailbox paths; all canonical
+  normalization/Evidence semantics; schemas, migrations, retrieval, models and Think.
+- No change: deployed composition, credentials, provider access, persistence or activation.
+- Remaining: TODO-20261104-129 owns live Developer Preview schema and OAuth-subject proof, native
+  comparison, permission/lifecycle/rate/restart/load qualification, deployment and any later
+  capability ownership decision.
+
+The provider-free path never contacted Gmail and never used a credential. Its proof claims are
+limited to sanitized contract behavior; exact live result shapes and identity remain unproven.
+The affected native Gmail, MCP core/source, architecture, contract-snapshot and release-guard run
+passes 163 tests with 26 explicit local-PostgreSQL skips. Repository-wide Ruff lint and strict
+mypy across 410 source files pass; all changed Python files pass Ruff format and `git diff --check`.
+The whole-tree format gate remains explicitly non-green on 124 pre-existing files; none is part of
+this boundary.
+
+## 2026-11-04 — Google Calendar MCP bounded read core completed provider-free
+
+Tests were written first around the smallest safe hosted-Calendar-MCP contract. The path now binds
+the official endpoint and exact `list_calendars`, `list_events`, `get_event` and `search_events`
+profile to one existing user-OAuth installation generation, externally verified principal and
+explicit calendar and event-type selection. Every exact exchange enters V3 custody before strict
+parsing. Cursor, request, event, resource-identity and byte ceilings are enforced; replay is
+idempotent and conflicting bytes under the same capture identity fail closed.
+
+Lifecycle accounting:
+
+- Added: Calendar MCP authority/types, bounded snapshot/exact/search service, sanitized immutable
+  fixtures, provider-free tests and a source plan.
+- Modified: Calendar public exports and implementation, decision and deferral records.
+- Superseded, retired or deleted: nothing.
+- Preserved: native list/event/ACL acquisition, sync-token and lifecycle state, normalization,
+  canonical Evidence/Think behavior, schemas, migrations and historical artifacts.
+- No change: shared MCP contracts, database persistence, deployment composition, credentials,
+  provider access, models or Think.
+- Remaining: TODO-20261104-130 owns live schema/OAuth identity/parity, permission and recurrence
+  lifecycle, restart/load and any activation or native-cleanup decision.
+
+Provider-free validation proves bounded read behavior only. The manifest remains explicitly
+incomplete because MCP does not prove ACL, deletion or sync-token lifecycle. `learnings.md` is
+unchanged because this boundary applies the already-recorded rule that a new transport must not
+replace stronger aggregate/lifecycle semantics without parity evidence.
+
+## 2026-11-04 — HiBob MCP stops honestly at opaque V3 custody
+
+Current official HiBob pages establish an employee-OAuth, per-user-permission MCP product and broad
+people/org/time/task capability families, but the exact current catalog and schemas are available
+only after authenticated customer access. The provider-free boundary therefore does not guess a
+single provider tool name, argument or result DTO. It binds an independently verified OAuth
+company/principal, reviewed exact HTTPS endpoint whose provider identity/origin remains
+unqualified, externally approved selected-profile digest and explicit call plans, then custodies
+every exact exchange before returning an opaque, pending-live-schema qualification result.
+Unselected tools in discovery do not change the approved profile or manifest; the call exchanges
+within one capture must still share exact catalog identity. Provider-off replay validates the same
+authority and trusted custody digests before rebuilding the same manifest. Credential-shaped
+argument fields are rejected before provider I/O or custody.
+
+Lifecycle accounting:
+
+- Added: HiBob MCP authority/call/qualification contracts, custody/replay service, immutable opaque
+  fixture, provider-free tests and source plan.
+- Modified: connector architecture guard and the MCP migration, journey, decision, deferral and
+  learning records.
+- Superseded, retired or deleted: nothing.
+- Preserved: shared MCP transport and V3 custody, all existing source paths, schemas, migrations,
+  canonical Evidence, Objects, retrieval, models and Think.
+- No change: credentials, live provider access, OAuth UI, persistence, deployed workers, Helm,
+  source semantics or canonical promotion.
+- Remaining: TODO-20261104-131 owns authenticated endpoint/catalog/schema evidence, strict
+  people/employment/org/team/time-off/task mapping, native/webhook lifecycle parity,
+  permission/revocation, restart/load, deployment and activation.
+
+The proof claim is limited to provider-free authority, exact custody and deterministic replay. It
+does not claim that the synthetic tool identities or opaque fixture match a live HiBob server.
+
+## 2026-11-04 — Ashby MCP provider-free custody core remains opaque until live schema proof
+
+Official Ashby documentation establishes the Open Beta endpoint, per-user OAuth model and named
+read surfaces, but explicitly says tool inputs and outputs may change without notice. Tests were
+therefore written first for a narrower boundary: one independently verified OAuth organization and
+principal, one exact selected read profile and externally approved bounded call plans. Each exact
+exchange enters V3 custody and produces only a typed `custodied_unmapped` disposition. The run
+cannot claim organization inventory, lifecycle, deletion, revocation or canonical recruiting
+semantics. The exact allowlist owns call authority while the read-only annotation is checked only as
+defense in depth. Canonical argument bytes are bounded before I/O, and exact custodied exchange
+bytes now replay provider-off only after full authority, profile, argument, resource, order and
+catalog consistency checks plus custody-receipt digest verification. The run manifest is derived
+from the first captured call identity rather than the preliminary discovery catalog. All captured
+calls must share protocol/server/version/full-catalog/profile/observation identity, so unrelated
+tools present only during preliminary discovery cannot make live and replay manifests disagree and
+mid-run catalog change fails before the next custody write.
+
+Lifecycle accounting:
+
+- Added: Ashby MCP authority, approved read plans, opaque incomplete snapshot/disposition contracts,
+  source-local ingestion, synthetic immutable catalog fixture, provider-free tests and source plan.
+- Modified: the shared MCP source matrix, connector architecture boundary and repository
+  implementation/decision/deferral/learning records.
+- Superseded, retired or deleted: nothing.
+- Preserved: shared MCP transport and V3 custody, every existing source, canonical Evidence,
+  retrieval, Think, schemas, migrations and historical artifacts.
+- No change: provider credentials/calls, OAuth UI, secret storage, native API/webhooks, workers,
+  deployment, database state or model behavior.
+- Remaining: TODO-20261104-132 owns live OAuth/catalog/result capture, semantic mapping, sensitive
+  access and lifecycle qualification, native complete backfill, restart/load and deployment.
+
+The local proof is intentionally not an Ashby semantic-ingestion claim. It proves only that a
+trusted, profile-pinned read plan can be bounded, custodied and replayed without allowing writes or
+fabricating provider identity. The affected MCP/source/architecture set passes 167 tests with one
+explicit local-PostgreSQL skip. Strict mypy passes across all 417 source files; affected Ruff lint
+and format plus `git diff --check` pass. No live provider, credential, model or Think operation
+occurred.

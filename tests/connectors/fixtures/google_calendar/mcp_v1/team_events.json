@@ -1,0 +1,17 @@
+{
+  "summary": "Atlas Team",
+  "description": "Synthetic team coordination",
+  "updated": "2026-11-04T10:00:00Z",
+  "timeZone": "Asia/Kathmandu",
+  "accessRole": "reader",
+  "defaultReminders": [],
+  "events": [
+    {
+      "id": "event-team-1",
+      "status": "confirmed",
+      "updated": "2026-11-04T09:30:00Z",
+      "summary": "Atlas launch review",
+      "eventType": "DEFAULT"
+    }
+  ]
+}

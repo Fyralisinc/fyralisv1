@@ -3,6 +3,22 @@
 This is the curated record of reusable lessons established by implementation and testing. It is not
 an activity log. Add or revise an entry only when evidence changes what future work should do.
 
+## LRN-20261104-219 — A named MCP tool does not prove a stable semantic contract
+
+A provider can document a tool's purpose while explicitly withholding stable input/output schemas.
+Creating a plausible fixture envelope in that gap would turn Fyralis-owned assumptions into false
+provider facts and make later live integration appear safer than it is.
+
+Future guardrail: when official documentation proves names and capabilities but not exact schemas,
+pin the live-discovered profile, execute only externally approved bounded calls, custody exact
+results and keep them opaque. The exact allowlist is authority; tool annotations are only defense
+in depth. Add source semantics only after an authorized live qualification
+records the schema and proves identity, access and lifecycle behavior. Provider content must never
+establish the OAuth principal or organization.
+
+Evidence: the Ashby Open Beta custody boundary and its explicit `custodied_unmapped`, user-scoped,
+inventory-incomplete and lifecycle-incomplete contracts.
+
 ## LRN-20261102-168 — Preserve provider bytes before native adapters assign meaning
 
 A native client response and its normalized message are different records. Message semantics must
@@ -17,6 +33,71 @@ Telegram discards unselected-dialog updates before either native custody or sema
 
 Evidence: `TelegramTDLibNativeResponseV1`, the `telegram-selected-native-page-v2` replay path and
 the TDLib adapter normalization/lifecycle regressions.
+
+## LRN-20261104-215 — Read-only search is not a complete source inventory
+
+A provider-maintained MCP tool can be safe to call yet still be the wrong authority for lifecycle.
+Grafana's folder search does not expose the exact bounded pagination contract already required by
+the native connector, while read-only mode still permits some datasource queries.
+
+Future guardrail: qualify MCP capabilities one operation at a time. Use direct selected-resource
+reads where identity is already trusted; keep native inventory/lifecycle when search cannot prove
+completeness; and distinguish write-disabled from query-disabled operation. Familiar transport must
+not silently broaden execution authority or turn absence from search into deletion evidence.
+
+Evidence: the Grafana four-tool MCP authority and provider-free rejection/saturation tests.
+
+## LRN-20261104-220 — Access-gated catalogs are not provider-free schemas
+
+A provider can publicly announce an official MCP server and capability families while exposing the
+exact tool catalog only after customer authentication. Capability marketing, deprecated API shapes
+and third-party observations are not enough to manufacture an executable source DTO.
+
+Future guardrail: when exact live tools are unavailable, implement only the trusted authority,
+selected-profile, bounded call, custody and replay controls that Fyralis owns. Keep results opaque
+and explicitly pending schema qualification. Add semantic mapping only from an authorized exact
+catalog/result capture, never from guessed names or examples from a different transport.
+
+Evidence: the HiBob opaque qualification/custody boundary and its selected-profile/replay tests.
+
+## LRN-20261104-216 — One product source may require several MCP service authorities
+
+Google publishes People, Drive, Docs and Sheets as separate MCP services. Treating the Drive server
+as if it also proved principal identity or native document structure would erase endpoint and schema
+authority; treating the four services as separate Fyralis sources would split one Drive installation
+and its selected-root fence.
+
+Future guardrail: compose service-specific MCP authorities only inside the owning source package,
+bind every one to the same tenant/source/install generation, verify the principal first and retain
+the native source authority for inventory and lifecycle. Do not admit search merely because the
+provider offers it; exact selected-resource reads require trusted identity and MIME authority.
+
+Evidence: `GoogleDriveMcpInstallationAuthorityV1` and its provider-free four-service tests.
+## LRN-20261104-217 — Authenticated-resource MCP may not expose its own principal
+
+An MCP server can authorize access to a mailbox while exposing no read tool that independently
+identifies the authenticated account. Sender, recipient and body content are not proof of the
+credential subject, and treating them as identity would allow content to choose authority.
+
+Future guardrail: when a source MCP catalog lacks a principal tool, bind an independently verified
+OAuth subject to immutable installation authority before acquisition. Never infer the principal
+from source content. Keep live activation closed unless onboarding can prove the subject and a live
+qualification confirms that binding survives credential rotation and permission change.
+
+Evidence: `GmailMcpInstallationAuthorityV1` and its provider-free mailbox/principal fencing tests.
+
+## LRN-20261104-218 — A matching thread does not authorize every message in it
+
+Gmail thread search can return the whole conversation when only one message matches a query or
+label criterion. Hydrating every message in that thread would silently widen a message-level source
+selection even though every provider call is read-only.
+
+Future guardrail: never translate a container-level search match into child-resource authority.
+Either obtain a trusted per-child match fact or reject the filtered path and use a source mechanism
+whose selection semantics are complete. Recheck current authority around every provider call and
+custody so later narrowing stops acquisition rather than merely affecting the next cycle.
+
+Evidence: Gmail MCP filtered-thread rejection and mid-run disable/generation/scope-change tests.
 
 ## LRN-20260809-001 — Executable contracts expose semantic ambiguity early
 

@@ -1,0 +1,27 @@
+{
+  "protocol_version": "2025-11-25",
+  "server_name": "ashby",
+  "server_version": "synthetic-open-beta-fixture",
+  "tools": [
+    {
+      "name": "get_candidate",
+      "input_schema": {"type": "object", "additionalProperties": true},
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "get_interview_details",
+      "input_schema": {"type": "object", "additionalProperties": true},
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "get_interview_plan",
+      "input_schema": {"type": "object", "additionalProperties": true},
+      "annotations": {"readOnlyHint": true}
+    },
+    {
+      "name": "get_record_details",
+      "input_schema": {"type": "object", "additionalProperties": true},
+      "annotations": {"readOnlyHint": true}
+    }
+  ]
+}

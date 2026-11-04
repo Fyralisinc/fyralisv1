@@ -639,7 +639,7 @@ idempotency key. APIs return safe categorical errors rather than raw MCP/OAuth p
   polling, webhook/reconciliation wiring and credential configuration. Preserve their historical
   migrations and proof artifacts.
 
-No compatibility mode may dual-write indefinitely. TODO-20261104-126 owns native-path retirement;
+No compatibility mode may dual-write indefinitely. TODO-20261104-133 owns native-path retirement;
 its cleanup gate is the final phase below.
 
 ## 12. Implementation phases and gates
@@ -690,7 +690,7 @@ until JM0–JM5 pass for every enabled module.
 - every producer and consumer of native Jira acquisition is inventoried;
 - active native API/webhook code, config and deployment wiring are removed;
 - obsolete tests are replaced by MCP equivalents while historical evidence is preserved;
-- TODO-20261104-126 is closed with exact removal evidence.
+- TODO-20261104-133 is closed with exact removal evidence.
 
 ## 13. Test and proof matrix
 
@@ -774,7 +774,7 @@ component gate; it must not describe the full tenant workflow as shipped.
 | Superseded now | personal-owner-only/service-account split and manual credential variants for V1 onboarding |
 | Retired now | no runtime path; documentation recommendation only |
 | Preserved now | prior research/plan history, all code, migrations, fixtures, receipts and user-owned reports |
-| Deferred | durable production connection records, refresh/scheduling, canonical Evidence promotion, optional modules and native Jira cleanup under TODO-20261104-126 |
+| Deferred | durable production connection records, refresh/scheduling, canonical Evidence promotion, optional modules and native Jira cleanup under TODO-20261104-133 |
 
 This slice deliberately preserves every native Jira path. It proves the tenant-facing executable
 core but does not claim full JM0–JM5 completion or production operation.
@@ -831,4 +831,4 @@ Still required before the specification can be called fully delivered:
 The source assessment and tool inventory that led to this specification remain in
 `docs/research/jira-mcp-ingestion-assessment-20261104.md` and
 `docs/plans/fyralis-v1-jira-mcp-full-ingestion-plan.md`. Where they disagree on V1 onboarding,
-audience or credentials, this specification and DEC-20261104-548 control.
+audience or credentials, this specification and DEC-20261104-555 control.

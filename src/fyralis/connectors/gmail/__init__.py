@@ -24,6 +24,18 @@ from fyralis.connectors.gmail.lifecycle import (
     classify_gmail_history_page_v1,
     gmail_acquisition_installation_v1,
 )
+from fyralis.connectors.gmail.mcp_ingestion import GmailMcpIngestionV1, GmailMcpShapeError
+from fyralis.connectors.gmail.mcp_types import (
+    GMAIL_MCP_TOOLS,
+    GmailMcpAttachmentV1,
+    GmailMcpCycleManifestV1,
+    GmailMcpInstallationAuthorityV1,
+    GmailMcpLabelV1,
+    GmailMcpMessageV1,
+    GmailMcpRunResultV1,
+    GmailMcpThreadV1,
+    gmail_mcp_exchange_digest_v1,
+)
 from fyralis.connectors.gmail.normalization import (
     normalize_gmail_message_bundle_v1,
     replay_gmail_attachment_payloads_v1,
@@ -69,6 +81,7 @@ from fyralis.connectors.gmail_attachments import (
 from fyralis.connectors.gmail_documents import GmailMessageDocumentV1, adapt_gmail_message_v1
 
 __all__ = [
+    "GMAIL_MCP_TOOLS",
     "GMAIL_READONLY_SCOPE",
     "GmailAcquisitionError",
     "GmailAcquisitionLimitsV1",
@@ -97,6 +110,15 @@ __all__ = [
     "GmailMailboxStateV1",
     "GmailMailboxV1",
     "GmailMalformedResponse",
+    "GmailMcpAttachmentV1",
+    "GmailMcpCycleManifestV1",
+    "GmailMcpIngestionV1",
+    "GmailMcpInstallationAuthorityV1",
+    "GmailMcpLabelV1",
+    "GmailMcpMessageV1",
+    "GmailMcpRunResultV1",
+    "GmailMcpShapeError",
+    "GmailMcpThreadV1",
     "GmailMessageCaptureResultV1",
     "GmailMessageDocumentV1",
     "GmailMessageDossierV1",
@@ -119,6 +141,7 @@ __all__ = [
     "gmail_authority_digest_v1",
     "gmail_mailbox_resource_v1",
     "gmail_mailbox_resources_v1",
+    "gmail_mcp_exchange_digest_v1",
     "normalize_gmail_message_bundle_v1",
     "parse_gmail_push_notification_v1",
     "process_gmail_mailbox_cycle_v1",
