@@ -18,10 +18,13 @@ from fyralis.connectors.slack import (
     SlackDiscoveredConversationV1,
     SlackDiscoveryResultV1,
     SlackInstallationAuthorityV1,
+    SlackMcpCycleCoverageV1,
+    SlackMcpCycleResourceV1,
     SlackMcpObservationV1,
     SlackMcpShapeError,
     SlackTrustedChannelV1,
     normalize_slack_resource_page_v1,
+    slack_mcp_cycle_coverage_v1,
     slack_mcp_native_page_v1,
     slack_thread_projection_v1,
     slack_thread_roots_v1,
@@ -416,6 +419,102 @@ def test_slack_mcp_structured_empty_channel_is_a_valid_complete_page() -> None:
             expected_thread_timestamp=None,
         )
     ) == {"ok": True, "messages": []}
+
+
+def test_slack_cycle_coverage_is_complete_only_for_normalized_exact_scope() -> None:
+    coverage = slack_mcp_cycle_coverage_v1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="slack:synthetic",
+        connector_installation_id="slack-installation-synthetic",
+        installation_generation=3,
+        workspace_id="T-SYNTHETIC",
+        observed_at=NOW,
+        admitted_channel_ids=("C-ALLOWED",),
+        discovered_thread_resource_ids=(f"channel/C-ALLOWED/mcp/thread/{ROOT}",),
+        resources=(
+            SlackMcpCycleResourceV1(
+                resource_id="channel/C-ALLOWED/mcp/history",
+                channel_id="C-ALLOWED",
+                resource_kind="channel_history",
+                outcome="normalized",
+                capture_id="1" * 32,
+            ),
+            SlackMcpCycleResourceV1(
+                resource_id=f"channel/C-ALLOWED/mcp/thread/{ROOT}",
+                channel_id="C-ALLOWED",
+                resource_kind="thread_replies",
+                root_timestamp=ROOT,
+                outcome="normalized",
+                capture_id="2" * 32,
+            ),
+        ),
+    )
+
+    assert coverage.status == "complete"
+    assert coverage.absence_semantics == "inert_no_deletion"
+    assert coverage.digest == hashlib.sha256(coverage.serialize()).hexdigest()
+
+
+@pytest.mark.parametrize("outcome", ["unsupported", "inaccessible", "capped", "rejected"])
+def test_slack_cycle_terminal_gap_is_explicit_and_never_complete(outcome: str) -> None:
+    coverage = slack_mcp_cycle_coverage_v1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="slack:synthetic",
+        connector_installation_id="slack-installation-synthetic",
+        installation_generation=3,
+        workspace_id="T-SYNTHETIC",
+        observed_at=NOW,
+        admitted_channel_ids=("C-ALLOWED",),
+        discovered_thread_resource_ids=(),
+        resources=(
+            SlackMcpCycleResourceV1(
+                resource_id="channel/C-ALLOWED/mcp/history",
+                channel_id="C-ALLOWED",
+                resource_kind="channel_history",
+                outcome=outcome,
+                detail="provider-visible history could not be exhausted",
+            ),
+        ),
+    )
+
+    assert coverage.status == "incomplete"
+
+
+def test_slack_cycle_partial_or_unaccounted_scope_cannot_claim_complete() -> None:
+    partial = slack_mcp_cycle_coverage_v1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="slack:synthetic",
+        connector_installation_id="slack-installation-synthetic",
+        installation_generation=3,
+        workspace_id="T-SYNTHETIC",
+        observed_at=NOW,
+        admitted_channel_ids=("C-ALLOWED",),
+        discovered_thread_resource_ids=(),
+        resources=(
+            SlackMcpCycleResourceV1(
+                resource_id="channel/C-ALLOWED/mcp/history",
+                channel_id="C-ALLOWED",
+                resource_kind="channel_history",
+                outcome="pending",
+                detail="normalization has not reached a terminal outcome",
+            ),
+        ),
+    )
+    assert partial.status == "partial"
+
+    with pytest.raises(ValueError, match="exactly account"):
+        SlackMcpCycleCoverageV1(
+            tenant_id="tenant-synthetic",
+            source_instance_id="slack:synthetic",
+            connector_installation_id="slack-installation-synthetic",
+            installation_generation=3,
+            workspace_id="T-SYNTHETIC",
+            observed_at=NOW,
+            admitted_channel_ids=("C-ALLOWED",),
+            discovered_thread_resource_ids=(f"channel/C-ALLOWED/mcp/thread/{ROOT}",),
+            resources=partial.resources,
+            status="complete",
+        )
 
 
 def test_slack_mcp_auto_inventory_includes_public_private_and_excludes_dm_authority() -> None:

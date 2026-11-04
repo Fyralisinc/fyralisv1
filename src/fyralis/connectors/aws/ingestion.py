@@ -21,10 +21,12 @@ from .results import (
 )
 from .types import (
     AwsAccountProfileV2,
+    AwsConfiguredCapsV2,
     AwsCoverageReceiptV2,
     AwsMcpAuthorityV2,
     AwsMcpRunV2,
     AwsObservationV2,
+    AwsTaskCompletionPollV2,
 )
 
 AwsCustodiedCall = Callable[
@@ -38,6 +40,7 @@ class _RunState:
     exchange_digests: list[str] = field(default_factory=list)
     captured_bytes: int = 0
     item_count: int = 0
+    task_completion_polls: list[AwsTaskCompletionPollV2] = field(default_factory=list)
 
 
 async def collect_aws_mcp_v2(
@@ -143,6 +146,15 @@ async def collect_aws_mcp_v2(
         captured_exchange_count=len(state.exchange_digests),
         captured_bytes=state.captured_bytes,
         capture_complete=True,
+        task_completion_polls=tuple(state.task_completion_polls),
+        configured_caps=AwsConfiguredCapsV2(
+            max_regions_per_account=authority.max_regions_per_account,
+            max_exchanges=authority.max_exchanges,
+            max_items=authority.max_items,
+            max_task_polls=authority.max_task_polls,
+            maximum_result_bytes=authority.maximum_result_bytes,
+            maximum_total_result_bytes=authority.maximum_total_result_bytes,
+        ),
     )
     return AwsMcpRunV2(
         observations=tuple(sorted(observations, key=lambda item: item.coverage_key)),
@@ -191,6 +203,13 @@ async def _capture_to_completion(
         if isinstance(parsed, AwsCompletedResultV2):
             return parsed
         assert isinstance(parsed, AwsPendingTaskV2)
+        state.task_completion_polls.append(
+            AwsTaskCompletionPollV2(
+                task_id=parsed.task_id,
+                next_poll_iteration=poll_iteration + 1,
+                recommended_wait_seconds=parsed.recommended_wait_seconds,
+            )
+        )
         if task_id is None:
             task_id = parsed.task_id
         elif parsed.task_id != task_id:

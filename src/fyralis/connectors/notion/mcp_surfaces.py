@@ -233,12 +233,22 @@ async def _enumerate(
             )
         except McpIngestionError:
             return tuple(values), False
-        result = notion_result_object_v1(exchange, expected_tool=tool)
+        result, pagination_layers = _pagination_result(
+            notion_result_object_v1(exchange, expected_tool=tool)
+        )
         values.extend(_items(result))
-        cursor = _cursor(result)
-        has_more = result.get("has_more", result.get("hasMore", cursor is not None))
-        if type(has_more) is not bool:
+        cursor = _cursor(pagination_layers)
+        states = [
+            layer[key]
+            for layer in pagination_layers
+            for key in ("has_more", "hasMore")
+            if layer.get(key) is not None
+        ]
+        if any(type(state) is not bool for state in states) or len(set(states)) > 1:
             raise McpIngestionError(f"{tool} returned malformed continuation state")
+        has_more = cast(bool, states[0]) if states else cursor is not None
+        if not has_more and cursor is not None:
+            raise McpIngestionError(f"{tool} returned a cursor after a terminal page")
         if cursor is None:
             return tuple(values), not has_more
         properties = schema.get("properties", {})
@@ -255,18 +265,32 @@ def _arguments(
     source_type: str | None,
     cursor: str | None,
 ) -> dict[str, object]:
-    properties = schema.get("properties", {})
-    names = set(properties) if isinstance(properties, dict) else set()
+    raw_properties = schema.get("properties")
+    properties = raw_properties if isinstance(raw_properties, dict) else {}
+    names = set(properties)
     arguments: dict[str, object] = {}
     if target is not None and "data" in names:
         data_source_url = target.url or f"collection://{target.resource_id}"
-        arguments["data"] = {
+        data: dict[str, object] = {
             "mode": "rows",
             "data_source_url": data_source_url,
             "limit": 100,
         }
-        return arguments
-    if target is not None:
+        data_schema = properties.get("data")
+        data_properties: dict[str, JsonValue] = {}
+        if isinstance(data_schema, dict):
+            nested_properties = data_schema.get("properties")
+            if isinstance(nested_properties, dict):
+                data_properties = nested_properties
+        if cursor is not None:
+            nested_cursor = next(
+                (item for item in ("cursor", "start_cursor") if item in data_properties),
+                None,
+            )
+            if nested_cursor is not None:
+                data[nested_cursor] = cursor
+        arguments["data"] = data
+    elif target is not None:
         candidates = (
             "data_source_id",
             "database_id",
@@ -297,19 +321,42 @@ def _arguments(
     return arguments
 
 
-def _cursor(result: dict[str, JsonValue]) -> str | None:
+def _pagination_result(
+    result: dict[str, JsonValue],
+) -> tuple[dict[str, JsonValue], tuple[dict[str, JsonValue], ...]]:
+    layers = [result]
+    current = result
+    for _ in range(4):
+        nested = [
+            current[key]
+            for key in ("data", "result")
+            if type(current.get(key)) is dict
+        ]
+        if not nested:
+            break
+        if len(nested) != 1:
+            raise McpIngestionError("Notion MCP pagination wrapper is ambiguous")
+        current = cast(dict[str, JsonValue], nested[0])
+        layers.append(current)
+    collections = [layer for layer in layers if any(key in layer for key in _ITEM_KEYS)]
+    if len(collections) > 1:
+        raise McpIngestionError("Notion MCP pagination wrapper has multiple item collections")
+    return (collections[0] if collections else current), tuple(layers)
+
+
+def _cursor(layers: tuple[dict[str, JsonValue], ...]) -> str | None:
     values = [
-        result.get("nextCursor"),
-        result.get("next_cursor"),
-        result.get("cursor"),
+        layer[key]
+        for layer in layers
+        for key in ("nextCursor", "next_cursor", "cursor")
+        if layer.get(key) is not None
     ]
-    present = [value for value in values if value is not None]
-    if len(set(cast(str, value) for value in present)) > 1:
-        raise McpIngestionError("Notion MCP result has conflicting cursors")
-    cursor = present[0] if present else None
-    if cursor is not None and (type(cursor) is not str or not cursor):
+    if any(type(value) is not str or not value for value in values):
         raise McpIngestionError("Notion MCP result has a malformed cursor")
-    return cursor
+    cursors = cast(list[str], values)
+    if len(set(cursors)) > 1:
+        raise McpIngestionError("Notion MCP result has conflicting cursors")
+    return cursors[0] if cursors else None
 
 
 def _items(result: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], ...]:

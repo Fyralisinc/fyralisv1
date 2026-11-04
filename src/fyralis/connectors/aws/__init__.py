@@ -25,6 +25,7 @@ from .types import (
     AwsApiCallAuditV2,
     AwsBootstrapReturnV2,
     AwsCollectorReturnV2,
+    AwsConfiguredCapsV2,
     AwsCoverageReceiptV2,
     AwsDispositionV2,
     AwsMcpAuthorityV2,
@@ -32,6 +33,7 @@ from .types import (
     AwsObservationV2,
     AwsOperationResultV2,
     AwsScopeV2,
+    AwsTaskCompletionPollV2,
 )
 
 __all__ = [
@@ -46,6 +48,7 @@ __all__ = [
     "AwsCollectorReturnV2",
     "AwsCollectorV2",
     "AwsCompletedResultV2",
+    "AwsConfiguredCapsV2",
     "AwsCoverageReceiptV2",
     "AwsDispositionV2",
     "AwsMcpAuthorityV2",
@@ -55,6 +58,7 @@ __all__ = [
     "AwsPendingTaskV2",
     "AwsReadOperationV2",
     "AwsScopeV2",
+    "AwsTaskCompletionPollV2",
     "aws_bootstrap_plan_v2",
     "aws_bootstrap_script_v2",
     "aws_collector_plan_v2",

@@ -131,6 +131,22 @@ class _RateLimitedNotionClient(_NotionClient):
         return await super().execute(tool_name, arguments)
 
 
+class _MalformedIdentityClient(_NotionClient):
+    def _result(self, tool: str, arguments: dict[str, object]) -> object:
+        if tool == "notion-get-self":
+            return {"workspace": {}, "user": {}}
+        return super()._result(tool, arguments)
+
+
+class _WrappedSidebarClient(_NotionClient):
+    def _result(self, tool: str, arguments: dict[str, object]) -> object:
+        if tool == "notion-list-private-pages":
+            if arguments.get("cursor") is None:
+                return {"data": {"results": [], "nextCursor": "wrapped-2"}}
+            return {"data": {"results": [], "hasMore": False}}
+        return super()._result(tool, arguments)
+
+
 def _catalog() -> McpToolCatalogV1:
     names = {
         "notion-get-self",
@@ -182,8 +198,17 @@ def _authority(catalog: McpToolCatalogV1) -> NotionMcpInstallationAuthorityV1:
 def test_oauth_discovery_exhausts_cursors_and_reaches_stable_fixed_point() -> None:
     catalog = _catalog()
     client = _NotionClient(catalog)
+    direct_objects = InMemoryRawObjectStore()
+    direct_broker = InMemoryRawBroker()
 
-    result = asyncio.run(NotionMcpIngestionV1(_authority(catalog), client).ingest(observed_at=NOW))
+    result = asyncio.run(
+        NotionMcpIngestionV1(
+            _authority(catalog),
+            client,
+            objects=direct_objects,
+            broker=direct_broker,
+        ).ingest(observed_at=NOW)
+    )
 
     resources = {(item.kind, item.resource_id) for item in result.manifest.resources}
     assert resources == {
@@ -202,7 +227,10 @@ def test_oauth_discovery_exhausts_cursors_and_reaches_stable_fixed_point() -> No
     assert coverage[NotionMcpCategory.SIDEBAR].disposition == "bounded_complete"
     assert coverage[NotionMcpCategory.PAGES].disposition == "incomplete"
     assert coverage[NotionMcpCategory.DATABASES].item_count == 1
+    assert coverage[NotionMcpCategory.DIRECTORY].disposition == "unavailable"
     assert len(result.manifest.exchange_digests) == len(result.exchanges)
+    assert direct_objects.write_count == len(result.exchanges)
+    assert direct_broker.publish_count == len(result.exchanges)
 
     replay = asyncio.run(replay_notion_mcp_run_v1(_authority(catalog), result))
     assert replay.manifest.digest == result.manifest.digest
@@ -238,7 +266,14 @@ def test_wrong_oauth_principal_fails_before_content_discovery() -> None:
     authority = _authority(catalog).model_copy(update={"expected_principal_id": "wrong"})
 
     try:
-        asyncio.run(NotionMcpIngestionV1(authority, client).ingest(observed_at=NOW))
+        asyncio.run(
+            NotionMcpIngestionV1(
+                authority,
+                client,
+                objects=InMemoryRawObjectStore(),
+                broker=InMemoryRawBroker(),
+            ).ingest(observed_at=NOW)
+        )
     except Exception as error:
         assert "unexpected principal" in str(error)
     else:
@@ -249,7 +284,14 @@ def test_wrong_oauth_principal_fails_before_content_discovery() -> None:
 def test_rate_limit_retry_reuses_original_observation_identity() -> None:
     catalog = _catalog()
     client = _RateLimitedNotionClient(catalog)
-    result = asyncio.run(NotionMcpIngestionV1(_authority(catalog), client).ingest(observed_at=NOW))
+    result = asyncio.run(
+        NotionMcpIngestionV1(
+            _authority(catalog),
+            client,
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+        ).ingest(observed_at=NOW)
+    )
 
     assert client.limited
     assert result.exchanges[0].observed_at == NOW
@@ -272,8 +314,51 @@ def test_unrelated_server_tool_does_not_invalidate_selected_profile() -> None:
     )
 
     result = asyncio.run(
-        NotionMcpIngestionV1(authority, _NotionClient(expanded)).ingest(observed_at=NOW)
+        NotionMcpIngestionV1(
+            authority,
+            _NotionClient(expanded),
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+        ).ingest(observed_at=NOW)
     )
 
     assert result.catalog.digest != catalog.digest
     assert result.exchanges[0].tool_profile_digest == authority.mcp.expected_tool_profile_digest
+
+
+def test_each_exchange_enters_v3_custody_before_identity_parsing() -> None:
+    catalog = _catalog()
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+
+    with pytest.raises(McpIngestionError, match="malformed"):
+        asyncio.run(
+            NotionMcpIngestionV1(
+                _authority(catalog),
+                _MalformedIdentityClient(catalog),
+                objects=objects,
+                broker=broker,
+            ).ingest(observed_at=NOW)
+        )
+
+    assert objects.write_count == 1
+    assert broker.publish_count == 1
+
+
+def test_sidebar_cursor_inside_result_wrapper_is_exhausted() -> None:
+    catalog = _catalog()
+    client = _WrappedSidebarClient(catalog)
+
+    asyncio.run(
+        NotionMcpIngestionV1(
+            _authority(catalog),
+            client,
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+        ).ingest(observed_at=NOW)
+    )
+
+    assert (
+        "notion-list-private-pages",
+        {"limit": 200, "cursor": "wrapped-2"},
+    ) in client.calls

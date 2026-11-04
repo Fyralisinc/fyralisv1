@@ -23,6 +23,7 @@ from .normalization import (
 )
 from .planning import FigmaScope, figma_call_plan_v1, figma_file_root_call_plans_v1
 from .types import (
+    FIGMA_COVERAGE_GAPS,
     FigmaKnownFileCoverageV1,
     FigmaMcpError,
     FigmaMcpInstallationAuthorityV1,
@@ -417,14 +418,7 @@ def _coverage(
         captured_source_item_keys=tuple(item.source_item_key for item in snapshots),
         explicitly_excluded_node_ids=excluded_node_ids,
         inaccessible_targets=tuple(sorted(inaccessible)),
-        coverage_gaps=(
-            (
-                "get_libraries:installation-level schema not provider-free qualified",
-                "list_file_shaders:resource-source traversal not provider-free qualified",
-            )
-            if surface == "design"
-            else ()
-        ),
+        coverage_gaps=FIGMA_COVERAGE_GAPS,
         applicability_dispositions=(
             (
                 "get_code_connect_map:instance-bearing top-level subtrees only",

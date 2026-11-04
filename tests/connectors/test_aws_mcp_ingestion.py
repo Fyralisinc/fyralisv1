@@ -281,6 +281,17 @@ def test_broad_run_discovers_regions_custodies_every_collector_and_admits_candid
     assert run.coverage.unsupported_keys == ()
     assert run.coverage.provider_inventory_complete is False
     assert run.coverage.absence_is_deletion_evidence is False
+    assert run.coverage.history_retention_complete is False
+    assert run.coverage.configured_caps.max_task_polls == authority.max_task_polls
+    assert run.coverage.configured_caps.max_exchanges == authority.max_exchanges
+    assert run.coverage.configured_caps.max_items == authority.max_items
+    assert run.coverage.configured_caps.maximum_result_bytes == authority.maximum_result_bytes
+    assert (
+        run.coverage.configured_caps.maximum_total_result_bytes
+        == authority.maximum_total_result_bytes
+    )
+    assert any("provider-managed" in gap for gap in run.coverage.provider_cap_gaps)
+    assert any("current snapshots" in gap for gap in run.coverage.retention_gaps)
     assert len(run.observations) == operation_count
     assert objects.write_count == 1 + len(AWS_COLLECTORS)
     assert broker.publish_count == objects.write_count
@@ -304,6 +315,10 @@ def test_long_running_bootstrap_polls_current_task_and_custodies_both_exchanges(
     )
     assert objects.write_count == 2 + len(AWS_COLLECTORS)
     assert run.coverage.captured_exchange_count == objects.write_count
+    assert [poll.recommended_wait_seconds for poll in run.coverage.task_completion_polls] == [0]
+    assert run.coverage.task_completion_polls[0].task_id == "task-bootstrap"
+    assert run.coverage.task_completion_polls[0].next_poll_iteration == 1
+    assert run.coverage.task_poll_wait_semantics == "async_mcp_task_completion_not_source_refresh"
 
 
 def test_exclusions_and_access_narrowing_are_terminal_without_deletion_claims() -> None:

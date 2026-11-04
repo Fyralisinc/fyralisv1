@@ -32,9 +32,16 @@ def _definition(name: str, *properties: str) -> McpToolDefinitionV1:
 
 
 class _Session:
-    def __init__(self, catalog: McpToolCatalogV1, *, unsafe_rows: bool = False) -> None:
+    def __init__(
+        self,
+        catalog: McpToolCatalogV1,
+        *,
+        unsafe_rows: bool = False,
+        wrapped_users: bool = False,
+    ) -> None:
         self.catalog = catalog
         self.unsafe_rows = unsafe_rows
+        self.wrapped_users = wrapped_users
         self.row_pass = 0
 
     async def call(
@@ -63,7 +70,28 @@ class _Session:
             if end < 205 and not self.unsafe_rows:
                 result["next_cursor"] = str(end)
         elif tool_name == "notion-get-users":
-            result = {"users": [{"id": "user-1", "name": "Fyralis"}], "has_more": False}
+            if self.wrapped_users and arguments.get("cursor") is None:
+                result = {
+                    "data": {
+                        "users": [{"id": "user-1", "name": "Fyralis"}],
+                        "has_more": True,
+                        "next_cursor": "users-2",
+                    }
+                }
+            elif self.wrapped_users:
+                result = {
+                    "data": {
+                        "users": [{"id": "user-2", "name": "Alpen"}],
+                        "has_more": False,
+                    }
+                }
+            else:
+                result = {"users": [{"id": "user-1", "name": "Fyralis"}], "has_more": False}
+        elif tool_name == "notion-get-groups":
+            result = {
+                "groups": [{"id": f"group-{index:03d}"} for index in range(100)],
+                "has_more": False,
+            }
         elif tool_name == "notion-connector-search":
             result = {
                 "results": [{"id": "slack-result-1", "title": "A Slack result"}],
@@ -162,6 +190,50 @@ def test_has_more_without_supported_cursor_is_incomplete() -> None:
     coverage = {item.category: item for item in result.coverage}
     assert coverage[NotionMcpCategory.DATABASE_ROWS].disposition == "incomplete"
     assert coverage[NotionMcpCategory.DATABASE_ROWS].item_count == 100
+
+
+def test_cursor_inside_result_wrapper_is_exhausted_without_losing_items() -> None:
+    catalog = _catalog()
+    session = _Session(catalog, wrapped_users=True)
+
+    result = asyncio.run(
+        collect_notion_mcp_surfaces_v1(
+            session,
+            catalog,
+            (),
+            NotionMcpDiscoveryPolicyV1(),
+            (),
+        )
+    )
+
+    directory = [item for item in result.observations if item.category == "directory"]
+    coverage = {item.category: item for item in result.coverage}
+    assert [item.stable_id for item in directory] == ["user-1", "user-2"]
+    assert coverage[NotionMcpCategory.DIRECTORY].disposition == "complete"
+
+
+def test_documented_group_cap_saturation_stays_explicit() -> None:
+    catalog = McpToolCatalogV1(
+        protocol_version="2025-11-25",
+        server_name="Notion MCP",
+        server_version="1",
+        tools=(_definition("notion-get-groups", "cursor", "page_size"),),
+    )
+
+    result = asyncio.run(
+        collect_notion_mcp_surfaces_v1(
+            _Session(catalog),
+            catalog,
+            (),
+            NotionMcpDiscoveryPolicyV1(),
+            (),
+        )
+    )
+
+    coverage = {item.category: item for item in result.coverage}
+    assert coverage[NotionMcpCategory.DIRECTORY].disposition == "bounded_complete"
+    assert coverage[NotionMcpCategory.DIRECTORY].documented_bound == 100
+    assert coverage[NotionMcpCategory.DIRECTORY].item_count == 100
 
 
 def test_file_semantic_digest_excludes_temporary_download_url() -> None:

@@ -61,8 +61,9 @@ def _catalog() -> McpToolCatalogV1:
 
 
 class _Client:
-    def __init__(self) -> None:
+    def __init__(self, overrides: dict[str, object] | None = None) -> None:
         self.calls: list[tuple[str, dict[str, object]]] = []
+        self.overrides = overrides or {}
 
     async def discover(self) -> McpToolCatalogV1:
         return _catalog()
@@ -99,10 +100,11 @@ class _Client:
                 "isLast": True,
             },
         }
+        value = self.overrides.get(tool_name, values[tool_name])
         return McpExecutionV1(
             catalog=_catalog(),
-            result={"structuredContent": values[tool_name]},
-            derived_structured_content=values[tool_name],  # type: ignore[arg-type]
+            result={"structuredContent": value},
+            derived_structured_content=value,  # type: ignore[arg-type]
         )
 
 
@@ -221,3 +223,129 @@ def test_runner_custodies_and_reports_issue_comment_and_changelog_observations()
     child_arguments = {name: arguments for name, arguments in client.calls}
     assert child_arguments["listJiraIssueComments"]["maxResults"] == 100
     assert child_arguments["listJiraIssueChangelogs"]["maxResults"] == 50
+
+
+def test_issue_without_project_id_fails_closed_after_raw_custody() -> None:
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+    client = _Client(
+        {
+            "searchJiraIssuesUsingJql": {
+                "issues": [{"id": "20001", "key": "ENG-1", "fields": {}}],
+                "isLast": True,
+            }
+        }
+    )
+    runner = JiraMcpIngestionRunner(
+        _authority(),
+        client,
+        objects=objects,
+        broker=broker,
+        clock=FrozenClock(datetime(2026, 11, 4, 8, tzinfo=UTC)),
+    )
+
+    with pytest.raises(JiraMcpContractError, match="omitted Project ID"):
+        asyncio.run(
+            runner.ingest(
+                cloud_id="cloud-1",
+                projects=(
+                    JiraMcpProjectV1(
+                        project_id="10001",
+                        project_key="ENG",
+                        display_name="Engineering",
+                    ),
+                ),
+                include_comments=False,
+                include_changelogs=False,
+                observe=lambda _item: None,
+            )
+        )
+
+    assert objects.write_count == 1
+    assert broker.publish_count == 1
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        {"projects": [], "hasMore": True},
+        {"projects": [], "nextCursor": "same", "nextPageToken": "different"},
+    ],
+)
+def test_project_pagination_fails_closed_on_missing_or_conflicting_cursor(page: object) -> None:
+    runner = JiraMcpIngestionRunner(
+        _authority(),
+        _Client({"listJiraProjects": page}),
+        objects=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+    )
+
+    with pytest.raises(JiraMcpContractError, match="cursor"):
+        asyncio.run(runner.projects("cloud-1"))
+
+
+def test_repeated_issue_cursor_fails_closed() -> None:
+    runner = JiraMcpIngestionRunner(
+        _authority(),
+        _Client(
+            {
+                "searchJiraIssuesUsingJql": {
+                    "issues": [],
+                    "hasMore": True,
+                    "nextPageToken": "repeat",
+                }
+            }
+        ),
+        objects=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+    )
+
+    with pytest.raises(JiraMcpContractError, match=r"repeated.*cursor"):
+        asyncio.run(
+            runner.ingest(
+                cloud_id="cloud-1",
+                projects=(
+                    JiraMcpProjectV1(
+                        project_id="10001",
+                        project_key="ENG",
+                        display_name="Engineering",
+                    ),
+                ),
+                include_comments=False,
+                include_changelogs=False,
+                observe=lambda _item: None,
+            )
+        )
+
+
+def test_child_without_stable_id_is_not_fabricated_from_page_position() -> None:
+    runner = JiraMcpIngestionRunner(
+        _authority(),
+        _Client(
+            {
+                "listJiraIssueComments": {
+                    "comments": [{"body": "No provider identity"}],
+                    "isLast": True,
+                }
+            }
+        ),
+        objects=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+    )
+
+    with pytest.raises(JiraMcpContractError, match="stable child ID"):
+        asyncio.run(
+            runner.ingest(
+                cloud_id="cloud-1",
+                projects=(
+                    JiraMcpProjectV1(
+                        project_id="10001",
+                        project_key="ENG",
+                        display_name="Engineering",
+                    ),
+                ),
+                include_comments=True,
+                include_changelogs=False,
+                observe=lambda _item: None,
+            )
+        )

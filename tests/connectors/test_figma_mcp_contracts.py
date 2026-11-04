@@ -260,10 +260,17 @@ def test_connector_discovers_every_page_and_traverses_supported_known_file_conte
     assert run.lifecycle_disposition == "absence_is_not_deletion"
     assert run.coverage[0].discovered_page_ids == ("1:1", "2:2")
     assert run.coverage[0].planned_traversal_exhausted is True
-    assert run.coverage[0].coverage_gaps == (
+    assert {
+        "version_history:not exposed by the selected MCP read profile",
+        "binary_assets:durable bytes are not exposed; temporary asset URLs are not custody",
+        "workspace_inventory:no authenticated-user or workspace file inventory is exposed",
         "get_libraries:installation-level schema not provider-free qualified",
         "list_file_shaders:resource-source traversal not provider-free qualified",
-    )
+    } <= set(run.coverage[0].coverage_gaps)
+    assert run.coverage[0].workspace_complete is False
+    assert run.coverage[0].version_history_complete is False
+    assert run.coverage[0].binary_asset_capture_complete is False
+    assert run.coverage[0].absence_is_deletion_evidence is False
     assert run.coverage[1].surface == "figjam"
     assert {call[0] for call in client.calls} == set(FIGMA_READ_TOOLS)
     assert any(

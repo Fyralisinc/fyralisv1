@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Callable
@@ -7,7 +8,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
-from pydantic import AwareDatetime, Field, JsonValue, model_validator
+from pydantic import AwareDatetime, Field, JsonValue, field_validator, model_validator
 
 from fyralis.connectors.mcp import (
     McpCapturedExchangeV1,
@@ -34,6 +35,9 @@ _RENDERED_REPLY = re.compile(
 _RENDERED_THREAD_AUTHOR = re.compile(r"^From: .+ \((?P<id>[A-Z][A-Z0-9-]+)\)$")
 _TERMINAL_PAGINATION = "There are no more messages available.\n"
 _TERMINAL_THREAD_PAGINATION = "There are no more messages in this thread.\n"
+_THREAD_RESOURCE_ID = re.compile(
+    r"^channel/(?P<channel>[A-Z0-9-]+)/mcp/thread/(?P<root>[0-9]{1,20}\.[0-9]{1,10})$"
+)
 
 
 class SlackMcpShapeError(ValueError):
@@ -80,6 +84,124 @@ class SlackMcpObservationV1(Contract):
     observed_at: AwareDatetime
     normalization_status: Literal["custodied", "normalized", "unsupported_shape", "rejected"]
     normalization_detail: str | None = None
+
+
+class SlackMcpCycleResourceV1(Contract):
+    resource_id: NonBlank
+    channel_id: NonBlank
+    resource_kind: Literal["channel_history", "thread_replies"]
+    root_timestamp: str | None = Field(default=None, pattern=_SLACK_TIMESTAMP.pattern)
+    outcome: Literal[
+        "normalized", "pending", "inaccessible", "unsupported", "capped", "rejected"
+    ]
+    capture_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
+    detail: str | None = Field(default=None, min_length=1, max_length=1024)
+
+    @model_validator(mode="after")
+    def resource_identity_and_outcome_agree(self) -> SlackMcpCycleResourceV1:
+        expected = f"channel/{self.channel_id}/mcp/history"
+        if self.resource_kind == "thread_replies":
+            if self.root_timestamp is None:
+                raise ValueError("Slack MCP thread coverage requires a root timestamp")
+            expected = f"channel/{self.channel_id}/mcp/thread/{self.root_timestamp}"
+        elif self.root_timestamp is not None:
+            raise ValueError("Slack MCP channel coverage cannot carry a thread timestamp")
+        if self.resource_id != expected:
+            raise ValueError("Slack MCP cycle resource identity is inconsistent")
+        if self.outcome == "normalized":
+            if self.capture_id is None or self.detail is not None:
+                raise ValueError("normalized Slack MCP coverage requires terminal custody")
+        elif self.detail is None:
+            raise ValueError("non-normalized Slack MCP coverage requires explicit detail")
+        return self
+
+
+class SlackMcpCycleCoverageV1(Contract):
+    schema_version: Literal["slack-mcp-cycle-coverage-v1"] = "slack-mcp-cycle-coverage-v1"
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: int = Field(ge=1)
+    workspace_id: NonBlank
+    observed_at: AwareDatetime
+    admitted_channel_ids: tuple[NonBlank, ...] = Field(min_length=1)
+    discovered_thread_resource_ids: tuple[NonBlank, ...]
+    resources: tuple[SlackMcpCycleResourceV1, ...] = Field(min_length=1)
+    status: Literal["complete", "incomplete", "partial"]
+    absence_semantics: Literal["inert_no_deletion"] = "inert_no_deletion"
+
+    @field_validator("admitted_channel_ids", "discovered_thread_resource_ids")
+    @classmethod
+    def identifiers_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        if values != tuple(sorted(set(values))):
+            raise ValueError("Slack MCP coverage identifiers must be unique and sorted")
+        return values
+
+    @model_validator(mode="after")
+    def exact_scope_and_status_agree(self) -> SlackMcpCycleCoverageV1:
+        admitted = set(self.admitted_channel_ids)
+        expected = {f"channel/{channel_id}/mcp/history" for channel_id in admitted}
+        for resource_id in self.discovered_thread_resource_ids:
+            match = _THREAD_RESOURCE_ID.fullmatch(resource_id)
+            if match is None or match.group("channel") not in admitted:
+                raise ValueError("Slack MCP discovered thread escaped admitted channels")
+            expected.add(resource_id)
+        actual = [resource.resource_id for resource in self.resources]
+        if len(actual) != len(set(actual)) or set(actual) != expected:
+            raise ValueError("Slack MCP cycle resources must exactly account admitted scope")
+        if any(resource.channel_id not in admitted for resource in self.resources):
+            raise ValueError("Slack MCP cycle resource escaped admitted channels")
+        has_pending = any(resource.outcome == "pending" for resource in self.resources)
+        all_normalized = all(resource.outcome == "normalized" for resource in self.resources)
+        expected_status = (
+            "partial" if has_pending else "complete" if all_normalized else "incomplete"
+        )
+        if self.status != expected_status:
+            raise ValueError("Slack MCP cycle status does not match exact resource outcomes")
+        return self
+
+    @property
+    def digest(self) -> str:
+        return hashlib.sha256(self.serialize()).hexdigest()
+
+    def serialize(self) -> bytes:
+        return json.dumps(
+            self.model_dump(mode="json"),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+
+
+def slack_mcp_cycle_coverage_v1(
+    *,
+    tenant_id: str,
+    source_instance_id: str,
+    connector_installation_id: str,
+    installation_generation: int,
+    workspace_id: str,
+    observed_at: datetime,
+    admitted_channel_ids: tuple[str, ...],
+    discovered_thread_resource_ids: tuple[str, ...],
+    resources: tuple[SlackMcpCycleResourceV1, ...],
+) -> SlackMcpCycleCoverageV1:
+    has_pending = any(resource.outcome == "pending" for resource in resources)
+    all_normalized = all(resource.outcome == "normalized" for resource in resources)
+    status: Literal["complete", "incomplete", "partial"] = (
+        "partial" if has_pending else "complete" if all_normalized else "incomplete"
+    )
+    return SlackMcpCycleCoverageV1(
+        tenant_id=TenantId(tenant_id),
+        source_instance_id=SourceInstanceId(source_instance_id),
+        connector_installation_id=connector_installation_id,
+        installation_generation=installation_generation,
+        workspace_id=workspace_id,
+        observed_at=observed_at,
+        admitted_channel_ids=admitted_channel_ids,
+        discovered_thread_resource_ids=discovered_thread_resource_ids,
+        resources=resources,
+        status=status,
+    )
 
 
 class PostgresSlackMcpObservationStore:

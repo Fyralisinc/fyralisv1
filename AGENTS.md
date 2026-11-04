@@ -14,6 +14,14 @@ Read:
 
 Treat current code, migrations, tests and proof output as stronger evidence than planning prose.
 
+## MCP history/near-live change investigation
+
+Before reviewing, debugging, extending or making completeness claims about the MCP historical and
+near-live runtime change, read
+`docs/plans/fyralis-v1-mcp-history-near-live-runtime-investigation.md` first. It defines the exact
+difference between provider-free runtime completeness, bounded MCP source coverage, historical
+coverage and live production qualification for that change.
+
 ## Engineering simplicity
 
 - Always choose the simplest engineering path that satisfies the current, evidenced requirement.

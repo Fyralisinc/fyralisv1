@@ -13,9 +13,11 @@ from fyralis.connectors.github import (
     GitHubMcpCycleResourceV1,
     GitHubMcpExchangeBundleV1,
     GitHubMcpIdentityAliasV1,
+    GitHubMcpObservationV1,
     GitHubMcpResourceClientV1,
     GitHubMcpSelectedRepositoryV1,
     github_acquisition_installation_v1,
+    github_mcp_cycle_manifest_v1,
     github_mcp_exchange_and_actor_ids_v1,
     github_mcp_initial_work_resources_v1,
     github_mcp_native_page_v1,
@@ -30,7 +32,14 @@ from fyralis.connectors.mcp import (
     McpToolCatalogV1,
     McpToolDefinitionV1,
 )
-from fyralis.connectors.runtime import AcquisitionLaneV1, RawCaptureMessageV3, RawDeliveryV1
+from fyralis.connectors.runtime import (
+    AcquisitionCaptureResultV1,
+    AcquisitionCursorV1,
+    AcquisitionLaneV1,
+    RawCaptureMessageV3,
+    RawCustodyReceiptV3,
+    RawDeliveryV1,
+)
 from fyralis.ingestion import deserialize_normalized_envelope
 from tests.connectors.test_github_acquisition_runtime import authority
 from tests.connectors.test_github_normalization_adapter import trusted, versions
@@ -457,9 +466,10 @@ def test_governed_mcp_client_plans_and_returns_exact_custody_exchange() -> None:
     ]
     assert page.ingress_kind == "mcp_tool_call"
     assert page.complete is True
-    assert page.semantic_response is not None
-    assert b'"_fyralis_mcp_identity":"501:17"' in page.semantic_response
+    assert page.semantic_response is None
     assert McpCapturedExchangeV1.model_validate_json(page.raw_response, strict=True)
+    semantic = client.replay_semantic_page(resource, page.raw_response)
+    assert b'"_fyralis_mcp_identity":"501:17"' in semantic
 
 
 def test_initial_mcp_plan_separates_issue_pr_open_backfill_and_live_cycles() -> None:
@@ -502,6 +512,7 @@ def test_complete_cycle_manifest_is_canonical_and_digest_stable() -> None:
                 resource_kind="github_mcp_open_issues",
                 final_capture_id="a" * 32,
                 page_count=2,
+                outcome="normalized",
             ),
             GitHubMcpCycleResourceV1(
                 resource_id="repository/501/mcp_open_pull_requests/none",
@@ -509,8 +520,10 @@ def test_complete_cycle_manifest_is_canonical_and_digest_stable() -> None:
                 resource_kind="github_mcp_open_pull_requests",
                 final_capture_id="b" * 32,
                 page_count=1,
+                outcome="normalized",
             ),
         ),
+        status="complete",
     )
 
     assert manifest.digest == hashlib.sha256(manifest.serialize()).hexdigest()
@@ -522,3 +535,121 @@ def test_complete_cycle_manifest_is_canonical_and_digest_stable() -> None:
             },
             strict=True,
         )
+
+
+def _cycle_result(resource_id: str, *, complete: bool = True) -> AcquisitionCaptureResultV1:
+    capture_id = hashlib.md5(resource_id.encode(), usedforsecurity=False).hexdigest()
+    receipt = RawCustodyReceiptV3.model_construct(
+        capture_id=capture_id,
+        resource_kind=f"github_{resource_id.split('/')[2]}",
+        resource_id=resource_id,
+        page_digest="d" * 64,
+        object_receipt=type("ObjectReceipt", (), {"object_key": "raw/v3/" + "e" * 64})(),
+    )
+    cursor = AcquisitionCursorV1.model_construct(
+        resource_id=resource_id,
+        cursor_version=1,
+        cycle_complete=complete,
+    )
+    return AcquisitionCaptureResultV1.model_construct(receipt=receipt, cursor=cursor)
+
+
+def test_cycle_manifest_needs_terminal_normalization_evidence_and_reports_gaps() -> None:
+    configuration = _configuration()
+    installation = github_acquisition_installation_v1(
+        configuration.github_authority,
+        authority_digest="b" * 64,
+        credential_reference="secret://runtime/github-installation-token",
+    )
+    expected = tuple(
+        resource
+        for resource in github_mcp_initial_work_resources_v1(
+            installation, configuration=configuration, as_of=NOW
+        )
+        if resource.resource_id.endswith(("mcp_open_issues/none", "mcp_open_pull_requests/none"))
+    )
+    issue = _cycle_result("repository/501/mcp_open_issues/none")
+    receipt = issue.receipt
+    assert isinstance(receipt, RawCustodyReceiptV3)
+    observation = GitHubMcpObservationV1(
+        tenant_id=str(configuration.mcp_authority.tenant_id),
+        source_instance_id=str(configuration.mcp_authority.source_instance_id),
+        capture_id=receipt.capture_id,
+        connector_installation_id=configuration.mcp_authority.connector_installation_id,
+        installation_generation=configuration.mcp_authority.installation_generation,
+        provider_repository_id=501,
+        resource_kind=receipt.resource_kind,
+        resource_id=receipt.resource_id,
+        tool_name="list_issues",
+        tool_catalog_digest="a" * 64,
+        tool_profile_digest="b" * 64,
+        exchange_digest=receipt.page_digest,
+        raw_object_key=receipt.object_receipt.object_key,
+        observed_at=NOW,
+        normalization_status="normalized",
+    )
+
+    manifest = github_mcp_cycle_manifest_v1(
+        configuration.mcp_authority,
+        cycle_kind="open_inventory",
+        capture_started_at=NOW,
+        completed_at=NOW,
+        expected_resources=expected,
+        capture_results=(issue,),
+        terminal_observations=(observation,),
+    )
+
+    assert manifest.status == "incomplete"
+    assert [(item.resource_id, item.outcome) for item in manifest.resources] == [
+        ("repository/501/mcp_open_issues/none", "normalized"),
+        ("repository/501/mcp_open_pull_requests/none", "recovery_incomplete"),
+    ]
+    assert manifest.resources[1].detail == "resource has no completed custody result"
+
+
+def test_cycle_manifest_seals_only_when_every_expected_resource_is_normalized() -> None:
+    configuration = _configuration()
+    installation = github_acquisition_installation_v1(
+        configuration.github_authority,
+        authority_digest="b" * 64,
+        credential_reference="secret://runtime/github-installation-token",
+    )
+    expected = tuple(
+        resource
+        for resource in github_mcp_initial_work_resources_v1(
+            installation, configuration=configuration, as_of=NOW
+        )
+        if resource.resource_id.endswith("mcp_open_issues/none")
+    )
+    result = _cycle_result(expected[0].resource_id)
+    receipt = result.receipt
+    assert isinstance(receipt, RawCustodyReceiptV3)
+    observation = GitHubMcpObservationV1(
+        tenant_id=str(configuration.mcp_authority.tenant_id),
+        source_instance_id=str(configuration.mcp_authority.source_instance_id),
+        capture_id=receipt.capture_id,
+        connector_installation_id=configuration.mcp_authority.connector_installation_id,
+        installation_generation=configuration.mcp_authority.installation_generation,
+        provider_repository_id=501,
+        resource_kind=receipt.resource_kind,
+        resource_id=receipt.resource_id,
+        tool_name="list_issues",
+        tool_catalog_digest="a" * 64,
+        tool_profile_digest="b" * 64,
+        exchange_digest=receipt.page_digest,
+        raw_object_key=receipt.object_receipt.object_key,
+        observed_at=NOW,
+        normalization_status="normalized",
+    )
+
+    manifest = github_mcp_cycle_manifest_v1(
+        configuration.mcp_authority,
+        cycle_kind="open_inventory",
+        capture_started_at=NOW,
+        completed_at=NOW,
+        expected_resources=expected,
+        capture_results=(result,),
+        terminal_observations=(observation,),
+    )
+
+    assert manifest.status == "complete"

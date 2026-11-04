@@ -39,6 +39,7 @@ from fyralis.connectors.github import (
     GitHubMcpAcquisitionConfigV1,
     GitHubMcpCodeMaterializerV1,
     GitHubMcpIdentityAliasV1,
+    GitHubMcpObservationV1,
     GitHubMcpResourceClientV1,
     GitHubMcpSelectedRepositoryV1,
     GitHubSecretReferenceV1,
@@ -619,6 +620,7 @@ async def _ingest_work(configuration: LocalGitHubMcpConfigV1) -> None:
     captures = 0
     normalized = 0
     delivery_offset = 0
+    terminal_observations: list[GitHubMcpObservationV1] = []
     now = started_at
     try:
         while _incomplete_resource_count(connect, configuration):
@@ -666,6 +668,9 @@ async def _ingest_work(configuration: LocalGitHubMcpConfigV1) -> None:
                 capture_id=observation.capture_id,
                 status="normalized",
             )
+            terminal_observations.append(
+                observation.model_copy(update={"normalization_status": "normalized"})
+            )
             normalized += count
             delivery_offset += max(1, count)
 
@@ -676,7 +681,9 @@ async def _ingest_work(configuration: LocalGitHubMcpConfigV1) -> None:
             cycle_kind="initial",
             capture_started_at=started_at,
             completed_at=datetime.now(UTC),
-            terminal_results=terminal,
+            expected_resources=resources,
+            capture_results=terminal,
+            terminal_observations=tuple(terminal_observations),
         )
         cycle_id = cycles.record_complete(manifest)
         ready_routes = GitHubTrialGrounderV1(connect).run(trusted)

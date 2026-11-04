@@ -27,6 +27,17 @@ AWS_COVERAGE_GAPS = (
     "are excluded",
     "new AWS services and read schemas are not admitted until the source-owned manifest is revised",
 )
+AWS_PROVIDER_CAP_GAPS = (
+    "run_script auto-pagination has a provider-managed ceiling that is not exposed in the MCP "
+    "result contract",
+    "the fixed collector manifest cannot enumerate identifier-dependent child APIs that it does "
+    "not call",
+)
+AWS_RETENTION_GAPS = (
+    "collectors produce current snapshots; historical retention is only visible where a fixed "
+    "AWS operation returns it",
+    "no collector proves complete configuration, event, metric, log, cost, or deletion history",
+)
 
 _TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$")
 
@@ -200,6 +211,21 @@ class AwsObservationV2(Contract):
     payload_digest: Sha256Hex
 
 
+class AwsConfiguredCapsV2(Contract):
+    max_regions_per_account: Annotated[int, Field(ge=1)]
+    max_exchanges: Annotated[int, Field(ge=1)]
+    max_items: Annotated[int, Field(ge=1)]
+    max_task_polls: Annotated[int, Field(ge=1)]
+    maximum_result_bytes: Annotated[int, Field(ge=1)]
+    maximum_total_result_bytes: Annotated[int, Field(ge=1)]
+
+
+class AwsTaskCompletionPollV2(Contract):
+    task_id: NonBlank
+    next_poll_iteration: Annotated[int, Field(ge=1)]
+    recommended_wait_seconds: Annotated[int, Field(ge=0, le=300)]
+
+
 class AwsCoverageReceiptV2(Contract):
     schema_version: Literal["aws-mcp-coverage-v2"] = "aws-mcp-coverage-v2"
     installation_generation: Annotated[int, Field(ge=1)]
@@ -214,8 +240,16 @@ class AwsCoverageReceiptV2(Contract):
     captured_exchange_count: Annotated[int, Field(ge=1)]
     captured_bytes: Annotated[int, Field(ge=1)]
     capture_complete: bool
+    task_completion_polls: tuple[AwsTaskCompletionPollV2, ...] = ()
+    task_poll_wait_semantics: Literal["async_mcp_task_completion_not_source_refresh"] = (
+        "async_mcp_task_completion_not_source_refresh"
+    )
+    configured_caps: AwsConfiguredCapsV2
     provider_inventory_complete: Literal[False] = False
+    history_retention_complete: Literal[False] = False
     absence_is_deletion_evidence: Literal[False] = False
+    provider_cap_gaps: tuple[NonBlank, ...] = AWS_PROVIDER_CAP_GAPS
+    retention_gaps: tuple[NonBlank, ...] = AWS_RETENTION_GAPS
     coverage_gaps: tuple[NonBlank, ...] = AWS_COVERAGE_GAPS
 
     @model_validator(mode="after")
