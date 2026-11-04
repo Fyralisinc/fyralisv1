@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, ApiError } from "../api/client";
@@ -31,6 +32,7 @@ vi.mock("../api/work", async (importOriginal) => ({
     context: vi.fn(),
     list: vi.fn(),
     tools: vi.fn(),
+    invoke: vi.fn(),
     index: vi.fn(),
     head: vi.fn(),
     upload: vi.fn(),
@@ -380,4 +382,198 @@ it("reauthorizes an older selected receipt across first-page polls and clears it
   expect(screen.queryByText(/Selected native work/)).not.toBeInTheDocument();
   expect(screen.queryByText(/older-private-work/)).not.toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent("work_denied");
+});
+
+it("does not show an empty onboarding state before the saved-work read finishes", async () => {
+  let finish!: (value: { items: WorkFrame[]; next_cursor: null }) => void;
+  vi.mocked(workApi.list).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  render(<WorkHub />);
+  expect(screen.getByText("Reading your saved work…")).toBeVisible();
+  expect(screen.queryByText("Start with an outcome")).not.toBeInTheDocument();
+  await act(async () =>
+    finish({ items: [frame("saved-case")], next_cursor: null }),
+  );
+  expect(
+    screen.getByRole("button", { name: "saved-case · waiting" }),
+  ).toBeVisible();
+  expect(screen.queryByText("Start with an outcome")).not.toBeInTheDocument();
+});
+
+it("keeps argument feedback beside its form across polling and completes explicit correction", async () => {
+  vi.useFakeTimers();
+  vi.mocked(workApi.tools).mockResolvedValue({
+    tools: [
+      {
+        tool: { tool_id: "artifact.list", version: 1 },
+        description: "Read permitted files",
+        effect: "read",
+        input_schema_json: "{}",
+        output_schema_json: "{}",
+      },
+    ],
+  });
+  vi.mocked(workApi.invoke).mockResolvedValue({
+    result: {
+      command_id: "corrected",
+      tool: { tool_id: "artifact.list", version: 1 },
+      status: "completed",
+      feedback: null,
+      data_json: '{"entries":[]}',
+    },
+  });
+  render(<WorkHub />);
+  await act(async () => {});
+  fireEvent.click(screen.getByText("Available tools and qualified functions"));
+  fireEvent.change(screen.getByLabelText("Operation"), {
+    target: { value: "artifact.list@1" },
+  });
+  fireEvent.change(screen.getByLabelText("Arguments"), {
+    target: { value: "[]" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Run permitted operation" }),
+  );
+  const alert = screen.getByRole("alert");
+  const toolSection = alert.closest("details")!;
+  expect(toolSection).toHaveClass("work-tools");
+  expect(alert).toHaveTextContent("Use an argument object.");
+  await act(async () => {
+    vi.advanceTimersByTime(5_000);
+  });
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Use an argument object.",
+  );
+  expect(workApi.invoke).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("Arguments"), {
+    target: { value: '{"resource_id":"company-files"}' },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Run permitted operation" }),
+  );
+  await act(async () => {});
+  expect(workApi.invoke).toHaveBeenCalledWith(
+    expect.objectContaining({
+      arguments_json: '{"resource_id":"company-files"}',
+    }),
+    false,
+  );
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(
+    within(toolSection).getByText("completed", { selector: "p" }),
+  ).toBeVisible();
+});
+
+it("reads a selected deep link, sends its context to Ask and clears selection on access denial", async () => {
+  vi.useFakeTimers();
+  const selected = frame("deep-link");
+  const onSelectWork = vi.fn();
+  const onAsk = vi.fn();
+  vi.mocked(api.readWork).mockResolvedValue({ work: selected });
+  render(
+    <WorkHub
+      selectedWorkId="deep-link"
+      onSelectWork={onSelectWork}
+      onAsk={onAsk}
+    />,
+  );
+  await act(async () => {});
+  expect(api.readWork).toHaveBeenCalledWith("deep-link");
+  fireEvent.click(screen.getByRole("button", { name: "Ask Fyralis" }));
+  expect(onAsk).toHaveBeenCalledWith(selected);
+  vi.mocked(api.readWork).mockRejectedValueOnce(
+    new ApiError(403, "work_denied"),
+  );
+  await act(async () => {
+    vi.advanceTimersByTime(5_000);
+  });
+  expect(onSelectWork).toHaveBeenCalledWith("");
+  expect(screen.queryByText(/Selected native work/)).not.toBeInTheDocument();
+});
+
+it("does not offer an unusable comparison form when no comparisons are installed", async () => {
+  vi.mocked(workApi.context).mockResolvedValue({
+    actor_object_id: "preparer",
+    provider_object_id: "alpen",
+    workspace_ids: ["company-files"],
+    improvement_available: false,
+  });
+  render(<WorkHub />);
+  await screen.findByText("Start with an outcome");
+  expect(
+    screen.queryByText("No saved comparisons are installed in this workspace."),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByLabelText("Installed comparison"),
+  ).not.toBeInTheDocument();
+});
+
+it("keeps a selected job's created files separate from its sources and other workspace files", async () => {
+  const output = {
+    ...report,
+    artifact_id: "selected-output.csv",
+    logical_revision: 3,
+  };
+  const source = {
+    ...report,
+    artifact_id: "selected-input.csv",
+    logical_revision: 2,
+  };
+  const selected: WorkFrame = {
+    ...frame("selected-case"),
+    results: [
+      {
+        command_id: "read-input",
+        tool: { tool_id: "artifact.head", version: 1 },
+        status: "completed",
+        feedback: null,
+        data_json: JSON.stringify({ artifacts: [source] }),
+        resources: [{ resource_id: "company-files", role: "input" }],
+      },
+      {
+        command_id: "write-output",
+        tool: { tool_id: "table.reconcile", version: 1 },
+        status: "completed",
+        feedback: null,
+        data_json: JSON.stringify({ artifacts: [output] }),
+        resources: [{ resource_id: "company-files", role: "destination" }],
+      },
+    ],
+  };
+  vi.mocked(workApi.list).mockResolvedValue({
+    items: [selected],
+    next_cursor: null,
+  });
+  render(<WorkHub />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "selected-case · waiting" }),
+  );
+  const files = screen.getByRole("region", { name: "Work files" });
+  expect(
+    within(files).getByText("selected-output.csv · revision 3"),
+  ).toBeVisible();
+  expect(
+    within(files).queryByText("supplier-report.csv · revision 1"),
+  ).not.toBeInTheDocument();
+  expect(
+    within(files).queryByText("selected-input.csv · revision 2"),
+  ).not.toBeInTheDocument();
+  fireEvent.click(
+    within(files).getByRole("button", { name: "This work’s sources" }),
+  );
+  expect(
+    within(files).getByText("selected-input.csv · revision 2"),
+  ).toBeVisible();
+  expect(
+    within(files).queryByText("selected-output.csv · revision 3"),
+  ).not.toBeInTheDocument();
+  fireEvent.click(
+    within(files).getByRole("button", { name: "All workspace files" }),
+  );
+  expect(
+    within(files).getByText("supplier-report.csv · revision 1"),
+  ).toBeVisible();
 });

@@ -147,6 +147,7 @@ class ParameterizedWorkPreparer:
             [PrincipalContext, PreparationCommand], PreparationAuthority | None
         ]
         | None = None,
+        new_work_limits: tuple[int, int] | None = None,
     ):
         self.admission, self.recipe, self.authority = admission, recipe, authority
         self.resolve_reference = resolve_reference
@@ -154,6 +155,9 @@ class ParameterizedWorkPreparer:
         self.tools = tools
         self.historical_recipe = historical_recipe or recipe
         self.historical_authority = historical_authority or authority
+        self.new_work_limits = new_work_limits
+        if new_work_limits is not None and any(type(v) is not int or v < 1 for v in new_work_limits):
+            raise ValueError("New Work limits must be positive integers")
         if admission.authorize_command is not None:
             raise ValueError("One installed generic preparer owns this admission reader")
         admission.authorize_command = self._authorize
@@ -497,8 +501,10 @@ class ParameterizedWorkPreparer:
             resource_ids=scope,
             checks=checks,
             tools=tools,
-            max_model_calls=authority.max_model_calls,
-            max_tool_calls=authority.max_tool_calls,
+            max_model_calls=min(authority.max_model_calls, self.new_work_limits[0])
+            if self.new_work_limits else authority.max_model_calls,
+            max_tool_calls=min(authority.max_tool_calls, self.new_work_limits[1])
+            if self.new_work_limits else authority.max_tool_calls,
             deadline=deadline,
             maintenance=maintenance,
             step_bindings=recipe.step_bindings,

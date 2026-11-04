@@ -48,12 +48,13 @@ class RetrievalReason(StrEnum):
     LIFECYCLE = "lifecycle"
     DOCUMENT_NEIGHBOR = "document_neighbor"
     SOURCE_PARENT = "source_parent"
+    SOURCE_CONTEXT = "source_context"
     FUSED = "fused"
 
 
 class RetrievalBudget(Contract):
-    max_results: Annotated[int, Field(ge=1, le=100)] = 20
-    max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000
+    max_results: Annotated[int, Field(ge=1, le=100)] = 40
+    max_characters: Annotated[int, Field(ge=256, le=100_000)] = 40_000
 
 
 class CandidateBackendSnapshot(Contract):
@@ -239,6 +240,9 @@ class ContextEvidence(Contract):
     document_revision_key: NonEmpty | None = None
     section_key: NonEmpty | None = None
     section_ordinal: Annotated[int, Field(ge=1)] | None = None
+    section_count: Annotated[int, Field(ge=1)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     section_kind: NonEmpty | None = None
     heading_path: tuple[NonEmpty, ...] = ()
 
@@ -330,6 +334,9 @@ class SourceReadPage(Contract):
     """Complete records from one exact authorized source scope, with explicit continuation."""
 
     source_locator: NonEmpty
+    source_scope_id: NonEmpty | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     snapshot: RetrievalSnapshot
     offset: Annotated[int, Field(ge=0)]
     total_records: Annotated[int, Field(ge=1)]
@@ -506,7 +513,7 @@ class BootstrapRequest(Contract):
     object_ids: tuple[ObjectId, ...] = ()
     directly_affected_proposition_ids: tuple[PropositionId, ...] = ()
     reconciliation_coverage: ReconciliationCoverageInput | None = None
-    budget: RetrievalBudget = RetrievalBudget(max_results=10)
+    budget: RetrievalBudget = RetrievalBudget(max_results=10, max_characters=20_000)
 
     @model_validator(mode="after")
     def mode_shape(self) -> "BootstrapRequest":
@@ -811,7 +818,7 @@ class CandidateBackendResult(Contract):
 class ProgramReceiptSummary(Contract):
     program_id: NonEmpty
     pathway: NonEmpty
-    candidate_count: Annotated[int, Field(ge=0, le=100)]
+    candidate_count: Annotated[int, Field(ge=0, le=200)]
     unavailable: bool = False
 
 
@@ -842,6 +849,10 @@ class InformationNeedResult(Contract):
 
 
 class SearchResultBundle(Contract):
+    # Resolved alongside acquisition; navigation spellings are not scope identity.
+    source_read_scopes: dict[str, NonEmpty] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
     request: SearchRequest
     results: ContextBundle
     information_needs: Annotated[
@@ -935,11 +946,15 @@ class ExposedEvidence(Contract):
     evidence_id: EvidenceId
     bound_object_ids: tuple[ObjectId, ...] = ()
     author_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
+    identity_support_evidence_ids: tuple[EvidenceId, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def evidence_handle(self) -> "ExposedEvidence":
         _is(self.handle, HandleKind.EVIDENCE, "exposed Evidence")
         _unique(self.bound_object_ids, "exposed Evidence bound Object IDs")
+        _unique(self.identity_support_evidence_ids, "exposed identity support Evidence")
         return self
 
 

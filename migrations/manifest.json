@@ -32,7 +32,10 @@
         "objects/011_identity_correction_support.sql",
         "objects/012_attributed_bindings.sql",
         "objects/013_identity_label_search.sql",
-        "objects/014_source_decision_bindings.sql"
+        "objects/014_source_decision_bindings.sql",
+        "objects/015_native_binding_provenance.sql",
+        "objects/016_native_identity_support.sql",
+        "objects/017_native_identity_display_grouping.sql"
       ]
     },
     {
@@ -168,7 +171,15 @@
         "semantic_runs/094_learning_capabilities.sql",
         "semantic_runs/095_learning_partial_capabilities.sql",
         "semantic_runs/096_capability_inquiry_loop.sql",
-        "semantic_runs/097_capability_requests.sql"
+        "semantic_runs/097_capability_requests.sql",
+        "semantic_runs/098_frozen_run_blocks.sql",
+        "semantic_runs/099_inquiry_scoped_identity.sql",
+        "semantic_runs/100_learning_publication_review.sql",
+        "semantic_runs/101_prepared_read_versions.sql",
+        "semantic_runs/102_transaction_local_read_versions.sql",
+        "semantic_runs/103_host_owned_learning_interfaces.sql",
+        "semantic_runs/104_learning_execution_profile.sql",
+        "semantic_runs/105_configured_learning_cadence.sql"
       ]
     },
     {

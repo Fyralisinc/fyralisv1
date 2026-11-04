@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal
 from urllib.parse import unquote
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
 from fyralis.execution import (
     PreparationCommand,
@@ -28,11 +28,22 @@ class WorkControl(Contract):
     wait_key: str | None = Field(default=None, max_length=200)
 
 
+MAX_WORK_TOOL_COMMAND_BYTES = 1_048_576
+
+
 class WorkToolCommand(Contract):
+    """Complete canonical UTF-8 envelope and raw HTTP body each have the same byte budget."""
+
     command_id: str = Field(min_length=1, max_length=200)
     tool: dict[str, Any]
     arguments_json: str = Field(max_length=1_048_576)
     reconcile: bool = False
+
+    @model_validator(mode="after")
+    def bounded_envelope(self) -> "WorkToolCommand":
+        if len(self.model_dump_json().encode("utf-8")) > MAX_WORK_TOOL_COMMAND_BYTES:
+            raise ValueError("Complete UTF-8 tool command must fit within 1048576 bytes")
+        return self
 
 
 class ProductWorkHttpApp:
@@ -73,16 +84,46 @@ class ProductWorkHttpApp:
                 return
             if path.startswith("/work/improvements/") and method == "GET":
                 if self.improvement is None:
-                    raise ValueError("A native evaluation manifest has not been installed")
-                result = await asyncio.to_thread(
-                    self.improvement, principal, unquote(path.removeprefix("/work/improvements/"))
-                )
+                    await reply(
+                        send,
+                        503,
+                        {
+                            "error": "improvement_unavailable",
+                            "message": "Saved comparisons are not configured for this workspace.",
+                        },
+                    )
+                    return
+                try:
+                    result = await asyncio.to_thread(
+                        self.improvement,
+                        principal,
+                        unquote(path.removeprefix("/work/improvements/")),
+                    )
+                except ValueError:
+                    await reply(
+                        send,
+                        422,
+                        {
+                            "error": "comparison_unavailable",
+                            "message": "This saved comparison is unavailable. Choose an installed comparison, or ask your workspace administrator to configure one.",
+                        },
+                    )
+                    return
                 await reply(send, 200, {"improvement": result.model_dump(mode="json")})
                 return
             if path == "/work/tools/invoke" and method == "POST":
-                body = await ProductAskHttpApp._body(receive)
+                body = await self._tool_body(receive)
                 if body is None:
-                    await reply(send, 413, {"error": "request_too_large"})
+                    await reply(
+                        send,
+                        413,
+                        {
+                            "error": "request_too_large",
+                            "message": "Shorten tool arguments so the complete UTF-8 JSON command "
+                            "fits within 1048576 bytes, then submit the corrected command.",
+                            "max_body_bytes": MAX_WORK_TOOL_COMMAND_BYTES,
+                        },
+                    )
                     return
                 tool_command = WorkToolCommand.model_validate_json(body)
                 invocation = ToolInvocation.model_validate(
@@ -105,6 +146,7 @@ class ProductWorkHttpApp:
                     principal,
                     status=query.get("status", [None])[0],
                     cursor=query.get("cursor", [None])[0],
+                    goal_id=query.get("goal_id", [None])[0],
                 )
                 await reply(send, 200, page)
                 return
@@ -182,3 +224,17 @@ class ProductWorkHttpApp:
             )
         except (ValidationError, ValueError):
             await reply(send, 422, {"error": "invalid_work_request"})
+
+    @staticmethod
+    async def _tool_body(receive: Callable[[], Awaitable[dict[str, Any]]]) -> bytes | None:
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                return b""
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > MAX_WORK_TOOL_COMMAND_BYTES:
+                return None
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                return bytes(body)

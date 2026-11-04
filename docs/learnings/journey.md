@@ -1,69 +1,2094 @@
 # Implementation journey
 
-## Current position — 2026-10-28 — Private cloud development environment published
+## 2026-11-04 — Stop retained backlog and hand independent readiness work to cloud
 
-Pinned the actual application CLI release on the cloud development branch and executed its
-offline native configuration gate plus five local-tool component cases on Ubuntu/x64. The
-legacy `unified_exec` requested/reported difference stays explicit. Runtime/locks/company data,
-model budgets and pauses are unchanged. The existing private `fyralisv1` environment is published
-after actual-cloud installation/build/preflight/scoped tests and empty local PostgreSQL proof.
-Reviewed startup preserves work and permits task-authorized coding; the synthetic cluster is
-cleanly stopped for publication. Fresh-task restore and authenticated model/tool/application
-execution remain separate. See the
-[proof report](../reports/cloud-cli-preflight-20261028.md).
+Explicit human stop writes operator-stop and pauses the local continuation heartbeat. The active
+bounded native contact settles at its existing CLI deadline: controller exits, ACK1664, unknown1/
+inflight0 in016held. No signal interrupts publication, no grant is reused and no native recovery
+is applied. All16ledgers, checkpoints/history, original/pilot data and seven apps remain;1255+
+paused. Independent cloud work is source-only and synthetic, under the same branch and exact
+published source manifest. New cloud plan defines disjoint repeated-flow, recovery/concurrency
+and Linux release/restore ownership. Local dirty work/index remains intact; no source-history
+force push or actual deployment. Cloud and retained live semantic qualification remain separate.
 
-## Current position — 2026-10-28 — One explicit cloud development source
+## 2026-11-04 — Resume the existing pilot with qualified23and exclusive016
 
-Published source checkpoint `9cb20413` on `codex/cloud-consolidated-20261028` from `09154c36` plus the current source/test/fixture
-layer in an isolated managed checkout. Exact source/selected-assertion preservation, dependency
-installation, public contracts, frontend build and focused component/native checks are recorded
-in the [publication report](../reports/cloud-source-baseline-20261028.md). Separate branches and
-missing inherited gates remain explicit; this does not activate a company/cloud runtime.
+Explicit human resumption supersedes the latest operational stop only; original company pause
+and all failed/unknown ledgers stay preserved. Frozen23matches current consolidated production;
+14fresh frozen native checks and exact-current309qualification receipts bind its functional
+scope. Read-only current native inspection establishes exact1536prefix/profile/snapshot, three
+unfinished questions, one issued context and no accepted research/publication. The existing native
+verified-host-repair writers settle015without inference; original failure/history/context and all
+15held ledgers remain exact. One adapted handoff preflight initially used an old receipt-directory
+name and stopped before effects; its failure is retained, the path corrected, and native handoff
+then passes. No ambiguous provider/publication retry or direct cursor/status SQL.
 
-## Current position — 2026-10-26 — Teaching demo running with a single foreground surface
+Started one exclusive016controller on23under unchanged bounds and reactivated the existing quiet
+heartbeat. Local idle-sleep guard follows this grant; it is not a closed-lid/power guarantee.
+Cloud configuration discovery finds a runnable saved environment listing main, but no attached
+executor or verified same-database route; no copy, tunnel, source publication or cloud migration.
+Current/Journey/TODO and private continuation/progress changed. No new architecture/policy decision
+or reusable code repair: Decisions/Learnings unchanged. Old backlog/fresh111versions/live Goal/Ask
+semantic review/cold replay and sustained production operation are still unproved.
 
-A fresh supplier teach → correct → trial → qualify/save → reuse journey passes actual-app local
-execution and independent five/seven-row byte checks with APIs disabled. The demo exposed and
-repaired competing Work/Ask surfaces while preserving mounted Work state. Eight scoped tests,
-build, actual file preview/return and exact eight-table readback pass. One finite synthetic demo
-database remains for the current human consumer. [Proof and lifecycle](../reports/workflow-teaching-demo-20261026.md).
+## 2026-11-04 — Close the comparison fixture and active-path qualification gap
 
-## Current position — 2026-10-26 — Conversational teaching and three app workflows verified
+Inspected the retained native transport failure: a scripted pressure assertion expected more
+than55,904characters of overhead but current code produced53,473. The old version labels did
+not select a separate legacy renderer; the previous exclusion explanation was too broad. An
+object-count increase reduced bootstrap's selected metadata further, so that failed approach is
+preserved. Explicit fixed non-Evidence actor metadata restores the exact original pressure gate.
+Added the current v34/default-protocol variant beside the retained v29/v55 case without deleting
+any required assertions. The overflow fixture now names its existing144-person size instead of
+monkeypatching module `range`. No production code or runtime policy changed.
 
-The five-part draft/compiler, append-only review custody, ordinary native trials, independent
-qualification, targeted Learning and operator-local reuse now compose through normal optional
-installation policy and Ask. Supplier teaching/correction/reuse, onboarding and corrected Alpen
-release passed actual-app local execution with company APIs disconnected. Separately closed
-authoring-model cohorts establish bounded proposal quality; they do not qualify live Ask/Work
-inference, real employee adoption or production operation. Original dirty work and historical
-receipts are preserved. Native-only variants and resource disposition are explicit in the
-[implementation and proof report](../reports/conversational-workflow-teaching-20261026.md).
+Both complete comparison variants, nine affected native cases and fifteen inventory/classifier
+checks pass. Actual overflow100,122→99,013retains both comparison subjects, retrieves omitted
+support and releases/replays under withdrawal/restoration controls. All98requirements remain;
+the unchanged connected two-cycle proof and declared active-family receipts are reused with exact
+source pins. Static inventory is not every branch, semantic quality or sustained operation.
+[Proof](../../artifacts/comparison-active-closure-20261104/proof.json).
 
-## Current position — 2026-10-26 — Workflow teaching implementation resumed
+Current/Journey/Learnings, the scoped plan/report and reviewed fixture fingerprints changed.
+No material architecture decision or new deferral: Decisions/TODO need no empty edits. Human
+pause, data, apps, ledgers and historical failures remain. No live contact, recovery or promotion;
+retained Alpen backlog/fresh cohort/live Goal/Ask proof stays unfinished.
 
-Human authorization resumes the [five-part plan](../plans/conversational-workflow-teaching-20261026.md). The current dirty checkout is preserved before changes. Core contracts/compiler, actual model proposal and qualification inspection run in parallel; no durable authoring layer precedes G0. Shared contracts, preparation and integration remain integrator-owned. No company integration is connected.
+## 2026-11-04 — Prove the connected active backend beyond delivery
 
-## Current position — 2026-10-26 — Conversational workflow teaching planned; implementation held
+The connected test exposed saved Goal Next metadata disappearing before Ask. Preserved the
+complete authorized typed assessment/Next alongside its prose, including deterministic saved
+Next reads. Local Learning now expands an explicitly selected issued whole observation; long
+records still require an explicit clause, and scientific cases keep their quotation requirements.
+No durable schema, migration, authority, budget, policy or additional model turn was added.
 
-The five-part workflow structure and employee apprenticeship flow now have a scoped implementation
-plan grounded in the current code. Pure draft/compiler and actual semantic value gate precede
-durable authoring machinery. Reviewed trials reuse the existing Work engine; Learning/binding
-promotion and normal-host activation remain explicit native boundaries. App gates cover first
-task, correction, independent transfer, versions, races, recovery and existing three-workflow
-compatibility. No implementation or provider calls are authorized by this planning milestone.
-[Contracts, packets, cleanup and verification](../plans/conversational-workflow-teaching-20261026.md).
+The same empty synthetic company completes two actual HTTP/CLI/MCP/native source/correction
+cycles through automatic Learning, inquiry continuity, Goal/Next and Ask, then access withdrawal,
+restoration and fresh-process read-only/provider-forbidden replay. All292planned current backend
+nodes have passing receipts. Current-wire fixtures retain meaningful old assertions; arbitrary
+faults still surface before native saved replay.98preservation mappings pass. Launcher failures
+and the unqualified older v29 comparison remain recorded, without counting invalid discovery
+runs or claiming the whole repository is green. [Proof](../../artifacts/active-system-flow-20261104/proof.json).
 
-## Current position — 2026-10-26 — Work visuals integrated with the existing app
+Current/Decisions/Learnings/active paths/plan/report and reviewed test fingerprints changed.
+TODO already records the human pause and unfinished live proof; no new deferral. All96owned
+empty fixtures are absent; original/pilot OIDs, protected run hashes, seven apps and human pause
+are exact. No live call, allowance change, promotion or recovery. Scripted success does not
+qualify live semantic quality, sustained operation or an error-free system.
 
-The native Work page now shares Fyralis typography, surfaces, controls and responsive layout.
-A company-scoped Ask entry leads into the existing admission/planning engine; file, teaching,
-tools, comparison and work-control handlers are preserved. 31 affected frontend tests and the
-production build pass. Actual app proof covers supplier completion, plan/progress, source preview,
-teaching form, three viewport widths and exact readback with no new execution after restart.
-The API-free demo remains open on 5202 using its original database and finite retirement owner.
-[Requirements, proof, retained resources and records](../reports/company-harness-work-visuals-20261026.md).
+## 2026-11-04 — Simplify the shared delivery rule instead of another local owner repair
 
-## Current position — 2026-10-24 — Latest harness and real-model Alpen answer loop integrated
+Reproduced015's selection rejection beside unread material through actual SDK before editing.
+Removed compulsory small-reply repacking and raw-argument/first-seed owner inference; native
+issuance retains explicit material scope. Historical source dumps, phase controls, accepted
+acknowledgments, admission, authority, budgets and delivery rollback remain. Added all-tool pending
+argument correction and multi-owner laws, followed the feedback continuation through completion,
+and injected the exact mistake into the native paged publication→Goal/Next→cold journey.
+
+Native product/cadence and current CLI boundary proofs pass; static98requirement preservation
+retains prior assertions with reviewed input changes. First unwanted acknowledgment metadata and
+concurrent actor deadline failures remain recorded; corrected/isolated cases pass without changing
+deadlines. No claim of sustained reliability, universal factual correctness or latency improvement.
+Current/Decisions/Learnings/active paths/plan/report changed. TODO already preserves the human pause;
+no new deferral. Source is not promoted; actual Alpen recovery/full flow is still paused and unproved.
+[Proof index](../../artifacts/end-to-end-simplification-20261103/proof.json).
+
+## 2026-11-03 — Pause at the human's request
+
+Paused the existing continuation automation, saved operator-stop and verified no active Learning
+controller/lock holder/in-flight call. Last acknowledged1536; native failed state and held015usage
+remain unchanged. Apps stay running. Updated Current/TODO/private pause receipt; no native recovery,
+database/status edit, new grant or model call. Explicit human resumption is required.
+
+## 2026-11-03 — Repair inquiry delivery ownership and explicitly recover the native fault
+
+Reproduced013's actual continuation-only lookup failure beside pending material without inference.
+Carried its canonical question owner through final delivery; unified lookup/selection owner checks
+and preserved ordinary generic selection behavior. Retained packets reconstruct exactly within
+100k, with no repeated callback effect; scope/correction/withdrawal and preservation checks pass.
+Added native-only host_repair checkpoint classification and proved the guarded native handoff,
+remaining research and in-process provider-forbidden saved replay. Actual1472handoff uses zero
+inference and preserves failures, prefix, contexts and held ledgers.22is promoted;014has no host
+defect, saves Q1 then reaches its CLI deadline.015continues Q2 after current native admission.
+Current/Decisions/Learnings/scoped plan and versioned receipts changed; TODO's latency deferral
+is unchanged. No schema, limit, scheduling, reviewer, frontend or later-batch change. The old
+backlog/fresh111version/GoalAsk/full replay requirement is still outstanding.
+
+## 2026-11-03 — Promote full consolidated20 and resume the retained pilot chain
+
+Inventoried every30source/sixscript difference from Learning-only19 and froze the full current
+backend as20.98preservation mappings, cold imports and five focused native boundaries pass;
+no application repair or migration was needed. Read-only native preflight confirms two completed
+after1280outcomes, one queued seed, original authority/profile/snapshot and zero recovery blockers.
+Fresh exclusive011 starts that native continuation while all ten older ledgers, historical hold,
+original data/pause and five apps remain protected. The finite driver stops unsafe dispatch and
+the existing heartbeat follows exclusive settled boundaries. No latency work or1255+resumption.
+
+Updated Current and the scoped continuation plan; existing TODO already records the explicit
+latency deferral. App20native startup/authorized reads pass on port63980.011is held after a
+read-only CLI deadline; actual native inspection finds no ambiguous effect or recovery blocker.
+Fresh012resumes its exact saved seed3 checkpoint; no allowance reset or publication retry.
+012commits one capability update before its deadline; native013inspection proves exact receipt
+reuse and no blockers.013continues remaining research; publication alone is not finalization.
+Its first contact then completes that research, adds a distinct bounded priority-assessment
+capability and durably advances1344 before continuing the next native historical section.
+No new architecture decision or reusable implementation lesson. Backlog finish,
+fresh111version Learning and live Goal/Ask/cold proof remain outstanding.
+
+## 2026-11-03 — Move optimizations to complete operation owners
+
+Traced product intent through native boundaries, graph/data ownership, projection, SQL and recovery.
+Replaced per-capability preparation with publication ownership, repeated DAG paths with completed
+node review, selector reads with one union, repeated Product fitting with one artifact and Goal
+history's per-row scope splitting with one finite read scope. Retained/corrected actual16/17cold
+and warm round-trip regressions; original byte/authority/correction behavior remains qualified.
+98guarantees preserve prior obligations; generated bounds and native endpoints pass. Frozen19
+committed39.837s passes45s with full source/support/cold parity; no reliable speedup claim against
+39.926scontrol. Retired the authorized proof copy/dump; original data/apps/ledgers/pauses stay exact.
+Updated Current/Decisions/Learnings/active-paths/plan/report; TODO unchanged, no new human deferral.
+[Full scope and remaining gaps](../reports/structural-host-work-generalization-20261103.md).
+
+## 2026-11-03 — Pass the complete retained Learning host gate
+
+Kept the45s target and exact retained workload, repaired repeated immutable receipt reconstruction
+with fresh body stamps/current authorization, and retained native provider/Inquiry/page unions
+plus the measured Notion regex prefilter. First candidates60.470/59.034s remain failed evidence.
+Frozen15 reaches36.730s versus62.413/63.328s controls through actual commits/save/ACK/readback;
+the full acceptance command passes. Correction,51sources, withdrawal/restore, faults, cold replay
+and97preservation guarantees pass. Retired the approved proof copy/dump; original data, apps,
+ledgers and1255+pause remain exact. Current/Decisions/Learnings/plan/report changed; TODO unchanged
+because no new work was deferred. No live-model or sustained-production claim.
+[Requirement → paths → change → executed proof → gaps](../reports/learning-complete-host-repair-20261103.md).
+
+## 2026-11-03 — Make complete Learning performance acceptance executable
+
+Extended the existing saved-model harness with actual native commit/tool/save/ACK/readback
+measurement and independent cold timing. Added a pinned retained-workload acceptance checker,
+focused rejection/CLI controls and separate mechanics/performance Make targets. The real010
+run is imported unchanged and fails45s performance acceptance; no omitted stages or comparison
+proof are invented. Synthetic mechanics cannot override that result. Preserved historical
+receipts, all prior assertions, original/pilot data and later batches' pause; no model contact.
+
+Changed Current, Decisions, Learnings and the scoped plan/report. TODO unchanged: no new human
+deferral or obsolete compatibility runtime was introduced. This closes the acceptance-mechanism
+implementation, leaving complete retained performance and the broader pilot flow unqualified.
+[Requirement, changes, executed evidence and gaps](../reports/complete-learning-host-qualification-20261103.md).
+
+## 2026-11-03 — Change the optimization stopping rule
+
+After live010 exposed repeated page delivery and unprofiled setup/finalization, added a mandatory
+complete-operation optimization sequence to AGENTS.md. Another patch must start with an executable
+failing whole-flow gate, not another isolated helper improvement. Defined measurement coverage,
+native work counters, matched workload/quality/authority/recovery, active-runtime proof and the
+closure rule. The gate itself remains to be implemented; this documentation does not qualify
+latency. Reviewed scoped text/whitespace only; no app tests, model calls, runtime/data/policy changes
+or batch continuation. No new architecture decision or explicit human deferral to record.
+
+## 2026-11-03 — Implement semantic ownership and complete the held Learning question
+
+Implemented the authorized136-group model/host separation using existing wire/session/native
+owners. Effective schemas, admission, feedback and decoding now share phase authority; selected
+observed support binds natively, fixed metadata is derived, and current obsolete branches are
+removed. Optional/historical consumers have explicit cleanup gates.94preservation guarantees
+retain all93prior obligations. The final affected native gate passes after consolidation; exact
+failed008payloads9/10 correct to completion with withdrawal/restoration under forced rollback.
+
+Frozen11's oversized repeated-policy failure remains evidence; frozen12 delivers that policy
+once and qualifies the same tight-page complete flow.009times out after reads only and remains
+held. Fresh010native continuation completes the same saved seed with a supported attributed
+Safe deployment episode and unresolved investigation. Bounded primary-source review, all record
+readbacks and provider-forbidden cold replay pass. Existing apps, original publication, first
+outcome, sibling, nine prior ledgers, settings and1255+pause remain exact; no new company copy.
+
+204.371s total/65.075s measured host is not a matched speedup. Two first-page replays cost11.714s;
+full-host accounting includes page authorization absent from old callback-only timing. Backlog,
+fresh Assimilation→Learning→Goal/Ask, sustained operation and broader performance remain open.
+Updated Current, Decisions, Learnings, active-path lifecycle and the scoped report. TODO remains
+unchanged: no new human deferral; existing legacy cleanup gates remain explicit.
+[Requirement, changes, proof and limits](../reports/model-host-separation-20261103.md).
+
+## 2026-11-03 — Audit semantic authorship versus host mechanics across the product
+
+Investigated current schema producers, native consumers, phase/correction/recovery boundaries
+and historical ownership claims. Four engineering inventories map 136 field families, including
+all catalogued interaction entries and optional paths. Actual current Learning SDK inspection
+and server-read-only retained context reproduce generic/contextual schema disagreement, an
+issued-choice read rejection, read-versus-bound support and redundant authored ordinals. Existing
+post-publication ownership assertions are present and registered; their phase/producer parity
+coverage is incomplete rather than wholly missing.
+
+Proposed existing phase-bound contracts and native intent compilation, with exact008 correction
+to completion as a future gate. No app code, frozen runtime, native state, model usage or batch
+processing changed. Decisions/TODO unchanged: this is a proposal, with no adopted architecture
+or explicit new human deferral. Added the reusable contract-parity lesson.
+[Report and field inventory](../plans/model-host-responsibility-simplification-20261103.md).
+
+## 2026-11-03 — Promote Learning runtime and measure one exact saved live question
+
+Versioned runtime10uses the two qualified Learning repairs, with independent frozen CLI/identity
+behavior deliberately preserved.27frozen native cases and one-target native scope qualifier pass.
+Fresh one-call008resumes the same saved after1280seed2. Full measured host48.357s/total249.087s;
+complete MCP POST timing includes continuations, schema fitting and wire serialization. Two model
+submissions reject (wrong field, then read-but-unbound State support), and the CLI times out.
+
+Preserve unknown008and all older failures; no retry or new publication. Native checkpoint keeps
+seed2testing/seed3queued and original publication exact. Post-run native inspection/current auth
+and provider-forbidden guarded replay succeed, with no write attempts. Original settings/pause,
+frozen09and all five apps remain. Live target completion and whole pilot remain unqualified;
+no product-policy/architecture decision or explicit new human deferral. [Evidence](../../artifacts/learning-runtime-live-promotion-20261103/proof.json).
+
+## 2026-11-03 — Complete-operation Learning input batches and same-data host proof
+
+Replaced recursive per-context source/State scheduling with an operation-local collector inside the
+existing capability boundary. All required fresh readers complete before success; failures clear
+tentative authority, and exact direct readers remain immediate. Actual native regression2→1source
+exposures now passes. Withdrawal/restoration, failed and swallowed nested faults, scope/purpose,
+correction/publication/Goal handoff and cold replay pass through affected native boundaries.
+
+Full measured retained restore host path36.277→21.891s, old-path control35.104s, exact delivered
+material and schemas. Three native saved-input/restore operations improve with no providers or
+pilot writes; publication latency and whole live pass remain unmeasured.93static guarantees retain
+all92prior obligations. Actual legacy standalone/recovery definitions now carry owner and removal
+gates; removed the replaced batching algorithm immediately. Source qualified, frozen/apps/held
+ledgers/settings/batch pause unchanged. [Evidence](../../artifacts/learning-authorization-batching-20261103/proof.json).
+
+## 2026-11-03 — Audit product outcome against primitive Learning work
+
+Traced supported company understanding→Learning→Goal/Ask down to recursive capability/source/State
+authorization. On actual held1280data, unchanged→diagnostic-union→unchanged control gives
+9.423→5.698→8.668s and963→306→963SQL. Diagnostic preserves99context visits/55distinct contexts and
+2,637State IDs, with separate historical/current groups. Actual current MCP paging repeats the full
+verifier even for a3.3kfinal tail; output bounds and delta markers do not bound underlying work.
+
+Audited only: no app source/runtime/model/policy/database writes or later batch continuation.
+Qualification must still prove ordering, failed-boundary invalidation, cited/uncited withdrawal,
+correction/publication and cold replay before promoting a fix. Current source and frozen09 shared
+verifier bodies match. All five apps/held ledgers/settings/pause preserved. No new material decision
+was adopted or explicit deferral created; Decisions/TODO remain unchanged.
+[Report and evidence](../reports/learning-latency-alignment-audit-20261103.md).
+
+## Current position and dated entry — 2026-11-03 — Active-path lifecycle and Learning delivery
+
+Promoted the existing AST interaction inventory into a single checked lifecycle source, added
+composition/import/retired-symbol enforcement, removed the unused private assessment dispatcher,
+and retired unbounded whole-pass Learning emission. Complete response pages preserve omitted
+material with fresh authorization; failed delivery cannot spend read credit. A pending body read
+requires completion or explicit bounded coverage before publication.
+
+Scripted native correction/publication/Goal/cold replay and source withdrawal/restoration pass.
+Retained286k/217k responses preserve original fields in three pages each below100k. Preserved the
+original overflow, unsent-history publication failure and frozen-baseline mutation failure; fixed
+the stale mutation without changing Goal runtime or removing assertions. Existing91preservation
+obligations remain, with one additional lifecycle/delivery obligation. No live-model/production or
+full-drain speed claim. Frozen09/apps/unknown007/later pause remain unchanged.
+[Proof and limits](../../artifacts/active-path-learning-delivery-20261103/proof.json).
+
+## Side repair — 2026-11-02 — Assimilation first-attempt contract repaired in source
+
+One shared source-local normalizer replaces conflicting early/canonical prefix handling; N1 and
+same-source S1/N1 agree, wrong-source/double prefixes reject. Lookup issues existing bounded
+occurrence choices before submission. Context deltas explicitly name required owner/entry/question
+reviews. Missing-review feedback includes independent locator choices; other malformed rows keep
+cheap fail-fast validation. Grouped State-original reads deduplicate shared text, retain eight-source
+pages/continuations and roll back undelivered read credit. First joint creation keeps its existing
+State capability while empty target lists no longer suppress provisional initial State; repair
+scopes and canonical publication authority remain unchanged.
+
+Actual MCP lookup→first successful stage→State+Goal publication→provider-forbidden replay passes.
+Seven composed native variants and source withdrawal/version/fault controls pass. Retained1250
+source/proposal reproduces exact occurrence choices and normalizes its original qualified ID;
+this is scripted mechanical proof, not full1250/live author qualification. Contracts/Ruff and
+89-preservation gate pass. Removed single-State restriction/guidance and double-prefix-success
+assertion; historical receipts, frozen runtimes, dirty work and main-thread processes preserved.
+No paid calls, deployment, company writes or batch policy change. Full-host latency improvement
+remains unmeasured. [Requirement, changes, proof and limits](../../artifacts/assimilation-first-attempt-core-20261102/proof.json).
+
+## 2026-11-01 — Complete bounded recovery trial and repair accumulated Search fit
+
+Reviewed source child publishes the labelled correction; native cold replay freshly authorizes
+it without a model. Research Gap/Next keeps the artifact relationship unresolved and reuses the
+existing inquiry. Source153.595s/80.007s host; Goal217.664s/88.504s host, one physical call each.
+Exact saved results are readable through the unchanged public app. Latency remains an open gate.
+
+Next company Ask fails after two calls: a second Search needs seven local fit attempts, while
+the earlier repair arbitrarily stops at four. Exact saved initial prompt and first Search digest
+reproduce the failure read-only. Replace only that cutoff with existing monotone halving to the
+minimum. Same input fits99,150/100,000in12.308s/0models. Consecutive native Search→cited partial
+Answer→authorized replay passes; preserve one-Search proof, all71obligations and exact-read guards.
+
+Use remaining two calls for explicitly supplied-original company/SRE Goal answers,43.542s and
+21.969s. Source review confirms reported versus verified distinctions; record one timestamp
+precision qualification. These narrower answers do not prove unrestricted Search or a history
+switch. Six calls exhausted,1,580,869input/0unknown/in-flight; no seventh dispatch. Public PID22631
+continues on its old release. Original eight tables/OIDs/pause and all prior target rows exact;
+129owned empty fixtures absent, no new company copy or workers/batches/reviewer. Current, Journey,
+Decisions and Learnings record meaningful changes; no new explicit deferral changes TODO.
+[Executed boundaries and live gaps](../reports/pilot-company-feedback-wiring-20261101.md).
+
+## 2026-11-01 — Close actual company source/Ask composition gaps before live correction
+
+The newly approved six-call trial hits two zero-model startup defects: ordinary company mode has
+no identity author, then its source author receives plain Ask v55 instead of native v56. Bind the
+existing bounded CLI author for admitted company+Ask, select native Source and map Product Ask
+separately. Actual preview startup, saved Ask authority/settings, explicit recovery and atomic
+source boundaries pass eleven scoped checks; preserve all71consolidation obligations.
+
+Same-data read-only preparation reproduces rejection and reaches the forbidden model runner after
+repair. Preserve old malformed frozen batch/configuration as failed; explicitly stage a reviewed
+child route for the same operator source. Freeze2,088files and launch the finite trial on the same
+unspent six-call ledger and DB. Public app stays up; paused data and automatic Learning/Work stay
+held. No copy, browser or reviewer. Final live correctness/latency remains pending.
+[Requirement, affected wiring, proof and limits](../reports/pilot-company-feedback-wiring-20261101.md).
+
+## 2026-11-01 — Complete eight contacts, repair subject packing and record authorized correction
+
+After sizing repair, same-data fresh comparison publishes81.627s/11.944s full host, but omits the
+write-up half; source-backed SRE status/acceptance distinctions remain with timestamp precision
+qualification. Follow-up abstains40.649s/7.393s host. Eight contacts used,763,703input,0unknown/
+in-flight; no ninth dispatch, allowance reset or public-host shutdown. Goal stages not reached.
+
+Trace1024authorized candidates into packing: technical-note State exists but Testnet III facets
+fill the packet. Hyphen normalization does not fix it. Give original comparisons bounded query
+term coverage before remaining facets; retain prior user questions for referring follow-ups,
+exclude prior assistant retrieval claims, use State-first source follow-up and preserve ranked
+facet/source order. New Productv27. No SQL/schema/config/UI/worker/reviewer change; original
+authority, hard limits, current native Goal/Learning behavior and old failed receipts preserved.
+
+40final affected cases pass;38earlier intent/reuse/SQL-work/access/Goal dependencies pass with
+overlap. Same-data follow-up now receives SRE and permissionless originals within initial/raw and
+complete-input limits. These are provider-free semantics, not a live quality qualification.
+
+Complete explicitly authorized0model operator clarification through public HTTP201 on the existing
+research assessment. New Evidenceev_3c60bcc31f2a691398957fb641c6ce2d is the sole unleased native
+feedback candidate; no employee answer, source processing, model or new export batch. Preserve
+signed wrong/uncertain history; the correction awaits an explicit bounded processing/reassessment.
+Prepare new six-contact plan/runtime, no provider/ledger before approval; keep app and paused data.
+[Executed proof and remaining gates](../reports/pilot-subject-coverage-20261101.md).
+
+## 2026-11-01 — Repair live Product source sizing before further paid calls
+
+The approved8-contact breadth sequence fails its first Ask after3Search responses. No Answer
+published, public app stays running and5contacts remain. Exact saved70,922-character prompt and
+same read-only data reproduce prospective114,884>100,000input. Discovery hydration wrongly starts
+another initial allowance; result-only limits omit the complete next input. Correction feedback
+therefore makes the model guess host packet sizes.
+
+Count existing originals, skip duplicates, bound optional Search by four freshly authorized native
+retrieval/preflight attempts, preserve bare exact-source correction. Retain only labelled dialogue
+and selected intent in original-source rendering, keep derived factual carriers excluded. New Ask
+requestsv26; preserve failed/terminal old requests and frozen releases. No schema/config/worker/
+Learning/frontend change. Review all71prior consolidation obligations and unchanged AST paths.
+
+Fourteen scoped native/provider checks pass, same-data host fit114,884→97,184in2.160s/0models and
+new initial allowance96,754in1.088s. Dependent checks expose an old final-facet test already failing
+on the old frozen build: it expects derived excerpts in original mode. Preserve its qualification
+through actual original Evidence and assert unsupported derived details absent; native API passes.
+Prepare new frozen qualification runtime, same target/ledger, remaining5contacts only. Public app,
+original data, all export batches/human pauses and old ledgers preserved. Details in
+[repair report](../reports/pilot-source-packet-20261101.md).
+
+## 2026-11-01 — Qualify broader Goal/Ask native paths and stage a bounded real-data sequence
+
+User directs rigorous continued pilot preparation. Keep public app serving and old four-call
+ledger spent. Inventory current/quoted message→Goal orientation→Question release, duplicate intent
+locks/journals, native feedback→State→multi-Goal scheduling and read-admission owners. Add two
+actual native HTTP/PostgreSQL regression cases; nine focused existing gates cover complete
+correction, related-Goal completion, concurrency and source/busy-reader boundaries.11final pass.
+
+Initial fixture's409expectation was wrong: existing reused-ID Ask contract is422answer_unavailable.
+Correct only fixture and prove original request completes/replays once; retain failed receipt.
+Company pages15distinct real Goals, wrong-scope cursor400→fresh scoped4/5pages with9distinct
+Goals; size5is a maximum, not a guaranteed fill. SRE/on-call/mainnet searches and actual STR-3822
+original read pass0models. No new runtime failure or repair claimed.
+
+Prepare compiled/gated fresh8contact/2M/20MB native live sequence on existing pilot: company-wide
+Ask, quoted follow-up, SRE Goal switch and truthful pilot-operator source qualification→one
+selected human-feedback processing pass→research reassessment/Next. Actual frozen preview main/
+ASGI and one new ledger only after approval; old app stays up, no new database copy. Native source
+processing is confined to the new target-only human feedback, not paused Alpen export batches.
+
+Original8tables/OID/pause,1,985prior inputs,2,079frozen files/three assets/41oldtrial receipts exact;
+11owned empty DBs absent after exact-OID/idle cleanup.0new models/copies/batches/reviewer/browser/
+automaticLearningWork. Add regression/plan/report/compact/private receipts, update Current; no
+runtime/prompt/schema/settings/frontend/witness change or empty Learnings/Decisions/TODO update.
+Prior Goal semantic/latency and browser/automatic-operation qualifications remain separate.
+[Detailed proof and pending allowance](../reports/pilot-breadth-qualification-20261101.md).
+
+## 2026-11-01 — Continue live tests with source recovery and two fresh Ask decisions
+
+User says keep testing while app remains running. Same ledger2remaining, no new copy/allowance.
+Exact old Ask POST recovers saved conversation/segments0models. Withdraw original on owned target,
+prove Ask/Gap/Next unavailable, restore ACL in finally and recover exact answers. Wrong proposal
+digest409 then corrected issued-metadata acceptance/replay succeeds9.508s; existing inquiry only,
+no employee contact/execution/automatic dispatch. Quality finding remains, not a semantic pass.
+
+Fresh scope/readiness Ask35.620s/5.860s host and technical-correction Ask46.453s/5.567s host both
+pass exact original-source comparison/saved reads. Preserve decision/progress/publication and
+agreement/completed-check distinctions. No reviewer; these are ordinary user-facing author tasks.
+All4contacts now used,1,047,430input/10,666output known,0in-flight; native budget reports exhausted.
+Leave PID22631/app serving and saved reads accessible, do not refill or attempt fifth contact.
+
+Original eight tables/OID/pause and target original rows/ACL preserved; prior1,985inputs, frozen
+release/assets and41oldtrial files exact. Same active OID608569204; no new copy, batch, Learning/
+Work automation, browser, schema/runtime/settings/frontend/witness change. Add report/compact/
+private receipts; update Current/runbook/plan. No new reusable lesson/architecture/agreed deferral
+requires empty Learnings/Decisions/TODO edits. Prior relationship concern and Goal latency remain.
+[Full proof and boundaries](../reports/interactive-pilot-continued-testing-20261101.md).
+
+## 2026-11-01 — Restore pilot after explicit user instruction to keep it running
+
+User revokes the operator first-failure hold: “don't stop anything, let the thing run.” Resume
+the same OID608569204/profile/origin/token/four-call ledger with2used/2remaining. Fresh metrics
+directory preserves the stopped trial's trace. Startup/session/settings checks pass0models and
+usage/allowance bytes unchanged. Keep the source-review finding recorded; no runtime semantic
+repair, new copy, budget refill or automatic dispatch. Leave the loopback app running.
+
+Current server metadata and private handoff record live ownership. Original/new Alpen batches,
+automatic Learning/Work, reviewer and capture stay off; native authority/spending limits unchanged.
+Update Current/runbook/plan/report dated continuation. No app, schema, settings, frontend or
+witness changes; no new reusable architecture lesson or agreed TODO deferral.
+
+## 2026-11-01 — Run delegated Ask/Goal pilot and stop before questionable acceptance
+
+User delegates the proposed session. Resume exact active target/profile/four-call ledger with
+qualified timing instrumentation, no runtime change/refill/copy. Actual Ask1contact passes cited
+original review and saved read27.375s/4.978s host. Goal1contact publishes Gap/Next first try with
+one admitted/reused inquiry,228.101s/64.239s host;44native operations/38distinct source reads.
+
+Read nine cited originals plus neighboring scope context. Hold categorical separation of later
+technical note from original preprint: source explicitly discusses reducing an expected preprint
+to a note, but exact continuity/supersession is not settled. Do not assert identical artifacts or
+completion either. Independent directory under same native frozen visibility supports names;
+absent membership in new1,211input closure is recorded without inventing a name error/model trace.
+
+Stop owned PID9874 normally before acceptance/retry;2contacts used/2held. Fresh actual app with
+PostgreSQL read-only replays exact Ask/Gap/Next0providers, not semantic correction. New withdrawal/
+acceptance tests skipped after hold.947,779input/7,453output known,0in-flight. Original eight tables/
+OID/pause,1,985 prior inputs, frozen release/assets and41oldtrial files exact. Target original rows
+preserved; no new batch/Learning/copy/reviewer/browser/automaticwork. Retain idle unfinished pilot
+OID608569204 for source correction, with normal retirement gate after use. Preserve older5176host.
+
+Add report/compact/private receipts; update Current/runbook/plan and reusable Learnings. No app,
+prompt/schema/frontend/settings/witness change, no new Decisions or agreed TODO deferral. Native
+and cold mechanics pass while semantic qualification remains held.
+[Full result and exact limits](../reports/interactive-pilot-session-20261101.md).
+
+## 2026-11-01 — Activate the user-approved four-call interactive pilot
+
+Record explicit fresh4contact/onecopy approval; source data/OID/pause and current/frozen/CLI/profile
+pins pass. Create isolated OID608569204; eight copied tables exact. Apply two existing missing
+migrations on target and pass schema admission. Native question correction preserves answer/source/
+siblings/history/replay0models/0new batches; register clearly labelled pilot-only actor.
+
+Serve exact release on127.0.0.1:54418 PID3747 with pilot-local settings and sealed4contact/20MB/2M
+ledger. Normal secret/session/CSRF/origin checks pass; Goal list/focus and settings read, static
+assets exact, private path404. Initial smoke's unsupported /index.html URL is corrected to existing
+/ route without runtime change/restart. Preserve failed probes. Startup2.018s;0calls used/4remaining,
+not a new Goal timing or semantic result.
+
+Final original eight tables/OID/pause,1,985 prior inputs, frozen release/assets and41old trial files
+exact. Target batch/Learning counts unchanged, original idle;43.75GiB free. Retain one active pilot
+workspace/host with exact OID/consumer/stop/retirement rules; preserve older5176preview. Update
+Current/runbook/plan/report/compact artifact; no runtime/schema file/frontend/witness/worker change.
+Learnings/Decisions/TODO need no empty operations-only entry. No browser, reviewer, new batches,
+automatic Learning/Work, capture or old-ledger refill.
+[Activation proof and access](../reports/interactive-goal-ask-pilot-20261101.md).
+
+## 2026-11-01 — Make original identity-support review executable and prepare the interactive pilot
+
+Repair the confirmed qualification failure with one read-only operator inspector, using trusted
+native receipts, complete input Evidence IDs, current access and native frozen-support checks.
+Do not invent a runtime misattribution fix or merge separate identities to clear a false alarm.
+Four real saved Alpen assessment/Next/name queries find the exact original directory; record
+partial source-copy coverage1,153/1,154 rather than claiming full receipt replay.
+
+Four native cases pass real Question release→uncited support→withdrawal→exact restoration,
+wrong Principal, absent support and future-source containment. Fixture mistakes exposed required
+native Search and initial-plus-delta delivery semantics; fix only the fixture, preserve failed
+receipts, keep runtime guards. Consolidation71 and focused lint/type checks pass. Original eight
+tables/OID/pause,1,985 prior executable inputs, saved trial and frozen runtime preserved; all nine
+owned empty fixtures absent. No company copy, physical model, alias/merge, reviewer or new batch.
+
+Add plan/report/script/test/compact proof; update operator runbook and Current/Learnings. No
+runtime/schema/migration/config/frontend/witness change or temporary path. Decisions/TODO need
+no new architecture or agreed deferral. Stage a concrete four-call local interactive Ask/Goal
+launch; prior grants exhausted, no new host/ledger/token/workspace until fresh approval. Keep
+automatic Learning/Work and Alpen continuation paused.
+[Proof and remaining launch boundary](../reports/pilot-identity-support-fix-20261101.md).
+
+## 2026-11-01 — Challenge and correct the pilot attribution verdict read-only
+
+Investigate the raw source→identity→State→Goal/admission chain. Restore the exact prior frozen State,
+trace the original named paragraph to its saved assimilation response, and isolate current language
+admission without publication. Confirm the correction retained the paragraph and Goal delivered it.
+Canonical raw-account and named-Person records remain separate; structural admission does not prove
+arbitrary prose identity equivalence. These observations alone do not establish a false claim.
+
+A source search falsifies the earlier hold: original directory message explicitly maps both names
+and Slack IDs. Native frozen authorization passes at both trial snapshots; both full input closures
+already include it. Directory predates original assimilation. Do not infer private model reasoning
+or direct live directory reading from provenance membership. The audit had equated missing committed
+identity consolidation with missing original support; correct the specific finding, preserve all
+old trial receipts, and add a dated superseding note rather than rewriting history.
+
+No code, model call, schema/policy, source write, alias/merge, DB copy or batch/worker resumption.
+Current/Journey/Learnings/runbook/report and compact evidence record the corrected diagnosis;
+no new architectural decision or agreed TODO deferral. Existing latency/recovery measurements stay.
+[Evidence, proof limits and corrected conclusion](../reports/goal-attribution-root-cause-20261101.md).
+
+## 2026-11-01 — Execute the authorized one-contact pilot and hold at source identity proof
+
+Human explicitly grants1new contact for the concrete prepared release and isolated same-Alpen copy.
+Recheck all release/CLI/profile/source/OID/pause pins, preserve old allowance, clone one idle source,
+migrate only target, native-correct the known question and declare the same desired Goal with a
+qualification-only operator. No employee impersonation, external message, batch or automatic work.
+
+Actual app/native assessment and Next publish first try, two inquiries admitted,13 native operations
+and zero rejections. HTTP149.133s/full disjoint host45.529s; prior267.275s/106.914s.1contact uses
+692,550input tokens,617,472cached,6,331output;0unknown/in-flight and0remaining. Preserve the observed
+comparison and changed generated workload rather than attributing the entire reduction to one getter.
+
+Primary source review supports scope, milestones, tentative follow-up and uncertain continuity,
+but extended identity review finds human-name→Slack-ID bindings unverified in the originals/host.
+Trace it to an inherited State answer preserved by the question-only correction and delivered in
+ordinary Goal navigation. Hold semantic qualification; do not call a possible real name proven false.
+Native source withdrawal/restoration, acceptance correction/replay had completed before that extended
+check; only internal inquiry/refresh queued. Cold actual-app SQL-read-only recovery exact,0providers.
+
+Stop owned host normally at the finding, preserve compact model/tool/source/identity/canonical failure
+custody, then exact-OID608538689/zero-client/DROP/final absence. Original8tablefingerprints, pause and
+both frozen/runtime sets exact; free51,893,252,096bytes, no owned target retained. No runtime repair,
+new tests or policy/budget change by this failing qualification. Current/Journey/Learnings/runbook/
+report and compact receipts updated; no new architectural choice or agreed TODO deferral.
+[Outcome, attribution trace, timing boundaries and custody](../reports/pilot-live-goal-next-20261101.md).
+
+## 2026-11-01 — Prepare the repaired Goal/Ask release before requesting another paid contact
+
+Carry the native read-ownership repair to the downstream app: existing entrypoint CLI Ask access/
+saved recovery and full Goal/Ask report/correction/reassessment/lost-ACK/cold paths pass. Build the
+unchanged frontend, freeze2,079 source/test/contract/guide inputs plus three built assets, and prove
+exact asset serving/private-path denial. Current/frozen preservation gates pass71; real Uvicorn
+settings/correction/restart/manager controls pass against the frozen release with model launch denied.
+
+Original preflight is READ ONLY: source OID/eight fingerprints/pause exact, no checksum mismatch,
+two missing migrations. Keep the original unmigrated and held. Pin compatible bundled CLI/profile,
+prepare one new Goal/Next contact on a future isolated same-source copy, exact former Goal text,
+full latency/source review, first-failure hold and retirement. Old four-call allowance remains spent;
+new grant requested only after concrete preparation. No live allowance, target or dispatch created.
+
+Existing fixture cleanup verifies OID/idle/ordinary DROP/absence. Exported frozen process DB checked
+absent; generic app fixture identities not separately exported. Preserve an unrelated20261024preview
+on5176; it is not the repaired release. Current1,985 executable/contract/test/UI inputs unchanged.
+Plan/report/runbook/Current/Journey updated; no new architectural choice or agreed TODO change.
+[Executed proof, custody and remaining activation gate](../reports/pilot-release-20261101.md).
+
+## 2026-11-01 — Repair Goal read ownership at production ports and exact native boundaries
+
+Implement the approved diagnosis on the consolidated branch. Stable snapshot/reference helpers
+no longer call whole-turn refresh; each uninterrupted read passes its prepared view explicitly.
+Preserve fresh reads after model waits, acquisition, phase transitions and canonical saves.
+
+Real native proof exposes two issues hidden by controlled ports: exact retrieval correctly rejects
+an unissued new spelling, and expected inquiry withdrawal escapes MCP's native rejection contract.
+Add one internal canonical-original handoff through the existing exact retrieval/journal and catch
+only the expected visibility conflict. Prior read credit transfers only for exact canonical/body
+identity after current authority. Complete, partial, changed-body and explicit correction paths pass.
+
+48 affected cases pass, with actual Session/SDK/1,001 inherited sources/publication/replay/cold,
+standalone Goal and both shared Learning roots. Retain all 70 prior preservation obligations and
+add a 71st. Saved 86-reference full restore is exact with 88→1 refreshes; retained original READ ONLY
+support primitive is exact at 261→3 SQL, 15.938→0.192s. Do not extrapolate to the full 267s run.
+
+Preserve all failure receipts and shared dirty work. Owned empty fixtures retired; original data,
+OID, pause and frozen 1,930 inputs exact. No new branch, live model, company API, reviewer, source
+batch, full copy or runtime policy change. Current/Decisions/Learnings/plan/report updated; no new
+TODO agreement. [Proof, lifecycle and remaining boundaries](../reports/native-goal-read-ownership-20261101.md).
+
+## 2026-10-31 — Close the source-premise boundary and qualify the integrated local pilot
+
+Trace the unsupported role to a historical assimilation question retained in State and delivered
+as original-navigation prose despite contrary instructions. Replace Product original-mode prose
+with a positive original/reference projection; preserve normal State/native Learning and all
+source, identity, correction, publication and saved-read authority. Prove exact saved-data packet
+contrast, native close/add/replay and corrected actual CLI Ask. Keep old immutable failure evidence.
+
+Integrate latest accepted Map Fyralis Learning by verifying the existing same-tree qualified inputs,
+not manufacturing a branch/merge. Align app worker effort metadata with actual CLI. Real Goal
+assessment then exposes broad host inquiry review IDs: investigate raw proposal → decoder →
+canonical admission, reuse the eligibility rule already used by assimilation/Learning in both
+Goal producers, and add the corresponding executable gate. Exact saved proposals admit/replay
+under rollback. All68 incoming obligations retained, two focused obligations added.
+
+Final actual company Goal declaration → assessment → two admitted inquiries → reused Next inquiry
+completes in one contact, source-reviewed by primary agent. Exact-digest rejection/correction and
+acceptance replay, source withdrawal/restoration and fresh actual-app SQL-read-only cold replay
+pass without further contacts. No adoption guard bypass: an initial harness revision assumption
+correctly rejected; existing explicit declaration is used. Four-call aggregate exhausted. Full
+Goal host106.914s/HTTP267.275s remains a cost limitation, not a hidden passing target.
+
+Retain compact private source/model/canonical/failure evidence, then retire owned copy by exact
+OID/zero clients/DROP/final absence; original data and pause exact. No new Alpen batches, reviewer,
+browser, Learning rerun or automatic launch. Correction remains proved in the copy, not promoted.
+Report/runbook, Current, Decisions and Learnings updated; no new agreed TODO deferral. See
+[requirement, proof and lifecycle](../reports/source-only-pilot-20261031.md).
+
+## 2026-10-31 — Run one real-model Alpen Learning16 after reuse fixes
+
+Human explicitly requests live qualification. Consolidation passes and all qualified46 native
+inputs remain exact. Freeze a new1,917-file candidate; preserve old frozen runtimes, data, budgets
+and pauses. Create owned stopped384 copy, applying migrations only there. Remove preclaiming
+from qualification preparation so actual frontier acquisition is timed in the live operation.
+No application implementation or runtime-policy change.
+
+One gpt-6-sol/high contact publishes capability/research/Gap/Next first try,35 native operations
+with0 rejections or corrections. Checkpoint384→448; all old knowledge/operations preserved,
+14 capability versions. Model explicitly leaves merges/cleanup, senior SRE hiring and accepted
+responsibility/on-call handoff unknown. No simulated answer or human contact. Driver fails on
+3,695,636 reported input versus2M. Measured native154.728s +outside-contact10.171s fails45s;
+live wall406.321s without1000s timeout. No automatic retry/allowance reset; saved traces support
+cheap follow-up without another model run.
+
+Cold proof reproduces research/all14capabilities/Next, reauthorizes Gap, leaves144scopes unchanged,
+0models/datawrites. One initial guard's Popen function broke a dependency's generic annotation;
+retain failed log, use the existing type-compatible throwing-class pattern and rerun only pure
+cold proof. Two originals×144 table fingerprints, four pauses,3,864 protected files and candidate
+freeze remain exact. Retire owned full copy after custody/cold, exact OID/no clients/ordinary DROP
+and independent absence. Originals idle;47.04GiB free; no owned copy/worker remains. Current and
+report updated; no new runtime decision/deferral or reusable lesson requiring empty record edits.
+[Executed proof and unmet45s/2M requirements](../reports/alpen-learning-next-live-20261031-16.md).
+
+## 2026-10-31 — Implement complete-operation Learning reuse at existing owners
+
+Use the prior saved15/retained384 audit to remove duplicate whole-input checks, repeated canonical
+resolution, unchanged journal writes and catalog body delivery. Acquire Goal orientation inside
+the existing fresh read boundary; key current support and Question receipts by actual dependencies;
+retain per-context comparisons and exact principal/snapshot/purpose. No scope crosses a model wait
+or canonical save. Next preparation owns full Gap consistency; routing reads the current Goal.
+
+Native46 cases pass: actual production-root worker/coordinator, SDK correction/publication/cold,
+relevant State/recovery and known-ID controls. SDK proves catalog reuse and full exact reread.
+Retained probes preserve exact requests/answers while acquisition orientation drops23.809→5.424s
+and three fresh callback operations28.271→19.381s. Complete45s/2M and autonomous semantics remain
+unproved; do not infer them from bounded probes or launch another paid run.
+
+Preserve67 incoming guarantees, add operation reuse68th, and deliberately map independent Goal
+grounding fixtures against exact prechange bytes. Small native failures exposed a legacy offset
+in new scripted reads and work spies above the actual memoized primitive; correct fixtures without
+weakening rejection/correction/publication. Existing frozen/control files, pauses, budgets and
+stopped320/384 remain protected. No new service/schema/registry/reviewer/policy/flag or full copy.
+Current/Learnings/Decisions updated; no new deferral agreement requiring TODO changes.
+[Requirement, lifecycle, executed proof and remaining requirements](../reports/learning-operation-reuse-fix-20261031.md).
+
+## 2026-10-31 — Run CLI Ask on held Alpen data; stop at attribution qualification
+
+Current and frozen consolidation clear after independent Learning owner's review; pin complete
+runtime and bundled CLI. Frozen product2checks pass after adding declared evaluation/demo inputs.
+One isolated template copy OID608402671 matches protected original company content; apply only its
+pending migrations and label its qualification operator. Actual local session/CSRF→CLI Ask uses
+one of four calls,26,603input/747output tokens. No API key, embeddings, reviewer, Work/Learning worker
+or new Alpen intake. The original control/budget remains held.
+
+Source comparison supports requested work/owner/optional follow-up, but does not establish the
+answer's “research lead” role. Derived question wording contains that phrase; preserve failure and
+stop before live Goal. Source withdrawal422→restoration exact with unchanged ledger. Three calls
+remain unused. Journal22.704s/CLI17.660s are bounded timing evidence, not full HTTP latency; client
+SSE decode failure lost that measurement. Ordinary cold read preserves saved answer; stricter
+SQL-read-only observer did not qualify. Preserve harness mistakes and avoid passing false gates.
+
+Compact request/model/quality receipts retained privately, target protected core and original core
+exact. Normal SIGTERM removes host/listener; verify exact target OID/zero clients, ordinary DROP,
+final absence and50,514,989,056free bytes. No owned copy remains. Current/report/compact manifest
+updated; no new architecture or deferral decision. Browser excluded, known Alpen findings and
+Learning owner's work preserved. [Outcome and proof gaps](../reports/nonbrowser-pilot-20261031.md).
+
+## 2026-10-31 — Finish independent non-browser pilot wiring; hold live activation on shared gate
+
+User excludes browser work, selects existing Alpen with no new batches, and authorizes at most four
+fresh model contacts. On clarification that reasoning uses CLI, found the app alone selected the
+Responses API. Move its unchanged prompt/projection/decoder to CLI provider, retain the separately
+selected API component, and use the existing ledger/current native Question admission. Real native
+HTTP with no API key proves cited answer, exact saved read, withdrawal/unavailable/restoration and
+old API-profile resume refusal without renewed spending. Default CLI effort now matches metadata.
+
+Reuse existing refresh-gaps feedback/State/assessment owner as app companion, adding configured
+finite watching and disabled-profile admission. Native failure stops later Goal/Next dispatch;
+explicit new command recovers while old failed Question remains. A stale missing-copy negative
+now contradicts existing host grounding projection; prove that positive behavior and retain native
+failure/correction/publication/authority with truly unissued references. Thirty prior tests mapped,
+all other assertions retained. Native core6/Next5/current CLI/HTTP/settings checks pass; architecture,
+contracts, scoped core lint/types pass. Global producer inventory's unrelated inherited gaps remain
+separate. Preserve failed fake-usage/fixture attempts rather than relaxing runtime budgets.
+
+Read-only source preflight finds original OID603662453 idle and two pending, checksum-consistent
+migrations. Prepare private typed settings, token, exact Goal/owner scope, bundled CLI pin and four-
+call launch plan; no target copy, paid contact, source intake, reviewer or Learning run occurs.
+Concurrent Learning edits still hold the global preservation gate. Review only owned entrypoint/
+Goal fixture inputs; retain all requirements and other owner pins. No new branch, commit or reset.
+Test fixtures retire normally; original Alpen control remains byte-exact. Current/Decisions/
+Learnings/runbooks updated; no new TODO agreement. Browser excluded; live activation remains open.
+[Requirement, executed proof and remaining gate](../reports/nonbrowser-pilot-20261031.md).
+
+## 2026-10-31 — Prove app-managed settings across actual serving-process restarts
+
+User accepts the next browser/settings pilot work. Fresh browser inventory still denies local
+use; do not create another fixture for that blocked gate or bypass settings. Continue independent
+settings proof on consolidated branch. Add one native regression and a narrow observer/guard
+wrapper around original serve_company_preview.main/compose_runtime/Uvicorn.
+
+Actual sockets/session/CSRF prove422validation→explicit correction/save, stale409, all untouched
+settings preserved, original active consumers unchanged, then new PID applies exact saved limits.
+Changed-profile old-ledger resume fails before serving with receipts exact. Another real process
+reopens matching profile without manager grant and denies settings read/write. Company write
+still403. Learning/Work/automation absent; guarded provider/network paths and ledgers show0calls.
+
+Focused final case passes6.003s; initial/final consolidation and scoped lint pass. No runtime/UI/schema/
+migration/default changed. Empty databases retire through exact OID/no clients/ordinary DROP and
+independent final catalog absence; no owned serving process remains.16Learning/pause files exact,
+Alpen1245+held. Current/report updated; no new decision, reusable lesson or agreed deferral requires
+other record changes. Whole-Makefile witness pins reject adding this test to the settings target;
+remove only that added line, preserve pins and retain the independently executed discoverable test.
+Actual browser, company activation and live pilot quality remain open.
+[Requirement, boundaries, proof and lifecycle](../reports/pilot-host-settings-restart-20261031.md).
+
+## 2026-10-31 — Prove the complete native product loop and prepare the browser pass
+
+User accepts recommended step2: Goal/Ask/source/human correction/reassessment, leaving Learning and
+Alpen alone, no LLM reviewer. Added one small authored Goal fixture and native complete interaction,
+using existing session/CSRF, conversation/report, shared identity/State processing and Goal refresh
+owners. Goal condition unknown→satisfied→unknown follows two attributed reports; declaration and
+launch uncertainty remain. Injected lost source-publication ACK recovers exact effects; actual
+source/answer/assessment withdrawal/restoration and cold READ ONLY prove saved identity recovery.
+
+Found RetrievalHandleError escapes saved generated Question authorization as500. Map expected
+RetrievalError there to existing QuestionNotAnswered, preserving cause, full checks and row bytes.
+Real GET/report retry/SSE return safe unavailable; restoration recovers with no authoring and
+unexpected RuntimeError stays500. No new service/error/schema/config/migration/worker or UI change.
+Native14, strengthened loop1(same case), staged recovery3, frontend35 pass; exact pre-change typing
+shadow matches5existing diagnostics. Initial consolidation passes; no pin refresh needed for repair.
+
+Browser control is disabled. User then explicitly requests enabling it ourselves. OpenAI Docs
+guidance consulted, but Computer Use rejects controlling com.openai.codex for safety. No tool/config
+bypass; manual setting action required, no repeated permission request. Actual browser pass is
+unverified. Finite one-Goal host initialized without automatic processing/Learning/model/external
+access, then explicitly stopped; exact OID/no-client/ordinary DROP/final absence retires its owned
+database. Receipts preserved, no owned host/copy remains. Current/Learnings updated; no architecture
+decision or TODO deferral invented.
+[Requirements, proof levels, remaining browser gate](../reports/goal-ask-correction-loop-20261031.md).
+
+## 2026-10-31 — Repair the saved Goal assessment coverage/read boundary
+
+User authorizes fixing the product proof's open saved-assessment bug. Stay on consolidated branch,
+no Learning edit/reviewer/Alpen continuation. Delete inquiry/reply eligibility from existing _get
+historical fallback, share currentness handlers and keep complete current historical authorization.
+No schema, UI, public shape, worker or migration. Historical text remains stale; fresh execution
+still needs explicit reassessment. Retire XFAIL into native successful read/withdraw/restore/
+reassessment/Next-preparation proof. Preserve existing corrected-State and source denial assertions;
+map processing-only unavailable expectations to exact retained stale payloads.
+
+15 affected native/product checks pass. Rebuilt one empty fixture because earlier DB was retired; exact
+original source/Goal/People/project parity. Same persisted six assessments: captured old _get gives
+unavailable, fixed gives stale with exact payloads; product HTTP and cold READ ONLY pass. Protected
+Learning/capability/Work/action/assessment rows unchanged. Retire owned DB after receipt capture,
+exact OID/zero clients/DROP/final absence. No company copy or original pause/data mutation.
+
+Initial consolidation passes; concurrent Learning witness/source changes later block global gate.
+Preserve them and separate prior-source collector edits in same goal_gaps.py from this task's _get
+change. No blind pin refresh. Local browser disabled, no settings bypass or new browser proof.
+Current/Decisions/Learnings updated; no invented TODO deferral. Native/scripted proof does not qualify
+live semantic quality, whole-operation latency or production operation.
+[Requirements, paths, proof and lifecycle](../reports/goal-saved-assessment-repair-20261031.md).
+
+## 2026-10-31 — Prove product journeys and follow the user's Goals/Ask focus
+
+Stayed on codex/fyralis-consolidated-20261030 with existing dirty Learning/pilot work preserved.
+Completed the controlled native/browser Goal→Work→verified result, post-commit response-loss
+readback, cold recovery and permission withdrawal/restoration. Actual XLSX download matches its
+native hash and six independent checks. Fixed one native-client crash by validating Work context
+at the shared frontend API reader; malformed response → recoverable error → corrected host → same
+admitted job. No fallback authority, new backend schema or dependency.
+
+On user steering, closed that fixture and focused on Home/Goals/Ask/sources/decisions/updates.
+Actual app proved explicit Goal and company scopes, source citations, quoted follow-up context,
+draft close/reopen and human-attributed Goal declaration, explicit local hold choice, update feed,
+saved answer recovery and cross-scope denial. Three authored Ask requests completed; no physical
+model, LLM reviewer or external attempt. The first send's frozen-source guard correctly rejected
+concurrent candidate drift; fresh process reopened the same synthetic DB without bypassing it.
+
+Found a new Goal-current-read gap: new intake changes processing coverage and hides plain saved
+assessments lacking inquiries/replies. Six full historical authorizations pass in cold READ ONLY;
+the current projection is unavailable. Added a strict XFAIL diagnostic and verified --runxfail
+fails at that exact assertion. This remains unresolved, not a green pilot/recovery claim.
+
+Native19/frontend16 scoped checks pass; earlier Work proofs and final build/lint/consolidation are
+separate evidence. Both Goals/Ask hosts stopped; exact OID/zero clients/ordinary DROP/final absence
+retired the owned empty synthetic database. No copies remain. Alpen hold exact; no Learning edit,
+allowance change or new batch. Current/Journey/Learnings updated; no architectural Decision or
+invented TODO deferral. [Full paths, proof tiers and receipts](../reports/goals-ask-product-proof-20261031.md).
+
+## 2026-10-30 — Run requested Alpen 1242 and stop before 1243
+
+Use the existing consolidated branch and exact committed 2a57424 runtime, preserving concurrent
+Learning WIP. Reuse the held owned database; no branch or database copy. One 1242 contact fails
+final required-State admission after staging accepted three drafts. Frozen codec reproduction shows
+the required delta retains a raw ID while its belief body uses an issued choice. Record the stage
+coverage gap and a concrete same-author attribution error without repairing through the failure.
+Full host 45.353s includes approximately 12.77s preparing a second contact that budget refuses.
+No canonical publication, no second contact and no 1243 dispatch. Preserve failed-draft custody,
+closed accounting, original pauses and fresh-process read-only failure readback. No successful
+correction/replay or completed-batch latency claim.
+[Proof and lifecycle](../reports/alpen-live-1242-1243-consolidated-20261030.md).
+
+## 2026-10-30 — Keep the repair on the existing consolidated branch
+
+Correct the unnecessary per-task branch choice. Carry the unchanged validated binding/read repair
+onto codex/fyralis-consolidated-20261030 from its actual published parent, retaining historical
+artifact IDs and other chats' pending working bytes. Keep model/batch allowances and human hold
+unchanged. Retire only the unused task branch after checking it has no unique commits. No new
+runtime qualification is inferred from this Git alignment.
+
+
+## 2026-10-30 — Repair binding/read derivation reuse and prove exact held-data results
+
+Parallel owners implement governed ordinary binding advancement, retained-entry hydration,
+operation-local exact line token sharing, focused native/fault checks and an independent nearby
+reuse audit. Audit adds preserved scoped read-ranking derivatives and a same-data all-unfit
+history shortcut. Fresh rights/current sources/heads/metadata, registry/creation fences and
+rollback invalidation remain. Retire the old creation-only private entry point across current
+consumers; preserve all historical frozen scripts and prior assertions.
+
+Serialize server-readonly old/new profiles over the same held1241 data and all11 saved read
+callbacks, including the production fresh canonical stamp before binding preparation. Read path
+83.298→44.129s; every intermediate/final output is exact and new preparation equals independent
+fresh State. Keep output-capture/oracle/writers/model/startup outside the stated metric. No117s
+whole-batch or production claim. Completed1241 fresh replay has0providers/writes;1242/1243 remain
+undispatched. Failed fixture/blanket-fault attempts and exact corrections remain in receipts.
+
+The blanket disabled-advance fault hit mandatory Search handoff, then deliberate closed host
+response; injected transport ignored abort. Bound the counterfactual to one real optional document
+advancement, keep scale/deadlines/assertions, and complete publication/cold replay before the work
+gate detects failure. Preserve public summary validation despite remaining duplicate assembly.
+Current/Journey/Decisions/Learnings/TODO and scope/proof records change; runtime stays3existing
+modules, no schema/policy/service/frontend change. [Proof](../reports/alpen-binding-read-repair-20261030.md).
+
+## 2026-10-30 — Hold Alpen and reproduce the expensive existing-match publication branch
+
+Verify the frozen716files against actual canonicaldbcbcd tree before isolated continuation. Recover
+saved1240 with0inference and exact9State/3Goal parity; one fresh1241contact publishes13State/0Goals
+and cold replays with0providers. Complete host116.949s exceeds45s. Human explicitly holds new
+batches;1242/1243 never dispatch. Preserve original four databases/97scopes and1566files.
+
+Compare live interval/phase receipts and15named ASTs plus incoming performance assertions. Initial
+preparation stays25s; six new matches advance bindings61480→61486, have no created IDs and bypass
+the creation-specific incremental path. A fresh readonly old/new initial profile has equalcanonical
+outputs,2204SQL and567historicalstates/~202Mcharacters. Readonly transition records advanceNone,
+onecoldprepare and799states/~219Mcharacters. Historical-session lookup differs by~2ms warm; the
+extra~18s early live interval remains unattributed. No runtime/SQLwriter/model call is used to
+force a complete causal explanation. Record narrow gate coverage and the required next native
+all-existing-match proof. Retain one current investigation copy with explicit cleanup gate.
+
+Current/Journey/Learnings/copy-lifecycle TODO and diagnostic report/artifacts change; no runtime,
+schema, test contract, allowance or architectural decision changes. Semantic integration concern
+is kept separate from mechanical success and latency. [Evidence](../reports/alpen-consolidated-latency-investigation-20261030.md).
+
+## 2026-10-30 — Reproduce Next handoff loss and terminal-only accounting from saved evidence
+
+Trace the actual capability catalog→13 original IDs→flat Next source list→10-original preparation
+budget→phase handle replacement→parser rejection→Search/read/correction. The exact frozen Question's
+read-only preparation matches live tool25. Reordering the same23 IDs restores all3 Gap originals
+at unchanged limits/authority; the old aliases still reject. Verify the13-source prefix belongs
+exactly to the unrelated borrowing/distributor maps. This establishes a host-created omission
+before the model reference mistake; it does not implement a remedy.
+
+Replay all saved events through ConversationBudget: one terminal usage report matches every saved
+counter and refuses only after tool30. Duplicate report is ignored. Separate total/cached/noncached
+input,30 wrapped tools/32 complete MCP operations, the harmless feature warning, and46.6k duplicate
+unchanged schemas. There is no saved per-backend-request accounting to support exact token allocation.
+Audit comparison finds tests that populate IDs before packing, always re-Search/re-read at each
+phase, use small competing sets or mock successful CLI returns without production accounting.
+Prior green containment/packet tests never proved required-support continuity or budget-feasible
+completion. Record the smallest combined correction direction and concrete native/cost gates.
+
+Only diagnostic artifacts and Current/Journey/Learnings change. No application/test declarations,
+SQL schema, policies, frozen bytes, original pauses/data/ledgers or paid/company calls change.
+Decisions/TODO statuses stay unchanged because this is investigation, not an authorized design
+selection or new postponement. [Evidence and limits](../reports/learning-next-token-root-cause-20261030.md).
+
+## 2026-10-30 — Run the authorized full native Alpen Learning pass in isolation
+
+Reuse the unchanged qualified branch/native gate, freeze a separate runtime and copy source
+OID590918131 to owned `fyralis_learning_gate_306124d720204fe2`/OID601329092. Use the normal64-entry
+frontier and existing shared-session one-question policy; do not substitute another six-entry
+micro-case or resume original workers. One gpt-6-sol/high contact publishes research/two capabilities
+and Gap on first submission. Next rejects prior-phase citation handles once, receives exact feedback,
+and completes after explicit correction. The corrected context remains within100k throughout.
+
+The final3.73M cumulative-input report exceeds the existing2M guard; retain actual accounting and
+the failed driver status rather than treating acknowledged publications as successful qualification.
+The same completed pass/capabilities/Gap/Next cold replay with0providers/writes and143unchanged
+scopes. A readback default-field mistake is corrected using the public JSON type; failed source/log
+remain. Dataless installed dependency imports stall; only read-only helpers are repeated using an
+existing fully local environment with matching55distribution versions and frozen app imports.
+No frozen/application/dependency file is modified or new inference invoked by that workaround.
+
+All original data/pause/accounting/source guards and current/frozen hashes match. Retain the new
+failed copy with0clients for cheap native transition/accounting reproduction, compact receipts and
+explicit retirement gate. No paid retry or original continuation. [Executed proof and limits](../reports/alpen-learning-full-live-20261030.md).
+
+## 2026-10-30 — Implement the native hardening plan with parallel, provider-free proof
+
+Split State selection, codecs, grounded facts, failure diagnostics and independent SDK actors into
+separate owned files. Reused the existing route/pack functions, delta holders, factual segments,
+canonical stores, journals and cold guards. Root unified exact full/delta packet fitting and
+commit-after-validation, removed guessed overhead/duplicate source metadata and made Goal zero
+unambiguous. Keep readable source-item identifiers; only unused storage-version keys are omitted
+from previews. New writer provenance is Gapv14/Nextv13 and scientific instructionv70; old readers,
+record bytes and protocolv50 remain supported. No new service/reviewer/registry/framework/schema.
+
+Fail-first codec/selection/native checks catch the former paid failure without inference. Current
+native SDK actors read only emitted records/schemas, correct a raw bad citation, compile separate
+intervention grounding, publish Goal callbacks and cold read/replay in another process without
+providers/writes. Committed Gap survives controlled Next failure. The complete integrated247-case
+run passes392.30s; final metadata-only refinement has8 passing affected native cases/18.44s.
+53 preservation obligations, validation schemas and25-module typing pass. Separate narrow existing
+Alpen read proof selects5 from163 without changing its saved request/query meaning or data.
+The final-runtime shared test additionally publishes Learning/capability/Gap/Next in one native
+SDK conversation using emitted data only; fresh-process exact replay preserves143 scopes with
+zero writes/providers and one existing row lock. It passes8.43s and is pinned in the existing gate.
+
+Preserve source/retained databases, frozen runtimes, unknown held usage, original budgets/pauses
+and failed evidence. No paid calls, full data copies or original continuation. Canonical tiny
+fixtures retire through existing ownership controls. Historical flake causes remain unknown;
+new exact rejection receipts make future recurrence attributable. Fresh model quality, full-pass
+latency and lazy Goal DB body loading are not claimed. Current/Decisions/Learnings/plan/report
+record scope and lifecycle. See [proof](../reports/learning-native-hardening-20261030.md).
+
+## 2026-10-30 — Investigate live Next failure and why the native gate missed it
+
+The new bounded model conversation publishes3 capability versions and Learning first-attempt;
+Gap corrects one omitted factual citation and publishes, then Next's legal Search triggers a host
+packet defect at400.40s. No second paid contact. At the user's instruction, stop cold closeout
+work and investigate. Current code/frozen candidate remain unchanged; original data/pauses/budgets
+and company-API isolation remain preserved.
+
+Matched the saved initial request and Search result through the actual acquisition/projection
+boundary without inference or writes:6→163 State entries,91,390→337,087 characters versus100k.
+The source-phrase-dependent compaction branch, independent per-query/whole-packet limits and
+unbudgeted metadata explain the failure. Pure/native probes also expose delivery-state advancement
+before output validation and a current strict JSON codec issue. Saved trace shows exhausted count
+becomes null under a prompt defining null as open-depth. The factual intervention citation omission
+is separately identified; its correction preserves the facts. Cleanup/lease flakes remain unknown.
+
+Audit the tests themselves: manually favorable flags, actors using private typed state, schema
+snapshots credited as runtime behavior, and successful recheck unions left actual default Next
+transitions unproved. Recorded a concrete hardening plan using existing projection, delivery,
+structured factual rendering, native tests and saved-data replay. This is investigation/planning,
+not implemented hardening or fresh production qualification. Current and Learnings record the
+material findings; Decisions/TODO need no new approved behavior or human deferral. See
+[analysis](../reports/learning-native-failure-analysis-20261030.md).
+
+## 2026-10-30 — Repair saved Learning publication/coverage/Goal handoff with provider-free proof
+
+Mapped the saved review, coverage-reset,411-lead Goal and526.35s handoff failures to existing
+trajectory/material delivery, question journals, canonical publication, Goal packet/delta owners,
+durable claims and shared dispatch. Removed accidental receipt freshness gating, scope resets,
+full-read resets and broad candidate-lead expansion; retained source/support/version/atomic checks.
+New shared admission keeps unselected work queued and old claims exact. Closed the later worker
+reuse of completed Goal sessions. No service/reviewer/cache framework/table/migration or paid call.
+
+Native verification found and fixed a missing batch coverage codec and timing metadata incorrectly
+added to strict page responses; a pure codec parity gate now runs first. All198 distinct declared
+nodes have successful same-candidate proof across bounded runs, including final6 pass40.90s.
+One cleanup zero-client check and one repeated SDK lease check failed then passed; causes remain
+unproven and failed receipts remain. No uninterrupted gate success or broad reliability claim.
+Consolidation/architecture/contracts/16-module typing/scoped Ruff pass. Original data/frozen/
+budgets/pauses and exact retained DB identities match; all79 recorded tiny fixtures are absent.
+The failed harness tiny copy also retired explicitly after custody/cold proof. Current, Decisions,
+Learnings, TODO and plan/report record the scoped closure and open live/deadline/latency limits.
+See [proof and remaining gaps](../reports/learning-publication-handoff-core-20261030.md).
+
+## 2026-10-30 — Bounded fresh Alpen qualification; preserve publication despite unfinished Goal work
+
+Reused the exact audit candidate and production accounting/native/publication/Goal/replay owners.
+One isolated copy and one fresh contact select three real research questions from six frontier
+entries. Six capability maps/eight versions and three outcomes persist; two later version updates
+correct environment attribution after full source reads. One invalid capability-review reference
+and two missing-material blocks fail zero-repair qualification. Two latest maps still need review.
+Goal Gap starts at526.35s and remains unpublished at the600s deadline; no Next or full pass starts.
+
+Readback distinguishes the failed driver from completed durable research. Fresh-process cold
+Learning/capability replay passes0 providers/data changes and143 unchanged table scopes; missing
+Goal publications are not claimed replayed. Original knowledge/pauses/frozen/old-budget guards
+match. The interrupted call has1 unknown-input charge and no automatic retry or allowance reset.
+The owned copy remains for missing proof with exact identity/owner/cleanup gate and compact custody.
+New wrapper setup/decoding mistakes are preserved separately; no application/schema/policy change.
+Current/TODO/plan/report record the result; existing Decisions/Learnings already cover the lessons.
+See [actual proof and remaining gaps](../reports/alpen-learning-bounded-live-20261030.md).
+
+## 2026-10-30 — Finish recorded Learning findings and the qualification lifecycle
+
+Mapped all nine audit lanes, later model-contract findings and helper failures to current native
+owners/proofs. Reused existing contracts, validators, journals, authority readers, stores and
+receipt helpers. Added explicit bounded/full coverage intent, retained its limits in records and
+scientific reasoning, and classified lost issued-source rights at the existing reauthorization
+boundary. Corrected the stale full-read explanation-activity test while preserving its real scope,
+cutoff, pause/resume and replay assertions. No new reviewer/registry/service/cache/table/migration.
+
+Replaced current dependence on ad-hoc live helpers with a provider-free saved-request harness.
+It preflights frozen imports/output paths, publishes exact saved model meaning without inference,
+checks acquired knowledge, cold replays in a fresh process, preserves every tiny-fixture table,
+then retires only the exact owned database. Failure retains the copy for missing proof. The old
+helper failures and frozen sources remain evidence. The normal original DB's historical cold
+receipt remains unavailable; reconstruction/replay is a distinct executed proof.
+
+Final integrated155 pass; final35 harness/Goal/Decision checks and41 policy/authority/static checks
+also pass with overlap. Selected11-module typing is clean after accurate context-managed Evidence
+factory annotations, optional source-lead ordering and the existing Goal Next context precondition.
+18 old JSON/digest checks pass. Final public-import/material/standalone/Goal and frozen-harness
+checks pass32 after public boundary cleanup; architecture/contracts/type checks now precede native
+qualification. Counts overlap and are not a single complete run after every import-only adjustment. Reviewed43 optional schema additions plus4 public exports; storedv50/promptv68.
+The53rd non-removable guarantee pins the findings and harness inputs; prior52 remain. No paid
+call, API connection, original data/budget/frozen mutation or Alpen resumption. Current, Decisions,
+Learnings, TODO and plan/report record the scoped completion and remaining external/live limits.
+See [audit closure and executed proof](../reports/learning-audit-closeout-20261030.md).
+
+## 2026-10-29 — Repair capability contract delivery and nested correction at existing boundaries
+
+Reused the schema generator/prepared material, strict MCP validator/callbacks, shared invalid-output
+counter and observed-input polling. Removed generic nested-feedback loss and capability-only
+terminalization of valid research. No new store, reviewer, cache, registry, migration or UI.
+Retained native source/CAS/fault/atomic/recovery controls; prompt-v67 keeps stored protocolv50.
+
+79 focused native checks pass;52 consolidation guarantee IDs survive, with reviewed stronger
+field/schema feedback and deliberately replaced cross-operation rejection assertions. Two actual
+model contacts publish capabilities and first-submit scientific results. The controlled second
+case corrects one test-injected nested fault and cold replays in a fresh process without providers
+or SQL data changes. The first normal publication has no natural repair, but its cold proof remains
+unproven after a helper fixture import failure. A later summary-filename collision does not erase
+successful second cold/canonical receipts; final provider-free aggregation explicitly verifies them.
+
+No successful inference repeated: carry the first charge into the single remaining authorized
+contact; total2/686,441 input tokens, no reset/unknown/inflight. Preserve all failed/model/native
+receipts. Retire both exact-OID tiny stores after no-client checks; preserve the older October25
+prefix database as outside this task's ownership. Original data/pauses/frozen runtimes/old budgets
+match. No Alpen run or full copy. Current/Decisions/Learnings and plan/report updated; no new
+TODO deferral or full-Alpen completion claim.
+[Requirement → boundaries → executed proof → gaps](../reports/learning-model-contract-core-20261029.md).
+
+## 2026-10-29 — Run current Alpen Learning with a real model; preserve failed first publication
+
+Frozen the qualified current719-file runtime, verified originals/pauses/old allowances, then
+created one exact-OID advanced Alpen copy and applied existing migrations only there. One real
+contact researches four selected questions under ordinary1000-inquiry capacity, with company APIs
+and embeddings disabled. All five capability drafts are rejected structurally; three scientific
+submissions publish inquiries, and one question ends admission_rejected after its format budget.
+A real Goal Gap assessment publishes; Next remains unexercised for the inferred selected Goal.
+
+Cold completed-pass replay preserves four exact outcomes and the Goal assessment,0 providers,
+0 data-changing SQL and unchanged durable tables. CLI exit0 does not make the failed first-attempt
+capability requirement pass. Saved raw nested-invalid drafts expose generic `/arguments` feedback;
+future cheap proof can use them without another full copy/model run. The new long contact reports
+12.158M inputs against an unchanged12M dispatch allowance; no reset or second contact occurs.
+
+Source/frozen/budget/pause guards match. Preserved compact custody and failed helper controls,
+closed the fresh allowance and retired only the owned copy after exact-OID/no-client checks and
+final absence. No application/schema/runtime repair or original continuation. Current/Learnings
+and plan/report record the result; Decisions has no runtime change and open qualification TODOs
+are not marked complete. [Full result and limits](../reports/alpen-learning-live-20261029-02.md).
+
+## 2026-10-29 — Implement the mapped Learning contract fixes in parallel
+
+Reused existing acquisition, acknowledgement and canonical-publication owners. Retired source
+alias rereads, first-submit schema unlock, mandatory descriptive capability quote/metadata echo,
+activity-based account freshness and three query→writer connections. Pending Inquiry obligations
+remain durable while frozen research progresses; explicit earlier-pass recovery, exact claims,
+budget holds and native pending-question orientation retain their boundaries. Added uniform host
+abort for trusted views/encoding, source/section identity and missing standalone readers.
+
+The seven-module composed target passes57 checks; its expanded affected target passes92/92 in
+128.20s with no errors/skips. Native correction/publication, full-input ACL checks, atomic rollback,
+Goal Gap/eligible Next, concurrent-arrival claims, acknowledgement loss and cold replay are exercised.
+Eighteen closed real-Alpen JSON/digest checks preserve exact old shapes. One reviewed witness
+fingerprint changes without losing any of52 consolidation obligations or required assertions.
+Public schema drift was reviewed; no relational migration, service, cache, registry or frontend.
+
+Preserved all failed receipts, including the unnecessary v51 label experiment caught by the storage
+constraint and strict-JSON fixture mistakes. Stored protocol remainsv50, instructionsprompt-v66.
+Bounded partial-scan publication remains unimplemented and live-model/Alpen/performance operation
+unqualified. Original Alpen stays paused/APIs off; no paid call, full copy, original/frozen data or
+old-budget change. Updated Current/Decisions/Learnings and plan/report; no new postponement changes
+TODO. [Exact proofs, final scoped adjustments and remaining limits](../reports/learning-minimal-contract-implementation-20261029.md).
+
+## 2026-10-29 — Turn Learning audit into a compact native failing gate
+
+Parallel test-only lanes produce seven additive modules through actual native callbacks/stores,
+with local MCP SDK/transport probes for authoring, identity, capability and host faults. The
+integrated target passes static consolidation validation, then reports15 failing requirements
+and10 passing controls in41.01s, without setup/teardown errors, skips, paid calls or full copies.
+The tests complete correction/publication/cold tails where applicable before asserting the missing
+first-attempt behavior. A separate lookup-only Inquiry fixture avoids masking omitted input
+authorization with initial Discovery. The worker's later-interval success remains unexecuted
+beyond its deliberate failure; this is a reproducible baseline, not a runtime reliability claim.
+
+Published the exact implementation map, lifecycle/old-test replacement inventory and unproven
+design/compatibility/recovery gates. Runtime source and existing guarantee fingerprints/tests
+remain unchanged. Tiny owned databases retire through existing exact-OID/no-client/absence
+teardown; original Alpen stays paused/APIs off with frozen runtimes/budgets unchanged. Current,
+plan/report and versioned receipts changed; the existing audit lesson already captures the cause,
+and no runtime decision or new postponement warrants Decisions/Learnings/TODO churn.
+[Gate, mapped changes and limits](../reports/learning-minimal-contract-gate-20261029.md).
+
+## 2026-10-29 — Audit Learning across boundaries before another local repair
+
+The user asks why repair work remains and supplies six simplification candidates. Nine parallel
+audits compare current/frozen code, historical decisions/tests and actual Alpen tool payloads.
+Corrected our earlier qualification interpretation: two source scopes were complete; literal
+alias comparisons forced22 identical records to be read again. Actual quote repair translates
+genuine original wording to State-summary wording without changing the program. No extra physical
+model contact was required, but that metric concealed avoidable continued-model work.
+
+Executed pure/current-method and localMCP/SDK counterexamples cover coverage/freshness/schema,
+standalone reader availability, canonical source identity, lookup dependency forwarding, capability
+metadata/quote contract, counter coupling and host-error abort routing. Query-triggered publication
+and frozen-backlog stops trace to deliberate October9 lifecycle rules; source hashes confirm these
+are current behaviors, not a missing merge. Nine lane inventories feed one integrated proposal,
+not separate caches/services/reviewers. Native successful fixes/relevant contradiction/revoke-
+restore/continued saturated-quota Learning remain implementation gates, not completed proof.
+
+No runtime edit, database/model/provider call, quota change or original continuation occurred.
+Source/frozen/closed receipt hashes match and synthetic servers are closed. Current/Learnings and
+the qualification report receive dated corrections; Decisions/TODO need no adopted runtime decision
+or agreed deferral. [Detailed audit and plan](../reports/learning-core-boundary-audit-20261029.md).
+
+## 2026-10-29 — Qualify real-model Learning publication, Goal Gap and completed cold replay
+
+Prepared a new719-file candidate and one independently migrated advanced Alpen copy after current
+source/protection guards. One fresh gpt-6-sol/high conversation selects three questions, publishes
+six qualified capability descriptions and one Goal assessment. Native source-completeness feedback
+and one exact-quote correction complete within that contact. No scientist belief is fabricated:
+all three research outputs identify unresolved discriminating evidence and request investigation.
+
+The initial100-inquiry limit was copied from an older qualification profile and was exactly full.
+Preserved its publication_pending result, then corrected only the isolated invocation setting to
+the current1000 default. Public inspect/resume applies the identical acknowledged answers with no
+provider: one pass/three seeds complete and three inquiries match their admissions. Goal standing
+remains inferred, so Next correctly does not run. No Goal acceptance or external action is invented.
+
+Completed cold replay uses existing row-lock semantics with data-changing SQL/providers forbidden;
+all three outcomes and six capability records match, Goal history reauthorizes and durable hashes
+remain equal. Retained earlier strict-readonly and SQL-tripwire false-positive proof failures.
+No runtime source changes. Source/frozen/budget/pause guards pass; compact model/answer/tool/Goal/
+Inquiry custody survives exactOID/client-checked copy retirement. No original continuation occurs.
+[Qualification and remaining coverage](../reports/alpen-learning-live-20261029.md).
+
+## 2026-10-29 — Resume Learning core integration and close bounded qualification
+
+Parallel native-gate, acquisition, authority/type and real-data profiling lanes finish without
+further runtime repairs. All36 native checks and52 preservation obligations pass with unchanged
+candidate hashes; integrated11-module typing passes. Exact real-data State and material results
+survive the measured work reductions. Reviewed canonical history metadata still requires its
+query; no unmeasured carrier/cache refactor is added.
+
+One saved-choice current-worker/native-MCP attempt stops after11.343s at its first provenance-time
+difference, retaining correct material/references and no provider call. The old pending failed
+Goal Review is separately traced to the identical October27 receipt before dispatch. Complete
+Alpen Learning publication/shared-Goal/replay/latency and fresh-model quality remain unqualified.
+No repeated full attempt or weakened comparator forces a pass. Compact native journals/diagnostics
+remain after exactOID/client-checked retirement of the one owned copy. Original data, frozen files,
+budgets and all human pauses match; company APIs stay disabled and original Alpen stays paused.
+Current/Decisions/Learnings/TODO and [the closeout](../reports/learning-pass-core-20261029.md) record
+the implementation, necessary checks, remaining gaps and resource lifecycle.
+
+## 2026-10-29 — Pause Learning optimization after focused proofs
+
+Implemented the approved Learning reuse plan in parallel and retained failing work-count witnesses
+before repair. Material13, worker2, completion4, acquisition20, authorization5 and the grouped
+postcommit fault control pass in their recorded scopes. The actual Alpen trajectory comparison
+preserves complete outputs while reducing72to24 support calculations and123to27 SQL statements.
+The user paused before final composed qualification; the gate was stopped with SIGINT. Source,
+receipts and unfinished verification are preserved. No paid/company calls, original data changes,
+full Alpen copy or human-paused worker continuation occurred.
+[Pause checkpoint](../../artifacts/learning-pass-core-20261029/pause-checkpoint.json).
+
+## 2026-10-29 — Complete lookup repair through native and fresh-model Alpen boundaries
+
+Removed repeated per-name identity preparation and incidental whole-owner history demand; real
+source/inquiry history and source-specific permission checks remain. A positive binding test caught
+and removed a second history selection. Native rollback/retry/cold recovery, repeated-source paging,
+correction, publication and replay pass;51 consolidation guarantees survive. The first compact gate's
+unissuedS2 was repaired with a real held trigger, not a relaxed runtime constraint. Source hashes bind
+the successful16-check gate to the frozen live candidate.
+
+One authorized fresh-model isolated batch1240 publishes and acknowledges30 routes with one contact,
+zero repairs and one voluntary additive amendment. Staging0.250s/amendment0.115s; complete observed
+host work46.496s still misses45s. Completed cold replay is provider-forbidden/write-free. Prior facts,
+holds, original files/databases/budgets and pauses match; compact custody, allowance closure and exact
+OID/no-client copy retirement finish the bounded qualification. No further model run or paused-run
+continuation occurs. [Evidence and remaining limits](../reports/object-lookup-core-20261029.md).
+
+## 2026-10-29 — Replace full-run bug discovery with native work tripwires
+
+Accounted for68.390s across startup, native acquisitions, publication and a2.153s unattributed host
+residual. Removed repeated Search receipt hydration/exposure and old-anchor reconstruction;
+retained emitted originals in the existing hydration pool; separated named State-read scope from
+source bootstrap; preserved current Goal/inquiry/State checks and exact recovery. Compact scorer
+avoids unused diagnostic Match DTOs while full public diagnostics retain the same policy.
+
+The final29-node native gate proves correction, transactional failure/retry, relevant new State,
+rights restoration, cold named-Object recovery and replay. Three duplicate-work mutants fail before
+publication; raw-carrier rollback also passes.51 consolidation and13 architecture/contracts checks
+pass. Narrow current-data Search4.087s/lookup5.459s removes targeted rereads, but does not establish
+complete45s. Full qualifications remain stopped. Current-source completed replay0.774s and factual
+custody preserve prior knowledge. All protected scopes/files match; owned copies retire after exact
+OID/client checks. No model/company calls or original/frozen/budget/pause changes.
+[Implementation and remaining evidence gaps](../reports/assimilation-selective-core-20261029.md).
+
+
+## 2026-10-28 — Trace actual selective outputs through completeness, selection and delivery
+
+Read-only follow-up goes beyond whether entry-level retrieval exists. Actual lexical packing
+returns a one-body/two-membership target with default direct scope; merge plus prepared promotion
+mistakes it for a complete direct read. Independent root rerun confirms fresh two versus reused one.
+Current scope-growth fixtures do not include a prior truncated discovery target. Admission conflict
+maps use loaded bodies while final membership stays complete, making a blind selective-loader swap
+unsafe. No database writer was exercised in this probe.
+
+Synthetic SQL ordering plus actual eligibility/packing/merge/routing proves early shortlist and
+packing starvation. The visibility witness was corrected to give hidden and visible facts distinct
+support; the initial weaker fixture is preserved. Other pure probes confirm exact same routing
+with unnecessary order/timestamp recomputation, whole belief-list delivery on one addition and
+depth-1,000 support closure with one distinct Evidence. Each proof is scoped; no new Alpen error
+incidence or latency claim follows. Diagnostic artifacts and Current/Learnings record the boundary
+lessons. No runtime/schema/config change, calls, copy, company write or paused-run continuation.
+[Deep audit and next executable gates](../reports/assimilation-selective-boundaries-audit-20261028.md).
+
+## Current position — 2026-10-28 — Workspace publishes and replays; broad dependencies still exceed 45 seconds
+
+Retained partial workspace changes pass saved-choice correction/publication and cold replay on
+isolated Alpen copies, improving complete host work to 77.892 seconds. Prior knowledge/holds and
+saved factual outcomes remain; 45 seconds is not qualified. No new inference occurred. The latest
+investigation pauses runtime edits and distinguishes necessary head membership, conflict checks
+and current authority from whole-owner body loading, repeated selectors and global alias masking.
+All protected scopes/files match; both completed owned copies are retired. [Evidence and limits](../reports/assimilation-dependency-root-cause-20261028.md).
+
+## 2026-10-28 — Challenge the dependency contract before optimizing its faithful execution
+
+Parallel read-only audits trace full owner loading before selective routing, all-batch seeded
+eligibility across 40 SQL questions, per-question packing followed by different final scoring,
+and duplicate initial bootstrapping. A pure counterexample proves a semantic defect before and
+after workspace optimizations: unrelated Approval metadata hides an unchanged Approval fact.
+Existing fresh/reused parity preserved this policy; an invalidation fixture expects erasure.
+Historical full-snapshot preservation and exact intermediate ranking were treated as requirements
+without separating their actual purpose from their implementation.
+
+Added a reproducible diagnostic, exact source custody and detailed report; no application source,
+schema, policy or public contract was changed during this phase. Rechecked four paused DBs / 97
+scopes and 14,195 protected files. Saved native results, factual comparison, failed timing, source
+and canonical custody survive retirement of the sole remaining owned copy. Remaining semantic and
+selective-materialization changes need explicit omission/fairness/authority/correction proof and
+the complete actual-data performance gate. No fresh-model or production guarantee is inferred.
+
+## Current position — 2026-10-28 — Fewer read passes; exact Alpen parity;45s still unmet
+
+Three existing source files now share one scoring result across budget packs, retain one raw
+view within retention bookkeeping and omit discarded v2 history-head entry hydration. No new
+cache, schema, policy or provider.101 unique affected checks pass, including8 actual native
+correction/publication/replay/mutation checks, plus42 consolidation obligations. Exact same
+Alpen read/stage trajectory improves106.422→90.607s, all43 model-prompt/tool parity checks pass.
+Remaining dense discovery/history/freshness costs keep this above45s; actual-Alpen publication
+and live-model speed are not qualified. Source/frozen/accounting checks pass and fixture catalog
+is clean. Alpen stays paused; APIs disabled, original budgets/data preserved. [Closeout](../reports/assimilation-read-work-simplification-20261028.md).
+
+## Current position — 2026-10-28 — Real publication passes; remaining read CPU/work needs repair
+
+The isolated real-model1240 trial publishes and cold-replays but takes130.823s non-LLM. Fresh
+server-read-only diagnosis reproduces14 accepted native calls and the exact183004-byte initial
+prompt without models/writers. Existing advancement is active; dense lexical ranking, repeated
+routing/history, identity-family reads and tenant-wide stamps dominate remaining read work.
+Historical41.577s was tools only; complete observed V47 host work was77.521s. Current initial
+preparation20.411s is essentially unchanged. Actual publication's9.458s read refresh and~0.512s
+post-State-write-stamp interval separate computation from final persistence. No runtime repair
+is implemented; exact remaining prewrite statement attribution and a live45s result remain open.
+Protected source/frozen/accounting match. Alpen stays paused; APIs disabled, no calls/copies or
+budget change. [Investigation and proposed execution order](../reports/alpen-host-latency-investigation-20261028.md).
+
+## Current position — 2026-10-28 — Single-admission assimilation qualified without providers
+
+Current v35/v4 assimilation uses cheap unpublished drafts, host-owned references/current-candidate
+edits and done:true. Full writer rehearsal, its rollback/session reconstruction, preview flags,
+rehearsal-only roots and shadow digest refresh are removed. The existing atomic writer retains
+current authority; genuine rejection uses existing bounded author correction. Old completed
+commands replay; pending old semantics require reassessment. No canonical data is rewritten.
+
+The native30-source/3,121-entry correction/late-read/publication/two-cold-replay flow completes in
+11.568s/4,899 SQL with zero draft writers and one publication.229 unique affected checks and41
+consolidation guarantees pass. Exact lookup/mixed-identity reuse, reference-query density, current
+rights and transaction faults remain covered. Protected97 scopes/frozen/accounting match; no model
+or company call, Alpen copy/resume or allowance change. Actual Alpen45s remains unqualified.
+[Report and lifecycle](../reports/assimilation-single-admission-20261028.md).
+
+## 2026-10-28 — Remove native author identifier and draft-token bookkeeping
+
+Reused the existing R# codec across current author/corrector MCP boundaries. Dynamic context,
+schemas, path values and saved draft views share one map; canonical custody keeps IDs. Unknown
+choices and direct-State Evidence membership fail before rehearsal. The session owns current
+amendment/finish tokens; explicit stale versions and pending rejections retain denial.69 scoped
+checks pass, including publication, both fault boundaries and cold replay; lint/type checks pass.
+The global gate initially failed, briefly passed, then stopped again after the main chat changed its
+full-flow fixture. The separate author obligation passes; the latest Make prerequisite remains red.
+No paid/company calls or Alpen/frozen/pause/budget changes. [Proof](../reports/assimilation-author-references-20261028.md).
+
+## Current position — 2026-10-28 — Exact digest/read and host-work investigation closed
+
+Recorded native choices reproduce the issued digest. The tenth tool, omitted from the earlier
+narrative, adds one original after staging; only Evidence48→49 changes, while the proposed work
+and64 selected State entries stay exact. The current full-context digest invalidates that
+acknowledgement. Actual final-read fresh/extended parity is separately verified.
+
+Provider-free reconstruction finds106 identity-reference queries spending99.759s before local
+scope; unchanged-rights scoped SQL returns identical positive/empty rows in~1ms. Delivery-budget
+accounting blocks lookup reuse and mixed create+match blocks creation reuse. Four full State
+preparations total84.647s; the Evidence typo is detected after costly rehearsal. Current bytes
+match the failed frozen candidate. No application fix, paid call or paused-run resume occurs.
+Fresh protected97 table scopes/accounting/frozen checks pass; compact custody precedes retirement
+of the one new copy. Complete post-fix publication/replay and45s remain future proof obligations.
+See [investigation](../reports/alpen-digest-latency-investigation-20261028.md).
+
+## Current position — 2026-10-28 — Real-model1240 fails finalization and45s gate
+
+The isolated current713-file author-only candidate used one real gpt-6-sol/high contact. A first
+unissued-Evidence reference was corrected by one same-contact amendment; staging then settled.
+The model returned EXACTLY the issued digest, but host finalization refreshed the draft and
+rejected it as stale/unknown. No new State/Goal/capability published; all30 routes remain pending.
+Completed-publication replay is ineligible. Exact changed request/draft field remains unidentified.
+
+Whole attempt498.131s includes264.361s measured non-LLM host work, failing45s. Startup59.457s,
+first Object lookup31.244s, Searches~16s each and staging61.059/62.119s are directly observed.
+Earlier scoped speedups do not qualify this actual operation. Company APIs/embeddings stayed off;
+original/stopped/paused data,10071 run files,14 accounting and2628 frozen/qualification files match.
+Fresh finite allowance is closed; compact failed custody precedes owned-copy retirement. No runtime
+fix, extra paid retry, frozen promotion or paused-run resume occurred. See
+[live failure, exact acknowledgement and preservation](../reports/alpen-author-only-live-20261028.md).
+
+## Current position — 2026-10-28 — Author-only Goal context and raw preparation qualified
+
+Scoped Goal query/status, exact original-read prerequisites and delivered-basis navigation now
+match native admission/continuation/replay. Per-Goal identity visibility batches resolution without
+borrowing another Goal's authority. Native author policyv3 preserves completedv34/v2 replay and
+refuses pending older semantics. No core LLM reviewer or new review worker returns.
+
+Prepared scope growth retains raw owner State and pre-filter lexical nominations, extends only
+new roots/questions and reranks under current canonical/authority checks. SQL limits each ordered
+question shortlist before window projection. Identity previews retain validated output, keep fresh
+checkpoint/final writers and skip only recovery snapshots discarded by rollback. Actual-data
+extension21.035→8.211s/595→216 SQL has exact fresh/reused output; whole live45s remains unqualified.
+The30-source/3,121-entry broad native fixture publishes/cold-replays with two targeted extensions.
+218 unique affected checks pass across fail-fast slices; stale reviewer fixtures and wrapper
+contracts were corrected explicitly. Contract/consolidation pass; native/source receipts are in
+[implementation and proof](../reports/assimilation-context-core-20261028.md). Alpen stays stopped;
+original/paused/frozen data, budgets and pauses are preserved. No paid or company call occurred.
+
+## 2026-10-28 — Bounded antecedents and owner-scoped State reads
+
+Closed the missing bootstrap→model→State handoff with original Slack context inside existing
+limits. A fresh small June17 real-model case preserves recovery and attribution, publishes with
+one stage/no amendments, and cold-replays without a provider; its owned fixture is retired.
+The separately authorized prior-State fix reproduces the exact saved3,121-entry read intent:
+Testnet III0→2 selected entries, with the actual alert account included; all seven requested
+owners receive State under the unchanged8k allowance.73 focused checks, scoped typing/lint and
+consolidation pass. Preserved all earlier assertions, added per-owner coverage and gate wiring.
+Original run/pauses, budgets and frozen runtimes remain unchanged. Full mixed-batch/live-fairness
+and production-scale latency remain proof limits. See
+[closeout](../reports/assimilation-thread-context-20261028.md).
+
+## Current position — 2026-10-28 — Latest Alpen latency traced to read ordering and review/publication coupling
+
+Saved boundaries partition801.294s into477.556s of host/tool time and323.738s inside contacts
+outside tools. Incremental/lexical/native-stage fixes remain present. All three reviewer read
+batches reorder acquired originals by original Evidence sequence and break the append-prefix
+reuse condition. A read-only real-data witness adds an older source in19.161s versus2.126s for a
+compatible addition; existing records and governing scope are identical, only ordering invalidates.
+
+Fifteen reviewer originals absent from proposed write bases change the broad review-input digest,
+forcing another writer preview before final publication. Real Object creation also repeats cold
+post-identity preparation; exact stage/writer shares remain uninstrumented. Earlier41.577s tool
+work was real, with another35.944s outside the provider. Current whole-operation performance is
+unqualified. Diagnostic/source/protection checks pass; no runtime/test/gate change, model/company
+call, copy, writer replay or run resumption occurred. See
+[measured causes and repair scope](../reports/subject-run-latency-investigation-20261027.md).
+
+## Current position — 2026-10-27 — Subject routing repaired; Alpen publishes first try with one semantic omission
+
+The source-backed subject lookup now succeeds in the formerly failing small case. Six real-model
+cases publish/replay without paid repair; strict zero-amendment is five of six, with one valid
+voluntary author edit. Actual Alpen batch1240 completes in801s with one stage, no amendments,
+two contacts and zero repairs; all30 routes publish and fresh-process zero-provider replay passes.
+
+Independent Alpen source adjudication supports11 of12 distinctions: the dated Aug27 fullnode
+observation is on Testnet III, but June17 recovery remains raw Evidence without a learned current
+account. Real lookup selected0 of262 prior Testnet III entries; staging took87.7s. Full semantic,
+scale-read and earlier45s performance qualification therefore remain unproven. Original data,
+pauses, budgets, holds and frozen files match; company APIs/embeddings stay disabled and both owned
+copies are retired. See [proof and explicit gaps](../reports/subject-discovery-20261027.md).
+
+## Current position — 2026-10-27 — Subject-first native interface qualified provider-free; fresh live gate running
+
+Known catalog subjects now explicitly distinguish selected State from not-selected State. Native
+lookup advertises the existing exact-name bounded State read, while identity-only compatibility
+stays unchanged. Shared subject guidance applies before writable-owner choice in author/correction;
+correction receives its actual S# lookup routing references, and durable reads reuse existing
+recovery. Native author semantics are versioned: published old receipts replay under fresh access;
+pending old author contracts require reassessment.
+
+Focused source/lookup→one-stage→publication/replay, ambiguity, correction/rollback, contract and
+historical-command gates pass. A fresh frozen small-case campaign is running before any isolated
+Alpen copy. Original data, old budgets, pauses and frozen runtimes remain untouched. See
+[requirement and lifecycle](../plans/subject-discovery-20261027.md).
+
+## Current position — 2026-10-27 — Fail-fast live gate stops at hidden-owner discovery; Alpen not started
+
+The small real-model L1 passes source adjudication, canonical publication and fresh-process
+zero-call replay in53.2s with two contacts and no amendments/rejections. L2 stops in49.5s before
+a third paid contact: the author stages a channel-owned observation despite receiving the
+channel→Mill B original and machine identity; no lookup/read/Search is attempted by the author.
+Its reviewer finds a defensible pre-existing engineering-role omission; that fixture confound is
+now repaired separately. L2 publishes no canonical facts; raw Evidence and draft are preserved.
+
+Provider-free interaction, mutation, importer compatibility, fixture custody and current controller
+checks pass. Import audits/readiness now distinguish retained historical/published Evidence from
+new pending work, with exact native binding and immutable receipt controls. The current classifier
+also distinguishes acknowledged review from complete review. No L3–L6, Learning research or
+conditional Alpen dispatch follows the failed live gate. Both owned synthetic databases and unused
+opened allowance are retired; originals, pauses, budgets and frozen files match. See
+[exact proof, limits and lifecycle](../reports/assimilation-fail-fast-20261027.md).
+
+## Current position — 2026-10-27 — Fail-fast assimilation qualification executing before conditional Alpen
+
+The user authorized the small campaign, then an isolated Alpen test only after it passes. New
+provider-free interaction/mutation/controller checks run against existing native boundaries; real
+model calls remain behind fixture readiness, frozen candidate hashes and independent source oracles.
+The controller counts native amendments and reviewer resubmissions separately from physical calls.
+
+Cheap fixture execution exposed a real importer audit mismatch: historical Jira Evidence and
+published routes are valid retained knowledge, while pending routes alone are new assimilation work.
+The existing audit/receipt/Think handoff is being repaired with strict binding and replay controls.
+No sectioning rewrite, company API, old allowance, original Alpen continuation or frozen change is
+introduced. See [plan and lifecycle](../plans/assimilation-fail-fast-live-tests-20261027.md).
+
+## Current position — 2026-10-27 — Fail-fast assimilation test campaign designed; no execution
+
+Designed a staged campaign around16 actual assimilation boundaries, existing native MCP/database
+fixtures and six small real-model episodes. Cheap transition/fault/mutation checks precede two
+live smoke cases; four breadth cases follow only on success. All native author/reviewer/corrector
+contacts share fresh bounded transport accounting; saved proposals support no-call fault replay.
+Semantic/source oracles are independent of fixture wiring and model reviewer approval.
+
+The design replaces a proposed large Alpen qualification with a small fictitious company and
+targeted scale data. It does not change the runtime or qualify new behavior. No tests/model calls,
+DBs, API connections, budgets, pauses, frozen files or original data were touched. Core repair
+qualification below remains the latest executed result. See
+[the full design and implementation packets](../plans/assimilation-fail-fast-live-tests-20261027.md).
+
+## Current position — 2026-10-27 — Reference binding and explicit State lookup repaired through publication and replay
+
+The native Goal reviewer uses restored short R# choices; canonical callbacks and stored reviews
+retain Goal IDs. Current Goal/source binding and selected-row consistency precede read, quote and
+basis checks. Known-but-unread Goal basis gets a read action; unknown/duplicate/missing Person
+Goal accounting is precise. Quote provenance and semantic role judgment remain distinct.
+
+Exact lookup now derives a bounded source/owner read from existing durable names/selectors and
+current authority. One combined32-entry/8k slice survives protected context overflow; visible
+coverage distinguishes nonempty/empty/legacy State. The same existing lookup is wired into native
+correction. Selected writes, writer admission and source truth remain unchanged.
+
+The current combined provider-free gate passes178 distinct nodes, zero failures/skips, with all
+1,589 source/test/gate files unchanged during execution. Actual author/correction ×ordinary/
+rollback flows preserve the account and exact source support through publication and cold recovery/
+replay. Saved real262-entry Alpen State yields13 relevant entries/7,989 characters including the
+alert entry. This is provider-free/saved-material proof, without a fresh LLM or latency claim.
+
+All35 consolidation obligations pass; preceding32 rows and the incoming compact-review guarantee
+are preserved. Seven optional property additions across five public schemas are explicitly reviewed;
+architecture/contracts pass. Source/both-paused DB scopes,10,071 run files,14 accounting files and
+6,593 frozen/control files match. No company APIs, full Alpen copy, old allowance, pause, frozen
+runtime or active run changed. Owned synthetic copies and the empty qualification-created worktree
+environment were retired. See [implementation and exact proof](../reports/reference-state-handoff-20261028.md).
+
+## Current position — 2026-10-27 — Native Goal reviewer uses restored short references
+
+Restored the historical R# map for the affected independent Goal reviewer. Its initial/dynamic
+Goal choices and MCP responses are short; host validators, accepted reviews and durable publication/
+replay stay canonical. Source text and current authority remain exact. Native correction and
+ordinary/lost-acknowledgement publication/replay pass with providers forbidden. A real saved41-Goal
+packet roundtrips exactly; no model/company call, original data, budget, pause or frozen change.
+
+Added a non-removable consolidation obligation with actual prompt/tool/Search/recovery assertions
+and removal/bypass controls. Prior32 manifest guarantee rows remain exact. The overall gate retains
+its pre-existing main-work gap: required current-reference-binding and explicit-state-lookup-handoff
+rows are not yet mapped. This does not complete or replace that main chat's ongoing fixes.
+See [scoped implementation and limits](../reports/reviewer-short-references-20261027.md).
+
+## Current position — 2026-10-27 — Lifecycle repairs qualified provider-free; live audit finds reference and State-read handoff gaps
+
+Implemented the approved lifecycle/codec/publication/ownership plan. The current backend
+qualification accounts for 4,554 unique nodes: 4,552 pass and two existing paid canaries skip.
+Architecture/contracts and 32 consolidation guarantees pass; pre-existing lint/type debt keeps
+the full aggregate red. These results qualify the exercised cases, not universal reliability.
+
+The frozen real-model batch used two contacts and failed because participation review never
+acknowledged its submission. A Goal typo received missing-basis feedback before membership was
+checked. A valid Testnet III owner received a new-Object diagnostic; exact lookup loaded its 262
+entries, but all were budget-excluded and the native projection hid the owner. A bounded read-only
+replay confirms that the original unchanged row resolves after lookup. Its removal was unnecessary
+for owner resolution. No new canonical batch publication or completed-command replay is claimed;
+first Learning and reserved publication review never started.
+
+Investigation reproduces related row/Goal, source/quote and Person accounting diagnostics. Existing
+tests omitted the mixed producer/state combinations and final model-visible readiness; old precise
+parser code survives but is shadowed by an earlier joint guard. No runtime/test/gate change during
+this follow-up analysis. Corrections remain proposed, with exact success/fault/replay obligations.
+
+Original and both paused database scopes, frozen/control files, budgets and pauses match. All 14
+company execution tables stayed empty. The 11 unused fresh contacts are closed. After preserving
+compact model/source/draft/routing receipts and the last read-only consumer exited, the owned copy
+OID588322844 was retired with exact-OID/zero-client/final-absence checks; originals remain.
+See [implementation](../reports/operation-lifecycle-core-repair-20261027.md) and
+[deep investigation](../reports/operation-lifecycle-live-investigation-20261027.md).
+
+## Current position — 2026-10-27 — Proposed repair of the complete operation lifecycle
+
+Planning only; no runtime/model/company API/data/budget/pause change. The exact99-failure and
+latest-runtime provenance results remain. Deeper live/code analysis identifies capability
+read/explanation prerequisites being charged to the counter that can terminate research; a pure
+component probe demonstrates the coupling. The existing publication-pending entry point cannot
+open review, and the pre-ack repair journal has incompatible lifecycle assumptions. The refined
+proposal first proves a small publication core, then uses one separate field on the existing
+attempt row and explicit existing worker/native continuation, preserving research and old journals.
+
+Saved-review exposure distinguishes an earlier-visible omission from newly acquired audit sources;
+proposed Goal participant/artifact links were preserved across corrections. Semantic role truth
+and an ambiguous identity remain unadjudicated. The plan includes source-based adjudication before
+semantic policy changes, focused successful-correction/replay gates, all115 ownership violations,
+and preservation of current incremental context reuse. No new broad app suite was run for this
+planning turn. See [the detailed proposal](../plans/operation-lifecycle-core-repair-20261027.md).
+
+## Current position — 2026-10-27 — All99 failures diagnosed; stale tests corrected without hiding runtime defects
+
+All99 previous failing nodes have exact cause/path/fix/proof mappings.78 now pass after test,
+fixture, scope-inventory or reviewed golden correction;4 retire with one obsolete injected
+admission scenario.17 original failures remain:15 share Learning nested-validation callback bypass,
+one is post-ack inquiry-publication review, and one reports115 current architecture violations.
+Four new ordinary failing regression cases expose actual generic repair projection/schema/parser
+mismatch. No runtime repair is claimed.384 unique scoped checks ran:363 pass/21 fail/zero skips.
+
+Removed only the impossible scenario's six parameters after executing current replacements for
+all substantive withdrawal/preservation/restart/publication/replay assertions. Reviewed72 schema
+deltas across37 models before the exact golden update.27 consolidation guarantees and mutation
+checks pass; only three reviewed fingerprints changed, without removing bound assertions.
+
+Original/paused data, frozen/control files, budgets and pauses match. No model/company API call,
+full company copy, runtime promotion or Alpen resumption. No synthetic fixture DB remains. Detailed
+ordered core fix plan and exact99 ledger: [diagnosis](../reports/failure-diagnosis-20261027.md).
+
+## Current position — 2026-10-27 — Full-system qualification exposes unresolved assimilation and Learning gaps
+
+All 4,466 current backend nodes are accounted for: 4,365 passed, 99 failed and two explicit live
+canaries skipped. The 224 frontend tests, frontend type/build checks and 27-guarantee consolidation
+inventory pass. The remaining failures are visible across native Learning/Goal correction,
+adapters, custody/recovery and global diagnostics; they are not 99 independent bugs. Test fixtures
+were corrected only against current intended behavior, and no product runtime changed.
+
+Fresh gpt-6-sol/high batch 1240 on an isolated Alpen copy fails the native two-repair bound after
+three reviews find 4, 1 and 4 gaps. Six contacts return normally. All 11 authored State answers and
+three Goal operations remain in the saved draft, with no batch State/Goal publication or live
+completed-command replay. The former source allowlist obstruction does not recur in the first
+targeted correction; semantic review still expands into additional historical participation.
+
+Independent Learning against the previous published frontier completes one combined session in
+1,202.6 seconds under the existing 1,800-second effective limit. Seven bounded capability records
+match cold reads with providers forbidden. Three seeds end no_candidate and one admission_rejected:
+CLI/pass completion does not establish successful research on every question. Reported input
+exceeds the fresh 8M between-contact threshold inside that contact; no top-up or later dispatch.
+Seven total model contacts, three unused contacts closed. Original budgets and pauses remain.
+
+Original/paused data, old controls and frozen files match; all 163,614 prior immutable rows and
+history remain. Both compact model/source/checkpoint custody bundles are saved. The owned copy
+OID 574534308 is absent after exact-OID/zero-client retirement; original Alpen stays stopped.
+Company APIs/embeddings stayed disabled. See [actual proof, failure inventory and limits](../reports/system-qualification-20261027.md).
+
+## Current position — 2026-10-27 — Notion body recovery, selective discovery and doubled Search budgets
+
+Fixed offline Markdown body loss using the existing structural sectioner. Recovered268 affected
+Alpen pages as2580 bounded canonical sections in an isolated copy; native import/replay,110 existing
+page identities, prior Evidence/Goal/State rows and all pre-existing routes/batches remain intact.
+Saved queries now find the15-section architecture. Native URL variants, backlink queries and
+selected paragraph/neighbor reads reach STR-4080 and its existing active Goal with cold replay.
+
+At the user's explicit follow-up, current focused Search is16/16k and expanded40/40k; Ask's override
+is24/16k and its full input+schema ceiling200k. Candidate execution/metadata caps rise100→200
+so expanded Search retains a160-candidate window. Both real Jira referrers now fit in one focused page
+(10,369 characters). Smaller explicit caps, sectioning/diversity, rounds and spend ledgers remain.
+27-requirement consolidation gate retains the preceding25 requirements unchanged. Provider-free
+source/retrieval/native/Ask packet checks and scoped typing pass. Original/paused data, frozen files,
+budgets and pauses match; no model, company API or embedding call, runtime promotion or resumption.
+See [requirements, actual-source proof, lifecycle and remaining gaps](../reports/notion-section-recovery-20261027.md).
+
+## Current position — 2026-10-27 — Correction reads share the whole available run context
+
+Removed the correction-only selected-source allowlist at the user's request. Both native repair
+formats can read and cite any source available through the existing company-run reader, including
+sources mentioned only in review prose and another Goal's basis. Selected write paths remain
+unchanged. Missing citation feedback names exact handles and the read/resubmit action; the source
+packet stays compact and no corpus-wide prompt copy or extra Search allowance is introduced.
+
+Nine scripted native app scenarios include the two-source/single-gap handoff and interrupted
+correction recovery through canonical publication and no-call cold replay. Both repair formats use
+the actual Goal parser; sibling/history/unknown, unissued and revoked controls remain. All92 scoped
+tests, scoped Ruff/mypy and25-guarantee consolidation check pass;24 other guarantees are unchanged.
+No fresh live-model qualification, company API/embedding call, company copy, runtime promotion or
+Alpen resumption. All7 frozen snapshots/5,073 protected files match; existing budgets/pauses remain.
+See [requirement-level proof, policy replacement and limits](../reports/correction-open-evidence-20261027.md).
+
+## Current position — 2026-10-27 — Live author settles first try; correction source handoff still fails
+
+Fresh gpt-6-sol/high batch1240 on an isolated, separately frozen copy settles9 State updates at
+its first stage with0 amendments and0 Goal updates. Independent review finds2 Goal-participation
+gaps. Its first gap mentions a second source only in prose; the targeted correction packet and
+read allowlist omit that currently issued checkpoint-review source. The corrector is blocked as
+citing unread Evidence and requests a full rewrite. The unchanged four-contact correction-reserved
+profile rejects another author cycle with1 contact left. Three contacts/1,749,317 reported input,
+no timeout, no canonical publication or cold replay. Nine-answer draft and exact counterexample
+preserved; full live Goal-citation flow remains unqualified.
+
+All prior163,614 immutable rows/history, original/paused data and controls, six earlier frozen
+snapshots and new706-file candidate match. Fresh allowance closed; owned OID573272020 retired after
+compact custody, zero-client/OID checks and final absence. Alpen remains paused, company APIs and
+embeddings disabled. No product source or policy changed. See
+[exact source omission, saved reproduction, timing and preservation](../reports/goal-read-citation-live-20261027.md).
+
+## Current position — 2026-10-27 — Original reads and Goal citations share canonical context
+
+The shared original reader now reuses the existing durable additive-read acquisition path. A
+currently authorized Goal basis can be read and cited with the same handle through authoring,
+selected correction, review and canonical publication, without Search. Cold recovery rehydrates
+exact saved membership under current authority; source revocation and failed acquisition do not
+publish. Correction retains selected-source/row limits and preserves sibling State and explicit
+compatibility/capacity unknowns. Source-enabled review retains its existing allowance; submission-only
+review gains no reads. All contact, Search, source, token, byte and human-pause policies are unchanged.
+
+Seven actual native MCP/writer scenarios pass with scripted transport, including read/draft cold
+recovery, bounded correction and acquisition rollback. Both correction formats also exercise the
+real Goal decoder from an initially missing original. The consolidation gate retains its previous
+24 requirements/fingerprints and adds a complete read-to-citation/publication/replay requirement.
+No model, company API, embedding or Alpen continuation is authorized or performed. Fresh-model
+repair incidence and production reliability remain unqualified. See
+[proof, preservation and remaining limits](../reports/goal-read-citation-repair-20261027.md).
+
+## Current position — 2026-10-27 — Fresh batch 1240 settles a draft but cannot reach review
+
+Real gpt-6-sol/high authoring on a separately frozen isolated copy finishes within its 600-second
+contact deadline. Nine amendments (26.2–30.5 seconds each) include four generic Goal rejections;
+the final draft holds 10 answers and one VK Goal with the previously missed checkpoint reviewer.
+The two historical roles remain unresolved: this trajectory never delivers their supporting
+original. Reported author input reaches 3,222,513 tokens; unchanged 2M between-contact admission
+blocks independent review. No publication or completed-command replay; original remains at 1239.
+One contact charged, three unused closed, no top-up/retry or Learning/campaign continuation.
+
+Original/paused data, budgets and pauses match; all five prior frozen snapshots match after exact
+restoration of one proof-snapshot gate JSON accidentally overwritten by the qualification helper.
+The helper incident and hash-verified recovery are explicit in the report. Compact draft/model/
+canonical custody is retained and owned OID573016136 is retired with final absence. No product
+source, schema, admission policy or runtime promotion change. See
+[actual outcome, source-shaped role limits and preservation incident](../reports/staging-participants-live-20261027.md).
+
+## Current position — 2026-10-27 — Staging composition and participant context repaired
+
+Native author and correction paths settle existing authorized roots before preview, retain only
+the fresh pre-write handoff across rollback and avoid duplicate validation only for an exactly
+bound current request and unchanged decoded candidate. Lexical packing shares contextual identity
+projection within the governed batch. The author receives one Goal catalog with source-basis
+participant comparisons; original reads and independent review remain required.
+
+Actual native feedback → correction → review → publication → cold replay passes across three
+identity scenarios. The gate retains all 22 old requirements and adds two composed/source-shaped
+requirements. Identical accumulated Alpen context falls from 32.4 to 19.8 seconds cold and from
+30.4 to 18.4 seconds for standalone native preparation. Captured corrected Alpen answers/roles
+publish through native MCP in an isolated copy: staging 28.9 seconds, whole scripted flow 86.5
+seconds, 12 answers/two Goal updates retained, all 163,614 prior immutable rows unchanged.
+
+These are provider-free mechanics and captured/scripted judgments. Fresh-model participant
+completeness and whole-operation sub-45-second latency remain unqualified. Original/paused data,
+budgets, human pauses, controls and all four frozen runtimes match; the owned proof DB is retired
+after compact custody. No campaign/Learning resumption, runtime promotion or external call.
+See [requirements, full-flow proof, lifecycle and limits](../reports/staging-participants-core-repair-20261027.md).
+
+## Current position — 2026-10-27 — Native staging composition and participant omissions traced
+
+Read-only parallel investigation finds native prepare_turn bypasses ordinary reuse: identical
+complete context takes0.627s via turn reuse versus30.372s/827 SQL calls through native preparation.
+Per-question packing still repeats contextual identities/aliases61 times and display names69
+times (~12.25s combined). Native preview rollback/root widening can make the outer stage repeat
+the whole validator; in-memory actual control-flow witnesses confirm that mechanism, not exact
+129s live subphase timing. V47's41.577s tool figure excluded35.944s outside the provider.
+
+One missing person was correctly contextual in fresh State but absent from the new Goal. Two
+others were legacy Goal debts processed October17 and preserved in reviewed October25 carry-forward.
+All necessary originals/identities reached the author; current author/reviewer require these
+links, but mechanical acceptance checks submitted rows, not omitted semantic associations.
+Four-contact capacity did not reserve sufficient input tokens for correction plus re-review.
+No product/data/provider/run/budget/pause changes; all four frozen runtimes match. See the
+[full causal evidence, measured limits and narrow repair direction](../reports/assimilation-staging-participants-investigation-20261027.md).
+
+
+## Current position — 2026-10-26 UTC — Fresh assimilation avoids timeout but remains unpublished
+
+A new four-contact real-model qualification of batch1240 completes author 376.566s, independent
+Goal-participation review 71.564s and correction 61.844s without contact timeout. Review identifies
+three missing participant roles across two Goals. Correction preserves all 12 authored answers
+and both Goal operations, but required re-review is blocked at 2,149,604 reported input tokens
+against the 2M between-contact admission threshold. Three contacts charged, one unused closed;
+no top-up. Native batch remains retryable/unpublished; completed batches remain 1239.
+
+First native staging still takes 128.889s; this is not 45-second whole-operation latency or
+first-attempt completion proof. All163,614 prior immutable rows, old workflow history, original
+22-table/10,071-file/14-control snapshot, paused 25-table data and three old freezes match.
+Company APIs/embeddings remain disabled. Compact draft/model custody is retained; owned
+OID572635020 is retired with exact identity, zero clients and final absence. Original Alpen
+and earlier human pauses/closed budgets remain unchanged. See the
+[actual live outcome, timing and remaining gaps](../reports/incremental-lexical-live-20261026.md).
+
+
+## Current position — 2026-10-26 UTC — Incremental reuse and lexical common work restored
+
+Compatible Search/document additions now advance the existing authorized prepared handoff without
+another initial-State read; changed governing roots/identity/scope still prepare afresh. Native
+lexical discovery shares identity/name/head/membership/vector/support work, ranks narrow references
+per question and retains the exact old SQL order, budgets and per-need attribution. The existing
+gate now pins22 requirements including both computational laws and current native consumers.
+
+Complete saved Alpen preparation falls97.289→33.469s with identical turn bytes; unchanged reads
+are0.553s. On an independent copy, exact saved Search recovery → wrong-owner rejection → one field
+amendment → independent review → publication completes in168.478s, retaining all12 authored answers
+and all163,614 prior immutable rows. Cold/revoked/restored replay controls pass. A bounded native
+first-pass qualification settles four questions, publishes three capability records and retains two
+exact existing definitions; one parent review and the remaining observed frontier stay explicit.
+These are provider-free scripted/saved judgments, not new model or production reliability proof.
+
+Compact custody is preserved and owned OID572456587 is retired after current identity/client checks.
+Original Alpen/paused OID572062845, all three frozen runtimes, data, historical holds, usages,
+budgets and pauses remain unchanged. No company/model/embedding call or runtime promotion occurs.
+See [requirements, actual boundaries, timing, failed harness attempts and limits](../reports/incremental-lexical-repair-20261026.md).
+
+## Current position — 2026-10-26 UTC — Fast historical tool behavior was lost and only partly recovered
+
+The user's recalled sub45s result is real: original V47 tool union is41.577s. Source/receipt audit
+traces its compatible-addition advancement through incoming main, merge loss and the current
+exact-request-only replacement. The preservation gate passes because its selected test permits
+the full rebuild the original performance witness prohibited. V47's shared embedding corpus is
+also bypassed by today's lexical composition root. No DB/model/run continuation or product repair
+occurs. The [follow-up](../reports/latency-recurrence-investigation-20261026.md) qualifies the
+preceding interpretation and retains workload/measurement boundaries and unexecuted gates.
+
+## Current position — 2026-10-26 UTC — Latest live assimilation remains paused and unpublished
+
+Saved-event analysis plus a frozen-runtime read-only census identifies repeated per-trigger lexical
+State discovery as the dominant context cost. Hot reuse is fast; ordinary changed-input paths still
+cost about97s per preparation. A late catalog-owner rejection leaves7.8s for correction and the
+contact expires. Twelve authored answers remain in the checkpoint, without completed review or
+publication. No run/model continuation or product repair is performed; see the
+[causal report and proof limits](../reports/nine-live-assimilation-deadline-20261026.md).
+
+## Current position — 2026-10-26 UTC — Integration-history audit corrects preservation claims
+
+All 16 reachable merges and 157 valid refs are inventoried. Nine additional current behavior losses
+were excluded by 82b139f6 and inherited by subsequent consolidation; no second comparable broad
+discard is confirmed. Original assertions expose gaps hidden by surviving filenames, same-name
+tests and overly broad “replaced” classifications. The prior performance repair remains useful,
+but its preservation ledger does not close these requirements. Full findings and narrow pure/static
+evidence are in the [history audit](../reports/integration-history-audit-20261026.md). Source,
+frozen runtimes/data/budgets and human holds remain unchanged; no model/company/DB call occurs.
+
+## Current position — 2026-10-26 UTC — Incoming behavior restored and preservation gate executable
+
+Restored transaction/request-bound native preparation/admission reuse, guarded shared reads and
+Goal pagination, owner-only/protected bounded State hydration, operation corpus reuse, safe provider
+diagnostics and the provider-free test process guard. Both AGENTS files require incoming behavior
+and assertion inventories; the repaired Makefile/static guard checks 11 guarantees, 31 path
+dispositions and concrete retained assertions. All 53 selected gate targets collect.
+
+Scale qualification additionally fixes measured lexical SQL fanout (15.7M membership invocations →
+1,537; identical 1,024 rows). Final saved-context first/repeat reads take112.92/1.12s under concurrent
+qualification; all243 complete selected State entries match frozen703. Native correction,
+publication, rollback, revoke/restore and replay mechanics pass. The real saved draft still rejects
+two invalid identity passage locators before semantic publication; all8 answers and163,614 prior
+rows survive. No complete Alpen stage or fresh-model reliability claim follows.
+
+Owned proof copies are retired; frozen703/702 source, original data/files/accounting and human
+holds remain intact. Full gates retain pre-existing37 snapshot-model differences and112 dependency
+violations; no unrelated snapshots are rewritten. See [repair, proof and remaining limits](../reports/consolidation-core-repair-20261026.md).
+
+
+## Current position — 2026-10-26 UTC — Why consolidation missed the existing optimizations
+
+Original October 23 tool input/output confirms a directory-wide restore from pre-merge HEAD;
+independent incoming code and tests were excluded while their history/docs remained. Later
+October 24 source equality and new-app-flow checks used an already regressed reference snapshot.
+The retained assimilation recipe refers to 23 missing test paths. Exact commands, commit trees
+and later claims explain both introducing and overlooking the loss. No runtime, data, frozen
+source, allowance or pause is changed. See the
+[follow-up investigation](../reports/consolidation-loss-investigation-20261026.md).
+
+## Current position — 2026-10-26 UTC — Read-only latency investigation finds integration regression
+
+October 23 merge `82b139f6` omits an ancestor's proven prepared-context and owner-discovery paths,
+along with eight protecting checks. Native staging now repeats the older preparation inside the
+model deadline. Same saved context/data previews take 30.859/30.997s with identical output on
+702/703; this rules against a major newest-fix slowdown for that context. Original custody and
+closed controls remain exact. No runtime repair, model call, database copy or continuation occurs.
+Whole-stage disjoint timing and current-contract remediation remain unexecuted. See the
+[investigation](../reports/alpen-staging-latency-investigation-20261026.md).
+
+## Current position — 2026-10-26 UTC — Real qualification fails; partial knowledge retained
+
+The repaired runtime's real Alpen gate exposes deadline composition on accumulated history and a
+source-read alias/feedback mismatch. Intake remains unpublished with an intact settled checkpoint.
+Learning persists four capability descriptions and one Goal Gap, with one rejected question;
+accepted native mechanics and two no_candidate judgments are not full semantic success. All old
+immutable rows and original audited data/files/accounting are preserved, company APIs remain off,
+the finite allowance closes and the owned copy is retired after compact export. No product source
+fix, frozen promotion or campaign resumption occurs. See [the real qualification](../reports/core-repair-alpen-live-20261026.md).
+
+## Current position — 2026-10-26 UTC — Compatibility and dependent native consumers qualified
+
+Resumed remaining compatibility work with three parallel reviewers. Cold author/corrector SDK
+recovery covers current, historical full and omitted-default direct drafts without rewriting saved
+bytes or widening current tool issuance. The shared generated schema reader and rebased recovery
+retain current source authorization. Independent review reproduced one remaining compact Goal
+alignment mismatch; comparing both sides through the existing codec fixes lawful correction while
+semantic/null sibling controls still reject. Root affected gates pass163 checks, independent
+SDK/scope gates pass13 and five selected native Request/Learning/capability/Goal consumer checks
+pass. Two local TCP HTTP scenarios (63 requests) complete Request/Work correction, learning,
+capability update/reassessment, accepted synthetic delivery, recreated services and revoke/restore.
+Semantic choices and explicitly labelled answers are scripted. All four servers stop; synthetic
+database cleanup uses exact OID/client guards. The final native selected-withdrawal publication
+and cold replay gate passes after the alignment fix. No paid or company call, Alpen continuation,
+frozen promotion, budget change or pause change is performed.
+
+## Current position — 2026-10-25 UTC — Core interaction repairs implemented; no Alpen continuation
+
+The broad audit's eleven reproduced groups and same-family assimilation, source-authorization and
+failure-finalization gaps now have existing-path repairs and scoped positive native proof. One
+mutation pipeline spans compact stage/amend/restore; selected Goal withdrawal preserves sibling
+knowledge; current source acquisition precedes new Person links. Source/inquiry scope, lawful
+late answers, historical episode meaning, aware authority, canonical graphs, callback/batch
+projection, saved Ask authority, HTTP envelopes and polling progress are reconciled. Revoked
+identity correction support now affects all public representative/retrieval/vector consumers.
+Failure and cleanup faults retain causal errors and native holds.
+
+Actual SDK→canonical preview→review/correction→publication→lost acknowledgment→cold forbidden-provider
+replay passes. Tests cover expected correction and lawful completion as well as denial. Empty
+synthetic databases use exact-OID/zero-client retirement. No real model/company API calls, company
+database migration, frozen-runtime promotion, stopped-run resumption or allowance changes occur.
+The stopped 702-file runtime and closed contact accounting remain exact. Full-history performance
+and real-model semantics remain unqualified. See the [implementation proof](../reports/full-system-core-repair-20261025.md).
+
+## Current position — 2026-10-25 UTC — Assimilation failure explained; no new repair or continuation
+
+The stopped real-model intake remains unpublished. Its first native stage is mechanically valid
+but takes 249.347 seconds and includes a wrong fee-pursuit link; two later amendment errors and the
+unchanged deadline prevent completion. Independent review is not reached. Post-stop investigation
+finds compact stage/amend codec mismatch, unenforced advertised nested schemas, inconsistent edit
+conventions, missing selected-row withdrawal, repeated context/writer rehearsal and incomplete
+last-settled checkpoint custody. Earlier scripted/local gates did not prove the complete interaction
+at Alpen's accumulated scale. Pure counterexample/control probes and source inspection qualify the
+diagnosis only. No product source, model/company call, database mutation, replay or paused-run change.
+See the [focused assimilation investigation](../reports/assimilation-contract-investigation-20261025.md).
+
+## Current position — 2026-10-25 UTC — Shared input, review and accounting contracts composed
+
+The current candidate separates observed Learning privacy from research publication authority,
+retains that input in Gap and immediate Next, and permits acknowledged capacity-pending research
+to continue Goal work. Participation v12 exposes actual pursuit/source context and authorized
+review acquisition without silently marking new State/Goals authored. Native acknowledgment seals
+its input. Source delivery, documented-program limits and exact interrupted/concurrent accounting
+reuse their existing owners. Positive native publication/readback, correction, revocation and
+recovery gates pass; fresh live first-attempt quality and production operation remain unqualified.
+Original v8/data/budgets/pauses remain held. See the
+[requirement/path/proof audit](../reports/system-contract-audit-20261025.md).
+
+## Current position — 2026-10-25 UTC — Fresh first-attempt gate fails; knowledge and original holds preserved
+
+A fresh immutable 702-file runtime on an isolated Alpen copy runs real-model batch 1240 and one
+eligible historical Learning pass. Native staging admits two author drafts and a selected two-Goal
+correction without shape errors; participation review still finds two warranted VK role omissions
+and demands an unsupported fee-role transfer. Intake stops before rereview at 2,773,843 reported
+input tokens against unchanged 2M-token admission, with no canonical publication. First-attempt fails.
+
+Learning publishes six descriptive capabilities and acknowledges two research results pending at
+100/100 inquiries. A completed-only shared Goal-input contract then rejects the legitimate pending
+state. After three identical rejections the owned shared model is stopped; existing Goal-only
+fallback completes one Feldman assessment with a valid missing-source-tail correction. This is
+partial progress, not completion of the shared handoff or repair-free operation. EE→OL definitions
+also need explicit deployment/full-DA limits before any callable-readiness claim.
+
+Five fresh contacts are charged, ten unspent closed; shared-contact token usage is unknown. Native
+provider-forbidden readback resolves all six capabilities/four edges/23 sources, while all 14 company
+execution tables remain empty. All 163,614 pre-model immutable rows in eight audited tables survive.
+Original OID 564737031 matches 22 row sets, 10,071 files, 14 accounting files and full review-hold rows;
+v8/1239 complete/1240 held/zero original contacts remain unchanged. Owned OID 569160267 is retired
+with exact OID, client and catalog checks; 27.38 GiB free. No source/runtime promotion or continuation.
+See [the actual source, interaction and preservation proof](../reports/interaction-hardening-live-20261025.md).
+
+## Current position — 2026-10-25 UTC — Composed first-attempt and retention gates
+
+The five-cause audit now has source changes and executable composition gates: shared inquiry
+policy/capacity, generated MCP argument contracts, current Work choices/host compilation,
+authorized source prerequisites, coherent stateless Learning stages and warranted participation
+review. The same stores, native previews, publication and recovery paths are reused. A producer/
+field inventory alarms when later routes or compact schemas lose required coverage.
+
+Source-shaped Alpen work publishes first pass with all material roles and existing context;
+genuine omissions can still explicitly correct and publish without losing siblings. Historical
+rejected work remains knowledge and observation rather than an invented active Goal. Old pending
+review specs remain held, completed receipts replay unchanged. These are scripted native proofs;
+fresh model quality, actual error incidence and in-flight token enforcement remain unqualified.
+Frozen Alpen v8, exhausted budgets, original data and pauses are preserved. See the
+[implementation and qualification](../reports/interaction-hardening-20261025.md).
+
+## Current position — 2026-10-25 UTC — Live Learning publishes bounded capabilities; intake stays held
+
+The isolated real-model qualification canonically completes one scientific pass with three
+investigation outcomes and seven partial reported-practice capability descriptions. Two preceding
+review pages succeed, one with live over-limit submission/correction in the reserved control slot.
+Intake's actual native checkpoint recovery succeeds, but independent semantic review and a
+full-repair response leave batch 1240 unpublished after five of six contacts. No next author is
+dispatched when its required four-contact profile cannot fit the one remaining contact.
+
+Preserve the three immutable proof runtimes and their model/tool receipts. Two prompt-only fixes
+expose the existing exact staging schema and checkpoint revalidation; they add no writer or
+recovery store. A confirmed inquiry policy mismatch lets Learning use 1,000 where intake/GoalGap
+use configured 100, reaching 103 in the copy. Original v8/data/budgets/pauses remain outside these
+writes. Maintenance exits zero and one GoalGap assessment completes, but 14,623,831 input tokens
+exceed the configured 2,000,000; before-contact admission does not enforce an in-conversation cap.
+Nine of eighteen contacts are used and remaining contacts are closed. Final original after-check
+matches all 22 checked row sets, 10,071 files and 14 pauses/ledgers; the original failed-review
+hold is separately verified. The owned OID 568585128 copy is retired with zero clients/exact
+catalog absence and 25.43 GiB free. Unattended continuation is not qualified.
+See the [live source-quality evidence and boundaries](../reports/native-recovery-live-20261025.md).
+
+## Current position — 2026-10-25 UTC — Core repair uses one native correction/publication path
+
+Implemented the authorized recovery plan on the consolidated branch. Initial atomic authors
+and substantive correction authors now receive canonical feedback in their still-running staged
+interaction. Bounded explicit Goal appends repair all selected omissions while preserving
+siblings; exact delivered wording and finite review controls preserve correction space.
+Failed-review custody, before-contact feasibility and independent Learning reuse existing stores
+and workers. No capability/Request schema, frontend or second execution architecture is added.
+
+Scripted actual-SDK/native gates demonstrate correction, publication, lost-terminal recovery and
+fresh provider-forbidden replay. The saved Alpen 28/11 decisions also admit without another model
+call. Read-only comparison preserves all 22 checked row sets, 10,071 frozen files and 14 original
+accounting/pause files. Current v8 remains held at 1240; the old exhausted allowance, maintenance
+failure and every human pause remain. Source qualification does not deploy or resume the run.
+See the [requirement/path/proof and remaining gates](../reports/native-recovery-core-20261025.md).
+
+## Current position — 2026-10-25 UTC — Exact Alpen failure reconstructed; core repair gates defined
+
+The investigation reproduces maintenance's case-only citation rejection/tool dead end and intake's
+one-slot/multiple-Goal patch limit without a model call or canonical write. The actual enabled
+draft/review/correction graph conflicts with the finite cap; participation review loses lifecycle
+context, and CLI gating prevents independent scientific Learning. Product code is not repaired by
+this analysis. The [report](../reports/alpen-native-recovery-investigation-20261025.md) inventories
+affected paths, existing hardening, executed proof and successful native gates required next.
+Frozen v7/v8, current v8 selection, original data, ledgers, budgets and holds remain unchanged.
+
+## Current position — 2026-10-25 UTC — Main batch system includes identity core
+
+User-authorized integration lands on codex/alpen-harness-live-loop-20261024 at5935357a.
+The actual run selects immutable v8 and its database has the three qualified identity
+migrations. Native frozen-runtime/data preservation checks and25 command/admission/history
+tests pass with zero added calls. The existing1240 allowance failure and maintenance
+protocol failure remain held; no original pause or ledger is reset. See the
+[main-run integration report](../reports/alpen-identity-batch-integration-20261025.md).
+
+## Current position — 2026-10-25 UTC — Identity candidate branch qualified in isolation
+
+The isolated identity branch preserves the consolidated working layer and connects native
+source identity, create/match correction, binding protection and current State/Goal continuity.
+Provider-free full-copy correction/replay passes with checked history unchanged; its owned
+database is retired. Main has the branch/preservation notice. Active Alpen data/runtime,
+pauses and budgets remain unchanged. Promotion and fresh model quality remain separate gates.
+See the [combined report](../reports/alpen-identity-core-20261025.md).
+
+## Current position — 2026-10-24 — Real Alpen intake and independent maintenance are running
+
+The native storage/Goal cutover is qualified and the real gpt-6-sol/high worker is active on the
+consolidated branch's immutable runtime-integrated-v7. Batch1240 and independent Goal/Learning
+maintenance each have a charged before-contact request, an actual model process and native MCP
+responses. The finite scope is74 prepared groups/2,202 records through1313; native five-batch
+Learning and required capability review are enabled. Capability providers/programs, operating
+limits, evidence and explicit human gaps are the product outcome. No simulated answers are added.
+
+Native qualification covers all26,351 Evidence,1,240 batch histories,3,168 source-local bindings,
+1,537 State targets,133 foreign keys and tenant denial, with all231 corrected frozen roots checked
+again after commit. The schema014 history/read/invalidation/reconciliation repair preserves strict
+new identity admission. Original pause/accounting files and source data remain exact; the reviewed
+130-Goal baseline/history was carried forward before the model start. Only the active target is
+written. Intake has at most221 new contacts and maintenance96; existing charges and human holds
+are preserved. Company APIs, apps, shell and web remain disabled. First intake publication, first
+scientific Learning completion, capability quality and production reliability are still unproved.
+See the [run report](../reports/alpen-integrated-production-resume-20261024.md) and its start receipt.
+
+## Current position — 2026-10-24 — Reviewed Alpen Goals carried forward; native cutover in progress
+
+The upgraded copy now has the 130 source-reviewed visible active Goals. All 1,679 original IDs and
+2,053 original versions remain; 1,635 native corrective versions produce 3,688 total versions.
+Forty reviewed duplicates supersede to same-owner/standing survivors; 1,465 active extraction
+errors are invalidated, without claiming company achievement or abandonment. Thirty-one already
+closed Goals and thirteen access-excluded active heads stay exact. Native rollback rehearsal,
+publication, fresh history/consolidation reads and provider-free replay pass. Learning's bounded
+context now contains sixteen active Goals rather than two; intake/Next use the same existing
+status filter while exact/history/catalog lookup and reopening remain available.
+
+The compact import remains about 69% smaller for run history than the abandoned flat attempt.
+Native historical normalization05 and post-commit source/batch/State/Goal/authority checks precede
+proposal-free1240 handoff. The v7 native Object/history/invalidation/reconciliation readers now support schema014 source-local
+bindings while new identity admission remains strict. A finite, hash-bound cutover process waits
+for the remaining native gates, then runs the existing intake/independent five-batch Learning supervisor. No new model/company API
+contact has started at this entry; no old allowance or original pause artifact is changed. The
+original source and approved demo remain read-only; the optimized target has the active consumer.
+See the [proof and remaining gates](../reports/alpen-integrated-production-resume-20261024.md).
+
+
+## Current position — 2026-10-24 — Consolidated real-model Alpen loop qualified
+
+A fresh isolated browser/native loop on clean 45a53ae0 uses real gpt-6.1-sol/high for autonomous
+compatibility/capacity gaps, source-backed Abishek routing, shared Work plan/exact local archive
+read, labelled simulated answer intake, capability support refresh 5→6 and same-inquiry
+reassessment. Request 3 stays needs_information with conditional simulation-only feasibility and
+a narrower prerequisites/access/capacity question. One stale capability review receives native
+feedback and is corrected within the same conversation and budget. All six CLI conversations,
+including atomic intake, have before-start receipts and settled usage; old ledgers are untouched.
+Fresh provider-forbidden readback preserves all 140 tables/1,632 rows and rejects mutations.
+All 126 original source tables/1,549 rows, primary branch/index/runtime and pauses remain exact.
+The single owned copy and credentials/dump/hosts are retired after compact proof. No product
+runtime/schema/policy change or actual employee response/execution. See the
+[requirement/path/proof, remaining human input and cleanup report](../reports/alpen-consolidated-live-loop-20261024.md).
+
+## Current position — 2026-10-24 — Consolidated app and canonical current inquiry qualified
+
+codex/alpen-harness-live-loop-20261024 now combines the capability/Requests/recipient loop, modular
+execution engine, Ask/founder runtime and canonical current inquiry reads. Current Goal questions,
+Learning orientation and drafts follow one authorized inquiry without rewriting historical releases.
+Native update/reuse, revocation/restoration, coverage change and restart pass. The isolated Alpen
+browser loop completes shared archive work, simulated named-human answer intake, capability 5→6
+and same-inquiry resolution; two Goals preserve history and suppress the closed need. Fresh
+inference-disabled saved readback preserves ten core tables and rejects writes. This is authored
+provider-free qualification, not a fresh real-model judgment. Original Request/capability remain
+exactly 5/5, all 22 inherited runs and four old usage ledgers are exact; primary dirty work and pauses
+remain. The single owned copy, credentials, hosts and temporary dependencies are retired. See
+[scope, proof, human gaps and cleanup](../reports/consolidated-app-current-inquiry-20261024.md).
+
+## 2026-10-24 — Latest harness and real-model Alpen answer loop integrated
 
 The combined runtime now performs browser gap discovery, canonical Abishek routing, shared
 preparation/plan/local archive read, labelled simulated answer intake and same-inquiry reassessment.
@@ -77,6 +2102,58 @@ before-contact accounting is not claimed. All owned test copies/credentials/dump
 qualified source is handed back without disturbing other dirty work or staged entries. See
 [requirements, proof boundaries, remaining human gaps and cleanup](../reports/alpen-integrated-live-loop-20261024.md).
 
+## 2026-10-24 — Combined harness and recipient loop; live completion feedback repaired
+
+Merged the frozen qualified harness and its preserved preexisting layer with canonical question
+recipients at 78099189. The combined client matches index-C-q4ilip.js, public contracts pass,
+and the three native inquiry/answer/reassessment/Requests-work checks pass. The first real model
+finds Abishek and issues the engineering question. Common preparation admits the gathering job,
+saves a real-model plan and reads the exact native archive. Completion then exhausts four contacts
+because generic validation feedback omits the null step_key rule. Its cancelled job/receipts remain.
+
+The existing schema/guidance/feedback now explain that rule without relaxing validation. Native
+transport correction to successful completion passes within the original budget. A separate bounded
+post-fix Work retest and labelled simulated-answer intake/reassessment remain to be qualified; no
+company API, original pilot data or original allowance is changed.
+
+## Current position — 2026-10-24 — Evidence-grounded recipients separate responsibility from State ownership
+
+Capability questions now use canonical Persons already grounded in issued State, even when that
+State belongs to the company. Exact linked responsibility quotes, frozen identity visibility,
+named-human access, attributed intake and saved replay remain enforced. The native provider-free
+loop passes with personal and company-owned assignment State, no personal engineer State,
+wrong-recipient correction, identity/source revocation/restoration, answer learning and reassessment.
+Search/history/material/handles and batch transport preserve recipients. One real-model Alpen
+rerun now directly issues the compatibility/capacity/current-role question to historical STR-4392
+assignee Abishek Bashyal on its first submission. The same inquiry remains open and feasibility
+unknown. Native exact-person access and saved browser readback pass without another call. No real
+employee reply or company API; original 5198 data stays at revision/version 5. The owned copy,
+dump, host and credentials are retired after compact receipts. See [implementation, proof and limits](../reports/evidence-backed-question-routing-20261024.md).
+
+## Current position — 2026-10-24 — Engineer found; source-to-recipient connection is missing
+
+The engineering-focused live browser assay finds historical STR-4392 assignee Abishek Bashyal,
+not another release-owner scope question, but issues no engineering question. Existing candidate
+issuance and routing require an eligible Person-owned responsibility State; the assignment
+appears under the system and Abishek's Person has no State. Saved pure probes isolate both
+candidate and citation restrictions without modifying runtime. Test Request 2 remains unknown /
+needs information for engineering compatibility, capacity and current assessor confirmation.
+One live conversation, no company API or product change, real Request/capability unchanged at 5,
+owned copy and temporary data/credentials retired after preserving failure/source/model proof.
+[Discovery, failed handoff, exact boundaries and cleanup](../reports/alpen-engineer-routing-20261024.md).
+
+## Current position — 2026-10-24 — Real-model Alpen Request gap learning
+
+The browser/native loop now has one fresh live-model proof with company APIs disconnected:
+gap assessment, evidence-backed person selection, attributed answer intake, broader capability
+revision and same-inquiry reassessment. Explicit hypothetical input stays out of company State;
+the corrected positive fixture updates hotfix capability 5 to 6 while preserving preparation
+component 1. Test request revision 4 remains needs information for requester reconciliation and
+engineering assessment. Refresh restores saved results without inference. Human reports are
+simulated, current role/contact and engineering handoff remain unverified, and the real request
+and capability stay exactly at 5. The one owned copy and temporary data/credentials are removed;
+all model/native/negative/positive receipts remain. No product change was needed.
+[Requirements, live semantic evidence, remaining human gates and cleanup](../reports/alpen-request-live-model-20261024.md).
 
 
 ## Current position — 2026-10-24 — Modular harness completes bounded local app qualification
@@ -25266,6 +27343,58 @@ native/failure/browser receipts. The real Request exactly matches saved revision
 commitment/report/acceptance; its current human question remains open in the app.
 See [requirements, affected paths, proof, records and remaining gaps](../reports/alpen-request-browser-20261024.md).
 
+## 2026-10-24 — Live model qualifies Alpen gap routing, answer learning and reassessment
+
+Created one isolated native-schema/evidence copy and a fresh STR-4392 Request. The real model
+read historical originals, chose a release-scope person from responsibility evidence, reused
+the existing inquiry and corrected one native submission itself. The first explicitly non-factual
+answer proved containment only. Preserved it and closed its allowance; a two-call positive
+fixture phase then published attributed State and broader hotfix capability version 6. The
+same inquiry's new assessment replaces unknown scope with requester branch reconciliation and
+retains compatibility/capacity, while terms, deadline and commitment stay unchanged. Five live
+CLI conversations, zero scripted decisions or company API calls. Final saved browser readback
+preserves revision 4 and counters. The exact owned OID, temporary dump and credentials are
+retired after compact proof; the real 5198 Request and capability remain exactly at 5. Product
+source, schema, policies, old allowances and pauses are preserved. The engineering referral and
+current role/contact are explicit limits. See the [full live proof](../reports/alpen-request-live-model-20261024.md).
+
+## 2026-10-24 — Engineer discovery exposes an unconnected recipient path
+
+The user requested direct engineering routing with company APIs disabled. In one fresh isolated
+copy, the actual browser/native real-model assessment reads STR-4392, identifies Abishek from
+the archived assignment and keeps historical/current responsibility separate. It does not repeat
+the release-owner question, but cannot issue a direct question: the known canonical Person is
+not in the issued recipient set, and system-owned assignment evidence does not meet the current
+Person-owned routing citation rule. Pure copies of saved context reject the engineer both before
+and after diagnostic candidate addition; the existing Person-owned responsibility control passes.
+No runtime context or permission was changed. Request 2 remains needs information, with no
+question/answer/commitment. Saved readback preserves records and counters. The one-call allowance,
+owned OID, dump and test credentials are closed/retired after compact failed-handoff receipts;
+real Request/capability exactly match 5. Product code and architecture decisions are unchanged.
+See [requirements, affected producer/consumer boundaries, proof and remaining work](../reports/alpen-engineer-routing-20261024.md).
+
+
+## 2026-10-24 — Repair the engineering handoff at its existing identity boundary
+
+Replaced personal-State recipient eligibility with an ephemeral canonical Person/issued-State
+projection. No new role fact, identity directory or persistence. Added positive native lifecycle
+coverage for company-owned assignments, exact namesakes, Search/history transport, correction,
+identity-source revocation/restoration and same-inquiry learning/reassessment. Preserved the
+original fixture ambiguity failure and JSON parsing correction in the report. Live qualification
+follows on an isolated copy under a fresh bounded allowance; no company API is enabled.
+
+
+## 2026-10-24 — Real model admits the engineering question directly
+
+The fresh isolated Alpen rerun on 64bca343 autonomously asks Abishek Bashyal, the historical
+STR-4392 assignee, for current responsibility, compatibility and capacity. One model conversation,
+one accepted submission, no correction or scripted choice. Exact named-person native read permits
+the engineer and denies the release owner; browser refresh restores the same question without
+another call. Historical assignment remains distinct from current availability; no reply, commitment
+or company API. Original 5198 Request/capability stay exactly at 5. The owned copy/dump/tokens/host
+are retired and the remaining fresh allowance closed. See the 72-file matched receipt archive and
+[requirements, semantic proof, cleanup and remaining gaps](../reports/evidence-backed-question-routing-20261024.md).
+
 ## 2026-10-24 — Modular harness implementation plan prepared
 
 Source review identified the common preparation contract, typed binding data and neutral
@@ -25289,6 +27418,24 @@ saved business state or counters. Compact independent artifacts, loaded source/c
 failed receipts and cleanup evidence are linked from the modular harness report. No paid call,
 original-company change, unrelated reset/staging or production readiness claim.
 
+
+## 2026-10-24 — Integrate the frozen modular harness and expose a live correction gap
+
+Imported exact required preexisting source as b6c49dc5 and the frozen harness as 0a3a7e6c, then
+merged at 78099189 without changing primary files/index. Six runtime paths differ from its
+567-file qualification closure, all from the recipient fix; the rebuilt client bytes match. Three
+document conflicts preserve both histories. Native combined lifecycle checks pass. The real
+model routes the same inquiry to Abishek, and the common builder/real Work model reads the
+archive. Two completion decisions carry a forbidden step key; generic feedback omits that
+correction and the original four-contact Work job ends/cancels without extra contact.
+
+Minimal correction adds safe field guidance in schema/prompt/feedback, retaining all rejection,
+authority and budget controls. The original mistaken decision receives explicit feedback and
+completes through CodexWorkModel/runner/dispatcher within four provider-free contacts; unknown
+steps, invented proof and zero-budget controls remain. Fresh targeted live Work retest uses a new
+three-contact ledger/job; original limits and failed receipts are preserved. Full live answer
+learning/reassessment remains in progress.
+
 ## 2026-10-24 — Integrated harness / Alpen live answer qualification closed
 
 Frozen C0 and modular harness layers merge with governed question recipients; only doc conflicts
@@ -25301,98 +27448,2327 @@ Exact saved readback/source preservation and guarded primary handoff pass. Compa
 normal OID/client-checked retirement of all owned copies and generated credentials/dump/hosts.
 No production, real employee, engineering delivery or complete transport-accounting claim follows.
 
-## 2026-10-26 — Work visuals corrected after the actual demo review
 
-The user's review exposed a presentation gap: the styled app header surrounded browser-default
-Work controls and a flat stack of files/teaching/technical controls. A scoped token-based layout
-now gives Work an explicit Ask action, readable work/status/plan areas and file/learning cards.
-All existing native boundaries remain. Targeted frontend tests (31), build and actual app
-supplier completion/preview/teaching/mobile checks pass; the final process reopens the same
-completed Work v29 with zero new decisions or external calls. No new database copy was made;
-one active human demo is retained with its existing finite owner. Stale candidate/tab removed.
-See [requirements, lifecycle and remaining limits](../reports/company-harness-work-visuals-20261026.md).
+## 2026-10-24 — Consolidated current inquiry through the saved Alpen app
 
-## 2026-10-26 — Five-part conversational workflow teaching plan completed
+Retained the integrated harness/recipient/Ask runtime and imported six omitted recent regression
+files with their plans/reports. Adapted the old current-inquiry read core to the target's tenant-aware
+native store rather than importing its schema or parallel machinery. Genuine baseline failure led
+to explicit historical QA verification, canonical current Goal/Next/Learning projections and current
+publication access checks. Browser proof exposed stale/zero-check draft gates and capability-answer
+coverage outside Goal replies; both have bounded regression and successful readback proof.
 
-Read-only code review maps employee instructions/examples/corrections to existing native
-capability, preparation, Work and Learning boundaries. The plan identifies applicability fallback,
-draft-before-publication, transactional authoring recovery, trusted completion predicates,
-normal-host binding authorization and fixture verification as implementation requirements.
-It defines the pure-core gate, separately bounded semantic proof, P0–P8 ownership/dependencies,
-actual-app scenarios, version/authority/recovery behavior and cleanup gates. Only documentation
-changed; no runtime, schema, configuration, data, model/API call or process was activated. The
-human's implementation hold is explicit in current/decision/TODO records. Engineering learnings
-need no new entry because no runtime failure was repaired or new executed behavior established.
-See [the full plan](../plans/conversational-workflow-teaching-20261026.md).
+The native/browser provider-free loop used real archived STR-4392 plus authored choices and a
+labelled simulated engineer answer. Shared Work completed, capability advanced 5→6, Request 6→7
+remained uncommitted/needs information, and one inquiry resolved across two Goals without changing
+saved assessments/admissions/proposals. A forbidden-provider fresh host read ten exact core tables
+and the same Work frame; its write fence rejected an assessment attempt. No model/company API call.
 
-
-## 2026-10-26 — Conversational teaching implemented and independently reviewed
-
-Parallel owners extended one native company harness after preserving 1,921 actual dirty files
-and passing the pure/actual-authoring G0. Employee review now creates bounded draft trials;
-explicit scoped corrections, independent native cases, consent and canonical Learning/binding
-activation govern later reuse. A different employee uses operator-local grants and exact source
-disclosure. Advanced demonstration import remains an evidence adapter, and the new host has no
-private teaching/publication shortcut. Original company APIs remain disconnected.
-
-Actual browser teaching, stale review correction, independent activation, fresh-input reuse,
-exact grant denial/restoration, Stop, source examples, rich onboarding and wrong-test/reviewer
-Alpen correction complete with independent byte oracles. Source-guard freezes, missing-input
-recovery, truthful full-audit tool metadata, native verifier authorization and historical Ask
-reload failures are preserved alongside their corrective checks. Receipt v3 canonical JSON
-hashing fixes actual JSONB reordering without weakening historical signatures; unavailable old
-prose can expose only separately reauthorized current Work. Reload titles use the employee
-message while reasoning context stays stored unchanged.
-
-Five G0 and eight production-authoring model contacts belong to separate closed cohorts; failures,
-source drift, corrections and unused cancellations remain explicit. Browser Work decisions are
-authored local mechanics, not actual Work/Ask model or production proof. Future-method version2
-and several recovery/race variants are native-only gates. Compact sources, model/tool receipts,
-independent reviews, exact runtime/client hashes, preservation inventory and owned-resource
-retirement are linked from the [closeout report](../reports/conversational-workflow-teaching-20261026.md).
+Original data remain exactly 5/5 and inherited run/usage receipts are exact. Compact evidence precedes
+normal OID/client-checked retirement of the one owned copy, dump/credentials/hosts/baseline checkout
+and temporary dependency/cache paths. Preserve all failures and original branches/worktrees/pauses.
+Updated current position, plan, decisions, reusable lessons and the bounded proof report. No new TODO
+deferral or unrelated repair; real human confirmation and production/live-model qualification remain
+separate from these successful mechanics.
 
 
-## 2026-10-26 — Fresh teaching demo and Work-launched Ask repair
+## 2026-10-24 — Fresh consolidated live-model qualification and retirement
 
-The human requested a running API-free teaching/correction/reuse demo. Ordinary app controls
-create and correct a supplier method, approve its real trial, independently qualify/save it and
-reuse it with different wording and seven-row inputs. Native reports pass fixed-byte expectations.
-The observed competing Work/Ask layout is traced to WorkHub missing the established foreground
-visibility boundary; a wrapper reuses existing styles and retains mounted state. Existing
-navigation assertions are extended, eight scoped tests and build pass, and the same completed
-native run reopens through the corrected actual app with no reexecution. Original source bytes
-and the controlled fixture's capitalized-output parser limit remain explicit. The finite demo
-owner retains one small database for human UX review, with matched continuation expiry before
-normal exact-OID/client-checked retirement. See [full record](../reports/workflow-teaching-demo-20261026.md).
-
-
-## 2026-10-28 — Preserve and publish the cloud development source baseline
-
-The human authorized one selected branch publication. Captured the current source/fixtures/tests,
-inventoried independent branch candidates and repaired a malformed duplicate ref only after saving
-its bytes and recovering its commit under a valid ref. Kept the original working checkout and
-company runtime/data/pauses intact. Exact source/assertion checks and affected provider-free checks
-are recorded in the publication report; absent inherited gates, separate candidates and unexecuted
-cloud/Linux/live/scale gates remain explicit. No runtime path or valid branch was retired.
-
-Source publication closeout: exact remote `9cb20413` readback passes; main remains `e376cb59`.
-The five focused native cases pass after successful correction/reuse; the separate non-PostgreSQL
-selection retains 250 passes and two inherited CLI assertion failures. The larger native run is
-bounded after 79 passes. All owned test databases are absent. Final metadata/transport receipts
-remain on the same selected branch; raw original work and independent candidates stay preserved.
+Completed the user-authorized isolated Alpen loop on unchanged consolidated runtime 45a53ae0.
+Six real CLI conversations cover independent engineer routing, common local archive Work, native
+simulated named-human intake and reassessment. The model corrects an ineligible stale capability
+review by refreshing support and publishing version 6, then settles the same inquiry with narrower
+remaining need. Provider-forbidden fresh readback preserves 140 complete tables and all ledgers;
+source data and primary runtime/index/pauses are exact. Compact receipts precede ordinary retirement
+of the one owned database and removal of generated credentials/dump/hosts/dependency link.
+No product repair, architectural decision, agreed deferral or new reusable lesson requires edits
+to decisions, todo or learnings. Existing correction/accounting lessons are now live-qualified in
+this bounded case; older failed/unaccounted evidence is preserved without relabelling. See
+[full report](../reports/alpen-consolidated-live-loop-20261024.md).
 
 
-## 2026-10-28 — Verify Linux CLI and publish the private cloud coding environment
+## 2026-10-24 — Advanced Alpen storage optimization and offline upgrade
 
-Pinned the application-selected CLI release and added one credential-free native startup check
-and bounded branch-scoped Linux workflow. Ubuntu/x64 accepts actual exec/resume/eight MCP
-configurations; five positive/correction/rejection native component cases pass. The legacy
-unified_exec feature discrepancy stays explicit; authentication/confinement is not inferred.
-Continued the existing private Fyralis cloud environment: actual dependencies/build/preflight/
-native checks pass, and an empty local PostgreSQL cluster passes SQL readiness and restart.
-Corrected reusable branch/edit restrictions through scoped checks, stopped the owned empty
-cluster cleanly, reviewed scripts/privacy/network settings and published. No company data,
-product-model call, source/lock change, grant, pause or allowance change. Fresh-task restore and
-a bounded authenticated native/app canary remain separate. Records, compact receipts, resources,
-unchanged inherited failures and missing gates are in the
-[closeout report](../reports/cloud-cli-preflight-20261028.md).
+Preserve the source campaign at1,239 completed batches and one interrupted batch while upgrading
+its dedicated-customer storage into a new native tenant copy. The user requests optimization after
+a flat import expands frozen run history to5,633 MiB. Stop that uncommitted import, retain failed
+receipts, retire only its empty owned database, and reuse content-addressed entry/list sharing at
+the native journal boundary. All1,243 decoded run rows and all imported table roots match after
+declared scope transformations. Native correction/restoration, restart/replay, rollback, tenant
+separation and concurrent-writer lock-order gates pass. The full compact import commits in1,708s;
+working-copy native contract/authority qualification and actual resumption remain pending. No
+original pause, ledger, data, primary dirty work or existing host is changed, and no model call
+has started. The report preserves failures and names the flat-reader cleanup owner/gate.
+
+
+## 2026-10-24 — Carry the accepted Goal review into the advanced corpus without deleting history
+
+The human selects the reviewed corrections. Exact original head before-images and the saved
+adjudication digest match; all selected support already exists in the upgraded copy. Rehearse and
+publish 1,635 operations through native Goal admission/journal/publication, then verify all old
+versions, every original ID, active reads, duplicate resolution, history and saved replay. The
+allocator rehearsal catches an unowned sequence omitted by identity-only restoration; restore all
+native sequence dependencies without rewinding and prove the native successful publication.
+
+Keeping closed history exposes bounded-context crowding: the original Learning prefix contains
+only 2 active Goals among 16 records. Explicit active filters in intake preview/execution/expanded
+scope, Learning orientation and Next related context repair it. Native closed-prefix intake,
+Learning, Next reuse, exact history, lookup/reopen and replay pass; actual Alpen returns 16 active
+Learning Goals and 30 active intake Goals, retaining authority exclusions. No frontend or new
+Goal schema is added. Failed operational fixtures and the stale test-count failure remain in the
+bundle; the corrected dependent checks pass. Storage normalization and finite cutover continue
+under exact source/OID/hash/budget guards. Fresh model behavior remains unverified at this entry.
+
+
+## 2026-10-24 — Start the real prepared Alpen run with capability review
+
+After source-local identity receipt failure03, repair the native Object DTO/history/support
+invalidation/reconciliation consumers of the existing schema014 shape. Preserve strict new
+mention/quotation admission. Native wrong-anchor correction, access restoration, invalidation,
+history, replay and ordinary mention/reconciliation gates pass. All59,696 Object receipts pass
+preflight. Normalization05 commits exact archived metadata patches after04 is cancelled before
+commit to avoid rediscovering known corrections; its inverse reconstruction preserves all old data.
+
+Readback04 completes every typed phase and all231 changed State-root checks, then fails on an
+operational owner-column assumption. Goal owners live in goal_entries. Correct both remaining
+qualifier and supervisor, preserve the completed phase by log/runtime/row-transaction roots, and
+qualify all native Evidence/batch/binding/State/Goal/FK/access paths. Preflight every literal
+SELECT in the actual supervisor through EXPLAIN; six query shapes pass. Preserve the initial
+probe's mistaken five-query expected count as bookkeeping, not a product failure. Proposal-free
+1240 handoff preserves the old spent contact and two remaining contacts, plus all1,239 completed
+headers. No model contact occurs before these gates pass.
+
+Finite supervisor PID96460 then starts actual gpt-6-sol/high intake and independent maintenance,
+with one before-contact model request and native tool responses in each lane at the start receipt.
+The run is capped at221 intake/96 maintenance new contacts through1313; original14 pause/accounting
+files remain exact. Keep the active upgraded copy, original recovery source and approved review
+source. The retired failed flat database remains retired; no additional full database is created
+for this repair. First batch publication/scientific completion and semantic quality remain running,
+not completion claims. No company API, simulated answer, automatic failed-job resume or scheduler.
+
+### 2026-10-25 UTC — Isolated identity continuity implementation and qualification
+
+The human authorizes full parallel implementation and a main-chat notice. Preserve consolidated
+HEAD plus all 29 dirty/untracked files as isolated baseline7fb7008e. Native intake adds supported
+keys/labels through one helper; new-context admission rejects known native duplicates and permits
+source-backed namesakes. Protect native source anchors and preserve exact historical digests.
+One authorized family lens keeps original State/Goal/inquiry records, with real operational
+writer fences and explicit unsupported-dependency rejection/correction.
+
+Reproduce and fix document-revision disappearance, private raw-label disclosure in retrieval,
+stale native binding support, independent-cutoff disappearance, discovery-cache omissions and
+the merge/grant race. Migration017 groups label facts after the bounded timing failure; the
+final 200-message import passes in6.07s call time. A final116-check affected-path run and scoped
+typing/Ruff pass. No paid inference or company API is used by these scripted native checks.
+
+Stream one full owned Alpen copy; apply three exact-key corrections and three native headers.
+Representative-only reads retain four affected State versions/two Goals. Hashes conserve26,351
+Evidence,7,287 State effects,10,275 entries,1,679 Goals/3,688 versions and178 inquiries. Restarted
+exact-command replay changes none of nine Object tables. Thirteen named candidates stay unmerged.
+Preserve harness failures/request journals; retire only OID566872606 after exact identity and
+zero-client recheck, verify absence and28GiB available. Deliver the candidate branch/report;
+active runtime-integrated-v7, source data, budgets and human pauses remain outside write scope.
+
+### 2026-10-25 UTC — Identity source and schema integrated into the actual prepared run
+
+The user explicitly authorizes main-run integration. Verify all29 original working-file
+hashes, apply the qualified delta and commit it on the consolidated branch at5935357a.
+Freeze701 source/resource/migration files as runtime-integrated-v8-identity, preserving
+v7. Under both existing process locks and exact OID564737031, apply only Objects015–017.
+
+The actual run was already held at1240 after two new intake contacts, with maintenance
+failed after one contact. No worker is restarted and no allowance/draft/pause is reset.
+Frozen-v8 read-only qualification covers30 real source previews with new identity policy,
+the exact existing retryable attempt/member set, six State targets and16 active Goals
+under the original87 owners. Two harness Goal-query mistakes are preserved and corrected;
+the final gate passes. All22 checked company/batch tables and9,349 protected run files
+remain exact. Twenty-five native current-command/admission/history checks pass.
+
+Select v8 in the actual run's current-runtime.json and preserve the old progress/ledgers.
+Record zero added model/company contacts and zero new databases. The old runtime's
+manifest cannot serve the upgraded schema; it is failure/history evidence. Continued
+inference needs an explicit saved-contract/allowance decision, not a new ledger directory.
+Current, journey, decision, learning, TODO, plan, report and compact receipts are updated.
+
+### 2026-10-25 UTC — Read-only native recovery investigation after the first integrated failure
+
+Reconstruct the saved v7 Goal review's delivered source closure and16th-action submission. Three
+fields differ only in first-letter case; exact-source restoration before submission admits the
+same28 pair verdicts/11 connections. Correcting after rejection hits action17's preserved limit.
+Wrong-source/unseen-text/missing-pair/unknown-Object controls still reject. Replay actual intake
+feedback: four gaps on three Goals collapse to one append target; two appends reject. Read-only
+Goal-version resolution identifies one target as invalidated; review omitted its close reason.
+
+Trace exact atomic selection, independent review/re-review costs, live native correction paths,
+failed-material custody and CLI worker composition. Record fragmented execution contracts as the
+demonstrated common cause, not a missing checksum or a need to disable semantic admission. Save
+the executable reconstruction, input hashes, plan and report. Check all695 historical v7/701 v8
+runtime files and14 original pause/accounting hashes unchanged. No model/company call, canonical
+write, worker restart, new database, budget transfer or runtime policy/source edit occurs.
+Current/journey/learnings record findings; decisions/TODO stay unchanged because implementation
+and postponement were not agreed. Native product repairs and live qualification remain unproved.
+
+### 2026-10-25 UTC — Implement native correction core without resuming Alpen
+
+Reuse staged author/correction submission, canonical rollback preview, independent semantic review
+and one native publication. Make Goal omissions explicit and jointly expressible; preserve closed
+Goal meaning and unselected siblings. Share narrow delivered-source resolution, reserve review
+controls, retain authorized expanded failure diagnostics and preflight physical stage minima.
+Let independent five-batch Learning run despite a separately held advisory review failure.
+
+Provider-disabled actual-SDK/CLI checks cover expected mechanical correction, three-Goal semantic
+revision, wrong-owner/sibling correction, atomic publication, lost acknowledgment and zero-call
+replay. Exact 29 + 14 source mappings survive failure/restart and an explicit new corrected command.
+Capture and repair compact identity-wire distinctness drift without weakening canonical admission;
+retain initial failed proof receipts. Current/journey/learnings/decisions/TODO and the implementation
+report record executed proof, lifecycle ownership and unverified semantic/production gates.
+
+No frozen source or database is changed. All 22 checked row sets, 10,071 frozen files and 14 original
+pause/accounting hashes match; v8 remains selected/held at 1240, 1,239 complete, zero 1240 contacts.
+No new company/model contact, full Alpen copy, budget increase or worker continuation is performed.
+The obsolete read-only live qualification producer is retired; historical codecs/receipts remain
+until retained-dependency inventory and deployed native replay permit removal.
+
+### 2026-10-25 UTC — Close real-model qualification with Learning success and three blockers
+
+Use one isolated exact-data copy and cumulative six/twelve intake/maintenance contact limits.
+Preserve the first two timed-out author calls and three immutable 702-file proof runtimes.
+Prompt-only schema/checkpoint visibility repairs reuse existing native staging and revalidation;
+26 scoped SDK checks pass. Live checkpoint recovery returns the saved ten-answer candidate,
+but independent four-gap review and an unexplained full-repair response leave intake unpublished.
+Five of six contacts are spent; one remaining cannot admit the requested four-contact next author.
+
+Fresh Goal review succeeds. The normal Learning profile's first review page corrects 17 connections
+to 16 after 14 source operations in the same contact. Scientific Learning settles three questions
+as investigations and publishes seven partial reported-practice capabilities; 45 support quotes
+match 15 immutable State versions and four composed child edges resolve. No new learned-belief
+State is asserted. Shared GoalGap reasoning/CLI completes, and native zero-contact readback passes.
+
+Record three unresolved blockers: participation-review actionability; scientific inquiry policy
+1,000 versus configured intake/GoalGap 100, allowing 103 open; and 14,623,831 maintenance input
+tokens against a configured 2,000,000 pre-contact gate. Nine contacts are spent and nine unspent
+contacts closed. Total known input is 16,987,497; the two charged timeout token totals are unknown.
+Do not claim token compliance, successful batch publication or production readiness.
+
+After all calls, original OID 564737031 retains all 22 checked row sets, 10,071 frozen files and
+14 pauses/ledgers. Separately confirm its pending failed-review pointer and full review rows;
+do not pretend those tables were in the before/after hash baseline. Retire owned OID 568585128
+with exact OID/zero clients/final absence, leaving 25.43 GiB free and no owned proof database.
+Keep private evidence/runtimes/receipts; original v8/data/budgets/human pauses are not promoted
+or resumed. Current/journey/decisions/learnings/TODO and the live report record the final result.
+
+
+## 2026-10-25 — Five-cause first-attempt hardening implemented in the consolidated candidate
+
+Replaced duplicate MCP argument maps with generated SDK contracts, propagated inquiry policy and
+capacity, compiled host-owned Work fields, scoped original-source prerequisites, aligned stateless
+Learning stages and made participation review actionable without false historical pursuits. Native
+first-pass and corrected publication preserve roles, prior context and explicit unknowns; replay and
+legacy pending holds remain. The final qualification manifest binds actual selected-path checks and
+frozen-run preservation. No actual model/company contact, full Alpen copy, runtime promotion or
+allowance/pause change. Real-model semantic reliability and in-flight token enforcement remain
+separate open evidence boundaries. See [the report](../reports/interaction-hardening-20261025.md).
+
+## 2026-10-25 — Qualify repaired source with a fresh model; preserve failure instead of promoting it
+
+Use native linked reassessment of the same 30 Evidence records, preserving old attempts and all
+1239 completed batches. Author/schema admission works, but genuine missing VK roles plus an
+unsupported same-fee-pursuit inference still cause correction. Corrector preserves all 13 State
+answers and appends two Goal revisions; unchanged input admission stops final review/publication.
+
+First historical Learning frontier 64 yields 6 descriptive capabilities and 2 durable capacity-pending
+research responses at 100 open. The shared Goal handoff requires completed publication and cannot
+consume those pending responses; preserve the impossible-transition evidence. Stop only the owned
+shared CLI after 3 rejections; charge its unknown usage. Existing separate Goal fallback completes
+Feldman assessment after one legitimate full-original-read correction. No shared completion claim.
+
+Save new-run canonical journals, source-quality adjudication, provider-forbidden native readback,
+all original/pause/hold comparisons and immutable runtime. Charge 5 of 15 fresh contacts, close 10,
+retire exact owned OID 569160267 with zero clients and final absence, leaving 27.38 GiB free.
+Current/journey/decisions/learnings/TODO and the live report record the failed qualification.
+No application edit, old allowance reopening, source backfill, runtime promotion or run resumption.
+
+
+## 2026-10-25 UTC — System contract audit: preserve meaning through composed interactions
+
+Followed the preserved Alpen failures through input issuance, native tools, decoding, authorization, staging, independent review, atomic publication and replay. Added purpose-specific observed Learning context and immediate Next propagation; pursuit-scoped review acquisition with authored-context and acknowledgment seals; bounded original delivery; documented-program grounding; exact unknown/concurrent/cancelled usage and transport/stage admission. Reused existing stores, journals, readers and resource owners. Fixed incorrect source-shaped fixture expectations while preserving their older receipts. Native positive/recovery and denial gates remain separate from fresh-model/production claims. Frozen v8, data, budgets and pauses stay unchanged, with no paid/company call or full Alpen copy. See [the requirement/path/proof/lifecycle record](../reports/system-contract-audit-20261025.md).
+
+
+## 2026-10-25 UTC — Stop qualification and investigate assimilation as the composed unit
+
+The human stops the fresh qualification; exact controller/CLI process groups exit, no target client
+remains, both contacts stay charged with unknown token usage, and thirteen unspent contacts close.
+Preserve the unfinished copy and partial native journals; do not resume, replay or retire it by
+inference. The subsequent assimilation-only audit reads the saved actual packets and current code,
+compares earlier incidents/decisions and executes pure contract counterexamples with valid controls.
+It finds compact stage/amend asymmetry, advertised-versus-enforced nested schema gaps, inconsistent
+edit conventions, selective Goal correction without direct withdrawal, repeated expensive canonical
+preview/context reconstruction and latest-only native draft recovery. The author ignored available
+fee scope and did not read actual pursuit originals; the v12 independent reviewer never ran.
+Record the missing producer/transition/scale gates without claiming implementation or fresh success.
+Current/journey/learnings and a focused report change; no new decision, deferral, source/database
+change, paid/company call or alteration of original budgets/pauses. See
+[the assimilation investigation](../reports/assimilation-contract-investigation-20261025.md).
+
+
+## 2026-10-25 UTC — Expand from incident-led assimilation diagnosis to system interaction coverage
+
+The human explicitly corrects the scope to the whole system. Inventory current runtime packages,
+composition fields, provider dispatch/tool schemas, operators, HTTP/client surfaces, workers,
+migrations and cross-domain cycles before selecting probes. Merge foundation/domain/protocol/
+operations ledgers against all 774 source hashes; retain per-file/function selected-review versus
+structural-only status rather than claim exhaustive qualification.
+
+Reproduce eleven independent contract failures or policy conflicts: source-local document command
+IDs collide across installations; scope-limited Work polling starves eligible work; DTO-valid Work
+payloads cannot cross HTTP; late answers process before Request-link rejection; revised definitions
+retain unbound episode step meanings; public authority windows accept naive unusable timestamps;
+supported compatibility Learning loses context; inquiry exact-question dedupe drops a distinct
+scoped need; reconciliation fallback drops advertised callbacks; Scenario acceptance skips canonical
+consolidation graph validation; staged direct-answer recovery skips the current read that normal
+saved release requires. Expand selected runtime source coverage to 321 files, classify the remaining
+18 export-only modules, and preserve exact unexamined function/range status. Execute positive/correction
+controls through actual pure/SDK/WorkRunner/ASGI boundaries, without database or provider contact.
+Close a suspected supersession-event defect via existing SQL trigger inspection; leave identity
+correction-support revocation parity unproved rather than claim a disclosure.
+
+Record the divided effective interaction contract and missing progress/continuation proof as the
+shared cause, with native/publication/replay/model/production gaps explicit. Add audit artifacts,
+plan/report and meaningful current/journey/learnings updates only. No runtime, schema, frontend,
+configuration, model/company call, DB copy/replay or stopped-run continuation. Existing source,
+failed receipts, original/frozen data, two charged contacts, thirteen closed contacts, budgets,
+pauses and unfinished copy remain preserved. Decisions/TODO need no new policy/deferral change.
+See [the full-system interaction investigation](../reports/full-system-interaction-audit-20261025.md).
+
+
+## 2026-10-25 UTC — Repair shared contracts across the audited system
+
+The human authorizes implementation after the broad source-first audit. Reused existing stores,
+codecs, locks, lifecycle transitions, source navigation and saved-read authorization to close the
+eleven reproduced groups plus same-family assimilation, identity visibility and primary-failure
+seams. Native SDK/publication/restart gates preserve useful knowledge through correction; rigorous
+checks include lawful continuation, revoke/restore, distinct scopes, capacity/fairness and unknown
+holds. Historical failed gates remain evidence; current fixtures now follow the issued schemas
+instead of relying on a formerly unenforced dict annotation. No new repair subsystem or company
+execution is introduced. Source and old receipts remain distinct from frozen production.
+
+Migration099 replaces the question-only unique index with the scoped locked canonical check, with
+no data rewrite. Versioned episodes bind new observations to their definition while old bytes and
+commands remain exact. Closed stopped-run contacts, data and all 702 runtime hashes remain intact.
+Synthetic preview spans expose actual work but do not qualify large-history latency. Detailed
+lifecycle, executed proof and remaining model/performance limits are in the
+[core repair report](../reports/full-system-core-repair-20261025.md).
+
+
+## 2026-10-26 — Fresh real Alpen core-repair test and custody closeout
+
+One isolated original-data copy and a frozen 703-file repaired runtime run real-model batch 1240
+and one ordinary Learning pass. Two contacts are charged, one with unknown usage; thirteen unused
+contacts close. Intake hits tool/contact deadlines before review/publication while retaining its
+settled authored draft. Learning saves four bounded capability descriptions and one Goal Gap, but
+one selected question exhausts capability corrections because completed equivalent-source reading
+is not credited. Eight within-contact rejected tools are classified individually; correct authority
+guards are distinguished from the two false coverage rejections. Native readback, component
+resolution, source quotes and original/old-row preservation pass. Compact failed-session and
+canonical Learning custody precede exact-OID/zero-client retirement of the owned copy. Historical
+frozen source, original data, closed allowances and human pauses remain unchanged. No runtime fix
+or new reliability claim follows this test. The real-result report records the source/feedback and
+deadline requirements still open; no agreed deferral or further paid qualification is inferred.
+
+
+## 2026-10-26 — Investigated recent Alpen staging latency without changing the stopped run
+
+Compared exact merge parents, historical live receipts and native call graphs, then measured one
+saved latest context through both frozen runtimes using server-enforced read-only connections.
+October 23 consolidation omitted prepared-context/owner-discovery implementations and eight
+targeted checks; native staging later multiplied the older preparation inside the author deadline.
+Matched 30.859/30.997-second previews return identical complete turns; precise full-stage writer,
+rollback/restoration and lock shares remain unmeasured. Added versioned profiles, comparisons,
+plan/report and a reusable consolidation lesson. Current position updated; no runtime design or
+postponement agreement changes require Decisions/TODO edits. All 22 audited original row sets,
+10,071 files, 14 pause/accounting files and the failed-review hold match; both frozen source maps
+and closed controls match. No model/company call, data write, copy, budget/pause change or resume.
+See [the investigation and remaining proof boundary](../reports/alpen-staging-latency-investigation-20261026.md).
+
+
+## 2026-10-26 — Traced the agent consolidation mistake and its missed preservation checks
+
+Reviewed original user-visible messages and tool input/output for the October 23 merge and this
+chat's October 24 consolidation. A broad restore selected whole pre-merge runtime/test trees;
+exact commit comparison confirms no incoming runtime changes relative to the selected parent.
+Later matching source snapshots already shared the loss. The retained assimilation gate refers
+to 23 absent test paths, explaining why preserving reports/ancestry did not preserve executable
+coverage. Added compact transcript/Git evidence, a static inspection script and a causal report;
+updated current position and the reusable verification lesson. Decisions/TODO remain unchanged
+because no implementation or postponement is adopted. No Git/index/ref mutation, application
+code/test/runtime change, database contact, model/company call, budget/pause change or resumption.
+See [the follow-up report](../reports/consolidation-loss-investigation-20261026.md).
+
+## 2026-10-26 UTC — Restore omitted guarantees and make consolidation preservation executable
+
+Inventoried actual incoming18f3b0ec behavior rather than comparing two already regressed snapshots.
+Restored the existing computational core through current authority, source issuance, native
+admission/publication and recovery contracts; added deliberate exact-request invalidation and
+rollback-safe delivery. Restored whole-owner metadata discovery, bounded protected hydration,
+shared corpus work, test model guard and safe errors. Repaired dangling gate selections and bound
+current assertion/implementation targets to the incoming-behavior inventory. Both AGENTS preserve
+all original bytes and carry matching prevention guidance.
+
+Actual accumulated-data proof found and repaired a further physical SQL fanout; row equality and
+EXPLAIN work counts now protect it. The saved real draft remains held on two invalid identity
+locators, with all authored answers/history preserved. Native positive/recovery tests pass; whole
+legacy gates and live production claims remain separate. Both full owned copies are retired;
+original/frozen data, allowances and human pauses stay exact. See the detailed repair report.
+
+## 2026-10-26 — Audit integration history before further identity or live qualification
+
+The human redirects work to historical integration mistakes before proposed steps 1 and 2. Inventory
+157 valid refs, 134 distinct tips, 117 worktrees, 1,405 commits and 16 merges without mutation. Review
+independent incoming assertions and their actual active consumers rather than treating newer
+snapshots, matching hashes or same-name test files as preservation evidence. Nine additional current
+regressions remain from the 82b139f6 selection; the last repair's replacement mappings were too broad.
+
+Retain all failed metadata-reader attempts and bounded retries, paired pure-function receipts,
+feature timelines, SQL checks, candidate dispositions and the corrected closeout. No application
+fix or native/model qualification is claimed. Original strict identity-writer, isolated storage and
+inquiry-expiry decisions are not blindly reversed. Only audit artifacts and meaningful records are
+added; no source/index/ref/DB/runtime/budget/pause mutation or run resumption occurs. Decisions and
+TODO need no new implementation or approved-deferral entry. See the dated report for requirements,
+affected paths, executed proof and remaining gaps.
+
+
+## 2026-10-26 — Repair nine independently lost acquisition and routing guarantees
+
+Port the independently evidenced laws onto current readers, DTOs, native tools, recovery and
+routing, preserving the strict current writer and earlier preparation optimizations. Extend the
+existing preservation manifest/checker to 20 pinned requirements and complete witness/setup
+fingerprints. Execute native publication/recovery/revocation, SDK correction/allowance and per-need
+producer-to-router proof with providers disabled. Keep unrelated empty State out of compact prompts.
+A new staged control finds and fixes saved-eighth-read replay being mistaken for a fresh call;
+negative proof keeps a ninth new attempt denied. Align the simulated participation author with the
+current compact Goal contract without changing the canonical corrector or loosening issuance.
+
+Preserve failed attempts and narrow corrections in a new artifact bundle. Update optional public
+schema fields only, leaving prior unrelated debt visible. Current/Journey/Decisions/Learnings and
+the consolidated AGENTS appendix change meaningfully. TODO needs no update because no postponement
+or hold release is agreed. Frozen runtime/file/control custody is exact; no company DB contact,
+model/company API call, allowance/pause change or Alpen resumption occurs. See the dated repair
+report for requirement -> paths -> executed proof -> remaining limits.
+
+
+## 2026-10-26 UTC — Investigated the paused nine-regression live assimilation deadline
+
+Reconstructed the600.016s contact from saved events. Completed tool spans occupy500.985s;
+State staging rejects a catalog-only owner after197.796s, leaving7.782s for correction.
+The amendment later settles but never reaches author acknowledgment, independent review or
+publication. A server-read-only census on the paused copy imports the exact frozen runtime,
+forbids providers and reproduces97.289s cold/0.646s unchanged turns with exact byte equality.
+Thirty lexical State searches account for87.117s; evidence Retrieval alone takes about3.5s
+per saved Search. This identifies the fallback fanout and all-or-nothing cache granularity,
+without assigning unrecorded live stage subphase shares. Source correctness/recovery proofs
+did not establish a successful accumulated-data latency gate. No runtime/data/budget/pause
+change, writer rehearsal, new model call, resumption or DB retirement occurs. Added the
+causal report/census/timeline scripts and meaningful current/lesson/explicit-pause records.
+
+
+## 2026-10-26 UTC — Recovered earlier fast-latency proof and found incomplete restoration
+
+Original V47 source/receipts verify41.577s tool union and17/17 one-call publication.
+The controlled eight-addition comparison remains54.497s fresh versus4.070s incremental
+with exact request/turn/receipt parity. Git/frozen-source matrix traces the algorithm
+through incoming main,82b139f6 loss and the latest exact-request-only repair. Current tests
+explicitly expect a new preparation after Search, and the static checker passes; its
+replacement inventory does not protect the old computational law. A semantic one-corpus
+witness also does not cover current run_current lexical fallback. Larger learned history
+and staged admission amplify work; raw Evidence count remains26,351. October21 alias regex
+AST is identical in frozen runtime09/current706; grouped readers remain. Added file-only
+audit receipts/report/plan and qualified the previous decision/interpretation. No DB,
+model, embedding, company API, runtime/product code, budget or pause change occurs.
+TODO holds remain unchanged; current-contract incremental and full-stage performance
+qualification are unexecuted, not inferred from the historical success.
+
+## 2026-10-26 UTC — Completed candidate incremental/lexical repair and isolated closeout
+
+Restored guarded additive preparation through existing request/transaction/stamp machinery;
+extracted one lexical common core for single and batched native discovery. Preserved canonical
+identity, publication, review, authorization and rollback behavior. Independent original-SQL parity,
+physical work bounds, native name/support controls, document fresh parity and the current native
+Alpen capability/Goal/Request consumers pass. Static fingerprints now preserve the work law rather
+than blessing output-only replacement. Scoped typing/lint pass; unrelated old lint/global gates are
+not expanded into this change.
+
+Read-only saved-context proof measures33.469s vs97.289s with identical47 entries/30 Goals/14 owners.
+The copied exact command publishes all12 answers after a40.008s rejection and40.963s amendment;
+whole native completion is168.478s, and the bounded first Learning qualification is165.245s.
+Source withdrawal/restoration and cold replay pass. Source-order/issuance and over-broad Learning
+harness failures remain recorded rather than hidden; no new model adaptation or universal45s
+whole-operation claim follows. One parent capability review remains explicitly outstanding.
+
+Retained compact canonical receipts precede exact-OID/no-client retirement of the only new owned
+company copy. Original22 tables/10,071 files, frozen703/702/706 files,17 older controls and latest
+closed usages/pause match. Records changed: Current, Journey, Decisions, Learnings, scoped plan and
+report. TODO stays unchanged because no human hold is lifted and no new deferral is agreed.
+
+## 2026-10-26 — Bounded fresh assimilation qualification after lexical repair
+
+Ran the repaired candidate on a separately frozen, isolated 30-source Alpen batch with real model
+contacts and company APIs disabled. No contact timeout; independent Goal review finds omissions
+and one bounded correction retains 12 answers plus 2 Goal operations. The 2M input admission
+threshold stops re-review, so publication/cold replay do not pass. Preserved original/paused data,
+closed all unused allowance, retained compact receipts and retired only owned OID572635020.
+No runtime fix, original continuation or policy change. Current, scoped report, test artifacts and
+a reusable lesson updated; Decisions/TODO unchanged because no architectural decision or new
+agreed deferral.
+
+## 2026-10-27 — Native first-stage and missing-role read-only investigation
+
+Completed source/history/receipt audits in parallel and measured unchanged saved context through
+ordinary reused turn versus actual native fresh preparation. Exact full turn parity, forced
+827-query/30.372s reconstruction and the outer two-pass component counterexample establish an
+aggregate work-law gap; exact129s native subphase counts remain unrecorded. Participant originals
+prove one fresh cross-projection omission and two legacy omissions surviving reviewed carry-forward.
+No implementation, data repair, model call, full copy or continuation; frozen/allowance/pause
+controls preserved. Current/Journey/report/artifacts updated; Decisions/TODO unchanged. The reusable
+composition/semantic-completeness lessons are recorded in this causal report rather than duplicating
+existing Learnings on partial proofs and first-attempt reliability.
+
+## 2026-10-27 — Native staging and participant core implementation
+
+Implemented in parallel through existing shared preparation, native validation and Goal source
+machinery. The complete native correction/review/publication/replay gate now bounds aggregate
+work across three identity cases; the canonical-mutation failure led to capturing fresh pre-write
+context rather than restoring stale recovery. Lexical contextual identity projection is shared
+once per governed batch; one Goal author catalog exposes source-basis comparison candidates.
+All previous 22 consolidation requirements remain, with two new full-flow/source-shaped gates.
+
+Provider-disabled native/scripted proof on an owned accumulated Alpen copy publishes all 12 saved
+answers and two corrected Goal updates, retaining 163,614 prior immutable rows. Stage 28.9 seconds,
+whole command 86.5 seconds; unchanged saved context bytes accompany lower cold preparation cost.
+Source withdrawal/restoration and provider-forbidden cold replay pass. Compact custody retained;
+owned OID572875161 retired after exact identity/zero-client checks and final absence. No original
+or paused data, frozen runtime, budget, pause, admission policy or provider authority changed.
+Fresh model semantic quality and universal sub-45-second whole operation remain unqualified.
+Current/Journey/Decision/Learnings/report and proof artifacts updated; TODO unchanged because no
+new postponement, resumed work or changed human-pause agreement. See the scoped repair report.
+
+## 2026-10-27 — Fresh-model staging and participant qualification
+
+Ran the current repaired candidate on the same 30 original batch1240 sources in a new owned
+Alpen copy. Fresh authoring retains the known VK reviewer but makes nine native amendments,
+including four generic Goal rejection results. It settles 10 answers/one Goal without timeout;
+3,222,513 reported input tokens stop independent review before dispatch under the unchanged 2M
+threshold. No publication, historical-role completion or completed-command replay. Closed the
+new allowance at one charged/three unused, retained draft/model/source custody and retired only
+owned OID573016136. Original, paused data and all prior controls remain unchanged.
+
+A qualification-helper path variable was shadowed by an inventory loop, overwriting one earlier
+proof-snapshot gate JSON. Recovered its exact recorded bytes and rechecked the full snapshot;
+the corrected helper then verifies all five older freezes and fresh controls in a versioned
+receipt. The incident remains explicit, not described as uninterrupted preservation. No product
+source or runtime policy fix follows from this task. Current/Journey/Learnings/report updated;
+Decisions/TODO unchanged because no new architecture decision or agreed deferral/resumption.
+
+## 2026-10-27 — Close the original-read to Goal-citation boundary
+
+The four saved generic Goal failures were caused by already-read originals missing from the
+canonical Evidence catalog. Reused authorized hydration/exposure, the existing additive-read
+ledger, prepared-context advancement and session recovery. Shared section/original acquisition now
+has one rollback path. Connected that reader to native correction, ordinary shared authoring and
+rebased recovery; source-enabled independent review uses the same callback. Retained exact selected
+correction paths, original authorization, independent review and existing allowances. Added an
+actual native-writer proof and gate counterexample instead of relying on a lookup fixture that
+preloaded source handles and bypassed the Goal parser. Full results and preservation are in the
+linked report; no live-model or production claim is made.
+
+## 2026-10-27 — Fresh-model qualification finds an incomplete review-to-correction handoff
+
+One new four-contact qualification, separate freeze and full Alpen copy; source/model decisions
+were fresh and all company APIs disabled. First author stage settled without amendments, but no
+Goal was proposed. Review requested two participant updates; the narrower correction omitted a
+checkpoint source referred to only in review prose and denied access under its source allowlist.
+The existing repair-scope checker reproduces the saved failure without a provider. No publication
+or completed replay; no extra author dispatched beyond the unchanged reserved-contact admission.
+Closed3 charged/1 unused, preserved compact draft/model/canonical receipts and retired only owned
+OID573272020 after fresh checks. Current and reusable Learning updated; no source fix, policy
+change, paused-campaign continuation or live reliability claim. See the linked report.
+
+
+## 2026-10-27 — Separate correction read scope from write scope
+
+User authorization supersedes the newly introduced selected-source correction restriction.
+Remove that allowlist, reuse the shared original reader for both native repair formats, and give
+missing-citation feedback the exact references/read action. Keep the selected edit paths, actual
+source delivery, company boundary, canonical writers and existing admission/recovery machinery.
+No new schema, store, flag, Search rounds or provider contacts; no legacy alternate read path.
+
+Extend the original seven native scenarios with a second source mentioned only in one finding's
+reason and a cold interrupted correction. Successful source read -> scoped correction -> independent
+re-review -> publication -> provider-forbidden cold replay passes, while a readable sibling Goal
+stays unchanged and State sibling tampering still needs explicit restoration. Both correction
+formats also invoke actual Goal parsing with the extra source.92 scoped tests pass; affected witness
+inputs/assertions reviewed,24 unrelated consolidation guarantees untouched. The first new-fixture
+failure was a missing project name in binding text, fixed without weakening assertions.
+
+No model/company/embedding call, full company copy, original-data write, budget/pause change or
+frozen runtime promotion. Seven frozen snapshots and5,073 protected files match. Synthetic fixture
+DBs retire via exact-OID/zero-client/final-absence checks. Fresh-model semantic/production behavior
+and accumulated-data latency remain unqualified. Added plan/report; Current/Journey, Decision,
+Learning and historical plan supersession notice updated. No agreed deferral requires a TODO.
+
+## 2026-10-27 — Recovered captured Notion body loss and qualified selective source discovery
+
+Implemented and qualified the source-to-section/retrieval repair and authorized doubled Search
+limits described in the current position and linked report. Preserved source captures, canonical
+history and all human holds; recorded failed qualification attempts instead of rewriting receipts.
+Closed the owned full-copy proof after compact source custody and safe database retirement.
+
+## 2026-10-27 — Executed complete current test coverage and bounded fresh model episodes
+
+Joined every current backend node to an actual outcome across preserved partial and parallel
+receipts. Confirmed 18 initial fixture/setup failures with successful current reruns; left the
+remaining 99 failures visible and recorded all 36 affected files. Both real TCP Requests loops and
+the shared-allowance Work preview pass with injected semantic choices. The fresh assimilation
+trajectory remains failed; independent Learning produces capabilities but rejects one seed.
+Preserved original/frozen data and accounting, closed only the fresh allowance, retained compact
+failure/knowledge custody, and retired the owned full copy. No product runtime or policy changed.
+Current/Journey and reusable lessons updated; no architectural choice or agreed deferral calls for
+an empty Decision/TODO edit. See the qualification report and artifacts/system-qualification-20261027.
+
+
+## 2026-10-27 — Exact failure diagnosis and evidence-based test retirement
+
+Parallel47/33/16/3 ownership accounts for all99 original nodes. Corrected valid test producers and
+current assertions, independently reviewed the golden, executed all95 surviving original failure
+nodes and current semantic/authority/recovery siblings.78 pass,4 retire,17 remain real defects;
+four additional generic codec regressions stay visibly failing. Retired only one fake admission
+family after current withdrawal and three-mode native replay replacements passed. Existing source
+bytes, company data, frozen/control files, budgets and pauses match. Provider-free384-node proof
+has363 passes/21 failures; no model/API calls or company copies. See the detailed core repair plan,
+per-node ledger, thirteen-family architecture inventory and preserved failed probes in the report.
+
+
+## 2026-10-27 — Complete-operation repair proposal refined against actual lifecycle and saved model feedback
+
+Reviewed current source, existing migration constraints, worker resume and provider continuation.
+Found that capability prerequisites consume research format corrections; reproduced the counter
+coupling without providers/DB/model calls, preserving an initially invalid probe fixture. Traced
+nine saved Goal-review findings to original prompt/read delivery; late audit-source exposure and
+an earlier-visible fee omission are distinct, while corrected Goal links remain preserved. Wrote
+the ordered operation-lifecycle proposal with explicit success/fault/replay gates and minimal
+storage after its core gate. This is a proposal, not implementation or fresh model qualification.
+All old code/data/frozen/budget/pause authority remains; no company copy, resumption or scheduler.
+
+
+## 2026-10-27 — Lifecycle implementation, failed live qualification and deeper reference/State audit
+
+Implemented the approved operation lifecycle plan and completed provider-free qualification:
+4,552 current passes, two explicit paid skips, retained original-failure/replacement witnesses,
+32 consolidation guarantees and architecture/contracts. Prior lint/type debt remains separate.
+The frozen isolated real-model batch failed without publication: a reviewer Goal typo was
+misdiagnosed as missing basis; a catalog-only owner got a creation-only diagnostic, and exact
+lookup's loaded State disappeared under protected context budget/projection. First Learning and
+reserved publication review never started. Closed 11 unused contacts without resets/top-ups.
+
+At the user's investigation request, held proposed fixes and traced both cases through actual
+registered schemas, saved events, canonical reads and final provider projection. Frozen pure
+probes reproduce analogous cross-field/source/accounting diagnostics. A 22.309-second guarded
+read-only replay proves all 262 Testnet entries were budget-excluded and the unchanged fullnode
+row resolves after lookup. Audit's prior witnesses used preloaded/identity-selected owners and
+programmatically valid Goal IDs; preservation/parity did not prove this route's usability.
+No further runtime/test/gate/model/company change during analysis. Preserved all original/paused
+scopes and frozen controls. After compact custody/read inputs were saved, retired only the owned
+failed copy with exact OID, zero clients and final absence; all original runs remain paused.
+See the implementation and live-investigation reports. Current/Journey/Learnings changed; no
+additional architecture decision or agreed feature deferral required a Decision/TODO edit.
+
+
+## 2026-10-27 — Restore short choices in native independent Goal review
+
+A side-conversation inspection found that the prior R# implementation and publication/recovery
+witness had been retired in consolidation without retaining the reviewer-facing short-ID behavior.
+Restored the historical mapper with narrow Goal mapping and wired actual MCP decode/display,
+initial/dynamic context and explicit Search references. Preserved canonical callbacks/receipts,
+main reference/State changes, source prose and all old data/frozen/budget/pause boundaries.
+
+Executed native short-choice, current/stale binding, Search/read/correction and canonical app
+publication/lost-acknowledgement/cold replay proofs. Removal/bypass mutation witnesses protect the
+new non-removable consolidation obligation. Preserved101 distinct scoped passing nodes across
+overlapping receipts; scoped new-code types/lint pass. The global gate initially had two unmapped main-work requirements; after that chat completed its
+mappings, final consolidation-check passes35 guarantees. No fresh model/production qualification, paid/API call,
+data copy or original-data write. Added the focused report/plan; Current/Learnings/Decisions and
+AGENTS record scope and the retirement guardrail. No new agreed feature deferral needs a TODO edit.
+
+
+## 2026-10-27 — Complete reference/lookup handoffs with native correction, publication and recovery
+
+Implemented current reference/row binding before dependent read/quote/basis semantics and precise
+source/Person accounting; preserved known-readable basis versus body delivery. Integrated incoming
+Goal-only R# mapping from existing October1 machinery after a separate current-source audit; native
+prompt/tool/Search/correction remain short while callbacks/receipts stay canonical.
+
+Derived explicit State read intent from existing durable lookup data, selected one bounded slice,
+and preserved truthful coverage through author and native correction. A saturated global budget
+cannot hide the requested owner; empty/nonempty/legacy orientation remain distinct. Selection reuse
+has exact candidate/source/metadata keys and fresh authorization; writer policy/budgets unchanged.
+
+The178-node combined affected-path Make gate passes with no source drift, alongside actual four
+author/correction ×ordinary/rollback publication and provider-forbidden recovery/replay witnesses.
+Old State/Goal/binding rows and exact new source support survive. Real saved262-entry State selects
+the actual alert entry within7,989 characters. The first empty-environment Make failure and all
+component/fixture failures remain receipts; qualified rerun uses the existing configured virtualenv.
+All35 non-removable obligations remain, with the original32 rows exact. Original/paused data and
+6,593 frozen controls match. No new model/company call, full copy, frozen promotion or resumption.
+Current/Journey/Decisions/Learnings and scoped plan/report updated; no feature deferral requires an
+empty TODO edit. Full evidence/limits: reports/reference-state-handoff-20261028.md.
+
+
+## 2026-10-27 — Designed a small fail-fast assimilation campaign instead of another Alpen live run
+
+Mapped the current importer, batching/leases, identity, retrieval/sections, material/reference
+delivery, State selection, actual tool schemas, draft/review/correction, inquiry, publication,
+authority, recovery, resource accounting and fifth-batch Learning handoff. Designed cheap mixed-
+state/mutation coverage plus six autonomous live episodes with frozen source-based oracles.
+A two-case smoke precedes breadth; stop at the first failure, reuse captured checkpoints for
+fault testing, and count all physical native actors at the durable transport. Old deliberate-only
+canary scripts are not assumed to qualify current atomic-native author/reviewer paths.
+
+The design specifies one small synthetic company, proposed16-contact maximum, replay/provenance/
+cleanup receipts and affected-path retesting. No runtime/test implementation, live/model/company
+call, application test, full copy, data/budget/pause/frozen change or unattended automation.
+Current/Journey and the design plan changed; no architecture decision, new empirical lesson or
+agreed feature deferral required empty Decision/Learnings/TODO edits.
+
+## 2026-10-27 — Subject discovery qualification and finite Alpen closeout
+
+Reused existing native lookup/State/identity/evidence/recovery paths; corrected their delivered
+subject/State affordances and current correction routing, with native-author versioning. Focused
+provider-free gates pass. Six independent live cases complete publication and fresh-process replay;
+L6's strict zero-amendment failure remains recorded separately from its valid no-repair workflow.
+
+The isolated Alpen batch publishes once with no amendments or paid repairs and exact replay.
+Independent source adjudication is11/12; June17 recovery remains a learned-State omission. The
+real0/262 selected-State result and87.7s staging are explicit limits, not passing scale/performance
+claims. Saved bounded source/model/tool/canonical custody; closed fresh allowances and retired both
+owned copies with exact identity, zero clients and final absence. Original data/holds/budgets/
+pauses and frozen runtime checks pass. Updated plan/report/current context, decisions and reusable
+lesson; TODO unchanged because there is no agreed postponement. No additional production run or
+Learning-research qualification was attempted.
+
+## 2026-10-28 — Investigated801-second Alpen operation without another model run
+
+Partitioned actual saved contact/tool/publication boundaries and reread the original V47 receipt.
+Verified current preparation/lexical/stage implementation preservation and working unchanged reuse.
+Proved a historical-read ordering mismatch with exact source sequence custody and a server-read-only
+native acquisition witness: unchanged old rows plus an earlier source break tuple-prefix reuse and
+rebuild State. Saved review digest selects an extra preview despite an unchanged proposal and no
+gaps; all authored fields retain exact values through final saved projection. Located the combined
+new-identity/reviewer-read/publication gate blind spot and recorded the smallest repair direction.
+
+No product, test, gate, schema, config, authority, pause or budget changes. Source/paused row scopes
+and8,755 frozen/control/receipt files match previous recorded closeout. No models/company APIs,
+new copies or writer replay. New plan/report/diagnostics, current context and reusable lesson only;
+Decisions/TODO unchanged because no implementation or postponement was agreed. The failed retired-
+snapshot/new-source diagnostic attempts remain preserved; exact live writer-phase allocation and
+sub45s complete-operation performance are not claimed.
+
+## 2026-10-28 — Repair native read, identity and publication work using existing preparation
+
+Replaced acquired-source prefix assumptions with unchanged-member checks and exact fresh delivery
+order. Reviewer originals use the existing durable acquisition ledger and fresh source authority,
+without forcing another writer preview. Pure fresh empty identity creation reuses discovery only
+after the actual registry watermark, same transaction, old State/metadata/support and governing
+recipe checks; routing and history refresh. Existing loaded-owner reads reuse; new roots rebuild.
+Completed replay reauthorizes all acquired originals. No new cache/service/ledger/schema/policy.
+
+The composed native new-identity/older-reads/correction/review/publication/two-replay witness passes
+with two cold builds instead of five. Its removal control completes but detects24 builds. Existing
+flows and freshness/authority/rollback guards remain;36 consolidation obligations pass. The scoped
+fast-fail run exposed an obsolete one-build expectation; replaced it with stricter zero-build and
+zero-discovery admissions, preserving canonical/replay assertions and the failed receipt.
+
+Read-only Alpen acquisition sequence improves43.282→26.267s and older-source acquisition
+19.161→1.815s, with exact final/fresh output; after preserved independent source changes the same
+sequence records31.964s and older read2.111s, again matching fresh. This is not a full new live-model batch or complete45s
+host-work qualification. Concurrent source-context edits discovered at closeout are preserved and
+have a separate affected integration check, without transferring old whole-file proof blindly.
+Original and paused rows plus8,755 frozen/control files match; no model/company call, new full
+copy, budget/pause edit, frozen promotion or run resumption. Current/Journey/Decisions/Learnings and
+plan/report updated; no agreed deferral requires a TODO change. See the native-latency core report
+for source custody, retained failed attempts, exact gates and remaining semantic/performance gaps.
+
+## 2026-10-28 — Finite live gate stops at reviewer Search scope growth
+
+After the side chat finished, froze the combined current candidate and passed consolidation plus
+16 native composed/creation nodes with source hashes stable. Five real-model cases pass explicit
+source adjudication, publication/preservation and cold replay without amendments or repairs.
+L6 completes author/reviewer submissions but Search expands State; final admission requires an
+additional author review of two previously unseen Kiln A facts. The two-contact cap blocks that
+correction. Preserved exact draft/Search/review/feedback/usage; all ten L6 canonical table snapshots
+remain unchanged. Overall failure stays visible despite its submission-only first-attempt flag.
+
+Stopped paid qualification before conditional Alpen; no full copy or original continuation.
+Closed fresh allowances, retired the sole owned synthetic database with exact OID/no clients/final
+absence, and verified original/paused rows,10,071 run files,14 accounting files and9,468 existing
+frozen/control files. Current/Journey/Learnings and scoped plan/report changed; no runtime or policy
+change means no Decision entry, and no agreed deferral requires a TODO entry. Full Alpen/latency/
+Learning and successful L6 publication remain unqualified; see the integrated-native live report.
+
+## 2026-10-28 — Review impact follows the proposed changes
+
+Compared actual saved L6 proposal and two newly selected Kiln A date accounts: neither changes
+Mill B feasibility, assignment or dispatch. Replaced the shared native blanket unseen-State guard
+with existing typed write/Goal/inquiry/alias dependency scope, retaining required/affected/unknown
+review and rights. Exact failed Search, interruption/recovery and mutation sensitivity are executable;
+118 affected checks,8 overlapping final checks and37 preservation obligations pass. Fresh targeted
+L6 publishes first try in103.641s and cold-replays with no provider. Broad gate stopped separately
+at L3's disputed existing Goal reference role; no paid retry or Alpen/learning followed. All original
+preservation checks match; both owned small databases retired with custody and catalog proof.
+See [full closeout and limits](../reports/native-review-impact-20261028.md).
+
+## 2026-10-28 — Investigated stopped Alpen1240 through actual saved boundaries
+
+Parallel read-only trace separates994.2s attempt into375.1s observed non-model and619.1s model/
+transport intervals. No timeout or published new State/Goals: the fourth review was human-stopped.
+Found archive-facing native Goal pages and missing reviewer lookup, conditional author versus
+mandatory admission prerequisite, deliberate late historical-role reconstruction, and expensive
+whole-context invalidation. Authorized existing GoalStore query finds the hidden relevant active
+VK Goal in0.153s with the actual snapshot/principal. One measured cold State context33.47s executes
+1,044 SQL calls; identical reuse0.65s proves the existing cache survives. The old hot paths and101
+active files match frozen/current source. Reports/tests qualified narrower sequences, not this
+complete real-volume interaction. Proposed surgical existing-machinery fixes and decisive gates;
+no source changes, writers, paid calls or resumption. Current/report updated; decisions/TODO unchanged
+because no new behavior or deferral has been accepted. [Full analysis](../reports/alpen-live-root-cause-20261028.md).
+
+## 2026-10-28 — Removed mandatory Goal LLM review for production cost
+
+Latest user instruction supersedes the October13 independent core-review requirement. Removed
+runner/provider/MCP stage and associated minimum contacts; retained author context/source guards,
+canonical validation, atomicity and current-rights replay. New v34 semantics preserve completed
+old receipts and refuse pending reinterpretation;13 known legacy shapes batch into one lookup.
+Actual native one-author publication/correction/fault/cold-replay checks pass on stable source,
+with historical/lifecycle/private/identity/source assertions explicitly retained and semantic-
+review transport assertions deliberately retired.38 consolidation obligations pass. No paid calls,
+original data/frozen/budget/pause changes, full copy or Alpen resumption. Updated Current/Decision/
+Learning; TODO unchanged. [Closeout and remaining semantic/performance limits](../reports/remove-core-goal-reviewer-20261028.md).
+
+## 2026-10-28 — Close the author-only navigation and computational-work repair
+
+Closed typed Goal filter issuance/continuation/current-right/recovery, exact read prerequisite
+navigation, batched per-Goal authority, raw context/nomination scope extension and preview duplicate
+preparation/persistence. A real database plan exposed the remaining40×7,727 rank workload after a
+124-query reduction failed to improve latency. Independent review found a pre-/post-visibility
+shortlist-slot mismatch; a new regression preserves raw slots. Actual native scale testing found
+an unrelated5-second SDK deadline; the helper now follows the already issued tool deadline.
+
+Retained all38 consolidation IDs and explicitly mapped changed assertions/default fixture helpers,
+adding one39th obligation. Provider-free native success/correction/publication/replay, current ACL/
+rollback/mutation controls and exact read-only real-State parity are recorded separately from live
+quality and production latency. No new schema/store/flag, model call, full data copy or paused-run
+continuation. Removed duplicate applied-source reloads and discarded preview recovery snapshots;
+real Goal-only admission/writers remain necessary after rollback. Existing historical receipts and
+all protected data/budgets/pauses remain. See [closeout](../reports/assimilation-context-core-20261028.md).
+
+## 2026-10-28 — Real author-only batch1240 trial exposes finalization and full-host failures
+
+Executed one authorized real-model contact on a new isolated copy and current-byte candidate,
+with original/stopped/frozen/budget/pause custody. Native admission rejected one Evidence reference;
+the author corrected it in the same conversation and received settled:true. Its final digest
+matches that receipt exactly, yet the host refresh/recheck rejects it. Publication never starts;
+completed replay is not attempted on retryable work. Recorded498.131s total/264.361s non-LLM host,
+with startup alone59.457s; the whole45s gate fails. Preserved source, draft, model/tool, canonical,
+timing and failure receipts, closed the fresh allowance, and retired only the owned diagnostic copy.
+No code fix or further provider call was made. See [qualification](../reports/alpen-author-only-live-20261028.md).
+
+## 2026-10-28 — Digest/read and latency investigation closeout
+
+Reproduced the exact accepted digest without a model; reconciled all ten tools and isolated the
+late original read as the only digest-input change. Profiled actual recorded native decisions,
+proved a scope-first SQL counterfactual with unchanged authority/results, and identified lookup
+accounting, mixed-action and cheap-validation gaps in the prior gates. Preserved failed diagnostic
+attempts and exact canonical trigger ordering. Protected data/frozen/budgets match; the sole new
+copy is retired. No runtime fix, paid call, worker resumption or production claim. Full evidence:
+[causal report](../reports/alpen-digest-latency-investigation-20261028.md).
+
+## 2026-10-28 — Single-admission implementation closeout
+
+Removed atomic writer rehearsals, deliberate rollback, rehearsal roots/persistence switches and
+shadow digest refresh. Integrated host-owned R# choices/current-candidate edits/done:true with
+content identity, scoped identity-reference SQL and exact bootstrap/mixed-identity State reuse.
+229 unique affected checks pass;41 obligations preserve all40 prior guarantees with explicit
+assertion mappings. Primary native scale completes publication/two replays in11.568s/4,899 SQL;
+542 source/helper/test fingerprints stay exact during that proof. Protected data/frozen/budgets
+match. No model/company call, new Alpen copy/resume or allowance. Actual Alpen45s/live quality
+remain unqualified. [Report](../reports/assimilation-single-admission-20261028.md).
+
+## 2026-10-28 — Real single-admission Alpen1240 qualification
+
+One fresh isolated real-model contact corrected a staging-tool argument refusal by resubmission,
+then published14 State-entry versions and3 Goal versions. Accepted staging took1.878/1.677s and
+one actual publication17.741s. Fresh-process server-read-only replay passes with zero model calls
+and no canonical/history changes. No live canonical rejection/second-contact correction occurred.
+Total309.534s includes130.823s non-LLM: the complete45s target fails despite cheap staging.
+Protected97 table scopes,10071 run files,14 accounting files and3370 frozen/qualification files
+match; Alpen stays paused and company APIs disabled. Closed fresh allowance, preserved compact
+source/model/canonical receipts, retired only the owned copy after exact-OID/zero-client checks.
+No runtime repair or paid retry. Updated Current and plan/report; no new decision or agreed deferral.
+[Qualification and remaining limits](../reports/alpen-single-admission-live-20261028.md).
+
+## 2026-10-28 — Investigated remaining130.8-second host cost through actual read boundaries
+
+Reconciled earlier41.577s tool-only/77.521s complete observed host accounting and matched initial
+20.563/20.411s preparation. Replayed14 saved accepted native calls with exact initial prompt,
+both settled stages and zero model transports; all35 advances reuse yet execute6512 SQL. Actual State
+plan ranks40×7727 candidates;36 whole-tenant stamps and578 identity-family queries expose work
+inside nominal reuse. Isolated history/routing CPU, ruled out a64MB/JIT shortcut and measured
+existing exact snapshot packing at0.652s. Saved writer timestamps bound final State/Goal writes
+and completion to~0.512s after the write stamp. Remaining prewrite statement shares are explicit.
+Preserved helper failures (CLI versus frozen S# order, typed filter arrays, import/column/optional
+field assumptions); corrected native replay uses frozen batch order and exact prompt parity.
+Fresh stopped-source/frozen/accounting checks pass. No runtime change, model/company call, new
+copy, budget change or paused-worker resume. Updated Current/Journey/Learning and plan/report;
+no decision or agreed deferral. [Full causal accounting](../reports/alpen-host-latency-investigation-20261028.md).
+
+## 2026-10-28 — Simplified scoring, retention and history reads with parallel ownership
+
+Separated existing pure scores from packing, reused the full raw State projection within one
+retention operation, and removed current-head hydration that history immediately discarded.
+Independent review caught a compacted-repair-view handoff pitfall; a full-turn equality and
+negative control preserve frozen sibling Evidence. No cross-operation cache or new policy.
+101 unique scoped nodes and42 obligations pass; deliberate duplicate scoring still publishes/
+replays but the strengthened work gate rejects it. Two obsolete witness assumptions are mapped
+without losing semantic/current-rights/replay checks, with old failures retained.
+Sequential stopped-source read/stage comparison106.422→90.607s preserves all43 prompt/native
+packets exactly.45s remains open; no paid trial or actual-Alpen writer follows. Fresh25 source
+scopes and4126 unique frozen/receipt/accounting files match; no test databases remain. Updated
+Current/Journey/Learning and plan/report; no new behavioral decision or explicit deferral.
+[Proof and remaining work](../reports/assimilation-read-work-simplification-20261028.md).
+
+## 2026-10-30 — Prove operational Learning handoffs with independent source and cost oracles
+
+Parallel source/reference, schema/accounting and native composition lanes implement the mapped
+laws using existing preparation, canonical identity, read progress, schema delivery, accounting
+and writer/replay owners. Current Nextv14 prioritizes established Goal support; fully read
+immutable originals cross Gap→Next through fresh current bindings without compulsory rediscovery.
+Unchanged publication contracts stop repeating; changed/fresh-session contracts still arrive.
+Actual token charges remain exact and separate from host-local context-work diagnostics.
+
+Focused proofs pass12 resource cases,11 final reference cases and2 full native Learning/capability/Gap/
+immediate Next cases. The latter preserve3 known sources under13 optional capability sources,
+publish after expected correction and fresh-process cold replay143 scopes with0providers/writes.
+Restoring the old reader or optional-first source order fails the corresponding new witness.
+Actual read-only Alpen preparation delivers all3 required sources in5.818s under unchanged10/60k;
+this is not a complete pass latency proof. All53 guarantee IDs/350 prior mappings remain.
+
+The matched1682-file candidate passes285 integrated tests/445.81s;10238 protected files have0drift.
+Separate source/older-file/paused-data comparisons match25 source scopes,14195 older files and
+4pausedDB/97table scopes. Final7-module typing/scoped Ruff pass;8 whole-runtime lint diagnostics
+exactly match before-bytes, with0new diagnostics.
+Independent review also exposes repeated authorization of every prior read for each new source
+page. The later scoped page/used-support replacement passes2 red→green work-count cases and all11
+reference controls, then62 affected native/publication/recovery/cold cases/209.90s with0failures/
+skips. Final candidate comparison isolates only the provider, append-only reference module and
+reviewed manifest changes; no unexecuted full-gate claim is transferred.
+Final custody matches1682 candidate files, confirms62 fixture names/prefix absent and retains
+original/failed-copy OIDs with0clients; available space is10.04GiB. Existing failed copies keep
+their recorded current use/retirement gates under the unchanged-data constraint.
+Full canonical dependency admission remains necessary. No paid/company
+calls, full Alpen copy, original resume, allowance/schema/frontend change or new framework.
+Current/plan/report/Decisions/Learnings and historical-reader cleanup ownership are updated.
+Actual2M model completion, live quality, hard in-flight limits and oversized required-source sets
+remain explicit gaps. [Requirements, proof and lifecycle](../reports/learning-invariant-hardening-20261030.md).
+
+
+## 2026-10-30 — Qualify the hardened full Alpen native Learning pass with one real contact
+
+Freeze the matched final runtime, preserve source/paused/old-call scopes, create independent
+copy OID602072495, then execute the unchanged64-entry/one-question gpt-6-sol/high native contact.
+Capability/Gap/Next publish first-submission; Learning no_candidate settlement corrects invalid
+review keys once. Two source-lead original references are rejected by the direct reader. Preserve
+exact field feedback/reference paths rather than repair the runtime or dispatch another contact.
+
+Actual3,666,855input exceeds2M after345.68s. Acknowledged recovery cannot conceal failed driver
+accounting. Strict canonical readback proves prior knowledge membership, actual queued Goal
+refresh and exact shared completed-Learning input. Fresh-process provider-forbidden cold replay
+passes143 unchanged scopes/1846 statements/one lock/0writes. Source25/paused97 scopes and old
+file guards match; current1682qualified files/frozenmanifest0drift. Close fresh allowance with
+one known charge; retain newcopy for named cheap failure reproduction/retirement gate. No old
+budget/data/pause, API/worker or appsource change. Update Current/plan/report/Learnings/custodyTODO;
+no decision change. [Detailed proof and limits](../reports/alpen-learning-full-live-20261030-02.md).
+
+
+## 2026-10-30 — Trace the Blockscout underclaim and weak program through saved semantic boundaries
+
+Read the exact live material, authoring, current/frozen code and prior partial-program decisions.
+S78 contains the later exposure report before publication and remains the actual cited canonical
+version. Definition/unknown weakness originates in authored content; the writer retains it. Pure
+actual/corrected/contradictory/unissued-reference probes isolate the meaning gap without publishing
+anything. Current prompts already contain chronology/function rules; selected person-review and
+single-slot framing are contributors, not proved behavioral causes or mandatory publication.
+
+Identify asymmetric oracle coverage: mechanics fixtures Describe/Report work; source-based programs
+are preauthored; SDK/name/replay assertions do not grade this actual omitted positive outcome.
+The default runner has an interaction sink, but the paid custom AskCalls runner does not forward
+it. Thus server exposure is proved and exact final model viewport remains unproved; no invented
+truncation/attention cause. Preserve partial/unknown semantics and the prior valid source-based
+fixtures. Add diagnostic artifacts/report and update Current/Learnings; no implementation decision,
+new deferral, data/copy/SQL/model/API/worker/budget/pause change. Existing copy retention remains.
+[Detailed root-cause record](../reports/learning-blockscout-semantic-root-causes-20261030.md).
+
+
+## 2026-10-30 — Implement semantic authoring and native Blockscout publication qualification
+
+Clarify existing function/episode/grounding fields and original-author reconciliation guidance;
+current prompt v72 retains durable protocol v50. Forward AskCalls' existing public interaction
+sink. No reviewer, generic language validator, additional model call, schema shape, migration or
+original-record repair. Preserve reported public exposure separately from functional validation
+and causal/accepted handoff completion; keep genuine reporting functions and partial programs.
+
+Add exact saved-State/bad-output facts and independent case-specific meaning checks. Prove the
+actual SDK contract, unissued-reference feedback with zero partial rows, explicit correction,
+canonical publication, ordinary settlement and fresh-process replay with143 unchanged scopes and
+zero writes/providers.109 affected tests pass; strengthen three demonstrated oracle blind spots
+(denied report, attribution, valid paraphrase), then final16 semantic/native/transport cases pass.
+Retain all379 prior consolidation witnesses and every old test. Scoped lint/typing and static
+architecture/contracts pass. Record failed fixture/command attempts rather than deleting them.
+
+No paid/model/company calls, Alpen resumption, full-data copy, original/frozen/budget/pause change.
+Final read-only preservation and catalog receipts delimit protection; tiny owned fixtures retire.
+Update Current/plan/report/Learnings/Decisions; no new deferral or compatibility lifecycle warrants
+TODO edits. Autonomous semantic improvement, zero future repair,2M target and full production
+operation remain unproved. [Proof and lifecycle](../reports/learning-semantic-contract-20261030.md).
+
+
+## 2026-10-30 — Replace model bookkeeping with issued host selections
+
+Continue from the verified current Alpen branch and selected dirty Learning layer, after the saved
+1242 amendment changed the wrong State answer and the diagnosis-assisted contact added a substitute
+while leaving the original wrong entry active. Capture complete source provenance before fixing
+all seven reported interface duties in existing owners. Parallelize the independent areas at the
+human's request; retain canonical authority, budgets, historical readers and all53 incoming gates.
+
+Reproduce and repair pagination/dependency order, sibling omission, command/wait identities, reader
+cursors, Next binding metadata and mention counting. Native expected-mistake tests expose additional
+connected failures: repeated exact question forgets an issued owner; opaque-read errors lose useful
+feedback; reordered explicit corrections falsely implicate siblings; a fresh corrector treats
+undelivered State as already delivered; current terminal/nested/global guidance still requests old
+bookkeeping; catalog-visible unselected State is acknowledged before the eventual writer rejects it.
+Use minimal pure/projection repairs, then prove explicit correction, publication and cold recovery.
+
+The final focused53-case gate passes with the54-obligation static check; affected existing native
+regressions retain substantive assertions. Baseline probes isolate stale subject/catalog fixture
+preconditions before deliberate fixture repairs; changed phase/full-operation work is recorded,
+not relabeled unchanged latency. Keep script/component/native/live/production proof distinct.
+Preserve newer independent Learning full-pass/Blockscout failure records without runtime conflicts.
+Retire only this chat's completed failed copy OID601372387 after preserving compact exact receipts,
+zero-client/OID checks and final absence. Original runs/pauses/frozen evidence stay.
+
+Current/Journey/Decisions/Learnings, the plan/report, public snapshot, manifest and focused gate
+change. TODO carries the incoming other-chat custody update; no new deferral is agreed here.
+[Proof and limitations](../reports/host-owned-model-interfaces-20261030.md).
+
+Concurrent handoff reconciliation preserves the completed Learning semantic/capture implementation
+in every overlapping executable hunk, all five test/helper/fixture inputs, new plan/report and
+latest records. All nine incoming semantic/capture witnesses retain their assertions; only the
+native fixture omits authored command_id under the new host wire. Combined host53 and incoming16
+checks pass; schema union adds description metadata without changing types/defaults/requiredness.
+Promptv73 records both independently chosen v72 changes. The canonical branch is prepared through
+a separate Git index; active Learning source/branch/HEAD/index stay unchanged. No source-only
+109-case result is silently promoted to the combined candidate.
+
+## 2026-10-30 — Consolidate main, model-host and Continue Alpen versions
+
+Inventory exact revisions/dirty provenance and independent behavior before applying changes.
+Verify all3407 captured main files, with no later selected runtime/test/script/API drift from the
+Continue Alpen handoff. Three-way apply model-host d387ed2 against shared incoming0822a1a onto
+Continue Alpen df4eb7d; resolve15 overlaps by existing ownership. Preserve scoped choices, normalized
+identity, graph ordering and recovery instead of weaker duplicate implementations. Retain main
+semantic guidance/oracle/capture, union55 obligations/439 witnesses, and explicitly map obsolete
+actor/digest/cursor assertions to retained v5 controls. Preserve original receipts and source refs.
+
+The composed gate finds canonical/native capability-schema mismatch before any paid run; one
+projection repairs preparation, strict admission and changed-contract delivery together. Structured
+Work arguments retain the dispatcher-owned invalid-arguments path, failed-action choices and durable
+uncertain-write identity. Distinct promptv74/Nextv16 record the union; no stored schema/migration,
+frontend, company policy, budget or pause change. Exact executed proof and remaining live/scale gaps
+are recorded in the consolidation report. TODO is unchanged: no new postponement is authorized.
+
+
+## 2026-10-30 — Qualify the consolidated real-model Alpen Learning path
+
+Freeze the matched consolidated backend (promptv74/Nextv16/storedv51/nativeauthorv5), reuse304
+executed native cases and create independent copy OID603636111. One normal64-transition shared
+real-model contact publishes the RDS/handoff capability, ordinary no_candidate result and both
+SRE Goal callbacks on their first submissions, with no publication correction/extra repair
+contact. Known public Blockscout/Checkpoints progress survives alongside specific unknowns; direct
+source comparison verifies the actual operating work. Capture all32 public completed tool items.
+
+Two attempts at one source lead meet exhausted acquisition allowance and remain explicit gaps.
+Native Goal readback uses the same sealed completed-Learning input and actual oldest queued
+refresh. Fresh-process cold replay proves exact results/versions and143 unchanged scopes with
+2074 statements/one lock/0providers/writes. The finite semantic regex witness rejects two valid
+wording variants; record direct-review proof separately from automated acceptance.
+
+Actual3,012,198input exceeds unchanged2M;436.42s is below600s. Driver/canonical qualification stay
+failed despite acknowledged native success. Close the one known fresh charge; no paid retry or
+code/budget repair. Source25/paused97 scopes,14,195 older/12,019 protected files and1773 current/
+1774 new frozen files match. Preserve compact receipts; retire only this completed owned copy
+under standing current-use cleanup, exactOID/no backends/final absence, without rewriting failed
+canonical status. Recheck original OIDs/eight critical paused scopes. Concurrent other storage
+changes are recorded separately; no earlier copy was dropped by this task.
+
+Update Current/plan/report/Learnings. No new architecture decision, cleanup deferral, application
+change, original resume, company API or allowance increase. [Executed proof and limits](../reports/alpen-learning-full-live-20261030-03.md).
+
+
+## 2026-10-30 — Investigate the3M overrun without another model run
+
+Account all32 saved public operations and every1,194,348 observed delivered byte. Replay the actual
+frozen ConversationBudget: every final counter matches, repeat terminal usage charges once, and
+removing capture events changes no accounting. First refusal is the sole terminal token report,
+after all first-attempt publications. Separate cached input, new transport bytes, context-work,
+physical contacts and unknown internal inference count.
+
+Reconstruct the entire Goal delta sequence with the existing owner: six full refresh replies
+399,916→24,223 bytes at equal visible context/catalog state; three clock-only restores and no
+normal-schema/text-echo regression. Match Learning11/12 originals to Goal17/16: same complete bodies
+but new Goal read cards start unread. Exercise the existing read_view closure with supplied saved
+receipts; preserve fresh denial and wrong-canonical-ID controls. This is component/source proof,
+not a changed native workflow or measured backend token saving. Inspect historical unification,
+restore and overrun-test decisions instead of attributing the failure to a missing merge.
+
+Propose bounded model working-context lifetime through existing completed-input/Goal-only paths,
+ordinary delta use, canonical read-knowledge handoff and a composed cost gate. Adopt no policy or
+runtime change and make no2M guarantee from proxy bytes. Preserve concurrent Assimilation edits;
+append this audit pointer instead of overwriting current-position work. Add report/probes and
+reusable Learnings; Decisions/TODO unchanged because no implementation decision or explicit work
+postponement occurred. No provider/company calls, company DB connection, copy, old budget/pause/data
+write or original continuation. [Detailed evidence and proof limits](../reports/learning-token-overrun-root-causes-20261030-03.md).
+
+
+## 2026-10-30 — Specify Learning context handoff before changing runtime
+
+User requests systematic design with real scenarios. Inspect actual provider/Goal/scientific-loop
+and budget boundaries and saved Alpen records. The earlier brief proposal omitted authorization
+reference vs research content, terminal-only authored coverage, local prose labels and fresh-model
+read semantics. Specify exact handoff, shared limits, permission/version changes, overflow, crash
+and recovery outcomes; plan native success/correction controls before another paid qualification.
+Pure saved-data probe using the frozen native envelope passes:4,094B account,64,699-character
+Goal packet with actual capability and unknowns. This does not prove new SQL authorization, native
+publication, split-contact accounting, replay or2M tokens. No runtime implemented; no company/DB or
+model calls, original/frozen/budget/pause changes. Current and this journey append updated; reusable
+lesson appended. No architectural decision adopted, TODO resumed/completed or new agreed deferral,
+so decisions/TODO unchanged. [Design](../plans/learning-context-cost-hardening-20261030.md).
+
+
+## 2026-10-30 — Implement ordinary Goal changes and explicit full restore
+
+Follow the narrowed user authorization: keep existing ReconciliationDelta, replace refresh with
+explicit view=changes|restore, default changes, and clarify that status/time/Search/submit updates
+do not require restore. Migrate23 active test calls, preserving prior assertions and all source,
+version, fit, correction, publication and recovery boundaries. Reviewed consolidation gate passes.
+Native core3, affected22 and current combined1 pass. Native correction → publication → separate
+process cold replay proves143 unchanged scopes/zero providers or SQL writes in success and an
+injected Next-delivery-failure case. One older two-question outcome fixture still lacks
+capability_writes; identical failure with baseline reader/registration methods proves this change
+did not cause it, but its deeper cause remains open. No unrelated repair/test weakening.
+All11 recorded empty test DBs retired;1,786 protected frozen/accounting/saved files unchanged.
+Update Current/plan/report and this journey; Decisions records the read contract, Learnings the
+restore/update distinction, TODO the explicit conversation-split deferral. No migrations, frontend,
+new service, paid/company call, original-data/frozen/budget/pause changes. No live token/semantic
+reliability claim. [Executed proof and remaining gaps](../reports/goal-read-deltas-20261030.md).
+
+
+## 2026-10-30 — Run full real-model Alpen Learning after explicit Goal restore
+
+Adapt the prior native qualification controller only for exclusive04 paths/IDs, pinned local
+CLI and exact current working-code provenance. Preserve normal64-transition/one-question frontier,
+one contact,2M/20MB/600s, company APIs off and original pauses. Real model chooses the fullnode
+intervention question, publishes a bounded mainnet0 coordination program, settles no_candidate
+and completes the real Gap/Next callbacks on first submissions. Both callbacks bind the same
+completed-Learning input. Cold replay matches143 scopes/1,916 statements/one lock/zero providers
+or writes. Wider semantic adequacy remains a separate assessment, not inferred from completion.
+
+Input3,453,612 exceeds2M;10 explicit restores persist despite the clearer contract. Preserve
+terminal accounting/driver failure and canonical false; no paid retry or repair.97 original/pause
+scopes and13,868 old files unchanged;1,777 new frozen sources exact. Retain28 compact receipts
+plus cold/canonical/quality content and retire only owned OID603953194 with exact identity/no
+backends/final absence; eight critical pause scopes/original OIDs recheck. No physical cleanup
+deferral. Update Current, this journey, reusable lesson and completed verification in TODO/plan;
+no new architectural/behavioral decision requires Decisions edits. Original runtime/data/old
+budgets/pauses unchanged. [Proof and remaining gaps](../reports/alpen-learning-full-live-20261030-04.md).
+
+
+## 2026-10-30 — Revert only the Goal read-interface experiment
+
+User says revert this after the real-model04 token failure. Verify all eight owned files against
+the qualified snapshot and prior HEAD, preserve the forward diff and reverse only those hunks.
+Restore the prior refresh flag/default deltas and matching tests/manifest. Preserve failed-run
+bundles, old/new frozen code, closed ledgers and all prior work. Concurrent edits arrive in
+Goal-grounding and a stage-preflight helper in the same provider file; preserve them and compare
+the actual Goal-reader bodies to prove the rollback remains exact. Three existing native cases
+pass correction/publication/cold replay and delta/full restore. Current consolidation gate flags
+unrelated concurrent grounding code/witness changes; record it without weakening checks or
+claiming a globally green tree. No paid/company call, original DB connection or pause change.
+Update Current, historical plan/report status, superseding Decision and TODO; Learnings already
+records the live cost limitation, so no redundant entry.
+[Rollback proof](../reports/goal-read-deltas-revert-20261030.md).
+
+
+## 2026-10-30 — Correct rollback misunderstanding and advance an actual persisted Learning cycle
+
+User clarifies next Learning cycle, not code rollback. Reinstate the owned Goal-view patch with
+targeted manifest merge, preserving concurrent system-contract work. Reuse frozen04 unchanged.
+Find preserved nine_live with a real completed0→64 cycle/four seeds/five caps; clone it rather than
+repeat a disposed qualification's first frontier or manufacture old records. Read old caps and
+strict stored JSON codecs before the single real contact; native frontier is64→128. Model selects
+David Seroy's partner/custody/integration path, creates two reported-action programs and a real
+inquiry, then saves both Goal results without publication correction. One issued-material read
+is rejected and recovered. Exact cold replay passes143 scopes/14,084 SQL/one lock/zero providers
+or writes. Prior cycle data retained; whole attempt-row hash difference is explained by existing
+migration100's added null review column, with all original fields explicitly equal.
+
+The contact times out at600s inside the final75.610s Next callback; Gap callback/Next preparation
+takes116.424s. Native Next commits after timeout;665.33s wall, no terminal token usage, one held
+unknown-input charge, no retry. Keep driver/canonical false and2M unverified. Original40 scopes/
+15,673 files and1,777 old frozen files unchanged. Retain the single isolated head OID604097669 at
+128/seven caps with no clients or scheduler for the named sequential-pilot/native-diagnosis
+consumer. No next cycle starts. Current, this Journey, lesson, decision correction and completed
+verification/retention TODO updated. Frozen/current full Makefile qualification is not claimed:
+its frozen package omits unrelated demo paths and concurrent current work is excluded.
+[Full result and remaining gaps](../reports/alpen-learning-next-live-20261030-05.md).
+
+
+## 2026-10-30 — Trace retained-head Goal callback latency without a new run
+
+Use unchanged frozen04 and exact retained OID604097669; forbid providers/subprocesses and enforce
+server-read-only plus the existing SQL replay guard. Serial native feedback/released-Next/read/
+compute/catalog probes and actual source-query plans reproduce the expensive chain. Existing
+shared memo works within a helper but is reset across Goal feedback, Gap reads and final Next
+readback. Source-page reuse occurs after corpus-wide identity discovery, once per offset.
+
+Next read29.230s/4,152 SQL drops diagnostically to11.743s/1,620 with one existing boundary; exact
+saved live typed result matches. Native compute before/after model yield costs28.012/28.425s.
+Catalog is empty/0.026s; two Learning references/four publication bases enter through provenance.
+Five real plans inspect26,351 rows to return1/7 with warm buffers. Explain the same-code next-cycle
+slowdown through persisted history and missed whole-operation work bounds, not an assumed merge.
+
+Preserve the first diagnostic EXPLAIN whitelist rejection, use fixed read-only EXPLAIN separately,
+and retain proof limits: no canonical write replay, optimized correction/recovery or45s claim.
+No new copy, API/model call, pause/budget/frozen edit or runtime/test change. All15,702 protected
+files match; head remains128/seven caps with no clients. Add only diagnostic artifacts/report/plan
+and meaningful Current/Journey/Learnings. No new decision is adopted and no agreed TODO is changed.
+[Proof and remaining gaps](../reports/goal-callback-latency-investigation-20261030.md).
+
+
+## 2026-10-30 — Systematic minute Assimilation repair on the consolidated branch
+
+Begin with architecture/runtime/contract/history inventories, then honor the human's narrower
+Assimilation depth. Independent owners reproduce boundary failures; root integrates actual SDK
+projection, complete canonical mechanical prechecks and final admission. Keep identity authority
+and final transaction admission separate from provisional validation. Reuse existing owners and
+remove duplicated partial validation; introduce no new store, schema, service or writer.
+
+Stop composed gates on each failure. Preserve exact semantic and authority assertions while
+mapping reduced callback counts and correcting nominal fixtures that never satisfied canonical
+contracts. The integration finds a new scope-order regression and a preexisting rebased request
+producer mismatch: fix the scope guard's order and native-only DTO issuance, not their controls.
+Actual existing-entry revision and fresh-worker no-model replay pass; all92 selected integration
+cases and the native reference/correction laws have passing receipts across reviewed source bytes.
+
+Keep original1242 held/1243 unstarted and closed real allowances. A named disposable copy is used
+only for scripted saved-choice1242 native recovery and independent source/owner/support/cold
+readback; all proof-wrapper errors, semantic receipts and exact cleanup remain in the versioned
+record. No real provider or new ordinal. [Proof, lifecycle and remaining gaps](../reports/system-contract-repair-20261030.md).
+
+
+### Same-data closeout — 2026-10-30
+
+One isolated saved1242 recovery completes canonical13State/1Goal/30routes and all-root read-only
+cold replay with zero real providers. Preserve three proof-wrapper assumptions/failures and their
+read-only completion receipts; do not reprocess the completed result. Independent source QA finds
+a second inherited same-author error in Mosaic. Trace it to an unimplemented native selected-
+State→unseen-original investigation path when Search is spent. Hold the proposed second actor
+rather than substitute private reviewer knowledge; no second copy or model call. At the human's
+fast-closeout request, preserve exact negative semantic custody, retire OID604501164 normally,
+verify original failed batch/session/pending routes and frozen receipts remain exact, and record
+the source-access repair as open, not completed or an agreed postponement.
+
+
+## 2026-10-30 — Repair Goal callback/source work with existing native owners
+
+Parallel Goal/source owners, a persisted-native gate owner and independent safety review implement
+only four existing runtime modules. Reuse existing capability authorization within synchronous
+read segments; end before yield/save, preserve post-save reauthorization, and avoid a redundant
+Gap read. Exact locator identity candidates precede full authority, authorized IDs avoid reverse
+lookup, and fresh per-locator page batches retain complete membership and fail-fast feedback.
+
+Native two-cycle correction/publication/cold succeeds; prior feedback explicitly names the first
+Learning run. The same-answer null-boundary mutation performs6 basis checks instead of2 and trips
+the work law. Core Make12cases and the added actual combined-MCP2variants pass as separate scoped
+partitions;24source checks overlap. Withdrawal after model/save and uncited source, stale Goal/
+Gap/current-historical handling, atomic rollback and journal recovery remain proven. Preserve the
+caught eager-page error, corrected host-owned-receipt fixture and unchanged frozen-baseline old
+repair-count assertion failure. No all-suite or universal semantic claim.
+
+Server-read-only same-head profiles return exact output: read29.230→6.073s, computation56.437→
+10.470s; matching-only visibility reduces real SQL545–682→7–134ms.143head fingerprints and15,702
+protected files match; source64/head128/seven caps/budgets/holds/pauses unchanged. No paid/company
+call, new Alpen copy, worker/scheduler, frozen edit or allowance change. Empty test DBs retire with
+OID/no-client/final-absence checks; the existing pilot head remains its current named consumer.
+
+The new non-removable gate preserves prior guarantees and deliberately maps changed runtime/
+native-fixture inputs. Independently incoming State-original provider changes are kept after exact
+prior-byte/Goal-AST review and combined-MCP proof. Current/Journey/Decisions/Learnings change;
+TODO stays meaningful because broader live/context-split work remains open. Complete45s, exact
+Gap atomic cost, real-model quality/token and production gates remain unqualified.
+[Requirements, proof, removed/retained work and lifecycle](../reports/goal-callback-source-repair-20261030.md).
+
+
+## 2026-10-30 — Open issued State originals, then prove the inherited attribution correction
+
+The user authorizes the exact source-access repair while retaining the consolidated branch and
+all new-batch pauses. Extend existing read_evidence with an issued-belief selector; reuse current
+full-support authority, prepared State, acquisition/recovery and context delivery. No DTO weakening,
+automatic all-history hydration, new store/schema, writer or Search allowance. Retain all incoming
+guarantees; add the59th source-reading law. Preserve fixture failures and correct their assumptions
+about server configuration, actual model exposure and stale entitlement snapshots.
+
+On one disposable copy of the unchanged held1242, actual native reads expose3 exact prior Mosaic
+originals. Only after matching original authors does the actor correct the inherited phrase. Both
+known attribution fixes and the required unaffected review publish normally with all13State/one
+Goal siblings/source lineage preserved. Independent all-row source QA and fresh-process readonly
+cold replay pass; runner20.121s/complete scripted21.798s,0realproviders. Preserve negativev1 and
+all quality/tool/canonical receipts. Retire newOID604771425 ordinarily; recheck exact original
+held batch/attempt/session/routes, frozen/current runtime equality and free space. No new original
+Alpen batch or paid call. [Proof and limits](../reports/assimilation-state-originals-20261030.md).
+
+
+## 2026-10-30 — Real 1242 completes mechanically; source QA stops 1243 and triggers investigation
+
+Run the exact held 1242 once on current qualified consolidated bytes, not the older bare commit.
+All 30 routes/13 State/one Goal publish. Full host 24.175s, complete elapsed 58.299s; one known
+553,270-input contact closes. Explicit wrong-entry native correction and fresh-process read-only
+cold replay succeed. Independent all-row/full-lineage review nevertheless finds four false
+speaker distinctions across three current answers plus an unsupported inherited concurrency
+phrase. Hold 1243 before dispatch; no repair, reprocessing or additional call.
+
+At the user's new analysis request, trace both full Testnet sources already carrying the same
+explicit author in the initial prompt, verbatim saved-draft publication, Mosaic's partial eight-
+of-nine read, current admission checks and the prior scripted actor's preselected corrections.
+Inspect the distinction between the three-source peer question and nine-source failure-pattern
+question rather than treating owner-level "Mosaic" coverage as equivalent. Original pauses,
+97 protected table scopes, source contents, old allowances and four frozen runtimes remain exact.
+Retain the existing head for this investigation/held handoff; no clone or runtime change.
+[Measured operation](../reports/alpen-live-1242-1243-consolidated-20261030-02.md) ·
+[Root cause and proof limits](../reports/assimilation-attribution-root-cause-20261030.md).
+
+## 2026-10-30 — Run next repaired Learning cycle, preserve completed research and Goal fault
+
+Freeze exact audited repaired candidate08, clone retained128 head once, no copy migrations or
+original resumes. Correct stale fixture authors at existing native choices/schema/cursor owners;
+retain assertion mappings and reuse302 exact-source successful cases with23 corrected-module
+passes/five Make retests. All paid work is one real contact with unchanged600s/2M bounds/APIs off.
+Native research advances192, publishes two composed security-audit capabilities and investigation
+on first submissions. Second Goal Search overflows full native snapshot before Gap/Next submission;
+abort/unknown usage stays held, no retry. Completed Learning and all nine caps cold replay read-only,
+old knowledge/operational rows and originals/frozen/pauses remain exact. Retain08 stopped for this
+missing native envelope/Goal proof; original05 stays paused at128. Current/Learnings/report record
+scoped proof and gap; no architecture/policy decision or new deferral agreement.
+[Proof and lifecycle](../reports/alpen-learning-next-live-20261030-08.md).
+
+## 2026-10-30 — Reconstruct Goal context overflow without a paid retry
+
+Read-only original preparation/journal reconstruction matches all saved request/turn/Search digests.
+Pure native callback replay matches29 prior tool results and the exact host failure; skip both
+restores and the same111,740-char full snapshot still exceeds100k while its53,758 delta fits.
+Fitting all three State leads to zero cannot shrink accumulated catalog/source/protocol overhead.
+Explicitly rule out stale render, whole-document loading, model answer error and forgotten merge.
+Audit411-State/single-Evidence and17-source/one-Search fixtures stressed the wrong growth dimension;
+128-char forced rejection did not prove normal-budget Search liveness. Preserve executable exact
+reproduction and scoped repair/gate direction; make no runtime change or paid call. Current and
+Learnings/report change; no architecture decision/deferral. Existing data/frozen/ledgers/pauses
+remain unchanged and retained head192 stays stopped. [Report](../reports/goal-context-overflow-root-cause-20261030.md).
+
+
+## 2026-10-30 — Correct known answers and preserve source-review rejection through recovery
+
+The user authorizes repairing current data on the held consolidated head, not another blind retry.
+Add a separate host-owned review obligation to existing checkpoint JSON; exact canonical candidate/
+context approval complements existing authority. Preserve it through source edits, last-settled,
+identity lifecycle, native/rebased restore and app candidate publication. No model approval tool.
+Actual native proof catches compact-versus-expanded approval mismatch; canonicalize both sides.
+
+37 current-source cases and60 retained guarantees pass, including native/SQL correction, rollback,
+provider-forbidden cold recovery and protected replay. Seven owned tiny fixtures retire/are absent.
+Actual registered MCP correction on the real maintenance conversation turn then publishes three
+new versions through canonical admission. Independent QA checks all14originals, four speaker fixes,
+unsupported-detail removal, full2/9/3support, owners, participants, predecessors and sibling sets.
+
+Preserve the qualification adapter/strict JSON/order failures and rejected off-transaction reuse.
+A terminal zero-effect inline-adapter preflight command is preserved, not reprocessed; successful
+manual-attribution-correction:20261030-02 uses the existing proper adapter with dispatch forbidden.
+Fresh public replay changes no data; protected State/source readback is server READ ONLY. Public
+journal startup still needs a writable connection, recorded as a limit rather than hidden.
+Original4DB/97scopes and6,321of6,322protected files match; sole head control update preserves old
+bytes/1243pause. No paid/API/embedding call, new batch, clone or branch. Retain only the current
+corrected head for that paused handoff. [Proof](../reports/assimilation-source-review-recovery-20261030.md).
+
+
+## 2026-10-30 — Run only authorized 1243; preserve latency and source-grounding failures
+
+Use the same consolidated working bytes after the separate canonical known-answer correction.
+Freeze717files/all341sources exact, run60-guarantee consolidation gate, verify exact corrected
+head and30pending/unclaimed routes, then dispatch one real CLI/model contact. All30routes,
+17State versions and twoGoals publish. Complete measured host54.518s exceeds retained45s;
+entry278.795s. Stop continuation with no retry,1244,copy,branch or runtime repair.
+
+Independent source review identifies an unsupported eventual Alpen-minting step in a new answer;
+root confirms its sole full original only establishes OL minting and Alpen waiting for burial.
+Preserve this new failed answer, the old1242negative and separate known-correction receipts.
+Fresh-process actual completed-batch replay is server READ ONLY with0providers/exact scoped
+roots. Preserve oldsource/history/allowance/frozen evidence and later pauses; update only held
+progress to the completed1243/paused1244 handoff after readback/replay. Existing head remains its
+current consumer, not an authorization to continue. Report/Current/TODO record the executed
+qualification; no new architectural choice or runtime-contract lifecycle is introduced.
+[Measured operation and gaps](../reports/alpen-live-1243-consolidated-20261030.md).
+
+
+## 2026-10-30 — Investigate fresh 1243 semantic expansion without another model call
+
+Trace full initialR78 source through firststage81, identity-only amend86, savedcandidate, compiled
+output and canonical statement. Source negation/wait becomes an unestablished eventual action;
+new question assumes that action. Exactcitation and unchanged bytes prove provenance, not its
+entailment. Actual checkpoint has no source_review finding; exactguard no-review branch returns
+no rejection. Compare with1242wrong inherited/proposed speaker distinctions and known-correction
+fixtures: durable correction of known errors does not prove fresh semantic discovery.
+
+Check eight current/frozen owners exact, all771savedoperation/pausefiles preserved,1244+held.
+NoDB/provider/externalcall, runtime/data/control change, branch or copy. Find actual initialR2
+origin of AugustVK comparison while preserving its June-only support gap. Do not claim model
+attention, question-before-answer causality, unseen thread meaning or external protocol truth.
+Add versioned trace/proof, plan/report and Current/Learnings. Decisions/TODO unchanged: no new
+architecture, deferral or retention consumer. [Findings and proof](../reports/alpen-1243-grounding-root-cause-20261030.md).
+
+
+## 2026-10-30 — Repair saved Goal aggregate overflow with existing continuation delivery
+
+Remove the hypothetical full-snapshot rejection from ordinary native Goal deltas. Reuse current
+scoped continuation choices for oversized changes/restore/feedback; commit only delivered fields
+and rows. Preserve original read completion, fresh metadata authorization and canonical admission.
+Exact original hydration executes acquisition once and reserves its whole nested response.
+
+Saved two-Search SDK replay retains3 State entries,37 originals and55 Objects; lossless restore
+pages reconstruct the same view.43 scoped cases pass, including citation correction, canonical
+Gap/Next publication and cold replay with0 providers/143 unchanged scopes. Preserve synthetic
+Next delivery-failure recovery, retries, permission withdrawal and interrupted delivery. Retain
+60 previous consolidation requirements and add the named pagination guarantee with reviewed
+assertion mappings. Scoped typing/lint/contracts pass; two unrelated pre-existing architecture
+imports still fail the broader check. Preserve failed receipts and qualification distinctions.
+
+No paid/API/embedding call, Alpen database write/copy/resume, frozen runtime/data/allowance/pause
+change. Protected file/ledger/frozen checks and exact fixture retirement are recorded. Current,
+Decisions and Learnings updated; TODO needs no new status change because this task agrees no new
+deferral or continuation. [Scope, proof and limitations](../reports/goal-context-pagination-20261030.md).
+
+
+## 2026-10-30 — Finish the crossing record instead of rejecting it
+
+Apply the user's explicit soft-page policy in the existing context packer only: append a whole
+record, stop on reaching/exceeding the target and continue after it. Preserve source/permission/
+version/admission/durable recovery owners and all overall allowances. Add80k+40k,140k-first,
+exact-boundary and actual SDK Unicode coverage. Replace strict byte assertions with an independent
+first-crossing invariant that rejects one extra record.47 scoped native cases and61 retained
+consolidation guarantees pass, including correction, publication and cold replay. Keep earlier
+strict-policy proofs as history. Current/Decision/Learnings updated; no meaningful TODO change.
+No paid/API call, Alpen write/copy/resume or frozen/data/budget/pause edit. Fixture retirement and
+protection receipts accompany the [proof](../reports/goal-context-record-boundary-20261030.md).
+
+
+## 2026-10-30 — Resume only1244; scoped source QA/host gate pass and later batches stay held
+
+Keep the consolidated working branch, concurrent Goalpagination changes and deferred sourcechecker.
+Resolve nativeFIFO's30old1240original aliases through explicit sameEvidence reassessment lineage;
+reproduce1241–43exact90prefix and select next30new sources without queue writes. Current61static/
+five shared-native variants pass; freeze342sources/718runtime files. Preserve transient concurrent
+witness rejection and two root file-only setup mistakes; all dispatch gates pass before modelspend.
+
+One gpt6sol/high contact publishes30routes/13State versions/oneGoal; explicit required EE-review
+feedback is corrected in-contact. Fullhost44.107s/completeentry269.971s; known1,399,706inputtokens
+close with0unknown/inflight. Independent61original QA passes new/revised content and finalEEkeep,
+with no new/worsened defect. Known1243minting/VK findings remain unchanged and overallbaseline
+unclean; no prior negative is rewritten. No extra automated checker, live retry or laterdispatch.
+
+Actual fresh-process completed replay is server READ ONLY, exact/0providers. Original4DB/97scopes,
+alloldversions/source/alias30rows and7,181of7,182protected files match; onlyheldheadcontrol changes
+witholdbytes archived. Retain existingOID603662453 for paused1245handoff, no newcopy/branch/runtime
+repair. Current/Journey/TODO record scoped outcome; Decisions/Learnings record evidenced finite
+alias selection. [Operation, lifecycle and proof limits](../reports/alpen-live-1244-consolidated-20261030.md).
+
+
+## 2026-10-30 — Correct the no-LLM-reviewer violation and1244review provenance
+
+Acknowledge that root used a Codex reviewer sub-agent after the proposal was declined; offline
+placement and zero additional Fyralis calls do not satisfy the user's instruction. Runtime1244
+has one author contact/no separate reviewer. Confirm reviewer task already complete and stop
+using that orchestration step. Record prohibition for runtime/post-run reviewers without new
+explicit authorization. Relabel the historical pass as model judgment, remove it as a held-head
+acceptance gate and archive previous control bytes. Preserve all779operation files/old receipts,
+known1243minting/VK defects, current-authority/known-finding controls and1245pause. No DB/model
+call, runtime code change, batch or copy. Update Current/Journey/Decisions/TODO/Learnings and
+report provenance; only documentation/metadata/hash checks.
+[Correction and evidence](../reports/alpen-no-llm-reviewer-20261030.md).
+
+
+## 2026-10-30 — One real Learning192→256 qualification; preserve cost and semantic failures
+
+Advance an isolated copy of08/OID605600408 without repeating128→192 research. Freeze1824 files,
+repair only identical-function public imports and the stale hard-cap/single-response scale-test
+actor before inference.306 matching audit successes plus current corrected make case/full8-case
+module close the307 selections;61 consolidation guarantees retained.09 stays immutable with no
+DB/contact. One new shared gpt-6-sol/high call completes research/one reported capability and
+first-submission Gap/Next.9→10 versions; prior knowledge/operational rows preserved.
+
+The call reports3.93M input against2M, fails clean-driver conjunction and is not retried.6 reads
+reject/3 originals unavailable; actual Gap/Next callbacks99.723/40.257s, native sum292.343s, host
+wall537.098s. Cold replay proves same outcomes/ten capabilities/exact Goal results with0providers/
+writes/143 stable scopes. Limited3-version/6-original source check finds reported RCtag omitted
+by the State/capability; keep failed semantics and receipts, no in-operation data correction.
+
+All original08/05/other pause scopes,23,014 protected files and all old/new frozen roots match;
+48 empty fixtures absent. Retain stopped256 head/OID606104884 for actual sequential/head and
+failure-diagnosis consumer, exact custody/retirement gate recorded. No source/budget/pause edit,
+company API/embedding/message/worker or extra paid call. Current/Learnings/plan/report changed;
+Decisions/TODO need no new architecture or agreed deferral status. [Evidence](../reports/alpen-learning-next-live-20261030-10.md).
+
+
+## 2026-10-30 — Investigate Learning10 read needs and lost addressability without inference
+
+Trace actual Discovery/wire/source leads, bounded Goal selection, exact readers, Search quota
+and support admission. Reconstruct all saved Goal attempts and both Search results exactly;
+actual SDK reproduces4rejected/3unavailable reads, all before fresh authorization. Existing exact
+reader/Goal authorizer admits all7 under the same authority (0.614s warm scoped probe); all9
+STR4399 originals separately confirm later reported test delivery. Learning's sole blocked S24
+was already delivered/authorized at256, but outside this question; whole-batch rejection and
+unidentified offending ID cause a repeated call. Raw-first native policy conflicts with qualified
+State-first core, creating some avoidable source verification alongside genuine detail needs.
+
+Compare prior shared-assimilation retention incident and scope-limited tests. No runtime fix,
+models, APIs, DB copy/write/resume or allowance change. Preserve1824 frozen files/old receipts,
+Goal journals and256checkpoint. Current/Learnings/plan/report updated; no architectural decision
+or explicit deferral status to change in Decisions/TODO. Proposed correction/publication/replay,
+model outcomes and whole-operation cost remain unproven.
+[Executed native/read-only proof and limits](../reports/learning-read-failures-root-cause-20261030.md).
+
+
+## 2026-10-30 — Repair known-reference access through native publication and cold replay
+
+Separate emitted pointers from selected working bodies and known-source loading from exploratory
+Search accounting, using existing delivery/read/journal owners. Add a native exact-read callback
+for ordinary Goal turns, retained original-digest decoding and explicit Learning read-versus-
+support eligibility. Align strict MaterialRead metadata and all active Goal/Learning prompts;
+retain original permissions, State support admission, mandatory feedback and overall allowances.
+
+60 scoped native checks pass; explicit citation correction publishes Gap/Next after five exact
+reads per phase at zero discovery, then fresh-process replay returns exact results with0models/
+writes.42 ownership/consolidation tests pass. Saved seven Alpen reads reopen under the same
+principal/snapshot through actual SDK/reader/authorizer, READ ONLY. All1863 Learning10 bundle files
+match. Preserve pre-fix failed/interrupted proof logs; no paid/API call, original data/frozen/
+budget/pause edit, new company copy or continuation. Synthetic fixture retirement remains with
+existing OID/client guards. Current/Learnings/Decisions/plan/report updated; no TODO status change
+without an explicit deferral agreement. [Evidence and limits](../reports/learning-reference-continuity-20261030.md).
+
+## 2026-10-30 — Consolidate the founder product and native teaching work
+
+Integrate the source chat's actual dirty payload rather than a HEAD-only merge: the committed
+anchor was already ancestral. Checkpoint preexisting consolidated source separately, retain
+current host metadata/authorization/latency machinery and bring missing UI plus required native
+workflow/document/recovery dependencies into the same branch. Map independent collisions and
+assertions, preserve source bytes and active Learning WIP, and pin a focused native guarantee.
+Correct public imports and stale presentation/catalog-denial assertions; keep the failed runs.
+Build/component, final scripted native, retained publication/cold and exact staged static gates
+pass. No new branch, physical model/reviewer call, company copy, new Alpen batch or pilot claim.
+[Proof tiers, source custody, cleanup and remaining limits](../reports/company-harness-consolidation-20261030.md).
+
+
+## 2026-10-30 — One real Learning256→320 contact; preserve failed qualification
+
+Freeze12 with the current reference repair. Candidate11 fails packaging preflight with no DB/
+model; preserve it.12 adds only the ten existing demo closure files, retains identical1856
+existing files and uses a distinct Learning ID.60 native cases pass;42 matching ownership cases,
+architecture/contracts retained. Correct inherited completed Goal command through a fresh queue
+request in the new copy, before the sole paid call; no controller/runtime edit or retry.
+
+One model contact publishes two company capabilities after an S55 support-binding rejection,
+accepts scientific no_candidate and commits first Goal assessment.14 material/source reads all
+succeed.600s deadline interrupts125.968s Gap→Next handoff; Next fails without answer.652.012s host
+includes cleanup. Usage absent: one unknown-input hold,2M unverified. Scientific checkpoint320
+and all prior knowledge remain. Fresh cold process proves exact research/12capabilities/Gap,
+0models/SQL writes/144 unchanged scopes; do not claim full Next replay or clean driver.
+
+26735 protected files/recorded143+143+40 old scopes and1866 new frozen files/controller match.
+Company APIs/embeddings/workers remain off; no original write/resume, budget or pause edit.
+Keep stoppedOID606361857 for current320-head/failedNext/unknownusage/read-support diagnosis with
+compact custody and exact cleanup gate. Current/Learnings/plan/report updated; no new architectural
+decision or agreed TODO deferral. [Evidence](../reports/alpen-learning-next-live-20261030-12.md).
+
+## 2026-10-30 — Investigate600s through saved timelines and retained-head profiles
+
+Account for28native spans:394.317sinside600,205.690sother/model/transport,418.215stotal tools
+including the final post-deadline tail. Next packet arrives623.905s. Distinguish3actual timeouts
+from5token overruns and2packet/snapshot failures in ten inspected bundles. Current/frozen owners
+retain the earlier source/Goal fixes; this is not another demonstrated lost merge.
+
+Frozen12 READ ONLY profiles reproduce recursive historical authorization across Learning,
+capability and Goal boundaries: one catalog read27.247s/14,212SQL/2,342connections. Existing
+shared-boundary diagnostic gives15.217s/exact digest, but no runtime fix is applied. Passive
+feedback trace finds1,317full Object reads/440distinctIDs for access-only checks; existing batch
+visibility gives equal decisions in0.214s. Saved identical capability calls cost76.753s.
+Raw corpus stays fixed across successive pilots while derived feedback grows.200sLearning
+reserve blocks only Search, leaving necessary Goal preparation beyond the whole600s deadline.
+
+Six bounded provider-forbidden/native read-side profiles, timeline/code/history comparison,
+1866file/controller verification and final OID/client/status check complete with0writes/models.
+No new copy, original write/resume, paid/API call or frozen/budget/pause edit. Retain320head and
+unknown-usage hold for existing diagnosis. No new publication/correction/cold or whole-operation
+performance proof; prior committed-prefix replay remains separate. Current/Learnings/plan/report
+updated; Decisions/TODO unchanged without implementation decision or agreed deferral.
+[Evidence, minimal correction direction and unproven requirements](../reports/learning-deadline-root-causes-20261030.md).
+
+## 2026-10-31 — Audit Learning interactions across later knowledge generations
+
+Replace latest-rejection-only investigation with operation×support-generation counterexamples,
+successful-call body profiling, independent result-owner inventory and runtime-versus-harness
+failure checks. Real native MCP/SDK episode/retire updates apply canonically then fail automatic
+research finalization on old support; full revision with eligible support succeeds. Pure canonical
+assessment-only revision rejects unchanged old definition support until reintroduced. No durable
+synthetic DB publication is claimed. Actual pass fault injection demonstrates late-error
+suppression after recovered completion except for incomplete Goal sessions.
+
+Frozen12 server READ ONLY profile finds20,156 Evidence bodies/27.7Mcharacters loaded for7,214
+access-only IDs; existing batch0.151s/equal decisions.1.898smaterialization is inside15.086sfeedback,
+not additive or a whole-flow speedup. Saved12 has two further inquiry navigation rejections in
+another event owner. Simulated context loss shows missing same-session full Learning restore;
+no claim of real Alpen compaction.20existing controls pass in1.462s. New diagnostics are
+unresolved counterexamples, not an acceptance pass. Preserve failed probe setups separately.
+
+No paid/model/company API, copy, runtime change or original/frozen/data/budget/pause write.
+1866frozen files/eight saved controller/accounting/canonical files match. Concurrent provider
+tool-limit and worker execution-profile changes are mapped/preserved; affected native closures
+and core owners still match frozen12. Existing320retention/unknown-usage hold remain. No new
+transactional publication/cold, complete latency/token or exhaustive reliability claim. Plan,
+report, Current/Learnings updated; no implementation decision/agreed TODO deferral.
+[Requirement map, diagnosis and smallest correction order](../reports/learning-system-audit-20261031.md).
+
+
+## 2026-10-31 — Implement app settings and reuse bounded pilot consumers
+
+User requests automatic pilot work, e.g. Learning every ten batches, and easy adjustment of operating
+limits; explicit preference is settings controls in the app. Stay on consolidated branch and preserve
+other Learning WIP. Prove typed/private/CAS settings core first; then wire authenticated CSRF editing,
+account dialog and actual CLI/host/config consumers. Keep startup snapshots, grant ceilings and sealed
+allowances. Reuse existing batch counter/locks/native recovery, with first-failure custody across
+restart. A running-result settings sketch fails the SQL acknowledgement constraint; retain that
+constraint and add nullable execution_profile migration104. Native constructor defaults remain
+delegated for unconfigured workers, preserving existing bounded fixture behavior.
+
+Focused24backend/4UI/build and native correction/publication/cold controls pass. Other chat starts
+shared Learning implementation during final verification; consolidated witness guard correctly fails,
+without repinning their evidence. All WIP preserved; feature docs distinguish its proof from aggregate
+checkout/live operation. No new branch, reviewer contact, paid/company call, copy, company migration,
+host restart or Alpen batch. Next1245held. Update Current, plan, Decisions, reusable Learning and
+runbook/report; no agreed TODO deferral. [Proof/lifecycle](../reports/pilot-settings-automation-20261031.md).
+
+
+## 2026-10-31 — Implement Learning core closure; final native/cold test passes
+
+Parallel lanes fix inherited capability support/committed receipts, exact selected binding,
+explicit restore, metadata-only permission reads, read filter identity and primary-failure
+propagation with existing owners.58combined checks pass. Review catches post-binding repacking
+that can hide a bound record when metadata grows; reproduce via actual SDK, remove second pass,
+then7affected checks pass. User requests only latest test: final two-cycle native correction/
+publication/rollback/command replay/fresh-process cold test passes5.855s,0providers/writes and
+144unchanged scopes; uncited withdrawal rejects and restoration recovers exact outputs. No
+further comparison or paid run. Retain failed edge test and earlier diagnostic receipts.
+
+All63prior assertions/obligations retained;64thgate added with reviewed source/mock mappings.
+Architecture/contracts/scoped lint pass; worker's6independent baseline typing errors unchanged.
+Original/frozen/data/budget/pause state preserved; writable proofs use empty owned fixtures
+with safe OID/client teardown. No live semantic/repair-incidence/whole-pass cost claim.
+Plan/report/Current/Learnings/Decisions updated; TODO needs no invented deferral.
+[Proof and remaining limits](../reports/learning-core-repair-20261031.md).
+
+## 2026-10-31 — Run one real Learning320→384 cycle without reopening original allowances
+
+Freeze a separate complete14closure after preserving no-call/no-database13; five frozen native/
+dependent Goal checks and declared gates pass before inference. Full isolated copy publishes one
+documented EE batch-to-proof capability, a bounded STR-1936 inquiry, senior reliability Goal Gap
+and Next. Capability first provider choice rejects, explicit same-contact correction publishes;
+research/Gap/Next first submissions succeed.600s timeout still fails the driver despite completed
+Goal callbacks. Preserve unknown input usage and zero remaining calls, no retry or runtime repair.
+
+Canonical readback and fresh-process cold replay pass: exact research/all13capabilities/Next,
+reauthorizedGap,0providers/writes and144unchanged scopes, separately from driver failure. Original33176
+files/source fingerprints/40pause-data scopes match. Retain stopped384copy for current failure
+diagnosis, with compact custody and exactOID/no-client retirement gate. No company API, worker,
+scheduler, old-run resumption, original-data or frozen/budget/pause change. Current/plan/report/
+journey and retentionTODO change; no new architectural decision or implementation lesson invented.
+[Proof and remaining gaps](../reports/alpen-learning-next-live-20261031-14.md).
+
+## 2026-10-31 — Diagnose14 from saved traces without another model call
+
+Reconstruct all600.018s, including overlapping inquiry lookups and late final callback. Native
+work occupies224.543s; backend inference is not separable from375.475s outside tools. Canonical
+Next commits592.675s and callback returns601.276s. Frozen read-only Next preparation traverses
+8historical bases32times across its scopes,4195SQL/565connections/31.621s. Exact completed-Next
+reader costs9.466s,1213SQL. Preserve post-save freshness rather than deleting the late check.
+
+Correct the earlier provider explanation:O5 was genuinely issued then evicted by Search's
+top8owner replacement. Pure original-payload application reproduces rejection and succeeds with
+only that previously issued provider restored; identity remains visible. Six current/frozen
+owners match byte-for-byte; this is not a missed consolidation. The company-fallback fixture
+and local correctness gates missed Search eviction/complete historical work; Search-only200s
+reserve remained known and unfixed. No runtime repair, model/API, data/copy/retirement, budget/
+pause/frozen change. New report/artifacts and Current/Journey/Learnings only; no invented decision
+or agreed TODO deferral. [Diagnosis and proof limits](../reports/learning-live14-root-causes-20261031.md).
+
+## 2026-10-31 — Repair provider/Goal/phase boundaries with native proof before paid runs
+
+Parallel owners retain actually issued question providers independently of eight-owner Search
+ranking, preserve fresh legacy/current identity authority, group pure Goal preparation and wire
+a single-use synchronous native handoff. Rank eviction→original first-attempt publication now
+passes; globally known wrong-question handles still reject. Actual native correction/publication,
+wait/save withdrawal/restoration, rollback/command replay and fresh-process cold remain qualified.
+
+Current combined default1000is separate from standalone deadlines/oldbudgetfiles. Host/setup time,
+bounded research/finalization, strict delivery controls, exact source continuations and direct/
+submission-routed Goal Search reserve share existing timers/checkpoint. Actual canonical pause
+preserves account/tool/seed, defers Goals and blocks writes; fresh-instance scripted resume then
+publishes capability/research/Gap/Next and cold replays. No extra paid call or production retry.
+
+Accurate lease floor ismax(ordinaryaggregate,shared)+60; existing480×5ordinarylease preserved.
+Held384read-side work37.662→25.298s with exactnative/Next output and5408→3743SQL. Current-code
+existing Alpen cold returns exact research/all13capabilities/Gap/Next,0providers/datawrites,
+7operational scopes unchanged. This is not wholeLearning45s/model1000s/production proof.
+
+Preserve64incoming obligations/assertions with2explicit mappings; add65thnon-removable gate.
+Architecture/reviewed contract changes pass; existing compose/settings style/type findings kept
+with baseline comparison. Retain initial red and harness/fixture failures, safely retire owned
+empty databases, preserve all original/frozen/accounting/pause state. Current/plan/report/Journey/
+Learnings/Decisions and existing held-copy TODO use updated; no new subsystem/deferred work.
+[Executed proof, lifecycle and remaining limits](../reports/learning-live14-repair-20261031.md).
+
+## 2026-10-31 — Complete requirement-led Learning audit through actual lifecycle boundaries
+
+Start from useful operational understanding and map15levels before counterexamples, rather than
+adding another isolated repair for the latest model trace. Parallel owners find cross-boundary
+contradictions in real pilot progression, targeted large-capability selection/delivery, terminal
+contract enforcement, historical permissions/currentness, closed human inquiry/retry, stale request
+Work, retirement and versioned Notion lifecycle/zero-body consumers. Fix existing owners and retain
+all incoming substantive assertions plus the independent saved-Goal repair.
+
+Actual native/source-gold CementCo covers partial/delayed/follow-up answers and later contradiction,
+explicit remaining gaps, named-person/source authority, correction, atomic rollback, publication,
+current execution denial and exact cold history. Wide-support native and question-local hydration
+controls separate reading from support eligibility. Blockscout/STR1936 meaning witnesses remain
+finite semantic proof; no paid model or new LLM reviewer. Saved Alpen384read-only replay returns
+exact research/all13capabilities/Goal results under current code, seven operational scopes unchanged.
+
+Final verification passes92gate cases plus one directly affected fixture-recovery case; original
+three-source read-only KEEP rejection/fixture correction retained. Architecture, reviewed public
+contracts, whitespace and66-obligation preservation pass. All354runtime/48protected hashes match;
+72recorded owned synthetic targets absent and both Alpen heads present with0clients. The report
+records red/harness evidence,65incoming obligations and reviewed public contract additions. Current/Journey/Learnings/
+Decisions and the existing retained-working-copy TODO record meaningful changes; no invented
+future subsystem or blanket reliability claim. Alpen stays stopped, APIs off, frozen/accounting/
+pause files unchanged. [Implementation and executed proof](../reports/learning-intent-conformance-20261031.md).
+
+## 2026-10-31 — Real next Alpen Learning384→448 after requirement-led native gate
+
+Freeze1903files separately and run one fresh gpt-6-sol/high contact on stopped384copy. Two
+source-bounded reported-action programs, research and Gap publish firsttry; Next corrects two
+removed Object refs, preserving cited names but changing focus Alex→Anne. All canonical knowledge/
+prior operations survive; fresh-process replay returns exact research/all15capabilities/Goal
+results with0providers/writes. Native mechanisms pass; full qualification fails first-Next,
+6.91663Minput versus2M and287.880s measured live host work versus45s. No1000sdeadline hit.
+
+Preserve actual charged overrun/hold. No retry/paid review/runtime edit. Cheap actual resolver
+replays reject/explicit corrected acceptance; delta removals were delivered correctly. Saved Gap
+preparation READONLY profile8.301s/1240SQL/178connections does not account whole46.854shandoff.
+Original two144scope heads, fourpause datasets/1951files exact. Retire only new owned copy after
+compact receipts/cold/profile; original320/stopped384remain. Current/Journey/Learnings/dispatch
+plan/report updated, no invented Decisions or TODO deferral.
+[Detailed result, proof and limits](../reports/alpen-learning-next-live-20261031-15.md).
+
+## 2026-10-31 — Investigate Next identity preservation beyond the two observed rejections
+
+Three readonly audit lanes trace fullGoalmetadata→sourcecontext→nativecatalog→decode→correction.
+Canonical Alex remains explicitly authorized inGoal names but absenttyped Next; infrastructure/
+Grafana likewise. Currentactualscopehashchanges18retainedObjects, while41eligibleObjects have
+only32namedcatalogrows. Actualdeltaremovals correct; authorcopiesremovedoldreferences twice.
+FinalfocusAnne is not itself a message recipient or proof of wrongrouting. Existingfresh-current
+fixtureactors hididentity continuity; successfulcorrection asserts type ratherthanoriginalperson.
+
+Pure saved-data resolver/hash/metadata checks executed; noDB/model/companycall or implementation
+change. Source paths matchfrozen15. Reportminimalmetadata/typedcontinuity/singleprojection repair
+and targetednative semantic-preservation gates; no added reviewer/schema/service, no silent alias
+of knowledgeversions or operationalauthority. Current/Journey/Learnings/report updated; no material
+implemented decision or agreed TODO deferral. Latency/token investigation remains separate.
+[Complete investigation](../reports/goal-next-identity-root-cause-20261031.md).
+
+## 2026-10-31 — Repair and live-qualify Goal identity preservation
+
+ParallelQA/native/witness lanes retain exactGoalentities, trustedcanonicalexposure/current-handle
+ports, actualemission/currenteligibility aliases andnamed correctionmetadata. Fix concretefresh-
+permission failure incorrectlyconsuming authorformat allowance. Architectureimportviolation moved
+behindexistingtrustedhostport, no gateexception. Preservehistoricalrecords/versionedauthority.
+
+87native/component cases pass withrealoldGapAlex/company/source retainedthroughNext/cold. Correct
+one stale600sfixture toexisting1000shared bound plus elapsedsetup; allmeaningfulsourceassertions
+retained. OneboundedsyntheticrealmodelGap/Nextbothfirsttry0reject, Alexcanonicalfocus/unknowns
+preserved,404582inputtokens/onecontact. Rootsourceadjudication+cold144scope0provider/writepass.
+Retireemptycanary+fixturesaftercompactreceipts;3864protectedfiles exact, original320/384paused.
+
+Current/Journey/Learnings/Decisions/plan/reportupdated; no newTODOdeferral orownedcopyretained.
+No fullAlpenqualification orfix ofitsseparatelatency/tokenfailuresclaimed.
+[Implementation, lifecycle and proof](../reports/goal-identity-continuity-fix-20261031.md).
+
+
+## 2026-10-31 — Audit the complete Learning operation before further performance fixes
+
+Audit only, preserving independent pilot/settings work. Accounted for all55 recorded native
+intervals:271.862s plus16.018s outside contact; frontier acquisition was excluded. Current
+retained384 acquisition Goal orientation performs27 basis checks for eight distinct bases.
+An artifact-only existing-boundary experiment returns the exact saved15 Goal context with
+eight checks,3401→1423SQL and23.809→9.393s instrumented wall. No runtime patch or45s claim.
+
+Saved input verification fails to pass its canonical exposure map to an already-existing
+bounded resolver; exact exposure is unchanged in the read-only experiment. One Next.prepare
+also repeats four Question-input checks within one fresh scope. Reconstructed the nine-node
+publication graph including Goal→Learning edges; distinguish cache hits, mandatory fresh
+checks, receipt/body reuse, explicit restore delivery and cumulative shared-conversation work.
+
+Six focused native cases pass: SDK correction/publication/Gap/Next/cold, model-yield and
+post-save withdrawal/restoration, preparation ordering, failed-scope clearing and uncited
+support. Existing full native work assertions are real but omit acquisition, some dependency
+kinds, point-query work and realistic ancestry weight. Report includes24boundaries/owners,
+35consumer calls, complete proposed correction and fail-fast requirements. Whole45s/2M,
+exact old inner write/handoff timings, autonomous semantics and production remain unproven.
+
+1559 code/contract and3864 frozen/control/budget/pause files exact; five empty fixtures retired;
+source320/stopped384 OIDs exact and0clients. No model/company API, source write/copy/resume,
+frozen/runtime/budget/pause change. Current and reusable Learnings updated; Decisions/TODO
+need no change without implemented behavior or a new agreed deferral.
+[Audit, executed evidence, limits](../reports/learning-end-to-end-audit-20261031.md).
+
+## 2026-11-01 — Repair four measured host-work boundaries in parallel
+
+Keep the consolidated dirty checkout, paused Alpen and running app. Independent Source delivery,
+State Search, inquiry visibility and watch-publication lanes implement small changes at existing
+owners. Product shares batch discovery with its existing disabled-embedding policy; exact-original
+exclusion and scalar orientation callers remain. No new cache/schema/config/worker/reviewer.
+
+Native success/correction/publication/rollback/replay and fresh withdrawal/restoration prove the
+affected boundaries, with primitive work bounds. Same-data read-only Source outputs exact while
+four pages58.851→3.459s; saved Goal Searches21.450→12.524s with full1,637Evidence/231Object
+closure. Inquiry validation860→18SQL,4.884→0.827s; company explicit watch attempts4,271→3bulk
+statements. Actual synthetic old/new keys and late-change catch-up match. Preserve failed fixture
+probes and correct their issuance/coverage assumptions without weakening runtime rejection.
+
+All71old preservation requirements/assertions retained;199whole-file witnesses and one existing
+observation body deliberately reviewed. Add named host-operation gate and nonremovable guarantee72
+binding154assertions. Original/pilot data, pauses, spent grants and public PID exact; owned empty
+fixtures retired. Current/Journey/Decisions/Learnings/plan/report updated; TODO unchanged without
+new agreed deferral. No paid call, app promotion, company copy/write or whole live latency proof.
+[Executed proof, replacement lifecycle and remaining gaps](../reports/host-operation-work-core-fix-20261101.md).
+
+
+## 2026-11-01 — Preserve Ask relevance and omitted-source discovery through real overflow
+
+Distinguish the97,739fit from actual108,903overflow before changing eviction. Old owner/list-based
+trimming drops one requested same-owner subject. Preserve ranked candidates through native turns;
+fit complete entries/support with actual metadata/schema and share the prepared schema/decoder
+in CLI and inherited API. Replace generic-only omission with compact exact original leads, native
+anchors, saved input dependencies and explicit bounded/unlisted coverage. Candidate lead flood on
+the retained company request exposes a second real sizing defect; optional catalog now fills
+remaining space after all19selected answers (18of1005leads,99,891total).
+
+Scripted actual overflow→exact omitted read→Answer/replay/current withdrawal+restore succeeds;
+upstream omitted-note retrieval and uncited unread-source withdrawal also succeed. Same-data live
+comparison uses1call39,734input,51.551s/7.529shost, six-source primary-agent review, and fresh
+read-only exact replay0models. No live omitted-source Search claim. New guarantee74retains prior73
+and assertions. No app stop/promotion, Learning/frontend/browser, reviewer, company copy or Alpen
+continuation. Updated current/plan/report, material decision and reusable lesson; no new TODO
+agreement. [Closeout](../reports/ask-context-budget-20261101.md).
+
+
+## 2026-11-01 — Prewrite pilot cases, oracles and parallel execution ownership
+
+Before execution, generate53concrete scenario cards,56existing node selectors deduplicated into
+9jobs, seven new-test specs and one unresolved automatic-outcome contract. Existing whole correction
+journey maps four checkpoints to one run; native actor mechanics are separate from actual CLI
+transport and live semantics. Prewrite required/forbidden source claims and real overflow readiness.
+AST/path/hash/DAG/unique-owner checks validate planning only; no app test, collection, provider,
+database, serving process or allowance changed.
+
+Plan isolated test authoring and2DB+2pure initial workers, private fixtures/receipts, root-only
+shared company mutation and quiet timing windows. Live calls have one proposed shared8call/2M/
+20MB envelope, not case refills; Learning owner/cost/activation gates remain separate. Keep existing
+apps and Alpen pause. Publication_pending documentation versus loop behavior requires a contract
+check; do not label it reproduced or fixed. Current/Journey updated; no runtime decision, reusable
+new executed lesson or agreed deferral warrants changing Decisions/Learnings/TODO. [Case pack and
+schedule](../plans/pilot-parallel-qualification-20261101.md).
+
+
+## 2026-11-01 — Execute prewritten pilot cases in parallel and retain live failure boundaries
+
+Execute the54-card plan with2native DB slots plus pure lanes, then only affected repaired gates.
+120unique parametrized cases pass with cross-candidate provenance;77preservation requirements
+retain old assertions. Native tests expose cadenceSQL>=5vsconfigured1/3/12and Search merging
+that loses a newly relevant facet during true104,163-character overflow. Apply only forward105
+and fair distinct-choice rank merging. Original migrations, authority, request bounds and pauses
+remain. The new actual-wire journey proves atomic Source/correction/reassessment/recovery and
+separate-process read-only replay; post-commit response loss remains distinct from rollback.
+
+Live comparison reveals unlabelled original-source choices and a late omitted-question premise
+carrier. Current-user matching words repair both without restoring learned factual claims.
+Neutral attributionv32then passes a separate1call/16,850-token same-original correction. Source
+reassessment completes51.730s/16.781host with correct no-change. Goal takes341.361s/73.942host;
+both outputs save, but reported usage pushes the shared8-call grant to2,355,718input. Preserve
+that failed budget gate. Same-command native HTTP and fresh SQL-read-only recovery return exact
+completed results with0new calls. Expected allowance429now has a native successful replay/hold
+gate; unexpected500and authority403remain. No reviewer, new Alpen export, automatic worker or
+company copy. All88owned fixtures absent; both old apps survive; current14app serves60242.
+
+[Requirement, active paths, exact repairs, native/live proof, lifecycle and remaining limits](../reports/pilot-parallel-qualification-20261101.md).
+
+
+## 2026-11-01 — Close the real follow-up source-carrier gap and hand off currentv33
+
+The final parallel app checks preserve SRE Goal scope, but a natural company follow-up fails
+terminal preflight after1bare-URI Search. The topic query retains prior user referents while
+exact source acquisition drops them; late broad State nomination then bypasses preliminary fit.
+Align all3source-read consumers and normalize freshv33URI reads to the existing authorized
+reader, preserving Search charges and mixed semantic questions. Current refs/Goal switches/
+explicit broadening and frozenv32retain their prior behavior. No retrieval API or budget increase.
+Ten new cases plus the existing scope journey pass;130native parametercases/78requirements now
+qualified with recorded provenance. Actual same follow-up and dialogue then complete on current
+server17.787s/1.800host,1call/18,877input,31,850complete characters; saved HTTP answer exact.
+All3static assets match frozen bytes. Candidate15PID51675serves61037with11/12calls left;
+all3older apps stay up. All93owned fixtures absent; original/prior data, grants and Alpenpause
+unchanged. Keep known Goal cost/latency and source-only semantic qualifications visible.
+
+
+## 2026-11-02 — Supervised Ask cases and partial Goal timeout closeout
+
+Run the approved supervised cases and source-batch implementation/proof in parallel on the
+consolidated dirty branch. Two ticket answers pass fresh-source review; freeform Ask about the
+saved assessment misses its current material unknown. The existing explicit saved-Next command
+recovers the correct authorized record with zero model calls. Do not hide that product gap.
+
+Add optional batches of up to four issued Goal originals, keeping exact per-source authorization,
+read completion, continuations and member-level limits. Coalesce context delivery without source
+loss. Fourteen relevant native cases pass across frozen candidates with preservation provenance;
+all 79 requirements retain earlier assertions. Preserve the separately reproduced baseline global
+Learning-tool inventory failure rather than altering Learning or deleting its test.
+
+One live batch-enabled Goal contact reaches the 480s deadline: 489.159s wall, 76.640s measured
+host, 412.519s CLI-exclusive. It uses nine batches/one single, saves a corrected Gap, then fails
+Next after reference feedback. Fresh SQL-read-only recovery authorizes the entire saved closure
+and primary review checks 14 cited originals; no completed Goal/Next or speedup is claimed.
+The unknown-input call stays held. Translate only the exact expected timeout to actionable 504;
+native recovery, withdrawal/restoration and zero-dispatch replay are proved without another call.
+
+Keep candidate 15 serving, all older PIDs, original/prior data, old grants and Alpen pause intact.
+Do not activate the prepared new app after failed complete live qualification. All eight newly
+owned empty fixtures are retired and independently absent by name/OID with zero clients. Current,
+plan/report, Decisions and Learnings record the outcome; no new agreed TODO deferral. No browser,
+reviewer, automatic worker, company copy, new Alpen batch or Learning algorithm change.
+[Requirement, affected paths, exact changes, executed proof and remaining gaps](../reports/goal-source-batch-pilot-20261101.md).
+
+
+## 2026-11-02 — Complete Goal handoff, correction, deadlines and saved-assessment Ask
+
+Parallel implementation closes exact prior-source binding, retained-draft reference correction,
+standalone total clock/reserve and typed saved-derived Product Ask. Preserve authority, budgets,
+native journals and all79 prior guarantees plus80th. Fifty scoped native cases pass, including
+actualHTTP/CLI/MCP correction→Next→Ask→uncited withdrawal/restore→cold recovery. All13 owned fixture
+DBs absent. Two fixture calibrations and the cold helper's mistaken client/server ID lookup remain
+evidence; corrected helper uses the actual issued ID without changing permissions or runtime.
+
+Retained Alpen data: current Goal Gap/Next firsttry265.308s/77.433host, then ordinary saved-Goal
+Ask49.600s/19.176host; root source review retains unknown artifact relation and decision consequence.
+Two author contacts1,290,731input,0unknown/inflight, no reviewer. Same-request replay0calls and fresh
+SQLreadonly exact Goal/Next/Ask with0providers/writes pass. Protected8tables/prior history, oldgrants,
+pause and four serving PIDs exact. New code unpromoted; host latency and broad semantics remain.
+[Changes, layered proof, lifecycle and remaining gaps](../reports/goal-flow-core-repair-20261102.md).
+
+## 2026-11-02 — Repair repeated Goal host work and retain the mixed live result
+
+Trace the actual77.433s refresh, then implement five narrow owner repairs across native Goal batch,
+inquiry receipt authorization, brief routing, Next preparation and snapshot change scan. Preserve
+all prior80 obligations and add81st. Exact retained-input results match; current receipt SQL17→4,
+historical12→4, source-batch preparations5→1 while fresh rights4→4. Thirty-five affected native
+cases pass with correction, full publication/recovery and withdrawal/restoration; the unrelated
+existing failed-Next fixture fails on both revisions and remains evidence. Retire25 idle owned
+empty fixtures; no company copy, new batches, reviewer, browser or Learning/frontend work.
+
+One bounded live Goal author completes both Gap/Next but takes319.422s/72.460s host. Eight new
+original acquisitions cost10.387s and preclude matched total-speedup inference. Cold exact replay
+and17 originals pass SQL read-only, while primary review finds a research-channel label for a
+marketing original. Stop further calls; no serving promotion or pilot-ready claim. Final custody
+preserves original/prior data and human changes, existing grants and pauses. Current/Journey,
+Decisions/Learnings, plan/report and preservation proof updated. No temporary compatibility path
+or newly agreed deferral requires TODO change. [Evidence](../reports/goal-host-core-repair-20261102.md).
+
+## 2026-11-02 — Reduce the complete matched Goal host operation
+
+Profile actual publication and handoff, not only saved QA subroutines. Find source-lexicon corpus
+scans,208scalar novelty guards and serial independent State/raw reads. Implement bounded fresh
+source probes, exact candidate-document authority sets, per-opening union checks and guarded
+embedding-free Goal read overlap. Reject no-gain microchanges and45million-pair State rejoin before
+broader tests. Fourteen affected cases and82preservation obligations pass; no old assertion lost.
+
+First complete pair69.218→61.533s showed Search still serial; final matched pair70.353→54.692s
+(22.26%), Search20.688→12.738s. Same17operations/33pages and complete saved JSON. Fresh cold,
+uncited denial/restoration and exact rereads pass, with unmapped Next conflict surface recorded.
+No real models/reviewer or new Alpen batch;102oldledger files/pause unchanged. Retire both owned
+full copies and5.93GBdump after compact proof; two empty fixtures independently audited, five
+historical identifiers not archived although checked teardown passed. No serving promotion or
+semantic accuracy claim. Current/Journey/Decisions/Learnings, scoped gate/manifest and report updated;
+no new agreed deferral or temporary architecture changes TODO.
+[Requirement, paths, executed proof and gaps](../reports/goal-dominant-latency-repair-20261102.md).
+
+## 2026-11-02 — Bound fresh Goal coverage without removing authorization boundaries
+
+Trace all 34 coverage queries and preserve all ten submission answer checks. Change only the
+existing coverage SQL: eligible Evidence/document sets, current head/entitlement checks once per
+candidate document and one escaped tuple-key lookup; retain original units/digest and recovery.
+Reject sub-second-only index work and planner regressions before broader proof. Six native cases
+pass with exact current/legacy/canonical-function equivalence and bounded document work; all seven
+fixture identities are acquired before execution and independently absent after teardown.
+
+One matched native complete pair 53.987→52.034s (3.62%); coverage SQL 5.579→2.717s over unchanged
+34 calls. Exact whole saved outputs, 17 operations and 33 pages; fresh cold recovery and uncited
+withdrawal→deny→restore pass. No live models/reviewer or new batches. Retire two exact-OID owned
+copies and 5.93GB dump after compact receipts; standard DROP handles recorded background vacuum
+workers with no app/test client termination. Original/pilot, old 102 ledger files, latest usage
+and pause stay. Preserve dirty branch; no serving promotion. Latency remains 52s, with prior prose
+and denial mapping gaps explicit. Current/Journey/Decisions/Learnings, scoped gate and report
+updated; no temporary architecture or newly agreed TODO deferral.
+[Requirement, paths, proof and limits](../reports/goal-save-latency-repair-20261102.md).
+
+## 2026-11-02 — Correct known Goal output and launch the consolidated pilot
+
+Fix exact saved-Next SemanticRunConflict access mapping at its native saved-read boundary,
+preserving historical fallback and unexpected failures. Add native current/historical uncited
+withdrawal → Product unavailable/HTTP403 → exact restoration proof. A full journey's redundant-
+Search count fails on both baseline and patched runtime; retain failures and add an explicit
+preassessment Search witness, then saved-context/original reuse. Two count assertions are mapped;
+all21other assertions and complete correction/recovery/cold boundaries remain. Four native cases/
+84mappings pass; six acquired fixture identities independently absent. No latency runtime work.
+
+On current pilot data, one authorized operator correction processes/ACKs natively, then fresh
+Goal/Next, ordinary saved-assessment Ask and contextual follow-up complete. Four CLI authors,
+1,327,142reported input,0unknown/in-flight; direct primary original review and fresh provider-
+forbidden SQL-read-only exact recovery pass. Marketing/readiness/request correctly separated from
+review/approval/publication; artifact relation stays unknown. Historical wrong output preserved.
+
+Launch frozen candidate02 at127.0.0.1:56345/PID19472 with same settled ledger (4of8remain) and
+unchanged private limits/profile/pinnedCLI. Actual serving/static/auth/CSRF/settings/saved replay
+pass0newcalls. Preserve original/pilot old rows,110older ledger files, oldunknownhold, all3prior
+apps and Alpenpause. No companycopy, newAlpenbatch, reviewer, browser or automaticLearning/Work.
+Remove unused neverexecuted duplicate launch helper; retain active working pilot. UpdateCurrent,
+Journey, materialDecisions/Learnings, runbook/plan/report and explicit latency deferral inTODO.
+[Requirement, paths, exact changes, proof and limits](../reports/goal-pilot-release-20261102.md).
+
+
+## 2026-11-02 — Continue the running pilot with company comparison and SRE Goal switching
+
+Predeclare source oracles and two actual HTTP requests; spend only two of the existing four
+remaining contacts. Compare note/SRE then select SRE while carrying comparison context. Source
+review distinguishes ticket Done/operation reports from verified acceptance and retains every
+read-only/human-approval/deployment gate. Exact replay and fresh native SQL-read-only recovery
+pass0newcalls. Both Goals/Next, original/eightprotectedpilot tables, old saved rows,110old ledger
+files and pause preserved; only two new Ask rows. Pilot and three older apps stay running.
+
+Retain two semantic qualification gaps: comparison omits known later September note progress;
+name/account relationship is independently source-supported but its source is outside this
+answer's input closure. Do not call the name invented or claim full input provenance. No runtime
+repair, merge, automatic reviewer, newAlpenbatch, source mutation, copy/fixture or latency work.
+Usage6of8/1,415,632reported input/0unknown;2calls/584,368tokens remain. Current/Journey/runbook and
+reusable review lesson updated; no architectural decision or agreed TODO deferral.
+[Requirement, executed proof and remaining gaps](../reports/pilot-cross-goal-qualification-20261102.md).
+
+## 2026-11-02 — Trace Ask comparison selection and the original named State revision
+
+Investigate retained request/sources without models or writes. Exact native selector reproduces
+19selected/full1024priority. SQL finds newer research at8; canonical-subject priority and
+question-title comparison words demote it to483. Native packet excludes it and renderer keeps
+all19selected at99,856prompt+schema chars. Pure counterfactuals show deleting one sort insufficient;
+SQL-only loses other required entries. No renderer-overflow or missing-ingestion verdict.
+
+Trace name introduction to Statev3 during earlier scope correction. Declared/inherited sources
+lack identity bridge; independent pre-snapshot roster supports name but is outside origin/final
+input closures. Distinguish true fact from complete recorded derivation; private model inference
+route unknown. Inventory actual read/publication/Ask/replay paths and missing semantic gates.
+Add report/compactproof andCurrent/Journey/Learnings only. No selected design or agreed deferral
+changesDecisions/TODO. Pilot, dirtybranch, ledger andAlpenpause preserved;0calls/writes/copies.
+[Requirement, affected paths, exact evidence and remaining gaps](../reports/ask-state-causality-20261102.md).
+
+## 2026-11-02 — Repair comparison coverage and retain source-specific identity dependencies
+
+Parallel native selection and identity-custody changes. Question facets/fullanswer coverage keeps
+all3criticalrecords at99,717chars. Existing contextual/merge mapping proof flows to Statebasis and
+Questionclosure with current/frozen authority and narrow historical decoding. Bare prose is not
+universally certified and native alternative renewal policy stays. One streamed retained pilotcopy
+proves sourcebinding→Statev4(authoronlyAug14,hostroster)→actualCLI scriptedAnswer/save/replay→cited/
+uncited withdrawal denial at Product savedreader→exactrestore→freshreadonly cold. Actualpilot old
+answer/input exact, no provenance retrofit.6selection+8attribution+7renderer cases;85guarantees keep
+84earlier obligations. Source/pilot/oldledgers/pause/4apps preserved;0model/reviewer/batch/latencywork.
+Archive helper/fixture failures and early attribution identifier gap. Ownedcopy610179085retired and
+independently absent after compact proof;42.8GBfree. Current/Journey/Decisions/Learnings,plan/report/
+compactproof/API/gate/manifest updated. No new agreed TODOdeferral or temporary architecture.
+[Requirement, paths, executed proof and limits](../reports/ask-selection-attribution-fix-20261102.md).
+
+## 2026-11-02 — Live repaired comparison and candidate03 promotion
+
+Reuse exact21native source-matched cases/85staticguarantees; no suite reruns. Freeze candidate03,
+apply previously qualified exact sourcebinding/nativeStatev4 on existingpilot with0modelcalls,
+then gracefully hand over only mainhost's settled existing ledger lease. One actualCLI call passes
+same comparison: all3criticalentries,99,705chars,35.232s total/6.882s outsideCLIwrapper. Primary source
+review passes against20authorized originals; correct dates/latechecks/unknowns/SRE humanapproval
+and roster custody retained. Launch candidate03/PID61367 atsame56345 and prove actualHTTP static/
+auth/CSRF/settings/Goal/saved exactread0calls. Sevenof8spent,1remaining/545,244tokens,0unknown.
+Preserve3olderapps, originalpause/priorreceipts, no reviewer/newbatches/copy/automaticworkers/browser.
+Cheap JSON-smoke and expected changing budget-status pin errors corrected before closure; no
+control weakened/retry call. UpdateCurrent/Journey/runbook/report and compactproof only; no new
+architecture decision, reusable lesson or agreed TODOdeferral.
+[Live proof and limits](../reports/ask-selection-attribution-fix-20261102.md#live-comparison-and-pilot-promotion).
+
+## 2026-11-02 — Reconcile every original pilot card against candidate03
+
+Run three independent native lanes and reuse exact unchanged witnesses rather than repeat all
+historical suites.46 native cards accounted;67 fresh parameter observations pass. Fix only stale
+403/zero-admission test oracle, explicit fixture read authority and scripted context consumption;
+add five v34 follow-up cases. Preserve behavioral assertions and85 consolidation guarantees. No
+runtime/schema/settings/UI/algorithm change. Keep failed fixture receipts and explicit mappings.
+
+Root runs three real Ask answers, Source no-change reassessment and fresh Gap/Next. Direct source
+review passes but shared 2M budget fails at 2,295,414 input/7 calls. Stop paid dispatch; preserve held
+ledger and 429. Same-command recovery 200/0calls and fresh read-only/inference-forbidden recovery
+retain Source ACK, three signed answers, Gap and Next. Actual serving saved answers match. All 39
+owned fixtures absent; original pause/mainpilot grant/four apps preserved, no company copy. Remaining
+live overflow/Learning cost/human/performance/budget gates stay explicit, not inferred from tests.
+Current/Journey/Learnings/plan/runbook and one54-caseledger updated; Decisions/TODO need no new
+architectural decision or agreed deferral. [Evidence and scope](../../artifacts/pilot-case-reconciliation-20261102/table.md).
+
+## 2026-11-02 — Complete permitted live flow after explicit cost waiver
+
+Reuse source-matched46 native cards/67 checks; no broad reruns or production source changes. Three live
+saved-Goal Ask/followups, one genuinely due cadence10Learning pass, fresh ordinary Goal/Next and
+saved assessment Ask complete. Learning first contact hits 240s with unknown terminal usage after
+three committed seeds; preserve hold, then explicit same job/profile/snapshot recovery finishes only
+seed 4. All four acknowledge0→64, five capabilities/two inquiries; exact after-64 suffix remains queued.
+Full-input/current-source cold reads0 providers/writes, same Goal command0-call replay and actualnew
+HTTP saved reads/auth401/CSRF403/zeroadmission pass. User's cost waiver is not an accounting rewrite.
+
+Launch unchanged candidate03 athttp://127.0.0.1:50046/?view=company/PID48213 on the known-usage forward allowance,
+8remaining within16 total contacts; all four earlier hosts and original pause/old main grant retained. No
+reviewer/new Alpen export batch/DB copy/continuous automation. Six natural overflow probes still fit;
+humanUI and performance remain separate. Partial-program scope qualification retained, not a universal
+semantic guarantee. Current/Journey/Learnings/TODO/runbook/plan and existing54caseledger updated;
+no new architecture warrants Decisions edit. [Proof](../../artifacts/pilot-case-reconciliation-20261102/table.md).
+
+## 2026-11-02 — Final bounded pilot check and two affected-flow repairs
+
+The real70koverflow test exposed impossible Searchfeedback: an already-single-original read was
+rejected then instructed to reduce tooneagain. Add a knownsingle diagnostic at both existing
+producers and consume it consistently; nativeerror→alternateoriginal→Answer→savereplay succeeds.
+A focused realbrowser journey separately found completedGoalreplies lost after documentreload on
+anotherGoal. Discover existingcompletedjournalIDs with exactscope/version and hydrate protected
+GETs8/page; actualsameA2replies surviveA→B→reloadB→A and11olderrepliesload.13focusedobservations,
+build/typecheck/API/87preservationmappings andcurrentserving/auth pass. No new schema/copies.
+
+Rootalso corrected source's ASMnotbonusmeaning throughordinary targetedauthorv2, retainingv1 and
+checkpoint64. Realrepairedstress4contacts/2Searches completesmechanically but fullsemanticreview
+fails unsupported “researchlead” role despite currentexplicitinstruction; no moremodels/reviewer.
+Markthatgatefailed, preservepartialcoverage/unknowns, do not infer truthfromsuccessfulpublication.
+Sameportmainonly gracefullypromotedtocandidate04/PID22641;4olderhosts/Alpenpause/oldholds preserved.
+Costwaiver/latencydeferral/humanacceptance andqueuedLearninghistoricalsuffix remainexplicit.
+[Requirement→paths→change→executedproof→gaps](../reports/pilot-final-check-20261102.md).
+
+## 2026-11-02 — ResumeAlpen1245/1246 and repairstandaloneLearning resourcehandoff (inprogress)
+
+UserresumesAlpen foractualAssim→cadenceLearning→Goal/Ask proof, thenselects orderedhistoricalbackfill.
+1245/1246publish60originals; coldnativeexactreplay0models/writespasses. Theold10393frozenLearningjob
+mustfinish beforeseeingnewState; no rawcheckpointadvance,newprincipalorworkflow-authoringworkaround.
+StandaloneLearningrepeats240stimeoutafter3siblings, retainingfourth butunknownusageheld. Phaseguard
+wasconditionalonsharedGoal; source-onlyminimalfixreserveslastthirdbeforemorediscretionarywork,
+retaininglateexactreads/correction/atomicpublication andallauth/limits.29focusedchecks/88static
+preservationmappingspass. Newruntime05 nativeexplicitrecoverycompletesfourth, acknowledges64→128
+withknownusage; oldledgerheld. Finitedraincontinues; fullnew-data/downstreamproofnotyetcomplete.
+Privateevidence `alpen-assimilation-learning-flow-20261102-01`; no reviewer, Work,originalDBwrite,
+companycopy,branchswitchorappstop. Original54check'sseparatefactual-rolefailureisnotcleared.
+
+
+## 2026-11-02 — Prove standalone Learning terminal pause and restart
+
+Verified the already implemented terminal checkpoint; no additional runtime patch was needed.
+The frozen pre-fix provider reproduces the final-ACK/unacknowledged-questions failure. Added one
+actual MCP/PostgreSQL regression: two completed siblings survive a normal stop and fresh runtime;
+source withdrawal prevents a recovery contact; restoration permits explicit completion of only
+the pending siblings; completed replay is provider-free. Native case and eight terminal SDK cases
+pass. Existing gate includes the new case; all prior witness bodies are preserved. Three owned
+empty fixture databases are absent with zero clients. The live backlog and frozen runtimes were
+untouched. [Requirement, paths, exact change, proof and remaining gaps](../../artifacts/learning-terminal-recovery-20261102/proof.json).
+No new architecture decision, compatibility path or human deferral was introduced, so Decisions,
+Learnings and TODO need no additional entry. This is scripted recovery proof, not live semantic
+qualification or sustained-operation proof.
+
+
+## 2026-11-02 — Resume concurrent Assimilation; repair one source link and precise Goal feedback
+
+User supersedes backlog-first intake hold: Assimilation proceeds alongside the unchanged frozen
+Learning job on the same active pilot, with FIFO/authority/budget checks and per-result review.
+1247 mechanically completes one contact/30 routes and exact0-contact cold replay while Learning
+advances. First source review fails one new entry’s July27 support closure; later batches hold.
+The fact is source-supported, so an explicit native operator revision adds the exact original and
+states its separate date. All siblings/old versions remain exact. First unchanged-prose revision
+was rejected by the existing guard and is retained; clarified revision succeeds through normal
+admission, publication and cold recovery. No SQL reset, full copy, paid retry or reviewer.
+
+Parallel technical investigation reproduces unissued S21/N1 versus declared S21/S21/N1. Existing
+Goal parser hides the token behind goal_proposal_invalid. Minimal common precheck now emits the
+existing precise field/path feedback before parsing; valid references, authority, private-token
+rejection, canonical publication and recovery remain.27 focused checks/89 preservation mappings
+pass; all earlier assertions are retained. Frozen07 dispatches1248; Learning stays on frozen06.
+An unrelated pre-existing legacy repair_paths assertion remains unchanged; its actual correction
+succeeds with current canonical targets. No API/schema/configuration/frontend changes are required. TODO records the explicit bounded
+resumption, with no new deferral. Current-position and concise artifact inventory/proof are updated; architectural
+Decision records are unchanged because existing issuance/correction policy is preserved.
+
+This is bounded local-pilot concurrency and an operator repair, not general factual reliability,
+fully automatic fresh-State Learning, production stress or whole-pilot readiness.
+
+
+### 2026-11-02 — Concurrent ten-batch checkpoint and clean Learning allowance handoff
+
+Prepared1245–1254 cohort completes300 routes/ten known contacts and exact0-inference batch replay;
+1247–1254 run alongside ordered Learning. Primary review flags/revises1247’s missing original
+before1248;1248–1254 changed-publication checks pass.111 new observed versions include that explicit
+operator revision. Cadence count9→10 is measured; no fresh job is claimed before the old10393 job.
+
+Learning advances320→896, with2,462 persisted observed references still<=10393 and exact original
+snapshot/profile/authority.002 closes36 known contacts/40,728,186 input;003’s first two contacts
+settle known and make native progress. One finite private subprocess chain reuses the existing
+worker, never resets old grants and stops on fault/unknown/human stop/drift/no progress. Its guard
+checks are provider-free; future rollovers and whole-job completion remain live gaps. No new
+runtime, settings or service contract is added. Main app and four older apps remain running;
+original pause hash is exact and no database copy was made. Public concurrent-cohort proof and
+current position retain the original semantic finding, known baseline test mismatch and pending
+fresh Learning→Goal/Ask gate. No additional decision or new deferral is required.
+
+### 2026-11-02 — Resume pilot after completed research loses transport completion
+
+The user continues the pilot without the proposed scheduling redesign. Grant003's eighth contact
+times out with unknown usage, but native after-960 and all three questions are already completed.
+The safety controller stops as intended. Explicit native worker recovery with forbidden inference
+advances960→1024, preserves every completed outcome and original frozen context, and appends the
+failed worker result. Unknown usage remains held rather than replaced with inferred accounting.
+
+A fresh finite004..034 continuation reuses the prior worker/driver and clean rollover guards;
+only its initial boundary is bound to the exact explicit recovery. Eighteen provider-free guard
+observations pass. Historical controller/status/hold are retained; no second active controller.
+Preflight also catches an installed CLI hash change. Preserve the original server plan and bind
+the current installed CLI separately. A copied executable is killed locally and retired with its
+failure metadata; version/required-argument checks on the installed executable pass. No causal
+timeout attribution or full version-equivalence claim follows from this preflight. The first real
+004 contact then settles known1,114,531 input at a normal resource checkpoint; continuation proceeds.
+
+Main app returns200; original Alpen pause and old ledgers remain exact. No source, schema, settings,
+Learning scheduling, frontend/browser, reviewer, Work or new batch change. Current/Journey and the
+[concise recovery proof](../../artifacts/alpen-assimilation-learning-flow-20261102/completed960-recovery-proof.json)
+record the operation. Existing TODO scope remains open; no new architectural decision or reusable
+lesson beyond the already recorded durable-result/transport-usage distinction requires another edit.
+
+### 2026-11-03 — Repair reference-correction structure and continue the explicit pilot objective
+
+The user directs continued work through the old backlog and the complete fresh Assimilation →
+Learning → Goal/Ask proof, preserving authority and the later-batch pause. A quiet same-chat
+follow-up supervises the finite native drain and later proof; it stops only at verified completion
+or human stop and introduces no product reviewer or always-on application automation.
+
+Live004 reveals another deterministic boundary failure. Two related-reference repairs address a
+15-item frozen list; the model removes two entries, so the host reads absent index14 and crashes.
+The smallest runtime patch translates only expected missing-container lookup failures to the
+existing frozen-content ValueError. Eight scoped SDK observations cover shape rejection, exact
+correction success and native MCP. Exact retained field data reproduce before/after with no model.
+The90th preservation obligation binds these checks; all preceding89 remain exact and Makefile is
+unchanged. Three unrelated frozen frontend fingerprint gaps reproduce exactly on06/08; no frontend
+repair or whole frozen-app gate pass is claimed.
+
+Native read-only inspection verifies three completed questions, one checkpointed question and no
+recovery blockers under unchanged job/profile/snapshot. The old unknown004 ledger remains held.
+Runtime08 changes only the repaired function from06. Fresh005 resumes normally; a resolved-path
+setup failure spent0 calls/writes and is preserved separately. Stopped parents/runtimes/ledgers are
+retained as evidence; one finite driver holds the existing shared lock. Current/Journey/Learnings
+and the concise repair proof record the boundary. Decisions/TODO require no new architecture or
+deferral change; the integrated proof remains in progress and1255+ stays paused.
+
+The first005 contact then completes the same fourth question: after-1024 has four completed
+outcomes, acknowledged progress1088, exact original three receipts/snapshot/profile and unchanged
+held usage.604,824 input is reported. The result advances the existing unresolved inquiry without
+a State write; this is successful native live recovery, not broad semantic or whole-pilot proof.
+The next contact proceeds under the same finite driver, with quiet chat supervision active.
+
+### 2026-11-03 — Remove duplicated inquiry input authorization from the Learning drain
+
+The user resumes focused Learning speed work. Four completed005 contacts spend44..74s in measured
+host callbacks. Profiling one retained restore finds33 nested capability-research contexts and32
+inquiry checks scanning48,385 source and5,711 identity IDs. A focused regression first requires one
+support check for two same-boundary contexts and fails with two. The minimal two-function repair
+passes the existing operation checked set into inquiry verification. Current headers/inputs always
+reload; only identical successful support/identity predicates reuse, bound to full principal and
+snapshot. Default callers remain uncached, and publication/failure boundary invalidation remains.
+
+Five distinct native cases pass; enhanced principal/snapshot isolation adds no new policy. Current
+91 preservation mappings pass with all original test bodies/assertions retained and explicit source
+pin review. Matched readonly complete restore authorization improves13.725→7.459s with exact context,
+material and header digests; source/identity work drops48,385→2,470 and5,711→277. This does not prove
+that model time or full-drain latency halves. No source/question/effort/budget/deadline cut follows.
+
+Old005 times out naturally before the requested safe handoff; unknown005 and its native checkpoint
+are preserved. The assistant-owned handoff marker and exact fault hold are archived after readonly
+native recovery readiness; no app or active model is killed. Frozen09 changes only the two qualified
+functions from08. Fresh006 resumes the same after-1152 third question. Quiet follow-up continues
+the drain, then fresh-cadence Learning→Goal/Ask. Current/Journey/TODO and the concise speed proof
+record the resumption and boundary; no new schema or architectural decision is needed. Later Alpen
+batches stay paused, and three inherited frozen frontend fingerprint gaps remain untouched.
+
+The first006 contact completes the same saved question and the three-question pass. Progress
+reaches1216 with both prior outcome receipts, snapshot/profile and old ledgers exact;797,551 input
+is reported. This closes live recovery on the repaired build, not a matched full-drain latency
+comparison. The native drain remains active and its full-frontier throughput is still measured.
+
+Same-day continuation:006 saves all three after-1216 questions before CLI timeout. Its unknown usage
+stays held. Provider-forbidden native recovery acknowledges1216→1280, preserving all outcomes and
+original snapshot/profile; fresh007 uses frozen09 through `drain_learning_v09r1.py`. Latest session
+measures57.1s callbacks of250.2s native elapsed; remaining model/transport/unmeasured time is not
+separated. Same-operation host savings do not prove whole-drain speed.
+
+## 2026-11-03 — Investigate the remainder of Learning latency
+
+Retained006 exposes repeated full restoration: four views total1.148M structured JSON characters;
+the last three differ only in the time budget. Real authenticated MCP replay emits286,300-character
+restore and217,424-character Search outputs; the native context setting is not applied to Learning
+delivery. Current and frozen command configuration omit Learning preparation/Search output-cap
+overrides. Exact CLI clipping and the model intent behind repeated restore are unproved. The
+250.2s session includes57.1s measured callbacks and about11.6s setup; remaining inference/network
+time cannot be separated. macOS power logs separately establish repeated closed-lid sleep.
+
+007 is held after timeout with unknown usage. Native read-only inspection allows its exact saved
+after-1280 checkpoint with one completed and two unfinished questions; no recovery write or fresh
+model call in this investigation. No source/runtime/schema/settings or company data changed.
+Next proof targets bounded complete Learning delivery, resolvable omissions, delivery commit,
+authorization/correction/replay, then full live-frontier latency. No production or quality claim.
+See artifacts/learning-drain-timing-20261103/investigation.json and the linked private receipts.

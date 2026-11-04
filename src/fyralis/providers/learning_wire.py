@@ -8,18 +8,24 @@ from typing import Any, cast
 
 from pydantic import ValidationError
 
-from fyralis.semantic_loop import LearningHypothesisOutput
-from fyralis.semantic_loop.capabilities import CapabilityReview, validate_capability_review
-from fyralis.semantic_loop.capability_inquiries import (
+from fyralis.semantic_loop import (
     CapabilityHumanQuestion,
     CapabilityRequestAssessment,
-    validate_capability_need_result,
-)
-from fyralis.semantic_loop.learning_assessment import (
+    CapabilityReview,
+    LearningHypothesisOutput,
+    LearningHypothesisRequest,
     LearningMeaningAssessment,
+    LearningReadCoverage,
     assess_learning_meaning,
+    validate_capability_need_result,
+    validate_capability_review,
 )
-from fyralis.semantic_loop.scientific_learning import LearningHypothesisRequest
+from fyralis.semantic_loop import (
+    learning_hypothesis_decisions as _learning_hypothesis_decisions,
+)
+from fyralis.semantic_loop import (
+    validate_learning_hypothesis_stage as validate_learning_hypothesis_stage,
+)
 
 
 def _object_schema(properties: dict[str, object]) -> dict[str, object]:
@@ -57,7 +63,12 @@ def _learning_assessment_schema() -> dict[str, object]:
     return cast(dict[str, object], strict(raw))
 
 
-def learning_hypothesis_schema() -> dict[str, object]:
+def learning_hypothesis_schema(
+    *,
+    exploratory: bool = False,
+    has_investigation: bool | None = None,
+    has_maintenance_target: bool | None = None,
+) -> dict[str, object]:
     """Stable claim assessment schema; references are checked against each issued packet."""
 
     def nullable_string(maximum: int) -> dict[str, object]:
@@ -105,15 +116,11 @@ def learning_hypothesis_schema() -> dict[str, object]:
         {
             "decision": {
                 "type": "string",
-                "enum": [
-                    "search",
-                    "no_candidate",
-                    "investigation",
-                    "learned_belief",
-                    "reviewed_without_change",
-                    "resolve_investigation",
-                    "reject_investigation",
-                ],
+                "enum": _learning_hypothesis_decisions(
+                    exploratory=exploratory,
+                    has_investigation=has_investigation,
+                    has_maintenance_target=has_maintenance_target,
+                ),
             },
             "search_questions": {
                 "type": "array",
@@ -127,6 +134,10 @@ def learning_hypothesis_schema() -> dict[str, object]:
     )
 
     schema["title"] = "learning-hypothesis-wire-v6"
+    from fyralis.providers.capability_wire import capability_schema
+    cast(dict[str, object], schema["properties"])["read_coverage"] = capability_schema(
+        LearningReadCoverage
+    )
     return schema
 
 
@@ -145,6 +156,7 @@ def decode_learning_submission(
         "capability_review",
         "request_assessment",
         "human_question",
+        "read_coverage",
     }
     if isinstance(value, dict) and (extra := set(value) - allowed):
         return None, [
@@ -181,8 +193,14 @@ def decode_learning_submission(
     return output, []
 
 
-def learning_effect_schema(*, capability_review_required: bool = False) -> dict[str, object]:
+def learning_effect_schema(
+    *,
+    capability_review_required: bool = False,
+    context: LearningHypothesisRequest | None = None,
+) -> dict[str, object]:
     """Native effects quote support once and leave inapplicable scientific fields absent."""
+    if context is not None:
+        capability_review_required = context.capability_review_required
     text = {"type": "string", "minLength": 1}
     clause = {**text, "maxLength": 2_000}
     reference = {**text, "maxLength": 500}
@@ -191,6 +209,9 @@ def learning_effect_schema(*, capability_review_required: bool = False) -> dict[
         "minItems": 1,
         "items": _object_schema({"entry_version_id": reference, "quote": clause}),
     }
+    # Selecting an issued, completely read record means its full statement.
+    # An explicit quotation remains a semantic choice of a narrower clause.
+    observations["items"]["required"].remove("quote")
     related = {"type": "array", "maxItems": 64, "items": reference}
     branches = []
 
@@ -200,23 +221,55 @@ def learning_effect_schema(*, capability_review_required: bool = False) -> dict[
         schema = _object_schema(
             {"decision": {"type": "string", "enum": decisions}, **properties, "reason": text}
         )
+        if "related_entry_version_ids" in properties:
+            cast(list[str], schema["required"]).remove("related_entry_version_ids")
         cast(dict[str, object], schema["properties"])["capability_review"] = capability_schema(
             CapabilityReview
+        )
+        review = cast(dict[str, Any], schema["properties"])["capability_review"]
+        # Publication is an observed host receipt, never an authored judgment.
+        review["properties"]["disposition"]["enum"] = ["retained", "not_supported"]
+        review["properties"]["capabilities"]["items"] = {
+            "type": "string",
+            "pattern": "^C[1-9][0-9]*$",
+        }
+        if context is not None and context.capability_writes:
+            cast(dict[str, object], schema["properties"]).pop("capability_review")
+        cast(dict[str, object], schema["properties"])["read_coverage"] = capability_schema(
+            LearningReadCoverage
         )
         for name, model in (
             ("request_assessment", CapabilityRequestAssessment),
             ("human_question", CapabilityHumanQuestion),
         ):
-            cast(dict[str, object], schema["properties"])[name] = capability_schema(model)
-        if capability_review_required:
+            if context is None or (
+                context.capability_need is not None
+                and (name == "request_assessment" or decisions == ["investigation"])
+            ):
+                cast(dict[str, object], schema["properties"])[name] = capability_schema(model)
+                if name == "request_assessment":
+                    bound = cast(dict[str, Any], schema["properties"])[name]
+                    bound["properties"].pop("capability")
+                    bound["required"].remove("capability")
+                if context is not None and name == "request_assessment":
+                    cast(list[str], schema["required"]).append(name)
+        if capability_review_required and not (context and context.capability_writes):
             cast(list[str], schema["required"]).append("capability_review")
         branches.append(schema)
 
-    branch(["no_candidate"], {})
-    branch(
-        ["resolve_investigation", "reject_investigation", "reviewed_without_change"],
-        {"observations": observations},
-    )
+    if context is None or context.target_entry_version_id is None:
+        branch(["no_candidate"], {})
+    local_decisions = []
+    if context is None or (
+        context.investigation is not None
+        and context.investigation.status == "open"
+        and context.target_entry_version_id is None
+    ):
+        local_decisions.extend(["resolve_investigation", "reject_investigation"])
+    if context is None or context.target_entry_version_id is not None:
+        local_decisions.append("reviewed_without_change")
+    if local_decisions:
+        branch(local_decisions, {"observations": observations})
     branch(
         ["investigation"],
         {
@@ -244,16 +297,30 @@ def learning_effect_schema(*, capability_review_required: bool = False) -> dict[
         },
     )
     for new in (True, False):
+        if context is not None and new != (context.target_entry_version_id is None):
+            continue
         assessment = deepcopy(_learning_assessment_schema())
         properties = cast(dict[str, Any], assessment["properties"])
         properties.pop("contribution_explanation")
+        assessed_case = properties["cases"]["items"]
+        assessed_case["required"].remove("falsification_test")
+        assessed_case["allOf"] = [
+            {
+                "if": {"properties": {"counterexample": {"const": True}}},
+                "then": {"properties": {"falsification_test": {"const": True}}},
+                "else": {"required": ["falsification_test"]},
+            }
+        ]
         properties["claim_change"]["enum"] = (
             ["new"] if new else ["retained", "narrowed", "strengthened", "retired"]
         )
+        if new and context is not None:
+            properties.pop("claim_change")
         if not new:
             properties.pop("owner_object_id")
             properties.pop("owner_reason")
         assessment["required"] = list(properties)
+        cast(list[str], assessment["required"]).remove("related_entry_version_ids")
         proposal: dict[str, object] = {
             "text": text,
             "capability": {
@@ -270,15 +337,23 @@ def learning_effect_schema(*, capability_review_required: bool = False) -> dict[
         }
         if new:
             proposal["dimension"] = {"type": "string", "minLength": 1, "maxLength": 200}
-        branch(["learned_belief"], {"assessment": assessment, "proposal": _object_schema(proposal)})
-    return {"title": "learning-effect-wire-v8", "anyOf": branches}
+        proposal_schema = _object_schema(proposal)
+        cast(list[str], proposal_schema["required"]).remove("capability")
+        branch(["learned_belief"], {"assessment": assessment, "proposal": proposal_schema})
+    return {"title": "learning-effect-wire-v12", "anyOf": branches}
 
 
-def learning_effect_instructions(*, exploratory: bool = False) -> str:
+def learning_effect_instructions(
+    *, exploratory: bool = False, context: LearningHypothesisRequest | None = None
+) -> str:
     """Translate canonical output directions; retain the shared scientific policy."""
     from fyralis.semantic_loop import learning_hypothesis_instructions
 
     instructions = learning_hypothesis_instructions(exploratory=exploratory)
+    if context is not None and context.capability_need is None:
+        from fyralis.semantic_loop import CAPABILITY_NEED_GUIDANCE
+
+        instructions = instructions.removeprefix(CAPABILITY_NEED_GUIDANCE)
     translations = (
         (
             "Use assessment.contribution_explanation for the fuller connected account and "
@@ -339,8 +414,20 @@ def learning_effect_instructions(*, exploratory: bool = False) -> str:
         ),
         (
             "Use null capability for other learned beliefs and investigations.",
-            "Use null capability for other learned beliefs. Local inquiry effects omit "
-            "capability entirely.",
+            "Omit capability when no scoped rating is warranted. Local inquiry effects "
+            "omit capability entirely.",
+        ),
+        (
+            "Classify the claim change as new, retained, narrowed, strengthened or retired.",
+            "For maintenance, classify the claim change as retained, narrowed, strengthened "
+            "or retired. For a new belief, the host derives its fixed new marker; omit it.",
+        ),
+        (
+            "Choose the owner from issued candidates by whose property, behavior or question "
+            "the claim concerns.",
+            "For a new belief, choose the owner from issued candidates by whose property, "
+            "behavior or question the claim concerns. The host preserves a maintenance "
+            "target's issued owner.",
         ),
         (
             "Return only the schema. Empty arrays and null proposal fields are used when "
@@ -379,21 +466,45 @@ def learning_effect_instructions(*, exploratory: bool = False) -> str:
     )
     for canonical, native in translations:
         instructions = instructions.replace(canonical, native)
+    instructions = instructions.replace(
+        "request_assessment with the exact issued capability version, status,\n",
+        "request_assessment with status; the host binds the fixed requested capability from "
+        "the issued context. Supply ",
+    )
+    capability_review = (
+        "After publication the host binds committed receipts; omit capability_review. "
+        "Use publish_learning_capabilities for any substantive new capability revision. "
+        if context is not None and context.capability_writes
+        else "When the question's schema requests capability_review, review supported operating "
+        "knowledge independently of this research effect: retain exact issued capabilities, "
+        "or cite observations explaining why none is supported. After publication the host "
+        "binds committed receipts; omit capability_review. "
+    )
     return (
-        "NATIVE LEARNING EFFECTS — wire8\n"
-        "When capability_review_required is issued, include capability_review independently "
-        "of this research effect. Publish supported partial programs first, retain exact issued "
-        "capabilities, or cite observations explaining why none is supported. An unresolved "
+        "NATIVE LEARNING EFFECTS — wire12\n"
+        + capability_review
+        + "An unresolved "
         "scientific explanation does not invalidate supported descriptive work mechanics. "
+        "A published review reports committed writes, including maps visibly needing review; "
+        "it does not certify current availability. Retained reviews require fresh active records. "
+        "Use superseding_entry_version_ids to read changed support before describing current "
+        "capabilities; retain historical citations with their scope. Explicit read_coverage "
+        "persists within this question; override it when the claim's required scope changes. "
         "Save the complete source-grounded account once using explanation. The host binds "
         "that exact saved account to the effect; never copy it into an assessment. "
         "Case, comparison and positive-publication requirements below apply to learned_belief "
         "effects. Local inquiry and unchanged-review effects select exact observed clauses "
-        "in observations without case/comparison boilerplate. New inquiry opening supplies "
+        "in observations without case/comparison boilerplate. Omit quote to select the full "
+        "observed statement; provide an exact clause when selecting narrower support or a "
+        "statement exceeds the issued quote limit. New inquiry opening supplies "
         "novelty_reason; reuse supplies reuse_investigation_id; advance inherits the issued "
         "inquiry. next_needed is the inquiry's decisive remaining evidence need. "
         "The host inherits exact selected target identity, owner and dimension. New learned "
-        "ownership, case separation, contribution and claim change remain model judgments. "
+        "ownership, case separation and contribution remain model judgments. For a new belief, "
+        "the host sets claim_change=new; omit that fixed marker. For maintenance, choose the "
+        "explicit claim change. Omit absent capability ratings and empty related references. "
+        "For an assessed counterexample, omit the implied falsification_test flag; the host "
+        "sets it true. Other cases still choose their actual falsification role. "
         "Use the supplied effect schema and native tools.\n\n" + instructions
     )
 
@@ -416,6 +527,42 @@ def learning_effect_path(path: object) -> str:
     return value
 
 
+def learning_effect_phase_issues(
+    envelope: object, context: LearningHypothesisRequest
+) -> list[dict[str, object]]:
+    """Explain known host-owned fields equally before strict admission and after decoding.
+
+    Only inspect field presence. Raw/unknown reference values never issue handles,
+    add support, widen authority or change any rejected semantic draft.
+    """
+    if not isinstance(envelope, dict) or not isinstance(envelope.get("result"), dict):
+        return []
+    value = envelope["result"]
+    if context.capability_writes and "capability_review" in value:
+        return [
+            {
+                "path": "/result/capability_review",
+                "code": "committed_capability_review_is_host_owned",
+                "message": "Remove capability_review and resubmit the unchanged research effect. "
+                "The host binds the exact committed publication receipt. To change capability "
+                "meaning or suitability, use publish_learning_capabilities before finalizing.",
+            }
+        ]
+    request_assessment = value.get("request_assessment")
+    if (
+        context.capability_need is not None
+        and isinstance(request_assessment, dict)
+        and "capability" in request_assessment
+    ):
+        return [{
+            "path": "/result/request_assessment/capability",
+            "code": "requested_capability_target_is_host_owned",
+            "message": "Remove capability and resubmit the unchanged request assessment. "
+            "The host binds the exact current issued target; keep status, support and limits.",
+        }]
+    return []
+
+
 def decode_learning_effect(
     envelope: object, context: LearningHypothesisRequest
 ) -> tuple[LearningHypothesisOutput | None, list[dict[str, object]]]:
@@ -426,9 +573,18 @@ def decode_learning_effect(
         or not isinstance(envelope["result"], dict)
     ):
         return None, [{"path": "/", "message": "Provide exactly one result object."}]
+    if phase_issues := learning_effect_phase_issues(envelope, context):
+        return None, phase_issues
     value = envelope["result"]
     decision = value.get("decision")
-    common = {"decision", "reason", "capability_review", "request_assessment", "human_question"}
+    common = {
+        "decision",
+        "reason",
+        "capability_review",
+        "request_assessment",
+        "human_question",
+        "read_coverage",
+    }
     allowed = {
         "no_candidate": common,
         "investigation": common
@@ -451,6 +607,29 @@ def decode_learning_effect(
                 "message": "Select an explicit supported effect; Search has its own tool.",
             }
         ]
+    if context.capability_need is None:
+        allowed[decision] -= {"request_assessment", "human_question"}
+    elif decision != "investigation":
+        allowed[decision] -= {"human_question"}
+    if decision == "no_candidate" and context.target_entry_version_id is not None:
+        return None, [
+            {
+                "path": "/result/decision",
+                "message": "Targeted maintenance requires an explicit disposition of the "
+                "selected belief: review the changed support without change, revise/retire "
+                "the claim, or retain a supported unresolved inquiry.",
+            }
+        ]
+    if decision in {"resolve_investigation", "reject_investigation"} and (
+        context.investigation is None
+        or context.investigation.status != "open"
+        or context.target_entry_version_id is not None
+    ):
+        return None, [{
+            "path": "/result/decision",
+            "message": "Local settlement requires an issued open inquiry without targeted "
+            "maintenance. Choose this question's applicable effect.",
+        }]
     extra = set(value) - allowed[decision]
     if extra:
         return None, [
@@ -481,15 +660,39 @@ def decode_learning_effect(
         else None
     )
     canonical: dict[str, Any] = {"decision": decision, "reason": value.get("reason")}
-    for name in ("capability_review", "request_assessment", "human_question"):
+    for name in ("capability_review", "request_assessment", "human_question", "read_coverage"):
         if name in value:
             canonical[name] = value[name]
+    if context.capability_writes:
+        committed = CapabilityReview.from_committed(
+            context.capability_writes,
+            context.capability_context,
+        )
+        assert committed is not None
+        canonical["capability_review"] = committed.model_dump(mode="json")
+    if context.capability_need is not None and isinstance(
+        canonical.get("request_assessment"), dict
+    ):
+        assessment = dict(canonical["request_assessment"])
+        try:
+            target_reference = context.capability_need.assessment_target(
+                context.capability_context
+            )
+        except ValueError as error:
+            return None, [
+                {
+                    "path": "/result/request_assessment",
+                    "message": str(error),
+                }
+            ]
+        assessment["capability"] = target_reference.model_dump(mode="json")
+        canonical["request_assessment"] = assessment
     capability_issues: list[dict[str, object]] = []
-    if context.capability_review_required:
+    if context.capability_review_required or "capability_review" in canonical:
         try:
             review = (
-                CapabilityReview.model_validate_json(json.dumps(value["capability_review"]))
-                if value.get("capability_review") is not None
+                CapabilityReview.model_validate_json(json.dumps(canonical["capability_review"]))
+                if canonical.get("capability_review") is not None
                 else None
             )
             validate_capability_review(
@@ -533,6 +736,8 @@ def decode_learning_effect(
         assessment_allowed = set(LearningMeaningAssessment.model_fields) - {
             "contribution_explanation"
         }
+        if context.target_entry_version_id is None:
+            assessment_allowed -= {"claim_change"}
         if target is not None:
             assessment_allowed -= {"owner_object_id", "owner_reason"}
         forbidden_assessment = set(assessment) - assessment_allowed
@@ -551,9 +756,11 @@ def decode_learning_effect(
                 )
                 for key in sorted(keys)
             ]
-        if assessment.get("claim_change") not in (
-            {"new"} if target is None else {"retained", "narrowed", "strengthened", "retired"}
-        ):
+        if target is None:
+            assessment["claim_change"] = "new"
+        elif assessment.get("claim_change") not in {
+            "retained", "narrowed", "strengthened", "retired"
+        }:
             return None, [
                 {
                     "path": "/result/assessment/claim_change",
@@ -562,6 +769,16 @@ def decode_learning_effect(
                 }
             ]
         assessment["contribution_explanation"] = account_reference
+        assessment.setdefault("related_entry_version_ids", [])
+        if isinstance(assessment.get("cases"), list):
+            assessment["cases"] = [
+                dict(case, falsification_test=True)
+                if isinstance(case, dict)
+                and case.get("counterexample") is True
+                and "falsification_test" not in case
+                else case
+                for case in assessment["cases"]
+            ]
         if target is not None:
             assessment.update(
                 owner_object_id=target.owner_object_id,
@@ -581,6 +798,34 @@ def decode_learning_effect(
                     "message": "Cite nonempty exact observed support for this effect.",
                 }
             ]
+        statements = {
+            entry.entry_version_id: entry.statement
+            for history in (*context.trajectories,
+                            *(t for r in context.search_rounds for t in r.trajectories))
+            for entry in history.entries
+        }
+        selected = []
+        for index, reference in enumerate(observations):
+            if isinstance(reference, dict) and "quote" not in reference:
+                identifier = reference.get("entry_version_id")
+                if not isinstance(identifier, str) or identifier not in statements:
+                    return None, [{
+                        "path": f"/result/observations/{index}/entry_version_id",
+                        "code": "unissued_observation_state",
+                        "message": "Select a current issued observed-State record, not "
+                                   "synthesized context or an unknown reference.",
+                    }]
+                statement = statements[identifier]
+                if len(statement) > 2_000:
+                    return None, [{
+                        "path": f"/result/observations/{index}/quote",
+                        "code": "quote_required_for_long_observation",
+                        "message": "This full statement exceeds the quote limit. Select an "
+                                   "exact observed clause of at most 2000 characters.",
+                    }]
+                reference = {**reference, "quote": statement}
+            selected.append(reference)
+        observations = selected
         if decision == "reviewed_without_change" and target is None:
             return None, [
                 {
@@ -715,3 +960,39 @@ def learning_effect_policy_issues(
                 }
             ]
     return []
+
+
+def learning_publication_review_schema() -> dict[str, object]:
+    """Only mutable inquiry-admission metadata, never acknowledged research fields."""
+    from fyralis.semantic_loop import LearningPublicationReviewDecision
+
+    return LearningPublicationReviewDecision.model_json_schema()
+
+
+def decode_publication_review_submission(
+    envelope: object, view: dict[str, Any]
+) -> tuple[LearningHypothesisOutput | None, list[dict[str, object]]]:
+    from fyralis.semantic_loop import (
+        LearningInquiryReviewRepair,
+        LearningPublicationReviewDecision,
+        apply_publication_review_decision,
+    )
+
+    if not isinstance(envelope, dict) or set(envelope) != {"result"}:
+        return None, [
+            {"path": "/arguments", "message": "Submit only the publication review result."}
+        ]
+    try:
+        decision = LearningPublicationReviewDecision.model_validate(envelope["result"])
+        repair = LearningInquiryReviewRepair.model_validate_json(
+            json.dumps(
+                {
+                    "rejected_response_json": json.dumps(view["acknowledged_response"]),
+                    "candidates": view["candidates"],
+                    "access_compartments": view["access_compartments"],
+                }
+            )
+        )
+        return apply_publication_review_decision(repair, decision), []
+    except (ValueError, TypeError, KeyError) as error:
+        return None, [{"path": "/result", "message": str(error)}]

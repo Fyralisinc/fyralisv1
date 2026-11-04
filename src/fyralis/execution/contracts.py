@@ -273,3 +273,4 @@ class WorkFrame(Contract):
 class WorkContext(Contract):
     frame: WorkFrame
     tools: tuple[ToolDescription, ...]
+    correctable_commands: tuple[Key, ...] = Field(default=(), exclude_if=lambda value: not value)

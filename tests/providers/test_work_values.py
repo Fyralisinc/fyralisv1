@@ -10,7 +10,11 @@ from fyralis.providers.ask_responses import AskResponsesProvider
 from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.providers.message_wire import parse, schema
 from fyralis.semantic_loop.types import MessageInterpretation
-from tests.providers.test_message_wire import turn
+from tests.providers.test_message_wire import turn as message_turn
+
+
+def turn(message):
+    return message_turn(message).model_copy(update={"question_work_available": True})
 
 
 def proposal(message, rows):
@@ -42,8 +46,8 @@ def test_native_old_bytes_and_closed_provider_rows_preserve_exact_literal_types(
         ),
     )
     assert result.work_values == expected and type(result.work_values["count"]) is int
-    assert "work_values" in schema()["required"]
-    assert schema()["properties"]["work_values"]["items"]["additionalProperties"] is False
+    assert "work_values" in schema(turn(message))["required"]
+    assert schema(turn(message))["properties"]["work_values"]["items"]["additionalProperties"] is False
     for bad in (
         [{"key": "ends_at", "value_json": "NaN"}],
         [{"key": "a", "value_json": "1"}, {"key": "a", "value_json": "2"}],
@@ -83,8 +87,8 @@ def test_actual_responses_request_schema_and_decoder_forward_values_without_cli(
             {
                 "text": "I can prepare that bounded work.",
                 "factual": False,
-                "state_entry_version_ids": [],
-                "citation_handles": [],
+
+                "basis": [],
             }
         ],
         "coverage_statement": "Proposed inputs remain subject to native admission.",

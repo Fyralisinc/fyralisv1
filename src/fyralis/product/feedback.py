@@ -7,11 +7,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from fyralis.app.goal_clarifications import (
-    GoalClarificationConflict,
-    GoalClarificationService,
-    HumanFeedbackRequest,
-)
+from fyralis.app import GoalClarificationConflict, GoalClarificationService, HumanFeedbackRequest
 from fyralis.foundation import ObjectId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 

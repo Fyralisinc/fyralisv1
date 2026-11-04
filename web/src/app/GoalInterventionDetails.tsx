@@ -5,6 +5,7 @@ export function GoalInterventionDetails({
   onOpenSource,
   onPrepare,
   compact = false,
+  showAction = true,
   replySaved = false,
   updateMessage,
 }: {
@@ -12,14 +13,15 @@ export function GoalInterventionDetails({
   onOpenSource: (id: string) => void;
   onPrepare?: () => void;
   compact?: boolean;
+  showAction?: boolean;
   replySaved?: boolean;
   updateMessage?: string;
 }) {
   const label = replySaved
     ? "Review reply"
     : intervention.kind === "confirm"
-      ? "Reply"
-      : "Open request";
+      ? "Review confirmation"
+      : "Review details";
   if (replySaved)
     return (
       <div className="home-intervention reply-acknowledged" role="status">
@@ -42,7 +44,9 @@ export function GoalInterventionDetails({
   if (compact)
     return (
       <div className="home-intervention intervention-compact">
-        <strong className="home-request-title">{intervention.action}</strong>
+        {showAction && (
+          <strong className="home-request-title">{intervention.action}</strong>
+        )}
         <p>{intervention.reason}</p>
         <button
           className="home-request-action"
@@ -55,9 +59,11 @@ export function GoalInterventionDetails({
     );
   return (
     <div className="home-intervention">
-      <p className="intervention-action">
-        <strong>{intervention.action}</strong>
-      </p>
+      {showAction && (
+        <p className="intervention-action">
+          <strong>{intervention.action}</strong>
+        </p>
+      )}
       <p>{intervention.reason}</p>
       {onPrepare && (
         <button

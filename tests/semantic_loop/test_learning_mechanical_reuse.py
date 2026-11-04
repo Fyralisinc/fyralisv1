@@ -5,6 +5,7 @@ from functools import partial
 from unittest.mock import patch
 
 import httpx2
+import psycopg
 import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -27,7 +28,7 @@ from tests.support.semantic_loop_scientific_learning import ScientificModel, _ru
 
 
 def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
-    connection_factory, instant, evidence_ledger, object_registry, tenant
+    connection_factory, instant, evidence_ledger, object_registry, tenant, monkeypatch
 ):
     import fyralis.semantic_loop.scientific_learning as learning
 
@@ -65,6 +66,27 @@ def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
     records = []
     after = 0
     page_sizes = []
+    acquired_page_sizes = []
+
+    class HistoryCursor(psycopg.Cursor):
+        def execute(self, query, params=None, **kwargs):
+            self.is_history_page = (
+                "ORDER BY entry.learning_sequence, entry.entry_version_id" in str(query)
+            )
+            return super().execute(query, params, **kwargs)
+
+        def fetchall(self):
+            rows = super().fetchall()
+            if self.is_history_page:
+                acquired_page_sizes.append(len(rows))
+            return rows
+
+    def connect():
+        connection = connection_factory()
+        connection.cursor_factory = HistoryCursor
+        return connection
+
+    monkeypatch.setattr(loop, "_connect", connect)
     with patch.object(
         learning, "_current_evidence_visible", wraps=learning._current_evidence_visible
     ) as visibility:
@@ -84,6 +106,8 @@ def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
             after = receipt.next_after_sequence
     assert records == [(key, statement) for key, statement, _ in expected]
     assert page_sizes == [6] * 9 + [5]
+    assert acquired_page_sizes and max(acquired_page_sizes) <= 7
+    assert sum(acquired_page_sizes) <= len(expected) + len(page_sizes)
     # Includes anchor authorization and per-record trajectory hydration, not just paging.
     # The old tail scan alone evaluated 320 records, before either of those checks.
     assert visibility.call_count < 160

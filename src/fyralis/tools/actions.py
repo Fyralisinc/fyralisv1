@@ -8,7 +8,7 @@ from typing import Any
 from psycopg import Connection
 from psycopg.rows import dict_row
 
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools.contracts import ToolGrant, ToolResource
 from fyralis.tools.dispatch import ToolBinding, ToolContext, ToolRejected, canonical_json
 
@@ -27,6 +27,22 @@ class PostgresActionExecutor:
 
     def __init__(self, connect: Callable[[], Connection[Any]]):
         self._connect = connect
+
+    def correctable_commands(
+        self, principal: PrincipalContext, commands: tuple[str, ...]
+    ) -> tuple[str, ...]:
+        """Project exact saved failed actions; argument rejections have no action row."""
+        if not commands:
+            return ()
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT command_id FROM tool_execution.actions WHERE tenant_id=%s "
+                "AND principal_id=%s AND command_id=ANY(%s) "
+                "AND status IN ('failed','cancelled_before_dispatch')",
+                (str(principal.tenant_id), str(principal.principal_id), list(commands)),
+            ).fetchall()
+        available = {row[0] for row in rows}
+        return tuple(command for command in commands if command in available)
 
     @staticmethod
     def _key(context: ToolContext) -> tuple[str, str, str]:

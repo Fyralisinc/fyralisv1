@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import json
-import subprocess
+from dataclasses import asdict
 from pathlib import Path
 
 import psycopg
@@ -12,8 +12,7 @@ from fyralis.app import compose_runtime
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner, _BatchSession
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, PrincipalId, RunId, TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.codex_transport import _run_process
-from fyralis.providers.conversation_usage import ConversationBudget
+from fyralis.providers.conversation_usage import ConversationUsage
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, RetrievalBudget
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
@@ -157,18 +156,26 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--database", required=True)
     parser.add_argument("--expected-database-oid", type=int, required=True)
-    parser.add_argument("--live", action="store_true", help="Requires fresh spending authorization")
+    parser.add_argument("--live", action="store_true", help="Retired; preparation never dispatches")
     args = parser.parse_args()
+    if args.live:
+        parser.error(
+            "Read-only model-only dispatch is retired. Native atomic qualification needs "
+            "the canonical staging boundary in an explicitly isolated writable fixture."
+        )
     out = args.directory.resolve()
     out.mkdir(parents=True, exist_ok=False)
     corpus = json.loads(CORPUS.read_text())
-    # Spend any fresh allowance on the observed failure and unexecuted reuse case first.
+    # Retain campaign order for comparison with historical preparation receipts.
     priority = {"scoped_done_work": 0, "reuse_audit_goal": 1, "base_fee_step": 2}
     campaign = sorted(cases(), key=lambda case: priority.get(case["name"], 3))
-    save(out / "review-rubric.json", {
-        **corpus["company_reassessment_review"],
-        "cases": {c["name"]: c["company_reassessment"] for c in corpus["cases"]},
-    })
+    save(
+        out / "review-rubric.json",
+        {
+            **corpus["company_reassessment_review"],
+            "cases": {c["name"]: c["company_reassessment"] for c in corpus["cases"]},
+        },
+    )
     principal = PrincipalContext(
         tenant_id=TenantId("tenant-alpen"),
         principal_id=PrincipalId("source-trial-live-think"),
@@ -190,63 +197,16 @@ def main():
             == args.expected_database_oid
         ), "database identity changed"
         assert connection.execute("SHOW transaction_read_only").fetchone()[0] == "on"
-    budget = ConversationBudget(calls=6, input_bytes=4_000_000, input_tokens=300_000)
+    usage = ConversationUsage()
     current = None
-    case_dir = out
 
-    def event(value):
-        budget.observe(value)
-        with (case_dir / "events.jsonl").open("a") as stream:
-            stream.write(json.dumps(value) + "\n")
-        save(out / "usage.json", budget.snapshot())
-
-    def transport(command, prompt, workspace, timeout, environment=None, abort=None):
-        schema = Path(command[command.index("--output-schema") + 1]).read_bytes()
-        response = Path(command[command.index("--output-last-message") + 1])
-        save(case_dir / "request.json", {"prompt": prompt, "schema": json.loads(schema)})
-        if not args.live:
-            response.write_text(
-                json.dumps(
-                    {
-                        "result": {
-                            "identity_batch": None,
-                            "response": {
-                                "kind": "finalize",
-                                "objects": [],
-                                "goal_updates": [],
-                                "open_investigations": [],
-                                "investigation_decisions": [],
-                            },
-                        }
-                    }
-                )
-            )
-            return subprocess.CompletedProcess(command, 0, "", "")
-        budget.begin_call(prompt, schema)
-        save(out / "usage.json", budget.snapshot())
-        try:
-            return _run_process(
-                command,
-                prompt,
-                workspace,
-                timeout,
-                child_environment=environment,
-                abort=abort,
-                diagnostic_sink=event,
-            )
-        finally:
-            if response.exists():
-                raw = response.read_bytes()
-                budget.record_output(raw)
-                (case_dir / "raw-response.json").write_bytes(raw)
-            save(out / "usage.json", budget.snapshot())
+    def forbid_dispatch(*args, **kwargs):
+        raise AssertionError("Read-only preparation must not contact a provider")
 
     provider = CodexCliProvider(
         CodexCliConfig(model="gpt-6-sol", reasoning_effort="high", timeout_seconds=600),
-        runner=transport,
-        tool_runner=transport,
-        mcp_event_sink=event,
-        mcp_tool_result_sink=event,
+        runner=forbid_dispatch,
+        tool_runner=forbid_dispatch,
     )
     app = compose_runtime(
         connect,
@@ -270,15 +230,13 @@ def main():
     save(
         out / "scope.json",
         {
-            "mode": "live_read_only_company_reassessment"
-            if args.live
-            else "native_context_preparation",
+            "mode": "native_context_preparation",
             "database": args.database,
             "database_oid": args.expected_database_oid,
             "principal": principal.model_dump(mode="json"),
             "semantic_config": app.config.model_dump(mode="json"),
             "cases": [c["name"] for c in campaign],
-            "limits": {"physical_calls": 6, "input_bytes": 4_000_000, "input_tokens": 300_000},
+            "limits": {"physical_calls": 0, "input_bytes": 0, "input_tokens": 0},
             "company_writes": 0,
             "assessment_run": "held",
             "boundary": "Native preparation/read tools; no canonical publication/review",
@@ -289,23 +247,14 @@ def main():
             current = case["name"]
             case_dir = out / current
             case_dir.mkdir()
-            session, turn, sources = prepare_case(app, provider, principal, case, case_dir)
-            result = provider.propose_atomic_joint_batch(
-                turn,
-                sources,
-                session.search,
-                session.lookup,
-                session.turn,
-                lookup_goals=session.lookup_goals,
-            )
-            save(case_dir / "proposal.json", result)
+            prepare_case(app, provider, principal, case, case_dir)
             print(
-                json.dumps({"case": current, "status": "proposed" if args.live else "prepared"}),
+                json.dumps({"case": current, "status": "prepared"}),
                 flush=True,
             )
         save(
             out / "status.json",
-            {"status": "awaiting_source_adjudication" if args.live else "prepared"},
+            {"status": "prepared"},
         )
     except Exception as error:
         save(
@@ -314,7 +263,7 @@ def main():
         )
         raise
     finally:
-        save(out / "usage.json", budget.snapshot())
+        save(out / "usage.json", asdict(usage))
 
 
 if __name__ == "__main__":

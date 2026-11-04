@@ -117,13 +117,16 @@ class GoalReviewService:
                 pending = state["pending_review_id"]
                 if pending:
                     cur.execute(
-                        "SELECT command_id,status FROM semantic_runs.goal_reviews "
+                        "SELECT command_id,status,material,failure FROM semantic_runs.goal_reviews "
                         "WHERE tenant_id=%s AND review_id=%s",
                         (tenant, pending),
                     )
                     prior = cur.fetchone()
                     if prior is not None and prior["status"] in {"running", "failed"}:
-                        return {"status": "needs_attention", "review_id": pending}
+                        self._material(principal, prior["material"]).authorize(current=False)
+                        return {"status": "needs_attention", "review_id": pending,
+                                "failure": prior["failure"],
+                                "diagnostics": prior["material"].get("review_diagnostics")}
                     command = prior["command_id"] if prior else "automatic:" + uuid4().hex
                 elif now < state["next_due_at"] and sequence <= state["evidence_sequence"]:
                     return {"status": "not_due"}
@@ -297,12 +300,15 @@ class GoalReviewService:
             else:
                 acknowledge(GoalReviewOutput(pairs=(), connections=()))
         except Exception as error:
+            material.data["review_diagnostics"] = session.diagnostics()
             with self._connect() as c:
                 c.execute(
                     "UPDATE semantic_runs.goal_reviews SET status=CASE WHEN result IS "
                     "NULL THEN 'failed' ELSE status END, "
+                    "material=CASE WHEN result IS NULL THEN %s ELSE material END, "
                     "failure=%s WHERE tenant_id=%s AND review_id=%s",
-                    (type(error).__name__, str(principal.tenant_id), review_id),
+                    (Jsonb(material.data), json.dumps({"type": type(error).__name__,
+                     "message": str(error)[:4000]}), str(principal.tenant_id), review_id),
                 )
             raise
         saved = self._row(principal, review_id=review_id)

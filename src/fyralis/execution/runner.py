@@ -125,7 +125,18 @@ class WorkRunner:
                 )
                 for t in catalog
             )
-        context = WorkContext(frame=frame, tools=catalog)
+        rejected = {r.command_id for r in frame.results if r.status == "rejected"}
+        available = {tool.tool for tool in catalog}
+        context = WorkContext(
+            frame=frame,
+            tools=catalog,
+            correctable_commands=self.dispatcher.correctable_commands(
+                principal,
+                tuple(
+                    i for i in frame.invocations if i.command_id in rejected and i.tool in available
+                ),
+            ),
+        )
         if len(context.model_dump_json().encode()) > 262_144:
             return frame.model_copy(
                 update={
@@ -145,14 +156,9 @@ class WorkRunner:
                     "phase": "idle",
                     "messages": (
                         *frame.messages,
-                        "Invalid work decision. Return exactly one kind: plan carries plan; "
-                        "invoke carries invocation "
-                        "and null wait; wait carries wait and null invocation; complete carries "
-                        "null invocation and null wait. step_key must be null for plan and "
-                        "complete; only invoke and wait may name a saved plan step. "
-                        "evidence_commands must be empty unless "
-                        "kind is complete. Follow the issued schema and preserve "
-                        "the original request.",
+                        "Invalid work decision. Follow the issued response schema, choose "
+                        "exactly one decision kind and include only that kind's fields. "
+                        "Preserve the original request, current plan and tool authority.",
                     ),
                 }
             )

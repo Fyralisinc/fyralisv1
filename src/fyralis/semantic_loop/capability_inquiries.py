@@ -6,7 +6,7 @@ from pydantic import Field
 
 from fyralis.foundation import Contract, EvidenceId, ObjectId
 
-from .capabilities import CapabilityReference
+from .capabilities import CapabilityReference, CapabilityView
 from .learning_assessment import LearningObservation, resolve_learning_quote
 
 if TYPE_CHECKING:
@@ -21,6 +21,20 @@ class CapabilityNeed(Contract):
     materiality: Text
     resume_investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_id: EvidenceId | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    def assessment_target(self, views: tuple[CapabilityView, ...]) -> CapabilityReference:
+        """The same issued-target policy for authoring and canonical validation."""
+        versions = [
+            v.record.version
+            for v in views
+            if v.record.capability_id == self.capability.capability_id
+            and v.record.version >= self.capability.version
+        ]
+        if not versions:
+            raise ValueError("Read the requested capability before assessing it")
+        return CapabilityReference(
+            capability_id=self.capability.capability_id, version=max(versions)
+        )
 
 
 class CapabilityHumanQuestion(Contract):
@@ -66,22 +80,28 @@ def validate_capability_need_result(
     if assessment is None:
         raise ValueError("Reassess the issued capability need, including remaining conditions")
     issued = {
-        CapabilityReference(capability_id=v.record.capability_id, version=v.record.version)
+        CapabilityReference(
+            capability_id=v.record.capability_id, version=v.record.version
+        ): v.record
         for v in context.capability_context
-        if v.record.status == "active"
     }
     if assessment.capability not in issued or (
         assessment.capability.capability_id != need.capability.capability_id
     ):
         raise ValueError("Assess an exact issued version of the requested capability")
-    latest = max(
-        ref.version for ref in issued if ref.capability_id == need.capability.capability_id
-    )
+    latest = need.assessment_target(context.capability_context).version
     if assessment.capability.version != latest:
         raise ValueError(
             "Reassess using the latest issued capability version: "
             f"{need.capability.capability_id} version {latest} "
             f"(received version {assessment.capability.version})"
+        )
+    if issued[assessment.capability].status == "retired" and assessment.status not in {
+        "blocked", "unknown"
+    }:
+        raise ValueError(
+            "A retired capability cannot support prospective fulfillment; "
+            "assess the current retired version as blocked or unknown"
         )
     if assessment.status == "supported" and assessment.missing_conditions:
         raise ValueError("A supported request cannot retain missing conditions")

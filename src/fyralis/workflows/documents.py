@@ -27,17 +27,20 @@ class DocumentRouteCoordinator:
         worker_id: str,
         *,
         limit: int = 10,
+        event_ids: tuple[str, ...] | None = None,
     ) -> tuple[DocumentRouteEvent, ...]:
         if not worker_id.strip():
             raise ValueError("document route worker ID cannot be blank")
         if not 1 <= limit <= 100:
             raise ValueError("document route work limit must be between 1 and 100")
         claim_owner = f"{worker_id}:{uuid.uuid4().hex}"
+        selection = {} if event_ids is None else {"event_ids": event_ids}
         events = self._outbox.claim_document_outbox(
             tenant_id,
             claim_owner,
             limit,
             self._clock.now() + self._lease_duration,
+            **selection,
         )
         for event in events:
             self._outbox.acknowledge_document_outbox(

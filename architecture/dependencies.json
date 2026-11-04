@@ -28,7 +28,8 @@
       "foundation",
       "objects",
       "semantic_loop",
-      "execution"
+      "execution",
+      "tools"
     ]
   },
   "forbidden_runtime_import_prefixes": [
@@ -37,7 +38,8 @@
     "lib.shared",
     "lib.observability",
     "fyralis_evaluation",
-    "fyralis.evaluation"
+    "fyralis.evaluation",
+    "fyralis.providers.ask_responses"
   ],
   "scoped_forbidden_imports": {
     "connectors/jira": [

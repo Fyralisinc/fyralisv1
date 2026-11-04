@@ -148,8 +148,11 @@ def test_pass_known_handle_does_not_grant_question_read_authority():
     handles.issue(material_context(question).model_dump(mode="json"))
     other_question = handles.issue({"entry_version_ids": ["other-question-only"]})
     decoded = handles.decode(other_question)
-    with pytest.raises(ValueError, match="issued to this question"):
+    with pytest.raises(ValueError, match="Unissued entry version IDs") as rejected:
         read_material(question, tuple(decoded["entry_version_ids"]))
+    assert str(rejected.value) == (
+        "Unissued entry version IDs: ['other-question-only']; use known material handles"
+    )
 
 
 def test_tuple_read_feedback_uses_existing_handles_without_issuing_rejected_references():

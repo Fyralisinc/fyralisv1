@@ -426,7 +426,9 @@ describe("Fyralis product state handling", () => {
     ).toBe(false);
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: "Company updates" }));
+      .click(
+        (await screen.findAllByRole("button", { name: "Company updates" }))[0],
+      );
     await screen.findAllByRole("button", { name: "Open goal →" });
     expect(
       fetch.mock.calls.some(([path]) =>
@@ -1086,7 +1088,9 @@ describe("Fyralis product state handling", () => {
       ),
     ).toBeVisible();
     await user.click(screen.getByLabelText("Close delegations workspace"));
-    await user.click(screen.getByRole("button", { name: /Company updates/ }));
+    await user.click(
+      (await screen.findAllByRole("button", { name: /Company updates/ }))[0],
+    );
     await user.click(
       await screen.findByRole("button", { name: "Mark latest read" }),
     );

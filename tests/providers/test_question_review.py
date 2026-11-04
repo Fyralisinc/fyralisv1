@@ -536,9 +536,7 @@ def test_exact_rook_proposals_survive_without_duplicate_comparison_lists():
         for candidate in row["candidates"]:
             candidate["inherit_prior_support"] = candidate.pop("retains_existing_meaning")
     for opening in payload["response"].get("open_investigations", []):
-        opening.update(
-            reviewed_investigation_ids=[], novelty_reason=None, reuse_investigation_id=None
-        )
+        opening.update(novelty_reason=None, reuse_investigation_id=None)
     req, _ = fixture()
     req = req.model_copy(
         update={

@@ -37,7 +37,6 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityPublication,
     CapabilityRecord,
     CapabilityReference,
-    CapabilityReview,
 )
 from fyralis.semantic_loop.learning_assessment import LearningObservation
 from fyralis.semantic_loop.scientific_learning import (
@@ -113,13 +112,11 @@ class AuthoredCompanyLearning:
             if o.object_kind == ObjectKind.ORGANIZATION
         )
         changes = []
-        refs = []
         for ability in self.abilities:
             entry = entries[self.source_keys[ability.key] + ":1"]
             ref = LearningObservation(
                 entry_version_id=entry.entry_version_id, quote=entry.statement
             )
-            refs.append(ref)
             definition = ability.definition.model_copy(
                 update={
                     "steps": tuple(
@@ -162,15 +159,6 @@ class AuthoredCompanyLearning:
                 "result": {
                     "decision": "no_candidate",
                     "reason": "Bounded operating procedures do not establish a scientific claim.",
-                    "capability_review": CapabilityReview(
-                        disposition="published",
-                        reason="The attributed procedures were published with native support.",
-                        observations=tuple(refs),
-                        capabilities=tuple(
-                            CapabilityReference(capability_id=r.capability_id, version=r.version)
-                            for r in self.records
-                        ),
-                    ).model_dump(mode="json"),
                 }
             },
             q.current(),

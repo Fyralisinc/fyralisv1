@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from fyralis.foundation import FrozenClock, PrincipalId, RunId
 from fyralis.objects import ObjectKind
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.learning_handles import LearningHandles
+from fyralis.providers.learning_wire import decode_learning_submission
 from fyralis.providers.openai_embeddings import OpenAIEmbeddingTransport
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import (
@@ -50,6 +52,7 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityReview,
     CapabilityStep,
     CapabilityUse,
+    validate_capability_review,
 )
 from fyralis.semantic_loop.capability_inquiries import (
     CapabilityHumanQuestion,
@@ -105,9 +108,13 @@ def postgres_database_url(tmp_path):
             assert admin.execute(
                 "SELECT oid FROM pg_database WHERE datname=%s", (name,)
             ).fetchone() == (oid,)
-            clients = admin.execute(
-                "SELECT pid FROM pg_stat_activity WHERE datid=%s", (oid,)
-            ).fetchall()
+            for _ in range(40):
+                clients = admin.execute(
+                    "SELECT pid FROM pg_stat_activity WHERE datid=%s", (oid,)
+                ).fetchall()
+                if not clients:
+                    break
+                time.sleep(0.05)
             assert not clients, clients
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
             assert (
@@ -265,7 +272,14 @@ class PlantLearning:
                     )
                     response = await call(
                         "select_learning_questions",
-                        {"result": handles.display(proposal.model_dump(mode="json"))},
+                        {
+                            "result": handles.display(
+                                proposal.model_dump(
+                                    mode="json",
+                                    exclude={"seeds": {"__all__": {"ordinal"}}},
+                                )
+                            )
+                        },
                     )
                     seed_id = response["seed_ids"][0]
                     q = selected[0]
@@ -281,18 +295,20 @@ class PlantLearning:
                             )
                             assert searched["question_recipients"]
                         entry = response["prepared_question"]["index"][0]["entry_version_id"]
-                        after = 0
-                        while after is not None:
+                        continuation = None
+                        while True:
                             history = await call(
                                 "read_learning_history",
                                 {
                                     "seed_id": seed_id,
                                     "entry_version_id": entry,
-                                    "after_sequence": after,
+                                    "continuation": continuation,
                                 },
                             )
                             assert history["question_recipients"]
-                            after = history["next_after_sequence"]
+                            continuation = history["continuation"]
+                            if continuation is None:
+                                break
                     if request.capability_need and request.capability_need.answer_evidence_id:
                         assert q.current().source_read_pages
                         assert "capability_answer" in json.dumps(response)
@@ -395,11 +411,34 @@ class PlantLearning:
                                 ),
                             ),
                         )
+                        authored_publication = publication.model_dump(mode="json")
+                        authored_publication.pop("command_id")
+                        change = authored_publication["changes"][0]
+                        change.pop("capability_id")
+                        change.pop("expected_version")
+                        if prior is not None:
+                            issued = await call(
+                                "read_learning_capabilities",
+                                {
+                                    "seed_id": seed_id,
+                                    "query": {
+                                        "query": "CementCo dispatch",
+                                        "limit": 8,
+                                    },
+                                },
+                            )
+                            change["target"] = next(
+                                key
+                                for key, ref in issued["capability_choices"].items()
+                                if ref
+                                == {"capability_id": prior.capability_id, "version": prior.version}
+                            )
+                            change.pop("provider_object_id")
                         result = await call(
                             "publish_learning_capabilities",
                             {
                                 "seed_id": seed_id,
-                                "publication": handles.display(publication.model_dump(mode="json")),
+                                "publication": handles.display(authored_publication),
                             },
                         )
                         assert result["status"] == "published", result
@@ -475,37 +514,72 @@ class PlantLearning:
                                     routing_observations=(entries[ROLE],),
                                 ).model_dump(mode="json"),
                             )
-                            # Wrong recipient must get native feedback and then complete correctly.
-                            bad = json.loads(json.dumps(effect))
-                            bad["human_question"]["recipient_object_id"] = owner
-                            rejected = await call(
-                                "submit_learning_result",
-                                {"seed_id": seed_id, "result": handles.display(bad)},
+                    authored_effect = json.loads(json.dumps(effect))
+                    if q.current().capability_writes:
+                        authored_effect.pop("capability_review")
+                    else:
+                        issued = await call(
+                            "read_learning_capabilities",
+                            {
+                                "seed_id": seed_id,
+                                "query": {"query": "CementCo dispatch", "limit": 8},
+                            },
+                        )
+                        authored_effect["capability_review"]["capabilities"] = [
+                            next(
+                                key
+                                for key, ref in issued["capability_choices"].items()
+                                if ref == capref.model_dump(mode="json")
                             )
-                            assert rejected["status"] == "rejected", rejected
-                            assert "issued Person" in json.dumps(rejected)
-                            assert rejected["remaining_corrections"] == 2
+                        ]
+                    if "request_assessment" in authored_effect:
+                        authored_effect["request_assessment"].pop("capability")
+                    if request.capability_need and not later:
+                        # Semantic routing errors still receive native correction feedback.
+                        bad = json.loads(json.dumps(authored_effect))
+                        bad["human_question"]["recipient_object_id"] = owner
+                        rejected = await call(
+                            "submit_learning_result",
+                            {"seed_id": seed_id, "result": handles.display(bad)},
+                        )
+                        assert rejected["status"] == "rejected", rejected
+                        assert "issued Person" in json.dumps(rejected)
+                        assert rejected["remaining_corrections"] == 2
                     if request.capability_need and capref.version > 1:
                         stale = json.loads(json.dumps(effect))
                         stale["request_assessment"]["capability"]["version"] = 1
                         stale["capability_review"]["capabilities"] = [
                             {"capability_id": "not-issued", "version": 1}
                         ]
-                        rejected = await call(
-                            "submit_learning_result",
-                            {"seed_id": seed_id, "result": handles.display(stale)},
-                        )
-                        assert rejected["status"] == "rejected", rejected
-                        assert f"version {capref.version}" in json.dumps(rejected)
-                        assert "received version 1" in json.dumps(rejected)
-                        assert {i["path"] for i in rejected["issues"]} == {
+                        # Historical canonical inputs retain the stale-version controls;
+                        # fresh authors cannot supply the now host-owned version field.
+                        legacy_output, issues = decode_learning_submission({"result": stale})
+                        assert legacy_output is not None and not issues
+                        try:
+                            validate_capability_review(
+                                legacy_output.capability_review,
+                                statements={e.entry_version_id: e.statement
+                                            for t in q.current().trajectories for e in t.entries},
+                                views=q.current().capability_context,
+                                writes=q.current().capability_writes,
+                            )
+                        except ValueError as error:
+                            issues.append({"path": "/result/capability_review",
+                                           "message": str(error)})
+                        try:
+                            validate_capability_need_result(q.current(), legacy_output)
+                        except ValueError as error:
+                            issues.append({"path": "/result/request_assessment",
+                                           "message": str(error)})
+                        assert f"version {capref.version}" in json.dumps(issues)
+                        assert "received version 1" in json.dumps(issues)
+                        assert {i["path"] for i in issues} == {
                             "/result/capability_review",
                             "/result/request_assessment",
                         }
-                        assert rejected["remaining_corrections"] == (1 if not later else 2)
                     accepted = await call(
                         "submit_learning_result",
-                        {"seed_id": seed_id, "result": handles.display(effect)},
+                        {"seed_id": seed_id, "result": handles.display(authored_effect)},
                     )
                     if accepted["status"] == "needs_inquiry_review":
                         await call(
@@ -520,7 +594,7 @@ class PlantLearning:
                         )
                         accepted = await call(
                             "submit_learning_result",
-                            {"seed_id": seed_id, "result": handles.display(effect)},
+                            {"seed_id": seed_id, "result": handles.display(authored_effect)},
                         )
                     assert accepted["status"] == "accepted", accepted
 
@@ -555,6 +629,20 @@ class AnswerIntake:
                 .trigger_evidence_handles[0]
                 .token
             )
+            for item in feedback["new_investigations"]:
+                found = kwargs["lookup_investigations"](
+                    {"question": item["question"], "resolution_need": item["resolution_need"]}
+                )
+                matching = next(v for v in found["items"] if v["question"] == item["question"])
+                kwargs["lookup_investigations"](
+                    {
+                        "select_investigation_id": matching["investigation_id"],
+                        "evidence_handles": [basis],
+                        "reason": "The named planner answer updates this existing "
+                        "dispatch inquiry.",
+                    }
+                )
+            current()  # Read the current selected inquiry; feedback IDs alone are not review.
             result["response"]["investigation_decisions"] = [
                 {
                     "investigation": item["handle"]["token"],
@@ -822,7 +910,8 @@ def test_gap_question_human_intake_capability_revision_and_reassessment(
             "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] WHERE evidence_id=%s",
             (str(profile.evidence_id),),
         )
-    with pytest.raises(SemanticRunConflict, match="recipient"):
+    # Maya may also be an issued provider choice; either fresh identity boundary must deny.
+    with pytest.raises(SemanticRunConflict, match=r"recipient|provider"):
         app.capability_inquiries.get_question(viewer, review.question_id)
     with connection_factory() as c:
         c.execute(

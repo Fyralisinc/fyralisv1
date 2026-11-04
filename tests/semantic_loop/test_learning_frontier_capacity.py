@@ -10,7 +10,9 @@ from fyralis.semantic_loop.scientific_learning import PostgresScientificLearning
 
 
 def test_intake_keeps_requested_range_and_does_not_hide_queue_errors():
-    request = SimpleNamespace(max_meaningful_transitions=64, min_meaningful_transitions=1)
+    request = SimpleNamespace(
+        max_meaningful_transitions=64, min_meaningful_transitions=1, capability_need=None
+    )
     model = Mock()
     model._claim_frontier_chunk.return_value = ({"through_learning_sequence": 64}, False)
     assert (
@@ -23,7 +25,9 @@ def test_intake_keeps_requested_range_and_does_not_hide_queue_errors():
 
 
 def test_frontier_failure_is_not_hidden_by_reducing_coverage():
-    request = SimpleNamespace(max_meaningful_transitions=64, min_meaningful_transitions=1)
+    request = SimpleNamespace(
+        max_meaningful_transitions=64, min_meaningful_transitions=1, capability_need=None
+    )
     model = Mock()
     model._claim_frontier_chunk.side_effect = SemanticRunConflict("different failure")
     with pytest.raises(SemanticRunConflict, match="different failure"):

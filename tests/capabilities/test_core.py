@@ -111,6 +111,80 @@ def test_micro_macro_and_episode_preserve_definition_and_identity():
     assert updated.capability_id == micro.capability_id and updated.definition == micro.definition
 
 
+def test_documented_program_preserves_mode_and_unproven_terminal_outcome_through_composition():
+    from fyralis.providers.capability_wire import capability_schema
+    from fyralis.semantic_loop.capabilities import CapabilityRecord
+
+    described = "The private commitment-only design submits an account update; full DA is unproven."
+    support = LearningObservation(entry_version_id="design", quote=described)
+    program = CapabilityDefinition(
+        name="Describe submission of an EE account update",
+        outcome="A submitted account update under the documented design",
+        outputs=("Submitted account update",),
+        conditions=("Private commitment-only design; deployment unverified",),
+        exclusions=("Full data availability and accepted commitment are not established",),
+        unknowns=("Successful operation, compatibility and capacity are unverified",),
+        steps=(CapabilityStep(key="submit", action="Submit account update", role="Sequencer",
+                              support=(support,)),),
+    )
+    grounding = CapabilityGrounding(
+        basis="documented_program", scope="Described architecture, not observed operation",
+        observations=(support,), limits=program.exclusions,
+    )
+    child = CapabilityChange(key="submit", operation="create", provider_object_id=OWNER,
+                             definition=program, assessment=grounding)
+    parent = child.model_copy(update={"key": "parent", "definition": program.model_copy(update={
+        "steps": (program.steps[0].model_copy(update={"component": CapabilityReference(
+            capability_id="new:submit", version=1
+        )}),)
+    })})
+    # A missing reusable boundary receives actionable feedback; the original data
+    # remains intact and can be explicitly corrected through the same admission.
+    missing = child.model_copy(update={"definition": program.model_copy(update={
+        "unknowns": (), "exclusions": ()
+    })})
+    with pytest.raises(ValueError, match="definition unknowns/exclusions"):
+        apply_capability_changes(
+            CapabilityPublication(command_id="design", changes=(missing,)),
+            publication_id="design", current={}, issued={}, statements={"design": described},
+            owner_ids=frozenset({OWNER}),
+        )
+    records = apply_capability_changes(
+        CapabilityPublication(command_id="design", changes=(child, parent)),
+        publication_id="design", current={}, issued={}, statements={"design": described},
+        owner_ids=frozenset({OWNER}),
+    )
+    restored = tuple(CapabilityRecord.model_validate_json(r.model_dump_json()) for r in records)
+    assert restored[1].definition.steps[0].component.capability_id == restored[0].capability_id
+    for record in restored:
+        assert record.assessment.basis == "documented_program"
+        assert record.definition.conditions == program.conditions
+        assert record.definition.unknowns == program.unknowns
+        assert record.definition.exclusions == program.exclusions
+        assert record.definition.outputs == ("Submitted account update",)
+    assert "documented_program" in str(capability_schema(CapabilityPublication))
+
+    # A documented procedure need not invent a conditional prerequisite just to
+    # fit the contract. Its unproven operation remains an explicit reusable unknown.
+    unconditional = "The design describes emitting an update. Operation has not been established."
+    reference = LearningObservation(entry_version_id="unconditional", quote=unconditional)
+    simple = child.model_copy(update={
+        "definition": CapabilityDefinition(
+            name="Describe emitting an update", outcome="Described update emission",
+            unknowns=("Operation has not been established",),
+            steps=(CapabilityStep(key="emit", action="Emit an update", role="Documented actor",
+                                  support=(reference,)),),
+        ),
+        "assessment": grounding.model_copy(update={"observations": (reference,)}),
+    })
+    (accepted,) = apply_capability_changes(
+        CapabilityPublication(command_id="unconditional", changes=(simple,)),
+        publication_id="unconditional", current={}, issued={},
+        statements={"unconditional": unconditional}, owner_ids=frozenset({OWNER}),
+    )
+    assert accepted.definition.conditions == () and accepted.definition.unknowns
+
+
 def test_stale_update_has_actionable_correction_then_succeeds():
     (record,) = apply((create(),))
     change = CapabilityChange(
@@ -298,3 +372,22 @@ def test_retirement_preserves_the_program_and_rejects_further_changes():
             current={retired.capability_id: retired},
             issued={retired.capability_id: retired},
         )
+
+
+def test_local_program_graph_order_is_host_owned_and_permutation_invariant():
+    child = create('child')
+    parent = create('parent', CapabilityReference(capability_id='new:child', version=1))
+    forward = apply((child, parent))
+    reverse = apply((parent, child))
+    assert forward == reverse
+    by_name = {record.capability_id: record for record in reverse}
+    assert len(by_name) == 2
+    assert reverse[1].definition.steps[0].component.capability_id == reverse[0].capability_id
+
+
+def test_local_program_graph_rejects_missing_and_cycles_before_application():
+    with pytest.raises(ValueError, match='exact issued active'):
+        apply((create('parent', CapabilityReference(capability_id='new:missing', version=1)),))
+    with pytest.raises(ValueError, match='cycle'):
+        apply((create('a', CapabilityReference(capability_id='new:b', version=1)),
+               create('b', CapabilityReference(capability_id='new:a', version=1))))

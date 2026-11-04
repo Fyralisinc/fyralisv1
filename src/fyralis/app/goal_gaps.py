@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Callable, Generator, Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Annotated, Any, Literal, cast
 from uuid import uuid4
@@ -16,7 +16,6 @@ from fyralis.answering import (
     GapRefresh,
     GapWatch,
     GoalGapConflict,
-    GoalGapLeaseLost,
     GroundedAnswer,
     PostgresGoalGapStore,
     QuestionAnsweringService,
@@ -31,6 +30,7 @@ from fyralis.app.goal_gap_inquiries import (
     GapInquiryAdmission,
     GapSupportingQuestion,
     admit_supporting_inquiries,
+    current_inquiry_admission,
     read_inquiry_admission,
 )
 from fyralis.app.human_goal_evidence import GoalClarificationReply, read_goal_replies
@@ -53,6 +53,7 @@ from fyralis.semantic_loop import (
     LearningRunInput,
     PostgresGoalStore,
     SemanticExecutionConfig,
+    SemanticRunConflict,
 )
 
 
@@ -327,166 +328,178 @@ class GoalGapService:
             assert refresh is not None
             frozen = refresh.frozen_request
             if frozen is None:
-                change_snapshot = self._store.capture_change_snapshot()
-                run_id = RunId("goal-gap:" + refresh.canonical_refresh_id)
-                goal, snapshot, publication = self._current_goal(
-                    principal, refresh.goal_id, run_id=run_id
-                )
-                if goal.version_id != refresh.goal_version_id or goal.status != "active":
-                    return self._status(self._store.fail(principal, lease, code="goal_changed"))
-                self._authorize(principal, goal)
-                assessed_at = self._clock.now()
-                feedback, feedback_inputs = load_feedback(
-                    self._connect, self._answering, principal, goal.goal_id
-                )
-                connections = (
-                    ()
-                    if self._connection_reader is None
-                    else self._connection_reader(principal, goal.goal_id)
-                )[:8]
-                context = ""
-                if connections:
-                    context = (
-                        "\nDerived connection leads, not a current assessment. Search original "
-                        "Evidence and check later corrections before deciding conditions:\n"
-                        + json.dumps(
-                            [
-                                {
-                                    k: row[k]
-                                    for k in ("relation", "reason", "citations", "recorded_at")
-                                }
-                                for row in connections
-                            ]
-                        )
+                with self._answering.authorization_boundary():
+                    change_snapshot = self._store.capture_change_snapshot()
+                    run_id = RunId("goal-gap:" + refresh.canonical_refresh_id)
+                    goal, snapshot, publication = self._current_goal(
+                        principal, refresh.goal_id, run_id=run_id
                     )
-                # Keep recent original leads across reassessment instead of rediscovering
-                # them from narrow Goal wording. Only identifiers are reused: ordinary
-                # frozen hydration rechecks access/cutoff and applies the existing budget.
-                prior_sources: list[EvidenceId] = []
-                prior_page = self._store.history(principal, goal.goal_id, limit=3)
-                for prior_source in prior_page.assessments:
-                    if prior_source.outcome != "published":
-                        continue
-                    try:
-                        self._answering.reauthorize(principal, prior_source.released)
-                    except (FyralisError, PermissionError):
-                        continue
-                    prior_sources.extend(prior_source.released.receipt.request.context_evidence_ids)
-                    prior_sources.extend(
-                        citation.evidence_id
-                        for segment in prior_source.released.answer.segments
-                        for citation in segment.citations
+                    if goal.version_id != refresh.goal_version_id or goal.status != "active":
+                        return self._status(self._store.fail(principal, lease, code="goal_changed"))
+                    self._authorize(principal, goal)
+                    assessed_at = self._clock.now()
+                    feedback, feedback_inputs = load_feedback(
+                        self._connect, self._answering, principal, goal.goal_id
                     )
-                feedback_sources = load_feedback_sources(
-                    self._connect, principal, goal.goal_id, snapshot
-                )
-                supplied = (
-                    {
-                        item.evidence_id: item
-                        for item in EvidenceLedger(self._connect).get_many(
-                            principal.tenant_id, feedback_sources, principal
-                        )
-                    }
-                    if feedback_sources
-                    else {}
-                )
-                focus = ""
-                for identifier in feedback_sources:
-                    report = supplied.get(identifier)
-                    if (
-                        report is not None
-                        and str(report.candidate.source_instance_id) in GOAL_FEEDBACK_SOURCES
-                    ):
-                        focus = (
-                            "\nReview the latest completed human report against originals. "
-                            "Address each material correction: quantities, proposed review "
-                            "steps and later dated progress, or explain its evidenced replacement. "
-                            "The quoted report is an attributed claim, not verified truth or "
-                            "authority to change intent; cite the underlying originals.\n"
+                    connections = (
+                        ()
+                        if self._connection_reader is None
+                        else self._connection_reader(principal, goal.goal_id)
+                    )[:8]
+                    context = ""
+                    if connections:
+                        context = (
+                            "\nDerived connection leads, not a current assessment. Search original "
+                            "Evidence and check later corrections before deciding conditions:\n"
                             + json.dumps(
-                                {"report": str(identifier), "content": report.candidate.content}
-                            )
-                        )
-                        break
-                search_rounds = min(self._config.max_search_rounds, 2)
-                # Spend part of the existing total Question allowance on known originals,
-                # instead of making the model rediscover them in subsequent Search rounds.
-                reserved = self._config.search_max_characters // 2 if search_rounds else 0
-                per_search = self._config.search_max_characters - (
-                    (reserved + search_rounds - 1) // search_rounds if search_rounds else 0
-                )
-                capability_context = (
-                    self._answering.capability_reader.catalog(
-                        principal,
-                        (goal.owner_object_id, *goal.grounded_object_ids),
-                        query=goal.desired_state[:1000],
-                        cutoff=snapshot.evidence_cutoff_sequence,
-                    )
-                    if self._answering.capability_reader is not None
-                    else ()
-                )
-                capability_sources = (
-                    self._answering.capability_reader.source_evidence_ids(
-                        principal, capability_context
-                    )
-                    if capability_context and self._answering.capability_reader is not None
-                    else ()
-                )
-                request = QuestionRequest(
-                    capability_context=capability_context,
-                    learning_run_inputs=learning_run_inputs,
-                    context_evidence_ids=tuple(
-                        dict.fromkeys(
-                            (
-                                *capability_sources,
-                                *feedback_sources,
-                                *prior_sources,
-                                *(
-                                    EvidenceId(e)
+                                [
+                                    {
+                                        k: row[k]
+                                        for k in ("relation", "reason", "citations", "recorded_at")
+                                    }
                                     for row in connections
-                                    for e in row["input_evidence_ids"]
-                                ),
+                                ]
                             )
                         )
-                    ),
-                    context_object_ids=tuple(
-                        sorted(
-                            {ObjectId(o) for row in connections for o in row["input_object_ids"]}
+                    # Keep recent original leads across reassessment instead of rediscovering
+                    # them from narrow Goal wording. Only identifiers are reused: ordinary
+                    # frozen hydration rechecks access/cutoff and applies the existing budget.
+                    prior_sources: list[EvidenceId] = []
+                    prior_page = self._store.history(principal, goal.goal_id, limit=3)
+                    for prior_source in prior_page.assessments:
+                        if prior_source.outcome != "published":
+                            continue
+                        try:
+                            # Retain authorized historical source leads after processing
+                            # changes; the new assessment still gets fresh inputs and fences.
+                            self._answering.reauthorize(
+                                principal, prior_source.released, require_current_coverage=False
+                            )
+                        except (FyralisError, PermissionError):
+                            continue
+                        prior_sources.extend(
+                            prior_source.released.receipt.request.context_evidence_ids
                         )
-                    ),
-                    goal_feedback_context=feedback if feedback.episodes else None,
-                    goal_feedback_inputs=feedback_inputs,
-                    tenant_id=principal.tenant_id,
-                    question_run_id=run_id,
-                    principal=principal,
-                    question=self._question(goal, assessed_at) + context + focus,
-                    goal_id=goal.goal_id,
-                    goal_publication_sequence=publication,
-                    snapshot=snapshot,
-                    config=self._config.model_copy(
-                        update={
-                            "goal_gap": True,
-                            "prompt_version": self._config.prompt_version + ":goal-gap-v13",
-                            "max_search_rounds": search_rounds,
-                            "bootstrap_max_characters": self._config.bootstrap_max_characters
-                            + reserved,
-                            "search_max_characters": per_search,
+                        prior_sources.extend(
+                            citation.evidence_id
+                            for segment in prior_source.released.answer.segments
+                            for citation in segment.citations
+                        )
+                    feedback_sources = load_feedback_sources(
+                        self._connect, principal, goal.goal_id, snapshot
+                    )
+                    supplied = (
+                        {
+                            item.evidence_id: item
+                            for item in EvidenceLedger(self._connect).get_many(
+                                principal.tenant_id, feedback_sources, principal
+                            )
                         }
-                    ),
-                )
-                frozen = GapFrozenRequest(
-                    change_snapshot=change_snapshot,
-                    question_request=request,
-                    expected_goal_version_id=goal.version_id,
-                    assessed_at=assessed_at,
-                    prior_assessment_id=lease.prior_assessment_id,
-                    captured_generation=lease.requested_generation,
-                    versions={
-                        "gap": "goal-gap-v13",
-                        "prompt": request.config.prompt_version,
-                        "protocol": request.config.protocol_version,
-                    },
-                )
+                        if feedback_sources
+                        else {}
+                    )
+                    focus = ""
+                    for identifier in feedback_sources:
+                        report = supplied.get(identifier)
+                        if (
+                            report is not None
+                            and str(report.candidate.source_instance_id) in GOAL_FEEDBACK_SOURCES
+                        ):
+                            focus = (
+                                "\nReview the latest completed human report against originals. "
+                                "Address each material correction: quantities, proposed review "
+                                "steps and later dated progress, or explain its evidenced "
+                                "replacement. "
+                                "The quoted report is an attributed claim, not verified truth or "
+                                "authority to change intent; cite the underlying originals.\n"
+                                + json.dumps(
+                                    {"report": str(identifier), "content": report.candidate.content}
+                                )
+                            )
+                            break
+                    search_rounds = min(self._config.max_search_rounds, 2)
+                    # Spend part of the existing total Question allowance on known originals,
+                    # instead of making the model rediscover them in subsequent Search rounds.
+                    reserved = self._config.search_max_characters // 2 if search_rounds else 0
+                    per_search = self._config.search_max_characters - (
+                        (reserved + search_rounds - 1) // search_rounds if search_rounds else 0
+                    )
+                    capability_context = (
+                        self._answering.capability_reader.catalog(
+                            principal,
+                            (goal.owner_object_id, *goal.grounded_object_ids),
+                            query=goal.desired_state[:1000],
+                            cutoff=snapshot.evidence_cutoff_sequence,
+                        )
+                        if self._answering.capability_reader is not None
+                        else ()
+                    )
+                    capability_sources = (
+                        self._answering.capability_reader.source_evidence_ids(
+                            principal, capability_context
+                        )
+                        if capability_context and self._answering.capability_reader is not None
+                        else ()
+                    )
+                    request = QuestionRequest(
+                        capability_context=capability_context,
+                        learning_run_inputs=learning_run_inputs,
+                        context_evidence_ids=tuple(
+                            dict.fromkeys(
+                                (
+                                    *capability_sources,
+                                    *feedback_sources,
+                                    *prior_sources,
+                                    *(
+                                        EvidenceId(e)
+                                        for row in connections
+                                        for e in row["input_evidence_ids"]
+                                    ),
+                                )
+                            )
+                        ),
+                        context_object_ids=tuple(
+                            sorted(
+                                {
+                                    ObjectId(o)
+                                    for row in connections
+                                    for o in row["input_object_ids"]
+                                }
+                            )
+                        ),
+                        goal_feedback_context=feedback if feedback.episodes else None,
+                        goal_feedback_inputs=feedback_inputs,
+                        tenant_id=principal.tenant_id,
+                        question_run_id=run_id,
+                        principal=principal,
+                        question=self._question(goal, assessed_at) + context + focus,
+                        goal_id=goal.goal_id,
+                        goal_publication_sequence=publication,
+                        snapshot=snapshot,
+                        config=self._config.model_copy(
+                            update={
+                                "goal_gap": True,
+                                "prompt_version": self._config.prompt_version + ":goal-gap-v14",
+                                "max_search_rounds": search_rounds,
+                                "bootstrap_max_characters": self._config.bootstrap_max_characters
+                                + reserved,
+                                "search_max_characters": per_search,
+                            }
+                        ),
+                    )
+                    frozen = GapFrozenRequest(
+                        change_snapshot=change_snapshot,
+                        question_request=request,
+                        expected_goal_version_id=goal.version_id,
+                        assessed_at=assessed_at,
+                        prior_assessment_id=lease.prior_assessment_id,
+                        captured_generation=lease.requested_generation,
+                        versions={
+                            "gap": "goal-gap-v14",
+                            "prompt": request.config.prompt_version,
+                            "protocol": request.config.protocol_version,
+                        },
+                    )
                 refresh = self._store.freeze(principal, lease, frozen)
                 assert refresh.frozen_request is not None
                 frozen = refresh.frozen_request
@@ -580,18 +593,24 @@ class GoalGapService:
                     router.deliver(principal, limit=1024, view_id=lease.view_id)
                     if router.has_pending_deliveries(principal, lease.view_id):
                         raise GoalGapConflict("Inquiry catch-up exceeds publication budget")
-        except Exception as error:
-            # The semantic journal owns provider recovery. Never silently restart an ambiguous
-            # in-flight inference; retain a safe code without exposing inputs in the HTTP surface.
-            code = type(error).__name__
-            with suppress(GoalGapLeaseLost):
+        except BaseException as error:
+            if isinstance(error, GeneratorExit):
+                raise  # Abandonment retains the native in-flight hold, not a failure receipt.
+            # The semantic journal owns recovery. A failed receipt cannot replace the cause
+            # or make unfinished inference look completed.
+            try:
                 self._store.fail(
                     principal,
                     lease,
-                    code=code,
-                    indeterminate=getattr(error, "error_code", None)
-                    == "provider_call_indeterminate",
+                    code=type(error).__name__,
+                    indeterminate=not isinstance(error, Exception)
+                    or getattr(error, "error_code", None) == "provider_call_indeterminate",
                 )
+            except BaseException as secondary:
+                if secondary is not error:
+                    error.add_note(
+                        "Goal Gap failure receipt also failed: " + type(secondary).__name__
+                    )
             raise
         result = self._store.get_refresh(principal, refresh_id)
         assert result is not None
@@ -687,26 +706,9 @@ class GoalGapService:
         try:
             try:
                 self._answering.reauthorize(principal, assessment.released)
-            except QuestionCoverageChanged:
-                # Preserve the existing coverage gate unless this person has a saved
-                # contribution to show. That earlier closure is historical, not current.
-                if not read_goal_replies(
-                    self._connect,
-                    principal,
-                    goal_id=goal.goal_id,
-                    goal_version_id=assessment.goal_version_id,
-                    assessment_id=assessment.assessment_id,
-                    question_ids=(
-                        assessment.root_id,
-                        *(
-                            q.investigation_id
-                            for q in read_inquiry_admission(
-                                self._connect, principal, assessment.assessment_id
-                            ).questions
-                        ),
-                    ),
-                ):
-                    raise
+            except (SemanticRunConflict, QuestionCoverageChanged):
+                # Processing or inquiry progress changes freshness, not historical custody.
+                # The full frozen closure is still freshly authorized for this saved read.
                 self._answering.reauthorize(
                     principal, assessment.released, require_current_coverage=False
                 )
@@ -742,12 +744,21 @@ class GoalGapService:
         self._authorize_read(principal, goal)
         page = self._store.history(principal, goal_id, before_assessment_id=cursor, limit=limit)
         items = []
-        for assessment in page.assessments:
-            try:
-                self._answering.reauthorize(principal, assessment.released)
-            except Exception:
-                continue
-            items.append(self._assessment_read(assessment, freshness="stale"))
+        # One finite synchronous page shares fresh read checks; a later page or
+        # failed sibling still starts with fresh authority through the same owner.
+        with self._answering.authorization_boundary():
+            for assessment in page.assessments:
+                try:
+                    self._answering.reauthorize(
+                        principal, assessment.released, require_current_coverage=False
+                    )
+                except Exception:
+                    continue
+                items.append(
+                    self._assessment_read(
+                        assessment, freshness="stale", include_current_inquiries=False
+                    )
+                )
         return GoalGapHistory(assessments=tuple(items), next_cursor=page.next_assessment_id)
 
     @staticmethod
@@ -767,6 +778,7 @@ class GoalGapService:
         *,
         freshness: Literal["current", "stale"],
         refresh_state: Literal["idle", "pending", "running", "failed"] = "idle",
+        include_current_inquiries: bool = True,
     ) -> GoalGapRead:
         answer = assessment.released.answer
         admission = read_inquiry_admission(
@@ -774,6 +786,10 @@ class GoalGapService:
             assessment.released.receipt.request.principal,
             assessment.assessment_id,
         )
+        if include_current_inquiries:
+            admission = current_inquiry_admission(
+                cast(Any, self._connect), assessment.released.receipt.request.principal, admission
+            )
         details = answer.goal_gap
         evidence_by_handle = {
             citation.handle: str(citation.evidence_id)

@@ -12,7 +12,9 @@ def test_native_prompt_separates_complete_records_from_history_selection():
     def inspect_prompt(prompt):
         assert "Delivered observations are complete records." in prompt
         assert "Citing a complete observation does not select its owner's entire history." in prompt
-        assert "Started complete reads and explicit source_reads must finish" in prompt
+        assert "Omitted read_coverage keeps selected scopes exhaustive" in prompt
+        assert "mode:'bounded',limits:[...]" in prompt
+        assert "never infer absence, persistence or exhaustive coverage" in prompt
         assert "host also requires a complete selected history for cited" not in prompt
 
     _drive(lambda _: None, Mock(), Mock(), inspect_prompt=inspect_prompt)
@@ -156,7 +158,6 @@ def test_incomplete_selected_history_returns_cursor_without_spending_repair():
 
 def test_actual_mcp_read_feedback_can_be_followed_after_fresh_preparation():
     import asyncio
-    from types import SimpleNamespace
     from unittest.mock import Mock
 
     import httpx2
@@ -164,6 +165,7 @@ def test_actual_mcp_read_feedback_can_be_followed_after_fresh_preparation():
     from mcp.client.streamable_http import streamable_http_client
 
     from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+    from fyralis.semantic_loop import NativeLearningQuestion
     from tests.providers.test_learning_selection_preparation import _drive
 
     request, output = fixture()
@@ -216,7 +218,7 @@ def test_actual_mcp_read_feedback_can_be_followed_after_fresh_preparation():
         accepted.append(value)
         return {"status": "accepted"}
 
-    question = SimpleNamespace(
+    question = NativeLearningQuestion(
         initial=current,
         current=lambda: current,
         search=Mock(),
@@ -224,6 +226,7 @@ def test_actual_mcp_read_feedback_can_be_followed_after_fresh_preparation():
         reject=Mock(),
         read_history=read_history,
         trigger_entry_version_ids=(),
+        outcome=lambda: None,
     )
 
     def invoke(tools):
@@ -258,7 +261,7 @@ def test_actual_mcp_read_feedback_can_be_followed_after_fresh_preparation():
                         {
                             "seed_id": "review",
                             "entry_version_id": cursor["entry_version_id"],
-                            "after_sequence": cursor["after_sequence"],
+                            "continuation": cursor["continuation"],
                         },
                     )
                     assert not page.is_error, page

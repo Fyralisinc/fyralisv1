@@ -15,12 +15,13 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import Field, model_validator
 
-from fyralis.execution.preparation_contracts import (
+from fyralis.execution import (
     CapabilityBindingRef,
     PreparationCommand,
     PreparationFeedback,
+    WorkflowCompilerFeedback,
+    WorkflowDraft,
 )
-from fyralis.execution.workflow_authoring import WorkflowCompilerFeedback, WorkflowDraft
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef, canonical_json
 

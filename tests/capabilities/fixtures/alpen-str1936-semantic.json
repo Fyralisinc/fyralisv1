@@ -1,0 +1,196 @@
+{
+  "source_bundle": "alpen-learning-next-live-20261031-14",
+  "record_sha256": "27757c14b85911ba3db0a913c2751c883b30b443c5378228be00ef54ff24e402",
+  "canonical_publications_sha256": "3bb878b17ab2dc8dc5155d3e9bfd41ffa9b13dc14cdf6fa35d7eea68168e3ab0",
+  "canonical_records_sha256": "bee043600c0f07d03e78b57ad1a942aff702442835273f68ccfe821b5b9036dc",
+  "scope": "Exact saved authored capability plus issued observed State; source metadata points to archived design/documentation. Qualification-only finite semantic witness, not production NLP admission.",
+  "record": {
+    "status": "active",
+    "version": 1,
+    "episodes": [],
+    "assessment": {
+      "basis": "documented_program",
+      "scope": "Described Alpen EE to OL batch path, not observed end-to-end deployment",
+      "limits": [
+        "No proven current deployment, sender admission, or zero-message transition rule."
+      ],
+      "observations": [
+        {
+          "entry_version_id": "olstev_160876c1d19fd06c3fb68953e51de9f9"
+        },
+        {
+          "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+        }
+      ]
+    },
+    "definition": {
+      "name": "Documented Alpen EE batch proof submission to OL",
+      "steps": [
+        {
+          "key": "seal",
+          "role": "Alpen sequencer",
+          "action": "Seal sequenced EL blocks into a batch using the current OL account state",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_160876c1d19fd06c3fb68953e51de9f9"
+            },
+            {
+              "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+            }
+          ],
+          "component": null
+        },
+        {
+          "key": "publish",
+          "role": "Alpen sequencer",
+          "action": "Post the aggregated batch state diff to Bitcoin for data availability",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+            }
+          ],
+          "component": null
+        },
+        {
+          "key": "prove",
+          "role": "EE proving path",
+          "action": "Produce a batch execution and DA inclusion proof with continuous state parameters",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_160876c1d19fd06c3fb68953e51de9f9"
+            },
+            {
+              "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+            }
+          ],
+          "component": null
+        },
+        {
+          "key": "submit",
+          "role": "Alpen sequencer",
+          "action": "Submit the verified proof and metadata as a sequenced EE update to the Strata mempool",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_160876c1d19fd06c3fb68953e51de9f9"
+            },
+            {
+              "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+            }
+          ],
+          "component": null
+        }
+      ],
+      "inputs": [
+        "Sequenced Alpen blocks",
+        "Finalized OL account state and eligible inbox messages",
+        "Bitcoin DA transaction"
+      ],
+      "outcome": "A batch proof and metadata submitted as an OL SNARK Account Update",
+      "outputs": [
+        "Batch state diff posted to Bitcoin",
+        "Proof and metadata submitted to the Strata sequencer mempool"
+      ],
+      "handoffs": [
+        {
+          "support": [
+            {
+              "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+            }
+          ],
+          "condition": "Batch sealed",
+          "source_step": "seal",
+          "target_step": "publish",
+          "transferred": "Batch state diff"
+        },
+        {
+          "support": [
+            {
+              "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+            }
+          ],
+          "condition": "DA inclusion available",
+          "source_step": "publish",
+          "target_step": "prove",
+          "transferred": "Bitcoin inclusion reference"
+        },
+        {
+          "support": [
+            {
+              "entry_version_id": "olstev_160876c1d19fd06c3fb68953e51de9f9"
+            },
+            {
+              "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+            }
+          ],
+          "condition": "Proof verified and saved",
+          "source_step": "prove",
+          "target_step": "submit",
+          "transferred": "Proof and metadata"
+        }
+      ],
+      "unknowns": [
+        "Current deployment and admission controls",
+        "Whether zero-message batches can advance EE state"
+      ],
+      "conditions": [
+        "September 2025 client-flow design and September 2026 public documentation",
+        "The client-flow design uses messages available at selected finalized L1 depth and proof parameters enforcing batch state continuity"
+      ],
+      "exclusions": [
+        "Does not show successful OL acceptance or mainnet operation",
+        "Does not resolve empty-batch permissibility or sender admission at the OL mempool"
+      ]
+    },
+    "capability_id": "capability:a27bb9acd3a053789a323a54e551afbbf7668eab",
+    "read_coverage": {
+      "mode": "bounded",
+      "limits": [
+        "Selected State and exact STR-1936 and STR-2182 source scopes; no complete EE code or deployment audit."
+      ]
+    },
+    "definition_version": 1,
+    "provider_object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609"
+  },
+  "observations": [
+    {
+      "dimension": "How does the Alpen EE client-flows document specify sequencer batching and proof publication?",
+      "statement": "The September 2025 flow has the sequencer produce EL blocks on a configurable cadence, sign the latest block commitment and expose it to fullnodes. At a batch boundary, it derives the latest OL account state from finalized state, intervening updates and locally pending batches, then consumes only messages available at the chosen finalized L1 depth in a terminal EL block. That depth protects batches and proofs from shorter L1 reorgs but delays when L1 and OL changes reach the EL. The documented proof path allows independent batches to be proved concurrently while public parameters enforce end-state to next-start-state continuity; verified proofs are saved and proven batches are posted to OL as sequenced EL updates, with OL able to deduplicate reposts. The document describes a design rather than an observed deployment.",
+      "source_metadata": [
+        {
+          "evidence_id": "ev_f4cfa195b3ebedff187da2c576d64acc",
+          "source_locator": "https://app.notion.com/p/Alpen-EE-client-flows-254901ba000f80358380f8abdf74d506",
+          "source_created_at": "2025-08-19T17:58:00+05:45",
+          "source_updated_at": "2025-09-19T12:27:00+05:45"
+        }
+      ],
+      "entry_version_id": "olstev_160876c1d19fd06c3fb68953e51de9f9"
+    },
+    {
+      "dimension": "How does the documented Alpen sequencer batch and prove blocks for Strata?",
+      "statement": "The September 20 documentation says the Alpen sequencer seals about 1,440 blocks into a batch roughly every two hours. It posts the aggregated state diff to Bitcoin for data availability, allowing reconstruction of resulting Alpen state from onchain data. It produces one SNARK Account Update Proof attesting that the batch executed correctly and that the data-availability transaction is included in a valid Bitcoin block, then submits the proof and metadata to the Strata sequencer's mempool as a SNARK Account Update transaction. Withdrawal requests produced in the batch are submitted with that update as outgoing messages to Strata's bridge-gateway system account. The architecture document also says the update marks deposits from Alpen's Strata inbox queue as consumed. This describes the process, not proof that any particular batch, deposit or withdrawal completed.",
+      "source_metadata": [
+        {
+          "evidence_id": "ev_50aea29e7b055c20aaae26296687d642",
+          "source_locator": "https://docs.alpen.org/how-alpen-works/system-architecture.md",
+          "source_created_at": null,
+          "source_updated_at": "2026-09-20T05:45:00+05:45"
+        },
+        {
+          "evidence_id": "ev_60f54a0f80bc55cbcd907fa6cd339a8e",
+          "source_locator": "https://docs.alpen.org/how-alpen-works/transaction-lifecycle.md",
+          "source_created_at": null,
+          "source_updated_at": "2026-09-20T05:45:00+05:45"
+        }
+      ],
+      "entry_version_id": "olstev_7a7893892aae421ff854495e84985394"
+    }
+  ]
+}

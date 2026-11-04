@@ -44,16 +44,14 @@ from fyralis.execution import (
     PreparationFeedback,
     PreparationRecipe,
     QualifiedStep,
+    TrustedVerificationProfile,
+    WorkflowCompilerFeedback,
+    WorkflowDraft,
+    WorkflowTrialPreparationContext,
     WorkFrame,
     WorkInput,
     WorkNotFound,
     bound_step_key,
-)
-from fyralis.execution.preparation_contracts import WorkflowTrialPreparationContext
-from fyralis.execution.workflow_authoring import (
-    TrustedVerificationProfile,
-    WorkflowCompilerFeedback,
-    WorkflowDraft,
     compile_workflow,
     project_workflow_review,
 )
@@ -65,13 +63,13 @@ from fyralis.foundation import (
     RunId,
     SourceInstanceId,
 )
-from fyralis.providers.workflow_authoring import (
+from fyralis.providers import (
     WorkflowAuthoringRequest,
     WorkflowSelectionCandidate,
     WorkflowSelectionRequest,
     WorkflowTeachingExample,
 )
-from fyralis.semantic_loop import CapabilityReference
+from fyralis.semantic_loop import CapabilityReference, WorkflowControlBinding
 from fyralis.tools import ArtifactRef, ToolDescription, ToolRef, canonical_json
 
 Key = str
@@ -730,30 +728,40 @@ class WorkflowAuthoringService:
                 continue
         return frozenset(allowed)
 
-    def authorized_context(self, p: PrincipalContext, text: str) -> str:
+    def authorized_controls(
+        self, p: PrincipalContext, text: str, current_message: str | None = None
+    ) -> tuple[WorkflowControlBinding, ...]:
+        """Issue bindings from authorized native frames, never from client-supplied JSON."""
         class Hint:
             message_context = text
 
+        # Explicit IDs in this user's current instruction are lookup hints too.
+        # Unlike quoted client context, they need not come from a saved Ask receipt;
+        # current native authorization still decides which scenes can be issued.
+        candidates = self.conversation_references(p, Hint()) | frozenset(
+            re.findall(r"workflow:[a-f0-9]{32}", current_message or "")
+        )
         parts = []
-        for aid in self.conversation_references(p, Hint()):
-            frame = self.store.read(p, aid)
+        for aid in sorted(candidates):
+            try:
+                frame = self.store.read(p, aid)
+                self._authorize(p, frame)
+            except (PermissionError, AuthoringNotFound):
+                continue
             parts.append(
-                canonical_json(
-                    {
-                        "authoring_id": aid,
-                        "revision": frame.revision,
-                        "target_digest": frame.review_digest,
+                WorkflowControlBinding(
+                    authoring_id=aid,
+                    expected_revision=frame.revision,
+                    target_digest=frame.review_digest,
+                    description=canonical_json({
                         "phase": frame.phase,
                         "question": frame.question,
-                        "outcome": frame.draft.outcome.description
-                        if frame.draft
-                        else frame.command.outcome,
-                    }
+                        "outcome": (frame.draft.outcome.description
+                                    if frame.draft else frame.command.outcome),
+                    })[:2000],
                 )
             )
-        return text + (
-            "\nNative currently authorized workflow reviews:\n" + "\n".join(parts) if parts else ""
-        )
+        return tuple(parts)
 
     def record_control(
         self,
@@ -798,7 +806,8 @@ class WorkflowAuthoringService:
             raise AuthoringConflict("Resolve the current review before approving a trial")
         if operation == "save_method":
             if (
-                frame.draft is None or frame.trial_work_id is None
+                frame.draft is None
+                or frame.trial_work_id is None
                 or frame.phase not in {"trial", "save_review"}
                 or self.host.work.store.read(p, frame.trial_work_id).status != "completed"
             ):
@@ -932,7 +941,9 @@ class WorkflowAuthoringService:
                 raise ValueError(
                     "Use a bounded representative teaching example; the original remains in Files"
                 )
-            from fyralis.connectors.operations.local_formats import extract_document
+            from fyralis.connectors import (
+                extract_document,
+            )
 
             try:
                 content = (
@@ -1489,7 +1500,9 @@ class WorkflowAuthoringService:
             raise ValueError("This trial has not completed its original independent checks")
         if any(not self.host.work.input_is_current(p, item) for item in work.inputs):
             raise ValueError("A trial source changed; explicitly review a new current case")
-        from fyralis.execution.runner import completion_satisfied
+        from fyralis.execution import (
+            completion_satisfied,
+        )
 
         if not completion_satisfied(work, work.completion_commands):
             raise ValueError("The original completion evidence is not currently valid")

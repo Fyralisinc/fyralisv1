@@ -1,4 +1,4 @@
-"""Captured Rook delta contract through real MCP transport, with a test-only consumer.
+"""Historical Rook delta replay through real MCP transport, with a test-only decoder.
 
 This verifies recoverable content and merge semantics, not what the live model printed/read.
 """
@@ -49,7 +49,7 @@ def test_nonempty_identity_then_empty_finish_then_search_retains_existing_answer
             for index, packet in enumerate(case["packets"]):
                 tool = packet["tool"]
                 arguments = (
-                    {"batch": {"sources": [], "finish": True}}
+                    {"batch": {"sources": []}}
                     if tool == "apply_identity_decisions"
                     else {"questions": ["Find the existing task status and assignee."]}
                 )

@@ -7,7 +7,11 @@ import { HomeGoalCard } from "./HomeGoalCard";
 import { homeAgenda, homeAttention } from "./homeAttention";
 import { useGoalReplyReader } from "./GoalDrafts";
 import { replyRequestKey } from "./goalReplies";
-import { savedGoalCondition, currentGoalConditions } from "./goalStructure";
+import {
+  savedGoalCondition,
+  currentGoalConditions,
+  goalStructure,
+} from "./goalStructure";
 import {
   decisionsAfterAssessment,
   type DecisionAcknowledgement,
@@ -195,6 +199,14 @@ export function PersonalGoalHome({
     personalMode ? currentRequests : [],
     requestGoals,
   );
+  const recordedSupport = goalStructure(
+    requestGoals,
+    personalMode
+      ? data?.core?.graph
+      : companyFailed
+        ? undefined
+        : companyRecords?.graph,
+  ).relations;
   const pendingChoices = linked.flatMap(({ goal, gap }) =>
     decisionsAfterAssessment(decisionAcknowledgements, goal, gap).map(
       (receipt) => ({ receipt, goal, gap }),
@@ -272,6 +284,15 @@ export function PersonalGoalHome({
                 assessmentBeforeDecision={pendingGoalIds.has(
                   entry.goal.goal_id,
                 )}
+                supportedGoals={requestGoals.filter(
+                  (goal) =>
+                    goal.goal_id !== entry.goal.goal_id &&
+                    recordedSupport.some(
+                      (relation) =>
+                        relation.child_goal_id === entry.goal.goal_id &&
+                        relation.parent_goal_id === goal.goal_id,
+                    ),
+                )}
                 onOpenDecision={onOpenDecision}
                 onOpenGoal={onOpenGoal}
                 onOpenSource={onOpenSource}
@@ -340,7 +361,7 @@ export function PersonalGoalHome({
                 {otherLinked.length} other{" "}
                 {otherLinked.length === 1 ? "goal" : "goals"}
                 {uncertainGoals.length > 0
-                  ? ` · ${uncertainGoals.length} ${uncertainGoals.length === 1 ? "needs" : "need"} updated information`
+                  ? ` · ${uncertainGoals.length} ${uncertainGoals.length === 1 ? "needs" : "need"} a current assessment`
                   : ""}
               </button>
             )}
@@ -503,6 +524,10 @@ export function PersonalGoalHome({
         {otherLinked.length > 0 && (
           <details
             className="home-other-goals home-other-summary"
+            open={
+              otherLinked.some(({ gap }) => gap.freshness === "unavailable") &&
+              actions.length === 0
+            }
             ref={otherGoalsRef}
           >
             <summary>
@@ -520,11 +545,13 @@ export function PersonalGoalHome({
                     ? "Decision recorded · update needed"
                     : gap.clarification_replies?.length
                       ? "Reply saved · update needed"
-                      : savedGoalCondition(
-                          goal,
-                          gap,
-                          decisionAcknowledgements,
-                        )}{" "}
+                      : gap.freshness === "unavailable"
+                        ? "Current assessment needed"
+                        : savedGoalCondition(
+                            goal,
+                            gap,
+                            decisionAcknowledgements,
+                          )}{" "}
                   →
                 </span>
               </button>

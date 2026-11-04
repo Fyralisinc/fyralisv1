@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
@@ -66,6 +67,97 @@ describe("goal revision correction", () => {
       next,
       "My unfinished draft",
       expect.any(String),
+    );
+    view.unmount();
+    client.clear();
+  });
+
+  it("recovers the chosen owner and requires explicit replacement if current owner access changes", async () => {
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, staleTime: Infinity },
+        mutations: { retry: false },
+      },
+    });
+    client.setQueryData(["session"], {
+      authenticated: true,
+      csrf_token: "test",
+      operations: { goal_create: true },
+      goal_owner_options: [
+        { object_id: "company-a", name: "Company A" },
+        { object_id: "team-b", name: "Team B" },
+      ],
+    });
+    const created = {
+      ...fixtureFocus("atlas").goal,
+      goal_id: "new-goal",
+      owner_object_id: "team-b",
+      desired_state: "The operating review is ready.",
+    };
+    const save = vi
+      .spyOn(api, "createGoal")
+      .mockResolvedValue({
+        goal: { ...created, owner_object_id: "company-a" },
+      });
+    const saved = vi.fn();
+    function Editing() {
+      const [open, setOpen] = useState(true);
+      return (
+        <GoalDraftProvider>
+          <button onClick={() => setOpen((value) => !value)}>
+            Toggle editor
+          </button>
+          {open && (
+            <GoalEditor onClose={() => setOpen(false)} onSaved={saved} />
+          )}
+        </GoalDraftProvider>
+      );
+    }
+    const view = render(
+      <QueryClientProvider client={client}>
+        <Editing />
+      </QueryClientProvider>,
+    );
+    const user = userEvent.setup();
+    await user.selectOptions(
+      view.getByRole("combobox", { name: "Goal owner" }),
+      "team-b",
+    );
+    await user.type(
+      view.getByRole("textbox"),
+      "The operating review is ready.",
+    );
+    await user.click(view.getByRole("button", { name: "Toggle editor" }));
+    await user.click(view.getByRole("button", { name: "Toggle editor" }));
+    expect(view.getByRole("combobox", { name: "Goal owner" })).toHaveValue(
+      "team-b",
+    );
+    expect(view.getByRole("textbox")).toHaveValue(
+      "The operating review is ready.",
+    );
+    await act(async () =>
+      client.setQueryData(["session"], {
+        authenticated: true,
+        csrf_token: "test",
+        operations: { goal_create: true },
+        goal_owner_options: [{ object_id: "company-a", name: "Company A" }],
+      }),
+    );
+    await waitFor(() =>
+      expect(view.getByRole("button", { name: "Save goal" })).toBeDisabled(),
+    );
+    expect(save).not.toHaveBeenCalled();
+    await user.selectOptions(
+      view.getByRole("combobox", { name: "Goal owner" }),
+      "company-a",
+    );
+    await user.click(view.getByRole("button", { name: "Save goal" }));
+    await waitFor(() => expect(saved).toHaveBeenCalledWith("new-goal"));
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        owner_object_id: "company-a",
+        desired_state: "The operating review is ready.",
+      }),
     );
     view.unmount();
     client.clear();

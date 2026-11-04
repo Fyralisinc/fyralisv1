@@ -34,13 +34,18 @@ beforeEach(() => {
   useUI.setState({
     section: "home",
     selectedGoalId: undefined,
+    selectedWorkId: undefined,
     inspectorOpen: false,
     askOpen: false,
     utility: undefined,
   });
 });
 afterEach(() => vi.unstubAllGlobals());
-function setup(initiallyAllowed = true, workflow?: WorkflowProjection) {
+function setup(
+  initiallyAllowed = true,
+  workflow?: WorkflowProjection,
+  selectedWorkContext = false,
+) {
   let allowed = initiallyAllowed;
   const preview = createPreviewApi();
   preview.delay(0);
@@ -54,6 +59,12 @@ function setup(initiallyAllowed = true, workflow?: WorkflowProjection) {
               mode: "quick_answer",
               query: "Prepare the current audit packet",
               goal_id: null,
+              ...(selectedWorkContext
+                ? {
+                    message_work_id: work.request.command_id,
+                    answer: "The original R2 packet was waiting for tests.",
+                  }
+                : {}),
               message_receipt: workflow ? { workflow } : { work },
             })
           : json({ error: "source_read_denied" }, 403),
@@ -95,6 +106,8 @@ it("reopens a bookmarked work quietly, retains it across navigation and dismisse
   await screen.findByRole("complementary", { name: "Your saved answer" });
   fireEvent.click(screen.getByRole("button", { name: /Return to answer/ }));
   await screen.findByText("Waiting for the reviewer");
+  expect(screen.getByText("Asking about: your company")).toBeVisible();
+  expect(useUI.getState().selectedWorkId).toBeUndefined();
   fireEvent.click(screen.getByRole("button", { name: "Company goals" }));
   await screen.findByRole("complementary", { name: "Your saved answer" });
   expect(new URLSearchParams(window.location.search).get("ask")).toBe(id);
@@ -171,3 +184,47 @@ it.each(["bookmark", "pending"] as const)(
     expect(new URLSearchParams(window.location.search).get("ask")).toBe(id);
   },
 );
+
+it("restores only server-issued selected Work context on saved recovery and retains it in a follow-up", async () => {
+  window.history.replaceState(
+    {},
+    "",
+    `/?view=work&ask=${encodeURIComponent(id)}`,
+  );
+  useUI.setState({ section: "work" });
+  const { fetch } = setup(true, undefined, true);
+  await screen.findByRole("complementary", { name: "Your saved answer" });
+  expect(
+    screen.queryByRole("dialog", { name: "Ask Fyralis" }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Return to answer/ }));
+  expect(await screen.findByText("Asking about: this work")).toBeVisible();
+  expect(
+    screen.getByText("The original R2 packet was waiting for tests."),
+  ).toBeVisible();
+  expect(
+    screen.getByText(
+      /Saved answer based on records at the time of this question/,
+    ),
+  ).toBeVisible();
+  expect(screen.getByText("Waiting for the reviewer")).toBeVisible();
+  expect(useUI.getState().selectedWorkId).toBe(work.request.command_id);
+  fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
+    target: { value: "What does this work need now?" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send to Fyralis" }));
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.some(
+        ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
+      ),
+    ).toBe(true),
+  );
+  const submitted = fetch.mock.calls.find(
+    ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
+  );
+  expect(JSON.parse(String(submitted?.[1]?.body))).toMatchObject({
+    work_id: work.request.command_id,
+    message_text: "What does this work need now?",
+  });
+});

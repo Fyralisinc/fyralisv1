@@ -53,6 +53,7 @@ def _target(
         canonical_name=canonical_name,
         aliases=(f"P{ordinal:02d}",),
         write_scope=write_scope,
+        state_complete=True,
         current=ObjectLocalStateRecord(
             object_id=object_id,
             object_version=1,

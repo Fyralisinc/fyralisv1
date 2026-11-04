@@ -204,3 +204,17 @@ __all__ += [
     "retire_repository_checkout",
     "write_table",
 ]
+
+from fyralis.connectors.operations.local_formats import (
+    CSV,
+    DOCX,
+    PDF,
+)
+
+__all__ += ['CSV', 'DOCX', 'PDF']
+
+from fyralis.connectors.operations.document_handoff import (
+    document_handoff_bindings,
+)
+
+__all__ += ['document_handoff_bindings']

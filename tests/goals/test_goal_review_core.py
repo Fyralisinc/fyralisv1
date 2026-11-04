@@ -71,6 +71,20 @@ def test_missing_connection_search_read_correction_and_acknowledgment():
     assert not review.submit(draft)["acknowledged"]
 
 
+def test_unknown_source_reports_its_field_then_explicit_correction_acknowledges():
+    review = session()
+    draft = proposal()
+    draft["connections"] = []
+    draft["pairs"][0]["support"][0]["source"] = "unissued"
+    rejected = review.submit(draft)
+    assert not rejected["acknowledged"]
+    assert rejected["issues"][0]["path"] == "/pairs/0/support/0/source"
+    assert "currently issued" in rejected["issues"][0]["error"]
+    draft["pairs"][0]["support"][0]["source"] = "E1"
+    assert review.submit(draft)["acknowledged"]
+    assert review.completed_result()["result"] == draft
+
+
 @pytest.mark.parametrize("verdict", ["related", "distinct", "unresolved"])
 def test_related_pursuits_and_uncertainty_remain_non_merges(verdict):
     review = session()

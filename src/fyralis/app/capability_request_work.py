@@ -23,8 +23,7 @@ from fyralis.execution import (
     WorkService,
 )
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
-from fyralis.semantic_loop.capability_operations import CapabilityRequest, CapabilityRequestConflict
-from fyralis.semantic_loop.goals import goal_digest
+from fyralis.semantic_loop import CapabilityRequest, CapabilityRequestConflict, goal_digest
 
 if TYPE_CHECKING:
     from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
@@ -86,13 +85,19 @@ class CapabilityRequestWorkService:
     def input_is_current(self, principal: PrincipalContext, item: WorkInput) -> bool:
         if not self.authorize_input(principal, item):
             return False
-        record = self.requests.get(principal, item.reference)
-        return str(record.version) == item.version and record.status not in {
-            "cancelled",
-            "failed",
-            "fulfilled",
-            "needs_reconfirmation",
-        }
+        with self.requests._connect() as connection:
+            record, origin = self.requests._load(connection, principal, item.reference)
+            return (
+                str(record.version) == item.version
+                and record.status
+                not in {
+                    "cancelled",
+                    "failed",
+                    "fulfilled",
+                    "needs_reconfirmation",
+                }
+                and self.requests._inputs_current(connection, origin, record)
+            )
 
     def install(self) -> None:
         """Extend the one installed engine's native input readers, preserving every other kind."""

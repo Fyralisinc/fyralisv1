@@ -1,5 +1,0 @@
-{
-  "scope": "Frozen current public State; production prompts/schema, model-generated seeds; packet assessment only. No production Search, writes or assimilation. Compare discovery on identical State, test first two candidate seeds without selecting desired answers.",
-  "entry_count": 62,
-  "call_limit": 8
-}

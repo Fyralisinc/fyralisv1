@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { HomeAgendaEntry } from "./homeAttention";
-import type { GapRead } from "../model";
+import type { GapRead, GoalSummary } from "../model";
 import { GoalInterventionDetails } from "./GoalInterventionDetails";
 import { goalTitle } from "./goalPresentation";
 import { useGoalReplyReader } from "./GoalDrafts";
@@ -11,6 +11,7 @@ export function HomeGoalCard({
   onOpenDecision,
   assessmentBeforeDecision = false,
   overviewGap,
+  supportedGoals = [],
   onOpenGoal,
   onOpenSource,
   onFollowUp,
@@ -19,6 +20,7 @@ export function HomeGoalCard({
   onOpenDecision: (id: string) => void;
   assessmentBeforeDecision?: boolean;
   overviewGap?: GapRead;
+  supportedGoals?: GoalSummary[];
   onOpenGoal: (id: string) => void;
   onOpenSource: (id: string) => void;
   onFollowUp: (conditionId: string, interventionIndex?: number) => void;
@@ -31,10 +33,7 @@ export function HomeGoalCard({
     overviewGap.goal_version_id === entry.goal.version_id
       ? overviewGap
       : undefined);
-  const [visible, setVisible] = useState(2);
   const [expanded, setExpanded] = useState<string>();
-  const listRef = useRef<HTMLUListElement>(null);
-  const expandedFrom = useRef<number | undefined>(undefined);
   const title = goalTitle(entry.goal, gap);
   const inputSaved =
     !entry.requests.length &&
@@ -56,13 +55,54 @@ export function HomeGoalCard({
   const unknown = (gap?.conditions ?? []).filter(
     (check) => check.status === "unknown",
   ).length;
-  useEffect(() => {
-    if (expandedFrom.current === undefined) return;
-    listRef.current
-      ?.querySelectorAll<HTMLButtonElement>(".home-check-toggle")
-      [expandedFrom.current]?.focus();
-    expandedFrom.current = undefined;
-  }, [visible]);
+  const firstRequest = entry.requests[0];
+  // This is presentation ordering, not authority or semantic deduplication.
+  // Every distinct request remains available in the related-items disclosure.
+  const orderedInterventions = (item?.checks ?? []).flatMap((check) =>
+    item!.interventions.filter((i) => i.conditionId === check.condition_id),
+  );
+  const primaryIntervention = firstRequest
+    ? undefined
+    : orderedInterventions[0];
+  const otherRequests = firstRequest ? entry.requests.slice(1) : entry.requests;
+  const otherChecks = (item?.checks ?? []).filter(
+    (check) =>
+      check.condition_id !== primaryIntervention?.conditionId ||
+      item!.interventions.filter((i) => i.conditionId === check.condition_id)
+        .length > 1,
+  );
+  const hasOtherNext = Boolean(
+    firstRequest && item?.next && !assessmentBeforeDecision,
+  );
+  const otherItemCount =
+    otherRequests.length +
+    otherChecks.reduce(
+      (count, check) =>
+        count +
+        Math.max(
+          1,
+          item!.interventions.filter(
+            (i) =>
+              i.conditionId === check.condition_id && i !== primaryIntervention,
+          ).length,
+        ),
+      0,
+    ) +
+    Number(hasOtherNext);
+  const hasOtherItems = otherItemCount > 0;
+  const reviewRequest = (request: HomeAgendaEntry["requests"][number]) => (
+    <div className="home-goal-request" key={request.item_id}>
+      <strong className="home-request-title">{request.title}</strong>
+      <p>{request.why}</p>
+      <button
+        className="home-request-action"
+        aria-label={`Review decision: ${request.title}`}
+        onClick={() => onOpenDecision(request.item_id)}
+      >
+        Review decision <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  );
   return (
     <article className="home-action-card" aria-label={title}>
       <div className="home-goal-overview">
@@ -71,7 +111,7 @@ export function HomeGoalCard({
             data-kind={
               inputSaved
                 ? "recorded"
-                : entry.requests.length
+                : firstRequest
                   ? "decision"
                   : assessmentBeforeDecision
                     ? "recorded"
@@ -80,7 +120,7 @@ export function HomeGoalCard({
           >
             {inputSaved
               ? "Reply saved"
-              : entry.requests.length
+              : firstRequest
                 ? "Decision needed"
                 : assessmentBeforeDecision
                   ? "Decision recorded"
@@ -119,35 +159,108 @@ export function HomeGoalCard({
         {entry.goal.standing !== "declared" && (
           <small>Inferred goal · not an adopted commitment</small>
         )}
+        {supportedGoals.length > 0 && (
+          <details className="home-supported-goals">
+            <summary>
+              Supports {supportedGoals.length}{" "}
+              {supportedGoals.length === 1 ? "other goal" : "other goals"}
+            </summary>
+            <p>
+              Recorded connections. Each goal keeps its own requests and checks.
+            </p>
+            {supportedGoals.map((goal) => (
+              <button
+                key={goal.goal_id}
+                onClick={() => onOpenGoal(goal.goal_id)}
+                aria-label={`Open supported goal ${goalTitle(goal)}`}
+              >
+                {goalTitle(goal)} <span aria-hidden="true">→</span>
+              </button>
+            ))}
+          </details>
+        )}
       </div>
       <div className="home-goal-involvement">
-        {entry.requests.map((request) => (
-          <div className="home-goal-request" key={request.item_id}>
-            <strong className="home-request-title">{request.title}</strong>
-            <p>{request.why}</p>
-            <button
-              className="home-request-action"
-              aria-label={`Review decision: ${request.title}`}
-              onClick={() => onOpenDecision(request.item_id)}
-            >
-              Review decision <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        ))}
-        {item?.scope === "company" && (
-          <p className="home-action-position">{item.relationship}</p>
-        )}
-        {item?.scope === "personal" && item.checks.length > 0 && (
-          <>
-            <ul
-              className="home-check-list"
-              aria-label={`Checks for ${title}`}
-              ref={listRef}
-            >
-              {item.checks.slice(0, visible).map((check) => {
+        <div className="home-primary-step">
+          {firstRequest ? (
+            reviewRequest(firstRequest)
+          ) : primaryIntervention ? (
+            <GoalInterventionDetails
+              compact
+              intervention={primaryIntervention}
+              replySaved={
+                replies(
+                  entry.goal,
+                  gap,
+                  replyRequestKey(
+                    primaryIntervention.conditionId,
+                    primaryIntervention.interventionIndex,
+                  ),
+                ).complete
+              }
+              onOpenSource={onOpenSource}
+              onPrepare={() =>
+                onFollowUp(
+                  primaryIntervention.conditionId,
+                  primaryIntervention.interventionIndex,
+                )
+              }
+            />
+          ) : item?.next && !assessmentBeforeDecision ? (
+            <div className="home-action-next">
+              <p>{item.next.text}</p>
+              {!item.next.personal && (
+                <small>
+                  A saved suggestion; its owner is not established here.
+                </small>
+              )}
+              <button
+                className="home-request-action"
+                onClick={() => onOpenGoal(entry.goal.goal_id)}
+              >
+                Review next move <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="home-action-position">{item?.relationship}</p>
+              <button
+                className="home-request-action"
+                onClick={() => onOpenGoal(entry.goal.goal_id)}
+              >
+                Review goal <span aria-hidden="true">→</span>
+              </button>
+            </>
+          )}
+        </div>
+        {hasOtherItems && (
+          <details className="home-related-items">
+            <summary>Other requests & checks · {otherItemCount}</summary>
+            {otherRequests.map(reviewRequest)}
+            {hasOtherNext && item?.next && (
+              <div className="home-action-next">
+                <strong>Saved next move</strong>
+                <p>{item.next.text}</p>
+                {!item.next.personal && (
+                  <small>
+                    A saved suggestion; its owner is not established here.
+                  </small>
+                )}
+                <button
+                  className="home-request-action"
+                  onClick={() => onOpenGoal(entry.goal.goal_id)}
+                >
+                  Review next move <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            )}
+            <ul className="home-check-list" aria-label={`Checks for ${title}`}>
+              {otherChecks.map((check) => {
                 const open = expanded === check.condition_id;
-                const interventions = item.interventions.filter(
-                  (i) => i.conditionId === check.condition_id,
+                const interventions = item!.interventions.filter(
+                  (i) =>
+                    i.conditionId === check.condition_id &&
+                    i !== primaryIntervention,
                 );
                 return (
                   <li key={check.condition_id} data-status={check.status}>
@@ -228,37 +341,7 @@ export function HomeGoalCard({
                 );
               })}
             </ul>
-            {item.checks.length > visible && (
-              <button
-                className="home-check-more"
-                onClick={() => {
-                  expandedFrom.current = visible;
-                  setVisible(item.checks.length);
-                }}
-              >
-                Show {item.checks.length - visible} more checks
-              </button>
-            )}
-          </>
-        )}
-        {item?.next && !assessmentBeforeDecision && (
-          <div className="home-action-next">
-            <strong>
-              {item.next.personal ? "Suggested for you" : "Saved next move"}
-            </strong>
-            <p>{item.next.text}</p>
-            {!item.next.personal && (
-              <small>
-                A suggestion for this goal; who takes it forward is not
-                established here.
-              </small>
-            )}
-            <div className="home-action-buttons">
-              <button onClick={() => onOpenGoal(entry.goal.goal_id)}>
-                Review next move →
-              </button>
-            </div>
-          </div>
+          </details>
         )}
       </div>
     </article>

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError, request } from "../api/client";
 import type { GoalNextRun, WorkFrame } from "../model";
 import { WorkReceipt } from "./WorkReceipt";
+import { workApi } from "../api/work";
 import { useSession } from "./useProductData";
+import { workTitle } from "./workPresentation";
 
 type Command = {
   format_version: 1;
@@ -41,20 +43,255 @@ async function digest(values: Record<string, unknown>) {
     .join("");
 }
 
-export function GoalWorkLaunch({ next }: { next: GoalNextRun }) {
+export function GoalWorkLaunch({
+  goalId,
+  goalVersionId,
+  next,
+  onOpenWork,
+}: {
+  goalId?: string;
+  goalVersionId?: string;
+  next?: GoalNextRun;
+  onOpenWork?: (id: string) => void;
+}) {
   const session = useSession();
   const actor = session.isError ? undefined : session.data?.actor_object_id;
-  return actor ? (
-    <ActorGoalWorkLaunch key={actor} next={next} actor={actor} />
+  const id = goalId ?? next?.goal_id;
+  return actor && id && session.data?.operations?.work === true ? (
+    <GoalWorkOverview
+      key={`${actor}:${id}`}
+      goalId={id}
+      goalVersionId={goalVersionId}
+      next={next}
+      onOpenWork={onOpenWork}
+      actor={actor}
+    />
   ) : null;
+}
+
+function GoalWorkOverview({
+  goalId,
+  goalVersionId,
+  next,
+  actor,
+  onOpenWork,
+}: {
+  goalId: string;
+  goalVersionId?: string;
+  next?: GoalNextRun;
+  actor: string;
+  onOpenWork?: (id: string) => void;
+}) {
+  const [jobs, setJobs] = useState<WorkFrame[]>([]);
+  const [selected, setSelected] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [separate, setSeparate] = useState(false);
+  const alive = useRef(true);
+  const reading = useRef(false);
+  const refresh = async (more = false) => {
+    if (reading.current) return;
+    reading.current = true;
+    try {
+      const page = await workApi.list(
+        "",
+        more ? (cursor ?? undefined) : undefined,
+        goalId,
+      );
+      if (!alive.current) return;
+      setJobs((old) =>
+        more
+          ? [
+              ...new Map(
+                [...old, ...page.items].map((item) => [
+                  item.request.command_id,
+                  item,
+                ]),
+              ).values(),
+            ]
+          : page.items,
+      );
+      setCursor(page.next_cursor);
+      setError("");
+    } catch (problem) {
+      if (!alive.current) return;
+      if (
+        problem instanceof ApiError &&
+        [401, 403, 404].includes(problem.status)
+      ) {
+        setJobs([]);
+        setSelected("");
+      }
+      setError(
+        "Related work could not be read under current access. Retry before starting another case.",
+      );
+    } finally {
+      if (alive.current) setLoading(false);
+      reading.current = false;
+    }
+  };
+  useEffect(() => {
+    alive.current = true;
+    void refresh();
+    const timer = setInterval(() => void refresh(), 10000);
+    return () => {
+      alive.current = false;
+      clearInterval(timer);
+    };
+  }, [goalId, actor]);
+  const active = jobs.filter(
+    (job) => !["completed", "cancelled", "failed"].includes(job.status),
+  );
+  const chosen =
+    jobs.find((job) => job.request.command_id === selected) ??
+    active[0] ??
+    jobs[0];
+  const recommendation = next?.answer?.goal_next?.recommendation;
+  const canStart =
+    !!next?.proposal_digest &&
+    next.freshness === "current" &&
+    next.status === "completed" &&
+    recommendation?.type === "action" &&
+    "execution" in recommendation &&
+    !!recommendation.execution;
+  if (loading)
+    return <p role="status">Checking existing work for this goal…</p>;
+  if (error)
+    return (
+      <section className="goal-work-overview" aria-label="Work for this goal">
+        <p role="alert">{error}</p>
+        <button onClick={() => void refresh()}>Retry related work</button>
+      </section>
+    );
+  if (!jobs.length && !canStart) return null;
+  return (
+    <section className="goal-work-overview" aria-label="Work for this goal">
+      {jobs.length > 0 && (
+        <>
+          <div className="goal-work-heading">
+            <h3>
+              {active.length
+                ? "Work already underway"
+                : "Saved work for this goal"}
+            </h3>
+            <button onClick={() => void refresh()}>Refresh related work</button>
+          </div>
+          {jobs.length > 1 && (
+            <div className="goal-work-choices">
+              {[...active, ...jobs.filter((job) => !active.includes(job))].map(
+                (job) => (
+                  <button
+                    key={job.request.command_id}
+                    aria-pressed={
+                      chosen?.request.command_id === job.request.command_id
+                    }
+                    onClick={() => setSelected(job.request.command_id)}
+                  >
+                    {job.request.outcome.length > 85
+                      ? job.request.outcome.slice(0, 82) + "…"
+                      : job.request.outcome}{" "}
+                    · {job.status} · {job.request.command_id.slice(-6)}
+                  </button>
+                ),
+              )}
+            </div>
+          )}
+          {chosen && (
+            <>
+              {goalVersionId &&
+                chosen.request.goal_version &&
+                chosen.request.goal_version !== goalVersionId && (
+                  <p className="brief-scope-note">
+                    This job started under an earlier version of this goal. Its
+                    original scope still applies.
+                  </p>
+                )}
+              <div
+                className="goal-work-summary"
+                aria-label="Related job summary"
+              >
+                <strong>{workTitle(chosen)}</strong>
+                <span className="goal-work-status">
+                  {chosen.status.replaceAll("_", " ")}
+                </span>
+                {chosen.wait?.question && <p>{chosen.wait.question}</p>}
+              </div>
+              <details
+                className="goal-work-controls"
+                key={chosen.request.command_id}
+              >
+                <summary>Details and controls</summary>
+                <WorkReceipt initial={chosen} compact />
+              </details>
+              {onOpenWork && (
+                <button
+                  className="goal-work-open"
+                  onClick={() => onOpenWork(chosen.request.command_id)}
+                >
+                  Open this job in Work
+                </button>
+              )}
+            </>
+          )}
+          {cursor && (
+            <button onClick={() => void refresh(true)}>
+              More related work
+            </button>
+          )}
+          {canStart && !separate && (
+            <button
+              className="goal-work-separate"
+              onClick={() => setSeparate(true)}
+            >
+              Start a separate case
+            </button>
+          )}
+        </>
+      )}
+      {canStart && (!jobs.length || separate) && next && (
+        <>
+          {separate && (
+            <p>
+              This creates a separate job. The saved job and its controls remain
+              above.
+            </p>
+          )}
+          <ActorGoalWorkLaunch
+            key={next.run_id}
+            next={next}
+            actor={actor}
+            onStarted={(frame) => {
+              setJobs((old) => [
+                frame,
+                ...old.filter(
+                  (item) =>
+                    item.request.command_id !== frame.request.command_id,
+                ),
+              ]);
+              setSelected(frame.request.command_id);
+              setSeparate(false);
+            }}
+          />
+          {separate && (
+            <button onClick={() => setSeparate(false)}>
+              Keep the existing job
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
 }
 
 function ActorGoalWorkLaunch({
   next,
   actor,
+  onStarted,
 }: {
   next: GoalNextRun;
   actor: string;
+  onStarted?: (frame: WorkFrame) => void;
 }) {
   const storageKey = `fyralis.goalWork:${actor}:${next.goal_id}:${next.run_id}`;
   const [work, setWork] = useState<WorkFrame>();
@@ -159,6 +396,7 @@ function ActorGoalWorkLaunch({
       if (token !== epoch.current) return;
       if (result.work) {
         setWork(result.work);
+        onStarted?.(result.work);
         setUnconfirmed(undefined);
         setFeedback(undefined);
       } else if (result.preparation) {

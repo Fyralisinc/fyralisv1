@@ -28,7 +28,7 @@ def test_more_than_eight_issued_objects_decode_without_relaxing_issuance_or_uniq
     jsonschema.validate(wire, lookup_schema(request))
     parsed = parse_lookup(request, wire)
     assert parsed.objects == tuple(x.object for x in objects)
-    with pytest.raises(KeyError):
+    with pytest.raises(ValueError, match=r"/objects/0: use a currently issued Object handle"):
         parse_lookup(request, {**wire, "objects": ["not-issued"]})
     with pytest.raises(ValueError):
         parse_lookup(request, {**wire, "objects": [objects[0].object.token] * 2})

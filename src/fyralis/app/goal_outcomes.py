@@ -317,21 +317,30 @@ class GoalOutcomeService:
                 goal_id=goal_id,
                 goal_outcome_context=context,
                 goal_feedback_inputs=inputs,
-                context_evidence_ids=tuple(dict.fromkeys((
-                    *load_feedback_sources(
-                        self._connect, principal, goal_id, boot.snapshot,
-                        expectation_id=expectation_id,
-                    ),
-                    *prior_sources,
-                    *(citation.evidence_id
-                      for segment in baseline.released.answer.segments
-                      for citation in segment.citations),
-                ))),
+                context_evidence_ids=tuple(
+                    dict.fromkeys(
+                        (
+                            *load_feedback_sources(
+                                self._connect,
+                                principal,
+                                goal_id,
+                                boot.snapshot,
+                                expectation_id=expectation_id,
+                            ),
+                            *prior_sources,
+                            *(
+                                citation.evidence_id
+                                for segment in baseline.released.answer.segments
+                                for citation in segment.citations
+                            ),
+                        )
+                    )
+                ),
                 config=self._config.model_copy(
                     update={
                         "goal_gap": False,
                         "max_search_rounds": 1,
-                        "prompt_version": self._config.prompt_version + ":goal-outcome-v1",
+                        "prompt_version": self._config.prompt_version + ":goal-outcome-v2",
                     }
                 ),
             )

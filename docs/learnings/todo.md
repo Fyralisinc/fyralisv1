@@ -1,39 +1,486 @@
 # Explicitly deferred work
 
-## 2026-10-26 — Workflow teaching implementation resumed and delivered with bounded proof
+## 2026-11-04 — Human stops backlog for independent cloud qualification
 
-The explicit implementation instruction supersedes the historical planning hold. P0–P8 runtime,
-normal installation, conversational review/correction, trial, qualification, native promotion
-and reuse paths are implemented. Actual app supplier teaching/correction/fresh-file and second-
-employee reuse, onboarding and Alpen release have local output-byte proof. See the
-[coverage and lifecycle report](../reports/conversational-workflow-teaching-20261026.md) for
-exact browser versus native gates; this is not a claim that every A1–A18 permutation ran in
-the browser or that autonomous company operation is qualified.
+Retained Learning and live Alpen integrated proof are stopped again by explicit instruction;
+ACK1664,016unknown1/inflight0 HELD. Do not resume or recover. Preserve operator-stop, all16
+ledgers, original/pilot data and1255+pause. Only the three source-only synthetic cloud jobs in
+the cloud readiness plan are active. They cannot close the retained-data semantic proof gap.
 
-P8 removed default Start/Stop recording and the new host's private authored `learn` mutation.
-The native capture/import API and its meaningful upload/access/session assertions remain a
-supported advanced evidence adapter, not a temporary second learning engine. Existing unrelated
-WorkTemplate/Request/Goal/Alpen compatibility retirement retains its original owners/gates.
-Company API connections, real employee commitments and production qualification remain outside
-this API-free instruction; no earlier paused campaign or closed allowance is reopened.
+## 2026-11-04 — Human resumes the existing backlog and integrated live proof
 
-## 2026-10-26 — Workflow teaching resumed by explicit implementation instruction
+The November3operational pause below is historical after the explicit resume instruction.
+Runtime23/exclusive016is active under the existing quiet heartbeat; original pause evidence,
+all001–015held ledgers and1255+pause remain preserved. Complete the original10393backlog, then
+native fresh111version Learning through10504and relevant live Goal/Next→Ask→source review→cold
+replay. This is resumed work, not completion. No reviewer, new company copy or latency work.
+Cloud execution remains unqualified; current work uses the existing local pilot database.
 
-The latest instruction explicitly resumes P0–P8, including parallel independent tasks and actual-app no-company-API teaching/correction/reuse. The prior planning hold below is historical. P8 owns the exact replacement/assertion-mapping cleanup; earlier compatibility cleanup and unrelated human-paused campaigns retain their original boundaries.
+## 2026-11-03 — Human pauses the Learning backlog and integrated pilot proof
 
-## 2026-10-26 — Conversational workflow teaching implementation held by the human
+Explicit "pause the run" stops continuation until human resumption. Automation is paused;
+operator-stop is present. No active Learning controller/call remains. Acknowledged1536 and the
+existing failed/held015boundary remain preserved; do not clear or recover them automatically.
+Keep apps alive, original data/evidence/ledgers intact and1255+paused. Old10393completion,
+fresh111version Learning and Goal/Ask/replay remain unfinished; latency work stays deferred.
 
-The human requests a detailed implementation plan and explicitly says not to implement.
-The [five-part conversational teaching plan](../plans/conversational-workflow-teaching-20261026.md)
-defines P0–P8, pure-core/semantic gates, draft-trial admission, review/correction custody, native
-promotion and app qualification. All are planned, not completed by this documentation task.
-Resume only after explicit implementation authorization; no existing pause or allowance is reopened.
+## 2026-11-03 — Further latency work deferred by the user
 
-Planned replacement cleanup owner: P8 harness integrator. Remove the default WorkHub recording
-form after A4/A6/A11/A12/A17 and assertion mapping; remove authored private-learning mutations
-from the new qualification path after A9/S1. Keep historical native demonstration APIs/receipts
-and existing compatibility readers. The earlier WorkTemplate/Request/Python Goal/Alpen adapter
-cleanup retains its original named gates and is not implicitly resumed or retired here.
+The user considers latency finished for now. Preserve the qualified runtime19 complete-operation
+gate and the structural work bounds; do not start further latency audits, optimizations or timing
+experiments. Remaining callback reconstruction, closure-key hashing and metadata/representation
+costs stay unqualified. The next priority is the existing integrated pilot proof: promote the
+current consolidated changes deliberately, finish saved historical Learning through10393, then
+claim the ten already-assimilated completion units and prove fresh Learning→Goal/Ask.1255+ stays
+paused; authorization, held ledgers, original data and no-reviewer constraints remain.
+
+## 2026-11-03 — Legacy Learning deletion gates explicitly recorded
+
+Completed the batching replacement and legacy source labels. Old per-recursive-context batching
+was removed now. Standalone qualification/evaluation and native recovery entry points remain
+pending later deletion because their named consumers and retained journals still require them.
+Owner: Learning/provider maintainers. Migrate or explicitly retire each caller and substantive
+assertion, prove applicable saved/correction/publication/cold replay, then remove the entry points
+and qualification contracts together. Exact inventory/gates:
+[learning-authorization-batching plan](../plans/learning-authorization-batching-20261103.md).
+Active shared preparation and exact State/source readers are not part of this legacy deletion.
+
+## 2026-11-03 — Complete active-path enforcement and Learning delivery source repair
+
+The explicitly requested lifecycle gate, obsolete private dispatcher removal and bounded Learning
+wire repair are complete in the consolidated source. Historical decoders and optional/qualification
+adapters have current consumers and explicit lifecycle/removal conditions; they are deliberately
+preserved. No temporary dual writer or unowned compatibility flag was added.
+
+This closes the delivery mechanics item only. The already authorized integrated pilot continuation
+still requires explicit versioned promotion, safe recovery of held007 using a fresh ledger, old
+backlog completion and fresh-State Learning→Goal/Ask proof. No new deferral, runtime resumption,
+reviewer, limit change or1255+authorization is implied. [Proof](../../artifacts/active-path-learning-delivery-20261103/proof.json).
+
+## 2026-11-03 — Resume focused Learning drain speed repair
+
+The user explicitly resumes latency work for the slow historical Learning drain only. This
+supersedes the earlier latency deferral within that boundary: remove evidenced repeated inquiry
+input authorization inside an existing fresh operation, preserving all sources, questions,
+model effort, current record checks, publication/recovery authority and resource limits. Compare
+the same retained input before/after and continue the integrated pilot proof. Broader Goal/Ask,
+frontend/browser optimization and later Alpen batches remain outside this resumption.
+
+## 2026-11-02 — Resume bounded Alpen Assimilation alongside ordered Learning
+
+User explicitly resumes from1244 and then directs Assimilation to continue concurrently with
+Learning. This supersedes the old1245+pause only for the active pilot OID608569204 and prepared
+1245–1254 cohort. The original OID603662453/pause/closed and unknown ledgers remain preserved.
+The old frozen10393 Learning backlog continues in order; fresh-State automatic Learning and its
+Goal/Ask consequence are still pending. No separate LLM reviewer or proposed semantic source
+checker is resumed. Work, connectors and unattended continuous operation remain off. Current
+progress and the repaired1247source-link finding are in current.md and the concurrent proof.
+
+## 2026-10-30 — Do not use a separate LLM reviewer
+
+Explicit user instruction supersedes the narrow interpretation that only an automatic runtime
+checker was deferred. Do not invoke a reviewer model or reviewer sub-agent at any Alpen preparation, runtime or
+post-run stage without explicit authorization. The1244post-run Codex assessment is
+historical model judgment only; its pass is no longer an acceptance gate. Preserve its receipt,
+known defects, existing deterministic/authorization/known-finding controls and paused1245handoff.
+No new checker is to be implemented. [Correction](../reports/alpen-no-llm-reviewer-20261030.md).
+
+## 2026-10-30 — Alpen1244 completed; retain current head for paused1245handoff
+
+The explicit one-batch resumption is complete:1244publishes once, fullhost44.107s passes45s,
+and reviewed13State/oneGoal/final EE keep have no new or worsened confirmed defect. Overall
+baseline remains unclean: known1243minting/VK findings and original negative receipts persist.
+The proposed additional automatic sourcechecker remains deferred by the user's instruction.
+No live retry, further batch or scheduler is authorized;1245+are held.
+
+Existing fyralis_workspace_alpen_cb4a81135152/OID603662453 remains the single current owned
+continuation/head for that paused handoff; no new full copy. Preserve originals, oldversions,
+30reassessment aliases, frozen runtimes and closed ledgers. Continuation qualification owns
+retirement when this named consumer ends: compact receipts, exact OID/zero clients, ordinary
+DROP/final absence/free space. Do not treat the manual finite alias exclusion as a qualified
+unattended queue policy. [Proof and remaining gaps](../reports/alpen-live-1244-consolidated-20261030.md).
+
+## 2026-10-30 — Defer the proposed automatic pre-publication source checker
+
+The user considers the proposed additional source-check pass unnecessary for now. Leave that
+checker unimplemented; add no reviewer call, runtime gate, service or allowance. This defers the
+proposed mechanism, not the existing source-review safeguards or the requirement for grounded
+answers. The recorded1243grounding failure remains unresolved. Existing authorization, known-
+finding holds, negative receipts and the pause on1244and later remain intact. Revisit this proposal
+only if the user resumes it. [Investigated boundary](../reports/alpen-1243-grounding-root-cause-20261030.md).
+
+## 2026-10-30 — Owned Alpen head now complete through1243; later batches held
+
+The user-authorized1243 qualification completed publication once and failed both measured
+host latency54.518s/45s and source-grounding QA. Retain existing OID603662453 as the single
+current continuation/head consumer for preserved failure review and paused1244handoff. No new
+copy was made, no retry/correction/new batch is authorized by that retention, and later work
+remains held. Preserve the wrong1243answer and negative receipt, historical1242failure and
+separate passed correction, all original sources, frozen runtimes and closed allowances.
+Retire this head only when that named current consumer closes, using exact OID/zero clients/
+ordinary DROP/final absence. Earlier same-day paused1243notes remain historical positions.
+[Proof and remaining gates](../reports/alpen-live-1243-consolidated-20261030.md).
+
+## 2026-10-30 — Assimilation proof copy retired; original held handoff preserved
+
+Completed owned proof fyralis_proof_alpen_1242_c_eb90fbd5d0/OID604501164 is retired after compact
+canonical/model-tool/source/negative-quality/cold custody, exact OID/zero clients/ordinary DROP and
+final absence. No new owned copy remains. Held source fyralis_workspace_alpen_cb4a81135152/
+OID603662453 remains the current continuation handoff: original1242 failed/held,1243 unstarted.
+Original batch/attempt/session/30 pending routes and frozen/real allowance receipts remain exact.
+The older same-day undispatched1242 notes below are historical positions, superseded by this one.
+
+Assimilation maintainers own removal of the interrupted saved-proposal fallback lacking native
+staging. Cleanup gate: actual cross-dataset pending-consumer inventory is empty or all such
+consumers have current validated native checkpoints; prove positive same-scope correction/
+publication/cold recovery, then remove current references while preserving frozen history. This
+is required compatibility lifecycle, not a new agreement to defer work or authorize live calls.
+
+The inherited-source access gap remains an unimplemented requirement in the report, not a newly
+agreed deferral. Version02 was held with no copy/SQL/model dispatch at fast closeout.
+[Proof, semantic failure and lifecycle](../reports/system-contract-repair-20261030.md).
+
+## 2026-10-30 — Held Alpen head after binding/read repair
+
+Same-data latency repair proof completes without resuming new batches. Current owned head remains
+fyralis_workspace_alpen_cb4a81135152/OID603662453 for proof review and the human-paused continuation
+handoff;1242/1243 are undispatched. Preserve the separately recorded1241 semantic integration concern.
+No paid retry/original worker or further batch is authorized by this record.
+
+Owner: continuation qualification. Once the held handoff has no current consumer, preserve compact
+source/model/tool/quality/canonical/profile receipts, re-inventory exact OID/all clients, retire
+ordinarily and record final absence/free space. Keep original data/frozen/budget/pause evidence.
+This updates the existing owned-copy lifecycle, not a permanent keeper or a new postponed project.
+[Proof and remaining live requirements](../reports/alpen-binding-read-repair-20261030.md).
+
+## 2026-10-30 — Held Alpen copy: existing-match/history regression proof
+
+Current consumer: explicitly requested latency/merge investigation and its bounded actual-data
+binding-transition proof. Owned `fyralis_workspace_alpen_cb4a81135152`/OID603662453 is one3.57GB
+head,0clients at closeout; no worker or further model contact is authorized by this record.
+1241 is mechanically complete;1242/1243 are held by the human. Preserve saved semantic integration
+concern and exact source/model/tool/canonical/timing/profile receipts.
+
+Cleanup owner is the continuation qualification. Close the actual-data regression/core proof or
+explicitly close this copy's use; preserve compact lessons, re-inventory consumers, check exact OID
+and all clients, ordinary DROP and final absence/free-space receipt. No permanent keeper/extra
+checkpoint or new agreement to postpone engineering is created by this required lifecycle record.
+[Current proof and gaps](../reports/alpen-consolidated-latency-investigation-20261030.md).
+
+## 2026-10-30 — Current failed full-pass copy: exact native reference/payload/cost reproduction
+
+Qualification owner retains newly owned fyralis_learning_gate_2203001ec54746ea/OID602072495
+(3,572,423,703bytes,0clients) for cheap saved source-lead original/direct-reader mismatch,
+capability-review payload and complete-operation context-cost reproduction. Capability/Goal
+publication and cold replay pass; first-attempt Learning and actual2M target fail. Fresh allowance
+is closed with one known3.67M-input charge; no paid retry, original resume or runtime repair is
+authorized by this custody record. Existing old copies/data/frozen/pauses stay unchanged.
+
+Cleanup gate: resolve or explicitly close those missing proofs, preserve compact model/native/
+canonical/cold lessons, recheck exact local OID/all backends, ordinary retirement and final absence.
+Do not force clients, copy the whole corpus for deletion or falsify canonical success to bypass
+its guard. This is the mandatory owned-copy lifecycle, not a new agreement to postpone engineering.
+[Current proof and remaining gaps](../reports/alpen-learning-full-live-20261030-02.md).
+
+## 2026-10-30 — Nextv14 writer; retainedv13 decoder cleanup ownership
+
+Owner: Goal/native maintainers. Current Next production usesv14 required-source priority; retain
+v13 saved-turn decoding because immutable frozen/pending records still use it. Removal gate:
+inventory all retained producers/consumers, explicitly complete or reassess supported pending
+commands, prove exact historical current-authorized replay and new native continuity, then remove
+only the obsolete reconstruction path. Preserve old bytes/receipts/migrations; no dual writer,
+feature flag or frozen rewrite is introduced. Conversation-local read aliases die with the session
+and require no persistent cleanup. This is compatibility lifecycle, not authority to resume Alpen,
+spend model calls or retire the retained failed qualification copy. Full2M model success and
+required-source overflow remain open requirements, not newly agreed postponements.
+[Implementation and proof limits](../reports/learning-invariant-hardening-20261030.md).
+
+## 2026-10-30 — Retained full-pass qualification copy and unmet first-attempt/accounting checks
+
+The authorized full64-entry real-model pass publishes/replays research, two capabilities and Gap/Next,
+but Next needs one cross-phase-handle correction and final cumulative input3.73M exceeds its2M guard.
+The outcome is failed qualification, with no further call/resume authority. Retain current owned
+`fyralis_learning_gate_306124d720204fe2`/OID601329092 (3.57GB,0clients) for exact saved/native
+Gap→Next citation/reference and closed-accounting reproduction. Owner: Learning qualifier. Cleanup:
+resolve or explicitly close the missing proof, preserve compact canonical/model/tool/cold lessons,
+then exact OID/all-backend ordinary retirement and final absence check. Keep prior failed evidence,
+original pauses, frozen bytes and old/this exhausted budgets unchanged. No unattended operation.
+[Result and custody](../reports/alpen-learning-full-live-20261030.md).
+
+## 2026-10-30 — Native hardening complete; retained historical-reader cleanup gate
+
+The authorized current Goal/codec/native hardening is implemented with provider-free correction,
+publication and cold-replay proof. Core Goal/codec maintainers deliberately retain historical
+Gapv13/Nextv12 reconstruction, legacy summary decoding and released receipts because preserved
+frozen/pending contracts still use them. Remove compatibility only after inventorying every such
+consumer, explicitly completing/reassessing affected pending work, and proving exact historical
+reauthorization/replay plus current raw JSON/native tests. Current writers emit only Gapv14/Nextv13;
+there is no dual writer or flag. Historical evidence/record bytes remain preserved. This records
+the plan's cleanup obligation, not authority to resume work, spend inference or delete data.
+[Implementation and proof limits](../reports/learning-native-hardening-20261030.md).
+
+## 2026-10-30 — Completed: saved Learning handoff fixes and remaining native proof
+
+The four requested failure families are repaired in existing owners. All198 distinct declared
+native gate nodes have successful same-candidate proof across bounded runs, including canonical
+correction/publication, Gap/Next, worker handoff and fresh-process cold replay. This closes the named
+provider-free implementation/proof work, not fresh-model or production qualification. Two failed
+repeat observations remain explicit: immediate cleanup client assertion and SDK Goal lease loss;
+both passed recheck, but their original causes are not established. No controls were weakened.
+
+Fresh-model zero-repair, complete shared deadline and large-data latency remain open requirements;
+no new paid run or human deferral is inferred. Keep the existing failed full Alpen copy/held
+allowance and cleanup gate below unchanged. Original data/frozen/budgets/pauses remain unchanged;
+no owned tiny copy remains from this proof. [Results and remaining gaps](../reports/learning-publication-handoff-core-20261030.md).
+
+## 2026-10-30 — Completed: recorded Learning audit and provider-free qualification closeout
+
+The user explicitly resumed full known-finding closure. Native/harness/coverage/Goal/recovery gates
+now pass and are pinned by the53rd consolidation obligation. Normal and corrected saved model
+requests publish and cold replay on new tiny fixtures without inference; their copies retire after
+proof/custody. This completes the named executable closure, not fresh full-Alpen qualification.
+The historical deleted normal database remains unavailable. Alpen, APIs, original data/frozen
+sources and old budgets/pauses remain unchanged. No new human postponement is inferred.
+See [audit closure and executed proof](../reports/learning-audit-closeout-20261030.md).
+
+## 2026-10-29 — Bounded real-model Learning qualification executed
+
+October30 current-candidate bounded rerun publishes six capability maps/eight versions and three
+research outcomes, which cold replay with0 providers/data changes. Zero-repair remains open
+(one invalid review reference, two readiness blocks and two corrected environment mappings).
+Goal Gap misses the600s contact deadline; Next stays unqualified despite a declared eligible Goal.
+No full pass, original resume or new call follows. Retain owned
+`fyralis_learning_gate_717bc63bc07b4f82` / OID599826063 (3.57GB,0 clients at closeout) for exact cheap
+failure reproduction/missing Goal proof. Owner: Learning qualifier. Resolve/explicitly close
+that proof, retain compact receipts, then exact-OID/no-client ordinary retirement and absence
+check. Unknown usage stays held; no human postponement or future call authority is inferred.
+[Bounded current result and custody](../reports/alpen-learning-bounded-live-20261030.md).
+
+The subsequent authorized isolated real-model pass now completes publication after explicit
+correction of the historical test quota through provider-forbidden recovery. All three outcomes,
+six capabilities and Goal Gap cold reauthorize/replay without model or data changes. Original
+Alpen remains paused and the independent copy is retired after custody. This closes the named
+bounded Learning publication/cold-replay proof gap below; it does not resume the original run.
+Next remains unexercised because the selected Goal is inferred, and ordinary-default first-attempt
+latency/broad semantic/production reliability remain unqualified. No new human deferral is inferred.
+[Executed scope and receipts](../reports/alpen-learning-live-20261029.md).
+
+The current repaired-runtime rerun02 is executed, but first-attempt capability qualification is
+still open: five schema rejections produce zero capabilities, three investigations and one Goal
+Gap; four terminal outcomes/Gap cold replay pass. This later result does not inherit the earlier
+six-capability qualification. Original data/pauses/allowances remain unchanged and the owned copy
+is retired. No new postponement is inferred. [Current failed qualification](../reports/alpen-learning-live-20261029-02.md).
+
+## 2026-10-29 — Resumed: finish Learning core integration verification
+
+Status: explicit pause released; implementation/native integration, typing, preservation and narrow
+current-schema profiling are verified. The resumed native gate passes36 checks/52 guarantees;
+the earlier interrupted gate remains incomplete historical evidence. One owned copy is retired
+after custody. A single saved-choice full-pass attempt stops at Search3 on snapshot/ingestion-time
+provenance drift; complete current-data publication/shared-Goal/replay/latency and fresh-model quality
+remain unqualified. Existing pending Goal Review failure is inherited, with its original protocol
+cause unresolved. No new human deferral or runtime resumption is inferred. Alpen stays stopped,
+APIs disabled, original/frozen data and old budgets/pauses unchanged. See
+[executed proof and gaps](../reports/learning-pass-core-20261029.md).
+
+
+## 2026-10-29 — Preserve older unfinished State-read recovery until its retirement gate
+
+The read/publication simplification saves the existing explicit State-read selections separately
+from source-bootstrap roots in session recovery JSON. Older unfinished receipts without that key
+retain their prior one-time cold bootstrap reconstruction. Owner: assimilation integration.
+Retire this compatibility reader only after an authorized inventory proves no active unfinished
+receipt requires it and the native recovery gate passes without it. Historical receipts remain
+evidence. Do not backfill frozen or human-paused runs, or resume them, to satisfy this cleanup gate.
+
+## 2026-10-26 — User pauses latest live qualification; isolated copy and closeout retained
+
+The explicit "pause the run" holds remaining semantic/report qualification closeout and retirement
+of owned `fyralis_nine_live_20261026_01` / OID572062845. Its human-pause marker records zero model
+calls in flight, phase processes and target clients. Two contacts are charged and the13 unused
+contacts are closed; no allowance is reopened. Original Alpen remains stopped. Checkpoints and
+receipts, including12 unpublished authored answers, remain preserved.
+
+The subsequent read-only deadline investigation is authorized analysis, not resumption. It neither
+retries the contact nor releases this hold. Resume/retire only within explicit subsequent scope;
+any retirement still requires compact custody, exact OID/current-client checks and final absence.
+See [the current diagnostic result](../reports/nine-live-assimilation-deadline-20261026.md).
+
+## 2026-10-26 — Consolidation repair complete; execution holds remain unchanged
+
+Restored incoming computational/test-safety guarantees and executable preservation checks on the
+candidate branch. No temporary compatibility flag or additional persistent layer remains to retire.
+The supported partial-State reader and historical receipts remain deliberately preserved.
+
+Existing frozen execution/model allowances and human pauses remain closed. The saved Alpen draft
+still needs explicit correction of two identity passage locators; no complete real stage,
+publication/replay or new model qualification is inferred. Existing whole-gate snapshot/dependency
+failures remain recorded, without an unrelated repair or snapshot rewrite. These are qualification
+limits, not newly agreed feature deferrals. See [closeout](../reports/consolidation-core-repair-20261026.md).
+
+
+## 2026-10-25 — Composed-contract source repairs completed; qualification holds preserved
+
+The observed pending-input seal, immediate Next dependency, participation source-scope/acquisition,
+authored-context baseline, source delivery, documented-program representation and resource-accounting
+defects below now have source repairs and scoped native positive/recovery gates. This is completion
+of the authorized implementation work, not a successful rerun of the failed live qualification.
+Fresh first-attempt model meaning, measured repair incidence and in-flight token control remain
+unqualified. No new model allowance, runtime promotion, capacity clearing or continuation is inferred.
+
+Batch orchestration owns the exact v11/pre-binding lookup. Cleanup gate: no retained pending
+dependencies, or an explicitly authorized versioned handoff for each. Keep historical readers and
+failed bundles while retained receipts require them. Generic adapter reservation remains in-process;
+existing operational durable reservation is required for hard-kill accounting. No new persistence
+layer or background subsystem is established as necessary. Original v8, all charges and human holds
+remain unchanged. See the [audit and remaining proof boundaries](../reports/system-contract-audit-20261025.md).
+
+## 2026-10-25 — Fresh live gate executed and failed; existing qualification holds remain
+
+The fresh test is complete, not a first-attempt pass. Intake still needs a corrector for warranted
+VK roles; independent review also forces an unproven fee-pursuit relationship because necessary
+scope context is absent. Its final rereview is stopped by unchanged input admission. Source
+hardening is not evidence of repair-free semantic authorship or complete canonical publication.
+
+Actual Learning now obeys 100 inquiries and preserves 6 capabilities plus 2 pending research results,
+closing the live policy-overflow observation. The combined Goal handoff, however, excludes pending
+research and loops on a completed-only seal. Existing completed-input digest and targeted human
+question issuance intentionally require full completion; a future fix must not weaken those
+boundaries indiscriminately. Existing separate Goal fallback completed only after a valid
+source-tail correction. Explicit deployment/full-DA capability limits and in-flight/unknown-token
+accounting also remain unqualified. These are observed remaining gates, not a newly authorized
+repair campaign or an inferred human deferral.
+
+The qualification's 5 spent contacts and 10 closed remainder are final; the shared stop's token usage
+remains unknown. Owned OID 569160267 is retired after journal custody/native readback and exact
+client/catalog checks. No owned proof DB remains. Original v8/data/budgets/pauses and failed-review
+hold remain exact. No promotion, continuation, new allowance or publication retry is authorized
+by this evidence. See [the failed gate and retained proof](../reports/interaction-hardening-live-20261025.md).
+
+## 2026-10-25 — Source hardening completed; historical execution and qualification holds remain
+
+The inquiry-policy mismatch below is fixed in the candidate source, alongside current model
+affordances, source prerequisites, participation v11 and executable first-pass/retention coverage.
+This completion does not change the frozen v8 runtime or resolve its held 1240 command by inference.
+Fresh model quality and production repair incidence remain unverified; the current transport's
+before-contact token threshold still cannot enforce an in-flight token ceiling. No allowance,
+runtime promotion, scheduler or continuation is authorized by source qualification.
+
+Batch orchestration owner retains only an exact pre-binding request lookup: completed receipts
+replay; unfinished v10 reviews stop before claims. Cleanup gate: remove that compatibility lookup
+after no retained pre-binding pending sessions remain, or every one has an explicit authorized
+versioned handoff. Historical readers remain while immutable receipts depend on them. Existing
+terminal component providers remain explicit alternatives, not accidental default generation.
+See the [cleanup and remaining proof boundaries](../reports/interaction-hardening-20261025.md).
+
+## 2026-10-25 — Live qualification exposes inquiry, participation and token-budget blockers
+
+2026-10-30 status: the inquiry-policy wiring portion below is superseded by current shared
+composition and the passing intake/standalone/batch/native capacity tests in
+`tests/semantic_loop/test_inquiry_policy_wiring.py`. The old run and limits remain historical;
+this does not close unrelated participation/token/live qualification items in this entry.
+
+Unresolved, not newly implemented: scientific Learning's two investigation publication paths
+supply `DEFAULT_MAX_OPEN_INVESTIGATIONS=1000`, while intake and GoalGap use configured 100.
+The isolated copy reaches 103 open inquiries; the shared store enforces the different values
+correctly. Owner: native runtime/Learning integrator. Gate: propagate one existing configured
+policy through all three producers and both scientific publication paths; prove native bounded
+admission/correction and unchanged authority. Do not raise caps, expire old inquiries or mutate
+the frozen run to make qualification pass. No new investigation store or policy subsystem is
+established as necessary.
+
+Intake remains unpublished after five of six contacts. The independent review's fourth gap is
+conditional past supporting-source pursuit already Rejected/Done; current ADD cannot encode it
+as already closed, and adding it is not established as necessary. The corrector supplies no reason
+for full repair. Owner: participation-review integrator. Smallest follow-up gate: make required
+selected repairs supported and actionable, keep optional/historical demands explicit, and prove
+the expressible missing-participant corrections can finish without unrelated regeneration.
+Do not infer a new historical-Goal runtime from this failure alone or bypass independent review.
+
+Unresolved token-budget contract: maintenance reports 14,623,831 input tokens (14,282,624 cached)
+against configured 2,000,000. `ConversationBudget.begin_call` checks before contact; `observe`
+records terminal usage. A long tool conversation can exceed the purported ceiling before the
+next check. Owner: native provider/budget integrator. Gate: define and prove the actual enforceable
+in-conversation bound or explicitly narrow the existing contract to admission/reservation, with
+truthful runtime/configuration reporting. Preserve spent/unknown usage and contact ceilings; do
+not top up or silently reinterpret old ledgers. No speculative accounting subsystem is authorized.
+
+The two prompt visibility/recovery repairs are implemented and 26 scoped SDK checks pass. Existing
+original runtime/allowance/human holds remain. Maintenance terminal exits zero, final original
+after-check/failed-review hold checks pass and remaining contacts are closed. The owned
+OID 568585128 copy is retired after exact OID/client checks and final catalog absence; compact
+source/model/tool/quality receipts and frozen proof runtimes remain. No closeout database remains
+owned by this qualification.
+This records observed open defects and current work, not a new human
+deferral or permission to spend additional contacts. See the
+[live evidence](../reports/native-recovery-live-20261025.md).
+
+## 2026-10-25 — Native correction repair implemented; saved compatibility and Alpen hold remain
+
+The authorized core repair uses existing staged interaction, native canonical admission,
+review/publication/replay and independent Learning machinery. The prior read-only Goal-selection
+script is preparation-only; its direct live producer is retired. No new company model, schema,
+background subsystem or allowance is introduced. See the
+[implementation and scoped proof](../reports/native-recovery-core-20261025.md).
+
+Native provider/application maintainer owns the retained historical singular `goal_append`
+decoder and old saved atomic contracts. Remove only after all retained saved-command dependencies
+are inventoried and deployed native restart/replay proves those codecs unnecessary. Historical
+receipts, migrations and failed bundles remain evidence. This cleanup is separate from the
+existing bounded outer semantic/context recovery path, which still has an active requirement.
+
+The existing main-run operator's exhausted 1240 allowance and maintenance hold below remain intact.
+The user explicitly requires frozen runtime/data/budgets/pauses unchanged. Source qualification
+does not promote a new runtime, reinterpret v7 drafts or authorize inference. An explicit versioned
+saved-contract/allowance handoff and separately bounded real-model qualification remain required.
+No new broad feature deferral is inferred from this repair.
+
+## 2026-10-25 — Main identity integration completed; execution remains held
+
+Completed the root/main branch integration gate below: preserved all29 working files,
+committed the qualified source on the consolidated branch, froze v8 and applied only
+Objects015–017 to the actual run target. Native batch/State/Goal and byte-preservation
+proofs pass without inference. No additional database was needed.
+
+Main-run operator owns the existing1240 exhausted-allowance and maintenance-protocol hold.
+The latest request authorizes integration, not an allowance increase or saved-draft rewrite.
+Record a versioned saved-contract continuation decision before inference; keep all old
+charges and human pauses. Durable automatic identity cadence, uncertain name/account review
+and continuous capture remain as previously deferred/unverified. No new scheduler or
+compatibility subsystem was added. See the
+[integration handoff](../reports/alpen-identity-batch-integration-20261025.md).
+
+## 2026-10-25 — Identity core delivered; existing later-stage gates remain
+
+Completed in the isolated candidate branch: native admission/enrichment, source binding
+protection, create/match correction, authorized State/Goal/inquiry continuity, guarded
+operational publication and full-copy source-reviewed repair/replay. OID566872606 is retired.
+This narrows TODO-20261012-IDENTITY-REVIEW-STAGES below; it does not implement its deferred
+durable reconsideration or automatic consolidation cadence. No new scheduler/store was added.
+
+Root/main handoff: preserve the dirty consolidated layer, integrate the qualified baseline
+delta and prepare a new frozen runtime before promotion. Keep runtime-integrated-v7 and all
+existing pauses/allowances unchanged. Names alone cannot settle thirteen account candidates
+or Kochi/Koshi/oshi. Unreconstructable old native principals/receipts remain an explicit
+provenance gap. Continuous capture/cross-export workspace mapping remains outside the sealed
+export adapter's proven contract. Fresh model semantic judgment and production reliability
+remain unverified, rather than mechanically inferred from the native gate.
+
+Temporary compatibility owner: root. Old directory replay is selected by the original receipt;
+remove only after producer migration and deployed saved-receipt replay qualification. Retain
+historical migrations, prepared contexts, failed receipts and raw data. See the
+[full lifecycle report](../reports/alpen-identity-core-20261025.md).
+
+
+## 2026-10-24 — Remove the flat frozen-State history transition after deployed backfill
+
+Owner: storage migration operator. New journal writes use shared-state-snapshot-v1. Existing flat
+history remains readable so applying migration098 cannot strand occupied native databases.
+Remove that plain-history reader only after every deployed database has all non-null contexts
+converted, exact reconstruction/native restart/replay verified and old runtimes retired. This
+Alpen upgrade backfills only its owned target; other active app databases remain outside scope.
+The shared blocks are retained for the lifetime of referencing history; no new collection policy
+or unattended compaction is introduced. See the integrated production resumption plan.
 
 ## 2026-10-24 — Resumed modular harness; explicit compatibility cleanup
 
@@ -3025,3 +3472,173 @@ activated datasets; prove no current command needs that lookup, then remove only
 rerun canonical/legacy recovery and revoke/currentness checks. Preserve immutable decoding, rows,
 receipts, migrations and frozen bundles. No second legacy writer remains. No new allowance or
 human-pause change is authorized by this cleanup record.
+
+
+### 2026-10-25 — Retained historical readers after core contract repair
+
+Owner: core document runtime. Current document writes use source-scoped v2 commands; the optional
+legacy lookup only validates an old source-matching receipt and writes a v2 alias to the exact old
+version. Keep that read-only upgrade support while retained commands need it. Cleanup gate:
+inventory retained commands/consumers, prove no supported upgrade depends on it, then remove the
+lookup and rerun old-command, altered-payload, entitlement-revocation and cold-replay gates. Preserve
+historical rows, migrations and failed evidence. No legacy writer, feature flag or second ledger.
+
+Owner: capability store. Keep unversioned Episode decoding for immutable retained records. New
+publication adds history-derived origin only when provable; new episodes always bind current
+definition. Removal gate: a versioned historical export/read strategy covering every retained old
+version and exact command/hash replay, without relabeling execution or rewriting history. This
+historical compatibility is deliberate; the current episode writer is already versioned.
+
+The audit implementation is complete only for named executed mechanical gates in the core report.
+Large-history latency and fresh semantic/production qualification remain open requirements, not an
+agreed postponement or authorization to resume the stopped run. No allowance or human pause changes.
+
+### 2026-10-26 — Shared retained native submission reader cleanup gate
+
+Owner: core native staging. Keep the generated full historical schema reader and old omitted empty
+`contextual_objects` default while supported pending drafts/turns require them. All five Codex
+session roots and rebased recovery now use this single reader; current tool issuance stays strict.
+Removal gate: inventory every retained supported dataset/checkpoint and producer/consumer, prove
+none needs historical full wire or the omitted default, then rerun cold author/corrector/rebased
+replay, current-source revoke/restore, explicit-null and sibling preservation gates. Preserve old
+bytes/digests/receipts and do not add a legacy writer or silently rewrite history. This is deliberate
+historical support, not a second active architecture. Remaining model/scale requirements are open,
+not newly postponed by compatibility closeout.
+
+
+## 2026-10-30 — Defer the Learning/Goal conversation split
+
+Current authorized scope is ordinary Goal deltas, explicit full restore and provider-free native
+correction/publication/cold replay. Keep the proposed two-contact orchestration and research
+handoff unimplemented; no old ledger, allowance or deadline change. Revisit only if measured
+remaining complete-operation cost requires it and the user authorizes that work. The design's
+source/citation/read/receipt hazards remain recorded, not assumed solved by the narrow read fix.
+Owner: Learning context-cost work. [Design](../plans/learning-context-cost-hardening-20261030.md).
+
+
+### 2026-10-30 — Qualification of the narrowed Goal-read change completed
+
+The requested real-model04 verification is complete: first publication, actual callbacks and
+cold replay pass;2M input qualification fails at3,453,612 with10 explicit restores. One charge
+closed; no retry/allowance change. Owned copy retired after compact proof. The existing broader
+context-split deferral remains; this negative result does not itself authorize implementation
+or another paid run. [Exact executed boundaries and gaps](../reports/alpen-learning-full-live-20261030-04.md).
+
+
+### 2026-10-30 — Read-interface experiment rolled back by user request
+
+The narrow changes/restore argument experiment and its matching test/manifest edits are reverted
+to the previous default-delta/refresh API. Retain its native/live failure proof. The earlier
+context-split deferral remains; no new paid call or larger implementation follows this rollback.
+[Proof and concurrent-gate limitation](../reports/goal-read-deltas-revert-20261030.md).
+
+
+### 2026-10-30 — Requested next-cycle verification complete; paused working head retained
+
+Actual background-learning-v1 window64→128 completes native research/capability/Goal publications
+and exact cold replay. Driver deadline fails; terminal input usage is unknown and the one-contact
+ledger remains held. Keep isolated head OID604097669 for the named sequential-pilot/native slow-
+callback diagnosis consumer, with no further paid cycle or scheduler authorized. Retire only when
+that current consumer ends or a verified replacement is handed off, under exact OID/client/
+receipt checks. Prior cycle, five old caps, originals/frozen/budgets/pauses remain intact; two new
+caps bring head total to seven. Context splitting stays deferred.
+[Result and lifecycle](../reports/alpen-learning-next-live-20261030-05.md).
+
+
+## 2026-10-30 — Native source-access requirement completed; proof copy retired
+
+The explicitly resumed native selected-State→unseen-original requirement now has actual SDK,
+current complete-support authority, bounded acquisition, correction/publication and same-data
+source/cold proof. Both known same-author attribution phrases are corrected in the reviewed
+qualification output; the prior negativev1 remains evidence. This completion does not authorize
+resuming the original held run or qualify arbitrary model semantics.
+
+Owned v2copy fyralis_proof_alpen_1242_c_6910564fa3/OID604771425 is retired after compact successful
+quality/canonical/tool/cold custody, exact OID/0clients/ordinary DROP/final absence. No owned proof
+copy remains. The held source/OID603662453 remains the current paused continuation handoff, with
+original1242 failed/held and1243 unstarted; retain its existing consumer/cleanup gate. No new
+engineering deferral, temporary compatibility path or unattended work was introduced.
+[Completed scoped proof and cleanup](../reports/assimilation-state-originals-20261030.md).
+
+
+## 2026-10-30 — Existing Alpen head: real 1242 published/quality failed; 1243 unstarted
+
+This supersedes older held/retryable/undispatched 1242 positions while preserving their history.
+The source-access implementation and scripted proof remain complete; real autonomous attribution
+correction is failed, not completed or an agreed deferral. Current consumer of existing
+fyralis_workspace_alpen_cb4a81135152/OID 603662453 is the user's explicit deep semantic-failure
+investigation plus paused continuation handoff. 1242 is mechanically complete; never reprocess it
+to hide quality failure. 1243 has no dispatch/allowance/members and remains held. No new copy.
+
+Continuation qualification owns cleanup after the named investigation/handoff closes: preserve
+compact full-source/model/tool/quality/lineage receipts, re-inventory exact OID/all clients, retire
+ordinarily and record absence/free space. Original datasets, failed bundles and closed allowances
+remain evidence. No new unattended cleanup, model call or continuation follows from this record.
+[Operation and lifecycle](../reports/alpen-live-1242-1243-consolidated-20261030-02.md).
+
+
+## 2026-10-30 — Known corrections complete; corrected current Alpen head remains held
+
+Five known issues in three answers are corrected by new versions on existing
+fyralis_workspace_alpen_cb4a81135152/OID603662453, with source/native/canonical/cold proof.
+Known review failures persist until exact trusted approval. Original real1242 QA remains
+historically failed; no rerun or autonomous-quality claim.1243 remains unstarted/held with30pending
+unclaimed routes/0members. Seven tiny fixtures retired/absent; no full copy created.
+
+Current consumer is the corrected paused continuation handoff. Existing continuation-qualification
+cleanup owner/gate remains: preserve compact receipts after that use closes, exact OID/all clients,
+ordinary DROP/final absence/free-space record. No unattended cleanup, model call or scheduler.
+The report's readonly-public-journal and autonomous-quality limits are proof gaps, not newly
+agreed subsystem deferrals. [Closeout](../reports/assimilation-source-review-recovery-20261030.md).
+
+## 2026-10-31 — Retain stopped384Learning copy for current failed-qualification diagnosis
+
+Owned `fyralis_learning_gate_6465d733e1364c9e`/OID606772605 is the current readback/diagnostic
+copy for real14's600s driver timeout, unknown usage and capability provider correction. Both
+Goal callbacks and research are saved. Owner: Alpen qualification. After that diagnosis closes
+and compact canonical/model/tool/failure receipts are verified, check exact OID/all clients,
+retire ordinarily and record final absence/free space. No automatic cleanup, retry or continuation
+is authorized. Source stopped320 and all original data/frozen runtimes/budgets/pauses are preserved.
+[Qualification and lifecycle](../reports/alpen-learning-next-live-20261031-14.md).
+
+2026-10-31 update: diagnosis/known three-cause repair and provider-free native/cold proof are
+complete. This remains the current human-stopped384pilot head, used for guarded current-code
+read-side/legacy replay qualification; the user explicitly preserves data and pauses. Retain its
+closed/unknown-usage ledger and canonical results. No automatic continuation or retirement.
+After the human releases this working dataset, preserve compact receipts and apply the existing
+exactOID/no-client/non-force/finalabsence cleanup gate. No extra full copy was made for repair.
+[Current repair/proof/limits](../reports/learning-live14-repair-20261031.md).
+
+2026-10-31 conformance-audit update: the same stopped384head was used for guarded current-code
+saved-research/capability/Goal cold readback; no new full copy, continuation, paid call or ledger
+reset. Preserve its current-working-data status and the existing human-release/cleanup gate.
+[Audit and proof boundaries](../reports/learning-intent-conformance-20261031.md).
+
+## 2026-11-02 — Goal latency explicitly set aside for pilot release
+
+The human directs us to move past latency and fixes the current scope to known Goal defects,
+full-flow correctness/recovery and launch of the consolidated pilot. Keep the measured 52.034s
+scripted host result as an unresolved limit; do not resume optimization without renewed direction.
+Preserve every authorization/coverage check and existing limits. This deferral does not waive
+known source attribution correction, saved-Next denial behavior, publication/recovery proof or
+Alpen's pause. No LLM reviewer or automatic Learning/Work is introduced by release preparation.
+Owner: main integration chat. [Release plan](../plans/goal-pilot-release-20261102.md).
+
+## 2026-11-02 — Cost qualification explicitly deferred for functional pilot
+
+The human says “dont worry about cost for now, complete the whole flow.” Set cost qualification
+aside for this bounded existing-data pilot, preserving every earlier failed/unknown ledger and
+all nonfinancial authority/correction/timeout controls. Functional flow completed through explicit
+checkpoint recovery;2M/45s gates are not retroactively passed. Latency remains separately deferred.
+Human app walkthrough, natural live-overflow evidence and historical Learning suffix are still
+unqualified/queued; no unattended continuation or Alpen export resume follows this record.
+
+### 2026-11-02 final-check update to the existing pilot deferrals
+
+Completed: actual agentbrowser Goal/Ask/source/settings journey, nativehistoryreload repair and
+controlled70k liveoverflow/correction/replay mechanics. Human/founderacceptance remains distinct;
+natural100koverflow wasnotobserved. Fullstresssemanticgate failedunsupportedauthorrole and stays
+visible in Current/report; it isnot a passingcost/latency/productionqualification. The existing
+explicitcostwaiver andlatencydeferral persist, withhistoricalunknownusageheld andLearningafter64
+queued/continuousautomationoff. No newcontinuation/Alpenbatch/reviewer authorizedbythisrecord.
+[Finalstatuses](../reports/pilot-final-check-20261102.md).

@@ -1,16 +1,21 @@
 """Goal orientation for Learning; never establishing evidence or write authority."""
 
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
+
+from pydantic import Field
 
 from fyralis.foundation import Contract, ObjectId, PrincipalContext
 
 
 class LearningRunInput(Contract):
-    """Exact sealed Learning context retained as an authorization dependency of Goal reasoning."""
+    """Exact Learning input dependency; observing context does not assert publication."""
 
     learning_run_id: str
     seed_request_json: str
     context_digest: str
+    purpose: Literal["completed_research", "observed_context"] = Field(
+        default="completed_research", exclude_if=lambda value: value == "completed_research"
+    )
 
 
 class LearningGoalLead(Contract):

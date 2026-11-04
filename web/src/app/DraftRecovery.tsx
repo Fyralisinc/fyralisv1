@@ -9,11 +9,15 @@ export function DraftRecovery({
   onOpenGoal,
   onResumeGoal,
   onResumeConversation,
+  onResumeWork,
+  onResumeWorkflow,
 }: {
   onClose: () => void;
   onOpenGoal: (id: string) => void;
   onResumeGoal?: (id?: string) => void;
   onResumeConversation?: (draft: Recovery) => void;
+  onResumeWork?: (workId: string) => void;
+  onResumeWorkflow?: (draft: Recovery) => void;
 }) {
   const drafts = useDraftRecovery();
   const ref = useRef<HTMLElement>(null);
@@ -35,7 +39,7 @@ export function DraftRecovery({
             <h2>Your unsent writing</h2>
             <p>
               Kept in this session, even if the original request has changed.
-              Review the current goal before reusing it.
+              Review the current work before reusing it.
             </p>
           </div>
           <button aria-label="Close unsent writing" onClick={onClose}>
@@ -103,6 +107,30 @@ export function DraftRecovery({
                       }}
                     >
                       Resume goal draft
+                    </button>
+                  )}
+                {draft.resume === "work" && draft.workId && onResumeWork && (
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      onClose();
+                      onResumeWork(draft.workId!);
+                    }}
+                  >
+                    Resume work reply
+                  </button>
+                )}
+                {draft.resume === "workflow" &&
+                  draft.conversationId &&
+                  onResumeWorkflow && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        onClose();
+                        onResumeWorkflow(draft);
+                      }}
+                    >
+                      Resume method correction
                     </button>
                   )}
                 {draft.goalId && (

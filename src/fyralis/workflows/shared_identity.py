@@ -21,6 +21,21 @@ class SharedIdentitySessions:
             ).fetchone()
         return None if row is None else str(row[0])
 
+    def find_any(self, tenant: TenantId, requests: tuple[dict[str, Any], ...]) -> str | None:
+        """Find known historical command shapes in one metadata read, in caller order."""
+        if not requests:
+            return None
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT session.batch_id FROM unnest(%s::jsonb[]) WITH ORDINALITY "
+                "AS candidate(request_json,ordinal) JOIN "
+                "workflow_assimilation.shared_identity_sessions AS session "
+                "ON session.tenant_id=%s AND session.request_json=candidate.request_json "
+                "ORDER BY candidate.ordinal LIMIT 1",
+                ([Jsonb(request) for request in requests], str(tenant)),
+            ).fetchone()
+        return None if row is None else str(row[0])
+
     def load(self, tenant: TenantId, batch_id: str) -> dict[str, Any] | None:
         with self.connect() as connection:
             row = connection.execute(

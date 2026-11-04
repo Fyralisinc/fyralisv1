@@ -1,4 +1,4 @@
-"""Scripted provider compatibility: exercise real review callbacks for declared test decisions.
+"""Scripted provider compatibility: exercise mechanical State staging callbacks.
 
 Scripted choices are test intentions, never semantic quality evidence or runtime policy.
 """
@@ -13,11 +13,6 @@ class ScriptedReviewProvider(CodexCliProvider):
     # Scripted legacy identity proposals remain a control for the native wire change.
     supports_identity_selectors = False
     supports_atomic_joint_submission = False
-    requires_core_goal_participation_review = False
-
-    def review_core_goal_participation(self, inputs):
-        # These older scripted adapters prove mechanical controls only.
-        return {"complete": True, "reviewed_evidence": inputs["trigger_evidence"], "gaps": []}
 
     @contextmanager
     def _search_runner(self, *args, **kwargs):
@@ -51,6 +46,6 @@ def reviewed_terminal(provider, payload, schema):
         if "draft_digest" not in packet:
             raise AssertionError(packet)
         if packet["settled"]:
-            return {"result": {"reviewed_draft": packet["draft_digest"]}}
+            return {"result": {"done": True}}
         raise AssertionError(packet)
     return {"result": payload}

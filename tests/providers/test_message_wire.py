@@ -75,7 +75,7 @@ def test_existing_model_turn_interprets_and_answers_without_extra_dispatch():
                     "report_kind": "correction", "report_passages": ["Correction: this was staging."],
                     "action": None,
                 }, "segments": [{"text": "Given your correction, production needs checking.",
-                    "factual": False, "state_entry_version_ids": [], "citation_handles": []}],
+                    "factual": False,  "basis": []}],
                     "coverage_statement": "Conditional implication of your report."}],
             })}],
         }]})

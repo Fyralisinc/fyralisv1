@@ -1,4 +1,5 @@
 import { GoalWorkLaunch } from "./GoalWorkLaunch";
+import { GoalAssessmentHistory } from "./GoalAssessmentHistory";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type {
   CompanyProjection,
@@ -7,7 +8,13 @@ import type {
   GoalSummary,
   WaitingItem,
 } from "../model";
-import { briefDate, goalAssessmentUpdate, goalTitle } from "./goalPresentation";
+import {
+  briefDate,
+  goalAssessmentUpdate,
+  goalTitle,
+  currentSupportingQuestions,
+  nextDraft,
+} from "./goalPresentation";
 import { useGoalDraft, useGoalReplyReader } from "./GoalDrafts";
 import { replyRequestKey } from "./goalReplies";
 import { GoalFollowUp, type FollowUpRequest } from "./GoalFollowUp";
@@ -34,6 +41,7 @@ interface Props {
   onOpenEvidence: (id: string) => void;
   onOpenDecision: (id: string) => void;
   onOpenGoal?: (id: string) => void;
+  onOpenWork?: (id: string) => void;
   onRetry: () => void;
   refresh?: {
     pending: boolean;
@@ -60,6 +68,7 @@ export function GoalBrief({
   onOpenEvidence,
   onOpenDecision,
   onOpenGoal,
+  onOpenWork,
   onRetry,
   refresh,
   findNext,
@@ -176,13 +185,27 @@ export function GoalBrief({
   const assessmentUpdate = goalAssessmentUpdate(goal, gap);
   const conditions = hasAssessment ? (gap?.conditions ?? []) : [];
   const interventions = personalInterventions(goal, gap, personId);
+  // Group wording only; each issued condition keeps its own reply/source controls.
+  const interventionGroups = [
+    ...interventions
+      .reduce((groups, intervention) => {
+        const key = JSON.stringify([
+          intervention.person_id,
+          intervention.action,
+        ]);
+        const group = groups.get(key) ?? [];
+        group.push(intervention);
+        groups.set(key, group);
+        return groups;
+      }, new Map<string, typeof interventions>())
+      .values(),
+  ];
   const inlineReply = Boolean(
     feedback &&
     !waiting.length &&
     interventions.length &&
     interventions.every((item) => item.kind === "confirm") &&
-    gap?.inquiry_admission?.status === "admitted" &&
-    gap.inquiry_admission.questions.length,
+    currentSupportingQuestions(gap).length,
   );
   const checksMet = allGoalChecksMet(goal, gap) && !beforeDecision;
   const personalRequest = interventions.length > 0 || waiting.length > 0;
@@ -266,9 +289,11 @@ export function GoalBrief({
   const nextMatches =
     nextRun?.goal_version_id === goal.version_id &&
     nextRun.gap_assessment_id === gap?.assessment_id;
-  const next = nextMatches
-    ? nextRun?.answer?.goal_next?.recommendation
-    : undefined;
+  const currentInquiry = nextMatches ? nextRun?.current_inquiry : undefined;
+  const next =
+    nextMatches && (!currentInquiry || currentInquiry.status === "open")
+      ? nextRun?.answer?.goal_next?.recommendation
+      : undefined;
   const nextCurrent =
     nextMatches &&
     gap?.freshness === "current" &&
@@ -290,25 +315,13 @@ export function GoalBrief({
   }, [goal.version_id, gap?.assessment_id, gap?.freshness, failed, personId]);
   const nextTitle = next
     ? next.type === "question"
-      ? next.question
+      ? (currentInquiry?.question ?? next.question)
       : next.type === "action"
         ? next.statement
         : next.desired_state
     : undefined;
   const nextWhy = next?.rationale;
-  const defaultDraft = next
-    ? [
-        nextTitle,
-        nextWhy,
-        next.type === "question"
-          ? next.resolution_need
-          : next.type === "action"
-            ? next.intended_effect
-            : undefined,
-      ]
-        .filter(Boolean)
-        .join("\n\n")
-    : "";
+  const defaultDraft = nextDraft(next, currentInquiry);
   const draft = editedDraft ?? defaultDraft;
 
   const sources = (ids: string[], label = "Source") =>
@@ -327,7 +340,7 @@ export function GoalBrief({
       </small>
       <strong>{item.title}</strong>
       <p>{item.why}</p>
-      {item.required_input && (
+      {item.required_input && item.required_input !== item.title && (
         <p>
           <strong>Your input:</strong> {item.required_input}
         </p>
@@ -461,13 +474,13 @@ export function GoalBrief({
             <details className="brief-prior-position">
               <summary>Assessment before your decision</summary>
               <p className="brief-answer" data-ask-passage>
-                {summary.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n\n")}
+                {summary}
               </p>
             </details>
           </>
         ) : (
           <p className="brief-answer" data-ask-passage>
-            {summary.replace(/([.!?])\s+(?=[A-Z])/g, "$1\n\n")}
+            {summary}
           </p>
         )}
         <GoalConversation
@@ -563,9 +576,44 @@ export function GoalBrief({
               (gap?.refresh_state === "idle"
                 ? gap.clarification_replies?.length
                   ? "Your reply is saved. The assessment has not been updated yet."
-                  : "No update is scheduled."
+                  : gap.freshness === "unavailable"
+                    ? "Company records have changed or this saved assessment cannot be reauthorized as current. Assess this goal to check its position."
+                    : "Assess this goal when you’re ready to check the latest evidence."
                 : "Update activity is unavailable.")}
           </p>
+        )}
+        {refresh &&
+          !closed &&
+          !loading &&
+          (stale || !hasAssessment || beforeDecision) && (
+            <div className="brief-refresh brief-visible-refresh">
+              <button
+                className="brief-primary"
+                disabled={refresh.pending}
+                onClick={refresh.run}
+              >
+                {refresh.pending
+                  ? "Assessing evidence…"
+                  : hasAssessment
+                    ? "Update assessment"
+                    : "Assess this goal"}
+              </button>
+              {refresh.message &&
+                !(
+                  !hasAssessment &&
+                  gap?.freshness === "unavailable" &&
+                  !refresh.pending
+                ) && <p role="status">{refresh.message}</p>}
+              {refresh.error && <p role="alert">{refresh.error}</p>}
+            </div>
+          )}
+        {!loading && gap?.freshness === "unavailable" && (
+          <GoalAssessmentHistory
+            key={`${goal.goal_id}:${goal.version_id}:${gap.refresh_state}`}
+            goalId={goal.goal_id}
+            goalVersionId={goal.version_id}
+            onOpenEvidence={onOpenEvidence}
+          />
         )}
         {loading && !focus && (
           <p className="brief-loading" role="status">
@@ -592,23 +640,26 @@ export function GoalBrief({
               </button>
             ))}
           </div>
-          {refresh && !closed && !loading && (
-            <div className="brief-refresh">
-              <button
-                className="brief-primary"
-                disabled={refresh.pending}
-                onClick={refresh.run}
-              >
-                {refresh.pending
-                  ? "Assessing evidence…"
-                  : hasAssessment
-                    ? "Update assessment"
-                    : "Assess this goal"}
-              </button>
-              {refresh.message && <p role="status">{refresh.message}</p>}
-              {refresh.error && <p role="alert">{refresh.error}</p>}
-            </div>
-          )}
+          {refresh &&
+            !closed &&
+            !loading &&
+            hasAssessment &&
+            !stale &&
+            !beforeDecision && (
+              <div className="brief-refresh">
+                <button
+                  className="brief-primary"
+                  disabled={refresh.pending}
+                  onClick={refresh.run}
+                >
+                  {refresh.pending
+                    ? "Assessing evidence…"
+                    : "Update assessment"}
+                </button>
+                {refresh.message && <p role="status">{refresh.message}</p>}
+                {refresh.error && <p role="alert">{refresh.error}</p>}
+              </div>
+            )}
           {!refresh &&
             !closed &&
             (stale || !hasAssessment || beforeDecision) &&
@@ -635,8 +686,9 @@ export function GoalBrief({
           </section>
         )}
       {!closed &&
-        (!checksMet || personalRequest) &&
-        (personalRequest || (!stale && !beforeDecision)) &&
+        (!checksMet || personalRequest || currentInquiry?.status === "open") &&
+        (personalRequest ||
+          ((!stale || currentInquiry?.status === "open") && !beforeDecision)) &&
         ((hasAssessment && (focus || interventions.length > 0)) ||
           waiting.length > 0) && (
           <NextContainer
@@ -669,34 +721,71 @@ export function GoalBrief({
                     {feedback}
                   </>
                 ) : (
-                  interventions.map((intervention) => (
-                    <div
-                      key={`${intervention.conditionId}:${intervention.interventionIndex}`}
-                    >
-                      <GoalInterventionDetails
-                        intervention={intervention}
-                        replySaved={
-                          replies(
-                            goal,
-                            gap,
-                            replyRequestKey(
-                              intervention.conditionId,
-                              intervention.interventionIndex,
-                            ),
-                          ).complete
-                        }
-                        updateMessage={goalAssessmentUpdate(goal, gap)?.message}
-                        onOpenSource={onOpenEvidence}
-                        onPrepare={() =>
-                          setFollowUpRequest({
-                            conditionId: intervention.conditionId,
-                            assessmentId: gap!.assessment_id!,
-                            interventionIndex: intervention.interventionIndex,
-                          })
-                        }
-                      />
-                    </div>
-                  ))
+                  interventionGroups.map((group) => {
+                    const renderIntervention = (
+                      intervention: (typeof interventions)[number],
+                      grouped = false,
+                    ) => (
+                      <div
+                        key={`${intervention.conditionId}:${intervention.interventionIndex}`}
+                      >
+                        {grouped && (
+                          <h4 className="brief-group-condition">
+                            {
+                              conditions.find(
+                                (item) =>
+                                  item.condition_id ===
+                                  intervention.conditionId,
+                              )?.label
+                            }
+                          </h4>
+                        )}
+                        <GoalInterventionDetails
+                          intervention={intervention}
+                          showAction={!grouped}
+                          replySaved={
+                            replies(
+                              goal,
+                              gap,
+                              replyRequestKey(
+                                intervention.conditionId,
+                                intervention.interventionIndex,
+                              ),
+                            ).complete
+                          }
+                          updateMessage={
+                            goalAssessmentUpdate(goal, gap)?.message
+                          }
+                          onOpenSource={onOpenEvidence}
+                          onPrepare={() =>
+                            setFollowUpRequest({
+                              conditionId: intervention.conditionId,
+                              assessmentId: gap!.assessment_id!,
+                              interventionIndex: intervention.interventionIndex,
+                            })
+                          }
+                        />
+                      </div>
+                    );
+                    if (group.length === 1) return renderIntervention(group[0]);
+                    return (
+                      <div
+                        className="brief-intervention-group"
+                        key={JSON.stringify([
+                          group[0].person_id,
+                          group[0].action,
+                        ])}
+                      >
+                        <strong>{group[0].action}</strong>
+                        <details>
+                          <summary>{group.length} checks and replies</summary>
+                          {group.map((intervention) =>
+                            renderIntervention(intervention, true),
+                          )}
+                        </details>
+                      </div>
+                    );
+                  })
                 )
               ) : waiting.length ? null : next ? (
                 <>
@@ -730,27 +819,32 @@ export function GoalBrief({
                 </>
               ) : (
                 <p className="brief-scope-note">
-                  {goal.standing !== "declared"
-                    ? "This is a proposed pursuit. Confirm that it is your Goal before asking for an action recommendation."
-                    : !hasAssessment || stale
-                      ? "A current assessment is needed before recommending a next move."
-                      : nextMatches && nextRun?.status === "failed"
-                        ? "The last attempt could not produce a next move. Your assessment is saved."
-                        : nextMatches && nextRun?.status === "indeterminate"
-                          ? "The last attempt needs review before continuing. Your assessment is saved."
-                          : nextMatches &&
-                              ["pending", "running"].includes(
-                                nextRun?.status ?? "",
-                              )
-                            ? "A next move is being prepared. Your assessment is saved."
+                  {currentInquiry && currentInquiry.status !== "open"
+                    ? currentInquiry.status === "unavailable"
+                      ? "The linked inquiry is unavailable."
+                      : "The linked inquiry is no longer open."
+                    : goal.standing !== "declared"
+                      ? "This is a proposed pursuit. Confirm that it is your Goal before asking for an action recommendation."
+                      : !hasAssessment || stale
+                        ? "A current assessment is needed before recommending a next move."
+                        : nextMatches && nextRun?.status === "failed"
+                          ? "The last attempt could not produce a next move. Your assessment is saved."
+                          : nextMatches && nextRun?.status === "indeterminate"
+                            ? "The last attempt needs review before continuing. Your assessment is saved."
                             : nextMatches &&
-                                nextRun?.answer?.goal_next?.status === "no_next"
-                              ? "The assessment does not warrant a useful next commitment right now."
+                                ["pending", "running"].includes(
+                                  nextRun?.status ?? "",
+                                )
+                              ? "A next move is being prepared. Your assessment is saved."
                               : nextMatches &&
                                   nextRun?.answer?.goal_next?.status ===
-                                    "insufficient_context"
-                                ? "More evidence is needed to recommend a useful next move."
-                                : "A next move has not been generated for this assessment yet."}
+                                    "no_next"
+                                ? "The assessment does not warrant a useful next commitment right now."
+                                : nextMatches &&
+                                    nextRun?.answer?.goal_next?.status ===
+                                      "insufficient_context"
+                                  ? "More evidence is needed to recommend a useful next move."
+                                  : "A next move has not been generated for this assessment yet."}
                 </p>
               )}
               {!waiting.length &&
@@ -782,7 +876,7 @@ export function GoalBrief({
                 next && (
                   <div className="brief-draft">
                     <p>{nextWhy}</p>
-                    {nextCurrent && (
+                    {(nextCurrent || currentInquiry?.status === "open") && (
                       <details>
                         <summary>Prepare a message to share</summary>
                         <label htmlFor="goal-update-draft">
@@ -825,12 +919,6 @@ export function GoalBrief({
                     )}
                   </div>
                 )}
-              {nextCurrent && nextRun && canAsk && (
-                <GoalWorkLaunch
-                  key={`${personId ?? "actor"}:${nextRun.run_id}`}
-                  next={nextRun}
-                />
-              )}
               {!waiting.length &&
                 draftOpen &&
                 next &&
@@ -956,6 +1044,14 @@ export function GoalBrief({
             </div>
           </NextContainer>
         )}
+
+      <GoalWorkLaunch
+        key={`${personId ?? "actor"}:${goal.goal_id}`}
+        goalId={goal.goal_id}
+        goalVersionId={goal.version_id}
+        next={nextRun ?? undefined}
+        onOpenWork={onOpenWork}
+      />
 
       {!inlineReply && feedback}
       {(hasAssessment || blockedWork.length > 0) && (

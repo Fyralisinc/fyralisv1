@@ -132,7 +132,7 @@ describe("a compact Home preserves meaning through a decision", () => {
     ).not.toBeVisible();
     expect(
       screen.getByRole("button", {
-        name: /Open request: Confirm the release engineer/,
+        name: /Review details: Confirm the release engineer/,
       }),
     ).toBeVisible();
     expect(

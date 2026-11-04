@@ -7,13 +7,16 @@ from typing import Any, Literal, cast
 
 from psycopg import Connection
 from psycopg.types.json import Jsonb
+from pydantic import Field
 
 from fyralis.answering import GapAssessment, ReleasedQuestionAnswer
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock, Contract, EvidenceId, HandleKind, ObjectId, PrincipalContext
 from fyralis.retrieval import make_run_handle
 from fyralis.semantic_loop import (
+    CurrentInquiry,
     GoalGapInquiryProposal,
+    GoalNextQuestion,
     InvestigationCapacityExceeded,
     InvestigationOpenEffect,
     InvestigationStoreConflict,
@@ -29,6 +32,7 @@ class GapSupportingQuestion(Contract):
     resolution_need: str
     materiality: str
     assessed_inquiry_revision: str | None = None
+    current: CurrentInquiry | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class GapInquiryAdmission(Contract):
@@ -248,3 +252,53 @@ def read_inquiry_admission(
         if row is None
         else GapInquiryAdmission.model_validate_json(json.dumps(row[0]))
     )
+
+
+def current_inquiry_admission(
+    connect: Callable[[], AbstractContextManager[Connection[Any]]],
+    principal: PrincipalContext,
+    admission: GapInquiryAdmission,
+) -> GapInquiryAdmission:
+    """Enrich a read only; persisted admission remains the exact historical receipt."""
+    current = {
+        item.investigation_id: item
+        for item in PostgresInvestigationStore(cast(Any, connect)).read_current(
+            principal, tuple(q.investigation_id for q in admission.questions)
+        )
+    }
+    return admission.model_copy(
+        update={
+            "questions": tuple(
+                q.model_copy(update={"current": current[q.investigation_id]})
+                for q in admission.questions
+            )
+        }
+    )
+
+
+def current_next_inquiry(
+    connect: Callable[[], AbstractContextManager[Connection[Any]]],
+    principal: PrincipalContext,
+    released: ReleasedQuestionAnswer,
+    assessment_id: str,
+    accepted_inquiry_id: str | None = None,
+    *,
+    admission: GapInquiryAdmission | None = None,
+) -> CurrentInquiry | None:
+    proposal = (
+        None if released.answer.goal_next is None else released.answer.goal_next.recommendation
+    )
+    if not isinstance(proposal, GoalNextQuestion) or proposal.purpose != "factual":
+        return None
+    identifier = proposal.reuse_investigation_id or accepted_inquiry_id
+    if identifier is None:
+        # New factual Next is canonically admitted with this exact assessment.
+        # No search or semantic identity choice: use its existing admission record.
+        admission = admission or read_inquiry_admission(connect, principal, assessment_id)
+        identifier = next(
+            (q.investigation_id for q in admission.questions if q.question == proposal.question),
+            None,
+        )
+    if identifier is None:
+        return None  # A genuinely unadmitted proposal has no canonical current record.
+    return PostgresInvestigationStore(cast(Any, connect)).read_current(principal, (identifier,))[0]

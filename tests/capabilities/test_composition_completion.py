@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx2
+from jsonschema import Draft202012Validator
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
@@ -32,6 +33,8 @@ from fyralis.semantic_loop.scientific_learning import (
 )
 from scripts.run_capability_autonomy_alpen import Trial, deny, save
 from tests.capabilities.test_partial_alpen import PACKET, BlockedModel
+from tests.support.capability_authoring import authored_capability_publication
+from tests.support.learning_authored_replay import current_authored_arguments
 from tests.support.semantic_loop_native_learning_effect import capability_review
 
 SAVED = json.loads(
@@ -152,9 +155,16 @@ class ComposedModel:
                 )
                 schema = publication_tool.input_schema
                 assert "new:<child change key>" in publication_tool.description
-                assert "new:<key>" in json.dumps(schema)
-                assert "SAME create change" in json.dumps(schema)
-                assert "new:<child change key>" in json.dumps(schema)
+                create_branch = next(
+                    branch for branch in schema["properties"]["publication"]["properties"]
+                    ["changes"]["items"]["anyOf"]
+                    if branch["properties"]["operation"].get("const") == "create"
+                )
+                component = create_branch["properties"]["definition"]["properties"]["steps"]
+                component = component["items"]["properties"]["component"]
+                validator = Draft202012Validator(component)
+                assert validator.is_valid("new:child") and validator.is_valid("C1")
+                assert not validator.is_valid({"capability_id": "new:child", "version": 1})
 
                 async def call(name, payload):
                     r = await session.call_tool(name, payload)
@@ -184,7 +194,10 @@ class ComposedModel:
                 )
                 selected = await call(
                     "select_learning_questions",
-                    {"result": self.handles.display(proposal.model_dump(mode="json"))},
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {"result": self.handles.display(proposal.model_dump(mode="json"))},
+                    ),
                 )
                 assert selected["session_time_budget"] == {
                     "limit_seconds": 300,
@@ -192,7 +205,8 @@ class ComposedModel:
                     "remaining_seconds": 266.5,
                 }
                 seed = selected["seed_ids"][0]
-                q = self.questions[seed]
+                assert len(self.questions) == 1
+                q = next(iter(self.questions.values()))
                 assert q.current().goal_context.goals
                 await call("read_learning_capabilities", {"seed_id": seed, "query": {}})
                 # The incident's exact original request is delivered without inventing source text.
@@ -216,6 +230,9 @@ class ComposedModel:
                 }
                 assert q.current().working_explanation == SAVED["account"]
                 publication = composed_publication(q.current())
+                parent_first = authored_capability_publication(publication)
+                parent_first["changes"].reverse()
+                assert parent_first["changes"][0]["key"] == "macro"
                 last = publication.changes[-1]
                 invalid_definition = last.definition.model_copy(
                     update={
@@ -243,11 +260,13 @@ class ComposedModel:
                     "publish_learning_capabilities",
                     {
                         "seed_id": seed,
-                        "publication": self.handles.display(invalid.model_dump(mode="json")),
+                        "publication": self.handles.display(
+                            authored_capability_publication(invalid)
+                        ),
                     },
                 )
                 assert bad["status"] == "rejected" and bad["remaining_corrections"] == 2, bad
-                assert "create a child earlier" in json.dumps(bad)
+                assert "child created in this batch" in json.dumps(bad)
                 with self.app_factory() as c:
                     assert c.execute(
                         "SELECT count(*) FROM semantic_runs.capability_versions"
@@ -257,7 +276,7 @@ class ComposedModel:
                     "publish_learning_capabilities",
                     {
                         "seed_id": seed,
-                        "publication": self.handles.display(publication.model_dump(mode="json")),
+                        "publication": self.handles.display(parent_first),
                     },
                 )
                 assert good["status"] == "published", good
@@ -266,10 +285,15 @@ class ComposedModel:
                     "publish_learning_capabilities",
                     {
                         "seed_id": seed,
-                        "publication": self.handles.display(publication.model_dump(mode="json")),
+                        "publication": self.handles.display(
+                            authored_capability_publication(publication)
+                        ),
                     },
                 )
-                assert duplicate == good  # Ephemeral time must not change publication receipts.
+                transient = {"session_time_budget", "submission_schema"}
+                assert {k: v for k, v in duplicate.items() if k not in transient} == {
+                    k: v for k, v in good.items() if k not in transient
+                }  # Delivery metadata must not change the canonical publication receipt.
                 macro = next(
                     v["record"]
                     for v in good["capabilities"]
@@ -296,12 +320,14 @@ class ComposedModel:
                     "unresolved links; the partial program is not an answer to that explanation.",
                 }
                 self.clock = 280.4
+                effect["capability_review"] = capability_review(q.current()).model_dump(mode="json")
                 bad = await call(
                     "submit_learning_result",
                     {"seed_id": seed, "result": self.handles.display(effect)},
                 )
                 assert bad["status"] == "rejected" and bad["remaining_corrections"] == 1, bad
-                effect["capability_review"] = capability_review(q.current()).model_dump(mode="json")
+                assert "committed_capability_review_is_host_owned" in json.dumps(bad)
+                effect.pop("capability_review")
                 result = await call(
                     "submit_learning_result",
                     {"seed_id": seed, "result": self.handles.display(effect)},

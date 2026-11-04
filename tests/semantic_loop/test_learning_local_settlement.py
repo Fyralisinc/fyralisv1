@@ -14,6 +14,7 @@ from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, RunId
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import PostgresRunJournal
+from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisOutput,
     validate_learning_assessment_references,
@@ -21,7 +22,7 @@ from fyralis.semantic_loop.scientific_learning import (
 from tests.providers.test_learning_selection_preparation import _drive
 from tests.semantic_loop.test_investigations import _open_effect, _run
 from tests.support.semantic_loop_learning_reference_repair import restart
-from tests.support.semantic_loop_native_learning_effect import native_effect
+from tests.support.semantic_loop_native_learning_effect import capability_review, native_effect
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
@@ -33,6 +34,11 @@ def _output(context, decision):
                 "decision": decision,
                 "reason": "The issued local condition is answered by the cited observation; "
                 "no new reusable claim is proposed.",
+                **(
+                    {"capability_review": capability_review(context).model_dump(mode="json")}
+                    if context.capability_review_required
+                    else {}
+                ),
                 "assessment": {
                     "claim_change": "new",
                     "comparison_unit": "The issued inquiry's local condition",
@@ -153,6 +159,10 @@ class SettlementModel(ScientificModel):
                         raw["observations"] = [
                             {"entry_version_id": reference, "quote": record["statement"]}
                         ]
+                        if "capability_review" in raw:
+                            # The MCP delivery issued this S handle. Canonical fixture IDs
+                            # must not leak through the current native compact interface.
+                            raw["capability_review"]["observations"] = raw["observations"]
                         mistaken = {**raw, "observations": []}
                         refused = await session.call_tool(
                             "submit_learning_result", {"seed_id": ids[0], "result": mistaken}
@@ -328,13 +338,19 @@ def test_local_settlement_rechecks_current_support_access_before_commit(
     loop, frontier, request, inquiry_id = _case(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    with pytest.raises(ValueError, match="support Evidence is unavailable"):
+    with pytest.raises(
+        SemanticRunConflict, match="Saved Learning research is no longer authorized"
+    ):
         loop.run_pass_with_tools(frontier, request)
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT status FROM semantic_runs.investigations WHERE investigation_id=%s",
             (inquiry_id,),
         ).fetchone() == ("open",)
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions "
+            "WHERE formation_mode='synthesized'"
+        ).fetchone() == (0,)
 
 
 @pytest.mark.parametrize("restriction", ["unissued", "settled", "maintenance", "quote"])

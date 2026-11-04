@@ -33,13 +33,19 @@ class GoalLookupCall(Contract):
     goal: GoalHandle | None = None
     cursor: Annotated[str, Field(min_length=1, max_length=128)] | None = None
     limit: Annotated[int, Field(ge=1, le=32)] = 16
+    query: Annotated[str, Field(max_length=512)] = Field(
+        default="", exclude_if=lambda value: not value
+    )
+    status: Literal["active", "closed"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "GoalLookupCall":
         if self.goal is not None:
-            if self.owner is not None or self.objects:
-                raise ValueError("Goal history lookup cannot mix catalog scopes")
-        elif self.owner is None and not self.objects:
+            if self.owner is not None or self.objects or self.query or self.status is not None:
+                raise ValueError("Goal history lookup cannot mix catalog scopes or filters")
+        elif self.owner is None and not self.objects and self.cursor is None:
             raise ValueError("Goal catalog lookup requires issued owner or Objects")
         if any(
             h.kind != HandleKind.OBJECT

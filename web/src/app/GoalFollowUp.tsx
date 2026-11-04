@@ -126,7 +126,13 @@ export function GoalFollowUp({
     intervention?.kind === "confirm" &&
     gap.inquiry_admission?.status === "admitted" &&
     gap.inquiry_admission.questions.length > 0;
-  const heading = directQuestion ? "Your input" : "Request details";
+  const heading = directQuestion
+    ? "Record confirmation"
+    : intervention?.kind === "confirm"
+      ? "Review confirmation"
+      : intervention
+        ? "Review details"
+        : "Draft follow-up";
   const factualReply = onOpenSource ? (
     <FactualClarifications
       goal={goal}
@@ -171,14 +177,37 @@ export function GoalFollowUp({
             </div>
           )}
           {directQuestion && factualReply}
+          {intervention?.kind === "act" && (
+            <div className="follow-up-material-recovery">
+              <p>
+                This source explains the request. Review the actual material
+                before confirming a result. If you need that material, draft a
+                request to share.
+              </p>
+              <button
+                className="brief-primary"
+                onClick={() => {
+                  setDraft((current) => ({
+                    ...current,
+                    materialRequest: true,
+                    edits: {
+                      ...current.edits,
+                      [draftKey]: current.edits[draftKey] ?? materialText(),
+                    },
+                  }));
+                  setDraftOpen(true);
+                }}
+              >
+                Draft request for material
+              </button>
+            </div>
+          )}
           <section
             className="follow-up-material"
             aria-label="Context for this step"
           >
             <h3>
-              {directQuestion
-                ? "Why you’re being asked"
-                : "What the source says"}
+              {directQuestion ? "Why you’re being asked" : "Source context"}
             </h3>
             {directQuestion && intervention && <p>{intervention.reason}</p>}
             {onOpenSource &&
@@ -201,30 +230,7 @@ export function GoalFollowUp({
               {intervention && <p>{intervention.intended_effect}</p>}
             </details>
           </section>
-          {intervention?.kind === "act" && (
-            <div className="follow-up-material-recovery">
-              <p>
-                The source explains why you’re needed. Review the material
-                itself before deciding. If it’s missing, request it below.
-              </p>
-              <button
-                className="brief-primary"
-                onClick={() => {
-                  setDraft((current) => ({
-                    ...current,
-                    materialRequest: true,
-                    edits: {
-                      ...current.edits,
-                      [draftKey]: current.edits[draftKey] ?? materialText(),
-                    },
-                  }));
-                  setDraftOpen(true);
-                }}
-              >
-                Ask for missing material
-              </button>
-            </div>
-          )}
+
           {!directQuestion && factualReply}
           <details
             open={draftOpen}

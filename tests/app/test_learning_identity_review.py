@@ -293,18 +293,32 @@ def test_native_sdk_rejection_source_expansion_and_correction_share_one_call(
                     "submit_identity_review", {"result": oversized}
                 )
                 assert limit_rejected.structured_content["acknowledged"] is False
-                assert "decisions.0.support" in limit_rejected.structured_content["message"]
-                assert "at most 4 items" in limit_rejected.structured_content["message"]
+                feedback = limit_rejected.structured_content
+                assert feedback["error"] == "submit_identity_review_invalid_arguments"
+                assert any(
+                    issue["path"] == ["result", "decisions", 0, "support"]
+                    for issue in feedback["issues"]
+                )
+                assert '"maxItems": 4' in json.dumps(feedback["input_schema"])
                 assert session.result is None
+                assert session.rejected == []  # Schema rejection never invoked the operation.
                 for cite in output["decisions"][0]["support"]:
                     cite["quote"] = tail
                 rejected = await sdk.call_tool("submit_identity_review", {"result": output})
                 assert rejected.structured_content["acknowledged"] is False
-                assert "expand the source" in rejected.structured_content["message"]
+                assert "read or correct it" in rejected.structured_content["message"]
+                assert {
+                    issue["path"] for issue in json.loads(rejected.structured_content["message"])
+                } == {"/decisions/0/support/0/quote", "/decisions/0/support/1/quote"}
                 for source in session.packet()["sources"]:
-                    read = await sdk.call_tool(
-                        "read_identity_source", {"source": source["handle"], "offset": 1200}
-                    )
+                    continuation = None
+                    while True:
+                        read = await sdk.call_tool("read_identity_source", {
+                            "source": source["handle"], "continuation": continuation,
+                        })
+                        continuation = read.structured_content["continuation"]
+                        if tail in read.structured_content["text"] or continuation is None:
+                            break
                     assert tail in read.structured_content["text"]
                 corrected = await sdk.call_tool("submit_identity_review", {"result": output})
                 assert corrected.structured_content["acknowledged"] is True
@@ -317,7 +331,7 @@ def test_native_sdk_rejection_source_expansion_and_correction_share_one_call(
     result = provider.review_identities(session)
     assert len(calls) == 1
     assert result["decisions"][0]["verdict"] == "same"
-    assert len(session.rejected) == 2
+    assert len(session.rejected) == 1  # The unread quote reached domain validation.
     assert _snapshot(connection_factory) == before
 
 
@@ -356,6 +370,38 @@ def test_total_accounting_pair_citations_and_budget_have_actionable_correction(
         assert exhausted.submit(missing)["acknowledged"] is False
     assert "budget exhausted" in exhausted.submit(output)["message"]
     assert exhausted.result is None
+
+
+def test_identity_source_limit_reserves_correction_and_preserves_exact_quote_case(
+    connection_factory, tenant
+):
+    app = _app(connection_factory)
+    for i in range(2):
+        _add(app, connection_factory, tenant, f"Project {i}", f"Project {i} exists.", f"case-{i}")
+    reader = IdentityReviewReader(connection_factory, app.evidence, app.objects)
+    population = reader.read(_principal(tenant))
+    session = IdentityReviewSession(
+        _principal(tenant), population, app.evidence, app.objects, reader
+    )
+    value = _draft(session, "distinct")
+    source = session.packet()["sources"][0]["handle"]
+    for _ in range(14):
+        assert "text" in session.read_source(source, 0)
+    assert session.read_source(source, 0)["budget"]["total_calls_remaining"] == 2
+    bad = copy.deepcopy(value)
+    bad["decisions"][0]["support"][0]["quote"] = "Invented identity proof."
+    assert not session.submit(bad)["acknowledged"]
+    for row in value["decisions"]:
+        for citation in row["support"]:
+            citation["quote"] = citation["quote"][:1].lower() + citation["quote"][1:]
+    assert session.submit(value)["acknowledged"]
+    result = session.completed_result()
+    assert all(
+        cite["quote"].startswith("Project")
+        for row in result["decisions"]
+        for cite in row["support"]
+    )
+    assert result["canonical_writes"] is False
 
 
 def test_stale_registry_and_revoked_evidence_cannot_return_accepted_review(
@@ -1231,7 +1277,7 @@ def test_newly_discovered_context_pair_completes_through_worker_and_native_sdk(
         after_object_id=str(anchor.object_id)[:-1],
     )
     assert target.canonical_name in seen
-    assert result["contract"] == "learning-identity-review-v4"
+    assert result["contract"] == "learning-identity-review-v5-source-quotes"
     assert result["canonical_writes"] is False
     assert any(
         set(d["object_ids"]) == {str(anchor.object_id), str(target.object_id)}

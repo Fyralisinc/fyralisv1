@@ -8,9 +8,15 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, JsonValue, TypeAdapter
 
-from fyralis.connectors.operations.local_formats import CSV, extract_document, read_table
-from fyralis.execution.runner import completion_satisfied
-from fyralis.execution.workflow_authoring import WorkflowDraft
+from fyralis.connectors import (
+    CSV,
+    extract_document,
+    read_table,
+)
+from fyralis.execution import (
+    WorkflowDraft,
+    completion_satisfied,
+)
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.tools import ArtifactRef, canonical_json
 

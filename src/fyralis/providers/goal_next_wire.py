@@ -1,18 +1,21 @@
 """Small Next branch on the existing grounded Answer protocol."""
 
+import hashlib
 import json
 from typing import TYPE_CHECKING, Any
 
 from fyralis.foundation import RunHandle
+from fyralis.providers.answer_wire import current as current_answer_wire
+from fyralis.providers.goal_gap_wire import delivered_inquiry_review
 from fyralis.providers.goal_gap_wire import schema as gap_schema
 from fyralis.providers.wire_references import resolve_handles
-from fyralis.semantic_loop import GoalNextAnswer, validate_goal_next
+from fyralis.semantic_loop import GoalNextAnswer, GoalNextExecutionRef, validate_goal_next
 
 if TYPE_CHECKING:
     from fyralis.semantic_loop import SemanticTurnRequest
 
 GUIDANCE = """
-GOAL_NEXT_CONTRACT goal-next-v12
+GOAL_NEXT_CONTRACT goal-next-v15
 Choose just one useful next commitment for the current Goal and Gap. Do not plan multiple levels.
 Write the question/statement/desired_state as a concise next move that a busy founder can scan.
 Lead with the concrete move; keep rationale and constraints in their own fields. A Question's
@@ -73,14 +76,145 @@ observation_basis and optional evaluation_horizon. Reuse intended_effect/desired
 immediate change. Do not invent measured baselines. If no material falsifiable benefit applies,
 return null expectation and explain no_expectation_reason. Otherwise that reason must be null.
 The draft is prospective; acceptance is not execution. No separate planning invocation.
+For an Action's execution, choose one selection from goal_next_context.execution_choices, or
+null when no issued execution route is selected. The host binds its exact capability and execution
+binding versions. Do not reconstruct execution metadata or substitute an identifier from another
+question. Selecting a route is a recommendation and grants no execution authority.
 Use only issued identifiers. Keep uncertainty and scope. Cite facts in the answer, including the
 facts behind the recommendation; the prior Gap and State are not independent factual citations.
 """
 
 
+_LEGACY_GUIDANCE = GUIDANCE
+GUIDANCE = (
+    GUIDANCE.replace("GOAL_NEXT_CONTRACT goal-next-v15", "GOAL_NEXT_CONTRACT goal-next-v16")
+    .replace(
+        "Every recommendation basis_evidence handle must also be a citation_handle in a factual "
+        "answer\nsegment that explains its support. Being issued or listed only in basis_evidence "
+        "is insufficient.",
+        "Choose support for the structured rationale once. The host renders that exact rationale "
+        "with "
+        "its chosen original sources and selected State references. Additional factual prose needs "
+        "its own support; never attach unrelated citations.",
+    )
+    .replace(
+        "the exact matching binding and scope.",
+        "the matching issued authority; the host binds its exact scope.",
+    )
+    .replace(
+        "For an Action, every referenced state_entry_version_id, capability_entry_version_id and\n"
+        "existing_work_state_version_id must also appear in the supporting factual answer "
+        "segment's\nstate_entry_version_ids, with that State's establishing Evidence cited. "
+        "Listing a State only in\nthe recommendation does not declare answer support. Do not "
+        "invent or silently drop its support.",
+        "For an Action select relevant State once in state_support. The host separates ordinary "
+        "State from rated capability State and includes those "
+        "versions in its rendered rationale; all original-support checks remain. Select an "
+        "execution "
+        "binding by its issued execution choice; never reconstruct its capability "
+        "or binding versions.",
+    )
+)
+GUIDANCE += (
+    "The host binds delivered inquiry candidate IDs. Omit reviewed_investigation_ids; "
+    "compare the candidates before selecting reuse or explaining novelty. Delivery alone "
+    "does not establish semantic review.\n"
+)
+
+
+def guidance(request: "SemanticTurnRequest") -> str:
+    result = (
+        GUIDANCE
+        if request.instructions.startswith("Host structured Goal grounding: v1.\n")
+        else _LEGACY_GUIDANCE
+    )
+    if current_answer_wire(request):
+        result = result.replace(
+            "For an Action, every referenced state_entry_version_id, capability_entry_version_id and\n"
+            "existing_work_state_version_id must also appear in the supporting factual answer "
+            "segment's\nstate_entry_version_ids, with that State's establishing Evidence cited. "
+            "Listing a State only in\nthe recommendation does not declare answer support. "
+            "Do not invent or silently drop its support.",
+            "For an Action select relevant State versions in state_support; the host separates "
+            "ordinary State from rated capabilities. Select those versions and any existing "
+            "work State in the supporting factual answer segment's basis. The host compiles "
+            "their complete original support. Do not invent or silently drop support.",
+        ).replace(
+            "a citation_handle in a factual answer", "a basis selection in a factual answer"
+        ).replace(
+            "the exact matching binding and scope.",
+            "the matching issued authority; the host binds its exact scope.",
+        ).replace(
+            "Capability fields must reference rated State versions, not an arbitrary person's State entry.",
+            "Choose rated capabilities through state_support; the host classifies their issued State versions.",
+        )
+        result += (
+            " Answer segments use text, factual and one basis list. The host binds inquiry "
+            "delivery coverage and decision option IDs; omit reviewed_investigation_ids and "
+            "option_id. Choose authority and option descriptions without copying required_scope.\n"
+        )
+        context = request.goal_next_context
+        if context is not None and not context.decision_authorities:
+            result = result.replace(
+                "Use null decision_request when those prerequisites are missing.",
+                "No decision authority choices are issued; omit decision_request. "
+                "The host supplies its only permitted null value.",
+            )
+        if context is not None and not context.execution_bindings:
+            result = result.replace(
+                "For an Action's execution, choose one selection from "
+                "goal_next_context.execution_choices, or\n"
+                "null when no issued execution route is selected.",
+                "No execution choices are issued; omit execution. The host supplies null.",
+            )
+    return result
+
+
+def execution_choices(request: "SemanticTurnRequest") -> dict[str, GoalNextExecutionRef]:
+    """Bind one issued model selection to exact frozen canonical execution metadata."""
+    context = request.goal_next_context
+    if context is None:
+        return {}
+    scope = request.context.snapshot
+    result = {}
+    for binding in context.execution_bindings:
+        identity = [
+            str(scope.scope_id),
+            scope.access_scope_digest,
+            context.goal_version_id,
+            context.gap_assessment_id,
+            binding.model_dump(mode="json"),
+        ]
+        token = (
+            "execution:"
+            + hashlib.sha256(
+                json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()[:24]
+        )
+        result[token] = binding
+    return result
+
+
+def model_context(request: "SemanticTurnRequest") -> dict[str, Any]:
+    """Expose selection cards; durable GoalNextContext keeps its original canonical shape."""
+    context = request.goal_next_context
+    if context is None:
+        raise ValueError("Goal Next context is required")
+    result = context.model_dump(mode="json", exclude={"execution_bindings"})
+    choices = execution_choices(request)
+    if choices:
+        result["execution_choices"] = [
+            {"selection": token, **binding.model_dump(mode="json")}
+            for token, binding in choices.items()
+        ]
+    return result
+
+
 def schema(
     request: "SemanticTurnRequest", evidence: list[str], objects: list[str]
 ) -> dict[str, Any]:
+    assert request.goal_next_context is not None, "Goal Next schema requires its issued context"
+
     def obj(properties: dict[str, Any]) -> dict[str, Any]:
         return {
             "type": "object",
@@ -109,7 +243,7 @@ def schema(
             "type": {"const": "question", "type": "string"},
             "purpose": {"type": "string", "enum": ["factual", "owner_choice"]},
             "rationale": text,
-            "decision_request": nullable(
+            **({"decision_request": nullable(
                 obj(
                     {
                         "authority_binding_id": ref(
@@ -118,20 +252,20 @@ def schema(
                                 for a in request.goal_next_context.decision_authorities
                             ]
                         ),
-                        "required_scope": {
-                            "type": "string",
-                            "enum": ["decision", "approval", "delegation"],
-                        },
                         "options": {
                             "type": "array",
                             "minItems": 1,
                             "maxItems": 16,
-                            "items": obj({"option_id": text, "description": text}),
+                            "items": obj(
+                                {"description": text} if current_answer_wire(request)
+                                else {"option_id": text, "description": text}
+                            ),
                         },
                         "constraints": {"type": "array", "maxItems": 32, "items": text},
                     }
                 )
-            ),
+            )} if request.goal_next_context.decision_authorities or not current_answer_wire(request)
+               else {}),
         }
     )
     question["description"] = (
@@ -157,40 +291,9 @@ def schema(
     action = obj(
         {
             "type": {"const": "action", "type": "string"},
-            "execution": {
-                "anyOf": [
-                    {"type": "null"},
-                    *[
-                        {
-                            "type": "object",
-                            "additionalProperties": False,
-                            "properties": {
-                                "capability": {
-                                    "type": "object",
-                                    "additionalProperties": False,
-                                    "properties": {
-                                        "capability_id": {
-                                            "type": "string",
-                                            "const": ref.capability.capability_id,
-                                        },
-                                        "version": {
-                                            "type": "integer",
-                                            "const": ref.capability.version,
-                                        },
-                                    },
-                                    "required": ["capability_id", "version"],
-                                },
-                                "binding_version": {
-                                    "type": "integer",
-                                    "const": ref.binding_version,
-                                },
-                            },
-                            "required": ["capability", "binding_version"],
-                        }
-                        for ref in context.execution_bindings
-                    ],
-                ]
-            },
+            **({"execution": nullable(ref(list(execution_choices(request))))}
+               if context.execution_bindings else {}
+               if current_answer_wire(request) else {"execution": {"type": "null"}}),
             "expectation": expectation,
             "no_expectation_reason": nullable(text),
             "statement": text,
@@ -198,8 +301,11 @@ def schema(
             "rationale": text,
             "constraints": text,
             "subject_handles": array(objects, maximum=8),
-            "state_entry_version_ids": array(state_ids),
-            "capability_entry_version_ids": array(capability_ids),
+            **({"state_support": array(state_ids, maximum=64)}
+               if current_answer_wire(request) else {
+                   "state_entry_version_ids": array(state_ids),
+                   "capability_entry_version_ids": array(capability_ids),
+               }),
             "existing_work_state_version_id": nullable(ref(state_ids)),
             "existing_work_status": nullable(
                 {
@@ -252,15 +358,57 @@ def parse(
     *,
     evidence: dict[str, RunHandle],
     objects: dict[str, RunHandle],
+    object_aliases: dict[str, RunHandle] | None = None,
 ) -> GoalNextAnswer | None:
     if raw is None:
         validate_goal_next(None, request)
         return None
     if not isinstance(raw, dict):
         raise ValueError("Next must be an object")
+    if request.goal_next_context is None:
+        raise ValueError("goal_next_not_enabled")
     recommendation = raw.get("recommendation")
     if isinstance(recommendation, dict):
         recommendation = dict(recommendation)
+        if current_answer_wire(request) and recommendation.get("type") == "question":
+            if not request.goal_next_context.decision_authorities:
+                if "decision_request" in recommendation:
+                    raise ValueError("goal_next_decision_request_host_owned_without_choices")
+            elif "decision_request" not in recommendation:
+                raise ValueError("goal_next_decision_request_selection_required")
+        if current_answer_wire(request) and recommendation.get("type") == "action":
+            if not request.goal_next_context.execution_bindings:
+                if "execution" in recommendation:
+                    raise ValueError("goal_next_execution_host_owned_without_choices")
+            elif "execution" not in recommendation:
+                raise ValueError("goal_next_execution_selection_required")
+            if {"state_entry_version_ids", "capability_entry_version_ids"} & recommendation.keys():
+                raise ValueError("goal_next_state_categories_host_owned")
+            entries = {
+                entry.entry_version_id: entry
+                for state in request.object_local_states for entry in state.entries
+                if entry.entry_version_id is not None
+            }
+            support = recommendation.pop("state_support", None)
+            if not isinstance(support, list) or any(
+                not isinstance(version, str) or version not in entries for version in support
+            ):
+                raise ValueError("goal_next_state_support_not_issued")
+            recommendation["state_entry_version_ids"] = list(dict.fromkeys(
+                version for version in support if entries[version].capability is None
+            ))
+            recommendation["capability_entry_version_ids"] = list(dict.fromkeys(
+                version for version in support if entries[version].capability is not None
+            ))
+        if recommendation.get("execution") is not None:
+            choices = execution_choices(request)
+            selection = recommendation["execution"]
+            if not isinstance(selection, str) or selection not in choices:
+                raise ValueError(
+                    "goal_next.recommendation.execution must select one current issued "
+                    f"execution choice; eligible: {tuple(choices)}"
+                )
+            recommendation["execution"] = choices[selection].model_dump(mode="json")
         for key, mapping in (
             ("basis_evidence", evidence),
             ("subject_handles", objects),
@@ -274,14 +422,54 @@ def parse(
                         mapping,
                         field="goal_next.recommendation." + key,
                         kind="Evidence" if key == "basis_evidence" else "Object",
+                        aliases=object_aliases if key != "basis_evidence" else None,
                     )
                 ]
+        decision = recommendation.get("decision_request")
+        if current_answer_wire(request) and "reviewed_investigation_ids" in recommendation:
+            raise ValueError("goal_next_reviewed_investigation_ids_host_owned")
+        if isinstance(decision, dict) and current_answer_wire(request):
+            if "required_scope" in decision:
+                raise ValueError("goal_next_decision_scope_host_owned")
+            options = decision.get("options")
+            if not isinstance(options, list) or any(
+                not isinstance(option, dict) or set(option) != {"description"}
+                for option in options
+            ):
+                raise ValueError("goal_next_decision_option_ids_host_owned")
+            decision = {**decision, "options": [
+                {"option_id": f"option-{index}", "description": option["description"]}
+                for index, option in enumerate(options, start=1)
+            ]}
+        if isinstance(decision, dict) and "required_scope" not in decision:
+            authorities = {
+                value.authority_binding_id: value
+                for value in request.goal_next_context.decision_authorities
+            }
+            selected = authorities.get(str(decision.get("authority_binding_id", "")))
+            if selected is None:
+                raise ValueError("Select an issued decision authority")
+            recommendation["decision_request"] = {
+                **decision,
+                "required_scope": selected.required_scope,
+            }
+        if recommendation.get("type") == "question":
+            recommendation.setdefault(
+                "reviewed_investigation_ids",
+                delivered_inquiry_review(
+                    request,
+                    recommendation.get("question"),
+                    recommendation.get("resolution_need"),
+                    recommendation.get("reuse_investigation_id"),
+                ),
+            )
         if "owner_handle" in recommendation:
             owner = resolve_handles(
                 [recommendation["owner_handle"]],
                 objects,
                 field="goal_next.recommendation.owner_handle",
                 kind="Object",
+                aliases=object_aliases,
             )[0]
             recommendation["owner_handle"] = owner.model_dump(mode="json")
     details = GoalNextAnswer.model_validate_json(

@@ -242,6 +242,7 @@ class WorkService:
         status: str | None = None,
         cursor: str | None = None,
         limit: int = 20,
+        goal_id: str | None = None,
     ) -> dict[str, object]:
         """Bounded projection; each result passes the exact native historical reader."""
         valid = {
@@ -255,18 +256,25 @@ class WorkService:
         }
         if status is not None and status not in valid:
             raise ValueError("Choose an existing work status")
-        if not 1 <= limit <= 50 or (cursor is not None and len(cursor) > 200):
+        if (
+            not 1 <= limit <= 50
+            or (cursor is not None and len(cursor) > 200)
+            or (goal_id is not None and not 1 <= len(goal_id) <= 200)
+        ):
             raise ValueError("Work pagination is bounded")
         with self.store.connect() as conn:
             rows = conn.execute(
                 "SELECT work_id FROM tool_execution.work WHERE tenant_id=%s AND principal_id=%s "
                 "AND (%s::text IS NULL OR frame_json::jsonb->>'status'=%s) "
+                "AND (%s::text IS NULL OR frame_json::jsonb->'request'->>'goal_id'=%s) "
                 "AND (%s::text IS NULL OR work_id>%s) ORDER BY work_id LIMIT %s",
                 (
                     str(principal.tenant_id),
                     str(principal.principal_id),
                     status,
                     status,
+                    goal_id,
+                    goal_id,
                     cursor,
                     cursor,
                     100,

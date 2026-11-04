@@ -114,7 +114,7 @@ def test_typed_next_round_trip_and_context_projection(kind):
     assert call.outcome().goal_next == call.goal_next
     assert "goal_next" in _call_schema(turn, SemanticToolName.ANSWER)["required"]
     prompt = CodexCliProvider(CodexCliConfig()).render_prompt(turn)
-    assert "goal-next-v12" in prompt and '"gap_assessment_id":"ga1"' in prompt
+    assert "goal-next-v15" in prompt and '"gap_assessment_id":"ga1"' in prompt
     assert "Goal wording, State and prior Gap dates may be mistaken" in prompt
     assert "Every recommendation basis_evidence handle must also be a citation_handle" in prompt
     assert "MUST be type question and set that" in prompt
@@ -199,7 +199,7 @@ def test_no_next_not_missing_output_and_ordinary_qa_unchanged():
         _parse_transport_response(request(), json.dumps(value).encode())
     turn = gap_request(enabled=False)
     assert "goal_next" not in _call_schema(turn, SemanticToolName.ANSWER)["properties"]
-    assert "goal-next-v12" not in CodexCliProvider(CodexCliConfig()).render_prompt(turn)
+    assert "goal-next-v15" not in CodexCliProvider(CodexCliConfig()).render_prompt(turn)
     assert _parse_transport_response(turn, json.dumps(value).encode()).calls[0].goal_next is None
 
 
@@ -257,3 +257,86 @@ def test_owner_choice_native_wire_uses_only_issued_authority_and_declared_option
     item["decision_request"]["authority_binding_id"] = "invented"
     with pytest.raises(ValueError, match="authority_not_issued"):
         _parse_transport_response(turn, json.dumps(value).encode())
+
+
+def execution_request(*, binding_version=3):
+    from fyralis.semantic_loop.capabilities import CapabilityReference
+    from fyralis.semantic_loop.goal_next import GoalNextExecutionRef
+
+    turn = request()
+    return turn.model_copy(update={
+        "goal_next_context": turn.goal_next_context.model_copy(update={
+            "execution_bindings": (GoalNextExecutionRef(
+                capability=CapabilityReference(capability_id="capability:certificate", version=7),
+                binding_version=binding_version,
+            ),),
+        }),
+    })
+
+
+def test_execution_wire_selects_one_issued_choice_and_host_binds_exact_metadata():
+    from fyralis.providers import goal_next_wire
+
+    turn = execution_request()
+    projected = goal_next_wire.model_context(turn)
+    assert "execution_bindings" not in projected
+    option, = projected["execution_choices"]
+    schema = _call_schema(turn, SemanticToolName.ANSWER)
+    variants = schema["properties"]["goal_next"]["properties"]["recommendation"]["anyOf"]
+    action = next(item for item in variants
+                  if item.get("properties", {}).get("type", {}).get("const") == "action")
+    selection = action["properties"]["execution"]["anyOf"][0]
+    assert selection == {"type": "string", "enum": [option["selection"]]}
+    prompt = CodexCliProvider(CodexCliConfig()).render_prompt(turn)
+    assert '"execution_choices"' in prompt and '"execution_bindings"' not in prompt
+    value = raw()
+    value["calls"][0]["goal_next"]["recommendation"]["execution"] = option["selection"]
+    answer = _parse_transport_response(turn, json.dumps(value).encode()).calls[0].goal_next
+    assert answer.recommendation.execution == turn.goal_next_context.execution_bindings[0]
+    # Canonical durable answers continue to carry exact metadata and decode unchanged.
+    from fyralis.semantic_loop import GoalNextAnswer
+    assert GoalNextAnswer.model_validate_json(answer.model_dump_json()) == answer
+
+
+def test_execution_choice_rejects_unknown_and_stale_then_corrects_from_current_options():
+    from fyralis.providers import goal_next_wire
+
+    old = execution_request()
+    old_choice = next(iter(goal_next_wire.execution_choices(old)))
+    current = execution_request(binding_version=4)
+    value = raw()
+    value["calls"][0]["goal_next"]["recommendation"]["execution"] = old_choice
+    with pytest.raises(ValueError, match="issued execution choice") as failure:
+        _parse_transport_response(current, json.dumps(value).encode())
+    current_choice = next(iter(goal_next_wire.execution_choices(current)))
+    assert current_choice in str(failure.value)
+    value["calls"][0]["goal_next"]["recommendation"]["execution"] = current_choice
+    corrected = _parse_transport_response(current, json.dumps(value).encode()).calls[0].goal_next
+    assert corrected.recommendation.execution.binding_version == 4
+    assert corrected.recommendation.execution.capability.version == 7
+    value["calls"][0]["goal_next"]["recommendation"]["execution"] = (
+        current.goal_next_context.execution_bindings[0].model_dump(mode="json")
+    )
+    with pytest.raises(ValueError, match="issued execution choice"):
+        _parse_transport_response(current, json.dumps(value).encode())
+
+
+def test_execution_choices_bind_scope_and_ignore_unrelated_option_order():
+    from fyralis.foundation import RunId
+    from fyralis.providers import goal_next_wire
+
+    turn = execution_request()
+    choice = next(iter(goal_next_wire.execution_choices(turn)))
+    other_scope = turn.model_copy(update={"context": turn.context.model_copy(update={
+        "snapshot": turn.context.snapshot.model_copy(update={"scope_id": RunId("other-next")}),
+    })})
+    assert choice not in goal_next_wire.execution_choices(other_scope)
+    one = turn.goal_next_context.execution_bindings[0]
+    two = one.model_copy(update={"binding_version": 8})
+    expanded = turn.model_copy(update={"goal_next_context": turn.goal_next_context.model_copy(
+        update={"execution_bindings": (one, two)}
+    )})
+    reordered = expanded.model_copy(update={"goal_next_context": turn.goal_next_context.model_copy(
+        update={"execution_bindings": (two, one)}
+    )})
+    assert goal_next_wire.execution_choices(expanded) == goal_next_wire.execution_choices(reordered)

@@ -8,12 +8,11 @@ import pytest
 from fyralis.foundation import RunId
 from fyralis.objects import ObjectKind
 from fyralis.semantic_loop import PostgresRunJournal
-from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.investigations import (
     InvestigationDecisionEffect,
     InvestigationDisposition,
-    InvestigationStoreConflict,
 )
+from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisOutput,
     PostgresScientificLearningLoop,
@@ -278,13 +277,31 @@ def test_waiting_publication_reauthorizes_original_evidence(
             "WHERE evidence_id=ANY(%s)",
             (list(effect.seed_evidence_ids),),
         )
+
+    def canonical_rows():
+        with connection_factory() as connection:
+            return tuple(
+                connection.execute(
+                    f"SELECT to_jsonb(record) FROM semantic_runs.{table} record "
+                    "ORDER BY to_jsonb(record)::text"
+                ).fetchall()
+                for table in (
+                    "investigations",
+                    "investigation_seed_evidence",
+                    "investigation_opening_admissions",
+                    "object_local_state_effects",
+                    "object_local_state_entry_versions",
+                )
+            )
+
+    before = canonical_rows()
     fresh_model = ScientificModel()
-    with pytest.raises(
-        (ValueError, SemanticRunConflict, InvestigationStoreConflict),
-        match=r"unavailable|visible|access|authorized",
-    ):
+    # Native whole-pass recovery preserves an inaccessible sibling as pending; it does not
+    # publish it or expose its lower-level authority exception as a completed answer.
+    with pytest.raises(LearningRunIndeterminate, match="pending questions"):
         restart(loop, fresh_model).run_pass_with_tools(frontier, request)
     assert not fresh_model.discovery_requests and not fresh_model.hypothesis_requests
+    assert canonical_rows() == before
     with connection_factory() as c:
         assert c.execute(
             "SELECT count(*) FROM semantic_runs.investigations WHERE status='open'"

@@ -22,10 +22,19 @@ from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import signal_type_catalog
 from fyralis.foundation import ObjectId, PrincipalContext, PrincipalId, TenantId
 from fyralis.product import ProductGoalBrowserHttpApp
-from fyralis.providers.ask_responses import AskResponsesProvider
 from fyralis.providers.codex_transport import CodexCliConfig, _run_process
-from fyralis.providers.conversation_usage import ConversationBudget, ConversationUsage
-from fyralis.semantic_loop import RunCapability, SemanticExecutionConfig
+from fyralis.providers.conversation_usage import (
+    ConversationBudget,
+    ConversationUsage,
+    stage_contact_minimum,
+)
+from fyralis.providers.product_ask_cli import ProductAskCliProvider
+from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    RunCapability,
+    SemanticExecutionConfig,
+)
 
 
 class NoModel:
@@ -58,12 +67,13 @@ class AskCalls:
     """Fresh, bounded preview allowance; every dispatch is reserved before contact."""
 
     def __init__(
-        self, directory: Path, *, calls: int, runner: Any = _run_process, resume: bool = False
+        self, directory: Path, *, calls: int, runner: Any = _run_process, resume: bool = False,
+        input_bytes: int = 20_000_000, input_tokens: int = 2_000_000,
     ) -> None:
         self.budget = ConversationBudget(
-            calls=calls, input_bytes=20_000_000, input_tokens=2_000_000
+            calls=calls, input_bytes=input_bytes, input_tokens=input_tokens
         )
-        allowance = {"calls": calls, "input_bytes": 20_000_000, "input_tokens": 2_000_000}
+        allowance = {"calls": calls, "input_bytes": input_bytes, "input_tokens": input_tokens}
         if not resume:
             directory.mkdir(mode=0o700, parents=True, exist_ok=False)
         self._lease = os.fdopen(
@@ -100,7 +110,7 @@ class AskCalls:
         self._dispatch_lock, self._receipt_lock = Lock(), RLock()
         if not resume:
             self.save("allowance.json", allowance)
-            self.save("usage.json", self.budget.snapshot())
+            self.save_budget()
 
     def close(self) -> None:
         self._lease.close()
@@ -117,6 +127,11 @@ class AskCalls:
                 os.fsync(stream.fileno())
             os.replace(temporary, path)
 
+    def save_budget(self) -> None:
+        with self._receipt_lock:
+            self.save("usage.json", self.budget.snapshot())
+            self.save("budget-status.json", self.budget.admission_status())
+
     def event(self, value: dict[str, Any]) -> None:
         with self._receipt_lock:
             self.budget.observe(value)
@@ -125,7 +140,12 @@ class AskCalls:
             )
             with os.fdopen(descriptor, "a") as stream:
                 stream.write(json.dumps(value, sort_keys=True) + "\n")
-            self.save("usage.json", self.budget.snapshot())
+            self.save_budget()
+
+    def stage_preflight(self, stage: str) -> None:
+        # Preview assimilation is State-only. Personal views still require their
+        # independent review; conditional semantic corrections are not mandatory minima.
+        self.budget.require_calls(stage_contact_minimum(stage), stage)
 
     def invoke(
         self,
@@ -136,48 +156,65 @@ class AskCalls:
         environment: Any = None,
         abort: Any = None,
     ) -> Any:
-        with self._dispatch_lock:
-            schema = Path(command[command.index("--output-schema") + 1]).read_bytes()
-            with self._receipt_lock:
-                self.budget.begin_call(prompt, schema)
-                ordinal = self.budget.snapshot()["physical_calls"]
-                self.save("usage.json", self.budget.snapshot())
-            self.save(
-                f"call-{ordinal:04d}-request.json",
-                {
-                    "prompt": prompt,
-                    "schema": json.loads(schema),
-                    "timeout_seconds": timeout,
-                },
-            )
-            child_environment = dict(environment or {})
-            child_environment["FYRALIS_GOAL_API_TOKEN"] = ""
+        ordinal = None
+        primary_error: BaseException | None = None
         # Maintenance's CLI process must not block independent Product API dispatch.
         # Both lanes reserve through the same short lock and the same durable allowance.
         try:
+            with self._dispatch_lock, self._receipt_lock:
+                schema = Path(command[command.index("--output-schema") + 1]).read_bytes()
+                ordinal = self.budget.begin_call(prompt, schema)
+                self.save_budget()
+                self.save(f"call-{ordinal:04d}-request.json", {
+                    "prompt": prompt, "schema": json.loads(schema),
+                    "timeout_seconds": timeout,
+                })
+                child_environment = dict(environment or {})
+                child_environment["FYRALIS_GOAL_API_TOKEN"] = ""
+
+            def event(value: dict[str, Any]) -> None:
+                self.event({**value, "physical_call_ordinal": ordinal})
+
+            def check_abort() -> None:
+                if abort is not None:
+                    abort()
+                self.budget.check_observed_input_bytes()
+
             return self.runner(
                 command,
                 prompt,
                 workspace,
                 timeout,
                 child_environment=child_environment,
-                abort=abort,
-                diagnostic_sink=self.event,
+                abort=check_abort,
+                diagnostic_sink=event,
+                interaction_sink=event,
             )
-        except Exception as error:
-            self.save(
-                f"call-{ordinal:04d}-failure.json",
-                {"type": type(error).__name__, "message": str(error)},
-            )
+        except BaseException as error:
+            primary_error = error
+            if ordinal is not None:
+                try:
+                    self.save(f"call-{ordinal:04d}-failure.json",
+                              {"type": type(error).__name__, "message": str(error)})
+                except BaseException as receipt_error:
+                    error.add_note("Failure receipt also failed: " + type(receipt_error).__name__)
             raise
         finally:
-            response = Path(command[command.index("--output-last-message") + 1])
-            if response.exists():
-                output = response.read_bytes()
-                with self._receipt_lock:
-                    self.budget.record_output(output)
-                    self.save("usage.json", self.budget.snapshot())
-                self.save(f"call-{ordinal:04d}-response.json", {"text": output.decode()})
+            if ordinal is not None:
+                self.budget.finish_call(ordinal)
+                try:
+                    response = Path(command[command.index("--output-last-message") + 1])
+                    if response.exists():
+                        output = response.read_bytes()
+                        self.budget.record_output(output)
+                        self.save(f"call-{ordinal:04d}-response.json", {"text": output.decode()})
+                    self.save_budget()
+                except BaseException as receipt_error:
+                    if primary_error is None:
+                        raise
+                    primary_error.add_note(
+                        "Final call receipt also failed: " + type(receipt_error).__name__
+                    )
 
     def invoke_response(self, body: dict[str, Any], send: Any) -> dict[str, Any]:
         """Reserve durably under the lock; independent HTTP calls may then overlap."""
@@ -185,58 +222,68 @@ class AskCalls:
         # UTF-8 bytes conservatively bound text tokens; include envelope headroom.
         # An indeterminate transport failure retains this reservation across restart.
         reserved = len(json.dumps(body).encode()) + 1024
-        with self._dispatch_lock, self._receipt_lock:
-            self.budget.begin_call(
-                body.get("instructions", "") + body["input"],
-                schema,
-                input_token_reservation=reserved,
-            )
-            ordinal = self.budget.snapshot()["physical_calls"]
-            self.save("usage.json", self.budget.snapshot())
-            self.save(f"call-{ordinal:04d}-request.json", body)
         started = time.perf_counter()
+        ordinal = None
+        primary_error: BaseException | None = None
         try:
+            with self._dispatch_lock, self._receipt_lock:
+                ordinal = self.budget.begin_call(
+                    body.get("instructions", "") + body["input"], schema,
+                    input_token_reservation=reserved,
+                )
+                self.save_budget()
+                self.save(f"call-{ordinal:04d}-request.json", body)
             result: dict[str, Any] = send(body)
-        except Exception as error:
-            self.save(
-                f"call-{ordinal:04d}-failure.json",
-                {
-                    "type": type(error).__name__,
-                    "message": str(error),
-                    "elapsed_seconds": time.perf_counter() - started,
-                },
-            )
-            raise
-        usage = result.get("usage", {})
-        self.save(f"call-{ordinal:04d}-response.json", result)
-        self.budget.record_output(json.dumps(result).encode())
-        self.event(
-            {
-                "event": "provider_completed",
-                "ordinal": ordinal,
+            self.save(f"call-{ordinal:04d}-response.json", result)
+            self.budget.record_output(json.dumps(result).encode())
+            usage = result.get("usage")
+            usage = usage if isinstance(usage, dict) else {}
+            input_details = usage.get("input_tokens_details")
+            output_details = usage.get("output_tokens_details")
+            self.event({
+                "event": "provider_completed", "ordinal": ordinal,
                 "elapsed_seconds": time.perf_counter() - started,
-                "request_id": result.get("request_id"),
-                "response_id": result.get("id"),
-                "model": result.get("model"),
-                "effort": body["reasoning"]["effort"],
+                "request_id": result.get("request_id"), "response_id": result.get("id"),
+                "model": result.get("model"), "effort": body["reasoning"]["effort"],
                 "reserved_input_tokens": reserved,
                 "usage": {
-                    "input_tokens": usage.get("input_tokens", 0),
-                    "cached_input_tokens": usage.get("input_tokens_details", {}).get(
-                        "cached_tokens", 0
-                    ),
-                    "output_tokens": usage.get("output_tokens", 0),
-                    "reasoning_output_tokens": usage.get("output_tokens_details", {}).get(
-                        "reasoning_tokens", 0
-                    ),
+                    "input_tokens": usage.get("input_tokens"),
+                    "cached_input_tokens": input_details.get("cached_tokens")
+                    if isinstance(input_details, dict) else None,
+                    "output_tokens": usage.get("output_tokens"),
+                    "reasoning_output_tokens": output_details.get("reasoning_tokens")
+                    if isinstance(output_details, dict) else None,
                 },
-            }
-        )
-        return result
+            })
+            return result
+        except BaseException as error:
+            primary_error = error
+            if ordinal is not None:
+                try:
+                    self.save(f"call-{ordinal:04d}-failure.json", {
+                        "type": type(error).__name__,
+                        "message": str(error),
+                        "elapsed_seconds": time.perf_counter() - started,
+                    })
+                except BaseException as receipt_error:
+                    error.add_note("Failure receipt also failed: " + type(receipt_error).__name__)
+            raise
+        finally:
+            if ordinal is not None:
+                self.budget.finish_call(ordinal)
+                try:
+                    self.save_budget()
+                except BaseException as receipt_error:
+                    if primary_error is None:
+                        raise
+                    primary_error.add_note(
+                        "Final call receipt also failed: " + type(receipt_error).__name__
+                    )
 
 
 def preview_host(product: Any, static_root: Path, *, company_writes: bool = False,
-                 work_writes: bool = False, on_shutdown: Callable[[], None] | None = None) -> Any:
+                 work_writes: bool = False, settings_writes: bool = False,
+                 on_shutdown: Callable[[], None] | None = None) -> Any:
     files = {
         "/": ("index.html", "text/html; charset=utf-8"),
         "/main.js": ("main.js", "text/javascript; charset=utf-8"),
@@ -319,6 +366,7 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
             if (
                 not company_writes
                 and not admitted_work_write
+                and not (settings_writes and api_path == "/runtime-settings" and method == "PATCH")
                 and method not in {"GET", "HEAD"}
                 and api_path != "/session"
                 and not (
@@ -352,7 +400,8 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                     )
                     operations = body.get("operations", {})
                     body["operations"] = {
-                        key: value if key == "ask" or (work_writes and key == "work") else False
+                        key: value if key == "ask" or (work_writes and key == "work")
+                        or (settings_writes and key == "runtime_settings") else False
                         for key, value in operations.items()
                     } | {"company_write": False}
                     body["goal_owner_options"] = []
@@ -422,6 +471,9 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=5174)
     parser.add_argument("--authorize-ask", action="store_true")
     parser.add_argument("--authorize-work", action="store_true")
+    parser.add_argument("--runtime-settings", type=Path)
+    parser.add_argument("--manage-runtime-settings", action="store_true")
+    parser.add_argument("--authorize-automation", action="store_true")
     parser.add_argument("--work-config", type=Path)
     parser.add_argument("--work-worker-seconds", type=int,
                         help="Explicitly poll eligible saved work for 1 to 3600 seconds")
@@ -449,6 +501,10 @@ def main() -> None:
     parser.add_argument("--reasoning-effort", default="xhigh")
     parser.add_argument("--timeout-seconds", type=float, default=240)
     args = parser.parse_args()
+    if args.manage_runtime_settings and args.runtime_settings is None:
+        parser.error("Settings management requires a private --runtime-settings file")
+    if args.authorize_automation and (args.runtime_settings is None or not args.authorize_ask):
+        parser.error("Automation requires --runtime-settings and explicitly authorized inference")
     if args.authorize_ask:
         if args.max_calls is None or args.max_calls <= 0 or args.receipts is None:
             parser.error("--authorize-ask requires a positive --max-calls and fresh --receipts")
@@ -565,16 +621,37 @@ def main() -> None:
         outcome_owner_object_ids=write_owners if args.authorize_company else owners,
         next_owner_object_ids=write_owners if args.authorize_company else owners,
     )
+    runtime_settings = None
+    active_settings = None
+    if args.runtime_settings is not None:
+        from fyralis.app.runtime_settings import (
+            ProviderSettings, RuntimeSettings, RuntimeSettingsService, WorkSettings,
+        )
+        defaults = RuntimeSettings(
+            provider=ProviderSettings(timeout_seconds=args.timeout_seconds),
+            work=WorkSettings(max_model_calls=work_config.max_model_calls,
+                              max_tool_calls=work_config.max_tool_calls)
+            if work_config is not None else WorkSettings(),
+        )
+        runtime_settings = RuntimeSettingsService(
+            args.runtime_settings, policy.principal.tenant_id,
+            lambda p: args.manage_runtime_settings and p == policy.principal,
+            defaults=defaults,
+        )
+        active_settings = runtime_settings.active.settings
     signal_type_catalog()  # Qualify packaged runtime resources before accepting questions.
     model: Any = NoModel()
     if args.authorize_ask:
         assert args.receipts is not None and args.max_calls is not None
         config = CodexCliConfig(
             model=args.model,
-            reasoning_effort=args.reasoning_effort
-            if args.capability_provider_object_id
-            else "xhigh",
-            timeout_seconds=args.timeout_seconds,
+            reasoning_effort=args.reasoning_effort,
+            timeout_seconds=active_settings.provider.timeout_seconds if active_settings else args.timeout_seconds,
+            **({
+                "native_context_characters": active_settings.provider.native_context_characters,
+                "native_tool_calls": active_settings.provider.native_tool_calls,
+                "response_bytes": active_settings.provider.response_bytes,
+            } if active_settings else {}),
         )
         host_settings = {
             "database": args.database,
@@ -583,8 +660,9 @@ def main() -> None:
             "actor_object_id": args.actor_object_id,
             "model": config.model,
             "reasoning_effort": args.reasoning_effort,
-            "transport": f"openai-responses; non-Product=codex-cli:{config.reasoning_effort}",
+            "transport": f"codex-cli:{config.reasoning_effort}",
             "timeout_seconds": config.timeout_seconds,
+            **({"runtime_settings": active_settings.model_dump(mode="json")} if active_settings else {}),
             **({"work_config_sha256": work_config_digest} if args.authorize_work else {}),
             **(
                 {
@@ -608,17 +686,18 @@ def main() -> None:
             and json.loads((args.receipts / "host.json").read_text()) != host_settings
         ):
             parser.error("Ask restart must preserve database, principal and provider settings")
-        calls = AskCalls(args.receipts, calls=args.max_calls, resume=args.resume_ask)
+        calls = AskCalls(args.receipts, calls=args.max_calls, resume=args.resume_ask,
+            **({"input_bytes": active_settings.provider.input_bytes,
+                "input_tokens": active_settings.provider.input_tokens} if active_settings else {}))
         if not args.resume_ask:
             calls.save("host.json", host_settings)
-        model = AskResponsesProvider(
+        model = ProductAskCliProvider(
             config,
-            invoke=calls.invoke_response,
-            effort=args.reasoning_effort,
             runner=calls.invoke,
             tool_runner=calls.invoke,
             mcp_event_sink=calls.event,
             mcp_tool_result_sink=calls.event,
+            stage_preflight=calls.stage_preflight,
         )
     question_embeddings = None
     if args.question_embeddings:
@@ -626,7 +705,7 @@ def main() -> None:
             parser.error(
                 "Question embeddings require authorized Ask and fresh --embedding-receipts"
             )
-        from fyralis.providers.embedding_receipts import EmbeddingReceipts
+        from fyralis.app.embedding_receipts import EmbeddingReceipts
         from fyralis.providers.openai_embeddings import OpenAIEmbeddingTransport
 
         question_embeddings = EmbeddingReceipts(
@@ -651,7 +730,9 @@ def main() -> None:
         scientific_learning_model=model
         if args.authorize_ask and (args.authorize_company or args.capability_provider_object_id)
         else None,
-        identity_model=model if args.capability_provider_object_id else None,
+        identity_model=model if (
+            args.capability_provider_object_id or (args.authorize_ask and args.authorize_company)
+        ) else None,
         normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
         if args.capability_provider_object_id
         else None,
@@ -664,12 +745,18 @@ def main() -> None:
         if args.capability_provider_object_id
         else None,
         semantic_config=SemanticExecutionConfig(
-            provider_id="openai-responses" if args.authorize_ask else "disabled",
+            provider_id="codex-cli" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
+            **({
+                "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+            } if args.authorize_ask and (
+                args.authorize_company or args.capability_provider_object_id
+            ) else {}),
         ),
         goal_gap_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
-            model_version=f"{args.model}:xhigh",
+            model_version=f"{args.model}:{args.reasoning_effort}",
         ),
         goal_gap_reader_authorizer=policy.product_goal_authorizer,
         goal_gap_authorizer=policy.gap_authorizer,
@@ -690,6 +777,11 @@ def main() -> None:
         person_goal_actor_object_id=policy.actor_object_id,
         company_work_installation=reviewed_work.installation if reviewed_work else None,
         demonstration_authorizer=reviewed_work.demonstration_authorizer if reviewed_work else None,
+        runtime_settings=runtime_settings,
+        learning_semantic_config=SemanticExecutionConfig(
+            provider_id="codex-cli" if args.authorize_ask else "disabled",
+            model_version=f"{args.model}:{args.reasoning_effort}",
+        ) if active_settings is not None else None,
     )
     if reviewed_work is not None:
         reviewed_work.bind(runtime)
@@ -704,6 +796,19 @@ def main() -> None:
         operation_availability={"ask": args.authorize_ask},
         direct_local_access=args.direct_local_access,
     )
+    automatic = None
+    if runtime_settings is not None:
+        runtime_settings.automation_status = lambda: {"status": "disabled" if not active_settings.automation.enabled else "not_authorized"}
+    if args.authorize_automation and active_settings is not None and active_settings.automation.enabled:
+        from fyralis.app.pilot_worker import PilotAutomationLoop
+        if args.work_worker_seconds is not None and active_settings.automation.run_work:
+            parser.error("Choose configured automatic Work or the separate legacy Work loop")
+        automatic = PilotAutomationLoop(
+            runtime, policy.principal, active_settings.automation, authorized=True,
+            record=lambda value: calls.save("automation-status.json", value),
+        )
+        runtime_settings.automation_status = lambda: automatic.last
+        automatic.start()
     worker = None
     if args.work_worker_seconds is not None:
         from scripts.company_work_preview import FiniteWorkLoop
@@ -716,6 +821,11 @@ def main() -> None:
         worker.start()
 
     def shutdown() -> None:
+        if automatic is not None:
+            automatic.close(timeout=(
+                max(config.timeout_seconds, config.learning_goal_timeout_seconds)
+                * active_settings.automation.learning_max_passes_per_cycle + 30
+            ))
         if worker is not None:
             worker.close()
         pool.close(timeout=0)
@@ -729,6 +839,7 @@ def main() -> None:
                     args.authorize_company or args.capability_provider_object_id
                 ),
                 work_writes=args.authorize_work,
+                settings_writes=args.manage_runtime_settings,
                 on_shutdown=shutdown,
             ),
             host="127.0.0.1", port=args.port,
@@ -736,12 +847,16 @@ def main() -> None:
             access_log=False, proxy_headers=False, server_header=False, log_level="warning",
         )
     finally:
+        if automatic is not None:
+            automatic.close(timeout=(
+                max(config.timeout_seconds, config.learning_goal_timeout_seconds)
+                * active_settings.automation.learning_max_passes_per_cycle + 30
+            ))
         if worker is not None:
             worker.close()
         if question_embeddings is not None:
             question_embeddings.close()
         if args.authorize_ask:
-            model.close()
             calls.close()
         pool.close()
 

@@ -7,7 +7,7 @@ from pydantic import Field
 from fyralis.answering.goal_gap_types import GapAssessment
 from fyralis.answering.types import GroundedAnswer, QuestionRequest, ReleasedQuestionAnswer
 from fyralis.foundation import Contract
-from fyralis.semantic_loop import GoalVersion
+from fyralis.semantic_loop import CurrentInquiry, GoalVersion
 
 
 class GoalNextResolveRequest(Contract):
@@ -77,3 +77,5 @@ class GoalNextRun(Contract):
     followup_pending: bool = False
     replayed: bool = False
     owner_choice: GoalNextOwnerChoice | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    current_inquiry: CurrentInquiry | None = Field(default=None, exclude_if=lambda v: v is None)

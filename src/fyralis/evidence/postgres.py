@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Any, Protocol, cast
 
@@ -55,7 +56,7 @@ from fyralis.foundation import (
     can_read,
 )
 
-ConnectionFactory = Callable[[], Connection[Any]]
+ConnectionFactory = Callable[[], AbstractContextManager[Connection[Any]]]
 
 
 class FaultInjector(Protocol):
@@ -518,6 +519,34 @@ class EvidenceLedger:
             )
             return frozenset(EvidenceId(row["evidence_id"]) for row in cursor.fetchall())
 
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        """Read immutable citation metadata with the current access check, not source bodies."""
+        if principal.tenant_id != tenant_id or not evidence_ids:
+            return {}
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """SELECT item.evidence_id,item.source_locator FROM evidence.items AS item
+                WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
+                  AND item.access_compartments <@ %s::text[]
+                  AND (NOT EXISTS (
+                    SELECT 1 FROM evidence.document_revision_sections AS section
+                    WHERE section.tenant_id=item.tenant_id AND section.evidence_id=item.evidence_id
+                  ) OR evidence.current_document_evidence_visible(
+                    item.tenant_id,item.evidence_id,%s,%s::text[]))""",
+                (
+                    str(tenant_id),
+                    list(map(str, evidence_ids)),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            return {
+                EvidenceId(row["evidence_id"]): row["source_locator"] for row in cursor.fetchall()
+            }
+
     def get_many(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> tuple[Evidence, ...]:
@@ -608,6 +637,8 @@ class EvidenceLedger:
         document_key: str,
         entitlement: DocumentEntitlement,
         command_id: str,
+        *,
+        legacy_command_id: str | None = None,
     ) -> DocumentEntitlementReceipt:
         from fyralis.evidence.document_store import append_document_entitlement
 
@@ -620,6 +651,7 @@ class EvidenceLedger:
             document_key,
             entitlement,
             command_id,
+            legacy_command_id=legacy_command_id,
         )
 
     def prior_document_sections(
@@ -665,6 +697,8 @@ class EvidenceLedger:
         worker_id: str,
         limit: int,
         lease_until: datetime,
+        *,
+        event_ids: tuple[str, ...] | None = None,
     ) -> tuple[DocumentRouteEvent, ...]:
         from fyralis.evidence.document_store import claim_document_outbox
 
@@ -675,6 +709,7 @@ class EvidenceLedger:
             worker_id,
             limit,
             lease_until,
+            event_ids=event_ids,
         )
 
     def acknowledge_document_outbox(

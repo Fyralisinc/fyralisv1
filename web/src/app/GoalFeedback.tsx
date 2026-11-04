@@ -15,7 +15,12 @@ import {
   useSession,
   useStateContext,
 } from "./useProductData";
-import { briefDate, recordExcerpt, goalTitle } from "./goalPresentation";
+import {
+  briefDate,
+  recordExcerpt,
+  goalTitle,
+  currentSupportingQuestions,
+} from "./goalPresentation";
 import { useGoalDraft } from "./GoalDrafts";
 import { savedGoalReply, type ReplyReceipt } from "./goalReplies";
 import { useDialogFocus } from "./useDialogFocus";
@@ -62,10 +67,7 @@ export function FactualClarifications({
   );
   const onSaved = (evidenceId: string) =>
     setSaved({ evidenceId, assessmentId: gap.assessment_id! });
-  const questions =
-    gap.inquiry_admission?.status === "admitted"
-      ? gap.inquiry_admission.questions
-      : [];
+  const questions = currentSupportingQuestions(gap);
   if (!gap.assessment_id || goal.status !== "active") return acknowledgement;
   if (!questions.length) return acknowledgement;
   return (
@@ -905,8 +907,14 @@ export function GoalEditor({
       content: value,
     }),
   );
-  const [owner, setOwner] = useState(
+  const [owner, setOwner] = useGoalDraft(
+    `goal-editor-owner:${goal?.goal_id ?? "new"}`,
     session.data?.goal_owner_options?.[0]?.object_id ?? "",
+  );
+  const ownerAvailable = Boolean(
+    session.data?.goal_owner_options?.some(
+      (option) => option.object_id === owner,
+    ),
   );
   const [reviewed, setReviewed] = useGoalDraft<string | undefined>(
     `goal-editor-base:${goal?.goal_id ?? "new"}`,
@@ -943,7 +951,7 @@ export function GoalEditor({
             if (
               !allowed ||
               !text.trim() ||
-              (!goal && !owner) ||
+              (!goal && !ownerAvailable) ||
               save.isPending ||
               (goal && revisionBase !== goal.version_id)
             )
@@ -972,30 +980,41 @@ export function GoalEditor({
             );
           }}
         >
-          {!goal && (session.data?.goal_owner_options?.length ?? 0) > 1 && (
-            <label>
-              Goal owner
-              <select
-                value={owner}
-                disabled={save.isPending}
-                onChange={(e) => {
-                  setOwner(e.target.value);
-                  setCommand(crypto.randomUUID());
-                  save.reset();
-                }}
-              >
-                {session.data?.goal_owner_options?.map((o) => (
-                  <option value={o.object_id} key={o.object_id}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {!goal &&
+            ((session.data?.goal_owner_options?.length ?? 0) > 1 ||
+              !ownerAvailable) && (
+              <label>
+                Goal owner
+                <select
+                  value={ownerAvailable ? owner : ""}
+                  disabled={save.isPending}
+                  onChange={(e) => {
+                    setOwner(e.target.value);
+                    setCommand(crypto.randomUUID());
+                    save.reset();
+                  }}
+                >
+                  {!ownerAvailable && (
+                    <option value="">Choose a current owner</option>
+                  )}
+                  {session.data?.goal_owner_options?.map((o) => (
+                    <option value={o.object_id} key={o.object_id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          {!goal && !ownerAvailable && (
+            <p role="status">
+              The earlier owner is unavailable. Choose a current owner before
+              saving this draft.
+            </p>
           )}
           <label>
             What should be true when this goal is achieved?
             <textarea
-              autoFocus
+              data-dialog-initial-focus
               disabled={save.isPending}
               value={text}
               maxLength={4000}
@@ -1018,7 +1037,7 @@ export function GoalEditor({
             disabled={
               !allowed ||
               !text.trim() ||
-              (!goal && !owner) ||
+              (!goal && !ownerAvailable) ||
               save.isPending ||
               Boolean(goal && revisionBase !== goal.version_id)
             }

@@ -6,15 +6,17 @@ from collections.abc import Callable
 from typing import Any, cast
 
 from fyralis.answering import GroundedAnswer, QuestionRequest
-from fyralis.app.goal_clarifications import (
+from fyralis.app import (
     GoalClarificationConflict,
     GoalClarificationService,
     HumanFeedbackRequest,
 )
-from fyralis.app.workflow_authoring_store import AuthoringNotFound
+from fyralis.app import (
+    AuthoringNotFound,
+)
 from fyralis.evidence import EvidenceLedger
 from fyralis.execution import WorkConflict, WorkNotFound, WorkPreparationNeeded, WorkService
-from fyralis.execution.preparation_contracts import (
+from fyralis.execution import (
     AskPreparationContext,
     PreparationCommand,
     PreparationFeedback,
@@ -108,6 +110,7 @@ class ProductConversation:
                     passage.splitlines()[0],
                 )
                 or work_id in self.work_references(request.principal, request)
+                or work_id == request.message_work_id
             ):
                 result["action_message"] = (
                     "Specify the exact work to change or open its saved conversation."

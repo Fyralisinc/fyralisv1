@@ -14,6 +14,7 @@ from fyralis.semantic_loop.scientific_learning import LearningHypothesisOutput
 from tests.providers.test_learning_selection_preparation import _drive
 from tests.retrieval.conftest import commit_evidence
 from tests.support.semantic_loop_learning_reference_repair import restart
+from tests.support.semantic_loop_native_learning_effect import native_effect
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
@@ -124,10 +125,9 @@ def test_native_expansion_recovers_held_out_contrary_source_then_settles_and_rep
                                 "submit_learning_result",
                                 {
                                     "seed_id": seed_id,
-                                    "result": {
-                                        "decision": output.decision,
-                                        "reason": output.reason,
-                                    },
+                                    "result": catalog.issue(
+                                        native_effect(output, question.current())
+                                    ),
                                 },
                             )
                             assert (

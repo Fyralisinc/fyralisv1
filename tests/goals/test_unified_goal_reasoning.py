@@ -215,16 +215,19 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                 first = await session.call_tool("read_goal_reasoning", {})
                 assert first.structured_content["status"] == "pending"
                 repeated = await session.call_tool("read_goal_reasoning", {})
-                assert repeated.structured_content["context_delta"] == first.structured_content[
+                assert repeated.structured_content["context_delta"] == {}
+                assert repeated.structured_content["record_catalog_delta"] == {}
+                restored = await session.call_tool("read_goal_reasoning", {"view": "restore"})
+                assert restored.structured_content["context_delta"] == first.structured_content[
                     "context_delta"
                 ]
                 assert (
-                    repeated.structured_content["record_catalog_delta"]
+                    restored.structured_content["record_catalog_delta"]
                     == first.structured_content["record_catalog_delta"]
                 )
-                assert "full current snapshot" in repeated.structured_content["instruction"]
-                assert "response_schema" in repeated.structured_content
-                assert "guidance" in repeated.structured_content
+                assert "full current snapshot" in restored.structured_content["instruction"]
+                assert "response_schema" in restored.structured_content
+                assert "guidance" in restored.structured_content
                 if correct_native_mistake:
                     bad = await session.call_tool(
                         "submit_goal_reasoning", {"result": {"calls": []}}
@@ -258,8 +261,8 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                         native.turn.current_turn().goal_next_context is not None
                         and not next_snapshot_checked
                     ):
-                        restored = await session.call_tool("read_goal_reasoning", {})
-                        again = await session.call_tool("read_goal_reasoning", {})
+                        restored = await session.call_tool("read_goal_reasoning", {"view": "restore"})
+                        again = await session.call_tool("read_goal_reasoning", {"view": "restore"})
                         context = restored.structured_content["context_delta"]
                         assert context["goal_next_context"]["replace"]["gap_assessment_id"] == (
                             native.turn.current_turn().goal_next_context.gap_assessment_id
@@ -351,6 +354,11 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                             for call in output["calls"]
                         ]
                     }
+                    # The domain model omits empty optional arrays in saved JSON;
+                    # the registered native tool requires this explicit wire field.
+                    for call in output["calls"]:
+                        for segment in call.get("segments", ()):
+                            segment.setdefault("state_entry_version_ids", [])
                     gap = output["calls"][0].get("goal_gap")
                     if gap is not None and not gap["conditions"]:
                         segment = output["calls"][0]["segments"][0]
@@ -392,7 +400,7 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                 )
                             try:
                                 denied = await session.call_tool(
-                                    "read_goal_source", {"source": item.handle.token, "offset": 0}
+                                    "read_goal_source", {"source": item.handle.token}
                                 )
                                 assert denied.structured_content["status"] == "rejected"
                             finally:
@@ -404,18 +412,22 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                         (str(eid),),
                                     )
                             revoked_checked = True
-                        offset = 0
+                        continuation = None
                         text = ""
-                        while offset is not None:
+                        while True:
                             page = await session.call_tool(
-                                "read_goal_source", {"source": item.handle.token, "offset": offset}
+                                "read_goal_source", {
+                                    "source": item.handle.token, "continuation": continuation,
+                                }
                             )
                             assert not page.is_error, page
                             body = page.structured_content
                             assert body.get("status") != "rejected", body
                             assert len(body["content"]) <= 4000
                             text += body["content"]
-                            offset = body["next_offset"]
+                            continuation = body["continuation"]
+                            if continuation is None:
+                                break
                         assert text == item.content
                     if native.turn.current_turn().context.source_context and correct_native_mistake:
                         import copy
@@ -858,12 +870,15 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
         app.connect, instant, app.evidence, app.objects, reader.tenant_id, model,
         fallback_owner=True,
     )
+    # Preserve the two-question failure/recovery portfolio already claimed under
+    # the older admission limit. A new shared pass is separately tested at one.
+    loop._claim_frontier(frontier, snapshot=seed.snapshot)
     coordinator = GoalReasoningCoordinator(
         model, app.answering, app.semantic_loop, app.goal_gaps, app.goal_next,
     )
     queued = app.goal_gaps.request_refresh(reader, goal.goal_id, "interrupted-shared-goal")
     session = coordinator.pending(reader, limit=1, goal_ids=(goal.goal_id,))
-    if stop in {"gap", "next"}:
+    if stop in {"before_goal", "gap", "next"}:
         try:
             with pytest.raises(CodexCliTimeout) as failure:
                 loop.run_pass_with_tools(frontier, seed, goal_reasoning=session)
@@ -871,7 +886,12 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
             assert session.turn is None and not session.completed
         finally:
             session.close()
-        if stop == "gap":
+        if stop == "before_goal":
+            # A dispatched combined conversation cannot silently become a second
+            # Goal-only call just because it failed before its first Goal read.
+            prior = app.goal_gaps.inspect_refresh(reader, goal.goal_id, queued.refresh_id)
+            assert prior.status == "pending"
+        elif stop == "gap":
             failed = app.goal_gaps.inspect_refresh(reader, goal.goal_id, queued.refresh_id)
             assert failed.status == "failed" and failed.failure_code == "CodexCliTimeout"
         else:
@@ -884,11 +904,6 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
     else:
         result = loop.run_pass_with_tools(frontier, seed, goal_reasoning=session)
         assert result.status == "completed"
-        if stop == "before_goal":
-            # The current coordinator may use an independent conversation only before
-            # any Goal dispatch; it cannot see interrupted research's model memory.
-            session.before_start = None
-            coordinator.run_session(session)
         assert session.completed
         session.close()
 
@@ -897,7 +912,7 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
     replay = loop.run_pass_with_tools(frontier, seed)
     assert replay.replayed and replay.status == "completed" and model.sessions == 1
     assert [o.disposition for o in replay.outcomes] == ["learned_belief", "no_candidate"]
-    if stop in {"gap", "next"}:
+    if stop in {"before_goal", "gap", "next"}:
         app.goal_gaps.request_refresh(reader, goal.goal_id, "explicit-goal-reassessment")
         recovered = coordinator.pending(reader, limit=1, goal_ids=(goal.goal_id,))
         recovered.before_start = lambda: loop.completed_input(frontier, seed)

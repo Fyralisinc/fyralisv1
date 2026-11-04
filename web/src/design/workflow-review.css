@@ -6,8 +6,8 @@
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-card);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 1.55;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -119,7 +119,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 12px;
+  margin-bottom: 16px;
 }
 .workflow-review :is(button, input, textarea) {
   border: 1px solid var(--line);
@@ -229,4 +230,155 @@
   .workflow-actions > button {
     flex: 1 1 140px;
   }
+}
+
+.workflow-summary {
+  margin: 0;
+}
+.workflow-summary > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.workflow-summary > div:last-child {
+  border-bottom: 0;
+}
+.workflow-summary dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.workflow-summary dd {
+  margin: 0;
+}
+.workflow-summary :is(ol, ul) {
+  margin: 0;
+  padding-left: 19px;
+}
+.workflow-summary li {
+  margin: 0 0 5px;
+  padding-left: 2px;
+}
+.workflow-summary li:last-child {
+  margin-bottom: 0;
+}
+.workflow-summary .workflow-boundary {
+  font-size: 13px;
+}
+.workflow-correction-summary {
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+.workflow-reviewed-approach {
+  margin-top: 16px;
+}
+.workflow-reviewed-approach > summary {
+  color: var(--muted);
+  font-size: 13px;
+  padding-block: 8px;
+}
+.workflow-reviewed-approach[open] > summary {
+  margin-bottom: 8px;
+}
+.workflow-review .workflow-correction label,
+.workflow-review .workflow-save label,
+.workflow-review .workflow-correction legend {
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.workflow-review .workflow-correction-intro {
+  margin: 0;
+  font-weight: 600;
+}
+.workflow-actions > button:not(.workflow-primary) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+.workflow-actions > button:not(.workflow-primary):hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.workflow-example-search {
+  display: grid !important;
+  gap: 6px;
+  margin-block: 12px;
+}
+.workflow-example-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+}
+.workflow-example-list > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+}
+.workflow-example-list label {
+  flex: 1;
+  min-width: 0;
+}
+.workflow-example-list span {
+  overflow-wrap: anywhere;
+}
+.workflow-example-list button {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+.workflow-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.workflow-example-preview {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.workflow-example-preview pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+}
+@media (max-width: 600px) {
+  .workflow-review {
+    padding: 16px;
+  }
+  .workflow-summary > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .workflow-review :is(button, input) {
+    min-height: 44px;
+  }
+  .workflow-phase {
+    font-size: 12px;
+  }
+}
+
+.workflow-rules,
+.workflow-stop-rules {
+  margin-top: 10px;
+}
+.workflow-rules > summary,
+.workflow-stop-rules > summary {
+  color: var(--accent);
+  font-size: 13px;
+  padding-block: 4px;
+}
+.workflow-summary :is(.workflow-rules, .workflow-stop-rules) ul {
+  margin-top: 8px;
 }

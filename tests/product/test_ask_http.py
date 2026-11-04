@@ -133,6 +133,8 @@ def test_ask_requires_authentication_and_projects_only_released_answer():
     assert answering.requests[0].actor_context is None
     assert answering.requests[0].actor_object_id is None
     assert answering.requests[0].config.product_question
+    assert answering.requests[0].config.search_max_results == 24
+    assert answering.requests[0].config.search_max_characters == 16_000
     assert reads == [(actor.tenant_id, ObjectId("configured-person"), actor)]
 
     visible[0] = False

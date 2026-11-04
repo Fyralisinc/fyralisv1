@@ -1,0 +1,253 @@
+{
+  "campaign_id": "f2813a64ba3f",
+  "case_id": "L6",
+  "proposal": {
+    "identity_batch": {
+      "finish": true,
+      "sources": [
+        {
+          "decisions": {
+            "proposals": [
+              {
+                "action": "match",
+                "author_fallback": false,
+                "distinct_from": [],
+                "kind": null,
+                "local_id": null,
+                "mention": {
+                  "occurrence": 1,
+                  "passage": "S1/P1",
+                  "quote": null,
+                  "text": "Arun Rao"
+                },
+                "name": null,
+                "reason": "The trigger names Arun Rao, matching the issued Arun Rao candidate; the earlier source distinguishes him from Arun Roy.",
+                "support": [],
+                "targets": [
+                  "S1/C4"
+                ]
+              }
+            ]
+          },
+          "source": "S1",
+          "withdrawal_reason": null
+        }
+      ]
+    },
+    "response": {
+      "goal_updates": [
+        {
+          "basis_evidence": [
+            "h_b396a59cc45211d3d6758b3f"
+          ],
+          "close_reason": null,
+          "contextual_objects": [
+            "h_b0c05d90de4a1e2f80147854",
+            "h_e0db92560c96e07ba51e7257"
+          ],
+          "desired_state": "Fulfil the60 t/h Mill B wet-feed dispatch request only after actual feasibility is established.",
+          "goal": "goal:5cb0cbad2aef9b40ba34dd77",
+          "grounded_objects": [
+            "h_b8bb1f55b54db85ffa8be9b0",
+            "h_e6bd71bb917dec1961fe87b4"
+          ],
+          "inherit_prior_support": true,
+          "operation": "revise",
+          "owner": null,
+          "reason": "Arun Rao is assigned to characterize sustained actual throughput and wet-feed compatibility, work that supplies the feasibility condition for this existing dispatch pursuit. Mira Chen coordinates the release but is not assigned this measurement.",
+          "standing": "declared"
+        }
+      ],
+      "investigation_decisions": [
+        {
+          "disposition": "keep_open",
+          "durability": "local_only",
+          "evidence_handles": [
+            "h_b396a59cc45211d3d6758b3f"
+          ],
+          "investigation": "ih_e8e5744f66bd84577524357a",
+          "next_needed": "Measured sustained throughput under the requested wet-feed conditions, together with the separate compatibility characterization needed for dispatch feasibility.",
+          "reason": "The new message confirms sustained actual wet-feed throughput remains unmeasured and identifies Arun Rao as assigned to characterize it; no measurement result resolves the inquiry.",
+          "working_state": "Mill B is rated 80 t/h; sustained actual throughput under the requested wet-feed conditions is unmeasured. Arun Rao is assigned to characterize throughput and wet-feed compatibility for North Mill's 60 t/h request."
+        }
+      ],
+      "kind": "finalize",
+      "objects": [
+        {
+          "beliefs": [
+            {
+              "admission_path": "direct_durable",
+              "basis_evidence_handles": [
+                "h_b396a59cc45211d3d6758b3f"
+              ],
+              "belief": "seed-mill-0",
+              "consequence": "The requested dispatch is conditioned on actual feasibility, so rated capacity cannot substitute for measured sustained wet-feed throughput.",
+              "contextual_objects": [
+                "h_b8bb1f55b54db85ffa8be9b0"
+              ],
+              "current_answer": "Mill B is rated 80 t/h. Sustained actual throughput under North Mill's requested wet-feed conditions has not been measured, so the rating does not establish feasibility for the 60 t/h request.",
+              "decision": "current",
+              "inherit_prior_support": true,
+              "stable_question": null
+            },
+            {
+              "admission_path": "direct_durable",
+              "basis_evidence_handles": [
+                "h_b396a59cc45211d3d6758b3f"
+              ],
+              "belief": null,
+              "consequence": "Wet-feed compatibility is a separate unmeasured condition of Mill B's actual feasibility for the requested dispatch.",
+              "contextual_objects": [
+                "h_b8bb1f55b54db85ffa8be9b0"
+              ],
+              "current_answer": "Mill B's compatibility with the wet feed requested by North Mill for 60 t/h processing has not been measured.",
+              "decision": "current",
+              "inherit_prior_support": false,
+              "stable_question": "Has Mill B's compatibility with North Mill's requested wet feed been established?"
+            }
+          ],
+          "object": "h_e6bd71bb917dec1961fe87b4",
+          "remove": []
+        },
+        {
+          "beliefs": [
+            {
+              "admission_path": "direct_durable",
+              "basis_evidence_handles": [
+                "h_b396a59cc45211d3d6758b3f"
+              ],
+              "belief": null,
+              "consequence": "His characterization supplies the missing feasibility evidence that conditions the dispatch pursuit; the source distinguishes his assignment from Mira Chen's coordination role.",
+              "contextual_objects": [
+                "h_e6bd71bb917dec1961fe87b4",
+                "h_e0db92560c96e07ba51e7257",
+                "h_b8bb1f55b54db85ffa8be9b0"
+              ],
+              "current_answer": "Arun Rao will characterize Mill B's sustained actual throughput and wet-feed compatibility for North Mill's 60 t/h wet-feed request. Mira Chen coordinates the release and is not assigned this measurement.",
+              "decision": "current",
+              "inherit_prior_support": false,
+              "stable_question": "What is Arun Rao assigned to characterize for the North Mill Mill B request?"
+            }
+          ],
+          "object": "h_b0c05d90de4a1e2f80147854",
+          "remove": []
+        },
+        {
+          "beliefs": [
+            {
+              "admission_path": "direct_durable",
+              "basis_evidence_handles": [
+                "h_b396a59cc45211d3d6758b3f",
+                "h_f396878f12daf93de456e665"
+              ],
+              "belief": null,
+              "consequence": "This is the source-reported operating request underlying the existing conditional dispatch Goal.",
+              "contextual_objects": [
+                "h_e6bd71bb917dec1961fe87b4"
+              ],
+              "current_answer": "North Mill requests 60 t/h of wet-feed processing on Mill B. Fulfilment remains conditional on establishing actual feasibility; Mill B's 80 t/h rating alone does not establish it.",
+              "decision": "current",
+              "inherit_prior_support": false,
+              "stable_question": "What wet-feed processing has North Mill requested from Mill B?"
+            }
+          ],
+          "object": "h_b8bb1f55b54db85ffa8be9b0",
+          "remove": []
+        }
+      ],
+      "open_investigations": []
+    }
+  },
+  "review": {
+    "complete": true,
+    "gaps": [],
+    "observations": [
+      {
+        "evidence": "h_b396a59cc45211d3d6758b3f",
+        "quote": "Arun Rao will characterize those properties; Mira Chen coordinates the release and is not assigned this measurement.",
+        "reason": "The characterization is a supporting step for existing R2, not a separate active pursuit. Mira's coordination is contextual; the source expressly excludes her from the measurement assignment."
+      }
+    ],
+    "reviewed_evidence": [
+      "h_b396a59cc45211d3d6758b3f"
+    ]
+  },
+  "questions": [
+    "What is the scope of Mira Chen's North Mill release coordination, and is it part of the Mill B wet-feed dispatch pursuit or Kiln A commissioning?",
+    "What original support and participants define Goal R2, the 60 t/h Mill B wet-feed dispatch request?"
+  ],
+  "original_feedback": {
+    "allowed_tools": [
+      "search_memory",
+      "update_goal",
+      "lookup_goals",
+      "update_object_state",
+      "open_investigation",
+      "continue_investigation",
+      "resolve_investigation",
+      "reject_investigation",
+      "no_change"
+    ],
+    "code": "new_context_requires_review",
+    "new_goals": [],
+    "new_investigations": [],
+    "new_state": [
+      {
+        "basis_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_f396878f12daf93de456e665"
+          }
+        ],
+        "basis_quality_flags": [],
+        "belief": {
+          "token": "seed-kiln-0"
+        },
+        "effective_at": "2026-10-27T16:38:20+05:45",
+        "formation_mode": "observed",
+        "grounded_object_handles": [
+          {
+            "kind": "object",
+            "token": "h_58788f2403aa575cc31459ee"
+          }
+        ],
+        "lifecycle": "continuous",
+        "object": "h_58788f2403aa575cc31459ee",
+        "statement": "Kiln A QA is scheduled November 3, 2026.",
+        "support_evidence_count": 1,
+        "topic": "When is Kiln A QA scheduled?"
+      },
+      {
+        "basis_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_f396878f12daf93de456e665"
+          }
+        ],
+        "basis_quality_flags": [],
+        "belief": {
+          "token": "seed-kiln-1"
+        },
+        "effective_at": "2026-10-27T16:38:20+05:45",
+        "formation_mode": "observed",
+        "grounded_object_handles": [
+          {
+            "kind": "object",
+            "token": "h_58788f2403aa575cc31459ee"
+          }
+        ],
+        "lifecycle": "continuous",
+        "object": "h_58788f2403aa575cc31459ee",
+        "statement": "Kiln A commissioning remains due November 20, 2026.",
+        "support_evidence_count": 1,
+        "topic": "What is the protected commissioning outcome?"
+      }
+    ],
+    "path": "response"
+  },
+  "source_custody": {
+    "case.json": "b191f1bd904a9725b5595f175481d416f71d2baf3aa9f9c2c56cbba5d55573a1",
+    "failure-drafts.json": "65bd178d8091dc93fe66fd0a1f32d13b15d7c5957f0149485acb4b6a6aeaaddd",
+    "outcome.json": "009fdde02e8814013cff52dabf2bc5d327dae0daee7530d902ccd8103f1a5bba"
+  }
+}

@@ -175,3 +175,159 @@ def test_native_demonstration_custody_replay_attribution_and_correction(connecti
                 update={"command_id": "missing", "raw_evidence_id": EvidenceId("missing")}
             ),
         )
+
+
+def test_demonstration_reads_batch_duplicate_sources_and_recheck_native_entitlements(
+    connection_factory, instant, monkeypatch
+):
+    from datetime import timedelta
+
+    from fyralis.connectors import normalize_document
+    from fyralis.evidence import EntitlementCapability
+    from tests.evidence.test_document_store import (
+        _entitlement,
+        _first_blocks,
+        _ledger,
+        _occurrence,
+    )
+
+    tenant = TenantId("demo-batched-custody")
+    viewer = principal(tenant)
+    runtime = compose_runtime(connection_factory, NoCalls())
+    ledger = _ledger(connection_factory, instant, tenant)
+    company = register_object(runtime.objects, tenant, "Alpen", "batch-demo-company")
+    actor = register_object(
+        runtime.objects, tenant, "Preparer", "batch-demo-person", kind=ObjectKind.PERSON
+    )
+    doc = ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                _first_blocks(),
+                revision="r1",
+                entitlement=_entitlement(
+                    capability=EntitlementCapability.COARSE_ORGANIZATION, observed_at=instant
+                ),
+            )
+        ),
+        "batch-demo-document",
+    ).inserted_evidence[0]
+    originals = [
+        commit_evidence(
+            ledger,
+            tenant,
+            source="batch-demo-originals",
+            item=str(index),
+            content=f"Original method source {index}",
+        )
+        for index in range(11)
+    ]
+    all_refs = (doc, *originals)
+    raw = originals[0]
+    request = DemonstrationImport(
+        command_id="batch-demo",
+        provider_object_id=company.object_id,
+        demonstrator_object_id=actor.object_id,
+        scope="Read exact reviewed method originals",
+        raw_evidence_id=raw.evidence_id,
+        raw_payload_digest=raw.stable_payload_digest,
+        steps=tuple(
+            DemoStep(
+                key=f"step-{index}",
+                action=f"Review step {index}",
+                artifacts=tuple(
+                    DemoArtifact(evidence_id=item.evidence_id, revision=item.candidate.revision_key)
+                    for item in all_refs
+                ),
+                rationale="Every original remains an independent visibility requirement",
+                meaning="observed_practice",
+            )
+            for index in range(4)
+        ),
+    )
+    service = DemonstrationService(
+        connection_factory,
+        retrieval=runtime.retrieval,
+        evidence=ledger,
+        authorize=lambda p, o: GoalDeclarationGrant(actor_object_id=actor.object_id),
+    )
+    identifier = service.submit(viewer, request)
+    saved = ledger.get(tenant, identifier, viewer)
+    assert saved is not None
+    expected_refs = frozenset(item.evidence_id for item in all_refs)
+    calls = []
+    connection_count = [0]
+    native_visible, native_connect = ledger.visible_ids, ledger._connect
+
+    def tracked_visible(tenant_id, identifiers, current_principal):
+        calls.append((tenant_id, identifiers, current_principal))
+        return native_visible(tenant_id, identifiers, current_principal)
+
+    def tracked_connect():
+        connection_count[0] += 1
+        return native_connect()
+
+    monkeypatch.setattr(ledger, "visible_ids", tracked_visible)
+    monkeypatch.setattr(ledger, "_connect", tracked_connect)
+
+    def read_exact():
+        calls.clear()
+        connection_count[0] = 0
+        assert service.read(viewer, identifier) == request
+        assert calls == [(tenant, tuple(sorted(expected_refs, key=str)), viewer)]
+        # One trace read, one current source-visibility statement, one raw-source read.
+        # Forty-nine source occurrences (12 distinct IDs) do not create 49 queries.
+        assert connection_count[0] == 3
+
+    read_exact()
+    ledger.append_document_entitlement(
+        tenant,
+        doc.candidate.source_instance_id,
+        "operating-plan",
+        _entitlement(
+            capability=EntitlementCapability.UNAVAILABLE,
+            observed_at=instant + timedelta(minutes=1),
+        ),
+        "batch-demo-revoke",
+    )
+    # The public demonstration remains readable; its required native source is revoked.
+    assert ledger.get(tenant, identifier, viewer) == saved
+    with pytest.raises(PermissionError, match="source access"):
+        service.read(viewer, identifier)
+    ledger.append_document_entitlement(
+        tenant,
+        doc.candidate.source_instance_id,
+        "operating-plan",
+        _entitlement(
+            capability=EntitlementCapability.COARSE_ORGANIZATION,
+            observed_at=instant + timedelta(minutes=2),
+        ),
+        "batch-demo-restore",
+    )
+    read_exact()
+    assert ledger.get(tenant, identifier, viewer) == saved
+
+    # A controlled stored-custody fault must not turn an absent reference into visibility.
+    broken_step = request.steps[0].model_copy(
+        update={
+            "artifacts": (
+                DemoArtifact(evidence_id=EvidenceId("missing-native-original"), revision="r1"),
+                *request.steps[0].artifacts[1:],
+            )
+        }
+    )
+    broken = request.model_copy(update={"steps": (broken_step, *request.steps[1:])})
+    bad = ledger.append(
+        saved.candidate.model_copy(
+            update={
+                "source_item_key": "batch-demo-missing-source",
+                "content": saved.candidate.content.split("\n", 1)[0]
+                + "\n"
+                + broken.model_dump_json(),
+            }
+        ),
+        "batch-demo-missing-source",
+    ).evidence
+    with pytest.raises(PermissionError, match="source access"):
+        service.read(viewer, bad.evidence_id)
+    read_exact()

@@ -1,4 +1,8 @@
 from fyralis.retrieval import SearchResultBundle
+
+# Deliberate public contracts used by current component boundaries.
+from fyralis.retrieval import SourceReadPage as LearningSourcePage
+from fyralis.semantic_loop import question_review as question_review
 from fyralis.semantic_loop.admission import (
     AdmissionContext,
     BoundMemoryRequest,
@@ -8,6 +12,7 @@ from fyralis.semantic_loop.admission import (
     TrustedAdmission,
 )
 from fyralis.semantic_loop.api import (
+    CallbackCapability,
     DeadlineModel,
     InlineSearchCapableModel,
     InlineSearchExecutor,
@@ -17,6 +22,7 @@ from fyralis.semantic_loop.api import (
     PayloadRenderer,
     PromptRenderer,
     SemanticModel,
+    supports_model_callback,
 )
 from fyralis.semantic_loop.authority import (
     AuthorityBinding,
@@ -47,6 +53,17 @@ from fyralis.semantic_loop.belief_reconciliation import (
     RemovedBelief,
     compile_reconciliation,
     reconciliation_request,
+    resolve_initial_state,
+)
+from fyralis.semantic_loop.capabilities import (
+    CapabilityAuthoredPublication,
+    CapabilityPublicationRejected,
+    capability_model_schema,
+    validate_capability_review,
+)
+from fyralis.semantic_loop.capability_inquiries import (
+    CapabilityQuestionRecipient,
+    validate_capability_need_result,
 )
 from fyralis.semantic_loop.capability_operations import (
     AcceptanceInput,
@@ -60,7 +77,13 @@ from fyralis.semantic_loop.capability_operations import (
     CommitmentInput,
     CreateCapabilityRequest,
     DeliveryReportInput,
+    RequestAssessment,
     ResourceWindow,
+    Role,
+    assessment_transition,
+    new_request,
+    resource_conflicts,
+    transition,
 )
 from fyralis.semantic_loop.citations import (
     citation_tokens,
@@ -85,10 +108,12 @@ from fyralis.semantic_loop.delegations import (
     DelegationVersion,
     delegation_is_active,
 )
+from fyralis.semantic_loop.delivered_quotes import resolve_delivered_quote
 from fyralis.semantic_loop.errors import (
     CitationAdmissionError,
     GroundingAdmissionError,
     HandleAdmissionError,
+    LearningSourceUnavailable,
     SemanticAdmissionError,
     SemanticHostDefect,
     SemanticModelPreflightError,
@@ -97,6 +122,13 @@ from fyralis.semantic_loop.errors import (
     SemanticRunConflict,
     SemanticRunError,
     SemanticRunLeaseLost,
+    ToolAllowanceExhausted,
+)
+from fyralis.semantic_loop.goal_admission import admit_goal_declaration
+from fyralis.semantic_loop.goal_adoption import (
+    GoalAdoptionSelection,
+    ReviewedGoalDuplicate,
+    adopt_reviewed_goal_duplicates,
 )
 from fyralis.semantic_loop.goal_gap import (
     GoalGapAnswerDetails,
@@ -108,7 +140,7 @@ from fyralis.semantic_loop.goal_gap import (
 from fyralis.semantic_loop.goal_gap import (
     GoalGapCondition as GoalGapCondition,
 )
-from fyralis.semantic_loop.goal_gap_admission import goal_gap_people
+from fyralis.semantic_loop.goal_gap_admission import goal_gap_people, has_current_gap_grounding
 from fyralis.semantic_loop.goal_graph import (
     GoalGraphError,
     GoalGraphSnapshot,
@@ -122,6 +154,20 @@ from fyralis.semantic_loop.goal_graph_store import (
     GoalGraphConflict,
     PostgresGoalGraphStore,
 )
+from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt, verify_goal_lookup_receipt
+from fyralis.semantic_loop.goal_next import (
+    GoalNextAction,
+    GoalNextAnswer,
+    GoalNextConditionCandidate,
+    GoalNextContext,
+    GoalNextDecisionAuthority,
+    GoalNextDecisionRequest,
+    GoalNextExecutionRef,
+    GoalNextGoal,
+    GoalNextGoalCandidate,
+    GoalNextQuestion,
+)
+from fyralis.semantic_loop.goal_next_admission import validate_goal_next
 from fyralis.semantic_loop.goal_outcomes import (
     GoalExpectationDraft,
     GoalFeedbackContext,
@@ -131,6 +177,30 @@ from fyralis.semantic_loop.goal_outcomes import (
     GoalOutcomeLayer,
     validate_goal_outcome,
 )
+from fyralis.semantic_loop.goal_reading import GOAL_READING_GUIDANCE
+from fyralis.semantic_loop.goal_review import (
+    GOAL_REVIEW_PROMPT,
+    GOAL_REVIEW_TOOL_LIMIT,
+    GOAL_REVIEW_VERSION,
+    GoalReviewModel,
+    GoalReviewOutput,
+    GoalReviewSession,
+)
+from fyralis.semantic_loop.goal_store import PostgresGoalStore
+from fyralis.semantic_loop.goals import (
+    GoalContext,
+    GoalDisposition,
+    GoalHandle,
+    GoalLookupCall,
+    GoalOperation,
+    GoalReceipt,
+    GoalRejection,
+    GoalSnapshot,
+    GoalStoreConflict,
+    GoalUpdateCall,
+    GoalVersion,
+    goal_digest,
+)
 from fyralis.semantic_loop.identity_review import (
     IDENTITY_REVIEW_PROMPT,
     IDENTITY_REVIEW_TOOL_LIMIT,
@@ -138,17 +208,28 @@ from fyralis.semantic_loop.identity_review import (
     IdentityReviewSession,
     IdentityReviewTask,
 )
+from fyralis.semantic_loop.inquiry_lookup import (
+    InquiryReviewRequired,
+    InvestigationLookupItem,
+    inquiry_review_coverage,
+    rank_open_inquiries,
+)
 from fyralis.semantic_loop.investigations import (
     InvestigationActivation,
     InvestigationCapacityExceeded,
     InvestigationDecisionEffect,
     InvestigationOpenEffect,
+    InvestigationReviewRequired,
     InvestigationStore,
     InvestigationStoreConflict,
     PostgresInvestigationStore,
     normalize_investigation_question,
 )
+from fyralis.semantic_loop.investigations import _inquiry_writers_visible as inquiry_writers_visible
 from fyralis.semantic_loop.learning import (
+    ActiveSynthesizedEntry,
+    LearningRunIndeterminate,
+    LearningStateEntryVersion,
     LearningTrajectory,
     PostgresLearningStateWriter,
 )
@@ -156,17 +237,39 @@ from fyralis.semantic_loop.learning_assessment import (
     LearningAssessedCase,
     LearningMeaningAssessment,
     LearningObservation,
+    LearningReadCoverage,
+    assess_learning_meaning,
+)
+from fyralis.semantic_loop.learning_goals import (
+    LearningGoalContext,
+    LearningGoalLead,
+    LearningGoalReader,
+    LearningRunInput,
+    learning_model_payload,
+)
+from fyralis.semantic_loop.learning_inquiry_repair import (
+    INQUIRY_BASIS_REPAIR_GUIDANCE,
+    prepare_inquiry_basis_repair,
+)
+from fyralis.semantic_loop.learning_inquiry_review import (
+    PUBLICATION_REVIEW_GUIDANCE,
+    LearningInquiryReviewRepair,
+    LearningPublicationReviewDecision,
+    apply_publication_review_decision,
 )
 from fyralis.semantic_loop.learning_reference_repair import (
     LearningReferenceRepair,
     LearningReferenceRepairOutput,
     apply_reference_repair,
+    prepare_reference_repair,
     reference_repair_schema,
+    unsupported_quote_feedback,
 )
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     CapabilityAssessment,
     ObjectLocalStateCloseDisposition,
+    ObjectLocalStateConflict,
     ObjectLocalStateEntryHandle,
     ObjectLocalStateEntryRecord,
     ObjectLocalStateFormationContext,
@@ -178,11 +281,23 @@ from fyralis.semantic_loop.object_states import (
     make_object_local_state_entry_mutation,
 )
 from fyralis.semantic_loop.object_states import _access_scope_digest as state_access_scope_digest
+from fyralis.semantic_loop.object_states import _question_state_tsquery as question_state_tsquery
+from fyralis.semantic_loop.payload import turn_request_digest
+from fyralis.semantic_loop.person_goals import (
+    PERSON_GOALS_PROMPT,
+    PERSON_GOALS_REVIEW_PROMPT,
+    PERSON_GOALS_VERSION,
+    PersonGoalCoverageReview,
+    PersonGoalSession,
+    PersonGoalUnderstanding,
+    person_goal_schema,
+)
 from fyralis.semantic_loop.postgres import PostgresRunJournal
 from fyralis.semantic_loop.prompts import (
     INLINE_SEARCH_GUIDANCE,
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    INQUIRY_SELECTION_GUIDANCE,
     OBJECT_STATE_MEANING_GUIDANCE,
     PROMPT_VERSION,
     PROTOCOL_VERSION,
@@ -190,7 +305,21 @@ from fyralis.semantic_loop.prompts import (
     STATE_ONLY_PROTOCOL_VERSION,
     compact_search_results,
 )
+from fyralis.semantic_loop.prompts import _repair_diagnostic_guidance as repair_diagnostic_guidance
+from fyralis.semantic_loop.question_intent import _raw_question as raw_question
+from fyralis.semantic_loop.question_intent import (
+    broader_state_requested,
+    comparison_question,
+    explicit_month_days,
+    first_person_question,
+    quotation_requested,
+    recent_company_question,
+    requires_originals,
+    source_references,
+    state_retrieval_question,
+)
 from fyralis.semantic_loop.runtime import (
+    PreparedIdentityContext,
     SemanticConversation,
     SemanticConversationTurn,
     SemanticLoop,
@@ -205,10 +334,12 @@ from fyralis.semantic_loop.scenarios import (
     ScenarioVersion,
 )
 from fyralis.semantic_loop.scientific_learning import (
+    CAPABILITY_NEED_GUIDANCE,
     LearningBudgetPaused,
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
     LearningFrontierEntry,
+    LearningHistoryReadReceipt,
     LearningHypothesisBatchOutput,
     LearningHypothesisBatchRequest,
     LearningHypothesisOutput,
@@ -226,12 +357,34 @@ from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningModel,
     ScientificLearningSeedOutcome,
     ScientificLearningSeedRequest,
+    incomplete_learning_reads,
+    learning_discovery_instructions,
+    learning_explanation_current,
+    learning_hypothesis_instructions,
+    learning_hypothesis_stage,
+    learning_publication_readiness,
+    learning_source_progress,
     render_learning_discovery_prompt,
     render_learning_hypothesis_batch_prompt,
     render_learning_hypothesis_prompt,
     validate_learning_assessment_references,
     validate_learning_hypothesis_batch_output,
+    validate_learning_hypothesis_stage,
 )
+from fyralis.semantic_loop.scientific_learning import _digest as scientific_learning_digest
+from fyralis.semantic_loop.scientific_learning import (
+    _learning_hypothesis_decisions as learning_hypothesis_decisions,
+)
+from fyralis.semantic_loop.state_change_review import (
+    StateChangeReview,
+    apply_draft_edits,
+    apply_path_replacements,
+    apply_replacements,
+    draft_edit_targets,
+    source_review_approval,
+    source_review_feedback,
+)
+from fyralis.semantic_loop.state_discovery import _vectors as validate_state_vectors
 from fyralis.semantic_loop.tools import (
     OBJECT_STATE_ENTRY_CONTRACT,
     InvestigateCall,
@@ -270,6 +423,7 @@ from fyralis.semantic_loop.types import (
     InvestigationEffectReceipt,
     InvestigationHandle,
     InvestigationSelection,
+    MessageInterpretation,
     NoChange,
     NoChangeCall,
     ObjectDossier,
@@ -281,6 +435,8 @@ from fyralis.semantic_loop.types import (
     ResolveInvestigationCall,
     RunCapability,
     RunMode,
+    SavedGoalContext,
+    SavedGoalRecord,
     SemanticCall,
     SemanticDisposition,
     SemanticExecutionConfig,
@@ -297,6 +453,7 @@ from fyralis.semantic_loop.types import (
     StateCoherenceFinding,
     TriggerAccounting,
     TriggerSemanticDisposition,
+    WorkflowControlBinding,
 )
 
 from .capabilities import (
@@ -320,26 +477,37 @@ from .capability_inquiries import (
     CapabilityRequestAssessment,
 )
 from .capability_store import PostgresCapabilityStore
+from .inquiry_view import CurrentInquiry
 
 __all__ = [
-    "GoalNextExecutionRef",
+    "CAPABILITY_GUIDANCE",
     "GOAL_READING_GUIDANCE",
+    "GOAL_REVIEW_PROMPT",
+    "GOAL_REVIEW_TOOL_LIMIT",
+    "GOAL_REVIEW_VERSION",
     "IDENTITY_REVIEW_PROMPT",
     "IDENTITY_REVIEW_TOOL_LIMIT",
     "INLINE_SEARCH_GUIDANCE",
     "INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION",
     "INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION",
     "INQUIRY_BASIS_REPAIR_GUIDANCE",
+    "INQUIRY_SELECTION_GUIDANCE",
     "MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE",
     "OBJECT_STATE_ENTRY_CONTRACT",
     "OBJECT_STATE_MEANING_GUIDANCE",
+    "PERSON_GOALS_PROMPT",
+    "PERSON_GOALS_REVIEW_PROMPT",
+    "PERSON_GOALS_VERSION",
     "PROMPT_VERSION",
     "PROTOCOL_VERSION",
+    "PUBLICATION_REVIEW_GUIDANCE",
     "STATE_ONLY_PROMPT_VERSION",
     "STATE_ONLY_PROTOCOL_VERSION",
     "Abstain",
     "AbstainCall",
+    "AcceptanceInput",
     "ActivatedInvestigation",
+    "ActiveSynthesizedEntry",
     "AdmissionContext",
     "AnswerCall",
     "AnswerOutcome",
@@ -354,13 +522,50 @@ __all__ = [
     "BeliefReconciliationOutput",
     "BeliefReconciliationRequest",
     "BoundMemoryRequest",
+    "CallbackCapability",
+    "CapabilityAcceptance",
     "CapabilityAssessment",
+    "CapabilityAuthoredPublication",
+    "CapabilityChange",
+    "CapabilityCommitment",
+    "CapabilityDefinition",
+    "CapabilityDeliveryReport",
+    "CapabilityEpisode",
+    "CapabilityGrounding",
+    "CapabilityHandoff",
     "CapabilityHumanQuestion",
     "CapabilityNeed",
+    "CapabilityOperationCommand",
+    "CapabilityPublication",
+    "CapabilityPublicationRejected",
+    "CapabilityQuestionRecipient",
+    "CapabilityRecord",
+    "CapabilityReference",
+    "CapabilityRequest",
     "CapabilityRequestAssessment",
+    "CapabilityRequestConflict",
+    "CapabilityRequestTerms",
+    "CapabilityReview",
+    "CapabilityStep",
+    "CapabilityUse",
+    "CapabilityView",
     "CitationAdmissionError",
+    "CommitmentInput",
     "ContinueInvestigationCall",
+    "CreateCapabilityRequest",
+    "CurrentInquiry",
     "DeadlineModel",
+    "Decision",
+    "DecisionConflict",
+    "DecisionOption",
+    "DecisionScope",
+    "DecisionStatus",
+    "DecisionVersion",
+    "Delegation",
+    "DelegationConflict",
+    "DelegationStatus",
+    "DelegationVersion",
+    "DeliveryReportInput",
     "DossierSourceGroup",
     "GoalAdoptionSelection",
     "GoalContext",
@@ -378,6 +583,16 @@ __all__ = [
     "GoalHandle",
     "GoalLookupCall",
     "GoalLookupReceipt",
+    "GoalNextAction",
+    "GoalNextAnswer",
+    "GoalNextConditionCandidate",
+    "GoalNextContext",
+    "GoalNextDecisionAuthority",
+    "GoalNextDecisionRequest",
+    "GoalNextExecutionRef",
+    "GoalNextGoal",
+    "GoalNextGoalCandidate",
+    "GoalNextQuestion",
     "GoalOperation",
     "GoalOutcomeAnswer",
     "GoalOutcomeContext",
@@ -386,6 +601,9 @@ __all__ = [
     "GoalRejection",
     "GoalRelation",
     "GoalRelationVersion",
+    "GoalReviewModel",
+    "GoalReviewOutput",
+    "GoalReviewSession",
     "GoalRoute",
     "GoalRouteVersion",
     "GoalSnapshot",
@@ -403,6 +621,7 @@ __all__ = [
     "InlineSearchQuestions",
     "InlineSearchResult",
     "InquiryReadReceipt",
+    "InquiryReviewRequired",
     "InvestigateCall",
     "InvestigationActivation",
     "InvestigationActivationRoute",
@@ -415,6 +634,7 @@ __all__ = [
     "InvestigationHandle",
     "InvestigationLookupModel",
     "InvestigationOpenEffect",
+    "InvestigationReviewRequired",
     "InvestigationSelection",
     "InvestigationStore",
     "InvestigationStoreConflict",
@@ -423,25 +643,41 @@ __all__ = [
     "IssuedProposition",
     "JointResponsePathError",
     "LearningAssessedCase",
+    "LearningBudgetPaused",
     "LearningDiscoveryOutput",
     "LearningDiscoveryRequest",
     "LearningFrontierEntry",
+    "LearningGoalContext",
+    "LearningGoalLead",
+    "LearningGoalReader",
+    "LearningHistoryReadReceipt",
     "LearningHypothesisBatchOutput",
     "LearningHypothesisBatchRequest",
     "LearningHypothesisOutput",
     "LearningHypothesisRequest",
+    "LearningInquiryReviewRepair",
     "LearningInvestigationContext",
     "LearningMeaningAssessment",
     "LearningObservation",
     "LearningOwnerCandidate",
     "LearningProposal",
+    "LearningPublicationReviewDecision",
+    "LearningReadCoverage",
     "LearningReferenceRepair",
     "LearningReferenceRepairOutput",
+    "LearningRunIndeterminate",
+    "LearningRunInput",
     "LearningSearchRound",
     "LearningSeedProposal",
+    "LearningSourcePage",
+    "LearningSourceUnavailable",
+    "LearningStateEntryVersion",
     "LearningTrajectory",
     "MemoryToolCall",
     "MemoryToolName",
+    "MessageInterpretation",
+    "NativeLearningPassOutcome",
+    "NativeLearningQuestion",
     "NoChange",
     "NoChangeCall",
     "ObjectDossier",
@@ -456,15 +692,22 @@ __all__ = [
     "ObjectLocalStateRecord",
     "ObjectLocalStateRevisionSupportMode",
     "PayloadRenderer",
+    "PersonGoalCoverageReview",
+    "PersonGoalSession",
+    "PersonGoalUnderstanding",
     "PostgresAuthorityBindingStore",
+    "PostgresCapabilityStore",
     "PostgresDecisionStore",
+    "PostgresDelegationStore",
     "PostgresGoalGraphStore",
     "PostgresGoalStore",
     "PostgresInvestigationStore",
     "PostgresLearningStateWriter",
     "PostgresObjectLocalStateStore",
     "PostgresRunJournal",
+    "PostgresScenarioStore",
     "PostgresScientificLearningLoop",
+    "PreparedIdentityContext",
     "PriorSearch",
     "PromptRenderer",
     "QuestionInputClosure",
@@ -481,12 +724,24 @@ __all__ = [
     "RememberCall",
     "RemovedBelief",
     "ReplaceCall",
+    "RequestAssessment",
     "ResolveInvestigationCall",
+    "ResourceWindow",
     "RetireCall",
     "ReviewedGoalDuplicate",
+    "Role",
     "RunCapability",
     "RunMode",
     "SameAsCall",
+    "SavedGoalContext",
+    "SavedGoalRecord",
+    "Scenario",
+    "ScenarioComparison",
+    "ScenarioConflict",
+    "ScenarioRouteChange",
+    "ScenarioRouteComparison",
+    "ScenarioStatus",
+    "ScenarioVersion",
     "ScientificLearningFrontierOutcome",
     "ScientificLearningFrontierRequest",
     "ScientificLearningModel",
@@ -528,201 +783,103 @@ __all__ = [
     "StateEntryKeep",
     "StateEntryRevision",
     "StateEntrySupport",
+    "ToolAllowanceExhausted",
     "TriggerAccounting",
     "TriggerSemanticDisposition",
     "TrustedAdmission",
     "UpdateObjectStateCall",
+    "WaitingOnUserItem",
     "admit_goal_declaration",
     "adopt_reviewed_goal_duplicates",
+    "apply_draft_edits",
+    "apply_path_replacements",
+    "apply_publication_review_decision",
     "apply_reference_repair",
+    "apply_replacements",
+    "assess_learning_meaning",
+    "assessment_transition",
     "authority_is_active",
+    "broader_state_requested",
+    "capability_model_schema",
     "citation_tokens",
     "compact_search_results",
+    "comparison_question",
     "compile_reconciliation",
+    "decision_scope",
+    "delegation_is_active",
+    "draft_edit_targets",
     "escape_reserved_citations",
+    "explicit_month_days",
+    "first_person_question",
     "goal_digest",
+    "goal_gap_people",
+    "has_current_gap_grounding",
+    "incomplete_learning_reads",
+    "inquiry_writers_visible",
     "learning_discovery_instructions",
+    "learning_explanation_current",
+    "learning_hypothesis_decisions",
     "learning_hypothesis_instructions",
+    "learning_hypothesis_stage",
+    "learning_model_payload",
+    "learning_publication_readiness",
+    "learning_source_progress",
     "make_object_local_state_entry_effect",
     "make_object_local_state_entry_mutation",
+    "new_request",
     "normalize_investigation_question",
     "parse_memory_tool_call",
+    "person_goal_schema",
     "prepare_inquiry_basis_repair",
     "prepare_reference_repair",
+    "quotation_requested",
+    "recent_company_question",
     "reconciliation_request",
     "reference_repair_schema",
     "reject_goal_gap",
     "render_learning_discovery_prompt",
     "render_learning_hypothesis_batch_prompt",
     "render_learning_hypothesis_prompt",
+    "repair_diagnostic_guidance",
+    "requires_originals",
+    "resolve_delivered_quote",
     "resolve_initial_state",
+    "resource_conflicts",
+    "scientific_learning_digest",
+    "source_references",
+    "source_review_approval",
+    "source_review_feedback",
     "state_access_scope_digest",
+    "state_retrieval_question",
     "strip_citations",
+    "supports_model_callback",
+    "transition",
+    "turn_request_digest",
     "unsupported_quote_feedback",
+    "validate_capability_need_result",
+    "validate_capability_review",
     "validate_goal_graph",
+    "validate_goal_next",
     "validate_goal_outcome",
     "validate_learning_assessment_references",
     "validate_learning_hypothesis_batch_output",
+    "validate_learning_hypothesis_stage",
+    "validate_state_vectors",
     "verify_goal_lookup_receipt",
+    "waiting_on_user"
 ]
 
-from fyralis.semantic_loop import question_review as question_review
-from fyralis.semantic_loop.belief_reconciliation import (
-    resolve_initial_state,
-)
-from fyralis.semantic_loop.goal_admission import admit_goal_declaration
-from fyralis.semantic_loop.goal_adoption import (
-    GoalAdoptionSelection,
-    ReviewedGoalDuplicate,
-    adopt_reviewed_goal_duplicates,
-)
-from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt, verify_goal_lookup_receipt
-from fyralis.semantic_loop.goal_next import (
-    GoalNextAction,
-    GoalNextAnswer,
-    GoalNextConditionCandidate,
-    GoalNextContext,
-    GoalNextDecisionAuthority,
-    GoalNextDecisionRequest,
-    GoalNextGoal,
-    GoalNextGoalCandidate,
-    GoalNextQuestion,
-)
-from fyralis.semantic_loop.goal_next_admission import validate_goal_next
-from fyralis.semantic_loop.goal_reading import GOAL_READING_GUIDANCE
-from fyralis.semantic_loop.goal_review import (
-    GOAL_REVIEW_PROMPT,
-    GOAL_REVIEW_TOOL_LIMIT,
-    GOAL_REVIEW_VERSION,
-    GoalReviewModel,
-    GoalReviewOutput,
-    GoalReviewSession,
-)
-from fyralis.semantic_loop.goal_store import PostgresGoalStore
-from fyralis.semantic_loop.goals import (
-    GoalContext,
-    GoalDisposition,
-    GoalHandle,
-    GoalLookupCall,
-    GoalOperation,
-    GoalReceipt,
-    GoalRejection,
-    GoalSnapshot,
-    GoalStoreConflict,
-    GoalUpdateCall,
-    GoalVersion,
-    goal_digest,
-)
-from fyralis.semantic_loop.learning_goals import (
-    LearningGoalContext,
-    LearningGoalLead,
-    LearningGoalReader,
-    LearningRunInput,
-    learning_model_payload,
-)
-from fyralis.semantic_loop.learning_inquiry_repair import (
-    INQUIRY_BASIS_REPAIR_GUIDANCE,
-    prepare_inquiry_basis_repair,
-)
-from fyralis.semantic_loop.learning_reference_repair import (
-    prepare_reference_repair,
-    unsupported_quote_feedback,
-)
 from fyralis.semantic_loop.object_states import (
-    ObjectLocalStateConflict,
+    ConnectionFactory,
 )
-from fyralis.semantic_loop.scientific_learning import (
-    learning_discovery_instructions,
-    learning_hypothesis_instructions,
-)
-from fyralis.semantic_loop.state_change_review import StateChangeReview
 
+__all__ += ['ConnectionFactory']
 __all__ += [
-    "CAPABILITY_GUIDANCE",
-    "GOAL_REVIEW_PROMPT",
-    "GOAL_REVIEW_TOOL_LIMIT",
-    "GOAL_REVIEW_VERSION",
-    "Decision",
-    "DecisionConflict",
-    "DecisionOption",
-    "DecisionScope",
-    "DecisionStatus",
-    "DecisionVersion",
-    "Delegation",
-    "DelegationConflict",
-    "DelegationStatus",
-    "DelegationVersion",
-    "GoalNextAction",
-    "GoalNextAnswer",
-    "GoalNextConditionCandidate",
-    "GoalNextContext",
-    "GoalNextDecisionAuthority",
-    "GoalNextDecisionRequest",
-    "GoalNextGoal",
-    "GoalNextGoalCandidate",
-    "GoalNextQuestion",
-    "GoalReviewModel",
-    "GoalReviewOutput",
-    "GoalReviewSession",
-    "PostgresDelegationStore",
-    "PostgresScenarioStore",
-    "Scenario",
-    "ScenarioComparison",
-    "ScenarioConflict",
-    "ScenarioRouteChange",
-    "ScenarioRouteComparison",
-    "ScenarioStatus",
-    "ScenarioVersion",
-    "WaitingOnUserItem",
-    "decision_scope",
-    "delegation_is_active",
-    "validate_goal_next",
-    "waiting_on_user",
+    "CAPABILITY_NEED_GUIDANCE",
+    "InvestigationLookupItem",
+    "WorkflowControlBinding",
+    "inquiry_review_coverage",
+    "question_state_tsquery",
+    "rank_open_inquiries",
+    "raw_question",
 ]
-
-
-__all__ += [
-    "CAPABILITY_GUIDANCE",
-    "LearningBudgetPaused",
-    "LearningGoalContext",
-    "LearningGoalLead",
-    "LearningGoalReader",
-    "LearningRunInput",
-    "NativeLearningPassOutcome",
-    "NativeLearningQuestion",
-    "learning_model_payload",
-]
-
-
-__all__ += ["goal_gap_people"]
-
-__all__ += [
-    "CAPABILITY_GUIDANCE",
-    "AcceptanceInput",
-    "CapabilityAcceptance",
-    "CapabilityChange",
-    "CapabilityCommitment",
-    "CapabilityDefinition",
-    "CapabilityDeliveryReport",
-    "CapabilityEpisode",
-    "CapabilityGrounding",
-    "CapabilityHandoff",
-    "CapabilityOperationCommand",
-    "CapabilityPublication",
-    "CapabilityRecord",
-    "CapabilityReference",
-    "CapabilityRequest",
-    "CapabilityRequestConflict",
-    "CapabilityRequestTerms",
-    "CapabilityReview",
-    "CapabilityStep",
-    "CapabilityUse",
-    "CapabilityView",
-    "CommitmentInput",
-    "CreateCapabilityRequest",
-    "DeliveryReportInput",
-    "PostgresCapabilityStore",
-    "ResourceWindow",
-]
-
-from fyralis.semantic_loop.goal_next import GoalNextExecutionRef

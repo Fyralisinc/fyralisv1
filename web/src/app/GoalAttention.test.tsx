@@ -45,9 +45,11 @@ describe("attention uses saved facts and leads to action", () => {
       .setup()
       .click(screen.getByRole("button", { name: "Show more requests (2)" }));
     expect(within(region).getAllByRole("article")).toHaveLength(5);
-    await waitFor(() => expect(
-      within(region).getAllByRole("button", { name: "Review decision →" })[3],
-    ).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        within(region).getAllByRole("button", { name: "Review decision →" })[3],
+      ).toHaveFocus(),
+    );
   });
   it("excludes old, mismatched, unassessed and closed checks from current attention", () => {
     const { goal, gap } = assessed();
@@ -107,7 +109,8 @@ describe("attention uses saved facts and leads to action", () => {
     await user.click(screen.getByRole("button", { name: "Blocked" }));
     const cards = within(screen.getByRole("region", { name: "Goal cards" }));
     expect(cards.getAllByRole("article")).toHaveLength(1);
-    expect(cards.getByText("Blocked · Legal approval")).toBeVisible();
+    expect(cards.getByText("Blocked", { exact: true })).toBeVisible();
+    expect(cards.getByText(focus.gap.text!)).toBeVisible();
     expect(new URLSearchParams(location.search).get("filter")).toBe("blocked");
     await user.click(
       cards.getByRole("button", {
@@ -146,9 +149,11 @@ describe("attention uses saved facts and leads to action", () => {
       );
     expect(retry).toHaveBeenCalledOnce();
     view.rerender(<PersonalGoalHome {...props} />);
-    await waitFor(() => expect(
-      screen.getByRole("region", { name: "Decisions requested from you" }),
-    ).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Decisions requested from you" }),
+      ).toHaveFocus(),
+    );
     expect(screen.getByText(fixtureWaiting[0].required_input)).toBeVisible();
     await userEvent
       .setup()

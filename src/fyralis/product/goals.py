@@ -12,27 +12,38 @@ from uuid import uuid4
 from psycopg import Connection
 from pydantic import Field, SecretStr, ValidationError
 
-from fyralis.answering import GoalNextDenied, GoalNextRun, gap_principal_digest
+from fyralis.answering import (
+    GroundedAnswer,
+    GoalNextDenied,
+    GoalNextRun,
+    PostgresGoalGapStore,
+    PostgresGoalNextStore,
+    QuestionRequest,
+    gap_principal_digest,
+)
 from fyralis.app import (
     AuthorityBindingHttpApp,
     DecisionHttpApp,
     DelegationHttpApp,
     GoalApiHttpApp,
+    GoalGapConditionRead,
     GoalGapDenied,
     GoalGapRead,
     GoalGraphHttpApp,
     GoalGraphService,
     GoalHostPolicy,
     GoalWithGap,
+    PersonGoalHttpApp,
     RuntimeApplication,
     ScenarioHttpApp,
+    next_inputs,
+    release_inputs,
+    unique_inputs,
 )
-from fyralis.app.goal_gaps import GoalGapConditionRead
-from fyralis.app.person_goal_http import PersonGoalHttpApp
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunHandle, RunId
-from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.artifacts import ProductArtifactHttpApp
+from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
 from fyralis.product.demonstrations import ProductDemonstrationHttpApp
@@ -44,6 +55,7 @@ from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
     GoalNextAction,
+    GoalNextAnswer,
     GoalNextGoal,
     GoalStoreConflict,
     GoalVersion,
@@ -52,6 +64,8 @@ from fyralis.semantic_loop import (
     PostgresGoalStore,
     PostgresInvestigationStore,
     PostgresObjectLocalStateStore,
+    SavedGoalContext,
+    SavedGoalRecord,
 )
 
 
@@ -289,6 +303,29 @@ class _GoalGaps(Protocol):
 
 class _GoalNext(Protocol):
     def read(self, principal: PrincipalContext, goal_id: str, run_id: str) -> GoalNextRun: ...
+
+
+def _saved_judgment_text(answer: GroundedAnswer) -> str:
+    """Keep the complete authorized decision alongside its explanatory prose."""
+    parts = [answer.rendered_text]
+    for name in ("goal_gap", "goal_next"):
+        judgment = getattr(answer, name)
+        if judgment is not None:
+            parts.append(f"Saved {name} (derived judgment): " + judgment.model_dump_json())
+    return "\n".join(parts)
+
+
+def _saved_next_summary(nxt: GoalNextAnswer) -> dict[str, Any]:
+    item = nxt.recommendation
+    if item is None:
+        text = ("No next step was recommended." if nxt.status == "no_next"
+                else "The saved context was insufficient to recommend a next step.")
+    else:
+        field = {"question": "question", "action": "statement", "goal": "desired_state"}[
+            item.type
+        ]
+        text = f"Saved next {item.type}: {getattr(item, field)}\n{item.rationale}"
+    return {"text": text, "factual": False, "citations": []}
 
 
 class ProductGoalService:
@@ -612,6 +649,82 @@ class ProductGoalService:
             ),
         )
 
+    def enrich_question(self, request: QuestionRequest) -> QuestionRequest:
+        """Freeze read-only saved judgments and all their inputs before ordinary Ask.
+
+        Current native readers authorize the full records; immutable receipt reads below
+        only flatten that same custody. Original citations seed bounded source delivery,
+        while uncited inputs remain mandatory authorization/replay dependencies.
+        """
+        if not (
+            request.config.product_question
+            and request.config.prompt_version.startswith("product-ask-v34-")
+            and request.goal_id is not None
+            # An explicit State choice is an existing exact-record read, not a
+            # request to synthesize over the saved Goal assessment.
+            and not request.state_candidate_version_ids
+        ):
+            return request
+        if request.goal_saved_context is not None:
+            if request.goal_saved_context.goal_id != request.goal_id:
+                raise GoalGapDenied("Saved context belongs to another selected Goal")
+            return request
+        current = self._gaps.get(
+            request.principal, request.goal_id, snapshot=request.snapshot,
+            publication_sequence=request.goal_publication_sequence, include_connections=False,
+        )
+        if not self._authorizer(request.principal, current.goal):
+            raise GoalGapDenied("Goal is inaccessible")
+        if (request.message_goal_version_id is not None
+                and request.message_goal_version_id != current.goal.version_id):
+            raise GoalGapDenied("Selected Goal version changed before reading its assessment")
+        records = []
+        dependencies = list(request.goal_feedback_inputs)
+        originals = list(request.context_evidence_ids)
+        gap = current.current_gap
+        if gap.answer is not None and gap.assessment_id is not None:
+            assessment = PostgresGoalGapStore(self._connect).get_assessment(
+                request.principal, gap.assessment_id
+            )
+            if (assessment is None or assessment.goal_id != request.goal_id
+                    or assessment.goal_version_id != current.goal.version_id
+                    or assessment.released.answer != gap.answer):
+                raise GoalGapDenied("Authorized saved assessment no longer matches its receipt")
+            records.append(SavedGoalRecord(
+                kind="assessment", record_id=gap.assessment_id, freshness=gap.freshness,
+                text=_saved_judgment_text(gap.answer),
+            ))
+            dependencies.extend(release_inputs(assessment.released))
+            originals.extend(c.evidence_id for s in gap.answer.segments for c in s.citations)
+            latest = self._latest_next(request.principal, request.goal_id, gap)
+            if (latest is not None and latest.answer is not None
+                    and latest.freshness != "unavailable"):
+                store = PostgresGoalNextStore(self._connect)
+                row = store.get(request.principal, run_id=latest.run_id)
+                result = None if row is None or row["released"] is None else store.released(row)
+                if (result is None or result.frozen.gap.goal_id != request.goal_id
+                        or result.frozen.command.expected_goal_version_id != current.goal.version_id
+                        or result.frozen.gap.assessment_id != gap.assessment_id
+                        or result.released.answer != latest.answer):
+                    raise GoalGapDenied("Authorized saved Next no longer matches its receipt")
+                records.append(SavedGoalRecord(
+                    kind="next", record_id=latest.run_id, freshness=latest.freshness,
+                    text=_saved_judgment_text(latest.answer),
+                ))
+                dependencies.extend(next_inputs(result))
+                originals.extend(c.evidence_id for s in latest.answer.segments for c in s.citations)
+        supplied = {record.kind for record in records}
+        kinds: tuple[Literal["assessment", "next"], ...] = ("assessment", "next")
+        return QuestionRequest.model_validate_json(request.model_copy(update={
+            "goal_saved_context": SavedGoalContext(
+                goal_id=current.goal.goal_id, goal_version_id=current.goal.version_id,
+                records=tuple(records),
+                not_supplied=tuple(kind for kind in kinds if kind not in supplied),
+            ),
+            "goal_feedback_inputs": unique_inputs(tuple(dependencies)),
+            "context_evidence_ids": tuple(dict.fromkeys(originals)),
+        }).model_dump_json())
+
     def ask_saved(
         self, principal: PrincipalContext, goal_id: str | None, kind: str
     ) -> dict[str, Any]:
@@ -709,12 +822,16 @@ class ProductGoalService:
                     "citations": [citations[evidence_id].model_dump(mode="json")
                                   for evidence_id in brief.evidence_ids],
                 }
+        if kind == "next" and answer is not None and answer.goal_next is not None:
+            summary = _saved_next_summary(answer.goal_next)
+            text = summary["text"] + "\n" + text
         return {
             **({"summary_segment": summary} if summary is not None else {}),
             "answer": text,
             "freshness": freshness,
             "coverage_statement": note if answer is None else answer.coverage_statement + "\n" + note,
             "segments": [
+                *([summary] if kind == "next" and summary is not None else []),
                 *(
                     [{"text": note, "factual": False, "citations": []}]
                     if answer is None
@@ -2608,11 +2725,24 @@ class ProductGoalApiHttpApp:
         policy: GoalHostPolicy,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
+        from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
+        self._settings = ProductRuntimeSettingsHttpApp(
+            runtime.runtime_settings, self._legacy.authenticate
+        )
         from fyralis.product.workflow_authoring import ProductWorkflowAuthoringHttpApp
         self._workflow_authoring = ProductWorkflowAuthoringHttpApp(runtime.workflow_authoring, authenticate=self._legacy.authenticate)
         self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
         installation = runtime.work_installation
-        self._work.context = installation.context if installation else None
+        self._work.context = (
+            (
+                lambda p: {
+                    **installation.context(p),
+                    "improvement_available": installation.improvement is not None,
+                }
+            )
+            if installation
+            else None
+        )
         self._work.improvement = installation.read_improvement if installation else None
         self._artifacts = ProductArtifactHttpApp(
             installation.artifacts if installation else None,
@@ -2681,6 +2811,7 @@ class ProductGoalApiHttpApp:
         from fyralis.product.conversation import ProductConversation
         self._ask = ProductAskHttpApp(
             runtime.answering,
+            question_config=(runtime.answering.product_config if runtime.runtime_settings else None),
             work=runtime.work,
             conversation=ProductConversation(
                 runtime.goal_clarifications,
@@ -2693,6 +2824,7 @@ class ProductGoalApiHttpApp:
                 ),
             ),
             record_reader=goal_service.ask_saved,
+            question_context_reader=goal_service.enrich_question,
             object_reader=runtime.objects,
             authenticate=self._legacy.authenticate,
             goal_reader=lambda principal, goal_id: goal_service.focus(
@@ -2724,6 +2856,9 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
+        if scope["type"] == "http" and path == "/runtime-settings":
+            await self._settings(scope, receive, send)
+            return
         if scope["type"] == "http" and len(parts) == 5 and parts[0] == "goals" and parts[2] == "next" and parts[4] == "work":
             await self._goal_work(scope, receive, send)
             return
@@ -2804,6 +2939,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         direct_local_access: bool = False,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
+        if runtime.runtime_settings is not None:
+            operations["runtime_settings"] = runtime.runtime_settings.permitted(policy.principal)
         if operation_availability is not None:
             operations = {
                 name: permitted and operation_availability.get(name, permitted)

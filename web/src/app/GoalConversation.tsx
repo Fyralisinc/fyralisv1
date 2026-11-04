@@ -1,5 +1,10 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState } from "react";
-import { ApiError, api, pendingAskRequest } from "../api/client";
+import {
+  ApiError,
+  api,
+  currentSessionVersion,
+  pendingAskRequest,
+} from "../api/client";
 import type { AskResponse, GapRead, GoalSummary } from "../model";
 import { ConversationReceipt } from "./ConversationReceipt";
 import { CitedAnswer } from "./CitedAnswer";
@@ -8,7 +13,7 @@ import { AnswerProgress } from "./AnswerProgress";
 import { useGoalDraft } from "./GoalDrafts";
 import { briefDate, goalTitle } from "./goalPresentation";
 import { questionWithContext, type ReadingContext } from "./readingContext";
-import { useAsk } from "./useProductData";
+import { fixture, useAsk } from "./useProductData";
 import "../design/goal-conversation.css";
 
 type Turn = {
@@ -69,12 +74,22 @@ export function GoalConversation({
   const input = useRef<HTMLTextAreaElement>(null);
   const recovered = useRef(false);
   const inFlight = useRef(false);
+  const historyRequest = useRef(0);
+  const [historyState, setHistoryState] = useState<
+    "unread" | "loading" | "ready" | "failed"
+  >(fixture() ? "ready" : "unread");
+  const [historyIds, setHistoryIds] = useState<string[]>([]);
+  const [historyCursor, setHistoryCursor] = useState<string | null>(null);
+  const [historyUnavailable, setHistoryUnavailable] = useState(false);
   const ask = useAsk(scope);
-  const busy = ask.isPending || turns.some((turn) => turn.pending);
+  const answerBusy = ask.isPending || turns.some((turn) => turn.pending);
+  const historyBusy = open && ["unread", "loading"].includes(historyState);
+  const busy = answerBusy || historyBusy;
   const historyVisible = gap?.freshness !== "unavailable";
-  const previous = historyVisible
-    ? turns.filter((turn) => turn.answer).slice(-2)
-    : [];
+  const previous =
+    historyVisible && historyState === "ready"
+      ? turns.filter((turn) => turn.answer).slice(-2)
+      : [];
   const context: ReadingContext = {
     text: conversationContext(
       previous,
@@ -89,6 +104,84 @@ export function GoalConversation({
     goalId: goal.goal_id,
     goalVersionId: goal.version_id,
   };
+  const readHistory = async (reset = false) => {
+    const request = ++historyRequest.current;
+    const session = currentSessionVersion();
+    const current = () =>
+      request === historyRequest.current && session === currentSessionVersion();
+    setHistoryState("loading");
+    if (reset) setTurns((all) => all.filter((turn) => !turn.answer));
+    try {
+      let ids = reset ? [] : historyIds;
+      let cursor = reset ? null : historyCursor;
+      if (reset || !ids.length) {
+        const page = await api.goalConversationHistory(
+          goal.goal_id,
+          goal.version_id,
+          cursor,
+        );
+        if (!current()) return;
+        ids = page.request_ids;
+        cursor = page.next_cursor;
+      }
+      // Discover IDs cheaply; authorize only a small visible page of full replies.
+      const selected = ids.slice(0, 8);
+      const replies = await Promise.allSettled(
+        selected.map((id) => api.resumeAsk(id, scope)),
+      );
+      if (!current()) return;
+      const restored: Turn[] = replies
+        .flatMap((reply) =>
+          reply.status === "fulfilled"
+            ? [
+                {
+                  id: reply.value.conversation_id,
+                  question: reply.value.query.split("\n\nReading context (")[0],
+                  answer: reply.value,
+                  pending: false,
+                },
+              ]
+            : [],
+        )
+        .reverse();
+      setTurns((all) => {
+        const known = new Set(
+          all.flatMap((turn) =>
+            turn.answer ? [turn.answer.conversation_id] : [],
+          ),
+        );
+        const pending = pendingAskRequest(scope);
+        return [
+          ...restored.filter(
+            (turn) =>
+              !known.has(turn.id) &&
+              !(turn.id === pending && all.some((item) => item.pending)),
+          ),
+          ...all,
+        ];
+      });
+      setHistoryIds(ids.slice(selected.length));
+      setHistoryCursor(cursor);
+      setHistoryUnavailable(
+        (previous) =>
+          (reset ? false : previous) ||
+          replies.some((reply) => reply.status === "rejected"),
+      );
+      setHistoryState("ready");
+    } catch {
+      if (current()) setHistoryState("failed");
+    }
+  };
+  useEffect(() => {
+    if (!open) {
+      if (historyState === "loading") setHistoryState("unread");
+      return;
+    }
+    if (historyState === "unread") void readHistory(true);
+    return () => {
+      historyRequest.current += 1;
+    };
+  }, [scope, open]);
   const limit = Math.max(1, 4000 - questionWithContext("", context).length);
   const send = async (question: string, resumeId?: string) => {
     if (
@@ -151,7 +244,14 @@ export function GoalConversation({
         );
         return index < 0
           ? [...all, completed]
-          : all.map((turn, i) => (i === index ? completed : turn));
+          : all.flatMap((turn, i) =>
+              i === index
+                ? [completed]
+                : turn.id === turnId ||
+                    turn.answer?.conversation_id === answer.conversation_id
+                  ? []
+                  : [turn],
+            );
       });
     } catch (error) {
       const message =
@@ -246,6 +346,39 @@ export function GoalConversation({
                 </p>
               )}
             </div>
+            {historyBusy && <p role="status">Reading saved conversation…</p>}
+            {historyState === "failed" && (
+              <div role="alert">
+                <p>
+                  Earlier replies couldn’t be loaded. Your new question is still
+                  available.
+                </p>
+                <button type="button" onClick={() => void readHistory(true)}>
+                  Retry saved conversation
+                </button>
+              </div>
+            )}
+            {historyUnavailable && (
+              <div className="brief-scope-note">
+                <p>Some earlier replies are not currently available.</p>
+                <button
+                  type="button"
+                  disabled={historyBusy}
+                  onClick={() => void readHistory(true)}
+                >
+                  Retry saved conversation
+                </button>
+              </div>
+            )}
+            {(historyIds.length > 0 || historyCursor) && (
+              <button
+                type="button"
+                disabled={historyBusy}
+                onClick={() => void readHistory()}
+              >
+                Load earlier replies
+              </button>
+            )}
             {turns.map((turn) => (
               <article
                 key={turn.id}
@@ -403,7 +536,7 @@ export function GoalConversation({
                   </p>
                 )}
                 <div className="goal-conversation-footer">
-                  {busy ? (
+                  {answerBusy ? (
                     <button
                       type="button"
                       onClick={() =>

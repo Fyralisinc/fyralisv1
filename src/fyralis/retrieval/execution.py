@@ -116,8 +116,8 @@ def execute_canonical_program(
 ) -> ProgramExecution:
     """Execute one trusted typed program; model text is always a SQL parameter."""
 
-    if not 1 <= max_candidates <= 100:
-        raise ValueError("program candidate limit must be between 1 and 100")
+    if not 1 <= max_candidates <= 200:
+        raise ValueError("program candidate limit must be between 1 and 200")
     if program.short_circuits:
         return ProgramExecution(program.program_id, program.pathway, ())
     if program.pathway == RetrievalPathway.VECTOR:
@@ -217,18 +217,23 @@ def _evidence_rows(
         "item.tenant_id = %s",
         "item.evidence_sequence <= %s",
         "item.access_compartments <@ %s::text[]",
-        "evidence.document_evidence_visible_at("
-        "item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s)",
     ]
     parameters: list[object] = [
-        str(tenant_id),
-        snapshot.evidence_cutoff_sequence,
-        sorted(principal.compartments),
-        str(principal.principal_id),
-        sorted(principal.compartments),
-        snapshot.document_catalog_version,
-        snapshot.document_entitlement_version,
+        str(tenant_id), snapshot.evidence_cutoff_sequence, sorted(principal.compartments),
     ]
+    if program.pathway != RetrievalPathway.LEXICAL:
+        where.append(
+            "CASE WHEN NOT EXISTS ("
+            "SELECT 1 FROM evidence.document_revision_sections AS document_section "
+            "WHERE document_section.tenant_id=item.tenant_id "
+            "AND document_section.evidence_id=item.evidence_id"
+            ") THEN true ELSE evidence.document_evidence_visible_at("
+            "item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s) END"
+        )
+        parameters.extend((
+            str(principal.principal_id), sorted(principal.compartments),
+            snapshot.document_catalog_version, snapshot.document_entitlement_version,
+        ))
     if program.pathway == RetrievalPathway.EXACT and exact:
         where.append("item.evidence_id = ANY(%s::text[])")
         parameters.append(list(exact))
@@ -281,10 +286,12 @@ def _evidence_rows(
             _lexical_evidence_rows(
                 cursor,
                 tenant_id,
+                principal,
                 snapshot,
                 where=where,
                 parameters=parameters,
                 lexical_query=lexical_query,
+                question=program.full_text,
                 focus_query=_lexical_focus_query(
                     program.full_text, has_time_constraint=bool(program.time_constraints)
                 ),
@@ -487,6 +494,7 @@ def _bounded_object_evidence_ids(
 def _lexical_evidence_rows(
     cursor: Any,
     tenant_id: TenantId,
+    principal: PrincipalContext,
     snapshot: RetrievalSnapshot,
     *,
     where: list[str],
@@ -494,55 +502,13 @@ def _lexical_evidence_rows(
     lexical_query: str,
     max_candidates: int,
     focus_query: str | None = None,
+    question: str = "",
 ) -> list[Any]:
     """Rank section content separately from one bounded document-title navigation hit."""
 
     cursor.execute(
         f"""
-        WITH content_matches AS MATERIALIZED (
-            SELECT item.*,
-                   parsed.query_document,
-                   ts_rank_cd(
-                       parsed.query_document,
-                       websearch_to_tsquery('simple', %s)
-                   ) AS lexical_rank
-            FROM evidence.items AS item
-            CROSS JOIN LATERAL (
-                -- Keep one parse per match for both ranking and term-frequency scoring.
-                SELECT to_tsvector('simple', item.content) AS query_document OFFSET 0
-            ) AS parsed
-            WHERE to_tsvector('simple', item.content)
-                  @@ websearch_to_tsquery('simple', %s)
-              AND {" AND ".join(where)}
-        ), query_terms AS (
-            SELECT plainto_tsquery('simple', term) AS term_query
-            FROM unnest(%s::text[]) AS term
-        ), term_frequencies AS MATERIALIZED (
-            SELECT terms.term_query, count(*) AS frequency
-            FROM query_terms AS terms
-            JOIN content_matches AS matches ON matches.query_document @@ terms.term_query
-            GROUP BY terms.term_query
-        ), document_items AS (
-            SELECT section.evidence_id,
-                   section.source_instance_id AS document_source_id,
-                   section.document_key,
-                   section.revision_key AS document_revision_key,
-                   section.ordinal AS document_section_ordinal
-            FROM evidence.document_heads AS head
-            JOIN evidence.document_revision_sections AS section
-              ON section.tenant_id = head.tenant_id
-             AND section.source_instance_id = head.source_instance_id
-             AND section.document_key = head.document_key
-             AND section.revision_key = head.current_revision_key
-            JOIN evidence.document_revisions AS revision
-              ON revision.tenant_id = section.tenant_id
-             AND revision.source_instance_id = section.source_instance_id
-             AND revision.document_key = section.document_key
-             AND revision.revision_key = section.revision_key
-            WHERE head.tenant_id = %s
-              AND head.is_active
-              AND head.catalog_version <= %s
-        ), title_documents AS MATERIALIZED (
+        WITH title_documents AS MATERIALIZED (
             SELECT section.evidence_id,
                    section.source_instance_id AS document_source_id,
                    section.document_key,
@@ -568,6 +534,108 @@ def _lexical_evidence_rows(
               AND head.catalog_version <= %s
               AND to_tsvector('simple', revision.title)
                   @@ websearch_to_tsquery('simple', %s)
+        ), unfiltered_content_matches AS MATERIALIZED (
+            SELECT item.tenant_id,item.evidence_id,item.evidence_sequence,item.source_instance_id,
+                   item.source_item_key,item.revision_key,
+                   item.content_search_document AS query_document
+            FROM evidence.items AS item
+            WHERE item.content_search_document
+                  @@ websearch_to_tsquery('simple', %s)
+              AND {" AND ".join(where)}
+        ), candidate_document_keys AS MATERIALIZED (
+            SELECT DISTINCT section.source_instance_id,section.document_key
+            FROM evidence.document_revision_sections section
+            JOIN (
+                SELECT evidence_id FROM unfiltered_content_matches
+                UNION SELECT evidence_id FROM title_documents
+            ) candidate ON candidate.evidence_id=section.evidence_id
+            WHERE section.tenant_id=%s
+        ), document_heads_at_cutoff AS MATERIALIZED (
+            SELECT DISTINCT ON (source_instance_id,document_key)
+                   tenant_id,source_instance_id,document_key,revision_key,is_active
+            FROM evidence.document_head_transitions
+            WHERE tenant_id=%s AND catalog_version<=%s
+              AND (source_instance_id,document_key) IN (
+                  SELECT source_instance_id,document_key FROM candidate_document_keys
+              )
+            ORDER BY source_instance_id,document_key,catalog_version DESC
+        ), visible_document_heads AS MATERIALIZED (
+            -- Same policy as document_evidence_visible_at, evaluated per document.
+            -- Its native equivalence and function-body tripwire must move together.
+            SELECT head.* FROM document_heads_at_cutoff head
+            JOIN LATERAL (
+                SELECT entitlement.* FROM evidence.document_entitlement_transitions entitlement
+                WHERE entitlement.tenant_id=head.tenant_id
+                  AND entitlement.source_instance_id=head.source_instance_id
+                  AND entitlement.document_key=head.document_key
+                  AND entitlement.entitlement_version<=%s
+                ORDER BY entitlement.entitlement_version DESC LIMIT 1
+            ) entitlement ON true
+            WHERE head.is_active AND entitlement.is_active AND (
+                entitlement.tenant_visible OR EXISTS (
+                    SELECT 1 FROM evidence.document_entitlement_acl_entries acl
+                    WHERE acl.tenant_id=entitlement.tenant_id
+                      AND acl.source_instance_id=entitlement.source_instance_id
+                      AND acl.document_key=entitlement.document_key
+                      AND acl.entitlement_version=entitlement.entitlement_version
+                      AND ((acl.entry_kind='principal' AND acl.entry_value=%s)
+                        OR (acl.entry_kind='group' AND acl.entry_value=ANY(%s::text[])))
+                )
+            )
+        ), visible_document_evidence AS MATERIALIZED (
+            SELECT DISTINCT section.evidence_id FROM visible_document_heads head
+            JOIN evidence.document_revision_sections section
+              ON section.tenant_id=head.tenant_id
+             AND section.source_instance_id=head.source_instance_id
+             AND section.document_key=head.document_key
+             AND section.revision_key=head.revision_key
+        ), content_matches AS MATERIALIZED (
+            SELECT item.*,ts_rank_cd(
+                item.query_document,websearch_to_tsquery('simple', %s)
+            ) AS lexical_rank
+            FROM unfiltered_content_matches item
+            WHERE CASE WHEN NOT EXISTS (
+                SELECT 1 FROM evidence.document_revision_sections document_section
+                WHERE document_section.tenant_id=item.tenant_id
+                  AND document_section.evidence_id=item.evidence_id
+            ) THEN true ELSE EXISTS (
+                SELECT 1 FROM visible_document_evidence visible
+                WHERE visible.evidence_id=item.evidence_id
+            ) END
+        ), query_terms AS (
+            SELECT plainto_tsquery('simple', term) AS term_query
+            FROM unnest(%s::text[]) AS term
+        ), term_frequencies AS MATERIALIZED (
+            SELECT terms.term_query, count(*) AS frequency
+            FROM query_terms AS terms
+            JOIN content_matches AS matches ON matches.query_document @@ terms.term_query
+            GROUP BY terms.term_query
+        ), document_items AS (
+            SELECT section.evidence_id,
+                   section.source_instance_id AS document_source_id,
+                   section.document_key,
+                   section.revision_key AS document_revision_key,
+                   section.ordinal AS document_section_ordinal,
+                   (position(
+                       ' ' || btrim(regexp_replace(
+                           lower(revision.title), '[^[:alnum:]]+', ' ', 'g'
+                       )) || ' '
+                       IN %s
+                   ) > 0) AS named_document
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revision_sections AS section
+              ON section.tenant_id = head.tenant_id
+             AND section.source_instance_id = head.source_instance_id
+             AND section.document_key = head.document_key
+             AND section.revision_key = head.current_revision_key
+            JOIN evidence.document_revisions AS revision
+              ON revision.tenant_id = section.tenant_id
+             AND revision.source_instance_id = section.source_instance_id
+             AND revision.document_key = section.document_key
+             AND revision.revision_key = section.revision_key
+            WHERE head.tenant_id = %s
+              AND head.is_active
+              AND head.catalog_version <= %s
         ), content_candidates AS (
             SELECT item.evidence_id,
                    item.evidence_sequence,
@@ -579,7 +647,8 @@ def _lexical_evidence_rows(
                    document.document_revision_key,
                    document.document_section_ordinal,
                    item.lexical_rank,
-                   item.query_document
+                   item.query_document,
+                   CASE WHEN document.named_document THEN 3 ELSE 2 END AS match_priority
             FROM content_matches AS item
             LEFT JOIN document_items AS document
               ON document.evidence_id = item.evidence_id
@@ -619,6 +688,14 @@ def _lexical_evidence_rows(
             JOIN title_documents AS document
               ON document.evidence_id = item.evidence_id
             WHERE {" AND ".join(where)}
+              AND (CASE WHEN NOT EXISTS (
+                SELECT 1 FROM evidence.document_revision_sections document_section
+                WHERE document_section.tenant_id=item.tenant_id
+                  AND document_section.evidence_id=item.evidence_id
+            ) THEN true ELSE EXISTS (
+                SELECT 1 FROM visible_document_evidence visible
+                WHERE visible.evidence_id=item.evidence_id
+            ) END)
               AND NOT EXISTS (
                   SELECT 1
                   FROM content_candidates AS content
@@ -636,7 +713,7 @@ def _lexical_evidence_rows(
                    candidate.query_document,
                    'document_section_match'::text AS document_match_kind,
                    candidate.document_match_count,
-                   2 AS match_priority
+                   candidate.match_priority
             FROM ranked_content AS candidate
             WHERE candidate.document_key IS NULL
                OR candidate.document_rank <= %s
@@ -674,16 +751,17 @@ def _lexical_evidence_rows(
         LIMIT %s
         """,
         (
+            lexical_query, str(tenant_id), snapshot.document_catalog_version, lexical_query,
+            lexical_query, *parameters,
+            str(tenant_id),
+            str(tenant_id), snapshot.document_catalog_version,
+            snapshot.document_entitlement_version,
+            str(principal.principal_id), sorted(principal.compartments),
             lexical_query,
-            lexical_query,
-            *parameters,
             re.findall(r'"([^"]+)"', focus_query or lexical_query),
+            " " + " ".join(_LEXICAL_TOKEN.findall(question.casefold())) + " ",
             str(tenant_id),
             snapshot.document_catalog_version,
-            lexical_query,
-            str(tenant_id),
-            snapshot.document_catalog_version,
-            lexical_query,
             *parameters,
             MAX_LEXICAL_SECTIONS_PER_DOCUMENT,
             max_candidates,

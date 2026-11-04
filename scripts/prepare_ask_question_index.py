@@ -8,8 +8,8 @@ from pathlib import Path
 import psycopg
 
 from fyralis.answering.question_index import QuestionIndex
+from fyralis.app.embedding_receipts import EmbeddingReceipts
 from fyralis.foundation import PrincipalContext, PrincipalId, RunId, TenantId
-from fyralis.providers.embedding_receipts import EmbeddingReceipts
 from fyralis.providers.openai_embeddings import OpenAIEmbeddingTransport
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import PostgresObjectLocalStateStore

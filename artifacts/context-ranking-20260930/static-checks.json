@@ -1,8 +1,0 @@
-{
-  "ruff": "passed",
-  "mypy_changed_source_files": 10,
-  "mypy": "passed",
-  "architecture": "passed",
-  "contracts": "passed",
-  "scope": "Focused source and architecture checks; not a whole-repository or live Alpen qualification"
-}

@@ -142,6 +142,9 @@ class GapReview:
                 routing_observations=(routing,),
             ).model_dump(mode="json"),
         }
+        effect["request_assessment"].pop("capability")
+        if q.current().capability_writes:
+            effect.pop("capability_review")
         output, issues = decode_learning_effect({"result": effect}, q.current())
         assert not issues, issues
         receipt = q.submit(output)

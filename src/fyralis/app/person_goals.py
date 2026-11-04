@@ -13,16 +13,14 @@ from psycopg.types.json import Jsonb
 from fyralis.app.person_goal_material import PersonGoalMaterial
 from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, SystemClock
 from fyralis.semantic_loop import (
-    GoalVersion,
-    goal_digest,
-)
-from fyralis.semantic_loop.object_states import _access_scope_digest
-from fyralis.semantic_loop.person_goals import (
     PERSON_GOALS_VERSION,
+    GoalVersion,
     PersonGoalCoverageReview,
     PersonGoalSession,
     PersonGoalUnderstanding,
+    goal_digest,
 )
+from fyralis.semantic_loop import state_access_scope_digest as _access_scope_digest
 
 
 class PersonGoalModel(Protocol):

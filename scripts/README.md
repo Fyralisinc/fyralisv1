@@ -73,6 +73,7 @@ consumers. They are absent from the runtime wheel and everyday Make targets.
 | `run_conditional_scope_full_diagnostic.py` | Explicit qualification / research | Run every frozen conditional-scope request without an early semantic stop. |
 | `run_consequential_search_live_assay.py` | Explicit qualification / research | Prove one real reconciliation Search round followed by finalization. |
 | `run_correction_followthrough.py` | Explicit qualification / research | Bounded native-correction continuation from the immutable story B5 checkpoint. |
+| `qualify_assimilation_fail_fast.py` | Explicit qualification / research | Run bounded small-company native assimilation with source adjudication and provider-forbidden cold replay. |
 | `run_current.py` | Current operation | Inspect or execute the supported shared-assimilation and independent-Learning paths. |
 | `run_delta_first_persistence_diagnostic.py` | Explicit qualification / research | Test whether delta-first framing restores narrow writes without production mutation. |
 | `run_dependency_live_embeddings.py` | Explicit qualification / research | Live dependency lifecycle probes with real State embeddings and immutable receipts. |

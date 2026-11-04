@@ -35,8 +35,10 @@ def clarifications(connection_factory):
                     )
                 source = next(
                     item
-                    for result in turn.search_results
-                    for item in result.results.visible_evidence
+                    for page in (
+                        turn.context, *(result.results for result in turn.search_results)
+                    )
+                    for item in page.visible_evidence
                     if case.marker in item.content
                 )
                 details = None

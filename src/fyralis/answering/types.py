@@ -1,7 +1,5 @@
 from typing import Annotated
 
-from fyralis.semantic_loop.types import MessageInterpretation
-
 from pydantic import Field, model_validator
 
 from fyralis.foundation import (
@@ -25,8 +23,11 @@ from fyralis.semantic_loop import (
     GoalOutcomeContext,
     GoalVersion,
     LearningRunInput,
+    MessageInterpretation,
     QuestionInputClosure,
+    SavedGoalContext,
     SemanticExecutionConfig,
+    WorkflowControlBinding,
 )
 
 NonEmpty = Annotated[str, Field(min_length=1)]
@@ -70,9 +71,20 @@ class QuestionRequest(Contract):
     goal_feedback_context: GoalFeedbackContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
+    goal_saved_context: SavedGoalContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
     message_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Product Ask resolves this operational reference through the native Work reader.
+    message_work_id: str | None = Field(
+        default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
+    )
+    message_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
+    message_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
     message_goal_version_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     tenant_id: TenantId
     question_run_id: RunId
@@ -91,8 +103,25 @@ class QuestionRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
-        if self.user_message is not None and (not self.config.product_question or self.config.goal_gap
-                or self.goal_next_context is not None or self.goal_outcome_context is not None):
+        if self.goal_saved_context is not None and (
+            not self.config.product_question
+            or self.config.goal_gap
+            or self.goal_next_context is not None
+            or self.goal_outcome_context is not None
+            or self.goal_id != self.goal_saved_context.goal_id
+            or (
+                self.message_goal_version_id is not None
+                and self.message_goal_version_id != self.goal_saved_context.goal_version_id
+            )
+        ):
+            raise ValueError("Saved assessment context requires its selected Goal Product Question")
+        if (self.goal_saved_context is not None and self.goal_saved_context.records
+                and not self.goal_feedback_inputs):
+            raise ValueError("Saved Goal records require their complete input dependencies")
+        if self.user_message is not None and (
+            not self.config.product_question or self.config.goal_gap
+            or self.goal_next_context is not None or self.goal_outcome_context is not None
+        ):
             raise ValueError("Conversational interpretation requires a plain Product Question")
         if self.goal_outcome_context is not None and (
             self.goal_next_context is not None or self.config.goal_gap
@@ -135,7 +164,9 @@ class ReleasedAnswerSegment(Contract):
 
 
 class GroundedAnswer(Contract):
-    message_interpretation: MessageInterpretation | None = Field(default=None, exclude_if=lambda v: v is None)
+    message_interpretation: MessageInterpretation | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     answer_origin: str | None = Field(default=None, exclude_if=lambda v: v is None)
     matched_question: str | None = Field(default=None, exclude_if=lambda v: v is None)
     state_entry_version_id: str | None = Field(default=None, exclude_if=lambda v: v is None)

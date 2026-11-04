@@ -19,6 +19,7 @@ from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.investigations import normalize_investigation_question
 from fyralis.semantic_loop.scientific_learning import LearningBudgetPaused
 from tests.semantic_loop.test_learning_inquiry_review import ReviewModel
+from tests.support.learning_authored_replay import current_authored_arguments
 from tests.support.semantic_loop_learning_reference_repair import restart
 from tests.support.semantic_loop_native_learning_effect import native_effect
 from tests.support.semantic_loop_object_states import _start_run
@@ -287,6 +288,7 @@ def test_actual_mcp_wrong_reuse_is_corrected_without_manual_coverage_copying(
     discovery = None
     sessions = 0
     completed_native_drivers = []
+    prepared_questions = {}
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         nonlocal sessions
@@ -308,18 +310,19 @@ def test_actual_mcp_wrong_reuse_is_corrected_without_manual_coverage_copying(
                 await session.initialize()
                 selected = await session.call_tool(
                     "select_learning_questions",
-                    {
+                    current_authored_arguments("select_learning_questions", {
                         "result": handles.issue(
                             model.discover_learning(discovery).model_dump(mode="json")
                         ),
-                    },
+                    }),
                 )
                 ids = selected.structured_content["seed_ids"]
                 unrelated = ""
                 for index, seed_id in enumerate(ids):
                     if index:
                         await session.call_tool("prepare_learning_question", {"seed_id": seed_id})
-                    _, context = loop._load_learning_conversation(request, seed_id)
+                    canonical_seed_id = tuple(prepared_questions)[index]
+                    _, context = loop._load_learning_conversation(request, canonical_seed_id)
                     output = model.test_learning_hypothesis(context)
                     await session.call_tool(
                         "finish_learning_explanation",
@@ -341,7 +344,7 @@ def test_actual_mcp_wrong_reuse_is_corrected_without_manual_coverage_copying(
                             assert conn.execute(
                                 "SELECT response_json FROM semantic_runs.attempts "
                                 "WHERE semantic_run_id=%s",
-                                (seed_id,),
+                                (canonical_seed_id,),
                             ).fetchone() == (None,)
                         lookup = await session.call_tool(
                             "lookup_investigations",
@@ -369,7 +372,7 @@ def test_actual_mcp_wrong_reuse_is_corrected_without_manual_coverage_copying(
                     assert result.structured_content["status"] == "accepted", result
                     if not index:
                         saved_outcome = loop._prepare_native_question(
-                            request.model_copy(update={"seed_id": seed_id})
+                            request.model_copy(update={"seed_id": canonical_seed_id})
                         )
                         # Use the saved original context for additional canonical fixture entries.
                         first = SimpleNamespace(
@@ -390,7 +393,13 @@ def test_actual_mcp_wrong_reuse_is_corrected_without_manual_coverage_copying(
     def drive(req, select, prepare):
         nonlocal discovery
         discovery = req
-        return provider.run_learning_pass_with_tools(req, select, prepare)
+
+        def prepare_selected(canonical_seed_id):
+            question = prepare(canonical_seed_id)
+            prepared_questions[canonical_seed_id] = question
+            return question
+
+        return provider.run_learning_pass_with_tools(req, select, prepare_selected)
 
     model.run_learning_pass_with_tools = drive
     result = loop.run_pass_with_tools(frontier, request)

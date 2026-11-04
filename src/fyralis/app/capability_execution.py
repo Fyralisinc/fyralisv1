@@ -8,21 +8,21 @@ from psycopg import Connection
 from pydantic import Field, model_validator
 
 from fyralis.app.demonstrations import DemonstrationBasis
-from fyralis.execution.preparation_validation import PreparationSchemaValidation, validate_preparation
 from fyralis.execution import (
     BoundStep,
     CapabilityBindingRef,
-    LiteralValue,
+    PreparationSchemaValidation,
     PreparationTemplate,
     QualifiedStep,
-    SlotValue,
     WorkFrame,
     WorkInput,
     WorkRequest,
     WorkService,
     bound_step_key,
+    validate_preparation,
 )
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
+from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import (
     CapabilityReference,
     CapabilityView,
@@ -125,10 +125,8 @@ class CapabilityExecutionService:
                 if current
                 else self._version(principal, reference)
             )
-            if (
-                view.record.version != reference.version
-                or view.record.status != "active"
-                or (current and view.needs_review)
+            if view.record.version != reference.version or (
+                current and (view.record.status != "active" or view.needs_review)
             ):
                 raise PermissionError("The exact composed capability requires current review")
             for step in view.record.definition.steps:
@@ -229,26 +227,25 @@ class CapabilityExecutionService:
             else self._version(principal, binding.capability)
         )
         if (
-            view.record.status != "active"
-            or (current and view.needs_review)
-            or view.record.version != binding.capability.version
-        ):
+            current and (view.record.status != "active" or view.needs_review)
+        ) or view.record.version != binding.capability.version:
             raise PermissionError("Reassess the capability before execution")
-        steps = {step.key for step in view.record.definition.steps}
-        available = {
-            tool.tool: tool
-            for tool in self.tools.discover(
-                principal, refs=frozenset(item.tool for item in binding.step_tools)
-            )
-        }
-        if any(
-            item.tool not in available
-            or (binding.preparation is None and item.step_key not in steps)
-            for item in binding.step_tools
-        ):
-            raise ValueError(
-                "Bind existing capability steps to currently available exact tool versions"
-            )
+        if current:
+            steps = {step.key for step in view.record.definition.steps}
+            available = {
+                tool.tool: tool
+                for tool in self.tools.discover(
+                    principal, refs=frozenset(item.tool for item in binding.step_tools)
+                )
+            }
+            if any(
+                item.tool not in available
+                or (binding.preparation is None and item.step_key not in steps)
+                for item in binding.step_tools
+            ):
+                raise ValueError(
+                    "Bind existing capability steps to currently available exact tool versions"
+                )
         for evidence_id in binding.demonstrations:
             self.read_demonstration(principal, evidence_id)
         if binding.demonstration_bases:
@@ -265,7 +262,10 @@ class CapabilityExecutionService:
                 )
             ):
                 raise PermissionError("A demonstration correction requires execution review")
-        if binding.preparation is not None:
+        # The exact stored binding/template was validated at publication. Historical
+        # custody rechecks its source authority, not whether its tools can run now.
+        # Current execution still validates installed schemas and all live grants.
+        if current and binding.preparation is not None:
             self._validate_preparation(principal, binding, current=current, available=available)
 
     def publish(
@@ -294,6 +294,7 @@ class CapabilityExecutionService:
             binding.capability.version,
         )
         with self.connect() as conn:
+            ObjectPublicationFence.acquire(conn, principal.tenant_id, shared=True)
             conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (repr(key),))
             prior = conn.execute(
                 "SELECT binding_version,payload_json,retired FROM "
@@ -309,6 +310,15 @@ class CapabilityExecutionService:
                 return binding
             if binding.version != (prior[0] + 1 if prior else 1):
                 raise ValueError("Publish the next binding version")
+            capability = self.capabilities.get(
+                self.capability_reader(principal), binding.capability, review=False
+            ).record
+            ObjectPublicationFence.check(
+                conn,
+                principal.tenant_id,
+                [binding.model_dump(mode="json"), capability.model_dump(mode="json")],
+                ValueError,
+            )
             conn.execute(
                 "INSERT INTO tool_execution.capability_bindings "
                 "(tenant_id,principal_id,capability_id,capability_version,"
@@ -350,7 +360,7 @@ class CapabilityExecutionService:
                     version,
                 ),
             ).fetchone()
-        if row is None or row[1]:
+        if row is None or (current and row[1]):
             raise PermissionError("Execution binding is unavailable or retired")
         binding = CapabilityExecutionBinding.model_validate_json(row[0])
         self._validate(principal, binding, current=current)

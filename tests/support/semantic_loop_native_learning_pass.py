@@ -33,3 +33,10 @@ class PassModel(ScientificModel):
             question.submit(output)
         if self.stop == "tail":
             raise RuntimeError("lost provider tail")
+        if self.stop == "ack_tail":
+            from fyralis.providers.codex_transport import CodexCliProtocolError
+
+            raise CodexCliProtocolError(
+                "Adapter lost its final in-memory acknowledgement",
+                failure_category="protocol_learning_pass_unacknowledged",
+            )

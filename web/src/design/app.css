@@ -84,6 +84,12 @@
   color: var(--muted);
   box-shadow: 0 1px 1px #22382e08;
 }
+.ask-top.active,
+.top-actions .updates-entry.active,
+.account-menu button[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .top-actions {
   justify-content: flex-end;
 }
@@ -1034,4 +1040,34 @@
     flex-direction: column;
     gap: 6px;
   }
+}
+
+/* Keep the current job/decision readable; supporting mechanics remain secondary. */
+.eyebrow { color: var(--muted); font-size: 11px; }
+.mobile-workspace-actions, .mobile-more-label { display: none; }
+.goal-work-overview { margin: 20px 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.goal-work-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.goal-work-heading h3 { margin: 0; font-size: 16px; }
+.goal-work-heading button, .goal-work-separate { background: transparent; border: 0; color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.goal-work-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.goal-work-choices button { text-align: left; font-size: 12px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.goal-work-choices button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.goal-work-open { margin: 12px 8px 4px 0; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); background: var(--surface); font-size: 13px; }
+@media (max-width: 700px) {
+  .app-shell > .topbar { display: grid; grid-template-columns: minmax(100px, 1fr) auto; grid-template-areas: "brand actions" "nav nav"; padding: 8px 12px; gap: 4px 8px; min-height: 0; height: auto; }
+  .topbar > .brand { grid-area: brand; gap: 7px; }
+  .topbar .brand-mark { width: 28px; height: 28px; font-size: 20px; }
+  .topbar .brand > strong { font-size: 17px; }
+  .topbar .company-name, .topbar .brand > .brief-scope-note { display: none; }
+  .topbar > .home-nav { grid-area: nav; width: 100%; justify-content: flex-start; gap: 4px; }
+  .topbar .home-nav button { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+  .topbar > .top-actions { grid-area: actions; flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }
+  .topbar .top-actions > .updates-entry, .topbar .top-actions > .drafts-entry { display: none; }
+  .topbar .top-actions > button, .topbar .account-menu summary { min-height: 40px; display: inline-flex; align-items: center; font-size: 12px; padding: 6px 3px; }
+  .topbar .account-label { display: none; }
+  .topbar .mobile-more-label { display: inline; }
+  .topbar .mobile-workspace-actions { display: grid; gap: 4px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .topbar .account-menu > div { max-width: calc(100vw - 24px); right: 0; }
+  .goal-work-overview { padding: 14px; }
+  .goal-work-heading { align-items: flex-start; }
 }

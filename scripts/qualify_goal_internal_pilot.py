@@ -42,8 +42,14 @@ def campaign_budget(prior_usage=None):
         raw = prior_usage.read_bytes()
         saved = json.loads(raw)
         defaults = asdict(ConversationUsage())
-        if not isinstance(saved, dict) or set(saved) != set(defaults):
+        old_fields = set(defaults) - {
+            "reported_input_calls", "in_flight_calls", "unknown_input_calls"
+        }
+        if not isinstance(saved, dict) or set(saved) not in (old_fields, set(defaults)):
             raise ValueError("Prior usage must contain the exact measured counter fields")
+        # Preserve the old wire/readable totals; omitted invocation coverage defaults
+        # remain unproven and ConversationBudget refuses dispatch rather than inferring 0.
+        saved = {**defaults, **saved}
         for name, default in defaults.items():
             value = saved[name]
             if value is None and default is None:

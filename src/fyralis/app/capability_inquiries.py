@@ -13,24 +13,22 @@ from fyralis.app.human_goal_evidence import append_human_report
 from fyralis.evidence import EvidenceCommandConflict, EvidenceLedger
 from fyralis.foundation import Clock, Contract, EvidenceId, PrincipalContext, RunId, SystemClock
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
-from fyralis.semantic_loop.capabilities import CapabilityReference
-from fyralis.semantic_loop.capability_inquiries import (
+from fyralis.semantic_loop import (
     CapabilityHumanQuestion,
     CapabilityNeed,
+    CapabilityReference,
     CapabilityRequestAssessment,
-)
-from fyralis.semantic_loop.errors import SemanticRunConflict
-from fyralis.semantic_loop.learning import LearningRunIndeterminate
-from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryRequest,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
+    LearningRunIndeterminate,
     NativeLearningPassOutcome,
     PostgresScientificLearningLoop,
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
-    _digest,
+    SemanticRunConflict,
 )
+from fyralis.semantic_loop import scientific_learning_digest as _digest
 
 if TYPE_CHECKING:
     from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
@@ -114,7 +112,8 @@ class CapabilityInquiryService:
             raise PermissionError("Capability disclosure requires the same authorized access scope")
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT p.context FROM semantic_runs.capability_versions v JOIN "
+                "SELECT p.context,p.conversation_prefix FROM "
+                "semantic_runs.capability_versions v JOIN "
                 "semantic_runs.capability_publications p "
                 "USING(tenant_id,scope_digest,publication_id) "
                 "WHERE v.tenant_id=%s AND v.scope_digest=%s AND v.capability_id=%s AND "
@@ -129,7 +128,7 @@ class CapabilityInquiryService:
             raise PermissionError("Capability publication is absent")
         context = LearningHypothesisRequest.model_validate_json(json.dumps(row[0]))
         try:
-            self._authorize_disclosure(recipient, origin, context)
+            self._authorize_disclosure(recipient, origin, context, conversation_prefix=row[1])
         except SemanticRunConflict as error:
             raise PermissionError("Capability original input is inaccessible") from error
 
@@ -196,15 +195,19 @@ class CapabilityInquiryService:
             raise PermissionError("Capability review origin is absent or inaccessible")
         return self._requests(origin, run, discovery.capability_need, discovery.capability_snapshot)
 
+    @staticmethod
+    def _review_run_id(principal: PrincipalContext, command_id: str) -> RunId:
+        return RunId(
+            "capability-review:"
+            + _digest([str(principal.tenant_id), str(principal.principal_id), command_id])[:32]
+        )
+
     def review(
         self, principal: PrincipalContext, need: CapabilityNeed, command_id: str
     ) -> CapabilityInquiryReview:
         if not command_id.strip():
             raise ValueError("Review command must not be blank")
-        run = RunId(
-            "capability-review:"
-            + _digest([str(principal.tenant_id), str(principal.principal_id), command_id])[:32]
-        )
+        run = self._review_run_id(principal, command_id)
         saved = self._saved_requests(principal, run)
         if saved is None:
             snapshot = self._retrieval.freeze_snapshot(principal.tenant_id, principal, run)
@@ -292,6 +295,8 @@ class CapabilityInquiryService:
         recipient: PrincipalContext,
         origin: PrincipalContext,
         context: LearningHypothesisRequest,
+        *,
+        conversation_prefix: dict[str, Any] | None = None,
     ) -> None:
         """Authorize the complete immutable input for a named human, without sharing a writer.
 
@@ -300,6 +305,8 @@ class CapabilityInquiryService:
         """
         with self._loop.capabilities.authorization_boundary():
             payloads = [context.model_dump(mode="json")]
+            if conversation_prefix is not None:
+                payloads.append(conversation_prefix)
             states: set[str] = set()
             evidence: set[str] = set()
             objects: set[str] = set()
@@ -351,7 +358,7 @@ class CapabilityInquiryService:
                             payloads.extend(publication)
                     goal_context = value.get("goal_context")
                     if goal_context is not None:
-                        from fyralis.semantic_loop.learning_goals import LearningGoalContext
+                        from fyralis.semantic_loop import LearningGoalContext
 
                         if self._loop._goal_reader is None:
                             raise PermissionError("Question Goal context reader is absent")
@@ -377,7 +384,7 @@ class CapabilityInquiryService:
                 references(payloads.pop())
             from psycopg.rows import dict_row
 
-            from fyralis.semantic_loop.investigations import _inquiry_writers_visible
+            from fyralis.semantic_loop import inquiry_writers_visible as _inquiry_writers_visible
 
             snapshot = self._retrieval.freeze_snapshot(
                 recipient.tenant_id, recipient, RunId("capability-question-disclosure")
@@ -590,10 +597,26 @@ class CapabilityInquiryService:
                     "Native answer intake did not complete; no reassessment dispatched"
                 )
         assert context.capability_need is not None
-        need = context.capability_need.model_copy(
-            update={
-                "resume_investigation_id": attrs["investigation_id"],
-                "answer_evidence_id": evidence_id,
-            }
-        )
-        return self.review(principal, need, "answer:" + str(evidence_id))
+        command = "answer:" + str(evidence_id)
+        prior = self._saved_requests(principal, self._review_run_id(principal, command))
+        if prior is not None:
+            # The answer may itself have resolved the inquiry. Replay the originally frozen
+            # decision rather than changing a saved command when that inquiry progresses.
+            need = prior[0].capability_need
+            assert need is not None
+        else:
+            with self._connect() as connection:
+                inquiry = connection.execute(
+                    "SELECT status FROM semantic_runs.investigations "
+                    "WHERE tenant_id=%s AND investigation_id=%s",
+                    (str(principal.tenant_id), attrs["investigation_id"]),
+                ).fetchone()
+            need = context.capability_need.model_copy(
+                update={
+                    "resume_investigation_id": attrs["investigation_id"]
+                    if inquiry and inquiry[0] == "open"
+                    else None,
+                    "answer_evidence_id": evidence_id,
+                }
+            )
+        return self.review(principal, need, command)

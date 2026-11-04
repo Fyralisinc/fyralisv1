@@ -3,8 +3,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from fyralis.app.compose import RuntimeApplication
-    from fyralis.app.goal_host import GoalHostPolicy
+    from fyralis.app import GoalHostPolicy, RuntimeApplication
 
 
 def product_availability(

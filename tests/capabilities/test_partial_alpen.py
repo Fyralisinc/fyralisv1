@@ -27,7 +27,6 @@ from fyralis.semantic_loop.scientific_learning import (
     render_learning_discovery_prompt,
 )
 from scripts.run_capability_autonomy_alpen import Trial, deny, save
-from tests.support.semantic_loop_native_learning_effect import capability_review
 
 PACKET = Path(__file__).parent / "fixtures/alpen-discovery-packet.json"
 INCIDENT = "olstev_a82463fed10ac2261bb126135dad104d"
@@ -303,14 +302,17 @@ class PartialModel:
                 "No equivalent issued inquiry covers this specific "
                 "unknown handoff trace; partial descriptive programs do not answer it."
             )
-        # Native decoder gives actionable feedback, then accepts the corrected original effect.
-        output, issues = decode_learning_effect({"result": effect}, context)
-        assert output is None and issues[0]["path"] == "/result/capability_review"
-        assert "independently" in issues[0]["message"]
-        save(self.directory / "missing-review-feedback.json", issues)
-        effect["capability_review"] = capability_review(context).model_dump(mode="json")
+        # Committed publications are receipt truth owned by the host. The author
+        # supplies the research effect once, without redeclaring the exact writes.
         output, issues = decode_learning_effect({"result": effect}, context)
         assert not issues, issues
+        assert output.capability_review.disposition == "published"
+        assert output.capability_review.capabilities == context.capability_writes
+        assert "capability_review" not in effect
+        save(
+            self.directory / "host-bound-review.json",
+            output.capability_review.model_dump(mode="json"),
+        )
         save(self.directory / "effect.json", effect)
         receipt = q.submit(output)
         assert receipt["status"] == "accepted", receipt

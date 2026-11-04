@@ -32,7 +32,7 @@ def test_known_unread_observation_is_read_before_one_case_policy_reassessment():
         "decision": "learned_belief",
         "reason": "Propose an outcome comparison using this recorded release.",
         "assessment": scientific_assessment.model_dump(
-            mode="json", exclude={"contribution_explanation"}
+            mode="json", exclude={"contribution_explanation", "claim_change"}
         ),
         "proposal": {
             "text": "The reviewed release waited longer for its outcome.",

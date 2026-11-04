@@ -75,9 +75,11 @@ class CompanyWorkPreparation:
         references: NativeSlotResolver,
         reference_authorized: Callable[[PrincipalContext, GroundedReference], bool],
         gap_recipe: PreparationRecipe | None = None,
+        new_work_limits: tuple[int, int] | None = None,
     ):
         self.execution, self.host_authority = execution, authority
         self.gap_recipe = gap_recipe
+        self.new_work_limits = new_work_limits
         self.workflow_authoring: WorkflowTrialReader | None = None
         self.origins: dict[
             str, Callable[[PrincipalContext, PreparationCommand], PreparationOrigin]
@@ -86,6 +88,7 @@ class CompanyWorkPreparation:
         self.admission = GroundedWorkAdmission(connect)
         self.builder = ParameterizedWorkPreparer(
             self.admission,
+            new_work_limits=self.new_work_limits,
             recipe=self.recipe,
             authority=self.authority,
             resolve_reference=references,

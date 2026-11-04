@@ -1,4 +1,5 @@
 import { WorkHub } from "./WorkHub";
+import { RuntimeSettingsDialog } from "./RuntimeSettings";
 import { CapabilityRequests } from "./CapabilityRequests";
 import { DecisionRequests } from "./DecisionRequests";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +12,7 @@ import type {
   GoalFocus,
   GoalSummary,
   ScenarioVersion,
+  WorkFrame,
 } from "../model";
 import { useUI } from "../state/ui";
 import {
@@ -182,6 +184,7 @@ function ProductApp() {
   const unsavedDrafts = useUnsavedGoalDrafts();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [showDrafts, setShowDrafts] = useState(false);
+  const [showRuntimeSettings, setShowRuntimeSettings] = useState(false);
   const signOutRef = useRef<HTMLDivElement>(null);
   useDialogFocus(signOutRef, confirmSignOut, () => setConfirmSignOut(false));
   const identity = useRef<{
@@ -264,6 +267,22 @@ function ProductApp() {
   const transitionDelegation = useTransitionDelegation();
   const ask = useAsk();
   const [earlierAnswers, setEarlierAnswers] = useState<AskResponse[]>([]);
+  const [resumeWorkflow, setResumeWorkflow] = useState<{
+    workflowId: string;
+    conversationId: string;
+    request?: number;
+  }>();
+  const workflowResumeSequence = useRef(0);
+  const isResumingWorkflow = (answer: AskResponse) =>
+    resumeWorkflow?.conversationId === answer.conversation_id &&
+    resumeWorkflow.workflowId ===
+      answer.message_receipt?.workflow?.authoring_id;
+  const workflowResumeHandled = (request: number) =>
+    setResumeWorkflow((current) =>
+      current?.request === request
+        ? { ...current, request: undefined }
+        : current,
+    );
   const deniedAnswer =
     ask.error instanceof ApiError && [401, 403, 404].includes(ask.error.status);
   const displayedAnswer =
@@ -290,7 +309,24 @@ function ProductApp() {
     ask.mutate(
       { question: "", resumeId },
       {
-        onSuccess: () => {
+        onSuccess: (answer) => {
+          // Only the native request's selected identity restores Work context. An answer
+          // may attach newly created work without having been a question about that work.
+          if (answer.message_work_id) {
+            const workId = answer.message_work_id;
+            setAskWorkId(workId);
+            setAskScopeOverride(null);
+            setIncomingReading({
+              scope: `work:${workId}`,
+              context: {
+                workId,
+                label: "Selected work",
+                text: `Selected work reference: ${workId}. Resolve its current native record before answering.`,
+              },
+              initialQuestion: "",
+            });
+            useUI.getState().selectWork(workId);
+          }
           deferReply.current = true;
           setExploringAnswer(true);
         },
@@ -316,12 +352,44 @@ function ProductApp() {
   const setGoalPinned = useSetGoalPinned();
   const logout = useLogout();
   const [askScopeOverride, setAskScopeOverride] = useState<string | null>();
+  const [askWorkId, setAskWorkId] = useState<string>();
+  const [workVisited, setWorkVisited] = useState(ui.section === "work");
+  useEffect(() => {
+    if (ui.section === "work") setWorkVisited(true);
+  }, [ui.section]);
   const askGoalId =
     askScopeOverride === undefined
       ? ui.selectedGoalId
       : (askScopeOverride ?? undefined);
-  const questionScope = askGoalId ? `goal:${askGoalId}` : "company";
+  const questionScope = askWorkId
+    ? `work:${askWorkId}`
+    : askGoalId
+      ? `goal:${askGoalId}`
+      : "company";
+  const openWork = (id: string) => {
+    deferReply.current = true;
+    setExploringAnswer(true);
+    ui.setAskOpen(false);
+    ui.selectWork(id);
+    ui.setSection("work");
+  };
+  const openMainView = (section: "home" | "goals" | "work" | "requests") => {
+    // Explicit navigation has an effect even when the underlying section is unchanged.
+    deferReply.current = true;
+    setExploringAnswer(true);
+    ui.setAskOpen(false);
+    ui.setSection(section);
+  };
   const openDefaultAsk = () => {
+    if (ui.section === "work" && ui.selectedWorkId && !ui.utility) {
+      openReadingAsk({
+        workId: ui.selectedWorkId,
+        label: "Selected work",
+        text: `Selected work reference: ${ui.selectedWorkId}. Resolve its current native record before answering.`,
+      });
+      return;
+    }
+    setAskWorkId(undefined);
     setAskScopeOverride(ui.utility === "notifications" ? null : undefined);
     if (ui.utility === "notifications") ui.setUtility(undefined);
     ui.setAskOpen(true);
@@ -336,11 +404,14 @@ function ProductApp() {
     "",
     (value) => Boolean(value.trim()),
     (value) => ({
-      title: askGoalId
-        ? `Ask · ${goalTitle(goalsForDraft.current.find((g) => g.goal_id === askGoalId) ?? ({ desired_state: "this goal" } as GoalSummary))}`
-        : "Ask · your company",
+      title: askWorkId
+        ? "Ask · selected work"
+        : askGoalId
+          ? `Ask · ${goalTitle(goalsForDraft.current.find((g) => g.goal_id === askGoalId) ?? ({ desired_state: "this goal" } as GoalSummary))}`
+          : "Ask · your company",
       resume: "ask" as const,
       goalId: askGoalId,
+      workId: askWorkId,
       content: value,
     }),
   );
@@ -372,7 +443,12 @@ function ProductApp() {
     setIncomingReading(undefined);
   }, [incomingReading, questionScope]);
   const openReadingAsk = (context: ReadingContext, initialQuestion = "") => {
-    const scope = context.goalId ? `goal:${context.goalId}` : "company";
+    const scope = context.workId
+      ? `work:${context.workId}`
+      : context.goalId
+        ? `goal:${context.goalId}`
+        : "company";
+    setAskWorkId(context.workId);
     setIncomingReading({ scope, context, initialQuestion });
     setAskScopeOverride(context.goalId ?? null);
     ui.setAskOpen(true);
@@ -464,9 +540,10 @@ function ProductApp() {
       focusedAnswerRef.current !== ask.data.conversation_id
     ) {
       focusedAnswerRef.current = ask.data.conversation_id;
-      requestAnimationFrame(() =>
-        answerRef.current?.focus({ preventScroll: true }),
-      );
+      if (!resumeWorkflow?.request)
+        requestAnimationFrame(() =>
+          answerRef.current?.focus({ preventScroll: true }),
+        );
     }
   }, [ask.data?.conversation_id, ui.askOpen]);
   useLayoutEffect(() => {
@@ -529,6 +606,12 @@ function ProductApp() {
       if (event.defaultPrevented) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        // A visible modal keeps its writing and keyboard layer. Its own explicit Ask
+        // handoff can carry the right source/context without opening a hidden composer.
+        if (
+          document.activeElement?.closest('[role="dialog"][aria-modal="true"]')
+        )
+          return;
         openDefaultAsk();
       } else if (event.key === "Escape") {
         if (sourceId) setSourceId(undefined);
@@ -731,6 +814,7 @@ function ProductApp() {
             label: "Conversation so far",
             goalId: askGoalId,
             goalVersionId: composerGoal?.version_id,
+            workId: readingContext?.workId,
           }
         : readingContext;
     const questionLimit = Math.max(
@@ -812,9 +896,11 @@ function ProductApp() {
         )}
         <span>✦</span>
         <p className="ask-scope">
-          {askGoalId
-            ? `Asking about: ${composerGoal ? goalTitle(composerGoal) : "this goal"}`
-            : "Asking about: your company"}
+          {askWorkId
+            ? "Asking about: this work"
+            : askGoalId
+              ? `Asking about: ${composerGoal ? goalTitle(composerGoal) : "this goal"}`
+              : "Asking about: your company"}
         </p>
         {ask.data && exploringAnswer && (
           <div className="ask-ready" role="status">
@@ -957,64 +1043,71 @@ function ProductApp() {
           <span className="brand-mark">F</span>
           <strong>Fyralis</strong>
           <span className="company-name">{companyName}</span>
-          {!writes && !session.data?.operations?.capability_requests && !session.data?.operations?.work && (
-            <small className="brief-scope-note">
-              Saved view · changes unavailable
-            </small>
-          )}
+          {!writes &&
+            !session.data?.operations?.capability_requests &&
+            !session.data?.operations?.work && (
+              <small className="brief-scope-note">
+                Saved view · changes unavailable
+              </small>
+            )}
         </div>
         <nav className="home-nav" aria-label="Main views" ref={mainNavRef}>
           <button
-            className={ui.section === "home" ? "active" : ""}
-            onClick={() => {
-              if (!exploringAnswer && !savedAskRequest()) ask.reset();
-              ui.setSection("home");
-            }}
+            className={
+              ui.section === "home" && !ui.utility && !showingAnswer
+                ? "active"
+                : ""
+            }
+            onClick={() => openMainView("home")}
           >
             Home
           </button>
           <button
-            className={ui.section === "goals" ? "active" : ""}
-            onClick={() => {
-              if (!exploringAnswer && !savedAskRequest()) ask.reset();
-              ui.setSection("goals");
-            }}
+            className={
+              ui.section === "goals" && !ui.utility && !showingAnswer
+                ? "active"
+                : ""
+            }
+            onClick={() => openMainView("goals")}
           >
             Company goals
           </button>
           {session.data?.operations?.work && (
             <button
-              className={ui.section === "work" ? "active" : ""}
-              onClick={() => {
-                deferReply.current = true;
-                setExploringAnswer(true);
-                ui.setAskOpen(false);
-                ui.setSection("work");
-              }}
+              className={
+                ui.section === "work" && !ui.utility && !showingAnswer
+                  ? "active"
+                  : ""
+              }
+              onClick={() => openMainView("work")}
             >
               Work
             </button>
           )}
           {session.data?.operations?.capability_requests && (
             <button
-              className={ui.section === "requests" ? "active" : ""}
-              onClick={() => {
-                deferReply.current = true;
-                setExploringAnswer(true);
-                ui.setAskOpen(false);
-                ui.setSection("requests");
-              }}
+              className={
+                ui.section === "requests" && !ui.utility && !showingAnswer
+                  ? "active"
+                  : ""
+              }
+              onClick={() => openMainView("requests")}
             >
               Requests
             </button>
           )}
         </nav>
-        <button className="ask-top" onClick={openDefaultAsk}>
+        <button
+          className={`ask-top${showingAnswer || ui.askOpen ? " active" : ""}`}
+          onClick={openDefaultAsk}
+        >
           ⌕{" "}
           <span>
-            {ui.selectedGoalId && ui.utility !== "notifications"
-              ? "Ask about this goal…"
-              : "Ask about your company…"}
+            {ui.section === "work" && ui.selectedWorkId && !ui.utility
+              ? "Ask about this work…"
+              : ui.selectedGoalId && ui.utility !== "notifications"
+                ? "Ask about this goal…"
+                : "Ask about your company…"}
           </span>
           <kbd>⌘ K</kbd>
         </button>
@@ -1023,9 +1116,11 @@ function ProductApp() {
             className="ask-mobile"
             onClick={openDefaultAsk}
             aria-label={
-              ui.selectedGoalId && ui.utility !== "notifications"
-                ? "Ask about this goal"
-                : "Ask about your company"
+              ui.section === "work" && ui.selectedWorkId && !ui.utility
+                ? "Ask about this work"
+                : ui.selectedGoalId && ui.utility !== "notifications"
+                  ? "Ask about this goal"
+                  : "Ask about your company"
             }
           >
             Ask
@@ -1048,7 +1143,8 @@ function ProductApp() {
             )}
           </button>
           <button
-            className="updates-entry"
+            className={`updates-entry${ui.utility === "notifications" ? " active" : ""}`}
+            aria-current={ui.utility === "notifications" ? "page" : undefined}
             onClick={() => ui.setUtility("notifications")}
           >
             Company updates
@@ -1062,9 +1158,42 @@ function ProductApp() {
             </button>
           )}
           <details className="account-menu">
-            <summary>Account</summary>
+            <summary>
+              <span className="account-label">Account</span>
+              <span className="mobile-more-label">More</span>
+            </summary>
             <div>
+              <div
+                className="mobile-workspace-actions"
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("button"))
+                    (
+                      event.currentTarget.closest(
+                        "details",
+                      ) as HTMLDetailsElement
+                    ).open = false;
+                }}
+              >
+                <button
+                  aria-current={
+                    ui.utility === "notifications" ? "page" : undefined
+                  }
+                  onClick={() => ui.setUtility("notifications")}
+                >
+                  Company updates
+                </button>
+                {unsavedDrafts && (
+                  <button onClick={() => setShowDrafts(true)}>
+                    Unsent writing
+                  </button>
+                )}
+              </div>
               <small>{displayPersonName ?? "Your session"}</small>
+              {session.data?.operations?.runtime_settings === true && (
+                <button onClick={() => setShowRuntimeSettings(true)}>
+                  Pilot settings
+                </button>
+              )}
               <button
                 className="sign-out-entry"
                 onClick={() =>
@@ -1083,15 +1212,46 @@ function ProductApp() {
           </details>
         </div>
       </header>
+      {session.data?.operations?.runtime_settings === true && (
+        <RuntimeSettingsDialog
+          key={session.data.actor_object_id ?? "operator"}
+          open={showRuntimeSettings}
+          onClose={() => setShowRuntimeSettings(false)}
+        />
+      )}
       {showDrafts && (
         <DraftRecovery
           onClose={() => setShowDrafts(false)}
           onOpenGoal={(id) => ui.selectGoal(id)}
+          onResumeWork={openWork}
+          onResumeWorkflow={(draft) => {
+            if (!draft.workflowId || !draft.conversationId) return;
+            setResumeWorkflow({
+              workflowId: draft.workflowId,
+              conversationId: draft.conversationId,
+              request: ++workflowResumeSequence.current,
+            });
+            ui.setAskOpen(false);
+            ui.setUtility(undefined);
+            const present = [displayedAnswer, ...earlierAnswers].some(
+              (answer) =>
+                answer?.conversation_id === draft.conversationId &&
+                answer?.message_receipt?.workflow?.authoring_id ===
+                  draft.workflowId,
+            );
+            if (present) setExploringAnswer(false);
+            else if (draft.conversationId)
+              ask.mutate(
+                { question: "", resumeId: draft.conversationId },
+                { onSuccess: () => setExploringAnswer(false) },
+              );
+          }}
           onResumeConversation={(draft) => {
             if (draft.resume === "goal-conversation" && draft.goalId)
               ui.selectGoal(draft.goalId);
             else {
               setAskScopeOverride(draft.goalId ?? null);
+              setAskWorkId(draft.workId);
               ui.setAskOpen(true);
             }
           }}
@@ -1236,19 +1396,32 @@ function ProductApp() {
           </button>
         </section>
       )}
-      {ui.section === "work" && session.data?.operations?.work && (
-        <div
-          className={`home-surface ${showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
-        >
-          <WorkHub
-            key={session.data.actor_object_id ?? "signedout"}
-            onAsk={() => {
-              setAskScopeOverride(null);
-              ui.setAskOpen(true);
-            }}
-          />
-        </div>
-      )}
+      {(ui.section === "work" || workVisited) &&
+        session.data?.operations?.work && (
+          <div
+            className={`home-surface ${ui.section !== "work" || ui.inspectorOpen || showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+          >
+            <WorkHub
+              key={session.data.actor_object_id ?? "signedout"}
+              selectedWorkId={ui.selectedWorkId}
+              onSelectWork={(id) => ui.selectWork(id || undefined)}
+              onAsk={(work?: WorkFrame) => {
+                if (work)
+                  openReadingAsk({
+                    workId: work.request.command_id,
+                    goalId: work.request.goal_id ?? undefined,
+                    label: "Selected work",
+                    text: `Work reference: ${work.request.command_id}\nRequested outcome: ${work.request.outcome}\nRead the current native job before answering or proposing an action.`,
+                  });
+                else {
+                  setAskWorkId(undefined);
+                  setAskScopeOverride(null);
+                  ui.setAskOpen(true);
+                }
+              }}
+            />
+          </div>
+        )}
       {ui.section === "requests" &&
         session.data?.operations?.capability_requests && (
           <CapabilityRequests
@@ -1431,6 +1604,7 @@ function ProductApp() {
                 onOpenEvidence={setSourceId}
                 onOpenDecision={ui.openDecision}
                 onOpenGoal={ui.selectGoal}
+                onOpenWork={openWork}
                 onRetry={() => {
                   const goalId = selected.goal_id;
                   const panel = inspectorRef.current;
@@ -1739,7 +1913,14 @@ function ProductApp() {
               onClick={dismissAnswer}
               aria-label="Back from Ask result"
             >
-              ← {selected ? goalTitle(selected) : "Your Goals"}
+              ←{" "}
+              {ui.section === "work"
+                ? "Work"
+                : selected
+                  ? goalTitle(selected)
+                  : ui.section === "home"
+                    ? "Home"
+                    : "Company goals"}
             </button>
             <small className="eyebrow">Asking</small>
             {earlierAnswers
@@ -1748,11 +1929,16 @@ function ProductApp() {
                   answer.conversation_id !== displayedAnswer.conversation_id,
               )
               .map((answer) => (
-                <article
+                <details
                   className="ask-earlier-turn"
                   key={answer.conversation_id}
+                  open={isResumingWorkflow(answer) ? true : undefined}
+                  onToggle={(event) => {
+                    if (!event.currentTarget.open && isResumingWorkflow(answer))
+                      setResumeWorkflow(undefined);
+                  }}
                 >
-                  <h3>{answer.query}</h3>
+                  <summary>{answer.query}</summary>
                   <CitedAnswer
                     segments={answer.segments}
                     summary={answer.summary_segment}
@@ -1761,11 +1947,17 @@ function ProductApp() {
                   />
                   <ConversationReceipt
                     answer={answer}
+                    workflowResumeRequest={
+                      isResumingWorkflow(answer)
+                        ? resumeWorkflow?.request
+                        : undefined
+                    }
+                    onWorkflowResumeHandled={workflowResumeHandled}
                     showActions={false}
                     onOpenEvidence={setSourceId}
                     onRefresh={() => void focus.refetch()}
                   />
-                </article>
+                </details>
               ))}
             <h2>{displayedAnswer.query}</h2>
             {displayedAnswer.goal_id &&
@@ -1785,8 +1977,32 @@ function ProductApp() {
                   →
                 </button>
               )}
+            {displayedAnswer.message_receipt?.workflow && (
+              <ConversationReceipt
+                answer={displayedAnswer}
+                workflowResumeRequest={
+                  isResumingWorkflow(displayedAnswer)
+                    ? resumeWorkflow?.request
+                    : undefined
+                }
+                onWorkflowResumeHandled={workflowResumeHandled}
+                goal={askGoal}
+                gap={focus.data?.gap}
+                onOpenEvidence={setSourceId}
+                onRefresh={() => void focus.refetch()}
+                showNavigation={false}
+              />
+            )}
             {displayedAnswer.answer && (
               <div className="query-answer">
+                {displayedAnswer.message_work_id &&
+                  ask.variables?.resumeId ===
+                    displayedAnswer.conversation_id && (
+                    <p className="answer-coverage">
+                      Saved answer based on records at the time of this
+                      question. Current work progress is shown below.
+                    </p>
+                  )}
                 {displayedAnswer.matched_question && (
                   <p className="answer-coverage">
                     Stored answer to: {displayedAnswer.matched_question}
@@ -1919,14 +2135,16 @@ function ProductApp() {
                 Open {askGoal ? goalTitle(askGoal) : "goal"} →
               </button>
             )}
-            <ConversationReceipt
-              answer={displayedAnswer}
-              goal={askGoal}
-              gap={focus.data?.gap}
-              onOpenEvidence={setSourceId}
-              onRefresh={() => void focus.refetch()}
-              showNavigation={false}
-            />
+            {!displayedAnswer.message_receipt?.workflow && (
+              <ConversationReceipt
+                answer={displayedAnswer}
+                goal={askGoal}
+                gap={focus.data?.gap}
+                onOpenEvidence={setSourceId}
+                onRefresh={() => void focus.refetch()}
+                showNavigation={false}
+              />
+            )}
             {(displayedAnswer.segments ?? []).some(
               (segment) => segment.citations.length > 0,
             ) && (

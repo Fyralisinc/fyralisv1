@@ -37,9 +37,20 @@ function setup(recovery = false) {
   preview.delay(0);
   const fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
     recovery && String(input) === "/api/ask/owned-recovery"
-      ? Promise.resolve(new Response(JSON.stringify({ status: "completed", conversation_id: "owned-recovery",
-          mode: "quick_answer", query: "What remains?", goal_id: "atlas", answer: "Earlier saved reply", segments: [] }),
-          { status: 200, headers: { "Content-Type": "application/json" } }))
+      ? Promise.resolve(
+          new Response(
+            JSON.stringify({
+              status: "completed",
+              conversation_id: "owned-recovery",
+              mode: "quick_answer",
+              query: "What remains?",
+              goal_id: "atlas",
+              answer: "Earlier saved reply",
+              segments: [],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        )
       : preview.fetch(input, init),
   );
   vi.stubGlobal("fetch", fetch);
@@ -72,13 +83,37 @@ describe("respect the founder's writing and attention", () => {
     const { user, client } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
     const dialog = await openAsk(user);
-    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Keep my unfinished thought." } });
+    fireEvent.change(within(dialog).getByRole("textbox"), {
+      target: { value: "Keep my unfinished thought." },
+    });
     const current = client.getQueryData<Record<string, unknown>>(["session"])!;
-    act(() => client.setQueryData(["session"], { ...current, csrf_token: "refreshed-same-person", operations: { ask: false } }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Send to Fyralis" })).toBeDisabled());
-    expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue("Keep my unfinished thought.");
-    act(() => client.setQueryData(["session"], { ...current, actor_object_id: "another-person", csrf_token: "different-session" }));
-    await waitFor(() => expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(""));
+    act(() =>
+      client.setQueryData(["session"], {
+        ...current,
+        csrf_token: "refreshed-same-person",
+        operations: { ask: false },
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Send to Fyralis" }),
+      ).toBeDisabled(),
+    );
+    expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
+      "Keep my unfinished thought.",
+    );
+    act(() =>
+      client.setQueryData(["session"], {
+        ...current,
+        actor_object_id: "another-person",
+        csrf_token: "different-session",
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
+        "",
+      ),
+    );
   });
   it("preserves a multiline unsent thought when opening contextual Ask from its original source, and protects sign-out", async () => {
     const { user, fetch } = setup();
@@ -92,7 +127,7 @@ describe("respect the founder's writing and attention", () => {
       within(dialog).getByRole("button", { name: "Close Ask Fyralis" }),
     );
     expect(
-      screen.getByRole("button", { name: "Unsent writing" }),
+      screen.getAllByRole("button", { name: "Unsent writing" })[0],
     ).toBeVisible();
     const position = screen.getByRole("region", { name: "Where things stand" });
     await user.click(
@@ -154,7 +189,9 @@ describe("respect the founder's writing and attention", () => {
     await within(dialog).findByRole("button", { name: "Read reply" });
     expect(within(dialog).getByRole("textbox")).toHaveFocus();
     expect(screen.queryByRole("region", { name: "Ask result" })).toBeNull();
-    await user.click(within(dialog).getByRole("button", { name: "Read reply" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Read reply" }),
+    );
     await screen.findByRole("region", { name: "Ask result" });
     dialog = await openAsk(user);
     expect(within(dialog).getByRole("textbox")).toHaveValue(
@@ -169,22 +206,39 @@ describe("respect the founder's writing and attention", () => {
     let complete!: () => void;
     fetch.mockImplementation(async (url, init) => {
       const response = await original(url, init);
-      if (String(url) === "/api/ask") await new Promise<void>((resolve) => { complete = resolve; });
+      if (String(url) === "/api/ask")
+        await new Promise<void>((resolve) => {
+          complete = resolve;
+        });
       return response;
     });
     const dialog = await openAsk(user);
-    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "What remains?" } });
-    await user.click(within(dialog).getByRole("button", { name: "Send to Fyralis" }));
+    fireEvent.change(within(dialog).getByRole("textbox"), {
+      target: { value: "What remains?" },
+    });
+    await user.click(
+      within(dialog).getByRole("button", { name: "Send to Fyralis" }),
+    );
     await within(dialog).findByRole("status");
-    await user.click(within(dialog).getByRole("button", { name: "Close Ask Fyralis" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Close Ask Fyralis" }),
+    );
     act(() => useUI.getState().selectGoal("growth"));
-    await screen.findByRole("heading", { name: "Turn enterprise trials into customers" });
+    await screen.findByRole("heading", {
+      name: "Turn enterprise trials into customers",
+    });
     await act(async () => complete());
     await screen.findByRole("complementary", { name: "Your saved answer" });
     expect(screen.queryByRole("region", { name: "Ask result" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Turn enterprise trials into customers" })).toBeVisible();
+    expect(
+      screen.getByRole("heading", {
+        name: "Turn enterprise trials into customers",
+      }),
+    ).toBeVisible();
     await user.click(screen.getByRole("button", { name: /Return to answer/ }));
-    expect(await screen.findByRole("region", { name: "Ask result" })).toBeVisible();
+    expect(
+      await screen.findByRole("region", { name: "Ask result" }),
+    ).toBeVisible();
   });
 
   it("recovers an owned pending reply quietly and lets the founder open it", async () => {
@@ -193,7 +247,9 @@ describe("respect the founder's writing and attention", () => {
     await screen.findByRole("complementary", { name: "Your saved answer" });
     expect(screen.queryByRole("region", { name: "Ask result" })).toBeNull();
     await user.click(screen.getByRole("button", { name: /Return to answer/ }));
-    expect(await screen.findByRole("region", { name: "Ask result" })).toHaveTextContent("Earlier saved reply");
+    expect(
+      await screen.findByRole("region", { name: "Ask result" }),
+    ).toHaveTextContent("Earlier saved reply");
   });
 
   it("keeps pasted writing intact and explains the length limit instead of truncating it", async () => {
@@ -255,16 +311,16 @@ describe("respect the founder's writing and attention", () => {
   it("finds a topic in updates and keeps that view after a source or conversation visit", async () => {
     const { user } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
-    await user.click(screen.getByRole("button", { name: "Company updates" }));
+    await user.click(
+      screen.getAllByRole("button", { name: "Company updates" })[0],
+    );
     const feed = await screen.findByRole("feed", {
       name: "Company updates feed",
     });
     await waitFor(() =>
       expect(within(feed).getAllByRole("article").length).toBeGreaterThan(0),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Company developments" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Company records" }));
     fireEvent.change(
       screen.getByRole("textbox", { name: "Find company updates" }),
       { target: { value: "Atlas" } },
@@ -272,12 +328,14 @@ describe("respect the founder's writing and attention", () => {
     await user.click(
       screen.getByRole("button", { name: "Close notifications workspace" }),
     );
-    await user.click(screen.getByRole("button", { name: "Company updates" }));
+    await user.click(
+      screen.getAllByRole("button", { name: "Company updates" })[0],
+    );
     expect(
       screen.getByRole("textbox", { name: "Find company updates" }),
     ).toHaveValue("Atlas");
     expect(
-      screen.getByRole("button", { name: "Company developments" }),
+      screen.getByRole("button", { name: "Company records" }),
     ).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Clear search" }));
     expect(

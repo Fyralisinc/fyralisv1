@@ -22,6 +22,9 @@ OBJECT_STATE_ENTRY_CONTRACT = (
     "versus confirmed status with the claim they qualify. Fuse reports answering the same "
     "question. Identify the chosen State owner clearly and attribute other actors only when "
     "the source supports that attribution; ordinary source words are not Object links. "
+    "Do not replace an anonymous source account with a human name merely because that name "
+    "appears elsewhere or discusses the same work. Use an exact source-specific identity "
+    "binding and retain its support; otherwise preserve the source account label. "
     "Preserve semantic "
     "time: a useful latest-episode outcome or measurement need not be a present-tense condition."
 )

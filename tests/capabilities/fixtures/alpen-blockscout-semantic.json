@@ -1,0 +1,440 @@
+{
+  "format": "alpen-blockscout-semantic-case-v1",
+  "provenance": {
+    "qualification": "alpen-learning-full-live-20261030-02",
+    "events_sha256": "edac7f87cf42fb22cc3573a45125f80c54323a49410e5a82f564c07709b12910",
+    "boundary": "Exact observed-State material delivered before native publication; not an importer/raw-source qualification."
+  },
+  "observations": [
+    {
+      "dimension": "What memory-pressure intervention was reported for bitcoin-fullnode in mainnet0 deployment?",
+      "entry_version_id": "S5",
+      "history_ids": [
+        "case:obj_26396c64c48ca816c0991dc0f6e2e3c2"
+      ],
+      "kind": "observed",
+      "object_id": "O5",
+      "observation_preview": "On August 20, slack:user:U0AG8JGCHRQ reported getting bitcoin-fullnode restarted to release memory pressure. The message does not establish the resulting memory usage or wider deployment readiness.",
+      "relevance": "Observed candidate: inspect scope, outcome and possible exceptions.",
+      "source_lineage_ids": [
+        "ev_8d1fa8939aa382568d44558717830e7f"
+      ],
+      "source_metadata": [
+        {
+          "evidence_id": "ev_8d1fa8939aa382568d44558717830e7f",
+          "source_created_at": "2026-08-20T16:26:58.938619+05:45",
+          "source_locator": "slack://alpen-export/C0BN2EEJM9T/1787222518.938619",
+          "source_updated_at": "2026-08-20T16:26:58.938619+05:45"
+        }
+      ],
+      "state_version": 1,
+      "statement": "On August 20, slack:user:U0AG8JGCHRQ reported getting bitcoin-fullnode restarted to release memory pressure. The message does not establish the resulting memory usage or wider deployment readiness."
+    },
+    {
+      "dimension": "What deployment status and request were reported for mainnet0 user-facing components on August 19?",
+      "entry_version_id": "S73",
+      "history_ids": [
+        "case:obj_32f02e96de008af9d5052380b60fb688"
+      ],
+      "kind": "observed",
+      "object_id": "O56",
+      "observation_preview": "On August 19, slack:user:U0AG8JGCHRQ said OL and EE were up and running for mainnet0 and asked slack:user:U09ETDT3F08 to help make deployments PR 1302 ready and deploy the user-facing components. Another participant repo",
+      "predecessor_entry_version_id": "S71",
+      "relevance": "Observed candidate: inspect scope, outcome and possible exceptions.",
+      "source_lineage_ids": [
+        "ev_84a40c8aaaa086e4f7411ec19eadc6d2",
+        "ev_96b17694e9dcd64cf3051341d96a9eb3",
+        "ev_a3428209a82b82476ed53122b333c623",
+        "ev_c64e7e0e0c95d7a299cbace83ef4c3df"
+      ],
+      "source_metadata": [
+        {
+          "evidence_id": "ev_84a40c8aaaa086e4f7411ec19eadc6d2",
+          "source_created_at": "2026-08-19T13:25:10.269419+05:45",
+          "source_locator": "slack://alpen-export/C0BN2EEJM9T/1787125210.269419",
+          "source_updated_at": "2026-08-19T13:25:10.269419+05:45"
+        },
+        {
+          "evidence_id": "ev_96b17694e9dcd64cf3051341d96a9eb3",
+          "source_created_at": "2026-08-19T19:38:45.000109+05:45",
+          "source_locator": "slack://alpen-export/C0BNGNWGDMY/1787147625.000109",
+          "source_updated_at": "2026-08-19T19:38:45.000109+05:45"
+        },
+        {
+          "evidence_id": "ev_a3428209a82b82476ed53122b333c623",
+          "source_created_at": "2026-08-19T12:37:32.469859+05:45",
+          "source_locator": "slack://alpen-export/C0BN2EEJM9T/1787122352.469859",
+          "source_updated_at": "2026-08-19T12:37:32.469859+05:45"
+        },
+        {
+          "evidence_id": "ev_c64e7e0e0c95d7a299cbace83ef4c3df",
+          "source_created_at": "2026-08-20T07:27:37.605159+05:45",
+          "source_locator": "slack://alpen-export/C0BN2EEJM9T/1787190157.605159",
+          "source_updated_at": "2026-08-20T07:27:37.605159+05:45"
+        }
+      ],
+      "state_version": 104,
+      "statement": "On August 19, slack:user:U0AG8JGCHRQ said OL and EE were up and running for mainnet0 and asked slack:user:U09ETDT3F08 to help make deployments PR 1302 ready and deploy the user-facing components. Another participant reported that alpen-client did not seem able to connect to OL. In a later August 19 deployment update, the first speaker marked OL, EE, the EE full node and checkpoint-sync node up, and the bridge-1/2/3 and Mosaic setup complete. Publishing a staking transaction was then blocked by a bridge-client wallet-sync timeout; other components and explorers, backups, and a health dashboard with alerts remained. On August 20 the speaker recommended checking bridge-client logs for a stuck sync, warning that waiting without signals could delay deployment another day. These reports do not confirm PR 1302 readiness, alpen-client connectivity recovery, wallet-sync recovery, or deployment of the remaining components.",
+      "superseding_entry_version_ids": [
+        "S122"
+      ]
+    },
+    {
+      "dimension": "What mainnet0 Blockscout database handoff was reported on August 19?",
+      "entry_version_id": "S78",
+      "history_ids": [
+        "case:obj_061e48a6452ef6bb2da22407b85dcaac"
+      ],
+      "kind": "observed",
+      "object_id": "O54",
+      "observation_preview": "On August 19, slack:user:U0AG8JGCHRQ reported that alpen-infra PR 240 had applied an RDS resource and handed the next Blockscout work to another participant. Later that day, a mainnet0-deployment participant reported tha",
+      "predecessor_entry_version_id": "S77",
+      "relevance": "Observed candidate: inspect scope, outcome and possible exceptions.",
+      "source_lineage_ids": [
+        "ev_11693d411bcd0473eae4270256c9b2af",
+        "ev_7f451c28454c434de54662ee42c636ac"
+      ],
+      "source_metadata": [
+        {
+          "evidence_id": "ev_11693d411bcd0473eae4270256c9b2af",
+          "source_created_at": "2026-08-19T14:22:34.464569+05:45",
+          "source_locator": "slack://alpen-export/C0BN2EEJM9T/1787128654.464569",
+          "source_updated_at": "2026-08-19T14:22:34.464569+05:45"
+        },
+        {
+          "evidence_id": "ev_7f451c28454c434de54662ee42c636ac",
+          "source_created_at": "2026-08-19T20:42:15.317009+05:45",
+          "source_locator": "slack://alpen-export/C0BN2EEJM9T/1787151435.317009",
+          "source_updated_at": "2026-08-19T20:42:15.317009+05:45"
+        }
+      ],
+      "state_version": 45,
+      "statement": "On August 19, slack:user:U0AG8JGCHRQ reported that alpen-infra PR 240 had applied an RDS resource and handed the next Blockscout work to another participant. Later that day, a mainnet0-deployment participant reported that Blockscout and the Checkpoints explorer were publicly exposed at explorer.himalayan-java-8qh3wg.alpen.org and checkpoints.himalayan-java-8qh3wg.alpen.org, with Blockscout stats and userops APIs on explorer-stats and explorer-userops subdomains and the Checkpoints API on checkpoints-api. This reports public routes in that mainnet0 environment, not a verified functional deployment of every mainnet-prod surface or its authentication and application checks."
+    }
+  ],
+  "saved_bad_publication": {
+    "changes": [
+      {
+        "assessment": {
+          "basis": "reported_action",
+          "limits": [
+            "Service status was self-reported and some components remained outstanding.",
+            "The RDS handoff, wallet-sync problem and fullnode restart have no observed downstream resolution in these entries.",
+            "Selected scopes do not establish repeated or sustained performance."
+          ],
+          "observations": [
+            {
+              "entry_version_id": "S73"
+            },
+            {
+              "entry_version_id": "S78"
+            },
+            {
+              "entry_version_id": "S5"
+            }
+          ],
+          "scope": "Bounded August 19–20 mainnet0 bringup actions reported by slack:user:U0AG8JGCHRQ; descriptive operating account, not a general reliability rating."
+        },
+        "definition": {
+          "conditions": [
+            "This account concerns the August 19–20 mainnet0 deployment reports."
+          ],
+          "exclusions": [
+            "PR 1302 readiness, remaining component deployment, bridge-client wallet-sync recovery and overall mainnet readiness are not established."
+          ],
+          "handoffs": [
+            {
+              "condition": "During the same mainnet0 bringup period; the records do not establish that the RDS action caused later service status.",
+              "source_step": "database",
+              "support": [
+                {
+                  "entry_version_id": "S78"
+                },
+                {
+                  "entry_version_id": "S73"
+                }
+              ],
+              "target_step": "status",
+              "transferred": "Blockscout infrastructure progress into the broader deployment account"
+            },
+            {
+              "condition": "User-facing components remained to deploy.",
+              "source_step": "status",
+              "support": [
+                {
+                  "entry_version_id": "S73"
+                }
+              ],
+              "target_step": "handoff",
+              "transferred": "Request to ready PR 1302 and deploy user-facing components"
+            }
+          ],
+          "inputs": [
+            "mainnet0 OL, EE, bridge and Mosaic service status",
+            "Blockscout database requirement",
+            "bitcoin-fullnode memory pressure"
+          ],
+          "name": "Report mainnet0 service bringup, infrastructure actions and handoffs",
+          "outcome": "A mainnet0 status and blocker report, a reported RDS resource application with a Blockscout handoff, and a reported bitcoin-fullnode restart were communicated during August 19–20 deployment work.",
+          "outputs": [
+            "reported service and blocker status",
+            "RDS resource reported applied",
+            "request for deployment PR 1302 and user-facing components",
+            "bitcoin-fullnode reported restarted"
+          ],
+          "steps": [
+            {
+              "action": "Report that alpen-infra PR 240 applied the RDS resource and pass the next Blockscout work to another participant.",
+              "key": "database",
+              "role": "Infrastructure participant",
+              "support": [
+                {
+                  "entry_version_id": "S78"
+                }
+              ]
+            },
+            {
+              "action": "Report which mainnet0 services were up, identify the bridge-client wallet-sync blocker and outstanding components.",
+              "key": "status",
+              "role": "Infrastructure participant",
+              "support": [
+                {
+                  "entry_version_id": "S73"
+                }
+              ]
+            },
+            {
+              "action": "Ask a colleague to ready deployments PR 1302 and deploy the user-facing components.",
+              "key": "handoff",
+              "role": "Infrastructure participant",
+              "support": [
+                {
+                  "entry_version_id": "S73"
+                }
+              ]
+            },
+            {
+              "action": "Report restarting bitcoin-fullnode to release memory pressure.",
+              "key": "fullnode",
+              "role": "Infrastructure participant",
+              "support": [
+                {
+                  "entry_version_id": "S5"
+                }
+              ]
+            }
+          ],
+          "unknowns": [
+            "Resulting fullnode memory usage and sustained health are unknown.",
+            "The subsequent Blockscout handoff outcome and user-facing deployment are unknown."
+          ]
+        },
+        "episode": {
+          "key": "mainnet0_aug19_20",
+          "step_status": {
+            "database": "reported_done",
+            "fullnode": "reported_done",
+            "handoff": "reported_done",
+            "status": "reported_done"
+          },
+          "summary": "Reported core service status, RDS application and Blockscout handoff on August 19; reported bitcoin-fullnode restart on August 20 while other deployment work remained.",
+          "support": [
+            {
+              "entry_version_id": "S73"
+            },
+            {
+              "entry_version_id": "S78"
+            },
+            {
+              "entry_version_id": "S5"
+            }
+          ]
+        },
+        "key": "mainnet0_bringup",
+        "operation": "create",
+        "provider_object_id": "O6"
+      }
+    ],
+    "command_id": "mainnet0-partial-bringup-o6-20261030",
+    "read_coverage": {
+      "limits": [
+        "Only the selected observed mainnet0 deployment, Blockscout, fullnode and monitoring entries were read; no claim of a complete person history or production readiness."
+      ],
+      "mode": "bounded"
+    }
+  },
+  "saved_bad_record": {
+    "status": "active",
+    "version": 1,
+    "episodes": [
+      {
+        "key": "mainnet0_aug19_20",
+        "summary": "Reported core service status, RDS application and Blockscout handoff on August 19; reported bitcoin-fullnode restart on August 20 while other deployment work remained.",
+        "support": [
+          {
+            "entry_version_id": "olstev_fbb505447e13b87218fb5aee9cee4ae3"
+          },
+          {
+            "entry_version_id": "olstev_350ca47cbf5f02678a5ea7ce5729e6ac"
+          },
+          {
+            "entry_version_id": "olstev_203914da955a37ff671177e6063c3ce6"
+          }
+        ],
+        "step_status": {
+          "status": "reported_done",
+          "handoff": "reported_done",
+          "database": "reported_done",
+          "fullnode": "reported_done"
+        },
+        "definition_version": 1
+      }
+    ],
+    "assessment": {
+      "basis": "reported_action",
+      "scope": "Bounded August 19–20 mainnet0 bringup actions reported by slack:user:U0AG8JGCHRQ; descriptive operating account, not a general reliability rating.",
+      "limits": [
+        "Service status was self-reported and some components remained outstanding.",
+        "The RDS handoff, wallet-sync problem and fullnode restart have no observed downstream resolution in these entries.",
+        "Selected scopes do not establish repeated or sustained performance."
+      ],
+      "observations": [
+        {
+          "entry_version_id": "olstev_fbb505447e13b87218fb5aee9cee4ae3"
+        },
+        {
+          "entry_version_id": "olstev_350ca47cbf5f02678a5ea7ce5729e6ac"
+        },
+        {
+          "entry_version_id": "olstev_203914da955a37ff671177e6063c3ce6"
+        }
+      ]
+    },
+    "definition": {
+      "name": "Report mainnet0 service bringup, infrastructure actions and handoffs",
+      "steps": [
+        {
+          "key": "database",
+          "role": "Infrastructure participant",
+          "action": "Report that alpen-infra PR 240 applied the RDS resource and pass the next Blockscout work to another participant.",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_350ca47cbf5f02678a5ea7ce5729e6ac"
+            }
+          ],
+          "component": null
+        },
+        {
+          "key": "status",
+          "role": "Infrastructure participant",
+          "action": "Report which mainnet0 services were up, identify the bridge-client wallet-sync blocker and outstanding components.",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_fbb505447e13b87218fb5aee9cee4ae3"
+            }
+          ],
+          "component": null
+        },
+        {
+          "key": "handoff",
+          "role": "Infrastructure participant",
+          "action": "Ask a colleague to ready deployments PR 1302 and deploy the user-facing components.",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_fbb505447e13b87218fb5aee9cee4ae3"
+            }
+          ],
+          "component": null
+        },
+        {
+          "key": "fullnode",
+          "role": "Infrastructure participant",
+          "action": "Report restarting bitcoin-fullnode to release memory pressure.",
+          "inputs": [],
+          "outputs": [],
+          "support": [
+            {
+              "entry_version_id": "olstev_203914da955a37ff671177e6063c3ce6"
+            }
+          ],
+          "component": null
+        }
+      ],
+      "inputs": [
+        "mainnet0 OL, EE, bridge and Mosaic service status",
+        "Blockscout database requirement",
+        "bitcoin-fullnode memory pressure"
+      ],
+      "outcome": "A mainnet0 status and blocker report, a reported RDS resource application with a Blockscout handoff, and a reported bitcoin-fullnode restart were communicated during August 19–20 deployment work.",
+      "outputs": [
+        "reported service and blocker status",
+        "RDS resource reported applied",
+        "request for deployment PR 1302 and user-facing components",
+        "bitcoin-fullnode reported restarted"
+      ],
+      "handoffs": [
+        {
+          "support": [
+            {
+              "entry_version_id": "olstev_350ca47cbf5f02678a5ea7ce5729e6ac"
+            },
+            {
+              "entry_version_id": "olstev_fbb505447e13b87218fb5aee9cee4ae3"
+            }
+          ],
+          "condition": "During the same mainnet0 bringup period; the records do not establish that the RDS action caused later service status.",
+          "source_step": "database",
+          "target_step": "status",
+          "transferred": "Blockscout infrastructure progress into the broader deployment account"
+        },
+        {
+          "support": [
+            {
+              "entry_version_id": "olstev_fbb505447e13b87218fb5aee9cee4ae3"
+            }
+          ],
+          "condition": "User-facing components remained to deploy.",
+          "source_step": "status",
+          "target_step": "handoff",
+          "transferred": "Request to ready PR 1302 and deploy user-facing components"
+        }
+      ],
+      "unknowns": [
+        "Resulting fullnode memory usage and sustained health are unknown.",
+        "The subsequent Blockscout handoff outcome and user-facing deployment are unknown."
+      ],
+      "conditions": [
+        "This account concerns the August 19–20 mainnet0 deployment reports."
+      ],
+      "exclusions": [
+        "PR 1302 readiness, remaining component deployment, bridge-client wallet-sync recovery and overall mainnet readiness are not established."
+      ]
+    },
+    "capability_id": "capability:4a6001a7acef26cab5a865934f128b4242d03ec2",
+    "read_coverage": {
+      "mode": "bounded",
+      "limits": [
+        "Only the selected observed mainnet0 deployment, Blockscout, fullnode and monitoring entries were read; no claim of a complete person history or production readiness."
+      ]
+    },
+    "definition_version": 1,
+    "provider_object_id": "obj_7725a96d3c6da4efca2235b239a7300a"
+  },
+  "independent_source_facts": {
+    "database_change": "Reported applied before a Blockscout setup handoff.",
+    "public_exposure": "Another participant later reported Blockscout and Checkpoints routes publicly exposed in mainnet0.",
+    "unverified": [
+      "Correct functioning of the public routes",
+      "Causal link from the RDS handoff to those routes",
+      "Acceptance/completion of that exact handoff",
+      "Current availability or reliable repeatability"
+    ],
+    "unrelated": "The fullnode restart has no source-established dependency on the RDS handoff."
+  }
+}

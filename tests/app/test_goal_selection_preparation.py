@@ -21,6 +21,36 @@ from scripts import qualify_goal_selection as qualification
 from tests.goals.test_goal_runtime import CAPABILITIES, GoalProvider, prepare, request_for
 
 
+def test_retired_read_only_model_dispatch_refuses_before_database_or_provider(
+    monkeypatch, tmp_path, capsys
+):
+    import sys
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "qualify_goal_selection",
+            str(tmp_path / "uncreated"),
+            "--database",
+            "forbidden",
+            "--expected-database-oid",
+            "1",
+            "--live",
+        ],
+    )
+    monkeypatch.setattr(
+        qualification.psycopg,
+        "connect",
+        lambda *a, **k: pytest.fail("Retired dispatch cannot open a database"),
+    )
+    with pytest.raises(SystemExit) as error:
+        qualification.main()
+    assert error.value.code == 2
+    assert "Read-only model-only dispatch is retired" in capsys.readouterr().err
+    assert not (tmp_path / "uncreated").exists()
+
+
 def test_native_preparation_keeps_company_memory_and_corrects_bad_metadata(
     connection_factory, postgres_database_url, tmp_path, monkeypatch,
 ):

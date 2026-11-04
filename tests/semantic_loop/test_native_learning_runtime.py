@@ -143,10 +143,14 @@ def test_native_unacknowledged_interruption_never_relaunches(native_runtime):
     assert model.conversations == 1
 
 
-def test_native_completion_survives_lost_provider_tail(native_runtime):
-    loop, request, model = native_runtime(stop="after_submit")
+@pytest.mark.parametrize("write", [False, True])
+def test_native_completion_survives_lost_provider_tail(native_runtime, write):
+    loop, request, model = native_runtime(stop="after_submit", write=write)
+    with pytest.raises(RuntimeError, match="interrupted after submission"):
+        loop.run_next_seed_with_tools(request)
     outcome = loop.run_next_seed_with_tools(request)
-    assert outcome.disposition == "no_candidate"
+    assert outcome.disposition == ("learned_belief" if write else "no_candidate")
+    assert outcome.replayed
     assert loop.run_next_seed_with_tools(request).replayed
     assert model.conversations == 1
 
@@ -219,8 +223,12 @@ def test_real_mcp_tools_publish_through_native_runtime(native_runtime, repair_re
                 assert context == saved_issued
                 output = ScientificModel.test_learning_hypothesis(model, context)
                 wire = output.model_dump(
-                    mode="json", include={"decision", "reason", "assessment", "proposal"}
+                    mode="json",
+                    include={"decision", "reason", "assessment", "proposal", "search_questions"},
                 )
+                # Match the advertised standalone wire, retaining actual non-null values.
+                for field in ("capability", "novelty_reason", "reuse_investigation_id"):
+                    wire["proposal"].setdefault(field, None)
                 if repair_reference:
                     invalid = json.loads(json.dumps(wire))
                     invalid["assessment"]["cases"][0]["observations"][0]["entry_version_id"] = (

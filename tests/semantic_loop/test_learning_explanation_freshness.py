@@ -1,10 +1,15 @@
-"""Only new research, rather than inquiry delivery bookkeeping, invalidates an explanation."""
+"""Research reads preserve a working draft; final meaning uses the current context."""
 
 import pytest
 
-from fyralis.semantic_loop.scientific_learning import LearningBudgetPaused, LearningHypothesisOutput
+from fyralis.semantic_loop.scientific_learning import (
+    LearningBudgetPaused,
+    LearningHypothesisOutput,
+    learning_explanation_current,
+)
 from tests.semantic_loop.test_learning_local_settlement import _case
 from tests.support.semantic_loop_learning_reference_repair import restart
+from tests.support.semantic_loop_native_learning_effect import capability_review
 from tests.support.semantic_loop_scientific_learning import ScientificModel
 
 
@@ -13,24 +18,29 @@ class FreshnessModel(ScientificModel):
         super().__init__()
         self.matched = matched
         self.interrupt = interrupt
+        self.explanation_calls = 0
 
     def run_learning_pass_with_tools(self, request, select, prepare, *, resume_seed_ids=None):
         ids = resume_seed_ids or select(self.discover_learning(request))
         question = prepare(ids[0])
         output = LearningHypothesisOutput(
-            decision="no_candidate", reason="Retain unresolved inquiry."
+            decision="no_candidate", reason="Retain unresolved inquiry.",
+            capability_review=(
+                capability_review(question.current())
+                if question.current().capability_review_required else None
+            ),
         )
         if resume_seed_ids:
             context = question.current()
             assert context.inquiry_lookup_deliveries
-            assert context.explanation_search_count == len(context.search_rounds)
+            assert learning_explanation_current(context)
+            assert context.working_explanation == "Initial qualified understanding."
             question.submit(output)
             return
         question.explain("Initial qualified understanding.")
+        self.explanation_calls += 1
         question.search(("Which releases have contrary rollback ownership outcomes?",))
-        with pytest.raises(ValueError, match="explanation"):
-            question.submit(output)
-        question.explain("Refreshed after Search.")
+        assert learning_explanation_current(question.current())
         entry = question.current().trajectories[0].entries[0]
         cursor = 0
         while True:
@@ -44,9 +54,8 @@ class FreshnessModel(ScientificModel):
             if page["next_offset"] is None:
                 break
             cursor = page["next_offset"]
-        with pytest.raises(ValueError, match="explanation"):
-            question.submit(output)
-        question.explain("Refreshed after complete source and history reads.")
+        assert learning_explanation_current(question.current())
+        assert question.current().working_explanation == "Initial qualified understanding."
         inquiry = question.current().investigation
         payload = {
             "question": inquiry.question if self.matched else "Absent audit-only inquiry",
@@ -57,7 +66,7 @@ class FreshnessModel(ScientificModel):
             lookup = question.lookup_investigations(payload)
             assert bool(lookup["items"]) == self.matched
             context = question.current()
-            assert context.explanation_search_count == len(context.search_rounds)
+            assert learning_explanation_current(context)
         if self.interrupt:
             question.checkpoint_budget(
                 {
@@ -88,6 +97,7 @@ def test_lookup_preserves_fresh_explanation_and_unresolved_inquiry_through_resum
     result = loop.run_pass_with_tools(frontier, request, resume_budget_paused=interrupt)
     assert result.status == "completed"
     assert result.outcomes[0].disposition == "no_candidate"
+    assert model.explanation_calls == 1
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT status FROM semantic_runs.investigations WHERE investigation_id=%s",

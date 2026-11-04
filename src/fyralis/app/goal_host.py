@@ -15,12 +15,10 @@ from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.goal_gap_http import GoalGapHttpApp
 from fyralis.app.shared_identity_batch import SharedBatchModel, SharedIdentityBatchRunner
-from fyralis.foundation import Contract, ObjectId, PrincipalContext
-from fyralis.semantic_loop import GoalVersion
-from fyralis.semantic_loop.capability_operations import Role
+from fyralis.foundation import Contract, ObjectId, PrincipalContext, parse_bearer_authorization
+from fyralis.semantic_loop import GoalVersion, Role
 
 _TOKEN = re.compile(r"[A-Za-z0-9._~+/-]+=*", re.ASCII)
-_AUTHORIZATION = re.compile(r"Bearer +([A-Za-z0-9._~+/-]+=*)", re.ASCII | re.IGNORECASE)
 
 
 class GoalHostPolicy(Contract):
@@ -262,11 +260,11 @@ class GoalApiHttpApp:
             )
 
     def _authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:
-        match = _AUTHORIZATION.fullmatch(headers.get("authorization", ""))
-        if match is None:
+        token = parse_bearer_authorization(headers.get("authorization", ""))
+        if token is None:
             return None
         if not secrets.compare_digest(
-            match[1].encode("ascii"), self._secret.get_secret_value().encode("ascii")
+            token.encode("ascii"), self._secret.get_secret_value().encode("ascii")
         ):
             return None
         return self._policy.principal

@@ -77,7 +77,9 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
         object_registry,
         tenant,
         owner,
-        "Vega requires a reviewed recovery rehearsal before launch.",
+        "Vega requires a reviewed recovery rehearsal before launch."
+        + (" Release remains blocked until the cost ambiguity is resolved."
+           if case == "api_final_facets" else ""),
     )
     other = None
     candidates = [f"{owner.object_id}-role-v1"]
@@ -273,10 +275,13 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
                             if "Vega requires" in e["content"])
         if case == "api_final_facets":
             assert any(original["handle"] in lead["read_original_references"]
-                       and "Vega requires" in lead["excerpt"] for lead in packet["source_leads"])
+                       for lead in packet["source_leads"])
             assert "state_leads_omitted" not in packet
-            assert any("Release remains blocked until the cost ambiguity is resolved."
-                       in lead["excerpt"] for lead in packet["source_leads"])
+            assert "Release remains blocked until the cost ambiguity is resolved." in original[
+                "content"
+            ]
+            assert all("excerpt" not in lead for lead in packet["source_leads"])
+            assert " Details." not in body["input"]
         marker = (re.search(r"\[\[quote:([^\]]+)\]\]", original["content"])[1]
                   if case not in {"api_state_support", "api_empty_state_support"} else "")
         if case == "api_bad_quote_ref":
@@ -462,7 +467,7 @@ def test_initial_source_budget_leaves_room_for_both_native_search_rounds(
             wire = CodexCliProvider(CodexCliConfig())
             size = len(wire.render_prompt(turn)) + wire.response_schema_characters(turn)
             self.sizes.append(size)
-            assert size <= turn.max_input_characters == 100_000
+            assert size <= turn.max_input_characters == 200_000
             assert sum(len(e.content) for e in turn.context.visible_evidence) <= 4_000
             if self.calls <= 2:
                 target = records[self.calls][0]
@@ -598,8 +603,14 @@ def test_full_packet_search_budget_corrects_before_consuming_search_allowance(
             if self.calls <= 2:
                 if self.calls == 2:
                     assert turn.repair_scope is not None
-                    assert any(i.code.startswith("search_result_budget_exceeded")
-                               for i in turn.repair_scope.issues)
+                    from fyralis.semantic_loop.prompts import _repair_diagnostic_guidance
+
+                    issue = next(i for i in turn.repair_scope.issues
+                                 if i.code.startswith("search_result_budget_exceeded"))
+                    assert "single_original=true" in issue.code
+                    guidance = _repair_diagnostic_guidance(issue.code)
+                    assert "Do not request this original again" in guidance
+                    assert "different issued original" in guidance
                     assert turn.remaining_search_rounds == 1
                     assert turn.search_results == ()
                 owner = records[self.calls][0]

@@ -279,6 +279,10 @@ establish relevance. Preserve attribution, uncertainty and the supported scope. 
 is uncertain, retain the narrower supported observation under an eligible participant instead of
 inventing a project association or discarding the observation. The owning Object handle identifies
 the owner even when the answer does not repeat its name. Do not create or alter identity bindings.
+Do not replace an anonymous source account with a person's name because that name appears in
+another source or discusses the same work. An exact source-specific identity binding must support
+that substitution. Otherwise preserve the source account label, including when revising prior
+State; inherited prose is not independent evidence of an account-to-name relationship.
 
 Choose the maintained question before composing its answer. Each entry answers one stable,
 independently maintained material question about its Object. Fuse reports that answer that same
@@ -841,6 +845,18 @@ def trusted_instructions(
             _QUESTION_COMMON,
             "Mode: answer read-only from visible context; Memory mutation is forbidden.",
         ]
+        if (
+            config is not None
+            and config.goal_gap
+            and config.prompt_version.endswith(":goal-gap-v14")
+        ):
+            from fyralis.semantic_loop.goal_gap_admission import CURRENT_GAP_GROUNDING
+
+            sections.insert(0, CURRENT_GAP_GROUNDING)
+        if config is not None and config.prompt_version.endswith(
+            (":goal-next-v16", ":goal-outcome-v2")
+        ):
+            sections.insert(0, "Host structured Goal grounding: v1.")
         if config is not None and config.product_question:
             sections.append(
                 "Answer every requested facet, retaining dates, attribution, exclusions and "
@@ -948,6 +964,12 @@ def _repair_guidance(code: str, *, has_additions: bool = True) -> str:
 
 
 def _repair_diagnostic_guidance(code: str) -> str:
+    if "message_work_unavailable" in code:
+        return "Omit Work interpretation: this operation has no installed Work authority. " \
+            "Preserve the answer and report meaning without enabling or inventing Work."
+    if "message_workflow_binding_not_issued" in code:
+        return "Select only a currently issued workflow review choice, or omit that control. " \
+            "The host binds its exact saved revision; do not supply copied versions or digests."
     if "message_passage_not_verbatim" in code or "message_interpretation_required" in code:
         return ("Supply message_interpretation. Copy report_passages verbatim from the current "
                 "user message, preserving negation; never copy quoted context or prior dialogue. "
@@ -1157,6 +1179,15 @@ def _repair_diagnostic_guidance(code: str) -> str:
             "The rejected read did not consume the Search round."
         )
     if code.startswith("search_result_budget_exceeded"):
+        if "single_original=true" in code:
+            return (
+                "Even this single original cannot currently be delivered within the active read "
+                "or remaining complete-request budget. "
+                "No result was issued and no Search round was consumed. Do not request this "
+                "original again. Choose a different issued original, or give a supported partial "
+                "answer from already visible material and explicitly identify the remaining "
+                "coverage gap. Preserve the limits; unread material is not evidence of absence."
+            )
         return (
             "The requested originals exceed the active Search result/character limits shown in "
             "the diagnostic. No result was issued and no Search round was consumed. Retry "

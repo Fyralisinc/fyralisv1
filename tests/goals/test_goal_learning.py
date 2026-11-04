@@ -5,6 +5,7 @@ import json
 # ruff: noqa: F811
 import pytest
 
+from fyralis.answering import QuestionNotAnswered
 from fyralis.app import compose_runtime
 from fyralis.app.goal_declarations import (
     CreateGoalRequest,
@@ -23,6 +24,36 @@ from tests.retrieval.conftest import register_object
 from tests.semantic_loop.conftest import evidence_ledger, object_registry  # noqa: F401
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
+
+
+@pytest.mark.parametrize(
+    "failure_type,expected_type",
+    [(QuestionNotAnswered, PermissionError), (RuntimeError, RuntimeError)],
+)
+def test_learning_feedback_authorization_translates_only_known_denial(
+    tenant, failure_type, expected_type
+):
+    from fyralis.semantic_loop import LearningGoalContext
+    from tests.retrieval.conftest import principal
+
+    viewer = principal(tenant)
+    failure = failure_type("Original feedback input is unavailable")
+
+    class Answering:
+        def reauthorize_feedback(self, request):
+            assert request.principal == viewer
+            raise failure
+
+    def forbidden_database():
+        raise AssertionError("This empty-context boundary needs no database")
+
+    reader = GoalLearningReader(forbidden_database, None, None, Answering())
+    with pytest.raises(expected_type) as caught:
+        reader._authorize_feedback(viewer, LearningGoalContext(principal=viewer), ())
+    if expected_type is PermissionError:
+        assert caught.value.__cause__ is failure
+    else:
+        assert caught.value is failure
 
 
 @pytest.mark.parametrize("native", [False, True])

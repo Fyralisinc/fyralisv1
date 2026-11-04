@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { WorkflowReview } from "./WorkflowReview";
 import { WorkReceipt } from "./WorkReceipt";
-import { api, currentSessionVersion } from "../api/client";
-import { workApi, type ArtifactRef } from "../api/work";
+import { api } from "../api/client";
 import type { AskResponse, GapRead, GoalSummary } from "../model";
 import { useUI } from "../state/ui";
 import { useGoalDraft } from "./GoalDrafts";
@@ -20,6 +19,8 @@ export function ConversationReceipt({
   onRefresh,
   showNavigation = true,
   showActions = true,
+  workflowResumeRequest,
+  onWorkflowResumeHandled,
 }: {
   answer: AskResponse;
   goal?: GoalSummary;
@@ -28,6 +29,8 @@ export function ConversationReceipt({
   onRefresh: () => void;
   showNavigation?: boolean;
   showActions?: boolean;
+  workflowResumeRequest?: number;
+  onWorkflowResumeHandled?: (request: number) => void;
 }) {
   const [recovered, setRecovered] = useGoalDraft<AskResponse | undefined>(
     `ask-receipt:${answer.conversation_id}`,
@@ -37,17 +40,6 @@ export function ConversationReceipt({
     `ask-action:${answer.conversation_id}`,
     undefined,
   );
-  const [workflowFiles, setWorkflowFiles] = useState<ArtifactRef[]>([]);
-  const chooseWorkflowFiles = async () => {
-    const version = currentSessionVersion();
-    try {
-      const context = await workApi.context();
-      const pages = await Promise.all(context.workspace_ids.map((id) => workApi.index(id)));
-      if (version === currentSessionVersion()) setWorkflowFiles(pages.flatMap((page) => page.index.artifacts));
-    } catch {
-      if (version === currentSessionVersion()) setWorkflowFiles([]);
-    }
-  };
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const pin = useSetGoalPinned();
@@ -94,7 +86,15 @@ export function ConversationReceipt({
     return null;
   return (
     <div className="conversation-receipt">
-      {current.message_receipt?.workflow && <WorkflowReview initial={current.message_receipt.workflow} onOpenEvidence={onOpenEvidence} artifacts={workflowFiles} onChooseExample={() => void chooseWorkflowFiles()} />}
+      {current.message_receipt?.workflow && (
+        <WorkflowReview
+          initial={current.message_receipt.workflow}
+          conversationId={answer.conversation_id}
+          resumeRequest={workflowResumeRequest}
+          onResumeHandled={onWorkflowResumeHandled}
+          onOpenEvidence={onOpenEvidence}
+        />
+      )}
       {(current.work ?? current.message_receipt?.work) && (
         <WorkReceipt
           initial={(current.work ?? current.message_receipt?.work)!}

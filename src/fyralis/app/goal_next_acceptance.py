@@ -57,11 +57,13 @@ def next_change_ids(
     with connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             "SELECT *,%s::text AS view_id FROM semantic_runs.goal_gap_changes WHERE tenant_id=%s "
+            "AND producer_xid >= txid_snapshot_xmin(%s::txid_snapshot) "
             "AND NOT txid_visible_in_snapshot(producer_xid,%s::txid_snapshot) "
             "AND watch_keys @> ANY(%s::jsonb[]) ORDER BY change_id LIMIT 1025",
             (
                 result.frozen.gap.view_id,
                 str(principal.tenant_id),
+                result.frozen.change_snapshot,
                 result.frozen.change_snapshot,
                 [Jsonb([key]) for key in keys],
             ),

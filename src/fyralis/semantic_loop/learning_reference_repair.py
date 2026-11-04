@@ -153,8 +153,14 @@ def _set_reference(payload: dict[str, Any], path: str, replacement: str) -> None
 
 def _get_reference(payload: dict[str, Any], path: str) -> Any:
     node: Any = payload
-    for part in path.strip("/").split("/"):
-        node = node[int(part)] if isinstance(node, list) else node[part]
+    try:
+        for part in path.strip("/").split("/"):
+            node = node[int(part)] if isinstance(node, list) else node[part]
+    except (IndexError, KeyError, TypeError) as error:
+        raise ValueError(
+            f"Learning reference repair changed frozen valid content at {path}; "
+            "restore the original result structure and replace only issued reference fields"
+        ) from error
     return node
 
 

@@ -106,6 +106,17 @@ def test_view_reports_a_missing_core_link_without_creating_a_person_tag():
     assert not core.released_result().cards
 
 
+def test_initial_case_uses_exact_source_wording_without_changing_person_roles():
+    core = session()
+    value = submission()
+    value["cards"][0]["relationship_support"][0]["quote"] = "founder requested the launch plan."
+    assert core.submit(value)["acknowledged"]
+    assert core.check_coverage({"complete": True, "missing_or_incorrect": []})["released"]
+    assert core.released_result().cards[0].relationship_support[0].quote == (
+        "Founder requested the launch plan."
+    )
+
+
 def test_catalog_omission_is_explicitly_corrected_without_classifying_absence_as_irrelevance():
     core = session()
     wrong = submission()
@@ -115,6 +126,55 @@ def test_catalog_omission_is_explicitly_corrected_without_classifying_absence_as
     assert core.submit(submission())["acknowledged"]
     core.check_coverage({"complete": True, "missing_or_incorrect": []})
     assert core.released_result().dispositions[0].disposition == "unresolved"
+
+
+@pytest.mark.parametrize("mistake", ["unknown", "duplicate", "missing", "mixed"])
+def test_goal_accounting_identifies_unknown_duplicate_and_missing_before_quote_checks(mistake):
+    core = session()
+    wrong = submission()
+    if mistake in {"unknown", "mixed"}:
+        wrong["dispositions"].append(
+            {"goals": ["G9"], "disposition": "unresolved", "reason": "Wrong reference."}
+        )
+    if mistake in {"duplicate", "mixed"}:
+        wrong["dispositions"].append(
+            {"goals": ["G1"], "disposition": "unresolved", "reason": "Repeated reference."}
+        )
+    if mistake in {"missing", "mixed"}:
+        wrong["dispositions"] = [d for d in wrong["dispositions"] if d["goals"] != ["G2"]]
+    wrong["cards"][0]["relationship_support"] = [{"source": "E1", "quote": "Not delivered."}]
+    rejected = core.submit(wrong)
+    assert not rejected["acknowledged"]
+    for label, handle, condition in (
+        ("unknown", "G9", "unknown"),
+        ("duplicates", "G1", "duplicate"),
+        ("missing", "G2", "missing"),
+    ):
+        expected = f'["{handle}"]' if mistake in {condition, "mixed"} else "[]"
+        assert f'"{label}": {expected}' in rejected["error"]
+    assert "quote" not in rejected["error"]
+    assert core.submit(submission())["acknowledged"]
+    assert core.check_coverage({"complete": True, "missing_or_incorrect": []})["released"]
+    result = core.released_result()
+    assert result.cards[0].goal == "G1"
+    assert result.dispositions[0].goals == ("G2",)
+
+
+@pytest.mark.parametrize("mistake", ["source", "quote"])
+def test_person_source_reference_and_quote_feedback_correct_without_changing_siblings(mistake):
+    core = session()
+    wrong = submission()
+    wrong["cards"][0]["relationship_support"] = [{
+        "source": "unissued" if mistake == "source" else "E1",
+        "quote": "Founder requested the launch plan." if mistake == "source" else "Not delivered.",
+    }]
+    rejected = core.submit(wrong)
+    assert not rejected["acknowledged"]
+    assert f"/cards/0/relationship_support/0/{mistake}" in rejected["error"]
+    assert core.submit(submission())["acknowledged"]
+    assert core.check_coverage({"complete": True, "missing_or_incorrect": []})["released"]
+    assert core.released_result().cards[0].relationship == card()["relationship"]
+    assert core.released_result().dispositions[0].goals == ("G2",)
 
 
 def test_source_access_revocation_prevents_release():

@@ -20,11 +20,19 @@ def broader_state_requested(question: str) -> bool:
 
 
 def state_retrieval_question(question: str) -> str:
-    """For a research follow-up, retain user scope without anchoring on an old answer."""
-    if not broader_state_requested(question):
+    """Retain a follow-up's user referents without searching old assistant claims."""
+    raw = _raw_question(question)
+    refers_back = bool(re.search(
+        r"\b(?:those|these|them|above|earlier|previous|that|this|it)\b", raw, re.I,
+    ) or re.fullmatch(r"\s*why[?!.\s]*", raw, re.I))
+    if (not broader_state_requested(question) and not refers_back) or (
+        "\nSelected pursuit (orientation, not independent Evidence):\n" in question
+    ):
         return question
     prior_questions = re.findall(r"(?m)^Question: (.+)$", question)
-    return "\n".join((*prior_questions, _raw_question(question)))
+    if not prior_questions:
+        return question
+    return "\n".join((raw, prior_questions[-1]))
 
 
 def recent_company_question(question: str) -> bool:
@@ -64,7 +72,7 @@ def first_person_question(question: str) -> bool:
 
 
 def comparison_question(question: str) -> bool:
-    raw = _raw_question(question)
+    raw = _raw_question(state_retrieval_question(question))
     return bool(re.search(
         r"\b(?:compare|comparison|comparing|differ|different|difference|differences)\b"
         r"|\b(?:what|how)\b[^.?!]*\bchanged\b|\bchanges\s+between\b",

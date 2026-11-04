@@ -124,7 +124,8 @@ class SourceModel:
             keep = tuple(
                 StateEntryKeep(entry=e.entry, reason="Other captured records remain unchanged.")
                 for e in (() if state is None else state.entries)
-                if e.formation_mode == "observed"
+                if e.formation_mode == "observed" and e.presentation == "detailed"
+                and state.write_scope in {"direct", "affected_existing", "referenced_close_only"}
             )
             if entries or keep:
                 calls.append(UpdateObjectStateCall(object=owner, add=tuple(entries), keep=keep))
@@ -253,7 +254,11 @@ def test_three_sources_state_search_answer_learning_and_replay(
     learning = app.learning_worker.run_once(principal)
     assert learning["status"] == "completed", learning
     assert learning["through_batch_count"] == 5
-    assert len(model.discovery_requests) == 1
+    assert len(model.discovery_requests) == len(learning["passes"])
+    assert len({r.learning_run_id for r in model.discovery_requests}) == len(learning["passes"])
+    assert [r.learning_run_id for r in model.discovery_requests] == [
+        p["learning_run_id"] for p in learning["passes"]
+    ]
     assert app.learning_worker.run_once(principal)["status"] == "not_due"
     controller.run(
         plan_path,

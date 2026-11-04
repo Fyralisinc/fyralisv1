@@ -11,6 +11,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from fyralis.connectors import (
+    DOCX,
+    PDF,
+    extract_document,
+)
 from fyralis.foundation import AccessLabel, PrincipalContext, can_read
 from fyralis.tools import (
     ArtifactIndex,
@@ -417,7 +422,29 @@ class WorkArtifactService:
         if offset < 0 or not 1 <= limit <= 8000:
             raise ValueError("Use nonnegative offset and at most8000 preview characters")
         raw = self.read(principal, ref)
-        if ref.media_type not in {"text/plain", "text/markdown", "text/csv", "application/json"}:
+        if ref.media_type in {DOCX, PDF}:
+            from xml.etree.ElementTree import ParseError
+
+            from docx.exceptions import InvalidXmlError
+            from docx.opc.exceptions import OpcError
+            from pypdf.errors import PyPdfError
+
+            # Decode only bytes already checked through native manifest/access/hash custody.
+            # The shared local reader retains its existing archive/PDF expansion bounds.
+            try:
+                text = "\n\n".join(page["text"] for page in extract_document(raw, ref.media_type))
+            except (
+                ValueError,
+                KeyError,
+                ParseError,
+                InvalidXmlError,
+                OpcError,
+                PyPdfError,
+            ) as error:
+                raise ValueError(
+                    "Document text preview is unavailable. Download the original file to review it."
+                ) from error
+        elif ref.media_type not in {"text/plain", "text/markdown", "text/csv", "application/json"}:
             text = "Binary artifact; download its exact bytes."
         else:
             text = raw.decode("utf-8")

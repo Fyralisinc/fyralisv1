@@ -4,7 +4,6 @@ import pytest
 
 from fyralis.answering import QuestionRequest
 from fyralis.answering.errors import QuestionAnsweringError
-from fyralis.retrieval import RetrievalError
 from fyralis.app import compose_runtime
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationGrant
 from fyralis.app.source_trial import (
@@ -15,6 +14,7 @@ from fyralis.app.source_trial import (
     TrialThinkPlannerV1,
 )
 from fyralis.foundation import FrozenClock, ObjectId, PrincipalContext, PrincipalId, RunId
+from fyralis.retrieval import RetrievalError
 from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
@@ -26,6 +26,8 @@ from fyralis.semantic_loop import (
     SearchCall,
     SemanticTurnResponse,
 )
+from fyralis.semantic_loop.capabilities import CapabilityReview
+from fyralis.semantic_loop.learning_assessment import LearningObservation
 from tests.app.test_company_sources import SourceModel, sha
 from tests.support.app_source_trial_postgres import _slack_observation, _spool
 from tests.support.semantic_loop_learning_assessment import assessment, case
@@ -95,7 +97,6 @@ class CapabilityModel(SourceModel):
             # Audits describe one access-repair period, not ten independent failures.
             from fyralis.semantic_loop.learning_assessment import (
                 LearningAssessedCase,
-                LearningObservation,
             )
 
             assessed.append(
@@ -114,6 +115,14 @@ class CapabilityModel(SourceModel):
         return LearningHypothesisOutput(
             decision="learned_belief",
             reason="Two distinct release notices were delivered; current availability is separate.",
+            capability_review=CapabilityReview(
+                disposition="not_supported",
+                reason=("These deliveries support a reliability estimate; the fixture does not "
+                        "establish a callable program's inputs, steps or completion contract."),
+                observations=tuple(LearningObservation(
+                    entry_version_id=e.entry_version_id, quote=e.statement
+                ) for e in selected),
+            ),
             assessment=assessment(
                 assessed,
                 claim_change="new" if target is None else "narrowed",

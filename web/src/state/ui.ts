@@ -13,6 +13,7 @@ function locationState() {
             ? ("goals" as const)
             : ("home" as const),
     selectedGoalId,
+    selectedWorkId: params.get("work") || undefined,
     inspectorOpen: Boolean(selectedGoalId),
     utility:
       params.get("panel") === "updates"
@@ -24,6 +25,7 @@ function locationState() {
 function navigate(
   section: "home" | "goals" | "requests" | "work",
   goalId?: string,
+  workId?: string,
 ) {
   const url = new URL(window.location.href);
   url.searchParams.delete("panel");
@@ -31,6 +33,8 @@ function navigate(
   else if (section === "requests") url.searchParams.set("view", "requests");
   else if (section === "goals") url.searchParams.set("view", "company");
   else url.searchParams.delete("view");
+  if (section === "work" && workId) url.searchParams.set("work", workId);
+  else url.searchParams.delete("work");
   if (goalId) url.searchParams.set("goal", goalId);
   else url.searchParams.delete("goal");
   if (url.href !== window.location.href) window.history.pushState({}, "", url);
@@ -39,12 +43,14 @@ function navigate(
 interface UIState {
   section: "home" | "goals" | "requests" | "work";
   selectedGoalId?: string;
+  selectedWorkId?: string;
   inspectorOpen: boolean;
   askOpen: boolean;
   selectedDecisionId?: string;
   utility?: "waiting" | "scenarios" | "delegations" | "notifications";
   selectGoal: (goalId?: string) => void;
   setSection: (section: "home" | "goals" | "requests" | "work") => void;
+  selectWork: (workId?: string) => void;
   setAskOpen: (open: boolean) => void;
   openDecision: (decisionId?: string) => void;
   setUtility: (
@@ -56,7 +62,7 @@ export const useUI = create<UIState>((set, get) => ({
   ...locationState(),
   askOpen: false,
   selectGoal: (selectedGoalId) => {
-    navigate(get().section, selectedGoalId);
+    navigate(get().section, selectedGoalId, get().selectedWorkId);
     set({
       selectedGoalId,
       inspectorOpen: Boolean(selectedGoalId),
@@ -64,13 +70,17 @@ export const useUI = create<UIState>((set, get) => ({
     });
   },
   setSection: (section) => {
-    navigate(section);
+    navigate(section, undefined, get().selectedWorkId);
     set({
       section,
       selectedGoalId: undefined,
       inspectorOpen: false,
       utility: undefined,
     });
+  },
+  selectWork: (selectedWorkId) => {
+    if (get().section === "work") navigate("work", undefined, selectedWorkId);
+    set({ selectedWorkId });
   },
   setAskOpen: (askOpen) => set({ askOpen }),
   openDecision: (selectedDecisionId) => set({ selectedDecisionId }),

@@ -2,7 +2,11 @@
 
 import pytest
 
-from fyralis.semantic_loop.question_intent import requires_originals
+from fyralis.semantic_loop.question_intent import (
+    comparison_question,
+    requires_originals,
+    state_retrieval_question,
+)
 
 
 @pytest.mark.parametrize(
@@ -57,3 +61,21 @@ def test_attached_goal_history_does_not_override_question_intent():
     )
     assert not requires_originals("How has mainnet readiness changed?" + orientation)
     assert requires_originals("Audit the cited sources." + orientation)
+
+
+def test_source_followup_retrieves_user_subjects_without_prior_assistant_claims():
+    current = "From those original records, which of those is finished?"
+    prior = "Compare original sources for the permissionless note and the AI SRE bot."
+    question = (
+        current
+        + "\n\nReading context (earlier dialogue):\nQuestion: "
+        + prior
+        + "\nAnswer: Project Unrelated is finished and the research lead approved it."
+    )
+    retrieved = state_retrieval_question(question)
+    assert current in retrieved and prior in retrieved
+    assert "Unrelated" not in retrieved and "research lead" not in retrieved
+    assert comparison_question(question)
+    assert state_retrieval_question(retrieved) == retrieved
+    selected = question + "\nSelected pursuit (orientation, not independent Evidence):\n{}"
+    assert state_retrieval_question(selected) == selected

@@ -150,6 +150,21 @@ class ToolDispatcher:
     def withdraw(self, ref: ToolRef) -> None:
         self._withdrawn.add(ref)
 
+    def correctable_commands(
+        self, principal: PrincipalContext, invocations: tuple[ToolInvocation, ...]
+    ) -> tuple[str, ...]:
+        """Offer only durable failures for currently available write tools."""
+        commands = tuple(
+            invocation.command_id
+            for invocation in invocations
+            if invocation.tool not in self._withdrawn
+            and (binding := self._bindings.get(invocation.tool)) is not None
+            and binding.effect == "write"
+        )
+        # Existing ephemeral test/local executors have no durable action identity to correct.
+        reader = getattr(self._effects, "correctable_commands", None)
+        return reader(principal, commands) if reader is not None and commands else ()
+
     def validate_arguments(self, principal: PrincipalContext, request: ToolInvocation) -> None:
         """Validate typed materialized arguments without invoking or resolving an effect."""
         binding = self._bindings.get(request.tool)

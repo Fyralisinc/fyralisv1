@@ -90,7 +90,7 @@ def test_core_review_checks_false_positives_with_source_time_and_authority():
 
     request = reconciliation_request(source_turn(cases()[4]))
     packet = review.packet(request, {"response": {"goal_updates": []}})
-    assert packet["contract"] == "core-goal-participation-v9-participant-correction"
+    assert packet["contract"] == review.VERSION
     assert packet["company_timeline_cutoff"] == request.company_timeline_cutoff.isoformat()
     for original, delivered in zip(request.evidence, packet["evidence"], strict=True):
         assert delivered["source_handle"] == original.source_handle.token
@@ -103,7 +103,7 @@ def test_core_review_checks_false_positives_with_source_time_and_authority():
     assert "both proposed and omitted pursuits" in review.GUIDANCE
     assert "reported completed work" in review.GUIDANCE
     assert "discarding its useful progress State or other valid Goals" in review.GUIDANCE
-    assert "unwarranted Goal proposal must be withdrawn" in _atomic_joint_target_prompt(
+    assert "Withdraw an unwarranted selected goal_row" in _atomic_joint_target_prompt(
         {"targets": [{"kind": "goal_row"}]}
     )
 

@@ -1,9 +1,0 @@
-{
-  "pending_sources": 24633,
-  "max_characters": 20337,
-  "max_tokens": 4849,
-  "over_preflight_ceiling": [],
-  "selected_routes_pending": 80,
-  "tokenizer": "cl100k_base",
-  "tiktoken_version": "0.14.0"
-}

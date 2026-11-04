@@ -85,6 +85,10 @@ function setup(envelope: unknown = nativeEnvelope) {
 }
 afterEach(() => vi.unstubAllGlobals());
 async function readComparison() {
+  const panel = (
+    await screen.findByText("Compare methods and results", { exact: true })
+  ).closest("details")!;
+  if (!panel.open) fireEvent.click(panel.querySelector("summary")!);
   const input = await screen.findByLabelText("Installed comparison");
   fireEvent.change(input, { target: { value: evaluation } });
   fireEvent.click(screen.getByRole("button", { name: "Read comparison" }));

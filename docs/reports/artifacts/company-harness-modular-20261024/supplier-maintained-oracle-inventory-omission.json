@@ -1,9 +1,0 @@
-{
-  "kind": "Independent oracle inventory metadata omission; candidate report unchanged",
-  "inventory_sha256": "66679bcd942de819ea82f88fd0f2c90aefac1c943804bad30a1026436887ffbb",
-  "error": "ValueError: Actual original quantities differ from the frozen named case",
-  "cause": "PO200 declared source update changes received40 to50; maintained-repaired inventory omitted existing po200_resolved flag. Exact source CSV already contains GRPO200,PO200,1,50,kg.",
-  "correction": "Add po200_resolved:true only for maintained-repaired. Frozen named quantities guard remains unchanged.",
-  "command": "/Users/rachinkalakheti/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 /tmp/fyralis_modular_artifact_oracle.py /tmp/fyralis-modular-table-inventory.json --output docs/reports/artifacts/company-harness-modular-20261024/supplier-final-oracle.json",
-  "exit_code": 1
-}

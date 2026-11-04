@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { ApiError, currentSessionVersion } from "../api/client";
 import {
   workflowsApi,
@@ -7,8 +7,9 @@ import {
   type WorkflowProjection,
   type WorkflowSource,
 } from "../api/workflows";
-import type { ArtifactRef } from "../api/work";
+import { artifactDownload, workApi, type ArtifactRef } from "../api/work";
 import { WorkReceipt } from "./WorkReceipt";
+import { useGoalDraft } from "./GoalDrafts";
 import "../design/workflow-review.css";
 
 const fileKey = (file: ArtifactRef) =>
@@ -32,12 +33,56 @@ const phaseLabel: Record<WorkflowProjection["phase"], string> = {
   review: "Review this proposed method",
   trial: "Trying the reviewed method",
   verification: "Check the result",
-  save_review: "Ready for your future-use review",
+  save_review: "Work complete",
   promotion: "Saving the reviewed method",
   reusable: "Available for future work",
   blocked: "Needs attention",
   cancelled: "Teaching cancelled",
 };
+
+type WorkflowWriting = {
+  message: string;
+  baseRevision?: number;
+  correctionOpen: boolean;
+  correctionScope: "case" | "method" | "";
+  examplesOpen: boolean;
+  selectedArtifacts: ArtifactRef[];
+  exampleQuery: string;
+  reuseScope: string;
+  scopeEdited: boolean;
+  lastCorrection: string;
+};
+const emptyWriting = (): WorkflowWriting => ({
+  message: "",
+  correctionOpen: false,
+  correctionScope: "",
+  examplesOpen: false,
+  selectedArtifacts: [],
+  exampleQuery: "",
+  reuseScope: "",
+  scopeEdited: false,
+  lastCorrection: "",
+});
+const hasWriting = (value: WorkflowWriting) =>
+  Boolean(
+    value.message.trim() ||
+    value.selectedArtifacts.length ||
+    (value.scopeEdited && value.reuseScope.trim()),
+  );
+const writingText = (value: WorkflowWriting) =>
+  [
+    value.message,
+    value.correctionScope
+      ? `Applies to: ${value.correctionScope === "case" ? "this case" : "future cases in this scope"}`
+      : "",
+    ...value.selectedArtifacts.map(
+      (file) =>
+        `Example: ${file.artifact_id} · revision ${file.logical_revision}`,
+    ),
+    value.scopeEdited ? `Future scope: ${value.reuseScope}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
 function TextList({ values }: { values: string[] }) {
   return values.length ? (
@@ -55,20 +100,39 @@ export function WorkflowReview({
   onOpenEvidence,
   onChange,
   actorId,
-  artifacts = [],
-  onChooseExample,
+  conversationId,
+  resumeRequest,
+  onResumeHandled,
 }: {
   initial: WorkflowProjection;
   onOpenEvidence?: (id: string) => void;
   onChange?: (workflow: WorkflowProjection) => void;
   actorId?: string;
-  artifacts?: ArtifactRef[];
-  onChooseExample?: () => void;
+  conversationId?: string;
+  resumeRequest?: number;
+  onResumeHandled?: (request: number) => void;
 }) {
   const sessionVersion = currentSessionVersion();
   const identity = `${initial.authoring_id}:${actorId ?? ""}:${sessionVersion}`;
   const identityRef = useRef(identity);
   identityRef.current = identity;
+  const sectionRef = useRef<HTMLElement>(null);
+  const correctionRef = useRef<HTMLTextAreaElement>(null);
+  const handledResume = useRef<number | undefined>(undefined);
+  const resumeCallback = useRef(onResumeHandled);
+  resumeCallback.current = onResumeHandled;
+  const [writing, setWriting] = useGoalDraft<WorkflowWriting>(
+    `workflow-writing:${identity}`,
+    emptyWriting(),
+    hasWriting,
+    (value) => ({
+      title: `Method correction · ${initial.review?.name ?? initial.draft?.name ?? initial.instruction}`,
+      content: writingText(value),
+      resume: "workflow",
+      workflowId: initial.authoring_id,
+      conversationId,
+    }),
+  );
   const callbacks = useRef({ onChange, onOpenEvidence });
   callbacks.current = { onChange, onOpenEvidence };
   const [saved, setSaved] = useState<{
@@ -82,17 +146,93 @@ export function WorkflowReview({
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const messageRef = useRef("");
-  const [correctionOpen, setCorrectionOpen] = useState(false);
-  const [correctionScope, setCorrectionScope] = useState<
-    "case" | "method" | ""
-  >("");
-  const [examplesOpen, setExamplesOpen] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState(new Set<string>());
-  const [reuseScope, setReuseScope] = useState("");
-  const scopeEdited = useRef(false);
-  const [pending, setPending] = useState<WorkflowCommand>();
+  const {
+    message,
+    correctionOpen,
+    correctionScope,
+    examplesOpen,
+    exampleQuery,
+    reuseScope,
+    lastCorrection,
+  } = writing;
+  const messageRef = useRef(message);
+  messageRef.current = message;
+  const writeField = <K extends keyof WorkflowWriting>(
+    key: K,
+    value: SetStateAction<WorkflowWriting[K]>,
+  ) =>
+    setWriting((previous) => ({
+      ...previous,
+      baseRevision:
+        previous.baseRevision ?? latest.current?.revision ?? initial.revision,
+      [key]: value instanceof Function ? value(previous[key]) : value,
+    }));
+  const setMessage = (value: SetStateAction<string>) =>
+    writeField("message", value);
+  const setCorrectionOpen = (value: SetStateAction<boolean>) =>
+    writeField("correctionOpen", value);
+  const setCorrectionScope = (
+    value: SetStateAction<WorkflowWriting["correctionScope"]>,
+  ) => writeField("correctionScope", value);
+  const setExamplesOpen = (value: SetStateAction<boolean>) =>
+    writeField("examplesOpen", value);
+  const selectedFiles = new Set(writing.selectedArtifacts.map(fileKey));
+  const [exampleFiles, setExampleFiles] = useState<ArtifactRef[]>([]);
+  const [examplePages, setExamplePages] = useState<
+    { resource: string; cursor: number }[]
+  >([]);
+  const [examplesLoading, setExamplesLoading] = useState(false);
+  const [examplesError, setExamplesError] = useState("");
+  const setExampleQuery = (value: SetStateAction<string>) =>
+    writeField("exampleQuery", value);
+  const [examplePreview, setExamplePreview] = useState<{
+    file: ArtifactRef;
+    text: string;
+    incomplete: boolean;
+  }>();
+  const [examplePreviewBusy, setExamplePreviewBusy] = useState(false);
+  const exampleSequence = useRef(0);
+  const previewSequence = useRef(0);
+  const scopeEdited = useRef(writing.scopeEdited);
+  scopeEdited.current = writing.scopeEdited;
+  const setReuseScope = (value: string) => {
+    const edited = scopeEdited.current;
+    setWriting((previous) => ({
+      ...previous,
+      reuseScope: value,
+      scopeEdited: edited,
+      baseRevision: edited
+        ? (previous.baseRevision ??
+          latest.current?.revision ??
+          initial.revision)
+        : previous.baseRevision,
+    }));
+  };
+  const setSelectedFiles = (value: SetStateAction<Set<string>>) =>
+    setWriting((previous) => {
+      const keys =
+        value instanceof Function
+          ? value(new Set(previous.selectedArtifacts.map(fileKey)))
+          : value;
+      const known = new Map(
+        [...previous.selectedArtifacts, ...exampleFiles].map((file) => [
+          fileKey(file),
+          file,
+        ]),
+      );
+      return {
+        ...previous,
+        baseRevision:
+          previous.baseRevision ?? latest.current?.revision ?? initial.revision,
+        selectedArtifacts: [...keys].flatMap((key) =>
+          known.has(key) ? [known.get(key)!] : [],
+        ),
+      };
+    });
+  const [pending, setPending] = useState<{
+    command: WorkflowCommand;
+    reviewAfter: boolean;
+  }>();
   const [readRetry, setReadRetry] = useState(0);
   const mounted = useRef(false);
   const sequence = useRef(0);
@@ -100,15 +240,21 @@ export function WorkflowReview({
   const clearPrivate = () => {
     latest.current = undefined;
     setSaved(undefined);
-    setMessage("");
     messageRef.current = "";
     setPending(undefined);
-    setSelectedFiles(new Set());
-    setReuseScope("");
-    setCorrectionScope("");
+    ++exampleSequence.current;
+    ++previewSequence.current;
+    setExampleFiles([]);
+    setExamplePages([]);
+    setExamplePreview(undefined);
+    setExamplesLoading(false);
+    setExamplePreviewBusy(false);
+    setExamplesError("");
     setBusy(false);
     setRefreshing(false);
     setReadState("denied");
+    scopeEdited.current = false;
+    setWriting(emptyWriting());
   };
   const current = (owner: string, version: number, token: number) => {
     if (
@@ -148,14 +294,14 @@ export function WorkflowReview({
     setPending(undefined);
     setBusy(false);
     setError("");
-    setMessage("");
-    messageRef.current = "";
-    setCorrectionOpen(false);
-    setExamplesOpen(false);
-    setCorrectionScope("");
-    setSelectedFiles(new Set());
-    setReuseScope("");
-    scopeEdited.current = false;
+    ++exampleSequence.current;
+    ++previewSequence.current;
+    setExampleFiles([]);
+    setExamplePages([]);
+    setExamplePreview(undefined);
+    setExamplesLoading(false);
+    setExamplePreviewBusy(false);
+    setExamplesError("");
     const owner = identity;
     const version = sessionVersion;
     const token = ++sequence.current;
@@ -185,6 +331,12 @@ export function WorkflowReview({
   }, [identity, readRetry]);
 
   const workflow = saved?.identity === identity ? saved.workflow : undefined;
+  const writingNeedsReview = Boolean(
+    workflow &&
+    hasWriting(writing) &&
+    writing.baseRevision !== undefined &&
+    writing.baseRevision !== workflow.revision,
+  );
   // Polling reads actual Work progress only. It never advances authoring or starts a trial.
   useEffect(() => {
     if (!workflow || workflow.phase !== "trial" || busy) return;
@@ -211,7 +363,7 @@ export function WorkflowReview({
     return () => clearTimeout(timer);
   }, [workflow, identity, busy]);
 
-  const refresh = async () => {
+  const refresh = async (reviewWriting = false) => {
     const owner = identity;
     const version = sessionVersion;
     const token = ++sequence.current;
@@ -220,6 +372,11 @@ export function WorkflowReview({
       const result = await workflowsApi.read(initial.authoring_id);
       if (current(owner, version, token)) {
         accept(result.workflow, owner);
+        if (reviewWriting)
+          setWriting((previous) => ({
+            ...previous,
+            baseRevision: result.workflow.revision,
+          }));
         setError("");
       }
     } catch (problem) {
@@ -239,25 +396,58 @@ export function WorkflowReview({
       void refresh();
   }, [initial.revision]);
 
-  const send = async (command: WorkflowCommand) => {
+  const send = async (
+    command: WorkflowCommand,
+    reviewAfter = false,
+  ): Promise<void> => {
     const owner = identity;
     const version = sessionVersion;
     const token = ++sequence.current;
     setBusy(true);
     setError("");
-    setPending(command);
+    setPending({ command, reviewAfter });
     try {
       const result = await workflowsApi.command(initial.authoring_id, command);
       if (!current(owner, version, token)) return;
       accept(result.workflow, owner);
       setPending(undefined);
-      if (command.payload.message === messageRef.current) {
-        setMessage("");
+      if (command.payload.message === messageRef.current)
         messageRef.current = "";
+      setWriting((previous) => ({
+        ...previous,
+        baseRevision: undefined,
+        message:
+          command.payload.message === previous.message ? "" : previous.message,
+        correctionOpen: false,
+        examplesOpen: false,
+        selectedArtifacts: [],
+        scopeEdited:
+          command.operation === "save_method" ? false : previous.scopeEdited,
+        lastCorrection: ["answer", "revise_case", "revise_method"].includes(
+          command.operation,
+        )
+          ? (command.payload.message ?? "")
+          : previous.lastCorrection,
+      }));
+      // One employee submission still records two ordinary commands. Only proposal
+      // generation follows the saved correction; execution and reuse need their own review.
+      if (
+        reviewAfter &&
+        result.workflow.phase === "drafting" &&
+        !result.workflow.pending_control &&
+        !result.workflow.selection_only &&
+        !(result.workflow.method && !result.workflow.draft)
+      ) {
+        await send({
+          command_id: crypto.randomUUID(),
+          expected_revision: result.workflow.revision,
+          operation: "advance",
+          ...(result.workflow.review_digest
+            ? { target_digest: result.workflow.review_digest }
+            : {}),
+          payload: {},
+        });
       }
-      setCorrectionOpen(false);
-      setExamplesOpen(false);
-      setSelectedFiles(new Set());
     } catch (problem) {
       if (!current(owner, version, token)) return;
       if (denied(problem)) clearPrivate();
@@ -265,7 +455,9 @@ export function WorkflowReview({
         setPending(undefined);
         setReadState("stale");
         setError(
-          "This method changed before your action. Your text is still here. Refresh and review the current plan.",
+          command.operation === "advance"
+            ? "The plan changed before it could be confirmed. Refresh and review the current version."
+            : "This method changed before your action. Your text is still here. Refresh and review the current plan.",
         );
       } else if (
         problem instanceof ApiError &&
@@ -287,22 +479,180 @@ export function WorkflowReview({
   const command = (
     operation: WorkflowOperation,
     payload: WorkflowCommand["payload"] = {},
+    reviewAfter = false,
   ) => {
     if (!workflow || busy || readState !== "current" || pending) return;
-    void send({
-      command_id: crypto.randomUUID(),
-      expected_revision: workflow.revision,
-      operation,
-      ...(workflow.review_digest
-        ? { target_digest: workflow.review_digest }
-        : {}),
-      payload,
-    });
+    if (
+      writingNeedsReview &&
+      [
+        "answer",
+        "revise_case",
+        "revise_method",
+        "approve_trial",
+        "save_method",
+      ].includes(operation)
+    )
+      return;
+    void send(
+      {
+        command_id: crypto.randomUUID(),
+        expected_revision: workflow.revision,
+        operation,
+        ...(workflow.review_digest
+          ? { target_digest: workflow.review_digest }
+          : {}),
+        payload,
+      },
+      reviewAfter,
+    );
   };
+
+  const loadExamples = async (more = false) => {
+    const owner = identity;
+    const version = sessionVersion;
+    const token = ++exampleSequence.current;
+    const valid = () => {
+      if (
+        !mounted.current ||
+        identityRef.current !== owner ||
+        token !== exampleSequence.current
+      )
+        return false;
+      if (currentSessionVersion() !== version) {
+        clearPrivate();
+        return false;
+      }
+      return true;
+    };
+    setExamplesLoading(true);
+    setExamplesError("");
+    try {
+      const context = await workApi.context();
+      if (!valid()) return;
+      if (actorId && context.actor_object_id !== actorId)
+        throw new ApiError(
+          403,
+          "The current employee changed. Read this method again.",
+        );
+      const requests = more
+        ? examplePages
+        : context.workspace_ids.map((resource) => ({ resource, cursor: 0 }));
+      const pages = await Promise.all(
+        requests.map(async ({ resource, cursor }) => ({
+          resource,
+          page: (await workApi.index(resource, cursor)).index,
+        })),
+      );
+      if (!valid()) return;
+      setExampleFiles((old) => [
+        ...new Map(
+          [
+            ...(more ? old : []),
+            ...pages.flatMap(({ page }) => page.artifacts),
+          ].map((file) => [fileKey(file), file]),
+        ).values(),
+      ]);
+      setExamplePages(
+        pages.flatMap(({ resource, page }) =>
+          page.next_offset == null
+            ? []
+            : [{ resource, cursor: page.next_offset }],
+        ),
+      );
+    } catch (problem) {
+      if (!valid()) return;
+      if (denied(problem)) clearPrivate();
+      else
+        setExamplesError(
+          "Examples could not be loaded. Your correction is still here; try loading them again.",
+        );
+    } finally {
+      if (valid()) setExamplesLoading(false);
+    }
+  };
+  useEffect(() => {
+    if (examplesOpen && readState === "current") {
+      setExamplePreview(undefined);
+      setExamplePreviewBusy(false);
+      void loadExamples();
+    }
+    return () => {
+      ++exampleSequence.current;
+      ++previewSequence.current;
+    };
+    // Load only when the employee opens examples, through current native resource reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [examplesOpen, identity, readState]);
+  const previewExample = async (file: ArtifactRef) => {
+    const owner = identity;
+    const version = sessionVersion;
+    const token = ++previewSequence.current;
+    const valid = () => {
+      if (
+        !mounted.current ||
+        identityRef.current !== owner ||
+        token !== previewSequence.current
+      )
+        return false;
+      if (currentSessionVersion() !== version) {
+        clearPrivate();
+        return false;
+      }
+      return true;
+    };
+    setExamplePreview({ file, text: "", incomplete: false });
+    setExamplePreviewBusy(true);
+    setExamplesError("");
+    try {
+      const { preview } = await workApi.preview(file);
+      if (valid())
+        setExamplePreview({
+          file,
+          text: preview.text,
+          incomplete: !preview.preview_complete || !preview.processing_complete,
+        });
+    } catch (problem) {
+      if (!valid()) return;
+      if (denied(problem)) clearPrivate();
+      else
+        setExamplesError(
+          "This example could not be previewed. Try again or choose another file.",
+        );
+    } finally {
+      if (valid()) setExamplePreviewBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      !resumeRequest ||
+      handledResume.current === resumeRequest ||
+      readState === "loading" ||
+      refreshing ||
+      busy
+    )
+      return;
+    const frame = requestAnimationFrame(() => {
+      const section = sectionRef.current;
+      if (!section || section.closest(".workspace-hidden, details:not([open])"))
+        return;
+      const target = correctionRef.current ?? section;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "center", behavior: "auto" });
+      handledResume.current = resumeRequest;
+      resumeCallback.current?.(resumeRequest);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [resumeRequest, identity, readState, refreshing, busy, correctionOpen]);
 
   if (!workflow || readState === "denied")
     return (
-      <section className="workflow-review" aria-label="Workflow teaching">
+      <section
+        className="workflow-review"
+        aria-label="Workflow teaching"
+        ref={sectionRef}
+        tabIndex={-1}
+      >
         <p role={readState === "denied" ? "alert" : "status"}>
           {readState === "denied"
             ? "This method is unavailable under your current access."
@@ -341,7 +691,8 @@ export function WorkflowReview({
     !!review &&
     !question &&
     !workflow.feedback.length &&
-    review.draft_digest === draft?.digest;
+    review.draft_digest === draft?.digest &&
+    !writingNeedsReview;
   const canSave =
     workflow.can_promote &&
     !disabled &&
@@ -351,16 +702,411 @@ export function WorkflowReview({
     !!workflow.trial_work_id &&
     !!workflow.review_digest &&
     !!reuseScope.trim() &&
-    reuseScope === draft?.limits.scope;
-  const selected = artifacts.filter((file) => selectedFiles.has(fileKey(file)));
+    reuseScope === draft?.limits.scope &&
+    !writingNeedsReview;
+  const availableExamples = [
+    ...new Map(
+      [...exampleFiles, ...writing.selectedArtifacts].map((file) => [
+        fileKey(file),
+        file,
+      ]),
+    ).values(),
+  ];
+  const visibleExamples = availableExamples.filter((file) =>
+    file.artifact_id
+      .toLocaleLowerCase()
+      .includes(exampleQuery.toLocaleLowerCase()),
+  );
+  const selected = availableExamples.filter((file) =>
+    selectedFiles.has(fileKey(file)),
+  );
   const sources = workflow.sources.length
     ? workflow.sources
     : (review?.sources ?? draft?.context.sources ?? []);
   const savedWorkStatus =
     workflow.phase === "trial" && !draft ? workflow.trial_work?.status : null;
+  const completedOneOff =
+    workflow.phase === "cancelled" &&
+    workflow.trial_work?.status === "completed";
+  const phaseMessage = completedOneOff
+    ? "Your completed work is kept. Teaching has ended."
+    : workflow.phase === "save_review"
+      ? "Review the completed result, then decide whether to reuse this method."
+      : workflow.phase === "reusable"
+        ? "This method is saved for the future scope you approved."
+        : workflow.phase === "trial"
+          ? savedWorkStatus === "completed"
+            ? "The saved method completed this case."
+            : "Fyralis is following the reviewed plan. You can return while it runs."
+          : workflow.message;
+  // The sealed native boundary repeats exactly these same declared actions. The
+  // review already shows all of them; retain the original in full details/custody.
+  const declaredBoundary = draft
+    ? `${draft.limits.scope} Declared changes: ${draft.method.steps.map((step) => step.action).join("; ")}`
+    : undefined;
+  const boundary =
+    draft && review?.boundary === declaredBoundary
+      ? draft.limits.scope
+      : review?.boundary;
+  const controls = (
+    <div
+      className="workflow-actions"
+      role="group"
+      aria-label="Actions for this plan"
+    >
+      {workflow.pending_control && (
+        <button
+          className="workflow-primary"
+          disabled={!canContinue}
+          onClick={() => command("advance")}
+        >
+          Continue recorded instruction
+        </button>
+      )}
+      {workflow.phase === "drafting" && !workflow.pending_control && (
+        <button
+          className="workflow-primary"
+          disabled={!canContinue}
+          onClick={() => command("advance")}
+        >
+          {workflow.selection_only ? "Find saved method" : "Create plan"}
+        </button>
+      )}
+      {workflow.phase === "review" && !workflow.pending_control && (
+        <button
+          className="workflow-primary"
+          disabled={!canRun}
+          onClick={() => command("approve_trial", { values: workflow.values })}
+        >
+          {busy && pending?.command.operation === "approve_trial"
+            ? "Starting…"
+            : "Run this plan"}
+        </button>
+      )}
+      {workflow.phase === "trial" && draft && (
+        <button
+          disabled={!canEdit || workflow.trial_work?.status !== "completed"}
+          onClick={() => command("advance")}
+        >
+          Check the result
+        </button>
+      )}
+      {(["verification", "promotion"] as string[]).includes(workflow.phase) && (
+        <button
+          disabled={!canContinue || !workflow.can_promote}
+          onClick={() => command("advance")}
+        >
+          Finish saving the method
+        </button>
+      )}
+      {workflow.phase === "blocked" && (
+        <button
+          disabled={
+            !(
+              canEdit ||
+              (canContinue && workflow.selection_only && workflow.method)
+            )
+          }
+          onClick={() => command("advance")}
+        >
+          Recover the recorded step
+        </button>
+      )}
+      {!(["drafting", "cancelled", "promotion"] as string[]).includes(
+        workflow.phase,
+      ) && (
+        <>
+          <button
+            disabled={!canEdit}
+            onClick={() => setCorrectionOpen((value) => !value)}
+          >
+            Change the approach
+          </button>
+          <button
+            disabled={!canEdit}
+            onClick={() => {
+              setCorrectionOpen(true);
+              setExamplesOpen(true);
+            }}
+          >
+            Use this example
+          </button>
+        </>
+      )}
+      <button disabled={busy || refreshing} onClick={() => void refresh(true)}>
+        {refreshing ? "Reading…" : "Refresh method"}
+      </button>
+    </div>
+  );
+  const correctionForm = (correctionOpen ||
+    workflow.phase === "needs_input") && (
+    <form
+      className="workflow-correction"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!message.trim() || writingNeedsReview) return;
+        if (workflow.phase === "needs_input")
+          command(
+            "answer",
+            {
+              message,
+              ...(selected.length ? { artifacts: selected } : {}),
+            },
+            true,
+          );
+        else if (correctionScope)
+          command(
+            correctionScope === "case" ? "revise_case" : "revise_method",
+            {
+              message,
+              ...(selected.length ? { artifacts: selected } : {}),
+            },
+            true,
+          );
+      }}
+    >
+      <p className="workflow-correction-intro">
+        Update the approach shown above.
+      </p>
+      <label>
+        {workflow.phase === "needs_input"
+          ? "Your answer"
+          : "What should Fyralis do differently?"}
+        <textarea
+          ref={correctionRef}
+          value={message}
+          maxLength={8000}
+          disabled={busy}
+          onChange={(event) => {
+            setMessage(event.target.value);
+            messageRef.current = event.target.value;
+          }}
+        />
+      </label>
+      {workflow.phase !== "needs_input" && (
+        <fieldset disabled={busy}>
+          <legend>Where should this apply?</legend>
+          <label>
+            <input
+              type="radio"
+              name={`correction-${workflow.authoring_id}`}
+              checked={correctionScope === "case"}
+              onChange={() => setCorrectionScope("case")}
+            />
+            This case only
+          </label>
+          <label>
+            <input
+              type="radio"
+              name={`correction-${workflow.authoring_id}`}
+              checked={correctionScope === "method"}
+              onChange={() => setCorrectionScope("method")}
+            />
+            Future cases in this scope
+          </label>
+        </fieldset>
+      )}
+      {examplesOpen && (
+        <fieldset disabled={busy}>
+          <legend>Shared example</legend>
+          <p>Explain what this example should teach in your message above.</p>
+          <label className="workflow-example-search">
+            Find an example
+            <input
+              type="search"
+              value={exampleQuery}
+              onChange={(event) => setExampleQuery(event.target.value)}
+            />
+          </label>
+          {examplesLoading && <p role="status">Loading available examples…</p>}
+          {examplesError && <p role="alert">{examplesError}</p>}
+          {visibleExamples.length ? (
+            <ul className="workflow-example-list">
+              {visibleExamples.map((file) => (
+                <li key={fileKey(file)}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={selectedFiles.has(fileKey(file))}
+                      onChange={(event) =>
+                        setSelectedFiles((old) => {
+                          const next = new Set(old);
+                          if (event.target.checked) next.add(fileKey(file));
+                          else next.delete(fileKey(file));
+                          return next;
+                        })
+                      }
+                    />
+                    <span>
+                      {file.artifact_id} · revision {file.logical_revision}
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    aria-label={`Preview ${file.artifact_id} revision ${file.logical_revision}`}
+                    onClick={() => void previewExample(file)}
+                  >
+                    Preview
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            !examplesLoading &&
+            !examplesError && (
+              <p>
+                {exampleQuery
+                  ? "No examples match this name."
+                  : "No files are available here yet. Add an example in Work → Files."}
+              </p>
+            )
+          )}
+          <div className="workflow-example-actions">
+            <button
+              type="button"
+              disabled={examplesLoading}
+              onClick={() => void loadExamples()}
+            >
+              Reload examples
+            </button>
+            {examplePages.length > 0 && (
+              <button
+                type="button"
+                disabled={examplesLoading}
+                onClick={() => void loadExamples(true)}
+              >
+                More examples
+              </button>
+            )}
+          </div>
+          {examplePreviewBusy && <p role="status">Opening the example…</p>}
+          {examplePreview && (
+            <section
+              className="workflow-example-preview"
+              aria-label="Example preview"
+            >
+              <h4>
+                {examplePreview.file.artifact_id} · revision{" "}
+                {examplePreview.file.logical_revision}
+              </h4>
+              <a href={artifactDownload(examplePreview.file)} download>
+                Download original file
+              </a>
+              <pre>{examplePreview.text}</pre>
+              {examplePreview.incomplete && (
+                <p>
+                  This is a partial preview. The exact file revision will be
+                  attached.
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setExamplePreview(undefined)}
+              >
+                Close preview
+              </button>
+            </section>
+          )}
+        </fieldset>
+      )}
+      <button
+        className="workflow-primary"
+        disabled={
+          !(workflow.phase === "needs_input" ? canAnswer : canEdit) ||
+          writingNeedsReview ||
+          !message.trim() ||
+          (workflow.phase !== "needs_input" && !correctionScope)
+        }
+      >
+        {workflow.phase === "needs_input"
+          ? "Answer question"
+          : "Review the revised plan"}
+      </button>
+    </form>
+  );
+  const approach = review && (
+    <div className="workflow-approach">
+      {lastCorrection && workflow.phase === "review" && (
+        <p className="workflow-correction-summary">
+          <strong>Your correction:</strong> {lastCorrection}
+        </p>
+      )}
+      <dl className="workflow-summary">
+        <div>
+          <dt>Outcome</dt>
+          <dd className="workflow-outcome">{review.outcome}</dd>
+        </div>
+        {draft?.context.applicability.length ? (
+          <div>
+            <dt>Context</dt>
+            <dd>{draft.context.applicability.join(" ")}</dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>Method</dt>
+          <dd>
+            <ol>
+              {review.actions.map((action, index) => (
+                <li key={index}>{action}</li>
+              ))}
+            </ol>
+            {draft?.method.rules.length ? (
+              <details className="workflow-rules">
+                <summary>
+                  Rules and exceptions ({draft.method.rules.length})
+                </summary>
+                <TextList
+                  values={draft.method.rules.map((rule) => rule.description)}
+                />
+              </details>
+            ) : null}
+          </dd>
+        </div>
+        {draft?.preparation.checks.length ? (
+          <div>
+            <dt>Checks</dt>
+            <dd>
+              <TextList
+                values={draft.preparation.checks.map(
+                  (check) => check.description,
+                )}
+              />
+            </dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>Limits</dt>
+          <dd className="workflow-boundary">
+            {boundary}
+            {draft &&
+              draft.limits.stop_conditions.length +
+                draft.limits.escalations.length >
+                0 && (
+                <details className="workflow-stop-rules">
+                  <summary>
+                    When to stop or escalate (
+                    {draft.limits.stop_conditions.length +
+                      draft.limits.escalations.length}
+                    )
+                  </summary>
+                  <TextList
+                    values={[
+                      ...draft.limits.stop_conditions,
+                      ...draft.limits.escalations,
+                    ]}
+                  />
+                </details>
+              )}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
   return (
     <section
       className="workflow-review"
+      ref={sectionRef}
+      tabIndex={-1}
       data-phase={workflow.phase}
       aria-label="Workflow teaching"
     >
@@ -387,7 +1133,9 @@ export function WorkflowReview({
             ? "Find an applicable saved method"
             : savedWorkStatus
               ? `Work ${savedWorkStatus.replaceAll("_", " ")}`
-              : phaseLabel[workflow.phase]}
+              : completedOneOff
+                ? "Work finished"
+                : phaseLabel[workflow.phase]}
         </span>
       </div>
       {readState === "stale" && (
@@ -395,24 +1143,70 @@ export function WorkflowReview({
           Showing the last confirmed version. Refresh it before another action.
         </p>
       )}
+      {writingNeedsReview && (
+        <div className="workflow-notice" role="status">
+          <p>
+            Your correction is kept from an earlier version. Review the current
+            approach before applying it.
+          </p>
+          <button
+            disabled={disabled}
+            onClick={() =>
+              setWriting((previous) => ({
+                ...previous,
+                baseRevision: workflow.revision,
+              }))
+            }
+          >
+            Use this version and keep my correction
+          </button>
+        </div>
+      )}
       {error && (
         <p role="alert" className="workflow-notice">
           {error}
         </p>
       )}
-      {workflow.message && <p>{workflow.message}</p>}
-      {review && (
-        <div className="workflow-approach">
-          <p className="workflow-outcome">{review.outcome}</p>
-          <ol>
-            {review.actions.map((action, index) => (
-              <li key={index}>{action}</li>
-            ))}
-          </ol>
-          <p className="workflow-boundary">{review.boundary}</p>
-        </div>
+      {!busy && phaseMessage && (
+        <p className="workflow-stage-message">{phaseMessage}</p>
       )}
-      {question && (
+      {busy && pending && (
+        <p role="status" className="workflow-notice">
+          {pending.command.operation === "advance"
+            ? "Preparing the plan for your review…"
+            : pending.command.operation === "approve_trial"
+              ? "Starting the reviewed trial…"
+              : pending.command.operation === "save_method"
+                ? "Saving the reviewed method…"
+                : pending.command.operation === "cancel"
+                  ? "Finishing teaching…"
+                  : "Saving your correction…"}
+        </p>
+      )}
+      {!workflow.trial_work && controls}
+      {!workflow.trial_work && question && (
+        <p className="workflow-question">
+          <strong>{question}</strong>
+        </p>
+      )}
+      {!workflow.trial_work && correctionForm}
+      {workflow.trial_work && (
+        <WorkReceipt
+          key={workflow.trial_work.request.command_id}
+          initial={workflow.trial_work}
+          compact
+        />
+      )}
+      {review &&
+        (workflow.trial_work ? (
+          <details className="workflow-reviewed-approach">
+            <summary>Reviewed approach</summary>
+            {approach}
+          </details>
+        ) : (
+          approach
+        ))}
+      {workflow.trial_work && question && (
         <p className="workflow-question">
           <strong>{question}</strong>
         </p>
@@ -536,205 +1330,8 @@ export function WorkflowReview({
           )}
         </details>
       )}
-      {workflow.trial_work && (
-        <WorkReceipt
-          key={workflow.trial_work.request.command_id}
-          initial={workflow.trial_work}
-        />
-      )}
-      <div className="workflow-actions">
-        {workflow.pending_control && (
-          <button
-            className="workflow-primary"
-            disabled={!canContinue}
-            onClick={() => command("advance")}
-          >
-            Continue recorded instruction
-          </button>
-        )}
-        {workflow.phase === "drafting" && !workflow.pending_control && (
-          <button
-            className="workflow-primary"
-            disabled={!canContinue}
-            onClick={() => command("advance")}
-          >
-            {workflow.selection_only ? "Find saved method" : "Create plan"}
-          </button>
-        )}
-        {workflow.phase === "review" && !workflow.pending_control && (
-          <button
-            className="workflow-primary"
-            disabled={!canRun}
-            onClick={() =>
-              command("approve_trial", { values: workflow.values })
-            }
-          >
-            {busy ? "Starting…" : "Run this plan"}
-          </button>
-        )}
-        {workflow.phase === "trial" && draft && (
-          <button
-            disabled={!canEdit || workflow.trial_work?.status !== "completed"}
-            onClick={() => command("advance")}
-          >
-            Check the result
-          </button>
-        )}
-        {(["verification", "promotion"] as string[]).includes(
-          workflow.phase,
-        ) && (
-          <button
-            disabled={!canContinue || !workflow.can_promote}
-            onClick={() => command("advance")}
-          >
-            Finish saving the method
-          </button>
-        )}
-        {workflow.phase === "blocked" && (
-          <button
-            disabled={
-              !(
-                canEdit ||
-                (canContinue && workflow.selection_only && workflow.method)
-              )
-            }
-            onClick={() => command("advance")}
-          >
-            Recover the recorded step
-          </button>
-        )}
-        {!(["drafting", "cancelled", "promotion"] as string[]).includes(
-          workflow.phase,
-        ) && (
-          <>
-            <button
-              disabled={!canEdit}
-              onClick={() => setCorrectionOpen((value) => !value)}
-            >
-              Change the approach
-            </button>
-            <button
-              disabled={!canEdit}
-              onClick={() => {
-                setCorrectionOpen(true);
-                setExamplesOpen(true);
-                onChooseExample?.();
-              }}
-            >
-              Use this example
-            </button>
-          </>
-        )}
-        <button disabled={busy || refreshing} onClick={() => void refresh()}>
-          {refreshing ? "Reading…" : "Refresh method"}
-        </button>
-      </div>
-      {(correctionOpen || workflow.phase === "needs_input") && (
-        <form
-          className="workflow-correction"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!message.trim()) return;
-            if (workflow.phase === "needs_input")
-              command("answer", {
-                message,
-                ...(selected.length ? { artifacts: selected } : {}),
-              });
-            else if (correctionScope)
-              command(
-                correctionScope === "case" ? "revise_case" : "revise_method",
-                {
-                  message,
-                  ...(selected.length ? { artifacts: selected } : {}),
-                },
-              );
-          }}
-        >
-          <label>
-            {workflow.phase === "needs_input"
-              ? "Your answer"
-              : "What should Fyralis do differently?"}
-            <textarea
-              value={message}
-              maxLength={8000}
-              disabled={busy}
-              onChange={(event) => {
-                setMessage(event.target.value);
-                messageRef.current = event.target.value;
-              }}
-            />
-          </label>
-          {workflow.phase !== "needs_input" && (
-            <fieldset disabled={busy}>
-              <legend>Where should this apply?</legend>
-              <label>
-                <input
-                  type="radio"
-                  name={`correction-${workflow.authoring_id}`}
-                  checked={correctionScope === "case"}
-                  onChange={() => setCorrectionScope("case")}
-                />
-                This case only
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name={`correction-${workflow.authoring_id}`}
-                  checked={correctionScope === "method"}
-                  onChange={() => setCorrectionScope("method")}
-                />
-                Future cases in this scope
-              </label>
-            </fieldset>
-          )}
-          {examplesOpen && (
-            <fieldset disabled={busy}>
-              <legend>Shared example</legend>
-              <p>
-                Explain what this example should teach in your message above.
-              </p>
-              {artifacts.length ? (
-                artifacts.map((file) => (
-                  <label key={fileKey(file)}>
-                    <input
-                      type="checkbox"
-                      checked={selectedFiles.has(fileKey(file))}
-                      onChange={(event) =>
-                        setSelectedFiles((old) => {
-                          const next = new Set(old);
-                          if (event.target.checked) next.add(fileKey(file));
-                          else next.delete(fileKey(file));
-                          return next;
-                        })
-                      }
-                    />
-                    {file.artifact_id} · revision {file.logical_revision}
-                  </label>
-                ))
-              ) : (
-                <p>Add an example in Work → Files, then select it here.</p>
-              )}
-              {onChooseExample && (
-                <button type="button" onClick={onChooseExample}>
-                  Choose in Files
-                </button>
-              )}
-            </fieldset>
-          )}
-          <button
-            className="workflow-primary"
-            disabled={
-              !(workflow.phase === "needs_input" ? canAnswer : canEdit) ||
-              !message.trim() ||
-              (workflow.phase !== "needs_input" && !correctionScope)
-            }
-          >
-            {workflow.phase === "needs_input"
-              ? "Answer question"
-              : "Review the revised plan"}
-          </button>
-        </form>
-      )}
+      {workflow.trial_work && controls}
+      {workflow.trial_work && correctionForm}
       {workflow.phase === "save_review" && (
         <section className="workflow-save" aria-label="Save for future work">
           <p>
@@ -761,7 +1358,7 @@ export function WorkflowReview({
               <button
                 disabled={!canEdit || !reuseScope.trim()}
                 onClick={() =>
-                  command("revise_method", { message: reuseScope })
+                  command("revise_method", { message: reuseScope }, true)
                 }
               >
                 Review this future scope
@@ -792,7 +1389,10 @@ export function WorkflowReview({
         </p>
       )}
       {pending && !busy && (
-        <button className="workflow-primary" onClick={() => void send(pending)}>
+        <button
+          className="workflow-primary"
+          onClick={() => void send(pending.command, pending.reviewAfter)}
+        >
           Retry the same action
         </button>
       )}
@@ -803,7 +1403,9 @@ export function WorkflowReview({
             disabled={disabled}
             onClick={() => command("cancel")}
           >
-            Cancel teaching
+            {workflow.trial_work?.status === "completed"
+              ? "Keep this one-off"
+              : "Cancel teaching"}
           </button>
         )}
     </section>

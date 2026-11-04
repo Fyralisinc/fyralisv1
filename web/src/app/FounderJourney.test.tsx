@@ -107,7 +107,7 @@ describe("founder orientation, intervention and closure", () => {
       </QueryClientProvider>,
     );
     const request =
-      "Open request: Review Maya’s recovery commitments before the October 20 renewal call.";
+      "Review details: Review Maya’s recovery commitments before the October 20 renewal call.";
     await user.click(await screen.findByRole("button", { name: request }));
     await user.click(screen.getByText("Draft a message"));
     await user.click(screen.getByText("Change check or add a name"));

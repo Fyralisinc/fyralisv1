@@ -14,6 +14,12 @@ import {
 } from "../api/work";
 import type { EvidenceSource, WorkFrame } from "../model";
 import { WorkReceipt } from "./WorkReceipt";
+import {
+  artifactKey,
+  workArtifacts,
+  workTitle,
+  workCase,
+} from "./workPresentation";
 import "../design/work.css";
 
 type Upload = Parameters<typeof workApi.upload>[0];
@@ -21,54 +27,36 @@ const denied = (error: unknown) =>
   error instanceof ApiError && [401, 403, 404].includes(error.status);
 const message = (error: unknown) =>
   error instanceof Error ? error.message : "The result could not be confirmed.";
-const artifactKey = (ref: ArtifactRef) =>
-  `${ref.resource_id}:${ref.artifact_id}:${ref.logical_revision}`;
-
-function outputArtifacts(
+type ErrorScope =
+  "work" | "files" | "upload" | "tools" | "teaching" | "comparison";
+function workFileReferences(
   work?: Pick<WorkFrame, "results" | "invalidated_commands">,
 ): ArtifactRef[] {
-  const refs = new Map<string, ArtifactRef>();
-  const visit = (value: unknown, depth = 0) => {
-    if (!value || typeof value !== "object" || depth > 8) return;
-    if (Array.isArray(value)) {
-      value.slice(0, 100).forEach((item) => visit(item, depth + 1));
-      return;
-    }
-    const row = value as Record<string, unknown>;
-    if (
-      typeof row.resource_id === "string" &&
-      typeof row.artifact_id === "string" &&
-      typeof row.logical_revision === "number" &&
-      typeof row.sha256 === "string"
-    ) {
-      const ref = row as unknown as ArtifactRef;
-      refs.set(artifactKey(ref), ref);
-    } else Object.values(row).forEach((item) => visit(item, depth + 1));
-  };
-  const invalidated = new Set(work?.invalidated_commands ?? []);
-  for (const result of work?.results ?? []) {
-    if (
-      result.status !== "completed" ||
-      invalidated.has(result.command_id) ||
-      !result.data_json
-    )
-      continue;
-    try {
-      visit(JSON.parse(result.data_json));
-    } catch {
-      /* Native receipt stays available separately. */
-    }
-  }
-  return [...refs.values()];
+  const refs = workArtifacts(work);
+  return [...refs.outputs, ...refs.sources, ...refs.referenced];
 }
 
 /** App entry over existing native work, artifact, teaching and qualification boundaries. */
-export function WorkHub({ onAsk }: { onAsk?: () => void }) {
+export function WorkHub({
+  onAsk,
+  selectedWorkId,
+  onSelectWork,
+}: {
+  onAsk?: (work?: WorkFrame) => void;
+  selectedWorkId?: string;
+  onSelectWork?: (id: string) => void;
+}) {
   const [context, setContext] = useState<WorkContext>();
   const [items, setItems] = useState<WorkFrame[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(selectedWorkId ?? "");
+  const [pageState, setPageState] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const [fileView, setFileView] = useState<
+    "outputs" | "sources" | "referenced" | "all"
+  >("outputs");
   const [selectedFrame, setSelectedFrame] = useState<WorkFrame>();
   const [tools, setTools] = useState<ToolChoice[]>([]);
   const [workspace, setWorkspace] = useState("");
@@ -81,7 +69,10 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
     text: string;
     next: number | null;
   }>();
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<ErrorScope, string>>>({});
+  const clearError = (scope: ErrorScope) =>
+    setErrors((old) => ({ ...old, [scope]: "" }));
+  const [noticeScope, setNoticeScope] = useState<ErrorScope>("files");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingUpload, setPendingUpload] = useState<Upload>();
@@ -115,6 +106,9 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
   const contextActor = useRef<string | undefined>(undefined);
   const recorded = useRef(new Set<string>());
   const starting = useRef(new Set<string>());
+  const detailRef = useRef<HTMLDivElement>(null);
+  const pickerRef = useRef<HTMLDetailsElement>(null);
+  const revealSelection = useRef(Boolean(selectedWorkId));
   const captureWork = useRef("");
   const selectedWork =
     (selectedFrame?.request.command_id === selected
@@ -126,8 +120,8 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
       [
         ...indexed,
         ...uploads,
-        ...outputArtifacts(selectedWork),
-        ...outputArtifacts(
+        ...workFileReferences(selectedWork),
+        ...workFileReferences(
           toolResult
             ? { results: [toolResult], invalidated_commands: [] }
             : undefined,
@@ -137,6 +131,36 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
         .map((ref) => [artifactKey(ref), ref]),
     ).values(),
   ];
+  const selectedFiles = workArtifacts(selectedWork);
+  const displayedFiles =
+    selectedWork && fileView !== "all"
+      ? (fileView === "outputs"
+          ? selectedFiles.outputs
+          : fileView === "sources"
+            ? selectedFiles.sources
+            : selectedFiles.referenced
+        ).filter((ref) => ref.resource_id === workspace)
+      : artifacts;
+  const selectWork = (id: string) => {
+    revealSelection.current = true;
+    if (pickerRef.current) pickerRef.current.open = false;
+    setSelected(id);
+    setSelectedFrame(undefined);
+    setPreview(undefined);
+    setFileView("outputs");
+    onSelectWork?.(id);
+  };
+  useEffect(() => {
+    if (!revealSelection.current || !selectedWork || !detailRef.current) return;
+    const node = detailRef.current;
+    const frame = requestAnimationFrame(() => {
+      if (!node.isConnected || node.closest(".workspace-hidden")) return;
+      revealSelection.current = false;
+      node.focus({ preventScroll: true });
+      node.scrollIntoView?.({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selectedWork]);
   const teachingArtifacts = artifacts.filter((ref) =>
     includedFiles.has(artifactKey(ref)),
   );
@@ -156,6 +180,9 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
     setFilesBusy(false);
     setPreview(undefined);
     setSelected("");
+    onSelectWork?.("");
+    setErrors({});
+    setPageState("error");
     setSelectedFrame(undefined);
     setRecording(false);
     setStopped(false);
@@ -184,6 +211,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
   };
   const loadFiles = async (more = false, resource = workspace) => {
     if (!resource) return;
+    clearError("files");
     const token = ++fileSequence.current;
     const epoch = authorityEpoch.current;
     const current = () =>
@@ -209,15 +237,19 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
       );
       setFileCursor(page.index.next_offset);
     } catch (problem) {
-      if (current()) fail(problem);
+      if (current()) fail(problem, "files");
     } finally {
       if (current()) setFilesBusy(false);
     }
   };
-  const fail = (problem: unknown) => {
+  const fail = (problem: unknown, scope: ErrorScope = "work") => {
     if (!alive.current) return;
-    if (denied(problem)) clearPrivate();
-    setError(message(problem));
+    if (denied(problem)) {
+      clearPrivate();
+      setErrors({ work: message(problem) });
+      return;
+    }
+    setErrors((old) => ({ ...old, [scope]: message(problem) }));
   };
   const refresh = async (more = false) => {
     if (refreshing.current) return;
@@ -271,15 +303,20 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
       setCursor(page.next_cursor);
       setSelectedFrame(authorizedSelection);
       setTools(available.tools);
-      setError("");
+      clearError("work");
+      setPageState("ready");
     } catch (problem) {
-      if (token === sequence.current) fail(problem);
+      if (token === sequence.current) {
+        setPageState("error");
+        fail(problem);
+      }
     } finally {
       if (token === sequence.current) refreshing.current = false;
     }
   };
   useEffect(() => {
     alive.current = true;
+    setPageState("loading");
     void refresh();
     const timer = setInterval(() => void refresh(), 5000);
     return () => {
@@ -291,6 +328,36 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
     // Changing filters starts a new authorized page; mutations never poll/retry automatically.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
+  useEffect(() => {
+    if (selectedWorkId !== undefined && selectedWorkId !== selected) {
+      revealSelection.current = true;
+      setSelected(selectedWorkId);
+      setSelectedFrame(undefined);
+      setPreview(undefined);
+      setFileView("outputs");
+    }
+  }, [selectedWorkId, selected]);
+  useEffect(() => {
+    if (
+      !context ||
+      !selected ||
+      items.some((item) => item.request.command_id === selected)
+    )
+      return;
+    let active = true;
+    const epoch = authorityEpoch.current;
+    void api
+      .readWork(selected)
+      .then(({ work }) => {
+        if (active && epoch === authorityEpoch.current) setSelectedFrame(work);
+      })
+      .catch((problem: unknown) => {
+        if (active && epoch === authorityEpoch.current) fail(problem);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selected, Boolean(context)]);
   useEffect(() => {
     setIndexed([]);
     setFileCursor(null);
@@ -309,7 +376,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
     const current = () => alive.current && epoch === authorityEpoch.current;
     if (!current()) return;
     setBusy(true);
-    setError("");
+    clearError("upload");
     setPendingUpload(body);
     try {
       const result = await workApi.upload(body);
@@ -327,6 +394,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
         );
       }
       setPendingUpload(undefined);
+      setNoticeScope("upload");
       setNotice("File saved with its native receipt.");
     } catch (problem) {
       if (!current()) return;
@@ -335,7 +403,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
         [400, 409, 422].includes(problem.status)
       )
         setPendingUpload(undefined);
-      fail(problem);
+      fail(problem, "upload");
     } finally {
       if (current()) setBusy(false);
     }
@@ -348,7 +416,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
       epoch === authorityEpoch.current &&
       activeWorkspace.current === resource;
     setBusy(true);
-    setError("");
+    clearError("upload");
     try {
       const [encoded, head] = await Promise.all([
         fileBase64(file),
@@ -374,7 +442,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
           : {}),
       });
     } catch (problem) {
-      if (current()) fail(problem);
+      if (current()) fail(problem, "upload");
     } finally {
       if (alive.current && epoch === authorityEpoch.current) setBusy(false);
     }
@@ -384,7 +452,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
     const current = () => alive.current && epoch === authorityEpoch.current;
     if (!current()) return;
     setBusy(true);
-    setError("");
+    clearError("tools");
     setPendingTool(invocation);
     try {
       const { result } = await workApi.invoke(invocation, reconcile);
@@ -397,7 +465,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
           (old) =>
             new Set([
               ...old,
-              ...outputArtifacts({
+              ...workFileReferences({
                 results: [result],
                 invalidated_commands: [],
               }).map(artifactKey),
@@ -412,12 +480,13 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
         [400, 409, 422].includes(problem.status)
       )
         setPendingTool(undefined);
-      fail(problem);
+      fail(problem, "tools");
     } finally {
       if (current()) setBusy(false);
     }
   };
   const showPreview = async (ref: ArtifactRef, offset = 0) => {
+    clearError("files");
     const epoch = authorityEpoch.current;
     try {
       const { preview: view } = await workApi.preview(ref, offset);
@@ -426,7 +495,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
     } catch (problem) {
       if (!alive.current || epoch !== authorityEpoch.current) return;
       setPreview(undefined);
-      fail(problem);
+      fail(problem, "files");
     }
   };
   const stopCapture = async () => {
@@ -447,7 +516,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
             (old) =>
               new Set([
                 ...old,
-                ...outputArtifacts({
+                ...workFileReferences({
                   results: work.results.filter(
                     (result) => !starting.current.has(result.command_id),
                   ),
@@ -466,7 +535,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
       }
     } catch (problem) {
       if (!alive.current || epoch !== authorityEpoch.current) return;
-      fail(problem);
+      fail(problem, "teaching");
     } finally {
       if (alive.current && epoch === authorityEpoch.current) setBusy(false);
     }
@@ -476,7 +545,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
     const current = () => alive.current && epoch === authorityEpoch.current;
     if (!current()) return;
     setBusy(true);
-    setError("");
+    clearError("teaching");
     setPendingCapture(body);
     try {
       const result = await workApi.capture(body);
@@ -484,6 +553,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
       setSavedDemo(result.evidence_id);
       setPendingCapture(undefined);
       setStopped(false);
+      setNoticeScope("teaching");
       setNotice(
         "Demonstration saved for Learning. Its source is not execution permission.",
       );
@@ -494,7 +564,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
         [400, 409, 422].includes(problem.status)
       )
         setPendingCapture(undefined);
-      fail(problem);
+      fail(problem, "teaching");
     } finally {
       if (current()) setBusy(false);
     }
@@ -509,11 +579,61 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
       const source = await api.evidence(id);
       if (current()) setComparisonSource(source);
     } catch (problem) {
-      if (current()) fail(problem);
+      if (current()) fail(problem, "comparison");
     } finally {
       if (current()) setBusy(false);
     }
   };
+
+  const renderUpload = (forReply: boolean) => (
+    <div
+      className="work-input-files"
+      aria-label={forReply ? "Files for your reply" : "Upload files"}
+    >
+      <div className="work-file-controls">
+        {(context?.workspace_ids.length ?? 0) > 1 && (
+          <label className="work-workspace">
+            Workspace{" "}
+            <select
+              value={workspace}
+              onChange={(event) => setWorkspace(event.target.value)}
+            >
+              {context?.workspace_ids.map((id) => (
+                <option key={id}>{id}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="work-upload">
+          <span>
+            <span aria-hidden="true">＋</span> Upload original file
+          </span>
+          <input
+            type="file"
+            disabled={busy || !workspace || !!pendingUpload}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void selectFile(file);
+              event.target.value = "";
+            }}
+          />
+        </label>
+      </div>
+      {forReply && (
+        <p className="work-upload-hint">
+          Save the requested file here, then answer the question below.
+          Uploading does not send a reply or continue the work.
+        </p>
+      )}
+      {errors.upload && <p role="alert">{errors.upload}</p>}
+      {notice && noticeScope === "upload" && <p role="status">{notice}</p>}
+      {pendingUpload && (
+        <button disabled={busy} onClick={() => void upload(pendingUpload)}>
+          Retry the same file upload
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <main className="work-hub">
@@ -527,20 +647,18 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
           </p>
         </div>
         {onAsk && (
-          <button className="work-primary" onClick={onAsk}>
+          <button className="work-primary" onClick={() => onAsk(selectedWork)}>
             <span aria-hidden="true">✦</span> Ask Fyralis
           </button>
         )}
       </header>
-      {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
       <div className="work-layout">
         <section className="work-current" aria-label="Current work">
           <div className="work-section-heading">
             <h2>
               Your work{" "}
               <span className="work-count">
-                {items.length}
+                {pageState === "loading" && !items.length ? "…" : items.length}
                 {cursor ? "+" : ""}
               </span>
             </h2>
@@ -574,53 +692,83 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
               ))}
             </select>
           </label>
-          <ul className="work-list">
-            {items.map((work) => (
-              <li key={work.request.command_id}>
-                <button
-                  className="work-list-item"
-                  aria-pressed={selected === work.request.command_id}
-                  onClick={() => setSelected(work.request.command_id)}
-                >
-                  <span>{work.request.outcome}</span>
-                  <span className="work-status" data-status={work.status}>
-                    {" "}
-                    · {work.status.replaceAll("_", " ")}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {!items.length && (
-            <div className="work-empty">
-              <span className="work-empty-mark" aria-hidden="true">
-                ✦
-              </span>
-              <h3>
-                {filter ? "No work with this status" : "Start with an outcome"}
-              </h3>
-              <p>
-                {filter
-                  ? "Choose another status to see more of your work."
-                  : "Ask Fyralis to prepare a handoff, reconcile a report, or gather release evidence. Your work will appear here."}
-              </p>
-              {onAsk && !filter && (
-                <button onClick={onAsk}>
-                  Start a request <span aria-hidden="true">↗</span>
-                </button>
-              )}
-            </div>
+          {errors.work && <p role="alert">{errors.work}</p>}
+          {pageState === "loading" && !items.length && (
+            <p role="status" className="work-loading">
+              Reading your saved work…
+            </p>
           )}
-          {cursor && (
-            <button disabled={busy} onClick={() => void refresh(true)}>
-              More work
-            </button>
-          )}
+          <details className="work-picker" ref={pickerRef} open={!selectedWork}>
+            <summary>
+              {selectedWork ? "Switch work" : "Choose work"} · {items.length}
+              {cursor ? "+" : ""}
+            </summary>
+            <ul className="work-list">
+              {items.map((work, index) => (
+                <li key={work.request.command_id}>
+                  <button
+                    className="work-list-item"
+                    aria-pressed={selected === work.request.command_id}
+                    aria-label={`${workTitle(work)} · ${work.status.replaceAll("_", " ")}`}
+                    aria-describedby={`work-case-${index}`}
+                    onClick={() => selectWork(work.request.command_id)}
+                  >
+                    <span className="work-list-label">
+                      <strong>{workTitle(work)}</strong>
+                      <span id={`work-case-${index}`} className="work-case">
+                        {workCase(work)}
+                      </span>
+                    </span>
+                    <span className="work-status" data-status={work.status}>
+                      {" "}
+                      · {work.status.replaceAll("_", " ")}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!items.length && pageState === "ready" && (
+              <div className="work-empty">
+                <span className="work-empty-mark" aria-hidden="true">
+                  ✦
+                </span>
+                <h3>
+                  {filter
+                    ? "No work with this status"
+                    : "Start with an outcome"}
+                </h3>
+                <p>
+                  {filter
+                    ? "Choose another status to see more of your work."
+                    : "Ask Fyralis to prepare a handoff, reconcile a report, or gather release evidence. Your work will appear here."}
+                </p>
+                {onAsk && !filter && (
+                  <button onClick={() => onAsk()}>
+                    Start a request <span aria-hidden="true">↗</span>
+                  </button>
+                )}
+              </div>
+            )}
+            {cursor && (
+              <button disabled={busy} onClick={() => void refresh(true)}>
+                More work
+              </button>
+            )}
+          </details>
           {selectedWork && (
-            <WorkReceipt
-              key={selectedWork.request.command_id}
-              initial={selectedWork}
-            />
+            <div
+              role="region"
+              className="work-selected-detail"
+              ref={detailRef}
+              tabIndex={-1}
+              aria-label="Selected work"
+            >
+              <WorkReceipt
+                key={selectedWork.request.command_id}
+                initial={selectedWork}
+                inputControls={context ? renderUpload(true) : undefined}
+              />
+            </div>
           )}
         </section>
 
@@ -630,8 +778,10 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
               <h2>
                 Files{" "}
                 <span className="work-count">
-                  {artifacts.length}
-                  {fileCursor !== null ? "+" : ""}
+                  {displayedFiles.length}
+                  {fileCursor !== null && (!selectedWork || fileView === "all")
+                    ? "+"
+                    : ""}
                 </span>
               </h2>
               <button
@@ -643,51 +793,63 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
               </button>
             </div>
             <p className="work-description">
-              Source material and the files Fyralis creates.
+              {selectedWork
+                ? `Files for ${workTitle(selectedWork)}`
+                : "Source material and the files Fyralis creates."}
             </p>
-            <div className="work-file-controls">
-              <label className="work-workspace">
-                Workspace{" "}
-                <select
-                  value={workspace}
-                  disabled={busy}
-                  onChange={(event) => setWorkspace(event.target.value)}
-                >
-                  {context.workspace_ids.map((id) => (
-                    <option key={id}>{id}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="work-upload">
-                <span>
-                  <span aria-hidden="true">＋</span> Upload original file
-                </span>
-                <input
-                  type="file"
-                  disabled={busy || !workspace || !!pendingUpload}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (!file) return;
-                    void selectFile(file);
-                    event.target.value = "";
-                  }}
-                />
-              </label>
-            </div>
-            {pendingUpload && (
-              <button
-                disabled={busy}
-                onClick={() => void upload(pendingUpload)}
+            {selectedWork && (
+              <div
+                className="work-file-tabs"
+                role="group"
+                aria-label="Files shown"
               >
-                Retry the same file upload
-              </button>
+                {(
+                  [
+                    ["outputs", "This work’s results"],
+                    ["sources", "This work’s sources"],
+                    ["all", "All workspace files"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    aria-pressed={fileView === value}
+                    onClick={() => {
+                      setFileView(value);
+                      setPreview(undefined);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+                {selectedFiles.referenced.length > 0 && (
+                  <button
+                    aria-pressed={fileView === "referenced"}
+                    onClick={() => {
+                      setFileView("referenced");
+                      setPreview(undefined);
+                    }}
+                  >
+                    Other references
+                  </button>
+                )}
+              </div>
             )}
+            {errors.files && <p role="alert">{errors.files}</p>}
+            {notice && noticeScope === "files" && <p role="status">{notice}</p>}
+            {!(
+              selectedWork?.status === "waiting" &&
+              selectedWork.wait?.reason === "human_decision"
+            ) && renderUpload(false)}
             <ul className="work-file-list">
-              {artifacts.map((ref) => (
+              {displayedFiles.map((ref) => (
                 <li key={artifactKey(ref)}>
                   <span className="work-file-type" aria-hidden="true">
                     {ref.artifact_id.includes(".")
-                      ? ref.artifact_id.split(".").pop()?.slice(0, 5).toUpperCase()
+                      ? ref.artifact_id
+                          .split(".")
+                          .pop()
+                          ?.slice(0, 5)
+                          .toUpperCase()
                       : "FILE"}
                   </span>
                   <div className="work-file-info">
@@ -706,12 +868,14 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
                 </li>
               ))}
             </ul>
-            {!artifacts.length && (
+            {!displayedFiles.length && !filesBusy && (
               <p className="work-description">
-                Shared sources and finished outputs will appear here.
+                {selectedWork && fileView !== "all"
+                  ? "No current files in this view. Choose another file view or browse the workspace."
+                  : "Shared sources and finished outputs will appear here."}
               </p>
             )}
-            {fileCursor !== null && (
+            {fileCursor !== null && (!selectedWork || fileView === "all") && (
               <button disabled={filesBusy} onClick={() => void loadFiles(true)}>
                 More files
               </button>
@@ -738,187 +902,295 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
 
       <div className="work-learning">
         {context && (
-          <section className="work-teaching" aria-label="Teach Fyralis">
+          <details
+            className="work-teaching"
+            aria-label="Teach Fyralis"
+            open={recording || stopped || undefined}
+          >
+            <summary>Teach Fyralis or import a walkthrough</summary>
             <p className="eyebrow">Your company's way of working</p>
             <h2>Teach Fyralis</h2>
-            <p>Ask for the result you need. Fyralis proposes an approach; add your team's nuances, try it, then decide whether to use the method next time.</p>
-            {onAsk && <button className="button-primary" onClick={onAsk}>Describe the work</button>}
+            <p>
+              Ask for the result you need. Fyralis proposes an approach; add
+              your team's nuances, try it, then decide whether to use the method
+              next time.
+            </p>
+            {onAsk && (
+              <button className="button-primary" onClick={() => onAsk()}>
+                Describe the work
+              </button>
+            )}
+            {errors.teaching && <p role="alert">{errors.teaching}</p>}
+            {notice && noticeScope === "teaching" && (
+              <p role="status">{notice}</p>
+            )}
             <details open={!onAsk} className="work-legacy-import">
               <summary>Import an existing walkthrough (advanced)</summary>
-              <p>Capture native work actions and explicitly shared files as source evidence. This does not create a reusable method by itself.</p>
-            {!recording && !stopped && (
-              <button
-                disabled={busy}
-                onClick={() => {
-                  recorded.current.clear();
-                  setIncludedFiles(new Set());
-                  starting.current = new Set(
-                    selectedWork?.results.map((r) => r.command_id) ?? [],
-                  );
-                  captureWork.current = selected;
-                  setRecording(true);
-                  setSavedDemo("");
-                }}
-              >
-                Start teaching
-              </button>
-            )}
-            {recording && (
-              <button disabled={busy} onClick={() => void stopCapture()}>
-                Stop recording
-              </button>
-            )}
-            {stopped && (
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (
-                    !teachingArtifacts.length ||
-                    teachingArtifacts.length > 12
-                  ) {
-                    setError(
-                      "Choose one to twelve artifacts for this demonstrated step.",
-                    );
-                    return;
-                  }
-                  void saveCapture(
-                    pendingCapture ?? {
-                      command_id: crypto.randomUUID(),
-                      provider_object_id: context.provider_object_id,
-                      demonstrator_object_id: context.actor_object_id,
-                      scope,
-                      narration,
-                      artifacts: teachingArtifacts,
-                      steps: [
-                        {
-                          key: "demonstrated-method",
-                          action,
-                          rationale,
-                          meaning: "observed_practice",
-                          omissions: [],
-                          artifact_indexes: teachingArtifacts.map(
-                            (_, index) => index,
-                          ),
-                        },
-                      ],
-                      action_command_ids: [...recorded.current],
-                      corrects_evidence_id: priorDemo || null,
-                      correction: priorDemo ? correction : null,
-                    },
-                  );
-                }}
-              >
-                <fieldset disabled={busy || !!pendingCapture}>
-                  <legend>Shared example</legend>
-                  {artifacts.map((ref) => (
-                    <label key={artifactKey(ref)}>
-                      <input
-                        type="checkbox"
-                        checked={includedFiles.has(artifactKey(ref))}
-                        onChange={(event) =>
-                          setIncludedFiles((old) => {
-                            const next = new Set(old);
-                            if (event.target.checked)
-                              next.add(artifactKey(ref));
-                            else next.delete(artifactKey(ref));
-                            return next;
-                          })
-                        }
-                      />
-                      Include {ref.artifact_id}, revision {ref.logical_revision}
-                    </label>
-                  ))}
-                  <label>
-                    What work does this apply to?
-                    <input
-                      required
-                      maxLength={2000}
-                      value={scope}
-                      onChange={(e) => setScope(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    What did you do?
-                    <textarea
-                      required
-                      maxLength={2000}
-                      value={action}
-                      onChange={(e) => setAction(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Why this method?
-                    <textarea
-                      required
-                      maxLength={2000}
-                      value={rationale}
-                      onChange={(e) => setRationale(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Explain the example
-                    <textarea
-                      required
-                      maxLength={8000}
-                      value={narration}
-                      onChange={(e) => setNarration(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Earlier demonstration to correct (optional)
-                    <input
-                      value={priorDemo}
-                      onChange={(e) => setPriorDemo(e.target.value)}
-                    />
-                  </label>
-                  {priorDemo && (
-                    <label>
-                      What needs correcting?
-                      <textarea
-                        required
-                        maxLength={4000}
-                        value={correction}
-                        onChange={(e) => setCorrection(e.target.value)}
-                      />
-                    </label>
-                  )}
-                </fieldset>
-                <p>
-                  {recorded.current.size} native actions and{" "}
-                  {teachingArtifacts.length} shared artifacts.
-                </p>
-                <button disabled={busy}>Save demonstration</button>
-                {pendingCapture && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void saveCapture(pendingCapture)}
-                  >
-                    Retry the same capture
-                  </button>
-                )}
-              </form>
-            )}
-            {savedDemo && (
               <p>
-                Saved demonstration: <code>{savedDemo}</code>{" "}
+                Capture native work actions and explicitly shared files as
+                source evidence. This does not create a reusable method by
+                itself.
+              </p>
+              {!recording && !stopped && (
                 <button
+                  disabled={busy}
                   onClick={() => {
-                    setPriorDemo(savedDemo);
-                    setStopped(true);
+                    recorded.current.clear();
+                    setIncludedFiles(new Set());
+                    starting.current = new Set(
+                      selectedWork?.results.map((r) => r.command_id) ?? [],
+                    );
+                    captureWork.current = selected;
+                    setRecording(true);
                     setSavedDemo("");
                   }}
                 >
-                  Correct this demonstration
+                  Start teaching
                 </button>
-              </p>
-            )}
+              )}
+              {recording && (
+                <button disabled={busy} onClick={() => void stopCapture()}>
+                  Stop recording
+                </button>
+              )}
+              {stopped && (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (
+                      !teachingArtifacts.length ||
+                      teachingArtifacts.length > 12
+                    ) {
+                      fail(
+                        new Error(
+                          "Choose one to twelve artifacts for this demonstrated step.",
+                        ),
+                        "teaching",
+                      );
+                      return;
+                    }
+                    void saveCapture(
+                      pendingCapture ?? {
+                        command_id: crypto.randomUUID(),
+                        provider_object_id: context.provider_object_id,
+                        demonstrator_object_id: context.actor_object_id,
+                        scope,
+                        narration,
+                        artifacts: teachingArtifacts,
+                        steps: [
+                          {
+                            key: "demonstrated-method",
+                            action,
+                            rationale,
+                            meaning: "observed_practice",
+                            omissions: [],
+                            artifact_indexes: teachingArtifacts.map(
+                              (_, index) => index,
+                            ),
+                          },
+                        ],
+                        action_command_ids: [...recorded.current],
+                        corrects_evidence_id: priorDemo || null,
+                        correction: priorDemo ? correction : null,
+                      },
+                    );
+                  }}
+                >
+                  <fieldset disabled={busy || !!pendingCapture}>
+                    <legend>Shared example</legend>
+                    {artifacts.map((ref) => (
+                      <label key={artifactKey(ref)}>
+                        <input
+                          type="checkbox"
+                          checked={includedFiles.has(artifactKey(ref))}
+                          onChange={(event) =>
+                            setIncludedFiles((old) => {
+                              const next = new Set(old);
+                              if (event.target.checked)
+                                next.add(artifactKey(ref));
+                              else next.delete(artifactKey(ref));
+                              return next;
+                            })
+                          }
+                        />
+                        Include {ref.artifact_id}, revision{" "}
+                        {ref.logical_revision}
+                      </label>
+                    ))}
+                    <label>
+                      What work does this apply to?
+                      <input
+                        required
+                        maxLength={2000}
+                        value={scope}
+                        onChange={(e) => setScope(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      What did you do?
+                      <textarea
+                        required
+                        maxLength={2000}
+                        value={action}
+                        onChange={(e) => setAction(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Why this method?
+                      <textarea
+                        required
+                        maxLength={2000}
+                        value={rationale}
+                        onChange={(e) => setRationale(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Explain the example
+                      <textarea
+                        required
+                        maxLength={8000}
+                        value={narration}
+                        onChange={(e) => setNarration(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Earlier demonstration to correct (optional)
+                      <input
+                        value={priorDemo}
+                        onChange={(e) => setPriorDemo(e.target.value)}
+                      />
+                    </label>
+                    {priorDemo && (
+                      <label>
+                        What needs correcting?
+                        <textarea
+                          required
+                          maxLength={4000}
+                          value={correction}
+                          onChange={(e) => setCorrection(e.target.value)}
+                        />
+                      </label>
+                    )}
+                  </fieldset>
+                  <p>
+                    {recorded.current.size} native actions and{" "}
+                    {teachingArtifacts.length} shared artifacts.
+                  </p>
+                  <button disabled={busy}>Save demonstration</button>
+                  {pendingCapture && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void saveCapture(pendingCapture)}
+                    >
+                      Retry the same capture
+                    </button>
+                  )}
+                </form>
+              )}
+              {savedDemo && (
+                <p>
+                  Saved demonstration: <code>{savedDemo}</code>{" "}
+                  <button
+                    onClick={() => {
+                      setPriorDemo(savedDemo);
+                      setStopped(true);
+                      setSavedDemo("");
+                    }}
+                  >
+                    Correct this demonstration
+                  </button>
+                </p>
+              )}
             </details>
-          </section>
+          </details>
         )}
 
+        {context && context.improvement_available !== false && (
+          <details
+            className="work-improvement"
+            aria-label="Measured improvements"
+          >
+            <summary>Compare methods and results</summary>
+            <h2>Measured improvement</h2>
+            <p className="work-description">
+              Open a saved comparison to see what changed and the evidence
+              behind it.
+            </p>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const epoch = authorityEpoch.current;
+                setBusy(true);
+                setComparisonSource(undefined);
+                setImprovement(undefined);
+                clearError("comparison");
+                void workApi
+                  .improvement(evaluationId)
+                  .then((result) => {
+                    if (alive.current && epoch === authorityEpoch.current)
+                      setImprovement(result);
+                  })
+                  .catch((problem: unknown) => {
+                    if (alive.current && epoch === authorityEpoch.current)
+                      fail(problem, "comparison");
+                  })
+                  .finally(() => {
+                    if (alive.current && epoch === authorityEpoch.current)
+                      setBusy(false);
+                  });
+              }}
+            >
+              {errors.comparison && <p role="alert">{errors.comparison}</p>}
+              <label>
+                Installed comparison
+                <input
+                  required
+                  value={evaluationId}
+                  onChange={(e) => setEvaluationId(e.target.value)}
+                />
+              </label>
+              <button disabled={busy}>Read comparison</button>
+            </form>
+            {improvement && (
+              <div>
+                <p>
+                  {improvement.status.replaceAll("_", " ")} ·{" "}
+                  {improvement.reason}
+                </p>
+                <pre>{improvement.metrics_json}</pre>
+                <p>{improvement.limit}</p>
+                <p>{improvement.sources.length} native source receipts.</p>
+                <ul>
+                  {improvement.sources.map((source) => (
+                    <li key={source.evidence_id}>
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          void readComparisonSource(source.evidence_id)
+                        }
+                      >
+                        Read source {source.source_item_key}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {comparisonSource && (
+                  <section aria-label="Comparison source">
+                    <p>{comparisonSource.source_locator}</p>
+                    <pre>{comparisonSource.content}</pre>
+                    <button onClick={() => setComparisonSource(undefined)}>
+                      Close comparison source
+                    </button>
+                  </section>
+                )}
+              </div>
+            )}
+          </details>
+        )}
         <details className="work-tools">
           <summary>Available tools and qualified functions</summary>
+          {errors.tools && <p role="alert">{errors.tools}</p>}
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -936,7 +1208,7 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
                   arguments_json: argumentsText,
                 });
               } catch (problem) {
-                fail(problem);
+                fail(problem, "tools");
               }
             }}
           >
@@ -1008,86 +1280,6 @@ export function WorkHub({ onAsk }: { onAsk?: () => void }) {
             </div>
           )}
         </details>
-
-        {context && (
-          <section
-            className="work-improvement"
-            aria-label="Measured improvements"
-          >
-            <p className="eyebrow">Learn from results</p>
-            <h2>Measured improvement</h2>
-            <p className="work-description">
-              Open a saved comparison to see what changed and the evidence
-              behind it.
-            </p>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                const epoch = authorityEpoch.current;
-                setBusy(true);
-                setComparisonSource(undefined);
-                void workApi
-                  .improvement(evaluationId)
-                  .then((result) => {
-                    if (alive.current && epoch === authorityEpoch.current)
-                      setImprovement(result);
-                  })
-                  .catch((problem: unknown) => {
-                    if (alive.current && epoch === authorityEpoch.current)
-                      fail(problem);
-                  })
-                  .finally(() => {
-                    if (alive.current && epoch === authorityEpoch.current)
-                      setBusy(false);
-                  });
-              }}
-            >
-              <label>
-                Installed comparison
-                <input
-                  required
-                  value={evaluationId}
-                  onChange={(e) => setEvaluationId(e.target.value)}
-                />
-              </label>
-              <button disabled={busy}>Read comparison</button>
-            </form>
-            {improvement && (
-              <div>
-                <p>
-                  {improvement.status.replaceAll("_", " ")} ·{" "}
-                  {improvement.reason}
-                </p>
-                <pre>{improvement.metrics_json}</pre>
-                <p>{improvement.limit}</p>
-                <p>{improvement.sources.length} native source receipts.</p>
-                <ul>
-                  {improvement.sources.map((source) => (
-                    <li key={source.evidence_id}>
-                      <button
-                        disabled={busy}
-                        onClick={() =>
-                          void readComparisonSource(source.evidence_id)
-                        }
-                      >
-                        Read source {source.source_item_key}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                {comparisonSource && (
-                  <section aria-label="Comparison source">
-                    <p>{comparisonSource.source_locator}</p>
-                    <pre>{comparisonSource.content}</pre>
-                    <button onClick={() => setComparisonSource(undefined)}>
-                      Close comparison source
-                    </button>
-                  </section>
-                )}
-              </div>
-            )}
-          </section>
-        )}
       </div>
     </main>
   );

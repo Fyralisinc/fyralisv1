@@ -21,7 +21,24 @@ export type WorkContext = {
   actor_object_id: string;
   provider_object_id: string;
   workspace_ids: string[];
+  improvement_available?: boolean;
 };
+function isWorkContext(value: unknown): value is WorkContext {
+  if (!value || typeof value !== "object") return false;
+  const context = value as Record<string, unknown>;
+  return (
+    typeof context.actor_object_id === "string" &&
+    context.actor_object_id.length > 0 &&
+    typeof context.provider_object_id === "string" &&
+    context.provider_object_id.length > 0 &&
+    Array.isArray(context.workspace_ids) &&
+    context.workspace_ids.every(
+      (id: unknown) => typeof id === "string" && id.length > 0,
+    ) &&
+    (context.improvement_available === undefined ||
+      typeof context.improvement_available === "boolean")
+  );
+}
 export type ToolChoice = {
   tool: { tool_id: string; version: number };
   description: string;
@@ -91,11 +108,19 @@ const post = <T>(path: string, body: unknown) =>
   });
 
 export const workApi = {
-  context: () => request<WorkContext>("/work/context"),
-  list: (status = "", cursor?: string) => {
+  context: async (): Promise<WorkContext> => {
+    const context = await request<unknown>("/work/context");
+    if (!isWorkContext(context))
+      throw new Error(
+        "Work context is incomplete. Check the host configuration, then retry.",
+      );
+    return context;
+  },
+  list: (status = "", cursor?: string, goalId?: string) => {
     const query = new URLSearchParams();
     if (status) query.set("status", status);
     if (cursor) query.set("cursor", cursor);
+    if (goalId) query.set("goal_id", goalId);
     return request<{ items: WorkFrame[]; next_cursor: string | null }>(
       `/work?${query}`,
     );

@@ -119,12 +119,12 @@
 .home-action-card {
   display: grid;
 
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
 
-  gap: 28px;
+  gap: 20px;
   min-width: 0;
 
-  padding: 22px 26px;
+  padding: 18px 22px;
 
   background: var(--surface);
   border: 1px solid var(--line);
@@ -146,7 +146,7 @@
   gap: 8px;
   color: #5f7264;
 
-  font-size: 11px;
+  font-size: 12px;
 }
 .home-action-type [data-kind="blocked"] {
   color: var(--amber);
@@ -155,9 +155,9 @@
   color: #7b6747;
 }
 .home-action-card h3 {
-  margin: 13px 0 10px;
+  margin: 9px 0 6px;
 
-  font-size: 21px;
+  font-size: 20px;
 
   font-weight: 600;
 
@@ -219,13 +219,12 @@
   display: inline;
   margin-left: 8px;
   color: #6c776b;
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 3px;
 }
 .home-check-list [data-status="blocked"] .home-check-toggle small {
   color: var(--amber);
 }
-.home-check-more,
 .home-check-context button {
   border: 0;
   background: none;
@@ -235,9 +234,6 @@
   cursor: pointer;
   padding: 8px 0;
   text-align: left;
-}
-.home-check-more {
-  margin: 7px 0;
 }
 .home-check-context {
   margin: 0 0 12px 22px;
@@ -252,7 +248,7 @@
   margin: 0 0 8px;
 }
 .home-check-context small {
-  font-size: 11px;
+  font-size: 12px;
   color: #69746b;
 }
 .home-check-context button {
@@ -261,7 +257,7 @@
 }
 .home-action-next small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #6d7569;
   line-height: 1.6;
   margin-top: 8px;
@@ -272,28 +268,11 @@
   line-height: 1.6;
 }
 .home-action-next strong {
-  font-size: 11px;
+  font-size: 12px;
   color: #55715b;
 }
 .home-action-next p {
   margin: 4px 0;
-}
-.home-action-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 18px 0 14px;
-}
-.home-action-buttons button {
-  background: none;
-  border: 0;
-  color: #42664e;
-  padding: 8px 0;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  text-align: left;
 }
 .home-pinned summary {
   cursor: pointer;
@@ -417,7 +396,7 @@
 }
 .home-other-goals > button > span:last-child {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .home-other-goals small {
   line-height: 1.6;
@@ -430,7 +409,7 @@
   gap: 8px 24px;
   align-items: baseline;
 
-  margin: 0 0 28px;
+  margin: 0 0 20px;
   color: #5d7063;
 
   font-size: 13px;
@@ -525,7 +504,7 @@
 
   margin-left: 0;
 
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
 
   color: var(--muted);
@@ -542,23 +521,45 @@
   margin: 12px 0 0;
   color: var(--muted);
 
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
 .home-card-progress span {
   display: block;
 }
+.home-supported-goals {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.home-supported-goals > summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.home-supported-goals > p {
+  margin: 8px 0;
+}
+.home-supported-goals > button {
+  display: block;
+  border: 0;
+  background: transparent;
+  padding: 7px 0;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+}
 .home-goal-involvement {
   min-width: 0;
 
-  padding-left: 28px;
+  padding-left: 20px;
   border-left: 1px solid var(--line);
 }
 .home-goal-involvement > h4 {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .home-request-title {
@@ -691,7 +692,7 @@
     margin-bottom: 22px;
   }
   .home-action-card {
-    padding: 18px;
+    padding: 16px;
   }
   .home-action-card h3 {
     font-size: 20px;
@@ -703,5 +704,58 @@
   }
   .home-card-progress {
     margin-top: 8px;
+  }
+}
+
+/* The queue shows one current action; distinct related items remain expandable. */
+.home-primary-step .home-goal-request,
+.home-primary-step .intervention-compact,
+.home-primary-step .home-action-next {
+  margin: 0;
+  padding: 0;
+}
+.home-primary-step .home-request-title {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.home-primary-step .home-goal-request > p,
+.home-primary-step .intervention-compact > p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+.home-related-items {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.home-related-items > summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.home-related-items[open] > summary {
+  margin-bottom: 14px;
+}
+.home-action-card .home-related-items .home-request-action {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--line);
+}
+.home-action-card .home-related-items .home-request-action:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+@media (max-width: 700px) {
+  .home-goal-involvement {
+    padding-top: 2px;
+  }
+  .home-action-card {
+    gap: 10px;
+  }
+  .home-related-items {
+    margin-top: 10px;
+    padding-top: 8px;
   }
 }

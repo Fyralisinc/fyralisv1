@@ -27,10 +27,10 @@ from psycopg.conninfo import make_conninfo
 from pydantic import SecretStr
 
 from fyralis.app import GoalHostPolicy
-from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationGrant
 from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy, WorkflowOperator
 from fyralis.execution.workflow_authoring import TrustedVerificationProfile
-from fyralis.foundation import PrincipalId, TenantId
+from fyralis.foundation import ObjectId, PrincipalId, TenantId
 from fyralis.objects import ObjectKind
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.semantic_loop import AnswerCall, AnswerSegment, SearchCall, SemanticTurnResponse
@@ -57,8 +57,48 @@ from tests.support.workflow_teaching_scenarios import (
 ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 10, 29, 19, tzinfo=UTC)
 
+DEMO_GOALS = (
+    ("supplier", "Overdue supplier order exceptions are reconciled and reviewed."),
+    ("release", "F-77 is ready for release review with matching code and test evidence."),
+    ("onboarding", "New employees have complete onboarding guidance and a confirmed owner."),
+)
 
-def provenance():
+
+def install_demo_goals(runtime, principal, seed, *, read_only=False):
+    """Declare synthetic goals through native custody; keep assessment/model rights absent."""
+    owner = seed.actor.object_id
+
+    def allowed(actor, goal):
+        return (
+            actor == principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id == owner
+        )
+
+    runtime.goal_declarations._authorizer = lambda actor, selected: (
+        GoalDeclarationGrant(actor_object_id=owner)
+        if actor == principal and selected == owner
+        else None
+    )
+    runtime.goal_gaps._reader_authorizer = allowed
+    runtime.goal_graphs._reader_authorizer = allowed
+    if read_only:
+        return ()
+    return tuple(
+        runtime.goal_declarations.create(
+            principal,
+            CreateGoalRequest(
+                command_id="workflow-demo:goal:" + key,
+                owner_object_id=owner,
+                desired_state=desired_state,
+                grounded_object_ids=(seed.company.object_id,),
+            ),
+        )
+        for key, desired_state in DEMO_GOALS
+    )
+
+
+def provenance(scenario="teaching"):
     paths = [
         path
         for folder in (
@@ -80,6 +120,11 @@ def provenance():
         ROOT / "tests/support/modular_company_workflows.py",
         ROOT / "tests/support/modular_company_seed.py",
     ]
+    if scenario == "company":
+        paths += [
+            ROOT / ("tests/support/production_style_" + name + ".py")
+            for name in ("ask", "work", "goals", "decisions", "home")
+        ]
     return {
         str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(set(paths))
@@ -237,15 +282,31 @@ def canonical(value):
 
 
 class Pilot:
-    def __init__(self, connect, directory, origin, secret, *, reopen=None, read_only=False):
+    def __init__(
+        self,
+        connect,
+        directory,
+        origin,
+        secret,
+        *,
+        reopen=None,
+        read_only=False,
+        scenario="teaching",
+    ):
         self.connect, self.directory, self.secret = connect, directory, secret
         self.origin, self.read_only = origin, read_only
+        self.scenario = scenario
+        self.production_context = {}
         self.stop, self.paused = threading.Event(), threading.Event()
         self.errors = []
         self.lock = threading.RLock()
         self.server = None
         self.servers = []
         self.ask, self.proposer = AuthoredAsk(), FixtureProposer()
+        if scenario == "company":
+            from tests.support.production_style_ask import ProductionStyleAsk
+
+            self.ask = ProductionStyleAsk(self.ask)
         self.data_directory = reopen or directory
         seeded = load_seed(reopen / "seed.json") if reopen else None
         runtime, host, p, base, seed, upload = installed_company(
@@ -402,32 +463,65 @@ class Pilot:
         host.workflow_qualify = self.qualifier
         self.runtime = host.bind(runtime)
         self.qualifier.service = self.runtime.workflow_authoring
-        base_port = int(origin.rsplit(":", 1)[1])
+        self.demo_goals = (
+            install_demo_goals(self.runtime, p, seed, read_only=read_only)
+            if scenario == "teaching"
+            else ()
+        )
+        (directory / "demo-goals.json").write_text(
+            json.dumps([receipt.model_dump(mode="json") for receipt in self.demo_goals], indent=2)
+        )
+        self.configure_operator_apps()
+        principals = {
+            (principal.tenant_id, principal.principal_id): principal
+            for principal, _actor in self.operators.values()
+        }
+        self.worker = host.worker(principal=lambda tenant, actor: principals.get((tenant, actor)))
+        self.frozen = provenance(self.scenario)
+        self.guard = NoOutbound()
+        self.guard.install()
+        self.thread = threading.Thread(
+            target=self.run, name="finite-workflow-teaching-qualification", daemon=True
+        )
+
+    def configure_operator_apps(self):
+        base_port = int(self.origin.rsplit(":", 1)[1])
         self.operator_apps, self.operator_origins = {}, {}
         for index, (key, (principal, actor)) in enumerate(self.operators.items()):
             operator_origin = f"http://127.0.0.1:{base_port + index}"
             self.operator_origins[key] = operator_origin
+            owners = (
+                frozenset(ObjectId(value) for value in self.production_context.get("owner_ids", ()))
+                if key == "teacher" and self.scenario == "company"
+                else frozenset({actor})
+            )
+            richer = self.scenario == "company" and key == "teacher"
             policy = GoalHostPolicy(
                 principal=principal,
                 actor_object_id=actor,
-                company_name="Alpen · "
+                company_name="Alpen · Demo"
+                if richer
+                else "Alpen · "
                 + {
                     "teacher": "workflow teacher",
                     "recipient": "use-only employee",
                     "denied": "separate access scope",
                 }[key],
-                capability_provider_object_id=seed.company.object_id,
+                capability_provider_object_id=self.seed.company.object_id,
                 capability_roles=frozenset({"request", "plan", "execute", "accept"}),
                 capability_resource_object_ids=frozenset({actor}),
-                declaration_owner_object_ids=frozenset({actor}),
-                refresh_owner_object_ids=frozenset({actor}),
-                next_owner_object_ids=frozenset({actor}),
-                product_goal_owner_object_ids=frozenset({actor}),
+                declaration_owner_object_ids=(owners if key == "teacher" else frozenset()),
+                refresh_owner_object_ids=owners,
+                next_owner_object_ids=owners,
+                graph_owner_object_ids=owners if richer else frozenset(),
+                decision_owner_object_ids=owners if richer else frozenset(),
+                authority_binding_owner_object_ids=owners if richer else frozenset(),
+                product_goal_owner_object_ids=owners,
             )
             self.operator_apps[key] = preview_host(
                 ProductGoalBrowserHttpApp(
                     self.runtime,
-                    bearer_secret=SecretStr(secret + "-" + key),
+                    bearer_secret=SecretStr(self.secret + "-" + key),
                     policy=policy,
                     origin=operator_origin,
                     secure_cookie=False,
@@ -437,16 +531,91 @@ class Pilot:
                 company_writes=True,
             )
         self.app = self.operator_apps["teacher"]
-        principals = {
-            (principal.tenant_id, principal.principal_id): principal
-            for principal, _actor in self.operators.values()
+
+    def install_company_scene(self):
+        """Explicit authored setup, before serving; every effect uses native services."""
+        from tests.support.production_style_decisions import install_production_style_decisions
+        from tests.support.production_style_goals import (
+            SPECS,
+            finalize_production_style_goals,
+            install_production_style_goals,
+        )
+        from tests.support.production_style_home import install_production_style_home
+        from tests.support.production_style_work import (
+            launch_production_goal_work,
+            prepare_production_style_work,
+            upload_production_briefs,
+        )
+
+        data = self.data_directory
+        work = prepare_production_style_work(self, data, read_only=self.read_only)
+        files = upload_production_briefs(
+            self,
+            {
+                "source_texts": {
+                    key: "\n\n".join(
+                        (
+                            spec["desired_state"],
+                            spec["position"],
+                            *(summary for _, _, summary in spec["conditions"]),
+                            "Next move: " + spec["next"],
+                            "Intended effect: " + spec["effect"],
+                        )
+                    )
+                    for key, spec in SPECS.items()
+                }
+            },
+            data,
+            read_only=self.read_only,
+        )
+        context = install_production_style_goals(
+            self.runtime,
+            self.host,
+            self.p,
+            self.seed,
+            data,
+            read_only=self.read_only,
+        )
+        decisions = install_production_style_decisions(
+            self.runtime,
+            self.p,
+            self.seed,
+            context,
+            data,
+            read_only=self.read_only,
+        )
+        goal_work = launch_production_goal_work(self, context, data, read_only=self.read_only)
+        context = finalize_production_style_goals(
+            self.runtime,
+            self.host,
+            self.p,
+            self.seed,
+            context,
+            data,
+            read_only=self.read_only,
+        )
+        home = install_production_style_home(
+            self.runtime,
+            self.p,
+            self.seed,
+            context,
+            data,
+            read_only=self.read_only,
+        )
+        self.production_context = context
+        self.ask.company_context = context
+        self.production_scene = {
+            "goal_ids": context["goal_ids"],
+            "work": work,
+            "goal_work": goal_work,
+            "decisions": decisions,
+            "home": home,
+            "files": files,
         }
-        self.worker = host.worker(principal=lambda tenant, actor: principals.get((tenant, actor)))
-        self.frozen = provenance()
-        self.guard = NoOutbound()
-        self.guard.install()
-        self.thread = threading.Thread(
-            target=self.run, name="finite-workflow-teaching-qualification", daemon=True
+        self.configure_operator_apps()
+        self.frozen = provenance(self.scenario)
+        (self.directory / "production-scene.json").write_text(
+            json.dumps(self.production_scene, indent=2, default=str)
         )
 
     def run(self):
@@ -455,7 +624,7 @@ class Pilot:
                 continue
             try:
                 with self.lock:
-                    if self.frozen != provenance():
+                    if self.frozen != provenance(self.scenario):
                         self.paused.set()
                         self.errors.append(
                             "Source changed; restart the matched candidate before qualification."
@@ -497,16 +666,17 @@ class Pilot:
             "physical_model_calls": 0,
             "external_attempts": self.guard.attempts,
             "outbound_negative_control_blocked": self.guard.negative_control,
-            "source_matches_loaded_candidate": self.frozen == provenance(),
+            "source_matches_loaded_candidate": self.frozen == provenance(self.scenario),
             "clock": NOW.isoformat(),
             "read_only": self.read_only,
+            "scenario": self.scenario,
         }
 
     def snapshot(self):
         data = self.status()
         (self.directory / "status.json").write_text(json.dumps(data, indent=2))
         with self.connect() as conn:
-            for table in (
+            tables = (
                 "tool_execution.work",
                 "tool_execution.work_events",
                 "tool_execution.work_commands",
@@ -518,7 +688,26 @@ class Pilot:
                 "evidence.items",
                 "semantic_runs.capability_versions",
                 "semantic_runs.product_ask_requests",
-            ):
+            )
+            if self.scenario == "company":
+                tables += tuple(
+                    "semantic_runs." + name
+                    for name in (
+                        "goal_versions",
+                        "goal_gap_assessments",
+                        "goal_gap_refreshes",
+                        "goal_gap_changes",
+                        "goal_next_runs",
+                        "goal_relation_versions",
+                        "goal_route_versions",
+                        "authority_binding_versions",
+                        "decision_versions",
+                        "decision_commands",
+                        "person_goal_views",
+                        "runs",
+                    )
+                )
+            for table in tables:
                 schema, name = table.split(".")
                 rows = conn.execute(
                     sql.SQL("SELECT row_to_json(t) FROM {}.{} t").format(
@@ -584,7 +773,7 @@ class Pilot:
         if (
             scope.get("method") not in {"GET", "HEAD"}
             and scope.get("path") != "/api/session"
-            and (self.read_only or self.frozen != provenance())
+            and (self.read_only or self.frozen != provenance(self.scenario))
         ):
             await send(
                 {
@@ -610,6 +799,7 @@ def serve(args):
     read_only = args.readback_from is not None
     admin_dsn = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
     owned = original is None
+    scenario = args.scenario or "teaching"
     if owned:
         database = "fyralis_teaching_app_" + uuid4().hex[:12]
         with psycopg.connect(admin_dsn, autocommit=True) as admin:
@@ -621,6 +811,12 @@ def serve(args):
     else:
         original = original.resolve()
         desc = json.loads((original / "host.json").read_text())
+        saved_scenario = desc.get("scenario", "teaching")
+        if args.scenario is not None and args.scenario != saved_scenario:
+            raise ValueError(
+                "Continue the exact saved scenario; use a new seed for another scenario"
+            )
+        scenario = saved_scenario
         database, oid, dsn = desc["database"], desc["oid"], desc["dsn"]
         with psycopg.connect(dsn) as conn:
             assert conn.execute(
@@ -643,7 +839,12 @@ def serve(args):
             secret,
             reopen=original,
             read_only=read_only,
+            scenario=scenario,
         )
+        (directory / "loaded-provenance.json").write_text(json.dumps(pilot.frozen, indent=2))
+        if scenario == "company":
+            print(json.dumps({"preparing": "native synthetic company workspace"}), flush=True)
+            pilot.install_company_scene()
         (directory / "host.json").write_text(
             json.dumps(
                 {
@@ -651,6 +852,7 @@ def serve(args):
                     "oid": oid,
                     "dsn": dsn,
                     "origin": origin,
+                    "scenario": scenario,
                     "operator_origins": pilot.operator_origins,
                     "operators": {
                         key: {
@@ -803,6 +1005,7 @@ if __name__ == "__main__":
     parser.add_argument("--receipts", required=True, type=Path)
     parser.add_argument("--port", type=int, default=5203)
     parser.add_argument("--lifetime-seconds", type=int, default=3600)
+    parser.add_argument("--scenario", choices=("teaching", "company"))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--continue-from", type=Path)
     mode.add_argument("--readback-from", type=Path)

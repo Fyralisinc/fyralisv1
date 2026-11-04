@@ -82,6 +82,9 @@ describe("grouped goals and shared personal progress", () => {
     );
     expect(within(cards).getAllByRole("article")).toHaveLength(1);
     expect(
+      screen.queryByRole("region", { name: "Decisions requested from you" }),
+    ).not.toBeInTheDocument();
+    expect(
       screen.getByRole("button", { name: /Decision on supporting work/ }),
     ).toBeVisible();
     await user.click(screen.getByText("2 direct supporting goals"));
@@ -149,6 +152,29 @@ describe("grouped goals and shared personal progress", () => {
       ).toBeVisible();
     },
   );
+
+  it("describes a pinned search miss as a search problem without suggesting the pin is missing", () => {
+    window.history.replaceState({}, "", "/?filter=pinned&search=missing");
+    render(
+      <GoalHome
+        company={fixtureCompany}
+        loading={false}
+        failed={false}
+        waiting={[]}
+        preview={false}
+        {...handlers()}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { name: "No goals match “missing”" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("Try another search or show all company goals."),
+    ).toBeVisible();
+    expect(
+      screen.queryByText("Pin a goal from its details to find it here."),
+    ).toBeNull();
+  });
 
   it("keeps an opened assessed Goal reachable while the initial catalog is incomplete", async () => {
     window.history.replaceState({}, "", "/?filter=assessed");
@@ -293,7 +319,9 @@ describe("grouped goals and shared personal progress", () => {
     await userEvent.setup().click(screen.getByText("Other goals"));
     expect(screen.getByText(/Earlier assessment/)).toBeVisible();
     expect(screen.queryByText("Suggested next move")).not.toBeInTheDocument();
-    expect(screen.getByRole("main", { name: "Your relevant goals" })).toBeVisible();
+    expect(
+      screen.getByRole("main", { name: "Your relevant goals" }),
+    ).toBeVisible();
     await userEvent.setup().click(
       screen.getByRole("button", {
         name: "Open Atlas is live for enterprise customers",
@@ -323,4 +351,33 @@ describe("grouped goals and shared personal progress", () => {
       savedGoalCondition({ ...focus.goal, version_id: "new-version" }, gap),
     ).toBe("Progress unknown");
   });
+});
+
+it("distinguishes an unavailable current assessment from a goal never assessed", () => {
+  const data = fixtureFocus("atlas");
+  data.gap = {
+    goal_version_id: data.goal.version_id,
+    freshness: "unavailable",
+    refresh_state: "idle",
+    text: null,
+    conditions: [],
+  };
+  render(
+    <GoalHome
+      company={{
+        ...fixtureCompany,
+        goal_index: { goals: [data.goal], next_cursor: null },
+        goal_gaps: [{ goal_id: data.goal.goal_id, gap: data.gap }],
+      }}
+      loading={false}
+      failed={false}
+      waiting={[]}
+      preview={false}
+      {...handlers()}
+    />,
+  );
+  expect(screen.getByText(/A current assessment is unavailable/)).toBeVisible();
+  expect(
+    screen.queryByText("No progress assessment saved yet."),
+  ).not.toBeInTheDocument();
 });

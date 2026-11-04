@@ -50,6 +50,7 @@ def decision(action, text, quote, targets=()):
         "targets": targets,
         "support": [],
         "reason": "Explicit continuing recovery project.",
+        "distinct_from": [],
     }
     if action == "create":
         value.update(local_id="N1", name="Project Lantern", kind="project")

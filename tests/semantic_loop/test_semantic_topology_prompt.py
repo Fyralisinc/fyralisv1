@@ -159,7 +159,7 @@ def test_prompt_sections_follow_actual_capabilities_and_context() -> None:
     assert "RECONCILIATION" in corroboration_only
     assert "Question answering:" in question
     assert "Active dimensioned State is the compact read model" in question
-    assert "answer directly from a complete relevant State entry" in question
+    assert "ordinary questions directly from a complete relevant State entry" in question
     assert "Search Evidence for missing" in question
     assert "Do not invent\n  an unasked prerequisite" in question
     assert "Preserve material status, stage, date, numeric value and modality" in question

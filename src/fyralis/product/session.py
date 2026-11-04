@@ -244,18 +244,18 @@ class ProductOperatorRouter:
             return
         headers = ProductBrowserSessionApp._headers(scope)
         if scope.get("path") == "/session" and scope.get("method") == "POST":
-            from fyralis.app.goal_host import _AUTHORIZATION
+            from fyralis.foundation import parse_bearer_authorization
 
             supplied = [
                 v.decode("latin-1")
                 for k, v in scope.get("headers", ())
                 if k.lower() == b"authorization"
             ]
-            match = _AUTHORIZATION.fullmatch(supplied[0]) if len(supplied) == 1 else None
-            if match:
+            token = parse_bearer_authorization(supplied[0]) if len(supplied) == 1 else None
+            if token is not None:
                 for secret, app in self._operators:
                     if secrets.compare_digest(
-                        match[1].encode("ascii"), secret.get_secret_value().encode("ascii")
+                        token.encode("ascii"), secret.get_secret_value().encode("ascii")
                     ):
                         await app(scope, receive, send)
                         return

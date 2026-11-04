@@ -1,8 +1,12 @@
 import os
+import shlex
+import shutil
+import subprocess
 import time
 import uuid
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -43,6 +47,57 @@ def pytest_collection_modifyitems(items):
     for item in items:
         if "postgres_database_url" in item.fixturenames:
             item.add_marker(pytest.mark.postgres)
+
+
+def _is_live_model_executable(value, environment, cwd):
+    if not isinstance(value, (str, bytes, os.PathLike)):
+        return False
+    value = os.fsdecode(value)
+    path = os.pathsep.join(
+        str(cwd / item) for item in environment.get("PATH", os.defpath).split(os.pathsep)
+    )
+    resolved = shutil.which(value, path=path) or value
+    return any(
+        Path(name.replace("\\", "/")).name.casefold() in {"codex", "codex.exe"}
+        for name in (value, os.path.realpath(cwd / value), os.path.realpath(resolved))
+    )
+
+
+def _provider_free_popen(popen):
+    def guarded(args, *positional, **kwargs):
+        command = args
+        environment = kwargs.get("env")
+        if environment is None:
+            environment = os.environ
+        cwd = Path(kwargs.get("cwd") or Path.cwd())
+        values = list(command) if isinstance(command, (tuple, list)) else [command]
+        executable = kwargs.get("executable", positional[1] if len(positional) > 1 else None)
+        candidates = [executable, *values[:1]]
+        first = os.fsdecode(values[0]) if values else ""
+        # Cover explicit shell/env wrappers too; arbitrary child programs are not a sandbox.
+        if kwargs.get("shell") or Path(first).name in {"env", "sh", "bash", "zsh"}:
+            for value in values:
+                if isinstance(value, (str, bytes, os.PathLike)):
+                    words = shlex.shlex(os.fsdecode(value), posix=True, punctuation_chars=True)
+                    words.whitespace_split = True
+                    candidates.extend(words)
+        if any(_is_live_model_executable(value, environment, cwd) for value in candidates):
+            raise AssertionError("provider-free tests cannot launch the live Codex CLI")
+        return popen(command, *positional, **kwargs)
+
+    return guarded
+
+
+@pytest.fixture(autouse=True)
+def forbid_live_model_processes(monkeypatch):
+    """A forgotten fake fails before a provider process; tests may inject a launch spy."""
+    def install(popen):
+        guarded = _provider_free_popen(popen)
+        monkeypatch.setattr(subprocess, "Popen", guarded)
+        return guarded
+
+    install(subprocess.Popen)
+    return install
 
 
 @pytest.fixture

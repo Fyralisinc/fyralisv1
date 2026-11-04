@@ -144,7 +144,7 @@ export function GoalUpdates({
   const feedItems = ready ? filtered.slice(0, visible) : [];
   return (
     <div className="company-feed">
-      <p className="feed-intro">What changed, with the records behind it.</p>
+      <p className="feed-intro">Recorded changes and the goals they affect.</p>
       <div className="feed-search">
         <input
           ref={searchRef}
@@ -175,7 +175,7 @@ export function GoalUpdates({
         {(
           [
             ["all", "All updates"],
-            ["company", "Company developments"],
+            ["company", "Company records"],
             ["goal", "Goal updates"],
           ] as const
         ).map(([value, label]) => (
@@ -199,7 +199,7 @@ export function GoalUpdates({
       )}
       {context.isError && (
         <p role="alert">
-          Company developments could not be read.{" "}
+          Company records could not be read.{" "}
           <button onClick={() => void context.refetch()}>Try again</button>
         </p>
       )}
@@ -229,7 +229,11 @@ export function GoalUpdates({
             >
               <div className="feed-meta">
                 <span className={`feed-kind ${item.kind}`}>
-                  {item.kind === "company" ? item.headline : "Goal update"}
+                  {item.kind === "company"
+                    ? item.previous
+                      ? "Updated company record"
+                      : "Saved company record"
+                    : "Goal update"}
                 </span>
                 <time dateTime={item.date}>
                   Recorded {briefDate(item.date)}
@@ -239,23 +243,14 @@ export function GoalUpdates({
                   <span>{item.history!.length + 1} recorded updates</span>
                 )}
               </div>
-              <h3>
-                {item.kind === "company"
-                  ? recordExcerpt(item.body, 180)
-                  : item.headline}
-              </h3>
-              {item.kind !== "company" && (
-                <p className="feed-body">{excerpt}</p>
-              )}
-              {((item.kind === "company" && item.body.length > 180) ||
-                excerpt !== item.body ||
+              <h3>{item.headline}</h3>
+              <p className="feed-body">{excerpt}</p>
+              {(excerpt !== item.body ||
                 item.previous ||
                 Boolean(item.history?.length)) && (
                 <details className="feed-details">
                   <summary>Read full update</summary>
-                  {(item.kind === "company" || excerpt !== item.body) && (
-                    <p>{item.body}</p>
-                  )}
+                  {excerpt !== item.body && <p>{item.body}</p>}
                   {item.previous && (
                     <div>
                       <small>Previously recorded</small>

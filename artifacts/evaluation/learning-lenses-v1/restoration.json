@@ -1,5 +1,0 @@
-{
-  "runtime_sha256": "444040226aab226dd9dd444804a62f7d129b222c80090b8bb55c4b5897a027a0",
-  "exact_baseline_restored": true,
-  "candidate_retained": "candidate.patch"
-}

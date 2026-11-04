@@ -37,6 +37,7 @@ export interface GoalIntervention {
 }
 
 export type ProductOperation =
+  | "runtime_settings"
   | "work"
   | "capability_requests"
   | "company_write"
@@ -84,6 +85,7 @@ export interface GapRead {
     question: string;
     resolution_need: string;
     materiality: string;
+    current?: CurrentInquiry;
   }[];
   inquiry_admission?: {
     status: "none" | "admitted" | "rejected";
@@ -92,6 +94,7 @@ export interface GapRead {
       question: string;
       resolution_need: string;
       materiality: string;
+      current?: CurrentInquiry;
     }[];
     rejection_code?: string | null;
   } | null;
@@ -114,6 +117,15 @@ export interface GapRead {
       }[];
     }[];
   } | null;
+}
+
+export interface CurrentInquiry {
+  investigation_id: string;
+  status:
+    "open" | "resolved" | "rejected" | "expired" | "superseded" | "unavailable";
+  question: string | null;
+  working_state: string | null;
+  next_needed: string | null;
 }
 
 export type GoalNextRecommendation =
@@ -144,6 +156,7 @@ export type GoalNextRecommendation =
     };
 
 export interface GoalNextRun {
+  current_inquiry?: CurrentInquiry | null;
   goal_id: string;
   goal_version_id: string;
   gap_assessment_id: string;
@@ -628,6 +641,8 @@ export interface AskResponse {
   work?: WorkFrame;
   answer_as_of?: string;
   saved_reply_unavailable?: boolean;
+  /** Server-issued selected Work context; attached created work alone does not establish it. */
+  message_work_id?: string;
   message_receipt?: {
     workflow?: import("./api/workflows").WorkflowProjection;
     work?: WorkFrame;
@@ -729,6 +744,16 @@ export interface WorkFrame {
     command_id: string;
     outcome: string;
     planning_required?: boolean;
+    goal_id?: string | null;
+    goal_version?: string | null;
+    goal_next_run_id?: string | null;
+    checks?: {
+      key: string;
+      description: string;
+      tool: { tool_id: string; version: number };
+      pointer: string;
+      equals_json: string;
+    }[];
   };
   status:
     | "queued"
@@ -756,6 +781,7 @@ export interface WorkFrame {
   plan_needs_revision?: boolean;
   active_step_key?: string | null;
   invalidated_commands?: string[];
+  completion_commands?: string[];
   outcome?: {
     condition: "ready" | "needs_work" | "unknown" | "ended";
     reasons: string[];
@@ -785,5 +811,10 @@ export interface WorkFrame {
     status: string;
     feedback: { code: string; message: string } | null;
     data_json?: string | null;
+    resources?: {
+      resource_id: string;
+      role: "input" | "target" | "destination";
+      revision?: string | null;
+    }[];
   }[];
 }

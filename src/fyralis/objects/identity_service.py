@@ -21,12 +21,15 @@ from fyralis.objects.discovery import (
     IdentityOutput,
     IdentitySupport,
     IdentityValidationError,
+    new_native_reference,
     validate_identity_output,
 )
 from fyralis.objects.identity_context import (
     IdentityContextReader,
+    _IdentityContextRead,
     identity_candidate_names,
 )
+from fyralis.objects.native_identity import NativeIdentityClaim, admit_native_identity
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import (
     ConnectionFactory,
@@ -137,6 +140,24 @@ class IdentityService:
             registry._connect() as connection,
             connection.cursor() as cursor,
         ):
+            replay = cursor.execute(
+                "SELECT 1 FROM objects.object_command_receipts "
+                "WHERE tenant_id=%s AND command_id=%s",
+                (str(tenant), command_id + ":correction"),
+            ).fetchone()
+            if not replay:
+                candidates = registry.resolve(tenant, name, principal).object_handles
+                existing = [handle.token for handle in candidates
+                            if (candidate := registry.get(
+                                tenant, ObjectId(handle.token), principal))
+                            is not None and candidate.kind == kind
+                            and candidate.object_id != source_object_id]
+                if existing:
+                    raise IdentityValidationError(
+                        "a correctly classified candidate already exists; review it and use "
+                        "an explicit evidence-backed merge instead of creating a representative: "
+                        + repr(existing)
+                    )
             registration = registry.register(
                 RegisterObjectRequest(
                     tenant_id=tenant,
@@ -249,31 +270,41 @@ class IdentityService:
         exact_names_only: bool = False,
     ) -> IdentityContext:
         """Candidate orientation without prematurely preparing a later batch member."""
-        trigger = self._evidence.get(tenant, trigger_id, principal)
-        if trigger is None:
-            raise IdentityValidationError("trigger not visible")
+        request = self._compact_read(
+            trigger_id, names, candidate_ids, exclude_candidate_ids, exact_names_only,
+        )
+        return self._contexts.read_many(tenant, principal, (request,), as_of_sequence)[0][0]
+
+    def preview_compact_many(
+        self, tenant: TenantId, principal: PrincipalContext,
+        lookups: tuple[tuple[EvidenceId, tuple[str, ...], tuple[ObjectId, ...]], ...],
+        *, as_of_sequence: int,
+    ) -> tuple[IdentityContext, ...]:
+        """Independent candidate pages sharing one currently checked read operation."""
+        reads = tuple(self._compact_read(source, names, (), excluded, False)
+                      for source, names, excluded in lookups)
+        return tuple(context for context, _ in self._contexts.read_many(
+            tenant, principal, reads, as_of_sequence,
+        ))
+
+    @staticmethod
+    def _compact_read(
+        trigger_id: EvidenceId, names: tuple[str, ...] | None,
+        candidate_ids: tuple[ObjectId, ...], exclude_candidate_ids: tuple[ObjectId, ...],
+        exact_names_only: bool,
+    ) -> _IdentityContextRead:
         if names is not None and (len(names) > 8 or any(len(n) > 200 for n in names)):
             raise IdentityValidationError("bounded lookup requires at most eight names")
         if len(candidate_ids) > 64 or (candidate_ids and names is not None):
             raise IdentityValidationError("bounded lookup requires one candidate route")
         normalized = tuple(normalize_alias(n) for n in names) if names is not None else ()
-        context, _ = self._contexts.read(
-            tenant,
-            principal,
-            trigger_id,
-            (),
-            as_of_sequence,
-            candidate_names=()
-            if candidate_ids
-            else normalized
-            if names is not None
-            else identity_candidate_names(trigger.candidate.content),
-            checked_names=normalized,
-            candidate_ids=candidate_ids,
-            exclude_candidate_ids=exclude_candidate_ids,
-            exact_names_only=exact_names_only,
+        return _IdentityContextRead(
+            trigger_id=trigger_id,
+            candidate_names=() if candidate_ids or names is None else normalized,
+            checked_names=normalized, candidate_ids=candidate_ids,
+            exclude_candidate_ids=exclude_candidate_ids, exact_names_only=exact_names_only,
+            derive_candidate_names=names is None and not candidate_ids,
         )
-        return context
 
     def preview_exact_source_names(
         self,
@@ -707,8 +738,22 @@ class IdentityService:
     ) -> None:
         for candidate in context.candidates:
             current = self._objects.get(tenant, candidate.object_id, principal)
-            if current is None or not set(candidate.aliases) <= set(current.aliases):
+            if current is None:
                 raise IdentityValidationError("prepared identity candidate access changed")
+            for alias in {candidate.name, *candidate.aliases} - {
+                current.canonical_name, *current.aliases
+            }:
+                if str(candidate.object_id) not in {
+                    handle.token for handle in self._objects.resolve(tenant, alias, principal)
+                    .object_handles
+                }:
+                    raise IdentityValidationError(
+                        "prepared identity candidate alias access changed"
+                    )
+            for reference in candidate.native_references:
+                resolved = self._objects.resolve_source_reference(tenant, reference, principal)
+                if resolved is None or resolved.object_id != candidate.object_id:
+                    raise IdentityValidationError("prepared native identity access changed")
         for source in context.sources:
             actual = self._evidence.get(tenant, source.evidence_id, principal)
             if actual is None or source.text not in actual.candidate.content:
@@ -799,14 +844,42 @@ class IdentityService:
                 )
                 if p.action == "create":
                     assert p.name is not None and p.kind is not None and p.local_id is not None
-                    obj = registry.register(
-                        RegisterObjectRequest(tenant_id=tenant, kind=p.kind, canonical_name=p.name),
+                    reference = (new_native_reference(context, p.mention)
+                                 if context.creation_policy is not None else None)
+                    if reference is not None:
+                        expected_kind = (ObjectKind.OTHER if reference.namespace == "jira.issue.key"
+                                         else ObjectKind.PERSON)
+                        if p.kind != expected_kind:
+                            raise IdentityValidationError(
+                                "source-native reference requires kind " + expected_kind.value
+                                + "; correct the identity or retain unresolved"
+                            )
+                    registration = registry.register(
+                        RegisterObjectRequest(tenant_id=tenant, kind=p.kind,
+                                              canonical_name=p.name, source_reference=reference),
                         f"{command}:create:{index}",
-                    ).object
+                    )
+                    if registration.disposition != ObjectMutationDisposition.CREATED:
+                        raise IdentityValidationError(
+                            "create is unavailable for this source-native reference; use an "
+                            "authorized identity lookup and match, or retain unresolved"
+                        )
+                    obj = registration.object
                     cursor.execute(
                         "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s)",
                         (str(tenant), str(obj.object_id), list(support_ids)),
                     )
+                    if reference is not None:
+                        cursor.execute(
+                            "INSERT INTO objects.identity_reference_support "
+                            "SELECT tenant_id,source_reference_id,%s "
+                            "FROM objects.object_source_refs "
+                            "WHERE tenant_id=%s AND object_id=%s AND source_instance_id=%s "
+                            "AND reference_namespace=%s AND reference_value=%s",
+                            (list(support_ids), str(tenant), str(obj.object_id),
+                             str(reference.source_instance_id), reference.namespace,
+                             reference.value),
+                        )
                     created.append(obj.object_id)
                     local[p.local_id] = obj.object_id
                     targets: tuple[ObjectId, ...] = (obj.object_id,)
@@ -981,6 +1054,8 @@ class IdentityService:
                     tenant_id=tenant,
                     evidence_id=binding.evidence_id,
                     mention=binding.mention,
+                    decision_key=binding.decision_key,
+                    subject=binding.subject,
                     resolver_version="identity-invalidated-v1",
                     principal=principal,
                     expected_current_binding_id=binding.binding_id,
@@ -1102,56 +1177,76 @@ class IdentityService:
                     namespace="directory-user",
                     value=row.native_id,
                 )
-                registration = registry.register(
-                    RegisterObjectRequest(
-                        tenant_id=candidate.tenant_id,
-                        kind=ObjectKind.PERSON,
-                        canonical_name=row.name,
-                        source_reference=ref,
-                    ),
-                    command + ":person:" + row.native_id,
-                )
-                obj = registration.object
-                if registration.disposition == ObjectMutationDisposition.CREATED:
-                    cursor.execute(
-                        "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s) "
-                        "ON CONFLICT DO NOTHING",
-                        (str(candidate.tenant_id), str(obj.object_id), [str(evidence_id)]),
-                    )
-                    cursor.execute(
-                        "INSERT INTO objects.identity_reference_support "
-                        "SELECT tenant_id,source_reference_id,%s FROM objects.object_source_refs "
-                        "WHERE tenant_id=%s AND object_id=%s AND source_instance_id=%s "
-                        "AND reference_namespace='directory-user' "
-                        "AND reference_value=%s ON CONFLICT DO NOTHING",
-                        (
-                            [str(evidence_id)],
-                            str(candidate.tenant_id),
-                            str(obj.object_id),
-                            str(candidate.source_instance_id),
-                            row.native_id,
+                # Pre-helper commands replay through their original exact requests. New
+                # directory rows use the same supported native admission as importers.
+                legacy = cursor.execute(
+                    "SELECT 1 FROM objects.object_command_receipts "
+                    "WHERE tenant_id=%s AND command_id=%s",
+                    (str(tenant), command + ":person:" + row.native_id),
+                ).fetchone()
+                if not legacy:
+                    registration = admit_native_identity(
+                        registry, source, principal,
+                        NativeIdentityClaim(
+                            kind=ObjectKind.PERSON, canonical_name=row.name,
+                            source_reference=ref, aliases=(row.name, row.handle, row.native_id),
                         ),
+                        command + ":person:" + row.native_id,
+                        directory_row=(row.native_id, row.handle, row.name),
                     )
-                # Only structured source identifiers and the exact full name become aliases.
-                # First names such as Alex are intentionally left to contextual resolution.
-                for alias in (row.name, row.handle, row.native_id):
-                    alias_result = registry.add_alias(
-                        AddAliasRequest(
-                            tenant_id=candidate.tenant_id, object_id=obj.object_id, alias=alias
+                    obj = registration.object
+                else:
+                    registration = registry.register(
+                        RegisterObjectRequest(
+                            tenant_id=candidate.tenant_id,
+                            kind=ObjectKind.PERSON,
+                            canonical_name=row.name,
+                            source_reference=ref,
                         ),
-                        command + ":alias:" + row.native_id + ":" + alias,
+                        command + ":person:" + row.native_id,
                     )
-                    if alias_result.disposition == ObjectMutationDisposition.ALIAS_ADDED:
+                    obj = registration.object
+                    if registration.disposition == ObjectMutationDisposition.CREATED:
                         cursor.execute(
-                            "INSERT INTO objects.identity_alias_support VALUES (%s,%s,%s,%s) "
+                            "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s) "
                             "ON CONFLICT DO NOTHING",
+                            (str(candidate.tenant_id), str(obj.object_id), [str(evidence_id)]),
+                        )
+                        cursor.execute(
+                            "INSERT INTO objects.identity_reference_support "
+                            "SELECT tenant_id,source_reference_id,%s "
+                            "FROM objects.object_source_refs "
+                            "WHERE tenant_id=%s AND object_id=%s AND source_instance_id=%s "
+                            "AND reference_namespace='directory-user' "
+                            "AND reference_value=%s ON CONFLICT DO NOTHING",
                             (
+                                [str(evidence_id)],
                                 str(candidate.tenant_id),
                                 str(obj.object_id),
-                                normalize_alias(alias),
-                                [str(evidence_id)],
+                                str(candidate.source_instance_id),
+                                row.native_id,
                             ),
                         )
+                    # Only structured source identifiers and the exact full name become aliases.
+                    # First names such as Alex are intentionally left to contextual resolution.
+                    for alias in (row.name, row.handle, row.native_id):
+                        alias_result = registry.add_alias(
+                            AddAliasRequest(
+                                tenant_id=candidate.tenant_id, object_id=obj.object_id, alias=alias
+                            ),
+                            command + ":alias:" + row.native_id + ":" + alias,
+                        )
+                        if alias_result.disposition == ObjectMutationDisposition.ALIAS_ADDED:
+                            cursor.execute(
+                                "INSERT INTO objects.identity_alias_support VALUES (%s,%s,%s,%s) "
+                                "ON CONFLICT DO NOTHING",
+                                (
+                                    str(candidate.tenant_id),
+                                    str(obj.object_id),
+                                    normalize_alias(alias),
+                                    [str(evidence_id)],
+                                ),
+                            )
                 mention = row.mention
                 request = BindEvidenceRequest(
                     tenant_id=candidate.tenant_id,
@@ -1212,7 +1307,8 @@ class IdentityService:
                     return
                 cursor.execute(
                     "INSERT INTO objects.identity_reference_support "
-                    "SELECT tenant_id,source_reference_id,%s FROM objects.object_source_refs "
+                    "SELECT tenant_id,source_reference_id,%s "
+                            "FROM objects.object_source_refs "
                     "WHERE tenant_id=%s AND source_instance_id=%s AND reference_namespace='author' "
                     "AND reference_value=%s ON CONFLICT DO NOTHING",
                     (

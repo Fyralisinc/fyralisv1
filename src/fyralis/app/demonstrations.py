@@ -258,7 +258,15 @@ class DemonstrationService:
             trace.raw_evidence_id,
             *(ref.evidence_id for step in trace.steps for ref in step.artifacts),
         )
-        if any(self.evidence.get(principal.tenant_id, ref, principal) is None for ref in refs):
+        # A demonstration repeats the same originals across steps. Check their current
+        # native visibility in one batch; never retain authorization across read boundaries.
+        required = frozenset(refs)
+        if (
+            self.evidence.visible_ids(
+                principal.tenant_id, tuple(sorted(required, key=str)), principal
+            )
+            != required
+        ):
             raise PermissionError("Demonstration source access has changed")
         raw = self.evidence.get(principal.tenant_id, trace.raw_evidence_id, principal)
         if (

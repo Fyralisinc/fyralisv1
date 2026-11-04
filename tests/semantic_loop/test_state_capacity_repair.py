@@ -147,9 +147,9 @@ def test_large_state_is_persisted_and_read_then_repair_is_actionable(
             if repair:
                 code = turn.repair_scope.issues[0].code
                 assert "call_1:invalid_object_state_update[" in code
-                assert "revision does not change its statement" in code
+                assert "State-entry revision changes neither statement nor participants" in code
                 guidance = _repair_diagnostic_guidance(code)
-                assert "revision does not change its statement" in guidance
+                assert "State-entry revision changes neither statement nor participants" in guidance
                 assert "ABSTAIN terminates the whole proposal" in guidance
                 if abort:
                     return SemanticTurnResponse(

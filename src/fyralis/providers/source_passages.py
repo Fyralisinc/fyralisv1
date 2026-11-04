@@ -14,6 +14,15 @@ from fyralis.providers.evidence_navigation import _boundaries
 class PassageLocationError(ValueError):
     """The selected passage cannot identify one explicit source occurrence."""
 
+    def __init__(
+        self, message: str, *, choices: tuple[dict[str, str], ...] = (),
+        total_matches: int = 0,
+    ) -> None:
+        super().__init__(message)
+        self.choices = choices
+        self.total_matches = total_matches
+        self.choices_truncated = total_matches > len(choices)
+
 
 @dataclass(frozen=True)
 class IssuedPassage:
@@ -112,25 +121,13 @@ def _display_with_raw_offsets(value: str) -> tuple[str, tuple[int, ...]]:
     return "".join(display), tuple(offsets)
 
 
-def locate_surface(
-    content: str,
-    passage: IssuedPassage,
-    surface: str,
-    *,
-    occurrence: int | None = None,
-    support_quotes: Sequence[str] = (),
-) -> tuple[int, int]:
-    """Return one raw whole-mention span inside an issued passage.
-
-    Normalization can change character count, so the returned offsets always index the
-    original source. Explicit occurrence is local to the selected passage.
-    """
+def _surface_matches(
+    content: str, passage: IssuedPassage, surface: str,
+) -> list[tuple[int, int]]:
     if hashlib.sha256(content.encode()).hexdigest() != passage.source_sha256:
         raise PassageLocationError("source revision changed; refresh the passage")
     if not 0 <= passage.start <= passage.end <= len(content) or not surface.strip():
         raise PassageLocationError("invalid issued passage or empty surface")
-    if occurrence is not None and occurrence < 1:
-        raise PassageLocationError("passage occurrence must be positive")
     raw = content[passage.start : passage.end]
     display, display_offsets = _display_with_raw_offsets(raw)
     folded, starts, ends = _fold_with_offsets(display)
@@ -156,6 +153,54 @@ def locate_surface(
                 passage.start + display_offsets[end - 1] + 1)
         if not matches or matches[-1] != span:
             matches.append(span)
+    return matches
+
+
+def _mention_choices(
+    content: str, passage: IssuedPassage, surface: str,
+    matches: Sequence[tuple[int, int]],
+) -> tuple[dict[str, str], ...]:
+    """Issue bounded semantic choices; raw positions are bound by the host, not authored."""
+    normalized, _, _ = _fold_with_offsets(surface)
+    choices = []
+    for left, right in matches[:8]:
+        identity = (
+            f"{passage.handle}:{passage.source_sha256}:{normalized}:{left}:{right}"
+        )
+        choices.append({
+            "choice": f"{passage.handle}/M{hashlib.sha256(identity.encode()).hexdigest()[:16]}",
+            "text": content[left:right],
+            "context": content[
+                max(passage.start, left - 48):min(passage.end, right + 48)
+            ].strip(),
+        })
+    return tuple(choices)
+
+
+def locate_surface(
+    content: str,
+    passage: IssuedPassage,
+    surface: str,
+    *,
+    occurrence: int | None = None,
+    choice: str | None = None,
+    support_quotes: Sequence[str] = (),
+) -> tuple[int, int]:
+    """Resolve an issued mention choice or preserved historical occurrence to a raw span."""
+    matches = _surface_matches(content, passage, surface)
+    if choice is not None:
+        if occurrence is not None:
+            raise PassageLocationError("select a mention choice without a legacy occurrence")
+        choices = _mention_choices(content, passage, surface, matches)
+        for index, item in enumerate(choices):
+            if item["choice"] == choice:
+                return matches[index]
+        raise PassageLocationError(
+            "mention choice was not issued for this passage and surface",
+            choices=choices, total_matches=len(matches),
+        )
+    if occurrence is not None and occurrence < 1:
+        raise PassageLocationError("passage occurrence must be positive")
     if occurrence is None and len(matches) > 1:
         # An existing source support excerpt can identify one of several exact
         # mentions without asking the model to count occurrences. It is only a
@@ -177,22 +222,37 @@ def locate_surface(
             return next(iter(hinted))
     if occurrence is None:
         if len(matches) != 1:
-            snippets = []
-            for index, (left, right) in enumerate(matches[:8], 1):
-                snippet = content[
-                    max(passage.start, left - 32):min(passage.end, right + 32)
-                ].strip()
-                snippets.append(f"{index}: {snippet!r}")
-            options = "; ".join(snippets)
             raise PassageLocationError(
                 "surface absent from passage" if not matches else
-                f"surface ambiguous in passage; choose occurrence 1..{len(matches)}"
-                + (f"; options: {options}" if options else "")
+                "surface ambiguous in passage; select an issued occurrence choice "
+                "or a unique exact source support excerpt",
+                choices=_mention_choices(content, passage, surface, matches),
+                total_matches=len(matches),
             )
         return matches[0]
     if occurrence > len(matches):
         raise PassageLocationError("selected occurrence absent from passage")
     return matches[occurrence - 1]
+
+
+def ambiguous_mention_choices(
+    content: str, passages: Sequence[IssuedPassage], names: Sequence[str],
+) -> list[dict[str, object]]:
+    """Expose the existing bounded locator choices during authorized name lookup."""
+    result: list[dict[str, object]] = []
+    for name in dict.fromkeys(names):
+        for passage in passages:
+            try:
+                locate_surface(content, passage, name)
+            except PassageLocationError as error:
+                if not error.choices:
+                    continue
+                result.append({
+                    "text": name, "passage": passage.handle,
+                    "occurrence_choices": error.choices,
+                    "occurrence_choices_truncated": error.choices_truncated,
+                })
+    return result
 
 
 def locate_supported_surface(

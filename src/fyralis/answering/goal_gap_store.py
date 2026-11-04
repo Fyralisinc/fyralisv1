@@ -179,11 +179,19 @@ class PostgresGoalGapStore:
         change_snapshot: str | None = None,
     ) -> None:
         inserted: list[dict[str, str]] = []
-        for watch in set(watches):
+        explicit = sorted({(watch.kind, watch.key) for watch in watches})
+        if explicit:
             cur.execute(
-                "INSERT INTO semantic_runs.goal_gap_watches VALUES (%s,%s,%s,%s) "
-                "ON CONFLICT DO NOTHING RETURNING kind,key",
-                (str(principal.tenant_id), view_id, watch.kind, watch.key),
+                """INSERT INTO semantic_runs.goal_gap_watches (tenant_id,view_id,kind,key)
+                   SELECT %s,%s,kind,key
+                   FROM unnest(%s::text[],%s::text[]) AS watch(kind,key)
+                   ON CONFLICT DO NOTHING RETURNING kind,key""",
+                (
+                    str(principal.tenant_id),
+                    view_id,
+                    [kind for kind, _ in explicit],
+                    [key for _, key in explicit],
+                ),
             )
             inserted.extend(cur.fetchall())
         evidence_ids = [watch.key for watch in watches if watch.kind == "evidence"]
@@ -493,14 +501,36 @@ class PostgresGoalGapStore:
 
     def _fence(self, cur: Any, principal: PrincipalContext, lease: GapLease) -> Any:
         row = self._view(cur, principal, lease.view_id, lock=True)
-        if (
-            row["lease_owner"] != lease.owner
-            or row["lease_generation"] != lease.lease_generation
-            or row["active_refresh_id"] != lease.refresh_id
-            or row["lease_until"] is None
-            or row["lease_until"] <= row["database_now"]
-        ):
-            raise GoalGapLeaseLost("Goal gap refresh lease lost")
+        failures = [
+            reason for reason, failed in (
+                ("owner_changed", row["lease_owner"] != lease.owner),
+                ("generation_changed", row["lease_generation"] != lease.lease_generation),
+                ("refresh_changed", row["active_refresh_id"] != lease.refresh_id),
+                ("expiry_missing", row["lease_until"] is None),
+                ("expired", row["lease_until"] is not None
+                 and row["lease_until"] <= row["database_now"]),
+            ) if failed
+        ]
+        if failures:
+            # Preserve the first failed fence in the existing exception/worker receipt.
+            # A later retry or expired-fixture retirement cannot reconstruct these values.
+            diagnostics = {
+                "failures": failures,
+                "view_id": lease.view_id,
+                "expected_owner": lease.owner,
+                "actual_owner": row["lease_owner"],
+                "expected_generation": lease.lease_generation,
+                "actual_generation": row["lease_generation"],
+                "expected_refresh_id": lease.refresh_id,
+                "actual_refresh_id": row["active_refresh_id"],
+                "expected_lease_until": lease.lease_until,
+                "lease_until": row["lease_until"],
+                "database_now": row["database_now"],
+            }
+            raise GoalGapLeaseLost(
+                "Goal gap refresh lease lost; diagnostics="
+                + json.dumps(diagnostics, sort_keys=True, default=str)
+            )
         return row
 
     def renew(self, principal: PrincipalContext, lease: GapLease) -> GapLease:

@@ -13,25 +13,19 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, cast
 
-from fyralis.execution.runner import completion_satisfied
-from fyralis.execution.workflow_authoring import (
+from fyralis.execution import (
     WorkflowDraft,
     canonical_workflow_descriptions,
+    completion_satisfied,
     workflow_draft_digest,
 )
 from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, RunId, SystemClock
 from fyralis.objects import ContextualBindEvidenceRequest, Mention
-from fyralis.providers.learning_wire import decode_learning_effect
+from fyralis.providers import (
+    decode_learning_effect,
+)
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import (
-    ObjectLocalStateFormationContext,
-    RunCapability,
-    RunMode,
-    SemanticRunRequest,
-    make_object_local_state_entry_effect,
-    make_object_local_state_entry_mutation,
-)
-from fyralis.semantic_loop.capabilities import (
     CapabilityChange,
     CapabilityDefinition,
     CapabilityGrounding,
@@ -41,18 +35,22 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityReference,
     CapabilityReview,
     CapabilityStep,
-)
-from fyralis.semantic_loop.learning_assessment import LearningObservation
-from fyralis.semantic_loop.object_states import ConnectionFactory
-from fyralis.semantic_loop.scientific_learning import (
+    ConnectionFactory,
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
+    LearningObservation,
     LearningSeedProposal,
     NativeLearningQuestion,
+    ObjectLocalStateFormationContext,
     PostgresScientificLearningLoop,
+    RunCapability,
+    RunMode,
     ScientificLearningFrontierRequest,
     ScientificLearningModel,
     ScientificLearningSeedRequest,
+    SemanticRunRequest,
+    make_object_local_state_entry_effect,
+    make_object_local_state_entry_mutation,
 )
 from fyralis.tools import canonical_json
 

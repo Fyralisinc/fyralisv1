@@ -70,20 +70,28 @@ it("keeps cited answers and follow-up in one view across two turns", async () =>
     within(result).getByRole("textbox", { name: "Ask Fyralis" }),
     { target: { value: "What should happen next?" } },
   );
-  const sourceInventory = result.querySelector(".answer-source-inventory summary")!;
+  const sourceInventory = result.querySelector(
+    ".answer-source-inventory summary",
+  )!;
   const priorSources = sourceInventory.textContent;
   expect(sourceInventory).toHaveTextContent(/All [1-9]/);
   preview.delay(150);
   await user.click(
     within(result).getByRole("button", { name: "Send to Fyralis" }),
   );
-  expect(within(result).getByRole("button", { name: "Working…" })).toBeDisabled();
-  expect(result.querySelector(".answer-source-inventory summary")?.textContent).toBe(priorSources);
+  expect(
+    within(result).getByRole("button", { name: "Working…" }),
+  ).toBeDisabled();
+  expect(
+    result.querySelector(".answer-source-inventory summary")?.textContent,
+  ).toBe(priorSources);
   await within(result).findByRole("heading", {
     name: "What should happen next?",
   });
   expect(
-    within(result).getByRole("heading", { name: "What prevents launch?" }),
+    within(result).getByText("What prevents launch?", {
+      selector: ".ask-earlier-turn > summary",
+    }),
   ).toBeVisible();
   expect(
     within(result).getAllByRole("button", { name: /team update/ }).length,
@@ -104,7 +112,7 @@ it("resumes the original Ask draft directly", async () => {
     target: { value: "Keep this unfinished thought" },
   });
   await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
-  await user.click(screen.getByRole("button", { name: "Unsent writing" }));
+  await user.click(document.querySelector<HTMLButtonElement>(".drafts-entry")!);
   const recovery = screen.getByRole("dialog", { name: "Unsent writing" });
   expect(
     within(recovery).getByRole("heading", { name: /Launch Atlas/ }),
@@ -125,7 +133,7 @@ it("resumes inline Goal writing without a new Ask dialog", async () => {
     screen.getByRole("textbox", { name: "Follow up about this goal" }),
     { target: { value: "My inline follow-up" } },
   );
-  await user.click(screen.getByRole("button", { name: "Unsent writing" }));
+  await user.click(document.querySelector<HTMLButtonElement>(".drafts-entry")!);
   await user.click(
     within(screen.getByRole("dialog", { name: "Unsent writing" })).getByRole(
       "button",
@@ -147,7 +155,7 @@ it("resumes inline Goal writing without a new Ask dialog", async () => {
 it("opens Updates as a reading destination with source return and normal navigation", async () => {
   const { user } = setup();
   await user.click(
-    await screen.findByRole("button", { name: "Company updates" }),
+    (await screen.findAllByRole("button", { name: "Company updates" }))[0],
   );
   const feed = await screen.findByRole("main", { name: "Company updates" });
   await waitFor(() =>
@@ -166,7 +174,7 @@ it("opens Updates as a reading destination with source return and normal navigat
   ).not.toBeInTheDocument();
   expect(window.location.search).not.toContain("panel=updates");
 });
-it("keeps advanced catalog controls available behind disclosure", async () => {
+it("prioritizes actionable catalog filters and keeps custom sizing behind disclosure", async () => {
   const { user } = setup();
   await user.click(
     await screen.findByRole("button", { name: "Company goals" }),
@@ -181,11 +189,17 @@ it("keeps advanced catalog controls available behind disclosure", async () => {
     within(catalog).getByRole("button", { name: "Zoom in Goals" }),
   ).not.toBeVisible();
   expect(
-    within(catalog).getByRole("button", { name: "Blocked" }),
-  ).not.toBeVisible();
-  await user.click(within(catalog).getByText("More filters", { exact: true }));
+    within(catalog).getByRole("button", { name: "Grouped" }),
+  ).toBeVisible();
   expect(
     within(catalog).getByRole("button", { name: "Blocked" }),
+  ).toBeVisible();
+  expect(
+    within(catalog).getByRole("button", { name: "Needs verification" }),
+  ).toBeVisible();
+  await user.click(within(catalog).getByText("More filters", { exact: true }));
+  expect(
+    within(catalog).getByRole("button", { name: "Needs your decision" }),
   ).toBeVisible();
 });
 it("formats source headings and code without executing source markup", () => {
@@ -211,14 +225,26 @@ it("formats source headings and code without executing source markup", () => {
 
 it("starts a company-scoped Ask from Updates even with a Goal open underneath", async () => {
   const { user, fetch } = setup();
-  await user.click(await screen.findByRole("button", { name: "Company updates" }));
+  await user.click(
+    (await screen.findAllByRole("button", { name: "Company updates" }))[0],
+  );
   await screen.findByRole("main", { name: "Company updates" });
-  await user.click(screen.getByRole("button", { name: /⌕ Ask about your company/ }));
+  await user.click(
+    screen.getByRole("button", { name: /⌕ Ask about your company/ }),
+  );
   const dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
   expect(within(dialog).getByText(/Asking about: your company/)).toBeVisible();
-  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "What needs attention?" } });
-  await user.click(within(dialog).getByRole("button", { name: "Send to Fyralis" }));
-  expect(await screen.findByRole("region", { name: "Ask result" })).toBeVisible();
-  const sent = fetch.mock.calls.filter(([path,init]) => String(path) === "/api/ask" && init?.method === "POST");
+  fireEvent.change(within(dialog).getByRole("textbox"), {
+    target: { value: "What needs attention?" },
+  });
+  await user.click(
+    within(dialog).getByRole("button", { name: "Send to Fyralis" }),
+  );
+  expect(
+    await screen.findByRole("region", { name: "Ask result" }),
+  ).toBeVisible();
+  const sent = fetch.mock.calls.filter(
+    ([path, init]) => String(path) === "/api/ask" && init?.method === "POST",
+  );
   expect(JSON.parse(String(sent.at(-1)?.[1]?.body)).goal_id).toBeUndefined();
 });

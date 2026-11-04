@@ -98,7 +98,7 @@ describe("answer to goal continuity", () => {
     expect(result).not.toBeVisible();
     await user.click(
       await screen.findByRole("button", {
-        name: "Open request: Review Maya’s recovery commitments before the October 20 renewal call.",
+        name: "Review details: Review Maya’s recovery commitments before the October 20 renewal call.",
       }),
     );
     await user.clear(

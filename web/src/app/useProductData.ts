@@ -8,7 +8,12 @@ import {
   type UseQueryResult,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { ApiError, api, mergeCompanyPages, currentSessionVersion } from "../api/client";
+import {
+  ApiError,
+  api,
+  mergeCompanyPages,
+  currentSessionVersion,
+} from "../api/client";
 import {
   fixtureCompany,
   fixtureDecision,
@@ -272,6 +277,7 @@ export function useAsk(pendingScope?: string) {
                     ? {
                         message_text: question,
                         message_context: context?.text.slice(0, 2200),
+                        work_id: context?.workId,
                         goal_version_id:
                           goalVersionId ?? context?.goalVersionId,
                       }
@@ -283,14 +289,28 @@ export function useAsk(pendingScope?: string) {
                 const workflow = answer.message_receipt?.workflow;
                 // Only a just-submitted explicit intent starts the first proposal.
                 // Saved-answer reload/resume and polling never perform this command.
-                if (workflow?.phase === "drafting" && workflow.revision === 1 &&
-                    currentSessionVersion() === submittedSession) {
+                if (
+                  workflow?.phase === "drafting" &&
+                  workflow.revision === 1 &&
+                  currentSessionVersion() === submittedSession
+                ) {
                   try {
-                    const result = await workflowsApi.command(workflow.authoring_id, {
-                      command_id: `${workflow.authoring_id}:first-plan`,
-                      expected_revision: workflow.revision, operation: "advance", payload: {},
-                    });
-                    answer = { ...answer, message_receipt: { ...answer.message_receipt, workflow: result.workflow } };
+                    const result = await workflowsApi.command(
+                      workflow.authoring_id,
+                      {
+                        command_id: `${workflow.authoring_id}:first-plan`,
+                        expected_revision: workflow.revision,
+                        operation: "advance",
+                        payload: {},
+                      },
+                    );
+                    answer = {
+                      ...answer,
+                      message_receipt: {
+                        ...answer.message_receipt,
+                        workflow: result.workflow,
+                      },
+                    };
                   } catch {
                     // Retain the native receipt for explicit recovery; no new allowance.
                   }

@@ -57,6 +57,7 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
         def __init__(self):
             self.feedback = []
             self.answers = 0
+            self.wire_rejections = []
 
         def deliberate(self, request):
             self.calls += 1
@@ -151,7 +152,13 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
                     }
                 ]
             }
-            return _parse_transport_response(request, json.dumps(raw).encode())
+            response = _parse_transport_response(request, json.dumps(raw).encode())
+            if self.answers == 1:
+                # Wrong-kind wire references are contained before typed Goal admission.
+                call = response.calls[0]
+                assert call.goal_gap is None and call.segments[0].text == content
+                self.wire_rejections.append(call.goal_gap_rejection)
+            return response
 
     model = Model()
     runtime = compose_runtime(
@@ -200,7 +207,9 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
     assert personal(people[0]) == []
     result = runtime.goal_gap_worker.run_once(viewer, goal_ids=(goal.goal_id,))
     assert result.processed == 1 and result.failed == 0, result
-    assert "goal_gap_intervention_person_or_evidence_not_issued" in model.feedback
+    assert model.feedback == ["goal_gap_invalid"]
+    assert len(model.wire_rejections) == 1
+    assert len(model.wire_rejections[0].proposal_digest) == 64
     for person in people[:2]:
         items = personal(person)
         assert len(items) == 1 and items[0]["goal"]["standing"] == "inferred"

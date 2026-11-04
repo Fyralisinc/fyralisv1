@@ -23,6 +23,12 @@ from fyralis.execution.contracts import (
     WorkRequest,
     WorkWait,
 )
+from fyralis.execution.events import (
+    EventDelivery,
+    ExternalEvent,
+    ExternalExpectation,
+    WorkEventService,
+)
 from fyralis.execution.grounding import (
     CompanyReferenceCandidate,
     CompanyReferenceResolver,
@@ -31,6 +37,18 @@ from fyralis.execution.grounding import (
     GroundedWorkPolicy,
     GroundingResult,
     WorkPreparationNeeded,
+)
+from fyralis.execution.improvement import (
+    CaseMeasurement,
+    ImprovementComparison,
+    compare_improvement,
+    compare_measurements,
+)
+from fyralis.execution.outcomes import (
+    MaintainedOutcome,
+    OutcomeAssessment,
+    ReviewObservation,
+    assess_outcome,
 )
 from fyralis.execution.preparation import (
     NativeSlotResolver,
@@ -66,7 +84,12 @@ from fyralis.execution.preparation_contracts import (
     bound_step_key,
     preparation_digest,
 )
-from fyralis.execution.runner import WorkModel, WorkRunner, completion_satisfied
+from fyralis.execution.runner import WorkModel, WorkRunner, completion_satisfied, operation_id
+from fyralis.execution.service import WorkService
+from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkLease, WorkNotFound
+
+# Deliberate public contracts used by current component boundaries.
+from fyralis.execution.worker import WorkPoll, WorkWorker
 
 __all__ = [
     "ArgumentConstraint",
@@ -129,6 +152,7 @@ __all__ = [
     "WorkNotFound",
     "WorkPlan",
     "WorkPlanStep",
+    "WorkPoll",
     "WorkPreparationNeeded",
     "WorkPreparer",
     "WorkRequest",
@@ -145,27 +169,27 @@ __all__ = [
     "completion_satisfied",
     "condition_input_key",
     "condition_source_digest",
-    "preparation_digest",
+    "operation_id",
+    "preparation_digest"
 ]
 
-from fyralis.execution.events import (
-    EventDelivery,
-    ExternalEvent,
-    ExternalExpectation,
-    WorkEventService,
+from fyralis.execution.workflow_authoring import (
+    TrustedVerificationProfile,
+    WorkflowCompilerFeedback,
+    WorkflowDraft,
+    compile_workflow,
+    project_workflow_review,
+    canonical_workflow_descriptions,
+    workflow_draft_digest,
+    WorkflowSelection,
+    validate_workflow_selection,
 )
-from fyralis.execution.improvement import (
-    CaseMeasurement,
-    ImprovementComparison,
-    compare_improvement,
-    compare_measurements,
+
+__all__ += ['TrustedVerificationProfile', 'WorkflowCompilerFeedback', 'WorkflowDraft', 'compile_workflow', 'project_workflow_review', 'canonical_workflow_descriptions', 'workflow_draft_digest', 'WorkflowSelection', 'validate_workflow_selection']
+
+from fyralis.execution.preparation_validation import (
+    PreparationSchemaValidation,
+    validate_preparation,
 )
-from fyralis.execution.outcomes import (
-    MaintainedOutcome,
-    OutcomeAssessment,
-    ReviewObservation,
-    assess_outcome,
-)
-from fyralis.execution.service import WorkService
-from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkLease, WorkNotFound
-from fyralis.execution.worker import WorkWorker
+
+__all__ += ['PreparationSchemaValidation', 'validate_preparation']

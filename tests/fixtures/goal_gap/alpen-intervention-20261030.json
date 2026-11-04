@@ -1,0 +1,428 @@
+{
+  "provenance": {
+    "request": "Exact saved submit_goal_reasoning attempt28; no model call",
+    "source": "alpen-learning-handoff-live-20261030-01",
+    "first_submission_tool_ordinal": 28,
+    "legacy_guidance_sha256": "0b5b18ee07d6e20761566f7d855980297ae35e1c3fd9c8b6b77db18c2af9a9ec"
+  },
+  "raw": {
+    "calls": [
+      {
+        "coverage_statement": "Covered the supplied June and August recruiting originals, the August proof alert issue and update, and the September alert routing issue. The bounded Search did not retrieve a later hire decision or final production alert acceptance, and the source selection does not establish company-wide operational coverage. No other SRE operating program or release/on-call result was verified in this pass.",
+        "goal_gap": {
+          "brief": {
+            "basis_evidence": [
+              "h_dfd39c60e5df64938c48f19e",
+              "h_0ad29ce76b1063829712abb8",
+              "h_02267d0ccc3989bb0ee91940"
+            ],
+            "position": "Recruiting and focused alerting work are documented, but senior ownership and production-wide reliability practices are not verified. Proof-latency alert rollout and the split Alertmanager routing remain consequential open checks.",
+            "title": "Senior SRE ownership of production reliability"
+          },
+          "conditions": [
+            {
+              "basis_evidence": [
+                "h_c217517435d87a7f8c0b74bf",
+                "h_3c03d1a14d0d4d6a8d2e2579"
+              ],
+              "capability_uses": [],
+              "interventions": [
+                {
+                  "action": "Confirm current senior SRE hiring decision, start status and ownership handoff, including whether Erhan or another candidate advanced.",
+                  "basis_evidence": [
+                    "h_fa348205e7690ee540e3fb07",
+                    "h_3c03d1a14d0d4d6a8d2e2579"
+                  ],
+                  "intended_effect": "Distinguish a continuing vacancy from staffed production reliability ownership.",
+                  "kind": "confirm",
+                  "person": "h_193aa076b5c60992fac4bb98",
+                  "priority": "now",
+                  "priority_reason": "The owner question is central to the stated Goal and is unresolved after the initial screen.",
+                  "reason": "Anne stated that she led recruiting and described the SRE interview path."
+                }
+              ],
+              "label": "Senior ownership and handoff",
+              "status": "unknown",
+              "summary": "June recruiting and Erhan's August initial screen establish an active search, while the later interview path was proposed; no hire or ownership handoff is established by the reviewed originals."
+            },
+            {
+              "basis_evidence": [
+                "h_9097c49b1d848b9b76746f39",
+                "h_0ad29ce76b1063829712abb8"
+              ],
+              "capability_uses": [],
+              "interventions": [],
+              "label": "Proof-latency alert coverage",
+              "status": "unknown",
+              "summary": "A per-proof v2 rule was reported on staging-v2; testnet-prod application awaited human PUT, and production notification plus seven-day false-positive acceptance are not established."
+            },
+            {
+              "basis_evidence": [
+                "h_02267d0ccc3989bb0ee91940"
+              ],
+              "capability_uses": [],
+              "interventions": [
+                {
+                  "action": "Confirm present STR-4450 decision and staging health, then the evidence for routing tests and any human approval before a mainnet change.",
+                  "basis_evidence": [
+                    "h_02267d0ccc3989bb0ee91940"
+                  ],
+                  "intended_effect": "Establish whether both alert sources share a tested silence and routing surface without dropping pages.",
+                  "kind": "confirm",
+                  "person": "h_09040dc305c63d56f2b10659",
+                  "priority": "now",
+                  "priority_reason": "A real September silencing failure and a staging health blocker are documented.",
+                  "reason": "Alex was STR-4450's reporter and assignee and documented the staged migration plan."
+                }
+              ],
+              "label": "Alert routing and incident silencing",
+              "status": "blocked",
+              "summary": "The September staging incident exposed separate Grafana and Prometheus silence stores; STR-4450 remained Draft, staging datasource health failed, and migration with priority fan-out verification was proposed."
+            },
+            {
+              "basis_evidence": [
+                "h_dfd39c60e5df64938c48f19e"
+              ],
+              "capability_uses": [],
+              "interventions": [],
+              "label": "Release, on-call and incident practice",
+              "status": "unknown",
+              "summary": "The role description calls for safer CI/CD, on-call, incident response and automation, but this bounded evidence does not establish sustained practices or outcomes."
+            }
+          ],
+          "next_review_at": null,
+          "review_basis_evidence": [],
+          "review_reason": null,
+          "supporting_inquiries": []
+        },
+        "segments": [
+          {
+            "citation_handles": [
+              "h_dfd39c60e5df64938c48f19e",
+              "h_c217517435d87a7f8c0b74bf",
+              "h_3c03d1a14d0d4d6a8d2e2579"
+            ],
+            "factual": true,
+            "state_entry_version_ids": [],
+            "text": "Anne Baker described the senior SRE remit in August as AWS/Kubernetes and Terraform operations, Prometheus/Grafana/Loki observability, incident response, safer CI/CD, automation, documentation and on-call support. In June she reported early SRE candidates and external recruiters; the August Erhan Acet record is an initial screen with later interview stages proposed. These sources establish recruiting and role intent, not a hire or transferred production ownership."
+          },
+          {
+            "citation_handles": [
+              "h_9097c49b1d848b9b76746f39",
+              "h_0ad29ce76b1063829712abb8"
+            ],
+            "factual": true,
+            "state_entry_version_ids": [],
+            "text": "Observability has specific progress and limits. STR-4324 recorded an August 26 mainnet bridge ASM proof taking 1,021 seconds without a notification, a log-based alert design and a back-test. Its August 27 comment reports a per-proof v2 rule updated on staging-v2 and a testnet-prod PUT still pending human action. The per-proof change addresses the earlier sibling-proof masking concern, but the evidence does not establish production rollout, alert delivery, or the seven-day noise criterion; its roughly 275 MB per evaluation cost also merits review."
+          },
+          {
+            "citation_handles": [
+              "h_02267d0ccc3989bb0ee91940"
+            ],
+            "factual": true,
+            "state_entry_version_ids": [],
+            "text": "STR-4450 records a September 18 staging incident in which Grafana silences suppressed Grafana alerts while Prometheus alerts continued paging, requiring a separate Alertmanager silence. Alex's draft proposes one Alertmanager routing and silence surface, but staging datasource health was failing and priority routing needs tested migration before the proposed human-run mainnet change. The supplied record does not show that migration or those tests completed."
+          },
+          {
+            "citation_handles": [
+              "h_dfd39c60e5df64938c48f19e",
+              "h_09ca57b9b1bc18654ccc47f4"
+            ],
+            "factual": true,
+            "state_entry_version_ids": [],
+            "text": "The Goal revision changes the stated pursuit, not operating results. The available records do not establish sustained on-call practice, release safety, or senior SRE ownership as of the assessment; those are unresolved observations, not demonstrated failures."
+          }
+        ],
+        "tool": "answer"
+      }
+    ]
+  },
+  "people": [
+    {
+      "handle": "h_5223aa9d6f8b97bcd483f10e",
+      "name": "James Lofgren"
+    },
+    {
+      "handle": "h_193aa076b5c60992fac4bb98",
+      "name": "Anne Baker"
+    },
+    {
+      "handle": "h_6c71cb88e7aa945eaf5f1f0a",
+      "name": "Erhan Acet"
+    },
+    {
+      "handle": "h_3e1f8b90954eef46cffdcabc",
+      "name": "Robin"
+    },
+    {
+      "handle": "h_db79443a4686ce463767e052",
+      "name": "Christian L\u00e9we"
+    },
+    {
+      "handle": "h_8db64889380d4be488def06f",
+      "name": "Yosher Lutzki"
+    },
+    {
+      "handle": "h_f85dc2a2e240b7be9b68ec17",
+      "name": "slack:user:U07QQCKMC1G"
+    },
+    {
+      "handle": "h_3b1b4abd8d47ff62a49f5be4",
+      "name": "Huihui (Alex) Yang"
+    },
+    {
+      "handle": "h_85213cdf69934e8aca256db1",
+      "name": "slack:user:U06RZ9A330F"
+    },
+    {
+      "handle": "h_11ee6eae00e153698d783c4d",
+      "name": "Evgeniy Zdanovich"
+    },
+    {
+      "handle": "h_e5c52457d705a5f7ab96bec4",
+      "name": "Alisha Pandey"
+    },
+    {
+      "handle": "h_145aae82699bdd119a3eb2a1",
+      "name": "slack:user:U06V84PJNCA"
+    },
+    {
+      "handle": "h_ba91cb8028e3a225680076bb",
+      "name": "David Seroy"
+    },
+    {
+      "handle": "h_055eb07e5feda2d4be8b196e",
+      "name": "slack:user:U06U8SA30KU"
+    },
+    {
+      "handle": "h_50bfeac2263b6cc72ad86fc2",
+      "name": "Bonna Zhu"
+    },
+    {
+      "handle": "h_35a52116a7b53ba58acea39d",
+      "name": "Pramod Kandel"
+    },
+    {
+      "handle": "h_3f366646570fe27748ac6f52",
+      "name": "slack:user:U08DYJ60LKT"
+    },
+    {
+      "handle": "h_f65f185facc96347e3bff48e",
+      "name": "tarek elmougy"
+    },
+    {
+      "handle": "h_3a7853342e1595a63f0a9448",
+      "name": "Natasha"
+    },
+    {
+      "handle": "h_d6a140dfa520f7370ead1679",
+      "name": "slack:user:U07FBUTAMUN"
+    },
+    {
+      "handle": "h_994b09e42866b1f1b15bb473",
+      "name": "slack:user:U0AG8JGCHRQ"
+    },
+    {
+      "handle": "h_4ec6136748dfa430bb62afe9",
+      "name": "Oleksii Pozhylenkov"
+    },
+    {
+      "handle": "h_2afa527917148204c3c92728",
+      "name": "Monika"
+    },
+    {
+      "handle": "h_77f9ac007ead4c74c8f25a3f",
+      "name": "Bassil Eid"
+    },
+    {
+      "handle": "h_ed5604c46aa7385e889abeba",
+      "name": "Simanta Gautam"
+    },
+    {
+      "handle": "h_30a633a4809e38d15bfd7c9f",
+      "name": "Judge Lucich"
+    },
+    {
+      "handle": "h_f86514a059def57c1d0dc084",
+      "name": "slack:user:U03EWKMTHR7"
+    },
+    {
+      "handle": "h_77951754199ff4ce4c6d285c",
+      "name": "Siddant"
+    },
+    {
+      "handle": "h_4bb6882777453fcdc8e33590",
+      "name": "slack:user:U09FZUEJ5CG"
+    },
+    {
+      "handle": "h_baa5f5f6f40c7add0acca974",
+      "name": "Madan"
+    },
+    {
+      "handle": "h_665a6cc23ad0d3b2d5d4a66c",
+      "name": "John Light"
+    },
+    {
+      "handle": "h_3a9b970debb37a44f10dcc94",
+      "name": "Hamid Bateni"
+    },
+    {
+      "handle": "h_56eeb5666ff25f32a014454b",
+      "name": "Aaron Feickert"
+    },
+    {
+      "handle": "h_23ee68bbe504a96144ee90ef",
+      "name": "Prajwol Gyawali"
+    },
+    {
+      "handle": "h_b97f203bd637bb255561e3bc",
+      "name": "Jose"
+    },
+    {
+      "handle": "h_d091ab6efb2d6983fddf101c",
+      "name": "Adnan Lone"
+    },
+    {
+      "handle": "h_e732e00862693b7d9e960606",
+      "name": "slack:user:U060G2L0Q59"
+    },
+    {
+      "handle": "h_ee9cc7e9883bf2f0e86579e3",
+      "name": "Mukesh Tiwari"
+    },
+    {
+      "handle": "h_c231e0b7f41cd017744be472",
+      "name": "Julian Rubino"
+    },
+    {
+      "handle": "h_09040dc305c63d56f2b10659",
+      "name": "Alex"
+    },
+    {
+      "handle": "h_d724e6df631aa23306c372ca",
+      "name": "Barak Shani"
+    },
+    {
+      "handle": "h_dbd369228f05bab291bf64b1",
+      "name": "Stefano Pepe"
+    },
+    {
+      "handle": "h_419d1207e04dd52eb347b084",
+      "name": "Saurabh Shrihar"
+    },
+    {
+      "handle": "h_1699323bdc5683b8e8a4cd8a",
+      "name": "Jira user 712020:56e8209f-4f57-48ff-89f3-c35049164b56"
+    },
+    {
+      "handle": "h_3f6e508f885aae61248cbf0f",
+      "name": "Jira user 712020:2237a67e-fc6c-45e3-a30f-6f5368affef0"
+    },
+    {
+      "handle": "h_1d92baae58d1082ccec1aa4d",
+      "name": "notion:user:19dd872b-594c-8100-a636-0002f17f44d3"
+    },
+    {
+      "handle": "h_10e76ff38ce2093563650744",
+      "name": "notion:user:a1464fe0-1309-4e27-94ab-af915f32ff4d"
+    }
+  ],
+  "source_pages": {
+    "h_02267d0ccc3989bb0ee91940": [
+      {
+        "characters": 6408,
+        "complete": true,
+        "content": "Jira project: Alpen\nJira issue: STR-4450\nJira reporter: Alex Yang [jira:user:712020:56e8209f-4f57-48ff-89f3-c35049164b56]\nJira assignee: Alex Yang [jira:user:712020:56e8209f-4f57-48ff-89f3-c35049164b56]\n\nJira issue type: Story\nJira status: Draft\nJira status category: To Do\nJira priority: Medium\n\nAlerting: unify on one Alertmanager \u2014 Grafana and Prometheus run separate pipelines with separate silence stores\n\nh2. Problem\n\nEvery cluster runs two independent alerting pipelines that never meet:\n\n{noformat}PrometheusRule -> Prometheus -> alertmanager-pmon      -> slack-infra\nGrafana rule   -> Grafana    -> Grafana's built-in AM  -> slack-bot-* / mon-tn-*{noformat}\n\nTwo rule sources, two Alertmanagers, two routing trees, and critically two separate silence stores. A silence created in one is invisible to the other.\n\nh3. This caused a real failure on 2026-09-18\n\nTwo EBS volumes were deliberately deleted during the staging Released-PV cleanup, so AWS Backup stopped producing recovery points and the freshness alerts fired correctly. Alex silenced the matching rules in Grafana. The pages kept arriving.\n\nThe silences were not wrong. Grafana confirmed all four of its instances as suppressed, matched on the alert rule UID. The pages were coming from the other pipeline, which a Grafana silence cannot reach. It took a port-forward into alertmanager-pmon to actually stop them.\n\nThe two pipelines name the same condition differently, which is what makes this hard to spot:\n\n{noformat}Prometheus : AWSBackupRecoveryPointStale        AWSBackupRecoveryPointVeryStale\nGrafana    : [P2] AWS Backup Recovery Point Stale   [P1] AWS Backup Recovery Points Stopped{noformat}\n\nThe mapping is not even one-to-one. AWSBackupRecoveryPointVeryStale, a P1, has no Grafana mirror at all, so silencing every Grafana backup rule still leaves a P1 live.\n\nh3. Scope of the duplication, measured 2026-09-18\n\nOnly staging-v2 currently has both copies of the backup rules:\n\n{noformat}staging-v2     4 Grafana backup rules  PLUS the Prometheus set   <- duplicated\ntestnet-prod   71 Grafana rules, 0 backup rules                  <- Prometheus only\nmainnet-prod   74 Grafana rules, 0 backup rules                  <- Prometheus only{noformat}\n\nSo the immediate duplication is contained, but the structural split is fleet-wide and will reproduce this every time a rule is mirrored.\n\nh3. The switch to fix it already exists and is off\n\nEvery cluster already has an Alertmanager datasource pointing at the in-cluster Alertmanager:\n\n{noformat}url   http://pmon-alertmanager.monitoring:9093/\njsonData.handleGrafanaManagedAlerts   false{noformat}\n\nSetting that to true makes Grafana-managed rules deliver to alertmanager-pmon instead of Grafana's built-in Alertmanager. One routing tree, one silence surface.\n\nNote the staging Grafana's Alertmanager datasource currently fails its health check with HTTP 500 and messageId plugin.unavailable, so that needs fixing before the switch is thrown there.\n\nh2. Remediation\n\nUnify on Alertmanager rather than on Grafana. Grafana keeps evaluating rules, because that is where the Loki and mixed-datasource conditions live and Alertmanager cannot express those at all. Only delivery moves.\n\nThe alternative, migrating everything into Grafana, was rejected: kube-prometheus-stack ships dozens of default rules as PrometheusRule objects, and re-authoring those by hand means fighting the chart on every upgrade.\n\n# Fix the Alertmanager datasource health on staging-v2. Nothing else can proceed there until it responds.\n# Port the Grafana notification policy tree into Alertmanager config. This is the bulk of the work and the main risk, since it includes the priority-based routing where P0 and P1 fan out to two channels using continue. Getting this wrong fails silently and stops pages.\n# Flip handleGrafanaManagedAlerts to true on staging-v2 and soak. Verify a Grafana-authored alert appears in alertmanager-pmon and can be silenced there.\n# Deduplicate the staging-v2 AWS Backup rules. Keep one copy, not both. The Prometheus set is the more complete one.\n# Promote staging-v2, then testnet-prod, then opnet, then mainnet-prod. mainnet-prod goes last and is a human-run change.\n\nNote this changes the authoring workflow: Alertmanager routing is a YAML blob in a Secret, not a UI. That is arguably an improvement since it becomes reviewable in git, but it means routing changes stop being a Grafana MCP operation.\n\nh2. Acceptance Criteria\n\n* There is exactly one place to create a silence per cluster, and a silence created there suppresses alerts originating from both Prometheus rules and Grafana rules.\n* handleGrafanaManagedAlerts is true on staging-v2, and a Grafana-authored alert is demonstrated arriving in alertmanager-pmon and being silenced there.\n* The Alertmanager datasource passes its health check on every cluster it is enabled on.\n* The Grafana notification policy tree is reproduced in Alertmanager config with routing verified per priority, including the P0 and P1 dual-channel fan-out. Verified by a test alert per priority, not by reading the config.\n* No alert condition exists in both pipelines after the change. The staging-v2 AWS Backup duplication is resolved to a single copy.\n* No alert that paged before the change stops paging after it. Confirm by comparing firing alert names for a week either side.\n* mainnet-prod is migrated last, as a human-run change, with the routing verified before the old path is removed.\n* The Grafana versus Alertmanager split, and which one owns silences, is written into the observability rules file so the next person does not rediscover it during an incident.\n\nh2. References\n\n* Incident 2026-09-18: Grafana silences 60c0b739, 7e12320f and 6f4640bb correctly suppressed the Grafana copies while the Prometheus copies kept paging. Resolved with alertmanager-pmon silence 47ed6bfb-3363-4824-b1fb-64ba5abef282, scoped to the two deleted volume ARNs and expiring 2026-09-25.\n* The underlying backup alerts were a true positive about volumes deleted during the staging cleanup, and self-resolve around 2026-09-24 when the last recovery points age out of the 7-day vault lifecycle.\n* Grafana alert rule UIDs on staging-v2: ffxm3zauhj6dca and cfxm3zv3vdt6of.\n* [STR-4399|https://alpenlabs.atlassian.net/browse/STR-4399] covers the Alertmanager receiver allowlist work and is adjacent to the routing changes here.\n\nTeam Name: Infrastructure",
+        "handle": "h_02267d0ccc3989bb0ee91940",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 6408,
+        "source_created_at": "2026-09-18T16:13:00+05:45"
+      }
+    ],
+    "h_9097c49b1d848b9b76746f39": [
+      {
+        "characters": 8165,
+        "complete": true,
+        "content": "Jira project: Alpen\nJira issue: STR-4324\nJira reporter: Madan Shah [jira:user:712020:2237a67e-fc6c-45e3-a30f-6f5368affef0]\nJira assignee: Madan Shah [jira:user:712020:2237a67e-fc6c-45e3-a30f-6f5368affef0]\n\nJira issue type: Story\nJira status: Done\nJira status category: Done\nJira priority: Medium\n\nSP1 slow-proof alert: log-based in-flight detector now, prover latency metrics + Prometheus rule next\n\nh3. Problem\n\nThere is no alert when an SP1 remote proof takes too long. Proofs are generated by three services on every cluster with a rollup core: asm-runner (bridge ASM and Moho proofs, one pair per L1 block, per operator), alpen-client EE sequencer (chunk and account proofs per batch) and strata OL (checkpoint proof per epoch). If the Succinct prover network or our own pipeline stalls, we only notice from downstream symptoms (bridge or checkpoint liveness alerts firing much later). Requested by Abishek Bashyal and Barak in #infrastructure on 2026-08-26.\n\nEvidence that this matters: on mainnet-prod, 2026-08-26 at about 08:03 UTC, the bridge-2 ASM proof took 1021 seconds (17 minutes) against a normal p50 of about 45 seconds. Nobody was notified.\n\nh3. Findings from the code and log audit (2026-08-26)\n\n* No prover metrics exist. The metrics crate is unused in alpen prover-core and in the asm prover worker; Prometheus on mainnet-prod and testnet-prod has zero proof-related series. Any detector today must be log-based.\n* Prove time is not logged as a field. It has to be derived by joining a submit line with a completion line.\n* asm-runner (repo alpenlabs/asm, crates/extensions/prover/worker/src/service.rs and proof_store.rs): submit line is INFO 'proof submitted to remote prover proof_id=Asm(...)|Moho(...) typed_id=0x<hex>'; completion is DEBUG 'remote proof status changed remote_id=<hex> new_status=Completed' followed by INFO 'storing completed ASM|Moho proof'. typed_id equals remote_id (only the 0x prefix differs). Verified: 135 of 135 proofs joined per kind per operator over 24 hours on mainnet-prod.\n* alpen-client EE and strata OL (repo alpenlabs/alpen, crates/prover-core/src/strategy.rs lines 184 and 217): 'remote proof submitted proof_id=0x...' and 'remote proof completed proof_id=0x...'. proof_id is the join key. The proof kind (chunk vs account) is not on the line.\n* strata OL additionally emits a tracing span-close line 'prove: ... close time.busy=... time.idle=52.6s task=...' which already carries elapsed time. alpen-client does not emit this line even though it runs the same image tag; cause not yet identified.\n* All four binaries use strata-logging v0.3.0-rc.2 (compact text, RUST_LOG filter, span-close events). NO_COLOR=1 is set for asm-runner, bridge-client and strata-ol but never for alpen-client-ee, so mainnet EE logs contain ANSI escape codes. Every LogQL touching EE must use decolorize.\n* Mainnet-prod baseline over 24 hours: ASM p50 46s p99 102s, Moho p50 40s p99 96s, EE p50 50s p99 100s, OL checkpoint about 60s.\n* Grafana alert rules are Grafana-managed (not in git), folder error-alerts, Loki datasource. Existing rule '[P1] prove-failed' is the template to mirror. The grafana-prod MCP entry points at a dead host; mainnet-prod Grafana (grafana.himalayan-java-8qh3wg.alpenlabs.io) has no MCP entry.\n\nh3. Deliverables\n\nPhase 1 (bare minimum, Grafana plus Loki only, no new service, no code change): Grafana-managed Loki alert rule '[P1] proof unfulfilled (no completion for 10m)', evaluated every minute per namespace and container. Query A (in flight): count of submit lines over 1 hour minus count of completion lines over 1 hour, written as '(subs - comps) or subs' so that a total prover outage with zero completions still yields a value instead of NoData. Query B: count of completion lines over 10 minutes, written as 'comps or (subs * 0)' for the same reason. Condition: A > 0 AND B == 0, for 2 minutes. decolorize applied (EE logs carry ANSI codes on mainnet), exec_err_state Error, no_data_state OK, labels priority P1, category log, component prover, team infra, so routing matches prove-failed. Back-tested at 60 second evaluation over 24 hours: mainnet-prod fires once at 08:14 on the 1021 second proof (5.5 minutes before fulfilment); staging-v2 and testnet-prod fire zero times. Query cost measured on all three clusters: 0.1 to 1.4 seconds execution, under 60 MB scanned. Known blind spot accepted for the interim: a sibling proof completing inside the 10 minute window can mask a stuck one (EE chunk and account proofs run in parallel). Rejected variants: 30 minute in-flight window (a proof stuck longer than 30 minutes ages out and the alert self-resolves), 8 minute completion window and for 1 minute (false positives on staging 2026-08-25 11:26 and mainnet 00:24), plain subtraction without the 'or' fallback (NoData on total outage).\n\nDecision 2026-08-26: the proof-watch join service is NOT built. The complete solution is log-based (Phase 2) so that Grafana and Loki remain the only alerting components.\n\nPhase 2 (code, small, core team): make proof age a logged field so Loki can alert without a join. In alpen crates/prover-core/src/strategy.rs poll_until_done, log on every poll iteration 'remote proof pending proof_id=... kind=... elapsed_s=N' (kind from H::Program::proof_type()) and add elapsed_s and kind to the 'remote proof completed' line. In alpenlabs/asm crates/extensions/prover/worker/src/service.rs reconcile_one, log per tick for every in-progress proof 'remote proof pending proof_id=... remote_id=... elapsed_s=N' and add elapsed_s to the stored-completed line. Optionally also export prover_remote_proof_duration_seconds and prover_remote_proof_inflight_oldest_age_seconds metrics, coordinated with STR-4264 naming, but the log fields alone are sufficient for alerting.\n\nPhase 3: replace the Phase 1 heuristic with an exact Loki rule on the pending heartbeat: max_over_time of the unwrapped elapsed_s over 2 minutes > 600, grouped by namespace, container and kind; and a duration panel from quantile_over_time on the completed line's elapsed_s. Abishek's offline join script is retired at that point. If the metrics are exported as well, the same rule can move to Prometheus.\n\nHygiene (in scope): set NO_COLOR=1 in alpen-client-ee values so EE logs stop carrying ANSI codes; fix the grafana-prod MCP URL and add a mainnet-prod Grafana entry; confirm the error-alerts rule set exists on mainnet-prod Grafana.\n\nh3. Acceptance criteria\n\n* A proof that stays in flight longer than 10 minutes on testnet-prod or mainnet-prod produces a P1 notification in the infra alerts channel within about 12 minutes, with namespace and container in the summary.\n* The rule does not fire during normal operation for 7 consecutive days on either cluster (validated against the p99 of about 100 seconds).\n* The prover-core and asm prover worker log a pending heartbeat with elapsed_s and kind for every in-flight remote proof, and elapsed_s and kind on the completed line.\n* A Loki rule on the unwrapped elapsed_s field fires within 2 minutes of any proof exceeding 600 seconds in flight, per kind, on staging-v2, testnet-prod and mainnet-prod; a Grafana panel shows p50 and p99 proving time per kind from the completed line.\n* The Phase 1 heuristic rule is removed once the Phase 3 exact rule has been live for one week.\n\nh3. Open decisions\n\n* Threshold X: proposed 10 minutes (about 6 times p99). Confirm with Abishek and Aaron.\n* Owner for the alpen and asm code changes (core team) versus the Grafana and values changes (infra, Madan).\n\nh3. References\n\n* Slack thread: https://alpen-labs.slack.com/archives/C098V0P55QR/p1787736685592479\n* Work notes: Claude/MD/2026-08-26-sp1-proof-latency-alert-work-kb.md (per-service audit, baseline join script, back-test script)\n* Related: STR-4197 (proving-time dashboard from the Succinct network API, complementary requester-side view), STR-4264 (asm-runner progress metrics and staleness alert), STR-4151 (range vs instant Loki rule queries)\n\nParent: 50581\nParent key: STR-4416\nParent summary: Observability platform \u2014 monitoring, alerting and logging across clusters\nSprint: Infra Sprint 15\nTeam Name: Infrastructure\nResolution: Done",
+        "handle": "h_9097c49b1d848b9b76746f39",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 8165,
+        "source_created_at": "2026-08-26T19:29:00+05:45"
+      }
+    ],
+    "h_09ca57b9b1bc18654ccc47f4": [
+      {
+        "characters": 3151,
+        "complete": true,
+        "content": "# Recruiter/Initial Screen - Erhan Acet - Senior Site Reliability Engineer\nParticipants: anne@alpenlabs.io, fireflies@alpenlabs.io\n\nErhan: Two separated sessions.\n\nErhan: First one.\n\nAnne Baker: Yeah, first one just Alex.\n\nAnne Baker: Second1 Alex plus a DevOps engineer.\n\nErhan: Understand?\n\nErhan: Okay.\n\nErhan: May I ask how.\n\nErhan: What's the size of R and D team?\n\nErhan: Especially the DevOps team or the SRE team or platform.\n\nAnne Baker: Yeah, so it's really small.\n\nAnne Baker: Basically we have Alex who's our infra lead.\n\nAnne Baker: Under him is one DevOps engineer and that's the infra side.\n\nAnne Baker: That's it, yeah.\n\nErhan: And what about the development team?\n\nErhan: How many developers or how many security researchers?\n\nAnne Baker: Yeah.\n\nAnne Baker: So in terms of engineers we have a CTO and then reporting into the CTO we have an engineering manager and then under that engineering manager we have about 13 developers spread across three teams.\n\nAnne Baker: So we have like bridge and core and protocol.\n\nAnne Baker: But I'm not sure off the top of my head.\n\nAnne Baker: I think it's a pretty even split.\n\nAnne Baker: But I can't give you the exact numbers off the top of my head.\n\nErhan: Okay, I understand.\n\nErhan: As you mentioned, the product is at the Testnet 3.\n\nErhan: I think I see that.\n\nAnne Baker: Yes, yes.\n\nAnne Baker: And so then pretty soon we're launching our shadow mainnet and then at some point after that we'll be doing the public main net.\n\nErhan: Understand.\n\nErhan: Okay, it's cool.\n\nAnne Baker: Yeah.\n\nErhan: And I will be probably report to Alex, I think if I start.\n\nErhan: Okay.\n\nErhan: Yeah, it's cool.\n\nErhan: So I, I want to ask.\n\nErhan: So currently I'm living as, as I mentioned I'm living in Turkey and it will be if, if, if we go further, probably it will be B2B contract.\n\nErhan: Right.\n\nAnne Baker: So that's actually a good question.\n\nAnne Baker: Right now most of our non US employees are like contractors.\n\nAnne Baker: However we are now on into an EOR system.\n\nAnne Baker: So like an actual like employee.\n\nAnne Baker: Some people prefer contractors, some people for eor.\n\nAnne Baker: Like do you have a preference?\n\nErhan: Not sure.\n\nErhan: Maybe I can, I can check, I can think about that because I always work for last five years I'm working as a contractor, but I didn't, I wasn't working.\n\nErhan: Maybe I can check this and then I can give you the answer because I don't know the difference between them.\n\nAnne Baker: I think.\n\nAnne Baker: Yeah, I think it's like different like tax implications essentially like, I know, like, people in Switzerland want eor, people in the UK generally do not.\n\nAnne Baker: So I think it's, you know, I think people think about, like, their tax implications.\n\nAnne Baker: I think, like, in the beginning, you would likely start as a contractor, but if that's like a, like a hard line, then we can, we can discuss that and potentially start us.\n\nAnne Baker: But, yeah, just let us know.\n\nErhan: Okay.\n\nErhan: May I also ask, like, what's the compensation package?\n\nErhan: What's the, what's the vacation?\n\nErhan: What's the, what's the equipment?",
+        "handle": "h_09ca57b9b1bc18654ccc47f4",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 3151,
+        "source_created_at": "2026-08-14T21:45:00+05:45"
+      }
+    ],
+    "h_3c03d1a14d0d4d6a8d2e2579": [
+      {
+        "characters": 3970,
+        "complete": true,
+        "content": "# Recruiter/Initial Screen - Erhan Acet - Senior Site Reliability Engineer\nParticipants: anne@alpenlabs.io, fireflies@alpenlabs.io\n\nAnne Baker: Like when you think about all the things that like sort of fall into your, like your scope, what's your least favorite thing to work on?\n\nErhan: It's a good question.\n\nErhan: So I don't think the.\n\nErhan: How can I say it?\n\nErhan: I don't say okay, I don't like to do this job but I what I like.\n\nErhan: I like to work some.\n\nErhan: I like to do something which will be useful for the, for the whole.\n\nErhan: For.\n\nErhan: For someone.\n\nErhan: For the whole team maybe for if it's internal for the team, if it's the external for the product.\n\nErhan: So but what I don't like is I can't say I don't like to do this job.\n\nErhan: I just like.\n\nErhan: I just like to do something useful.\n\nErhan: And also I like to do some things which.\n\nErhan: Which will challenge me.\n\nErhan: And also I don't like to.\n\nErhan: What I don't like.\n\nErhan: Okay, I can say what I don't like to do is.\n\nErhan: Repeated jobs.\n\nErhan: So, for example, if I create a report and after next week, if I create same report, and next week if I create same report, it's basically repeated job.\n\nErhan: So in that way, my idea is, okay, automate this and fix it.\n\nErhan: My job not to be.\n\nErhan: Do something manually, but my job should be automate as.\n\nErhan: Do as I can.\n\nErhan: So it's my mindset.\n\nErhan: So I don't like to do the same job two times, so I want to automate that.\n\nErhan: So it's what I don't like.\n\nErhan: So basically, in my language, we have some word, some idiom for this, but I don't know in this English.\n\nAnne Baker: Okay.\n\nAnne Baker: I was gonna say, like, oh, tell me in Turkish.\n\nAnne Baker: We're like, I don't know Turkish.\n\nAnne Baker: Cool.\n\nAnne Baker: Well, those were all of my questions.\n\nAnne Baker: I'm happy to do my best to answer any of yours.\n\nAnne Baker: Keeping in mind I'm in operations and not the most technical person.\n\nErhan: Yeah, I'm keeping my technical questions to the.\n\nErhan: Probably Alex.\n\nErhan: I will make the story with Alex.\n\nErhan: Right.\n\nErhan: For the next.\n\nAnne Baker: Yeah, so, yeah, the next stage would be talking to Alex and he would.\n\nAnne Baker: I'm sure he would be glad to go down the technical rabbit hole with you.\n\nAnne Baker: Yeah.\n\nErhan: Okay.\n\nErhan: So maybe I can.\n\nErhan: Maybe you can also explain the next stage.\n\nErhan: So for the interview with Alex and then with the founders, maybe, or.\n\nAnne Baker: Yeah, so after.\n\nAnne Baker: So the next step would be talking to Alex and it's kind of just like a deeper dive into, like, your background and, you know, sort of talking about, you know, I know you went through your background with me, but he would be digging in, like, on a more technical level because he understands what you're saying.\n\nAnne Baker: Yeah.\n\nAnne Baker: And then from there, we usually do another session with him and our DevOps engineer, and then that's a little bit more technical.\n\nAnne Baker: And then from there it's a panel.\n\nAnne Baker: And so that would have our founders, probably not all of them, but like, I would say definitely our cto and then as well as like, maybe a few key people on the team.\n\nAnne Baker: So, like, probably Alex and Madan again, and then maybe Aaron, who's like our research engineering lead, he might make sense to include.\n\nAnne Baker: And then potentially like our head of security.\n\nErhan: Yeah.\n\nErhan: Okay.\n\nErhan: So for there's two stage right.\n\nErhan: The first one is with Alex and the second one is the, the panel with Alex and the other guys.\n\nAnne Baker: Yes.\n\nAnne Baker: Okay, well so, yeah, so there's Alex and then there's Alex and Madan, the DevOps engineer.\n\nAnne Baker: And then there's a panel and then usually for the.\n\nAnne Baker: Yeah, me two or three Alex Madan panel.\n\nErhan: Yeah, Alex and then Alex.\n\nAnne Baker: So Alex and then Alex and Madan at once.\n\nErhan: Two, two separated.",
+        "handle": "h_3c03d1a14d0d4d6a8d2e2579",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 3970,
+        "source_created_at": "2026-08-14T21:45:00+05:45"
+      }
+    ],
+    "h_0ad29ce76b1063829712abb8": [
+      {
+        "characters": 1847,
+        "complete": true,
+        "content": "Jira project: Alpen\nJira issue: STR-4324\nJira commenter: 712020:2237a67e-fc6c-45e3-a30f-6f5368affef0 [jira:user:712020:2237a67e-fc6c-45e3-a30f-6f5368affef0]\n\n2026-08-27 15:50 UTC \u2014 Phase 1 upgraded to v2 (per-proof) on staging-v2; testnet-prod PUT pending (human).\n\n* Discovery: both submit and completion log lines carry the same request id (asm-runner typed_id=0x<id> on submit and remote_id=<id> on the DEBUG 'remote proof status changed \u2026 Completed|Failed' line; EE/OL proof_id=0x<id> on both), so LogQL can pair them by extracting the id as a label: submits per id over [110m] offset 10m UNLESS completions per id over [120m]. One alert instance per stuck proof, with kind and L1 height for ASM/Moho and the Succinct explorer link in the description. This removes the v1 sibling blind spot and answers 'which proof'.\n* Validation: replays at 15:10Z testnet-prod (exactly the 4 bridge-3 ASM proofs h319587-319590), 15:00Z mainnet (the two EE chunk requests 0x805bb9fd\u2026/0x9beea327\u2026 plus 4 ASM), 15:11Z staging (7 proofs). 24h back-test at 60s on all three clusters: nothing before today's degradation (one 2-min blip on mainnet 08-26 21:56); all episodes since ~11:00Z are proofs that genuinely exceeded 10 min. Cost 1.0-1.1s exec, ~275MB per evaluation with 2h windows.\n* Rule changes (same uids): title '[P1] proof unfulfilled >10m (per proof)', for 1m (age is in the query), condition C (reduce last \u2192 threshold > 0), relativeTimeRange 2h. Staging efwgf0qcvs9vkb updated 15:49:56Z via MCP. testnet-prod bfwgg1b4tlm2ob: payload Claude/MD/2026-08-27-proof-unfulfilled-rule.testnet-prod.v2.json for Madan's PUT.\n* Dependency: asm-runner completion detection relies on the DEBUG 'remote proof status changed' line (RUST_LOG strata_asm_runner=debug, on everywhere today). Phase 2 (elapsed_s heartbeat) remains the exact per-proof duration source.",
+        "handle": "h_0ad29ce76b1063829712abb8",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 1847,
+        "source_created_at": "2026-08-28T00:35:00+05:45"
+      }
+    ],
+    "h_c217517435d87a7f8c0b74bf": [
+      {
+        "characters": 3993,
+        "complete": true,
+        "content": "# Fortnightly Sync\nParticipants: abishkar@alpenlabs.io, alisha@alpenlabs.io, andrew@alpenlabs.io, anne@alpenlabs.io, barak@alpenlabs.io, christian@alpenlabs.io, david@alpenlabs.io, everyone@alpenlabs.io, fireflies@alpenlabs.io, fred@fireflies.ai, jmonika@alpenlabs.io, joon@alpenlabs.io, nakul@alpenlabs.io, pramod@alpenlabs.io, simanta@alpenlabs.io, william@alpenlabs.io\n\nAaron Feickert: I wonder if Sims will join.\n\nAaron Feickert: I see his robot.\n\nAnne Baker: He should.\n\nAnne Baker: But if not, his backup host is here.\n\nSimanta Gautam: Yes.\n\nAaron Feickert: Welcome back.\n\nDavid Seroy: Thank you.\n\nSimanta Gautam: It's good to be back.\n\nAndrew Todd: Congratulations.\n\nSimanta Gautam: Thanks, Andrew.\n\nSimanta Gautam: I see that you also decided to shave.\n\nSimanta Gautam: Shave your head again.\n\nAndrew Todd: I think I've locked my.\n\nAndrew Todd: My adult haircut for the rest of my life.\n\nAndrew Todd: Unless I go to Turkey.\n\nStefano Pepe: That's it.\n\nAaron Feickert: Part of the cool kids club now.\n\nJessica Payne: You know.\n\nJessica Payne: You know, David, you only say that.\n\nJessica Payne: Because you know we're not going to hit that deadline,.\n\nDavid Seroy: You know, not with offers out there.\n\nStefano Pepe: There was the opposite story at Alchemist.\n\nStefano Pepe: When I was doing my acceleration program, some guys said, we will not shave until we don't raise our first check.\n\nStefano Pepe: And everyone sleep was like, guys, no, because you're starting to show up.\n\nStefano Pepe: Like homeless.\n\nStefano Pepe: Fundraising in the Silicon Valley can be brutal.\n\nSimanta Gautam: Looks like we've a bunch of folks still missing on the call, but we're.\n\nSimanta Gautam: Going to go ahead and get started.\n\nSimanta Gautam: In a minute here.\n\nStefano Pepe: Okay.\n\nSimanta Gautam: Some more things are joining.\n\nSimanta Gautam: It's great to be back.\n\nSimanta Gautam: I'm literally just catching up since yesterday, both on sleep and on work.\n\nSimanta Gautam: So things are going well.\n\nSimanta Gautam: Everything good on my side personally.\n\nSimanta Gautam: And yeah, I mean really, I feel like there's just so much that's happened over the last two weeks.\n\nSimanta Gautam: I kind of intentionally didn't try not to check slack, but then slack really built up.\n\nSimanta Gautam: I had like 1, 1, 1, 1, 1st, like everywhere.\n\nSimanta Gautam: I think I got through at least over half of them yesterday.\n\nSimanta Gautam: So I'll be catching up throughout the week.\n\nSimanta Gautam: I'll pass this over to Anne to kick us off.\n\nAnne Baker: All right.\n\nAnne Baker: Hello.\n\nAnne Baker: Hello.\n\nAnne Baker: Lots happening in recruiting, mostly on the head of ecosystem marketing side.\n\nAnne Baker: We have two candidates going to panel.\n\nAnne Baker: We have a panel Friday and a panel Monday.\n\nAnne Baker: As well as a handful of other candidates in the middle stages.\n\nAnne Baker: We also have a couple candidates in the early stages for both the SRE role and the infra security role.\n\nAnne Baker: We are also working with external recruiters for both of these, but we would love an internal referral.\n\nAnne Baker: And exciting news on the head of security front.\n\nAnne Baker: We have official start date for Robin and he will be joining on August 10th and that is it for me.\n\nSimanta Gautam: Amazing.\n\nSimanta Gautam: I think it was like T three months before.\n\nSimanta Gautam: So glad we brought that down and.\n\nSimanta Gautam: He's able to negotiate that as well on his side, so.\n\nSimanta Gautam: Wonderful.\n\nSimanta Gautam: Cool.\n\nSimanta Gautam: I'll pass this to Jessica.\n\nJessica Payne: Awesome.\n\nJessica Payne: Congratulations, Sims.\n\nJessica Payne: Awesome.\n\nJessica Payne: I am going to discuss quickly.\n\nJessica Payne: You guys should have received a email this morning from a company called compt.\n\nJessica Payne: COMPT will be doing our stipends.\n\nJessica Payne: It will be the mental health, physical health stipends, our work from home stipends and our coworking stipends.",
+        "handle": "h_c217517435d87a7f8c0b74bf",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 3993,
+        "source_created_at": "2026-06-23T21:15:00+05:45"
+      }
+    ],
+    "h_dfd39c60e5df64938c48f19e": [
+      {
+        "characters": 3994,
+        "complete": true,
+        "content": "# Recruiter/Initial Screen - Erhan Acet - Senior Site Reliability Engineer\nParticipants: anne@alpenlabs.io, fireflies@alpenlabs.io\n\nAnne Baker: We're also working on like a consumer finance app that basically allows you to leverage against your Bitcoin instead of selling down if you need some liquidity, which I think is going to be so big.\n\nAnne Baker: I'm really excited about that.\n\nAnne Baker: Yeah, so right now the opportunity is just to like scale a product.\n\nAnne Baker: It's just to help define what like a Bitcoin native financial infrastructure can become.\n\nAnne Baker: And so that's really where like this role comes in.\n\nAnne Baker: So as we scale the infrastructure and prepare for production at a much larger level, we need someone to own the systems that make the platform like reliable and observable and resilient.\n\nAnne Baker: And so this role really sits at the center of engineering and execution.\n\nAnne Baker: So building highly available infrastructure like AWS and like leading kubernetes and terraform operations while also like improving observability with Prometheus, Prometheus, Grafana and Loki and then setting the reliability standards that let the rest of the team move quickly and safely.\n\nAnne Baker: It's also a deeply cross functional role.\n\nAnne Baker: So it partners closely with like engineering and security and like the platform team to strengthen incident response and improve CICD and release processes, automate operational work and just like raise the overall DevOps maturity of the company.\n\nAnne Baker: So also importantly, this person would create a better on call and production experience for like the broader engineering team through clear documentation and strong alerting and just better operational tooling.\n\nAnne Baker: But yeah, I think what makes this role like really compelling is sort of the context.\n\nAnne Baker: So we're building one of the most technically ambitious areas in crypto where reliability and trust are part of the product itself.\n\nAnne Baker: And so this isn't just about keeping systems running, it's about like building the infrastructure foundation for a Bitcoin native financial system and doing it alongside like a global team working on cutting edge zero knowledge and layer two technology.\n\nAnne Baker: Yeah, so that's my spiel.\n\nAnne Baker: But I would love to hear all about you and your background.\n\nAnne Baker: Sure.\n\nErhan: Sure.\n\nErhan: So you.\n\nErhan: You mentioned in the.\n\nErhan: In your talk you mentioned that the guy needs to be the team is separated the security developer and the platform.\n\nErhan: And to be honest, I wear all of these three hats in my behind.\n\nErhan: So maybe I can say okay.\n\nErhan: I have been software engineering for 15 years.\n\nErhan: In the first half I was working as a developer and the second half I was doing.\n\nErhan: In the first half I was building products the basically coding and the second half I was building infrastructure.\n\nErhan: The running infrastructure on aws.\n\nErhan: Especially on aws.\n\nErhan: My whole experience on AWS I didn't work on the any other cloud.\n\nErhan: I even touched some other Azure and gcp.\n\nErhan: But my professionalism on the.\n\nErhan: On the AWS and in my one of my company it was a cybersecurity company which.\n\nErhan: With what I which I transitioned from development to DevOps and in that company I was doing both at the same time.\n\nErhan: So I was the developer in a team building the product.\n\nErhan: And also I was responsible from the infrastructure on AWS.\n\nErhan: And basically we were writing some codes and when the system is failed I was the guy who was getting alert and digging to the system and investigate it, check the logs, find the problem is it on the infrastructure or the code.\n\nErhan: And it was.\n\nErhan: It was giving me very wide wide angle to understand the whole system.\n\nErhan: And right now, right now I'm in the lead platform and infrastructure engineer at Multivian Labs.\n\nErhan: As you can see in the.",
+        "handle": "h_dfd39c60e5df64938c48f19e",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 3994,
+        "source_created_at": "2026-08-14T21:45:00+05:45"
+      }
+    ],
+    "h_fa348205e7690ee540e3fb07": [
+      {
+        "characters": 3828,
+        "complete": true,
+        "content": "# Recruiter/Initial Screen - Erhan Acet - Senior Site Reliability Engineer\nParticipants: anne@alpenlabs.io, fireflies@alpenlabs.io\n\nErhan: Hello?\n\nErhan: Can you hear me?\n\nAnne Baker: Yeah, I can hear you.\n\nAnne Baker: Can you hear me?\n\nErhan: Yeah, I can hear you.\n\nAnne Baker: Cool.\n\nAnne Baker: How are you doing?\n\nErhan: Good, good.\n\nErhan: How are you?\n\nAnne Baker: Good, good.\n\nAnne Baker: Where are you calling from?\n\nErhan: I'm calling from Turkey.\n\nAnne Baker: Oh, nice, nice.\n\nAnne Baker: I've always wanted to go to Bodrum.\n\nErhan: Yeah, it's pretty famous in.\n\nErhan: In globally.\n\nErhan: Yeah, it's pretty great place and real famous.\n\nErhan: Yeah, it's worked.\n\nErhan: Worked with it.\n\nErhan: Yeah.\n\nAnne Baker: Yeah.\n\nAnne Baker: I mean it looks beautiful.\n\nAnne Baker: Anyway, thanks for taking the time to chat with me today.\n\nAnne Baker: Our infra lead, Alex, passed your resume along.\n\nAnne Baker: He'd gotten it from a former colleague.\n\nAnne Baker: Teamer.\n\nAnne Baker: Yeah.\n\nAnne Baker: Cool.\n\nAnne Baker: So I'm excited to chat.\n\nAnne Baker: I'll start off, I'll introduce myself, I'll talk about alpenlabs and the role a little bit, but then I would love to hear from you on like your background and your experience.\n\nAnne Baker: And then what?\n\nAnne Baker: I'll ask you a few questions and then I'll make sure that we have time for you to ask me some questions as well.\n\nErhan: Sure.\n\nAnne Baker: Cool.\n\nAnne Baker: So I'm Ann.\n\nAnne Baker: I joined alpenlabs Labs about a year ago, just over a year ago.\n\nAnne Baker: I'm on the operations team and as part of that I lead recruiting, which is why we're talking.\n\nAnne Baker: Previously my background was in fintech and it's.\n\nAnne Baker: I don't, I don't know if you've ever worked in fintech, but like, things move really, really slowly because like when your clients are like card issuers and banks, there's a lot of bureaucracy and red tape and I was often frustrated by how slowly things moved.\n\nAnne Baker: And so Alpen Labs seemed like the next logical step for me.\n\nAnne Baker: And it's kind of like, you know, I'm still kind of in the payment space, but things tend to move a lot faster in, in this industry.\n\nAnne Baker: Yeah, Alpen Labs actually started in 2022, but the founding story goes back a little bit further.\n\nAnne Baker: All of our founders are from Nepal, but they all went to MIT at the same time.\n\nAnne Baker: And so that's where they met.\n\nAnne Baker: But because, you know, because they come from this like remittance heavy, unbanked place, they saw this like, you know, this opportunity, but there's this fundamental gap in Bitcoin so it become like, you know, the most important monetary asset in the world and like, you know, over a trillion dollar asset.\n\nAnne Baker: But there wasn't like a real financial system.\n\nAnne Baker: So you can hold it, but you can't really do much else with it without giving up custody to a centralized platform.\n\nAnne Baker: And that reintroduced trust trade offs that Bitcoin is meant to remove.\n\nAnne Baker: So that insight became the foundation for alpenlabs.\n\nAnne Baker: So build Bitcoin native financial infrastructure that preserves self custody while making Bitcoin more productive.\n\nAnne Baker: And so using zero knowledge proofs and layer two technology, we're creating the Rails for lending and trading and yield directly on Bitcoin so that users and institutions can put Bitcoin to work without losing control of it.\n\nAnne Baker: Since 2022 we've grown quite a bit.\n\nAnne Baker: Our team is about 36 now.\n\nAnne Baker: We do have two offices, one in Brooklyn, New York and one in Kathmandu, but we also have people everywhere between and we are primarily remote first.\n\nAnne Baker: Yeah, we launched our testnet about a year ago and now we're launching our Mainnet very, very soon.",
+        "handle": "h_fa348205e7690ee540e3fb07",
+        "next_offset": null,
+        "offset": 0,
+        "read_through": 3828,
+        "source_created_at": "2026-08-14T21:45:00+05:45"
+      }
+    ]
+  }
+}

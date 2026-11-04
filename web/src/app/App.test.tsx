@@ -107,7 +107,9 @@ describe("Fyralis product shell", () => {
   it("connects a recorded goal update to its Goal through the feed without claiming progress", async () => {
     const user = userEvent.setup();
     await renderApp();
-    await user.click(screen.getByRole("button", { name: "Company updates" }));
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Company updates" }))[0],
+    );
     await user.click(screen.getByRole("button", { name: "Goal updates" }));
     const feed = await screen.findByRole("feed", {
       name: "Company updates feed",
@@ -223,7 +225,9 @@ describe("Fyralis product shell", () => {
     expect(
       screen.queryByRole("button", { name: "Open question" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByText("Work toward this goal", { exact: true }));
+    await user.click(
+      screen.getByText("Work toward this goal", { exact: true }),
+    );
     await user.click(screen.getByText("View evolution"));
     const evolution = screen.getByText("View evolution").closest("details")!;
     expect(
@@ -476,7 +480,7 @@ describe("Fyralis product shell", () => {
     const user = userEvent.setup();
     await renderApp();
     await user.click(
-      await screen.findByRole("button", { name: /Company updates/i }),
+      (await screen.findAllByRole("button", { name: /Company updates/i }))[0],
     );
     await user.click(
       await screen.findByRole("button", { name: "Mark latest read" }),
@@ -485,7 +489,7 @@ describe("Fyralis product shell", () => {
       screen.queryByRole("button", { name: "Mark latest read" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /Company updates/i }),
+      (await screen.findAllByRole("button", { name: /Company updates/i }))[0],
     ).toBeVisible();
   });
 

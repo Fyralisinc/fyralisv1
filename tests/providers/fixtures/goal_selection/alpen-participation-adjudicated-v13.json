@@ -1,0 +1,125 @@
+{
+  "name": "alpen1240_source_adjudicated_participation_v13",
+  "scope": "Exact captured source bodies and Goal wording in a small synthetic authority envelope; scripted role decisions, not live semantic qualification. Source identity and uncertainty are retained.",
+  "provenance": {
+    "request_path": "/Users/rachinkalakheti/.local/share/fyralis/qualifications/system-live-20261027-01/batch-1240/call-0006-request.json",
+    "request_sha256": "0764171f50e868bff0e8e59825915377c6d4b3e8c1bffa361727449d242554fe",
+    "events_sha256": "227d7eaed70cd9c975c63e4417b001553ed0c2184a1d7ee13164ca207a4d8883"
+  },
+  "goals": {
+    "audit": {
+      "handle": "goal:dd11105cf5ab5b5f70d98b54",
+      "owner": "h_f19ffba4f3993c7a8805a6e5",
+      "desired_state": "Complete risk-based disposition of human-audit findings, obtain auditor fix reviews and publish the reports so Alpen can show its security due diligence. Critical and high findings were prioritized before public launch; lower-severity findings require triage but were not uniformly treated as immediate launch fixes.",
+      "standing": "declared",
+      "status": "active",
+      "close_reason": null,
+      "superseded_by": null,
+      "version": 3,
+      "grounded_objects": [
+        "h_936ef2f4cea1fd753afcd026",
+        "h_f19ffba4f3993c7a8805a6e5"
+      ],
+      "contextual_objects": [
+        "h_313c5de586175c4366d757a7"
+      ],
+      "basis_evidence": [
+        "h_206cc64df5ceddb62a5970ad",
+        "h_d74858f9a0a307f9986eea0d",
+        "h_2277941e70db1b19c2dc064a",
+        "h_136c2a96d1719790b7cb2a04",
+        "h_df87b02fd9421fdd007644ae"
+      ]
+    },
+    "fee": {
+      "handle": "goal:07593bcf2266f10dc178b02f",
+      "owner": "h_f19ffba4f3993c7a8805a6e5",
+      "desired_state": "Set and deploy an Alpen EE fee model that charges users on a considered economic basis for infrastructure, proving and OL overhead, with Bitcoin data-availability charges treated separately. While Alpen is the sole execution environment, its fees can cover OL overhead; additional environments would require a workable Strata-chain charge. The model must balance operating costs against usable transaction pricing.",
+      "standing": "inferred",
+      "status": "active",
+      "close_reason": null,
+      "superseded_by": null,
+      "version": 3,
+      "grounded_objects": [
+        "h_7bf9f793b9904b74e508cc9f",
+        "h_e0f5ad5c0b1e990848359472",
+        "h_d1e20091e011a4d1941df092",
+        "h_f19ffba4f3993c7a8805a6e5"
+      ],
+      "contextual_objects": [],
+      "basis_evidence": [
+        "h_d371862b27902c64440f2315",
+        "h_71f977ea29e09ccb077bdab2",
+        "h_d09baf93db26d42e37058541",
+        "h_a8fbb018b078391dcda4a584",
+        "h_5a079b70676dd26bbc2e72ab"
+      ]
+    }
+  },
+  "sources": {
+    "audit_basis": {
+      "handle": "h_206cc64df5ceddb62a5970ad",
+      "source_item_key": "slack:C060N6GHHAL:1788082522.494829:1788199352.000000",
+      "parent_item_id": null,
+      "surface": null,
+      "author_object": "h_8cb585b5ba7da89f937894cf",
+      "bound_objects": [
+        "h_8cb585b5ba7da89f937894cf",
+        "h_fe5e670f47fc170f658fcef6"
+      ],
+      "source_handle": "h_abda2092986ebcb298787b77",
+      "content": "Slack channel: eng\nSlack actor: slack:user:U08DYJ60LKT\n\nTeam, there are a few (human) audits that have been collecting dust and finally came to our team's attention. We finally all have all findings ticketed on Jira, though some are on the _security_ space (board), not _alpen_.\n\nThe focus should be on high and critical findings, however if you can go over and ack/nack lower-risk findings, that would be great.\n\n*high findings:*\n• <https://alpenlabs.atlassian.net/browse/SECFIND-785|bridge>; <@U06V06B27GD> pls make sure this is brought up to the team's attention (we have an epic <https://alpenlabs.atlassian.net/browse/STR-3244|here> -- for the team to decide whether to duplicate the tickets or close that one and directly work on the security epic). Critical/high should be addressed before public launch.\n• <https://alpenlabs.atlassian.net/browse/SECFIND-806|strata-common>; <@U06V84PJNCA> assigning this to you, given your involvement in the audit process.\n• <https://alpenlabs.atlassian.net/browse/SECFIND-879|rsp>; <@U066G3LREDR> are you in the best position to own this?\n*low findings:*\nNot a priority to fix -- sharing for visibility + triaging\n• <https://alpenlabs.atlassian.net/browse/SECFIND-815|zkaliedo>\n• <https://alpenlabs.atlassian.net/browse/SECFIND-829|bitcoind>\n• <https://alpenlabs.atlassian.net/browse/SECFIND-884|secret-service>\n*Core findings:*\n• <https://alpenlabs.atlassian.net/browse/SECFIND-876|core group 1> (3.17 need to be addressed)\n• <https://alpenlabs.atlassian.net/browse/SECFIND-835|core group 2> (3.4 & 3.7 need to be addressed)\n• <https://alpenlabs.atlassian.net/browse/SECFIND-873|core group 3> (all high items are addressed)\nWe already have <https://alpenlabs.atlassian.net/browse/STR-2123|high>-risk <https://alpenlabs.atlassian.net/browse/STR-3249|epics> and <https://alpenlabs.atlassian.net/browse/STR-3185|low-risk> (from all groups, combined) -- so alpen & security epics are _duplicated_ (each ticket links to its twin item). The majority of the high tickets have already been addressed, and I've been in touch with the owners of the remaining tasks. I prefer we keep on working on our Jira epics in this case. As above, fixing the medium/low findings is not a priority right now, but it would be good to go over everything and assess the finding.\n\ncc <@U0BCL03SYTW>",
+      "quality_flags": [],
+      "recorded_at": "2026-09-20T16:39:48.227282+05:45",
+      "source_created_at": "2026-08-30T15:20:22.494829+05:45",
+      "source_updated_at": "2026-08-31T23:47:32+05:45",
+      "content_sha256": "b8aeccae95a01011bf392ea8063523101213915fce87ddc224072a4162efadd0"
+    },
+    "audit_report": {
+      "handle": "h_2277941e70db1b19c2dc064a",
+      "source_item_key": "slack:C08CVC0QH7Z:1789402360.300439:1789402360.300439",
+      "parent_item_id": "1787863849.970749",
+      "surface": null,
+      "author_object": "h_7d0b172a69da26fb95c15c35",
+      "bound_objects": [
+        "h_fefa576c4496c22461a219b6",
+        "h_7d0b172a69da26fb95c15c35"
+      ],
+      "source_handle": "h_abda2092986ebcb298787b77",
+      "content": "Slack channel: audits\nSlack actor: slack:user:U0BCL03SYTW\n\n<@U08DYJ60LKT> Thanks.\n• :white_check_mark: 1.a -&gt; created risk acceptance statement for public report, set to \"risk accepted\". \n• :white_check_mark: 1.b -&gt; done / closed. \n• 2.c -&gt; ugh it does, but it's already published on the website. It's \"Smart Contract Assessment (SSC)\". The report claims 100% fixed but that's not true :see_no_evil:, the <https://alpenlabs.atlassian.net/browse/SECFND-493|critical one> is closed as N/A (it has been fixed in the meanwhile actually), the rest of the findings don't have _any_ fix notes. IMO this is misleading and we should go through a proper fix review and then publish. \nYou said in the call the team might have ~10h in September to push this forward. If you can spend these to start tackling the mediums in Alpen Labs Core (<https://alpenlabs.atlassian.net/browse/SECFND-49|SECFND-49>) that would be great!\n\n&gt; I assume the entire epic -- is there any news about leadership perspective on this?\nAre you challenging whether the &lt;=mediums should be fixed at all? IMO we should do this. If this needs leadership approval we can discuss 1:1 tomorrow.",
+      "quality_flags": [],
+      "recorded_at": "2026-09-20T16:41:00.961854+05:45",
+      "source_created_at": "2026-09-14T21:57:40.300439+05:45",
+      "source_updated_at": "2026-09-14T21:57:40.300439+05:45",
+      "content_sha256": "06ece1ac743df546f72a5de11e231105dc1071903b031fdf36f7e1aac8eaed8d"
+    },
+    "fee_contact": {
+      "handle": "h_5a079b70676dd26bbc2e72ab",
+      "source_item_key": "fireflies:01M0EHAFEFHEPRHTWNJ6XBBEVF:2026-08-27T15:00:00.000000+00:00/section/sec_03520681beefccfbcb839d9d",
+      "parent_item_id": null,
+      "surface": null,
+      "author_object": null,
+      "bound_objects": [
+        "h_c4947f2a43b0a20346365ea2"
+      ],
+      "source_handle": "h_dbec1853b31f929b5a47daac",
+      "content": "# Recurring: Mainnet Alignment Sync\nParticipants: aaron@alpenlabs.io, abishkar@alpenlabs.io, alex@alpenlabs.io, barak@alpenlabs.io, chandan@alpenlabs.io, david@alpenlabs.io, fireflies@alpenlabs.io, jmonika@alpenlabs.io, light@alpenlabs.io, pramod@alpenlabs.io, sam@alpenlabs.io, siddant@alpenlabs.io, simanta@alpenlabs.io, stefano@alpenlabs.io\n\nStefano Pepe: I don't have access to aws, I don't have access to the building.\n\nStefano Pepe: I don't know which machines are running and how many minutes are they built.\n\nSimanta Gautam: Yeah, I think that there's like there needs to be a technical honor on this.\n\nSimanta Gautam: I think we did this exercise with the infra team at one point.\n\nSimanta Gautam: Right.\n\nSimanta Gautam: I thought like you were leading this or you had delegated this to the infra team.\n\nBarak Shani: Right.\n\nPramod Kandel: That part was reducing the cost.\n\nPramod Kandel: It is already done.\n\nSimanta Gautam: Right.\n\nPramod Kandel: We looked at, assessed all the infra that was running and we were able to reduce the cost by a lot by changing how we deploy.\n\nPramod Kandel: But here I think the conversation is different.\n\nPramod Kandel: Right.\n\nPramod Kandel: It's not about the about like it is about the cost overall and we'll need to plug in the numbers in the end.\n\nPramod Kandel: But it's more about modeling the economics.\n\nSimanta Gautam: I see.\n\nSimanta Gautam: How about this?\n\nSimanta Gautam: Like can you point Stefano to point of contact like on the infra side or a document like to like what the current costs are right now and like who.\n\nSimanta Gautam: Who should basically be the point of contact to understand even like kind of how to model this?\n\nSimanta Gautam: I think, I think the understanding from infrastructure is kind of really relevant here.\n\nSimanta Gautam: So we need someone from the Infra team.\n\nPramod Kandel: Infra team would be.\n\nPramod Kandel: Would definitely be able to give you all the costs here.\n\nPramod Kandel: But that's not the only cost of the whole system.\n\nPramod Kandel: But yeah, so sure, someone needs to drive this overall effort.\n\nPramod Kandel: I can volunteer here as well, but I think it makes sense for some things like these before.\n\nPramod Kandel: Right.\n\nPramod Kandel: Light has created some economic models for bridge fees and so on.\n\nPramod Kandel: And numbers are just like we can plug things in.\n\nPramod Kandel: But yeah, actually.\n\nSimanta Gautam: Okay, so I'm chatting with Abhishek on the side.\n\nSimanta Gautam: Stefano, just coordinate with Abhishek.\n\nSimanta Gautam: He'll have context, he'll be the point of contact and then he'll give you kind of the relevant.\n\nSimanta Gautam: You know, I think.\n\nSimanta Gautam: I don't think it makes sense for you to kind of prioritize given the MN0 efforts.\n\nSimanta Gautam: So we'll figure this out in terms of getting the costs and model.\n\nStefano Pepe: Yeah.\n\nStefano Pepe: And to elaborate on this, it's not that I'm like stepping back.\n\nStefano Pepe: It's more like I need an inventory, I need a starting point.\n\nStefano Pepe: Can also be an itemized invoice of aws.\n\nStefano Pepe: But also I need to know which moving parts the system is using.\n\nStefano Pepe: For example, SP1.\n\nStefano Pepe: Right.\n\nStefano Pepe: So I'm not even aware of the contractual agreement for SP1.\n\nStefano Pepe: So there is some work that then will spawn somewhere, somehow the model does that.\n\nSimanta Gautam: Happy to help.\n\nStefano Pepe: Anyway, you can add me to the task.\n\nPramod Kandel: Barak, do you think someone from the protocol team can list out all the points in the system that cost money to the system?\n\nPramod Kandel: This will probably help Model.\n\nBarak Shani: I mean, I'm sure someone can, but like, it's not that they have more information than anyone else in the team.\n\nBarak Shani: This is all outside protocol.\n\nSimanta Gautam: Right.\n\nBarak Shani: This is like we need to cover our cost.\n\nBarak Shani: So we need to know what our costs are.",
+      "quality_flags": [],
+      "recorded_at": "2026-09-20T16:36:51.405147+05:45",
+      "source_created_at": "2026-08-27T20:45:00+05:45",
+      "source_updated_at": "2026-08-27T20:45:00+05:45",
+      "content_sha256": "767d9c375fcea1764f559c8a7e8c1a2a8d5a19342541bf669c5947d97e89ce30"
+    }
+  },
+  "role": {
+    "source": "audit_report",
+    "person_name": "slack:user:U0BCL03SYTW",
+    "quote": "IMO this is misleading and we should go through a proper fix review and then publish.",
+    "reason": "The source reviews the public audit report and requests proper fix review before publication. It supports a bounded historical reviewer role in the issued audit pursuit, without claiming that review or publication completed."
+  },
+  "uncertainty": {
+    "source": "fee_contact",
+    "quote": "Simanta Gautam: Okay, so I'm chatting with Abhishek on the side.\n\nSimanta Gautam: Stefano, just coordinate with Abhishek.\n\nSimanta Gautam: He'll have context, he'll be the point of contact and then he'll give you kind of the relevant.\n\nSimanta Gautam: You know, I think.\n\nSimanta Gautam: I don't think it makes sense for you to kind of prioritize given the MN0 efforts.\n\nSimanta Gautam: So we'll figure this out in terms of getting the costs and model.",
+    "reason": "The source names Abhishek as a fee-model contact. The issued candidate Abishkar Chhetri is not established as that source-named person by similar spelling or meeting attendance; retain the raw contact role and unresolved canonical identity."
+  }
+}

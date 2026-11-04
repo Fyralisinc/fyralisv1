@@ -26,6 +26,11 @@ async def request(app, headers, path, method="GET", body=None):
 
 def setup(clarifications, kind, text, *, goal_version=None, report_allowed=True):
     runtime, model, viewer, goal, _, service, _ = clarifications()
+    # The assessment fixture's separate writer does not configure runtime's
+    # default-denied saved reader, which selected-Goal Ask now uses explicitly.
+    runtime.goal_gaps._reader_authorizer = lambda principal, selected: (
+        principal == viewer and selected.goal_id == goal.goal_id
+    )
     actor=service._authorizer(viewer,goal.owner_object_id).actor_object_id
     policy=GoalHostPolicy(principal=viewer,actor_object_id=actor,
         clarification_owner_object_ids=frozenset({goal.owner_object_id}) if report_allowed else frozenset(),

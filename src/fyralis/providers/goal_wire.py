@@ -46,8 +46,14 @@ or the speaker's authority to establish that commitment remains an interpretatio
 background scope nor automatic extraction alone makes explicit intent inferred. Preserve
 material timing uncertainty without inventing a meaning for ambiguous transcript wording.
 
-Compare qualifying pursuits with issued Goals and use targeted Goal lookup when needed. An
-equivalent pursuit reuses its identity; State coverage alone does not replace a genuine Goal.
+Compare qualifying pursuits with issued Goals and use targeted Goal lookup when needed. For
+current-intent comparison, request status="active" with a short source-specific query and the
+relevant owner or Objects before paging the archive. Query matches desired_state text; try the
+source's alternate wording or omit query when it is too narrow. Omit status to include historical
+heads, use status="closed" for closed pursuits, or read an issued Goal's exact history. Filtered
+completeness covers only that query/status/scope, never the whole company. A partial or filtered
+view does not prove a new pursuit is absent. An equivalent pursuit reuses its identity;
+State coverage alone does not replace a genuine Goal.
 For ADD, use the existing reason to identify what source meaning establishes the independent
 pursuit and distinguishes it from an implementation step or existing Goal. Keep desired_state
 about the intended result and real constraints; preserve progress and uncertainty in State.
@@ -178,7 +184,8 @@ the same pursuit, use lookup_goals with the issued owner before deciding ADD ver
 Catalog incompleteness alone is not a reason to read every owner. Issued objects can narrow
 discovery when recovering an omitted pursuit. Page a catalog with lookup_goals;
 use goal with its issued handle to read target history. Copy only returned opaque cursors and
-preserve the exact lookup scope while paging. Search discovers supporting original Evidence;
+send only the cursor; the host restores its saved scope and page size.
+Search discovers supporting original Evidence;
 Goal lookup supplies orientation and cannot itself support factual claims or authority.
 The configured company's issued owner handle may represent source-supported company intent
 without an occurrence binding; this does not establish intent automatically. Every other owner
@@ -217,27 +224,66 @@ def lookup_schema(request: BeliefReconciliationRequest) -> dict[str, Any]:
             "anyOf": [{"type": "string", "minLength": 1, "maxLength": 128}, {"type": "null"}]
         },
         "limit": {"type": "integer", "minimum": 1, "maximum": 32},
+        "query": {"type": "string", "maxLength": 512},
+        "status": {"anyOf": [{"type": "string", "enum": ["active", "closed"]}, {"type": "null"}]},
     }
     return {
         "type": "object",
         "properties": fields,
-        "required": list(fields),
+        "required": ["owner", "objects", "goal", "cursor", "limit"],
         "additionalProperties": False,
     }
 
 
 def parse_lookup(request: BeliefReconciliationRequest, raw: object) -> GoalLookupCall:
-    if not isinstance(raw, dict) or set(raw) - {"owner", "objects", "goal", "cursor", "limit"}:
+    if not isinstance(raw, dict) or set(raw) - {
+        "owner", "objects", "goal", "cursor", "limit", "query", "status"
+    }:
         raise ValueError("Goal lookup has unknown fields")
+    if raw.get("cursor") is not None:
+        # Continuation is a distinct operation. Its saved query owns all filters.
+        return GoalLookupCall(cursor=raw["cursor"])
     objects = {item.object.token: item.object for item in request.object_catalog}
     goals = {item.handle.token: item.handle for item in request.goals}
+
+    def issued(value: Any, catalog: dict[str, Any], field: str) -> Any:
+        if not isinstance(value, str) or value not in catalog:
+            raise ValueError(
+                f"/{field}: use a currently issued {'Goal' if field == 'goal' else 'Object'} handle"
+            )
+        return catalog[value]
+
+    raw_objects = raw.get("objects", ())
+    if not isinstance(raw_objects, (list, tuple)):
+        raise ValueError("/objects: supply an array of issued Object handles")
     return GoalLookupCall(
-        owner=None if raw.get("owner") is None else objects[raw["owner"]],
-        objects=tuple(objects[item] for item in raw.get("objects", ())),
-        goal=None if raw.get("goal") is None else goals[raw["goal"]],
+        owner=None if raw.get("owner") is None else issued(raw["owner"], objects, "owner"),
+        objects=tuple(issued(item, objects, f"objects/{i}") for i, item in enumerate(raw_objects)),
+        goal=None if raw.get("goal") is None else issued(raw["goal"], goals, "goal"),
         cursor=raw.get("cursor"),
         limit=raw.get("limit", 16),
+        query=raw.get("query", ""),
+        status=raw.get("status"),
     )
+
+
+def parse_lookup_payload(request: BeliefReconciliationRequest, raw: object) -> dict[str, Any]:
+    """Bind every independent lookup before invoking the host or recording any receipt."""
+    if isinstance(raw, dict) and "queries" in raw:
+        if set(raw) != {"queries"}:
+            raise ValueError("Goal lookup batch has unknown fields")
+        queries = raw["queries"]
+        if not isinstance(queries, list) or not queries:
+            raise ValueError("Goal lookup batch requires at least one query")
+        calls_list = []
+        for index, item in enumerate(queries):
+            try:
+                calls_list.append(parse_lookup(request, item))
+            except (ValueError, TypeError, KeyError) as error:
+                raise ValueError(f"/queries/{index}: {error}") from error
+        calls = tuple(calls_list)
+        return {"queries": [call.model_dump(mode="json") for call in calls]}
+    return parse_lookup(request, raw).model_dump(mode="json")
 
 
 def context(request: BeliefReconciliationRequest | SemanticTurnRequest) -> dict[str, object]:
@@ -404,15 +450,6 @@ def parse_assessed(
             error_code="goal_assessment_invalid", proposal_digest=goal_digest([raw, assessments])
         )
     return calls, None
-
-
-def _parse_optional_assessments(
-    request: BeliefReconciliationRequest, response: dict[str, Any]
-) -> tuple[tuple[GoalUpdateCall, ...], GoalRejection | None]:
-    """Read archived assessed receipts while current direct proposals omit review rows."""
-    if "goal_assessments" in response:
-        return parse_assessed(request, response.get("goal_updates"), response["goal_assessments"])
-    return parse(request, response.get("goal_updates"))
 
 
 def parse(

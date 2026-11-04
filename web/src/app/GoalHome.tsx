@@ -21,8 +21,6 @@ import {
 } from "./goalStructure";
 
 import { GoalImpactLinks } from "./GoalImpactLinks";
-import { GoalCheckSummary } from "./GoalCheckSummary";
-import { DecisionRequests } from "./DecisionRequests";
 import {
   decisionsAfterAssessment,
   type DecisionAcknowledgement,
@@ -311,50 +309,9 @@ export function GoalHome({
             {preview && (
               <span className="home-preview-label">Illustrative preview</span>
             )}
-            <details className="goal-display-options">
-              <summary>Display</summary>
-              <div
-                className="goal-card-zoom"
-                role="group"
-                aria-label="Goal card zoom"
-              >
-                <button
-                  aria-label="Zoom out Goals"
-                  disabled={zoom <= 0.8}
-                  onClick={() =>
-                    setZoom((value) => Math.max(0.8, +(value - 0.2).toFixed(1)))
-                  }
-                >
-                  −
-                </button>
-                <button aria-label="Reset Goal zoom" onClick={() => setZoom(1)}>
-                  {Math.round(zoom * 100)}%
-                </button>
-                <button
-                  aria-label="Zoom in Goals"
-                  disabled={zoom >= 1.4}
-                  onClick={() =>
-                    setZoom((value) => Math.min(1.4, +(value + 0.2).toFixed(1)))
-                  }
-                >
-                  +
-                </button>
-              </div>
-            </details>
           </div>
         </header>
 
-        {filter === "grouped" && !normalizedQuery && (
-          <DecisionRequests
-            items={waiting}
-            goals={goals}
-            onOpenGoal={onOpenGoal}
-            loading={waitingLoading}
-            failed={waitingFailed}
-            onRetry={onRetryWaiting}
-            onOpen={onOpenDecision}
-          />
-        )}
         <div className="goal-browse-bar">
           <div
             className="goal-filters"
@@ -372,7 +329,15 @@ export function GoalHome({
                 ["pinned", "Pinned"],
               ] as const
             )
-              .filter(([value]) => ["all", "pinned"].includes(value))
+              .filter(([value]) =>
+                [
+                  "all",
+                  "grouped",
+                  "blocked",
+                  "verification",
+                  "pinned",
+                ].includes(value),
+              )
               .map(([value, label]) => (
                 <button
                   key={value}
@@ -405,7 +370,16 @@ export function GoalHome({
                   ["pinned", "Pinned"],
                 ] as const
               )
-                .filter(([value]) => !["all", "pinned"].includes(value))
+                .filter(
+                  ([value]) =>
+                    ![
+                      "all",
+                      "grouped",
+                      "blocked",
+                      "verification",
+                      "pinned",
+                    ].includes(value),
+                )
                 .map(([value, label]) => (
                   <button
                     key={value}
@@ -427,12 +401,44 @@ export function GoalHome({
                 ))}
             </details>{" "}
           </div>
-          <span>
-            Company record order
-            {partial && filter !== "all" && filter !== "pinned"
-              ? " · filters apply to loaded results"
-              : ""}
-          </span>
+          <div className="goal-browse-options">
+            <span>
+              Company record order
+              {partial && filter !== "all" && filter !== "pinned"
+                ? " · filters apply to loaded results"
+                : ""}
+            </span>
+            <details className="goal-display-options">
+              <summary>Display</summary>
+              <div
+                className="goal-card-zoom"
+                role="group"
+                aria-label="Goal card zoom"
+              >
+                <button
+                  aria-label="Zoom out Goals"
+                  disabled={zoom <= 0.8}
+                  onClick={() =>
+                    setZoom((value) => Math.max(0.8, +(value - 0.2).toFixed(1)))
+                  }
+                >
+                  −
+                </button>
+                <button aria-label="Reset Goal zoom" onClick={() => setZoom(1)}>
+                  {Math.round(zoom * 100)}%
+                </button>
+                <button
+                  aria-label="Zoom in Goals"
+                  disabled={zoom >= 1.4}
+                  onClick={() =>
+                    setZoom((value) => Math.min(1.4, +(value + 0.2).toFixed(1)))
+                  }
+                >
+                  +
+                </button>
+              </div>
+            </details>
+          </div>
         </div>
         {company && goals.length > 0 && (
           <p className="goal-signal-coverage">
@@ -544,7 +550,10 @@ export function GoalHome({
                   (gap?.assessment_id &&
                   gap?.goal_version_id === goal.version_id
                     ? (gap?.brief?.position ?? gap?.text)
-                    : null) ?? "No progress assessment saved yet.";
+                    : null) ??
+                  (gap?.freshness === "unavailable"
+                    ? "A current assessment is unavailable. Open this goal to review its records or assess the latest evidence."
+                    : "No progress assessment saved yet.");
                 const sourceId =
                   gap?.answer?.segments.flatMap(
                     (segment) => segment.citations,
@@ -756,13 +765,15 @@ export function GoalHome({
                   ? loading
                     ? "Checking the saved results…"
                     : "More matching records are available. Load more below; filters apply to loaded results."
-                  : filter === "pinned"
-                    ? "Pin a goal from its details to find it here."
-                    : filter === "decisions"
-                      ? "No recorded request is linked to these goals. You can review all recorded requests from Decisions above."
-                      : filter === "blocked" || filter === "verification"
-                        ? "This only covers current saved assessments. Unassessed goals and earlier assessments may still need attention."
-                        : "Try another search or show all company goals."}
+                  : query
+                    ? "Try another search or show all company goals."
+                    : filter === "pinned"
+                      ? "Pin a goal from its details to find it here."
+                      : filter === "decisions"
+                        ? "No recorded request is linked to these goals. You can review all recorded requests from Decisions above."
+                        : filter === "blocked" || filter === "verification"
+                          ? "This only covers current saved assessments. Unassessed goals and earlier assessments may still need attention."
+                          : "Try another search or show all company goals."}
               </p>
               <button
                 onClick={() => {

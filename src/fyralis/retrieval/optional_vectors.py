@@ -293,8 +293,8 @@ class PostgresEmbeddingIndex:
     ) -> CandidateBackendResult:
         if principal.tenant_id != tenant_id:
             raise ValueError("embedding retrieval cannot cross tenants")
-        if not 1 <= max_candidates <= 100:
-            raise ValueError("max_candidates must be between 1 and 100")
+        if not 1 <= max_candidates <= 200:
+            raise ValueError("max_candidates must be between 1 and 200")
         pin = snapshot.candidate_backend
         if pin is None:
             raise ValueError("embedding retrieval requires a pinned generation")
@@ -334,6 +334,8 @@ class PostgresEmbeddingIndex:
                 tenant_id,
                 snapshot.object_cutoff_version,
                 required_object_ids,
+                principal=principal,
+                evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence,
             )
             groups = object_scope.groups_for(required_object_ids)
             required = [str(group.representative_id) for group in groups]

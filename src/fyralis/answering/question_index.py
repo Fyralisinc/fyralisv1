@@ -9,14 +9,18 @@ import hashlib
 import math
 import re
 from collections import Counter
+from collections.abc import Callable
 from threading import Lock
 from typing import Any
 
+from psycopg import Connection
+
 from fyralis.foundation import PrincipalContext, TenantId
 from fyralis.retrieval import EmbeddingTransport, RetrievalSnapshot
-from fyralis.semantic_loop.object_states import ConnectionFactory, PostgresObjectLocalStateStore
-from fyralis.semantic_loop.question_intent import explicit_month_days
-from fyralis.semantic_loop.state_discovery import _vectors
+from fyralis.semantic_loop import PostgresObjectLocalStateStore, explicit_month_days
+from fyralis.semantic_loop import validate_state_vectors as _vectors
+
+ConnectionFactory = Callable[[], Connection[Any]]
 
 _PREFIX = "ask-question-v1\n"
 

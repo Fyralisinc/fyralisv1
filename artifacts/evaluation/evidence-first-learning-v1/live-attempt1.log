@@ -1,6 +1,0 @@
-Traceback (most recent call last):
-  File "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/evidence-first-learning-v1/compare.py", line 41, in <module>
-    validate_learning_discovery(request,candidate)
-  File "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/src/fyralis/semantic_loop/scientific_learning.py", line 780, in validate_learning_discovery
-    raise ValueError("Learning seed focus must come from its source entries")
-ValueError: Learning seed focus must come from its source entries

@@ -9,6 +9,7 @@ from fyralis.ingestion import (
     NormalizedObservationV1,
     NotionBlockObservationV1,
     NotionDocumentObservationPayloadV1,
+    NotionDocumentObservationPayloadV2,
     RawObjectLineageV1,
     SourceContainerClaimV1,
     TrialSourceAuthorityAssertionV1,
@@ -18,6 +19,7 @@ from .client import NotionAcquisitionError, notion_configuration_digest_v1
 from .types import NotionInstallationConfigV1, NotionNormalizationSummaryV1
 
 NORMALIZER_VERSION = "trial-notion-normalizer-v1"
+NORMALIZER_VERSION_V2 = "trial-notion-normalizer-v2"
 BlockKind = Literal["heading", "paragraph", "list_item", "table", "code", "quote", "callout"]
 
 
@@ -225,6 +227,26 @@ def normalize_notion_capture_v1(
     configuration: NotionInstallationConfigV1,
     spool: TrialObservationSpool,
 ) -> NotionNormalizationSummaryV1:
+    """Historical contract: archive captures remain skipped and document identity unchanged."""
+    return _normalize_notion_capture(custody, configuration, spool, lifecycle=False)
+
+
+def normalize_notion_capture_v2(
+    custody: TrialFileCustody,
+    configuration: NotionInstallationConfigV1,
+    spool: TrialObservationSpool,
+) -> NotionNormalizationSummaryV1:
+    """Normalize page edits and metadata-only archive events for current imports."""
+    return _normalize_notion_capture(custody, configuration, spool, lifecycle=True)
+
+
+def _normalize_notion_capture(
+    custody: TrialFileCustody,
+    configuration: NotionInstallationConfigV1,
+    spool: TrialObservationSpool,
+    *,
+    lifecycle: bool,
+) -> NotionNormalizationSummaryV1:
     manifest = custody.verify_sealed()
     if manifest.source_type != "notion":
         raise NotionAcquisitionError("sealed capture is not Notion")
@@ -258,7 +280,8 @@ def normalize_notion_capture_v1(
         in_trash = page.get("in_trash", False)
         if type(archived) is not bool or type(in_trash) is not bool:
             raise NotionAcquisitionError("captured Notion page lifecycle state is malformed")
-        if archived or in_trash:
+        is_deleted = archived or in_trash
+        if is_deleted and not lifecycle:
             skipped["archived_or_trashed_page"] += 1
             continue
         title = _title(page, page_id)
@@ -273,17 +296,24 @@ def normalize_notion_capture_v1(
         if type(editor) is dict and type(editor.get("id")) is str:
             author = f"notion:user:{editor['id']}"
 
-        blocks, lineages, truncated, block_skips, block_truncations = _document_blocks(
-            custody,
-            page_id=page_id,
-            page_receipt=page_receipt,
-            sealed_resources=sealed_resources,
-            max_characters=configuration.limits.max_characters_per_page,
-            max_depth=configuration.limits.max_depth,
-        )
-        skipped.update(block_skips)
-        truncations.update(block_truncations)
-        if not blocks:
+        blocks: tuple[NotionBlockObservationV1, ...]
+        lineages: tuple[RawObjectLineageV1, ...]
+        if is_deleted:
+            blocks = ()
+            lineages = (_lineage(page_receipt),)
+            truncated = False
+        else:
+            blocks, lineages, truncated, block_skips, block_truncations = _document_blocks(
+                custody,
+                page_id=page_id,
+                page_receipt=page_receipt,
+                sealed_resources=sealed_resources,
+                max_characters=configuration.limits.max_characters_per_page,
+                max_depth=configuration.limits.max_depth,
+            )
+            skipped.update(block_skips)
+            truncations.update(block_truncations)
+        if not blocks and not is_deleted:
             skipped["empty_page"] += 1
             continue
         value = NormalizedObservationV1(
@@ -297,11 +327,15 @@ def normalize_notion_capture_v1(
             provider_item_id=page_id,
             provider_revision_id=revision,
             immutable_event_id=f"notion:{page_id}:{revision}",
-            payload=NotionDocumentObservationPayloadV1(
-                page_id=page_id,
-                title=title,
-                blocks=blocks,
-                truncated=truncated,
+            payload=(
+                NotionDocumentObservationPayloadV2(
+                    page_id=page_id, title=title, blocks=blocks,
+                    truncated=truncated, is_deleted=is_deleted,
+                )
+                if lifecycle
+                else NotionDocumentObservationPayloadV1(
+                    page_id=page_id, title=title, blocks=blocks, truncated=truncated,
+                )
             ),
             source_created_at=created_at,
             source_updated_at=updated_at,
@@ -315,7 +349,7 @@ def normalize_notion_capture_v1(
             ),
             attributes=(("notion_page_id", page_id),),
             raw_objects=lineages,
-            normalizer_version=NORMALIZER_VERSION,
+            normalizer_version=NORMALIZER_VERSION_V2 if lifecycle else NORMALIZER_VERSION,
         )
         if spool.stage(value):
             staged += 1

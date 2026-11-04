@@ -74,7 +74,9 @@ describe("continue reading with Ask", () => {
   it("keeps hundreds of linked goals out of the default news card and reveals them in bounded groups", async () => {
     const { user } = setup(true);
     await screen.findByRole("region", { name: "Where things stand" });
-    await user.click(screen.getByRole("button", { name: "Company updates" }));
+    await user.click(
+      screen.getAllByRole("button", { name: "Company updates" })[0],
+    );
     const disclosure = await screen.findByText("Why this matters to 400 Goals");
     const card = disclosure.closest("article")!;
     expect(
@@ -525,7 +527,9 @@ describe("continue reading with Ask", () => {
   it("opens a single feed with stable reading order, filters, sources, history and contextual Ask", async () => {
     const { user } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
-    await user.click(screen.getByRole("button", { name: "Company updates" }));
+    await user.click(
+      screen.getAllByRole("button", { name: "Company updates" })[0],
+    );
     const feed = await screen.findByRole("feed", {
       name: "Company updates feed",
     });
@@ -536,9 +540,7 @@ describe("continue reading with Ask", () => {
       .getAllByRole("article")
       .map((article) => article.querySelector("time")!.dateTime);
     expect(dates).toEqual([...dates].sort().reverse());
-    await user.click(
-      screen.getByRole("button", { name: "Company developments" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Company records" }));
     await waitFor(() =>
       expect(
         within(feed)

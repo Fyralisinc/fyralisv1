@@ -198,8 +198,9 @@ def test_learning_owned_definition_binding_restart_currentness_and_retirement(
     assert executed.results[0].status == "completed"
     assert executed.invocations and executed.inputs[0].kind == "capability"
     service.retire(viewer, definition)
-    with pytest.raises(PermissionError):
-        work.read(viewer, req.command_id)
+    assert work.read(viewer, req.command_id) == executed
+    assert service.authorize_input(viewer, executed.inputs[0])
+    assert not service.input_is_current(viewer, executed.inputs[0])
     with pytest.raises(PermissionError):
         service.read(viewer, definition.capability, 1)
     with pytest.raises(ValueError):

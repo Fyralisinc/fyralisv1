@@ -29,6 +29,10 @@ class EvidenceReader(Protocol):
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> frozenset[EvidenceId]: ...
 
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]: ...
+
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None: ...
@@ -70,6 +74,8 @@ class DocumentEvidenceWriter(Protocol):
         document_key: str,
         entitlement: DocumentEntitlement,
         command_id: str,
+        *,
+        legacy_command_id: str | None = None,
     ) -> DocumentEntitlementReceipt: ...
 
     def prior_document_sections(
@@ -130,6 +136,8 @@ class DocumentOutbox(Protocol):
         worker_id: str,
         limit: int,
         lease_until: datetime,
+        *,
+        event_ids: tuple[str, ...] | None = None,
     ) -> tuple[DocumentRouteEvent, ...]: ...
 
     def acknowledge_document_outbox(

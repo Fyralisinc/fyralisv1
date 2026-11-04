@@ -174,3 +174,32 @@ def test_authenticated_http_reply_requires_exact_current_human_wait(work_databas
         assert svc.read(P, work_id).version == completed.version
 
     asyncio.run(workflow())
+
+
+def test_comparison_feedback_is_actionable_and_preserves_success_and_denial(work_database):
+    svc, _, model = service(work_database, [])
+    app = ProductWorkHttpApp(svc, authenticate=lambda headers: P)
+
+    async def flow():
+        status, body = await call(app, "/work/improvements/not-installed")
+        assert status == 503 and body["error"] == "improvement_unavailable"
+        assert "not configured" in body["message"]
+
+        def read(actor, identifier):
+            assert actor == P
+            if identifier == "denied":
+                raise PermissionError("Private evaluation")
+            if identifier != "installed":
+                raise ValueError("Unknown comparison")
+            return SimpleNamespace(model_dump=lambda **kwargs: {"comparison_id": identifier})
+
+        app.improvement = read
+        status, body = await call(app, "/work/improvements/wrong")
+        assert status == 422 and body["error"] == "comparison_unavailable"
+        assert "Choose an installed comparison" in body["message"]
+        status, body = await call(app, "/work/improvements/installed")
+        assert status == 200 and body["improvement"] == {"comparison_id": "installed"}
+        assert (await call(app, "/work/improvements/denied"))[0] == 403
+        assert not model.contexts
+
+    asyncio.run(flow())

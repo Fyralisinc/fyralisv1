@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import ObjectId, PrincipalContext, TenantId
-from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.objects import ObjectKind, ObjectPublicationFence, ObjectRegistry
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.authority import AuthorityBindingVersion, authority_is_active
 from fyralis.semantic_loop.authority_store import PostgresAuthorityBindingStore
@@ -383,6 +383,7 @@ class PostgresDelegationStore:
 
     @staticmethod
     def _lock(cursor: Any, tenant_id: TenantId) -> None:
+        ObjectPublicationFence.acquire(cursor, tenant_id, shared=True)
         cursor.execute(
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
             ("fyralis-authority:" + str(tenant_id),),
@@ -399,6 +400,9 @@ class PostgresDelegationStore:
 
     @staticmethod
     def _insert(cursor: Any, tenant_id: TenantId, value: Delegation, version: int) -> None:
+        ObjectPublicationFence.check(
+            cursor, tenant_id, value.model_dump(mode="json"), DelegationConflict
+        )
         cursor.execute(
             "INSERT INTO semantic_runs.delegation_versions "
             "(tenant_id,delegation_id,version,parent_binding_id,delegator_object_id,"

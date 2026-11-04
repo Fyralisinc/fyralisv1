@@ -53,7 +53,7 @@ def test_goal_review_native_sdk_corrects_original_submission():
                 assert found.structured_content["sources"][0]["handle"] == "E3"
                 failed = await sdk.call_tool("submit_goal_review", {"result": proposal()})
                 assert not failed.structured_content["acknowledged"]
-                await sdk.call_tool("read_goal_source", {"source": "E3", "offset": 0})
+                await sdk.call_tool("read_goal_source", {"source": "E3"})
                 passed = await sdk.call_tool("submit_goal_review", {"result": proposal()})
                 assert passed.structured_content["acknowledged"]
 
@@ -170,39 +170,73 @@ def test_closed_metadata_revision_preserves_survivor_after_survivor_completion(
 
     first, second = seed_pair(scenario)
     tenant, viewer, sources, _, store, run, op, retrieval, registry, _ = scenario
-    service = GoalReviewService(connection_factory, model=ReviewModel(),
-        authorizer=lambda p, g: True, consolidation_authorizer=lambda p, g: True)
+    service = GoalReviewService(
+        connection_factory,
+        model=ReviewModel(),
+        authorizer=lambda p, g: True,
+        consolidation_authorizer=lambda p, g: True,
+    )
     review = service.review(viewer, "metadata-consolidation")
     service.consolidate(viewer, review["review_id"], "P1", first.goal_id)
     snapshot = retrieval.freeze_snapshot(tenant, viewer, RunId("before-survivor-completion"))
-    heads = {g.goal_id: g for g in store.load(
-        tenant, viewer, snapshot, goal_ids=(first.goal_id, second.goal_id)).goals}
+    heads = {
+        g.goal_id: g
+        for g in store.load(
+            tenant, viewer, snapshot, goal_ids=(first.goal_id, second.goal_id)
+        ).goals
+    }
     survivor, previous = heads[first.goal_id], heads[second.goal_id]
     run("complete-survivor")
-    close = op(goal_id=survivor.goal_id, operation="close", expected_version=survivor.version,
-        desired_state=survivor.desired_state, status="closed", close_reason="achieved",
+    close = op(
+        goal_id=survivor.goal_id,
+        operation="close",
+        expected_version=survivor.version,
+        desired_state=survivor.desired_state,
+        status="closed",
+        close_reason="achieved",
         supporting_evidence_ids=survivor.supporting_evidence_ids,
         grounded_object_ids=survivor.grounded_object_ids,
-        contextual_object_ids=survivor.contextual_object_ids, inherit_prior_support=True)
-    store.apply(tenant, RunId("complete-survivor"), viewer, (close,), expected_publication_sequence=0)
-    person = register_object(registry, tenant, "Maya", "closed-metadata-person", kind=ObjectKind.PERSON)
+        contextual_object_ids=survivor.contextual_object_ids,
+        inherit_prior_support=True,
+    )
+    store.apply(
+        tenant, RunId("complete-survivor"), viewer, (close,), expected_publication_sequence=0
+    )
+    person = register_object(
+        registry, tenant, "Maya", "closed-metadata-person", kind=ObjectKind.PERSON
+    )
     run("closed-metadata")
-    revision = op(goal_id=previous.goal_id, operation="revise", expected_version=previous.version,
-        desired_state=previous.desired_state, status="closed", close_reason="superseded",
+    revision = op(
+        goal_id=previous.goal_id,
+        operation="revise",
+        expected_version=previous.version,
+        desired_state=previous.desired_state,
+        status="closed",
+        close_reason="superseded",
         superseded_by_goal_id=previous.superseded_by_goal_id,
-        supporting_evidence_ids=tuple(sorted({*previous.supporting_evidence_ids, sources[0].evidence_id})),
+        supporting_evidence_ids=tuple(
+            sorted({*previous.supporting_evidence_ids, sources[0].evidence_id})
+        ),
         grounded_object_ids=previous.grounded_object_ids,
         contextual_object_ids=(*previous.contextual_object_ids, person.object_id),
-        inherit_prior_support=True)
-    receipt = store.apply(tenant, RunId("closed-metadata"), viewer, (revision,),
-                          expected_publication_sequence=0)
+        inherit_prior_support=True,
+    )
+    receipt = store.apply(
+        tenant, RunId("closed-metadata"), viewer, (revision,), expected_publication_sequence=0
+    )
     current = receipt.versions[0]
     assert current.status == "closed" and current.superseded_by_goal_id == survivor.goal_id
     snapshot = retrieval.freeze_snapshot(tenant, viewer, RunId("after-closed-metadata"))
-    assert store.resolve_consolidation(tenant, viewer, snapshot, current.goal_id) == survivor.goal_id
+    assert (
+        store.resolve_consolidation(tenant, viewer, snapshot, current.goal_id) == survivor.goal_id
+    )
     assert store.load(tenant, viewer, snapshot, object_ids=(person.object_id,)).goals == (current,)
-    assert store.apply(tenant, RunId("closed-metadata"), viewer, (revision,),
-                       expected_publication_sequence=0) == receipt
+    assert (
+        store.apply(
+            tenant, RunId("closed-metadata"), viewer, (revision,), expected_publication_sequence=0
+        )
+        == receipt
+    )
 
 
 def test_acknowledged_review_recovers_without_second_model_call(

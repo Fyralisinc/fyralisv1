@@ -67,3 +67,62 @@ def test_saved_reader_rechecks_native_input_authority_and_recovers_same_frame(wo
     authority["allowed"] = True
     assert svc.read_saved(P, req.command_id) == saved
     assert model.contexts == []
+
+
+def test_goal_filtered_list_keeps_other_goals_out_of_pagination_and_reauthorizes(work_database):
+    """A busy company must not hide the selected Goal behind the 100-row read window."""
+    svc, state, model = service(work_database, [])
+    authority = {"allowed": True}
+    svc.authorize_input = lambda principal, item: authority["allowed"]
+    # These sort before the target cases. Filtering after the bounded SQL window would
+    # either return another Goal or report no target work even though it exists.
+    for index in range(101):
+        svc.submit(
+            P,
+            frame(
+                command_id=f"goal-filter-a-other-{index:03}",
+                goal_id="other-goal",
+                goal_version="v1",
+            ).request,
+        )
+    source = WorkInput(
+        key="goal-filter-source",
+        kind="evidence",
+        reference="native-goal-original",
+        version="v1",
+        content_json='{"original":"retained"}',
+        access=AccessLabel(tenant_id=P.tenant_id),
+    )
+    originals = [
+        svc.submit(
+            P,
+            frame(
+                command_id=f"goal-filter-z-target-{index}",
+                goal_id="target-goal",
+                goal_version="v1",
+            ).request,
+            inputs=(source,),
+        )
+        for index in range(2)
+    ]
+    observed_reads = []
+    native_read = svc.read
+
+    def record_read(principal, work_id):
+        observed_reads.append(work_id)
+        return native_read(principal, work_id)
+
+    svc.read = record_read
+    first = svc.list(P, goal_id="target-goal", limit=1)
+    assert first["items"] == [originals[0].model_dump(mode="json")]
+    second = svc.list(P, goal_id="target-goal", cursor=first["next_cursor"], limit=1)
+    assert second["items"] == [originals[1].model_dump(mode="json")]
+    assert observed_reads == [item.request.command_id for item in originals]
+    assert svc.list(P, goal_id="target-goal", cursor=second["next_cursor"], limit=1)["items"] == []
+
+    authority["allowed"] = False
+    assert svc.list(P, goal_id="target-goal")["items"] == []
+    authority["allowed"] = True
+    restored = svc.list(P, goal_id="target-goal")
+    assert restored["items"] == [item.model_dump(mode="json") for item in originals]
+    assert state["calls"] == [] and model.contexts == []

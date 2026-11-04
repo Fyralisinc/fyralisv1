@@ -9,6 +9,7 @@ from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryFile
 from uuid import UUID, uuid4
@@ -93,6 +94,10 @@ class CodexCliConfig:
     reasoning_effort: str = "medium"
     timeout_seconds: float = 120.0
     executable: str = field(default_factory=_default_codex_executable)
+    native_context_characters: int = 100_000
+    native_tool_calls: int = 128
+    response_bytes: int = 1_000_000
+    learning_goal_timeout_seconds: float = 1000.0
 
     def __post_init__(self) -> None:
         if not self.model.strip():
@@ -101,10 +106,19 @@ class CodexCliConfig:
             raise ValueError(
                 f"Codex CLI reasoning_effort must be one of {', '.join(sorted(_REASONING_EFFORTS))}"
             )
-        if self.timeout_seconds <= 0:
+        if not isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
             raise ValueError("Codex CLI timeout_seconds must be positive")
+        if (not isfinite(self.learning_goal_timeout_seconds)
+                or self.learning_goal_timeout_seconds <= 0):
+            raise ValueError("Codex CLI learning_goal_timeout_seconds must be positive")
         if not self.executable.strip():
             raise ValueError("Codex CLI executable must be nonempty")
+        if self.native_context_characters < 256:
+            raise ValueError("Native context target must be at least 256 characters")
+        if any(type(value) is not int or value < 1 for value in (
+            self.native_tool_calls, self.response_bytes,
+        )):
+            raise ValueError("Native tool and response limits must be positive integers")
 
 
 ProcessRunner = Callable[[tuple[str, ...], str, Path, float], subprocess.CompletedProcess[str]]
@@ -192,6 +206,7 @@ def _run_process(
     offset = 0
     last_heartbeat = started
     conversation_id: str | None = None
+    terminal_emitted = False
 
     def emit(kind: str, **fields: object) -> None:
         if diagnostic_sink is not None:
@@ -255,16 +270,21 @@ def _run_process(
     with TemporaryFile(mode="w+", encoding="utf-8", dir=workspace) as prompt_input:
         prompt_input.write(prompt)
         prompt_input.seek(0)
-        process = subprocess.Popen(
-            command,
-            stdin=prompt_input,
-            cwd=workspace,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            start_new_session=True,
-            env=None if child_environment is None else {**os.environ, **child_environment},
-        )
+        try:
+            process = subprocess.Popen(
+                command,
+                stdin=prompt_input,
+                cwd=workspace,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                start_new_session=True,
+                env=None if child_environment is None else {**os.environ, **child_environment},
+            )
+        except BaseException as error:
+            with suppress(Exception):
+                emit("process_interrupted", error_type=type(error).__name__)
+            raise
     try:
         emit("process_started", timeout_seconds=timeout_seconds, pid=process.pid)
         while True:
@@ -283,6 +303,7 @@ def _run_process(
                     cli_event_tail=list(tail),
                     **_output_diagnostics(stdout, stderr),
                 )
+                terminal_emitted = True
                 break
             except subprocess.TimeoutExpired as error:
                 observe(error.output)
@@ -301,6 +322,7 @@ def _run_process(
                         **_output_diagnostics(stdout, stderr),
                     }
                     emit("process_timeout", diagnostics=diagnostics)
+                    terminal_emitted = True
                     raise CodexCliTimeout(
                         f"Codex CLI exceeded the {timeout_seconds:g}s deadline",
                         diagnostics=diagnostics,
@@ -313,10 +335,18 @@ def _run_process(
                         **_output_diagnostics(error.output, error.stderr),
                     )
                     last_heartbeat = now
-    except BaseException:
+    except BaseException as error:
         # Sink failures and cancellation must not leave a billable process running either.
         if process.poll() is None:
-            _terminate_process_group(process)
+            stdout, _ = _terminate_process_group(process)
+            # A final reported usage may arrive during shutdown. Preserve it without
+            # allowing a failing observer to replace the original interruption.
+            with suppress(Exception):
+                observe(stdout)
+        if not terminal_emitted:
+            with suppress(Exception):
+                emit("process_interrupted", error_type=type(error).__name__,
+                     cli_event_count=event_count, cli_event_tail=list(tail))
         raise
     # The caller needs only session routing metadata for an exact continuation.
     # Do not return buffered model/tool text as a second response channel.

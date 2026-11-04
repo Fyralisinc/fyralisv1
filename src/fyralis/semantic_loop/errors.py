@@ -67,6 +67,16 @@ class SemanticRunError(FyralisError):
     pass
 
 
+class ToolAllowanceExhausted(SemanticRunError):
+    """Normal no-more-material feedback; it grants no additional work allowance."""
+
+    def __init__(self, code: str, next_action: str) -> None:
+        self.code = code
+        self.feedback = {"status": "exhausted", "code": code, "next_action": next_action,
+                         "remaining_search_rounds": 0}
+        super().__init__(code)
+
+
 class SemanticHostDefect(SemanticRunError):
     """Trusted input is invalid; model retries cannot repair this failure."""
 
@@ -112,3 +122,7 @@ class SemanticModelProtocolError(SemanticRunError):
             raise ValueError("protocol issue codes must be bounded, nonempty and non-sensitive")
         self.issues = issues
         super().__init__(";".join(issues))
+
+
+class LearningSourceUnavailable(SemanticAdmissionError):
+    """The Learning read port cannot expose this source in its authorized snapshot."""

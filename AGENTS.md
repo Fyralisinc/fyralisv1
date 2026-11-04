@@ -48,6 +48,50 @@ Treat current code, migrations, tests and proof output as stronger evidence than
 - For documentation-only changes, review the edited text and run scoped diff/whitespace checks.
   Do not run application tests when no executable behavior or contract changed.
 
+## Complete-operation optimization: mandatory order and stopping gate
+
+Local improvements do not qualify an operation as optimized. For latency work, the executable
+acceptance gate must be established before another optimization patch; prose/checklists alone
+are not that gate. Reuse the existing native harness and timing rather than adding a new framework.
+
+1. Define the product operation, its actual active runtime, exact start/end, retained workload,
+   successful durable result and measurable acceptance target before changing implementation.
+   Include admission/setup, preparation, all reads/pages/Search, correction, publication,
+   submission/save, handoff/acknowledgment and finalization when the operation reaches them.
+   Saved-read or forced-rollback probes cannot stand in for omitted commit/handoff stages.
+2. Establish one failing complete-operation regression first. Record the full baseline trace and
+   input/output/runtime pins. Attribute every host wall interval, including time outside model
+   callbacks and untimed gaps; distinguish nested/parallel spans, CPU, database/I/O waits and
+   model/transport remainder. Unprofiled material time blocks an all-bottlenecks claim.
+3. Measure repeated work at its native owner: SQL/read counts, historical graph visits, context
+   rebuilds, delivered/repeated bytes, retries and saves. Separate immutable reconstruction from
+   fresh permission checks and publication fences. Output size or faster helper timing does not
+   bound total work. Add focused work-count assertions for the evidenced growth/retry pattern.
+4. Optimize the largest measured avoidable cost, then rerun the same complete workload and
+   compare successful results, support membership, fresh authority, correction and recovery.
+   Keep data, coverage, model effort, budgets and limits fixed unless separately authorized.
+   Use serial controlled measurements; parallelize independent engineering, not competing
+   company-scale benchmarks. A regression or unchanged total cost fails the performance gate.
+5. Keep the complete-operation regression in the named current test/qualification target, with
+   active producer/consumer coverage and runtime promotion pins. A new unmeasured path, partial
+   promotion or removed assertion invalidates the relevant qualification until checked again.
+6. Close only when the declared total-latency target and affected correctness/authority/recovery
+   gates pass. Report helper improvement, complete-operation improvement, bounded live behavior
+   and sustained operation separately. If the target, complete baseline, runtime coverage or
+   required proof is missing, say the optimization remains open; do not substitute test counts,
+   one accepted result, a new plan or a component percentage for completion.
+
+For the retained Learning operation, `make qualify-learning-host` is the mandatory performance
+acceptance command. `make test-learning-host-measurement` checks its mechanics only and cannot
+replace it. The performance command must pass against the candidate's actual runtime root and
+pinned matched evidence before describing a Learning runtime promotion as performance-qualified.
+
+Current Learning example: live010 completed functionally at65.075s measured host, including
+11.714s of exact page replays and15.096s outside CLI without finer attribution. It is not a
+passing complete-operation latency gate. Retain that failure and the existing timing evidence
+in `artifacts/model-host-separation-20261103/host010-attribution.json` as the starting workload.
+This operating rule does not authorize replaying committed effects, held allowances or paused runs.
+
 ## Engineering simplicity
 
 - Always choose the simplest engineering path that satisfies the current, evidenced requirement.
@@ -166,3 +210,38 @@ If a checkout does not yet contain this gate, state that fact and perform the eq
 implementation, assertion and test-target checks; absence is not a passing result. Carry the
 checker, manifest and gate wiring when consolidating their affected behavior. Updating instructions
 alone does not promote runtime code into another checkout.
+
+
+### Consolidation witness review
+
+The preservation gate binds each named behavior to its full test body, parameters and named
+fixture/setup bodies, not only surviving assertion text. Compare original independent guarantees
+and actual inputs before refreshing a fingerprint or replacing a witness; never regenerate the
+manifest solely to make the checker pass. A changed helper or same-name test is a review event.
+Run `make test-consolidation-behaviors` for the restored acquisition/paging/routing laws alongside
+its static and mutation checks. Keep staged and native allowances distinct and prove successful
+publication/recovery as well as denial. This gate does not authorize paused work or paid calls.
+
+
+### Preserve model-facing reference behavior
+
+A short-reference map is a workflow guarantee, not merely an obsolete wire spelling. Before
+retiring/replacing one, prove the replacement through the actual affected model prompt, registered
+MCP tools, dynamic context, arguments/feedback, canonical publication and recovery. Check each
+actor separately, including authors and independent reviewers. Preserve the short-choice guarantee
+even when canonical contracts change; compact field layouts do not establish short ID delivery.
+Keep the native-review-short-goal-references consolidation obligation and its positive/mutation
+witnesses. A file-level replacement or precise rejection elsewhere cannot discharge it.
+
+## Learning qualification and audit closure
+
+Before another separately authorized paid Learning qualification, require a passing
+`make test-learning-audit` receipt for the exact candidate. Reuse matching executed proof when
+source is unchanged; do not repeat unchanged suites for test-count confidence.
+Keep the known-finding mapping and `learning-audit-closure` consolidation guarantee intact; code
+inspection or neighboring passing tests do not close a named finding. Use the current provider-free
+saved-request harness to prove frozen imports, output setup, native correction/publication and
+fresh-process replay. The October29 ad-hoc live helper versions are historical evidence. Retire
+an owned qualification copy only after required canonical/cold proof and complete compact custody;
+a failed proof retains its copy for the missing check. Passing this gate does not authorize model
+calls, allowance resets, paused-run continuation or changes to original/frozen company data.

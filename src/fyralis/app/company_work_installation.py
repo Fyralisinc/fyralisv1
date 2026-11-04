@@ -59,6 +59,7 @@ from fyralis.foundation import (
     SystemClock,
     TenantId,
 )
+from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import PostgresCapabilityStore
 from fyralis.tools import (
     ArtifactOutput,
@@ -129,11 +130,16 @@ class CompanyWorkInstallation:
     ):
         self.connect, self.tenant_id, self.model = connect, tenant_id, model
         self.clock, self.context = clock or SystemClock(), context
-        self.authority = PostgresToolAuthority(connect, can_manage=can_manage)
+        self.authority = PostgresToolAuthority(
+            connect,
+            can_manage=can_manage,
+            publication_fence=ObjectPublicationFence(),
+        )
         self.host_authority, self.references = authority, references
         self.reference_authorized, self.authorize_binding = reference_authorized, authorize_binding
         self.profiles, self.probes, self.modules = profiles or {}, probes, modules
         self.gap_recipe = gap_recipe
+        self.new_work_limits: tuple[int, int] | None = None
         self.workflow_authoring_policy = workflow_authoring_policy
         self.workflow_authoring_model = workflow_authoring_model
         self.workflow_qualify = workflow_qualify
@@ -470,7 +476,9 @@ class CompanyWorkInstallation:
         self, evidence: EvidenceLedger, capabilities: PostgresCapabilityStore
     ) -> tuple[WorkService, CapabilityExecutionService]:
         from fyralis.connectors import artifact_bindings
-        from fyralis.connectors.operations.document_handoff import document_handoff_bindings
+        from fyralis.connectors import (
+            document_handoff_bindings,
+        )
 
         self.evidence = evidence
         qualification = ArtifactQualificationService(
@@ -524,6 +532,7 @@ class CompanyWorkInstallation:
         )
         self.preparation = CompanyWorkPreparation(
             self.connect,
+            new_work_limits=self.new_work_limits,
             execution=self.execution,
             authority=self.host_authority,
             references=self.references,
@@ -760,16 +769,18 @@ class CompanyWorkInstallation:
     def worker(
         self, *, principal: Callable[[TenantId, PrincipalId], PrincipalContext | None]
     ) -> WorkWorker:
+        from fyralis.execution import WorkPoll
+
+        poll = WorkPoll(self.connect)
+
         def poll_conditions(limit: int) -> None:
-            with self.connect() as conn:
-                rows = conn.execute(
-                    "SELECT tenant_id,principal_id,work_id FROM tool_execution.work "
-                    "WHERE frame_json::jsonb#>>'{request,maintenance,format_version}'='2' "
-                    "AND frame_json::jsonb->>'status' IN ('queued','running','waiting') "
-                    "ORDER BY updated_at,work_id LIMIT %s",
-                    (limit,),
-                ).fetchall()
-            for tenant, actor, work_id in rows:
+            rows = poll.page(
+                "frame_json::jsonb#>>'{request,maintenance,format_version}'='2' "
+                "AND frame_json::jsonb->>'status' IN ('queued','running','waiting')",
+                (),
+                limit,
+            )
+            for _, tenant, actor, work_id in rows:
                 p = principal(TenantId(tenant), PrincipalId(actor))
                 if p is not None:
                     try:

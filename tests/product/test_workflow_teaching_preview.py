@@ -133,8 +133,22 @@ def test_corrected_app_proposal_qualifies_without_discarding_earlier_custody(
         assert len(pilot.proposer.calls) == authored_before
         with pytest.raises(PermissionError):
             service.operator(pilot.recipient, "author")
+        # Catalog materialization skips inaccessible entries so one private method
+        # cannot block other permitted company work. Direct reads still deny access,
+        # and a wholly denied reader must gain no binding, journal or tool effect.
+        from tests.execution.test_workflow_authoring_service import counters
+
+        before_denial = counters(connection_factory)
+        service.materialize_shared_methods(pilot.denied)
+        assert counters(connection_factory) == before_denial
         with pytest.raises(PermissionError):
-            service.materialize_shared_methods(pilot.denied)
+            pilot.host.execution._current(pilot.denied, frame["method"]["capability_id"])
+        with connection_factory() as connection:
+            assert connection.execute(
+                "SELECT count(*) FROM tool_execution.capability_bindings "
+                "WHERE tenant_id=%s AND principal_id=%s",
+                (str(pilot.denied.tenant_id), str(pilot.denied.principal_id)),
+            ).fetchone() == (0,)
         assert not pilot.host.dispatcher.discover(pilot.denied)
         assert pilot.guard.attempts == 0
     finally:

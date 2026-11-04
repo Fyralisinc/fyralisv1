@@ -202,3 +202,65 @@ def test_fresh_subject_projection_excludes_carryover_and_replays_without_a_call(
     assert first_id not in fresh.new_entry_version_ids
     assert person.object_id not in {o.object_id for o in fresh.subject_candidates}
     assert customer.object_id not in {o.object_id for o in fresh.subject_candidates}
+
+
+def test_native_public_rename_reaches_learning_without_private_historical_label(
+    connection_factory, instant, evidence_ledger, object_registry, tenant
+):
+    from fyralis.objects import SourceReferenceInput
+    from fyralis.objects.native_identity import NativeIdentityClaim, admit_native_identity
+    from fyralis.semantic_loop.object_states import PostgresObjectLocalStateStore
+    from tests.retrieval.conftest import commit_evidence, principal
+    from tests.support.semantic_loop_state_discovery import seed
+
+    viewer = principal(tenant)
+    private = viewer.model_copy(update={"compartments": frozenset({"private"})})
+    person = None
+    for i, (label, reader) in enumerate(
+        (("Private officer", private), ("Public reviewer", viewer))
+    ):
+        evidence = commit_evidence(
+            evidence_ledger, tenant, source="directory", item=str(i),
+            content=f"native-1 | reviewer | {label} | engineering",
+            compartments=reader.compartments,
+        )
+        result = admit_native_identity(
+            object_registry, evidence, reader,
+            NativeIdentityClaim(
+                kind=ObjectKind.PERSON, canonical_name=label,
+                source_reference=SourceReferenceInput(
+                    source_instance_id=evidence.candidate.source_instance_id,
+                    namespace="directory-user", value="native-1",
+                ),
+            ),
+            f"native-directory-{i}", directory_row=("native-1", "reviewer", label),
+        )
+        person = result.object.object_id
+    owner = object_registry.get(tenant, person, viewer)
+    seed(
+        connection_factory, evidence_ledger, object_registry, tenant, owner,
+        "The receiving reviewer checks incoming work.", viewer=viewer,
+    )
+
+    class NoQuestion(ScientificModel):
+        def discover_learning(self, request):
+            self.discovery_requests.append(request)
+            return LearningDiscoveryOutput()
+
+    model = NoQuestion()
+    store = PostgresObjectLocalStateStore(connection_factory)
+    loop = PostgresScientificLearningLoop(
+        connection_factory, model, store, PostgresLearningStateWriter(connection_factory, store),
+        PostgresInvestigationStore(connection_factory), clock=FrozenClock(instant),
+    )
+    request = ScientificLearningFrontierRequest(
+        tenant_id=tenant, learning_run_id=RunId("native-public-learning"),
+        learning_scope="company", principal=viewer,
+    )
+    loop.run_frontier_once(request)
+    packet = model.discovery_requests[0]
+    assert packet.frontier_entries[0].object_name == "Public reviewer"
+    assert packet.subject_candidates[0].object_name == "Public reviewer"
+    assert "Private officer" not in packet.model_dump_json()
+    assert loop.run_frontier_once(request).replayed
+    assert len(model.discovery_requests) == 1

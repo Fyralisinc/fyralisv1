@@ -12,8 +12,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field, JsonValue, model_validator
 
-from fyralis.execution.preparation_contracts import CapabilityBindingRef
-from fyralis.execution.workflow_authoring import (
+from fyralis.execution import (
+    CapabilityBindingRef,
     WorkflowDraft,
     WorkflowSelection,
     validate_workflow_selection,

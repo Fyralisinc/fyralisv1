@@ -401,8 +401,13 @@ def test_ordinary_cli_native_http_work_shares_allowance_and_reopens_without_effe
         assert "WORK_CONTEXT_JSON\n" in prompt, "Only the Work provider may be contacted"
         context = WorkContext.model_validate_json(prompt.split("WORK_CONTEXT_JSON\n", 1)[1])
         decision = authored.next(context)
+        from tests.support.work_decision_wire import work_wire
+
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            decision.model_dump_json()
+            json.dumps(work_wire(decision))
+        )
+        options["diagnostic_sink"](
+            {"cli_event": "turn.completed", "usage": {"input_tokens": 12}}
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 

@@ -1,16 +1,25 @@
 import asyncio
 import json
+import os
+import sys
+import time
 import urllib.error
 import urllib.request
 from types import SimpleNamespace
 
 import httpx2
 import pytest
+from jsonschema import Draft202012Validator
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
-from fyralis.semantic_loop import InlineSearchQuestions
+from fyralis.providers.codex_transport import _run_process
+from fyralis.providers.learning_wire import (
+    learning_effect_schema,
+    learning_publication_review_schema,
+)
+from fyralis.semantic_loop import InlineSearchQuestions, SemanticHostDefect
 
 
 def _callback(calls: list[InlineSearchQuestions]):
@@ -85,8 +94,16 @@ def test_search_breadth_defaults_focused_and_can_expand_the_same_question() -> N
         asyncio.run(invoke(server))
 
     assert [item.effective_breadth for item in calls] == ["focused", "expanded"]
-    assert calls[0].budget_limits(20, 20_000) == (8, 8_000)
-    assert calls[1].budget_limits(20, 20_000) == (20, 20_000)
+    from fyralis.semantic_loop import SemanticExecutionConfig
+
+    config = SemanticExecutionConfig()
+    assert (config.search_max_results, config.search_max_characters) == (40, 40_000)
+    assert calls[0].budget_limits(40, 40_000) == (16, 16_000)
+    assert calls[1].budget_limits(40, 40_000) == (40, 40_000)
+    assert calls[0].budget_limits(3, 5000) == (3, 5000)
+    assert calls[1].budget_limits(3, 5000) == (3, 5000)
+    old = InlineSearchQuestions(questions=("old receipt",))
+    assert old.budget_limits(20, 20_000) == (20, 20_000)
     assert calls[0].question_keys() != calls[1].question_keys()
 
 
@@ -186,7 +203,7 @@ def test_private_mcp_debug_result_sink_is_disabled_by_default() -> None:
 
 @pytest.mark.parametrize("tool", ["prepare_learning_question", "search_state_history"])
 @pytest.mark.parametrize("malformed", [False, True])
-def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malformed):
+def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malformed, tmp_path):
     from fyralis.providers.learning_handles import LearningHandles
     from fyralis.providers.learning_material import material_context
     from fyralis.semantic_loop.scientific_learning import LearningInvestigationContext
@@ -240,6 +257,104 @@ def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malforme
                 if not malformed:
                     assert result.structured_content == view
                     assert result.content[0].text == "Learning result is in structuredContent."
+
+        if not malformed:
+            asyncio.run(invoke())
+        else:
+            args = {"seed_id": "seed"}
+            if tool == "search_state_history":
+                args.update(
+                    questions=["Did responsibility persist?"],
+                    source_reads=["jira://offline/DEMO-112"],
+                )
+            _assert_material_host_fault_aborts_client(server, tool, args, tmp_path)
+            recorded_args = next(e for e in journal if e["event"] == "learning_tool_arguments")
+            recorded_result = next(e for e in journal if e["event"] == "learning_tool_result")
+            assert recorded_args["arguments"]["seed_id"] == "seed"
+            assert recorded_args["tool_call_ordinal"] == recorded_result["tool_call_ordinal"]
+            assert recorded_args["mcp_session_id"] == recorded_result["mcp_session_id"]
+            if tool == "search_state_history":
+                assert tuple(received[0]["source_reads"]) == ("jira://offline/DEMO-112",)
+
+
+def _assert_material_host_fault_aborts_client(server, tool, arguments, tmp_path):
+    """Invalid trusted DTOs must terminate before a model can receive repair feedback."""
+    marker = tmp_path / "received-invalid-host-view"
+    events = []
+    code = """
+import asyncio, json, os
+from pathlib import Path
+import httpx2
+from mcp.client.session import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+async def run():
+    async with (
+        httpx2.AsyncClient(headers={"Authorization": "Bearer " + os.environ["TEST_TOKEN"]}) as http,
+        streamable_http_client(os.environ["TEST_URL"], http_client=http) as streams,
+        ClientSession(*streams) as sdk,
+    ):
+        await sdk.initialize()
+        await sdk.call_tool(os.environ["TEST_TOOL"], json.loads(os.environ["TEST_ARGS"]))
+        Path(os.environ["TEST_MARKER"]).touch()
+asyncio.run(run())
+"""
+    started = time.monotonic()
+    with pytest.raises(SemanticHostDefect, match="invalid host view"):
+        _run_process(
+            (sys.executable, "-c", code),
+            "",
+            tmp_path,
+            15,
+            child_environment={
+                "TEST_TOKEN": server.token,
+                "TEST_URL": server.url,
+                "TEST_TOOL": tool,
+                "TEST_ARGS": json.dumps(arguments),
+                "TEST_MARKER": str(marker),
+            },
+            diagnostic_sink=events.append,
+            abort=server.raise_if_host_defect,
+        )
+    assert time.monotonic() - started < 10
+    assert not marker.exists()
+    pid = next(event["pid"] for event in events if event["event"] == "process_started")
+    with pytest.raises(ProcessLookupError):
+        os.kill(pid, 0)
+
+
+@pytest.mark.parametrize("publication_review", [False, True])
+def test_registered_learning_submission_schema_is_exact_to_phase(publication_review):
+    with CodexSearchMcpServer(
+        None, learning_pass_tools={}, learning_pass_publication_review=publication_review
+    ) as server:
+
+        async def invoke():
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                tools = await session.list_tools()
+                schema = next(
+                    tool.input_schema["properties"]["result"]
+                    for tool in tools.tools
+                    if tool.name == "submit_learning_result"
+                )
+                expected = (
+                    learning_publication_review_schema()
+                    if publication_review
+                    else learning_effect_schema()
+                )
+                assert schema == expected
+                metadata = {
+                    "decision": "review_inquiry_publication",
+                    "novelty_reason": None,
+                    "reuse_investigation_id": None,
+                }
+                ordinary = {"decision": "no_candidate", "reason": "Retain the evidence gap."}
+                assert Draft202012Validator(schema).is_valid(metadata) == publication_review
+                assert Draft202012Validator(schema).is_valid(ordinary) != publication_review
 
         asyncio.run(invoke())
 
@@ -549,7 +664,7 @@ def test_evidence_read_errors_are_actionable_safe_and_recorded():
                 {"evidence": "secret unissued input"},
                 {"reads": "secret malformed input"},
                 {"reads": [{"evidence": "secret unissued input", "start": 0, "end": 1}]},
-                {"reads": [{"evidence": "h_visible", "start": 17, "end": 999}]},
+                {"reads": [{"evidence": "h_visible", "start": -1, "end": 999}]},
             ):
                 result = await session.call_tool("read_evidence", arguments)
                 assert (
@@ -559,11 +674,11 @@ def test_evidence_read_errors_are_actionable_safe_and_recorded():
                 assert "secret" not in json.dumps(result.model_dump())
                 assert "authorized source" not in json.dumps(result.model_dump())
             valid = await session.call_tool(
-                "read_evidence", {"reads": [{"evidence": "h_visible", "start": 0, "end": 4}]}
+                "read_evidence", {"reads": [{"evidence": "h_visible", "part": "start"}]}
             )
             assert not valid.is_error
             overlong = await session.call_tool(
-                "read_evidence", {"reads": [{"evidence": "h_visible", "start": 0, "end": 999}]}
+                "read_evidence", {"reads": [{"evidence": "h_visible", "part": "full"}]}
             )
             assert not overlong.is_error
             assert overlong.structured_content["reads"][0]["end"] == len("authorized source")

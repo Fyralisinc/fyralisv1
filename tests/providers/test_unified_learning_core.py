@@ -124,6 +124,9 @@ def test_real_state_search_and_grounded_submission_in_one_session(
                     mode="json",
                     include={"decision", "reason", "assessment", "proposal", "search_questions"},
                 )
+                # The registered wire requires explicit nullable proposal fields.
+                for field in ("capability", "novelty_reason", "reuse_investigation_id"):
+                    valid["proposal"].setdefault(field, None)
                 fabricated = json.loads(json.dumps(valid))
                 fabricated["assessment"]["cases"][0]["observations"][0]["entry_version_id"] = "fake"
                 rejected = await session.call_tool("submit_learning_result", {"result": fabricated})
@@ -211,7 +214,15 @@ def test_submission_exception_cannot_repeat_a_possibly_committed_callback(
                 ClientSession(*streams) as session,
             ):
                 await session.initialize()
-                payload = {"result": {"decision": "no_candidate", "reason": "No new conclusion."}}
+                payload = {
+                    "result": {
+                        "decision": "no_candidate",
+                        "reason": "No new conclusion.",
+                        "assessment": None,
+                        "proposal": None,
+                        "search_questions": [],
+                    }
+                }
                 first = await session.call_tool("submit_learning_result", payload)
                 assert first.is_error
                 again = await session.call_tool("submit_learning_result", payload)
