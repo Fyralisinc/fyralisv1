@@ -12,8 +12,8 @@ dated journey entries are append-only and preserve what happened, including mist
   and places exact exchanges into timestamped raw custody V3. Exact provider results are immutable;
   JSON recovered from text-only content is stored separately as derived content. Authority pins the
   selected read-only tool profile, so unrelated catalog additions do not halt a source while a
-  selected schema change fails closed. No source adapter is active yet, and all native source paths
-  remain unchanged.
+  selected schema change fails closed. The shared core activates no source by itself; the source
+  paths below remain local/disabled and all native source paths remain present.
 - Slack now has a local hybrid MCP path on the convergence branch: official OAuth metadata and
   scope validation, selected read-tool binding, workspace/user inventory, explicit discovered-
   channel acceptance, V3 exchange custody, existing Slack normalization/Evidence semantics and a
@@ -26866,3 +26866,30 @@ onboarding/ingestion and GitHub code-custody tests pass with four explicit exter
 skips. Ruff, strict mypy and `git diff --check` pass. `decisions.md`, `todo.md` and `learnings.md`
 are unchanged because this is enforcement of an existing architecture rule, not a new decision or
 deferral.
+
+## 2026-11-04 — Slack, GitHub and Notion share one V3 MCP convergence base
+
+The convergence branch now contains the shared MCP foundation and the separately reviewed Slack,
+GitHub and Notion source boundaries. All three use timestamped raw custody V3, exact provider-result
+semantics and selected read-tool profile authority. None is activated in deployed composition, and
+each native source path remains available for the capabilities whose MCP parity is unproven.
+
+The consolidated 141-check architecture/MCP/source/release run is explicitly non-green: 139 checks
+pass, one external-PostgreSQL case skips and the pre-existing isolated-wheel check fails because it
+installs the wheel with `--no-deps` before importing Pydantic. Contract snapshots and every source
+or architecture check in that run pass. Ruff across the affected MCP/source packages, strict mypy
+over 26 affected source files and `git diff --check` pass. No provider, credential, model or Think
+operation occurred.
+
+Lifecycle accounting:
+
+- Added, modified, superseded, retired or deleted: no runtime item in this closeout record.
+- Preserved: the five implementation/hardening commits, native acquisition paths, migrations,
+  historical artifacts and source-specific live/parity TODOs.
+- No change: schemas, configuration, activation, provider access, models or Think.
+- Remaining: fix or formally correct the isolated-wheel test/environment contract separately;
+  source work can now split from this exact branch tip without merging older V2 architectures.
+
+`decisions.md`, `todo.md` and `learnings.md` are unchanged because the implementation decisions,
+explicit source deferrals and reusable lessons were already recorded at their individual
+boundaries.
