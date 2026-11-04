@@ -14,6 +14,10 @@
 - [`plans/fyralis-v1-github-ingestion-and-code-graph-plan.md`](plans/fyralis-v1-github-ingestion-and-code-graph-plan.md)
   specifies the accepted direct-local GitHub work-Evidence path, versioned code-graph maintenance,
   retrieval boundary, staged implementation gates, and later S3/Kafka replacement lifecycle.
+- [`plans/fyralis-v1-mcp-source-migration-plan.md`](plans/fyralis-v1-mcp-source-migration-plan.md)
+  proposes the source-by-source MCP migration: provider-owned MCP for connection and qualified
+  reads, native APIs/webhooks wherever complete custody or lifecycle facts still require them, and
+  no change to canonical Evidence or Think semantics.
 - [`runbooks/live-source-qualification-handoff-v1.md`](runbooks/live-source-qualification-handoff-v1.md)
   is the external tester entry point for every currently implemented source. It separates
   credentialed capture/replay from canonical import, lifecycle, source-specific retrieval,
