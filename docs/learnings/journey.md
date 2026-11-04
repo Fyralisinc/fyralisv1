@@ -26,6 +26,12 @@ dated journey entries are append-only and preserve what happened, including mist
   stable native identity aliases. Exact commits reuse immutable snapshot custody, CocoIndex chunks,
   graph generations and PR overlays rather than forming another index. The local runner remains
   disabled by default and no provider or model call was made.
+- Notion MCP is now a provider-free, disabled qualification path on V3 custody. It binds the
+  official hosted endpoint to the expected workspace/principal and selected read-tool profile,
+  exhausts safe cursors, follows disclosed resources to a bounded fixed point, reports an explicit
+  disposition for every requested category, preserves exact results and can replay and custody a
+  run idempotently. It does not promote MCP observations into canonical Notion Evidence or replace
+  the native governed page/data-source/attachment path; live parity and deployment remain open.
 - GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
   reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
   replays verified object bytes without refetching. The current normalizer derives `normalized_at`
@@ -26799,3 +26805,39 @@ Lifecycle accounting:
 The 159-test affected GitHub/native/release set passes with nine explicit PostgreSQL skips.
 Affected Ruff, strict mypy and `git diff --check` pass. `learnings.md` is unchanged because this
 boundary applies the existing single-code-architecture lesson rather than introducing a new one.
+
+## 2026-11-04 — Notion MCP added as a V3 qualification path without canonical promotion
+
+The coworker Notion MCP implementation was forward-ported behind the shared MCP transport. The
+official hosted endpoint is bound to an expected workspace and principal. Approved read tools are
+profile-pinned independently of unrelated catalog additions, while the complete catalog remains
+audit evidence. Sidebar and disclosed-resource discovery are bounded, pagination is explicit and
+every requested surface receives a coverage disposition rather than an inferred completeness
+claim.
+
+Exact exchanges can now be replayed offline and placed idempotently into timestamped raw custody
+V3. Provider results remain unchanged; JSON recovered from text-only results stays separately
+derived. This boundary deliberately stops there: MCP rendered pages and observations are not yet
+registered as canonical Notion Evidence because their lifecycle and semantic parity with the
+existing recursive native page, data-source and attachment architecture have not been proven.
+
+Lifecycle accounting:
+
+- Added: Notion MCP authentication, identity/capability contracts, bounded resource/surface
+  discovery, coverage manifests, exact-result parsing, offline replay, V3 run custody, local
+  qualification runner, tests, plan and runbook.
+- Modified: donor whole-catalog authority became selected-tool profile authority; donor V2 custody
+  assumptions became V3; historical live claims are explicitly non-inherited.
+- Superseded: only the uncommitted donor custody/catalog assumptions on this convergence branch.
+- Preserved: native governed page/data-source/attachment acquisition, aggregate projection,
+  historical custody and migrations, authorization, retrieval, models and Think.
+- Retired or deleted: nothing from an active runtime; no duplicate canonical adapter was added.
+- No change: provider credentials/access, deployed workloads, canonical Evidence routes, model calls
+  or Think activation.
+- Remaining: TODO-20261104-125 owns live provider/schema, file-byte, permission/lifecycle,
+  restart/load and semantic-promotion qualification. The next convergence step is the combined
+  shared/Slack/GitHub/Notion validation and handoff base.
+
+All 23 focused MCP tests and the full affected Notion suite pass with only explicit external
+PostgreSQL skips. Affected Ruff, strict mypy and `git diff --check` pass. `learnings.md` is unchanged
+because this boundary applies existing exact-custody and single-canonical-path lessons.

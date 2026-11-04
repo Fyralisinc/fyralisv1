@@ -14077,3 +14077,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   explicit PostgreSQL skips. Tests cover exact tree/blob verification, incomplete/oversize files,
   custodied resume, typed work pagination, actor resolution, identity aliases, thread fan-out,
   cycle manifests, PR context reuse and existing V3 capability behavior. Ruff and strict mypy pass.
+
+## DEC-20261104-546 — Add Notion MCP as a custodied qualification path, not a canonical replacement
+
+- Status: accepted for the local convergence branch by the requesting project/change owner on
+  2026-11-04. Live Notion access, deployed activation, canonical MCP promotion and native cleanup
+  remain unapproved.
+- Context: the coworker branch implemented broad hosted-Notion-MCP discovery, category coverage and
+  replay against an older custody contract. Fyralis already has a stronger governed native path
+  for recursive page blocks, data-source rows/properties, attachments, lifecycle and aggregate
+  Evidence projection. Hosted MCP returns rendered content and tool-dependent observations that
+  are not automatically equivalent to those native completeness contracts.
+- Decision: forward-port official endpoint authentication, identity binding, bounded resource
+  discovery, explicit category coverage and offline replay. Bind authority to the selected read
+  tools, retain the full catalog digest for audit and put every exact exchange into raw custody V3
+  through one idempotent helper. Preserve provider results byte-semantically; parsed text JSON is
+  derived data. Do not register an MCP-to-canonical adapter or deployed worker until source-specific
+  parity is proven against the existing native acquisition.
+- Consequences: Notion gains a familiar MCP onboarding and provider-free qualification path without
+  creating a second document identity, lifecycle or Evidence architecture. The existing native
+  page/data-source/attachment path remains authoritative. TODO-20261104-125 owns live schema,
+  permission/lifecycle, file-byte, restart/load and promotion evidence.
+- Evidence: all 23 focused MCP tests and the full affected Notion suite pass, with only explicit
+  external PostgreSQL skips. Tests cover identity mismatch, cursor exhaustion, fixed-point fetch,
+  rate-limit retry, exact/derived separation, unrelated catalog growth, explicit incomplete
+  coverage, offline replay and idempotent V3 custody. Ruff, strict mypy and diff checks pass.
