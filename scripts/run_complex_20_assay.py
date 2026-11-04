@@ -20,17 +20,6 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from fyralis.evaluation.obligations import (
-    ForbiddenCurrentMeaning,
-    MeaningRequirement,
-    SemanticObligations,
-)
-from fyralis.evaluation.signal_policy import MeaningPattern, SignalLocalityPolicy
-from fyralis.evaluation.topology import (
-    FactHomePolicy,
-    SemanticTopicPolicy,
-    TopologyPolicy,
-)
 from fyralis.evidence import (
     AppendDisposition,
     Evidence,
@@ -82,6 +71,17 @@ from fyralis.workflows import (
     ReconciliationImpactSelector,
     ReconciliationWorker,
     ReconciliationWorkResult,
+)
+from fyralis_evaluation.obligations import (
+    ForbiddenCurrentMeaning,
+    MeaningRequirement,
+    SemanticObligations,
+)
+from fyralis_evaluation.signal_policy import MeaningPattern, SignalLocalityPolicy
+from fyralis_evaluation.topology import (
+    FactHomePolicy,
+    SemanticTopicPolicy,
+    TopologyPolicy,
 )
 from scripts.migrate import apply_migrations
 from scripts.run_25_signal_assay import (

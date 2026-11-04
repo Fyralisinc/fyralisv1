@@ -63,7 +63,7 @@ def test_batch_prompt_renders_shared_context_once_and_keeps_seed_authority_expli
 
     prompt = render_learning_hypothesis_batch_prompt(batch)
 
-    assert prompt.count("Test one reusable hypothesis") == 1
+    assert prompt.count("Assess the claim, not the number of Objects") == 1
     assert prompt.count("This shared trajectory content must appear once.") == 1
     assert prompt.count('"trajectory_id": "trajectory-shared"') == 1
     assert prompt.count('"trajectory-shared"') == 3  # catalog plus one reference per seed
@@ -73,6 +73,6 @@ def test_batch_prompt_renders_shared_context_once_and_keeps_seed_authority_expli
     assert "Judge every seed\nindependently" in prompt
     assert "Sharing the trajectory catalog does not expand that authority boundary" in prompt
     assert "Each seed that requires Search may ask at most three" in prompt
-    assert "at least two distinct Object cases" in prompt
-    assert "never raw Evidence" in prompt
+    assert "at least two distinct assessed grounding cases" in prompt
+    assert "formal assessment/publication still requires issued observed\nState quotes" in prompt
     assert "combined Search phase" not in prompt

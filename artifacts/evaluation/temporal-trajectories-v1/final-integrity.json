@@ -1,0 +1,38 @@
+[
+  {
+    "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-trajectories/artifacts/evaluation/practical-company-story-v1/live-recovery-old-20260908T143139036794Z",
+    "files_verified": 457,
+    "manifest_sha256": "71bee929a5833c68c2897ac6e26b5b0c9ea0b3a4380ec1000ebfc7a887d7ec79",
+    "completed": true
+  },
+  {
+    "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-trajectories/artifacts/evaluation/practical-company-story-v1/live-recovery-old-20260908T142915459191Z",
+    "files_verified": 188,
+    "manifest_sha256": "2d13775ac9e8bad7cdbe468c76abf00a296a58d1e10365168da4f72a59c26096",
+    "completed": true
+  },
+  {
+    "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-trajectories/artifacts/evaluation/practical-company-story-v1/live-recovery-revised-20260908T142916470646Z",
+    "files_verified": 187,
+    "manifest_sha256": "eae17751c0c065a8bcf71b4679c2d36f85bcb432ad7a82362421a762b37492df",
+    "completed": true
+  },
+  {
+    "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-trajectories/artifacts/evaluation/practical-company-story-v1/live-old-20260908T143330669799Z",
+    "files_verified": 250,
+    "manifest_sha256": "c245eeeab4efaad719948e99d5d829b2065071fc48a48f18308997f56e141c5f",
+    "completed": true
+  },
+  {
+    "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-shape-recovery/artifacts/evaluation/practical-company-story-v1/live-recovery-revised-20260908T144758993066Z",
+    "files_verified": 263,
+    "manifest_sha256": "7b9252197bd66cb9dd353d1b08b8ea60be10da0fdad28040a47b12f0fdf9d546",
+    "completed": true
+  },
+  {
+    "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-keep-recovery/artifacts/evaluation/practical-company-story-v1/live-meaning-checkpoint7-20260908T151511Z",
+    "files_verified": 89,
+    "manifest_sha256": "dd7165390c081f29e290dfb09223e5e37abe5108f61dd9e122a2409ee939b7d8",
+    "completed": true
+  }
+]

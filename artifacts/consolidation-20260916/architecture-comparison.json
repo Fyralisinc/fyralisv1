@@ -1,0 +1,63 @@
+{
+  "baseline": [
+    [
+      "app/shared_identity.py",
+      "cross-component import must use public package fyralis.objects"
+    ],
+    [
+      "providers/codex_cli.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "providers/identity_batch.py",
+      "providers cannot import later/unapproved component retrieval"
+    ],
+    [
+      "providers/learning_material.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "providers/learning_wire.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "providers/question_review.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "semantic_loop/admission.py",
+      "cross-component import must use public package fyralis.objects"
+    ]
+  ],
+  "current": [
+    [
+      "app/shared_identity.py",
+      "cross-component import must use public package fyralis.objects"
+    ],
+    [
+      "providers/codex_cli.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "providers/identity_batch.py",
+      "providers cannot import later/unapproved component retrieval"
+    ],
+    [
+      "providers/learning_material.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "providers/learning_wire.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "providers/question_review.py",
+      "cross-component import must use public package fyralis.semantic_loop"
+    ],
+    [
+      "semantic_loop/admission.py",
+      "cross-component import must use public package fyralis.objects"
+    ]
+  ],
+  "new": []
+}

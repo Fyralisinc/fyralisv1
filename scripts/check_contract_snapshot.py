@@ -13,6 +13,8 @@ from fyralis.answering import (
     ReleasedAnswerSegment,
     ReleasedCitation,
 )
+from fyralis.app import CreateGoalRequest, GoalDeclarationGrant, GoalDeclarationReceipt
+from fyralis.app.source_trial import CompanySourceImportReceiptV1
 from fyralis.code_index import (
     CocoIndexChunkingPolicyV1,
     CodeBlobAnalysisV1,
@@ -38,26 +40,6 @@ from fyralis.connectors import (
     GitHubWorkRecordV1,
     SyntheticRawEvent,
 )
-from fyralis.evaluation import (
-    BiographySignal,
-    BlindedAdjudication,
-    CaseEvaluation,
-    CompanyBiography,
-    EvaluationObservation,
-    FairnessBudget,
-    LiveQualificationLimits,
-    QualificationConfiguration,
-    QualificationCorpus,
-    QualificationCorpusManifest,
-    QualificationReceipt,
-    QualificationThresholds,
-    SemanticEffectScore,
-    SemanticMatcherCalibration,
-    SemanticSlot,
-    SlotScore,
-    UsageAccounting,
-)
-from fyralis.evaluation.baselines import BaselineAnswer, BaselineCase, BaselineItem
 from fyralis.evidence import (
     AppendResult,
     DocumentBlock,
@@ -75,7 +57,13 @@ from fyralis.evidence import (
     SourceDescriptor,
     SourceHead,
 )
-from fyralis.foundation import AccessLabel, PrincipalContext, RunHandle
+from fyralis.foundation import (
+    AccessLabel,
+    FairnessBudget,
+    PrincipalContext,
+    RunHandle,
+    UsageAccounting,
+)
 from fyralis.ingestion import (
     AccessAssertionV1,
     AccessTransitionPayloadV1,
@@ -162,7 +150,6 @@ from fyralis.semantic_loop import (
     SameAsCall,
     SearchCall,
     SemanticExecutionConfig,
-    SemanticFinalization,
     SemanticRunOutcome,
     SemanticRunRequest,
     SemanticTurnRequest,
@@ -185,6 +172,11 @@ from fyralis.workflows import (
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "architecture" / "public_api_snapshot.json"
 EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
+    CreateGoalRequest,
+    GoalDeclarationGrant,
+    GoalDeclarationReceipt,
+    CompanySourceImportReceiptV1,
+    NormalizedEnvelopeV1,
     QuestionRequest,
     ReleasedCitation,
     ReleasedAnswerSegment,
@@ -201,7 +193,6 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     AccessTransitionPayloadV1,
     ItemLifecycleTransitionPayloadV1,
     ProjectLifecycleTransitionPayloadV1,
-    NormalizedEnvelopeV1,
     TrialSourceAuthorityAssertionV1,
     RawObjectLineageV1,
     SourceContainerClaimV1,
@@ -304,7 +295,6 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     NoChange,
     Abstain,
     AnswerOutcome,
-    SemanticFinalization,
     SemanticTurnRequest,
     SemanticTurnResponse,
     SemanticExecutionConfig,
@@ -321,33 +311,17 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     AssimilationTelemetry,
     BatchClaim,
     ReconciliationScope,
-    BaselineItem,
-    BaselineCase,
-    BaselineAnswer,
-    SemanticSlot,
-    BiographySignal,
-    CompanyBiography,
-    QualificationCorpusManifest,
-    QualificationCorpus,
     FairnessBudget,
-    LiveQualificationLimits,
-    QualificationConfiguration,
-    SemanticMatcherCalibration,
     UsageAccounting,
-    EvaluationObservation,
-    SlotScore,
-    SemanticEffectScore,
-    BlindedAdjudication,
-    CaseEvaluation,
-    QualificationThresholds,
-    QualificationReceipt,
 )
 
 PUBLIC_PACKAGES = (
+    "execution",
+    "tools",
+    "app",
     "answering",
     "code_index",
     "connectors",
-    "evaluation",
     "evidence",
     "foundation",
     "ingestion",

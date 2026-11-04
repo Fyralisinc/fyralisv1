@@ -1,0 +1,22 @@
+I001 [*] Import block is un-sorted or un-formatted
+   --> tests/app/test_compose.py:218:5
+    |
+217 |   def test_native_search_composition_preserves_current_pair_and_reconciliation():
+218 | /     import pytest
+219 | |     from fyralis.semantic_loop import (
+220 | |         INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+221 | |         INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+222 | |     )
+    | |_____^
+223 |
+224 |       def unused_connection():
+    |
+help: Organize imports
+    |
+218 |     import pytest
+219 +
+220 |     from fyralis.semantic_loop import (
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

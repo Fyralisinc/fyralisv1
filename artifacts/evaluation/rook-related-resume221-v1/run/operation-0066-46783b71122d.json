@@ -1,0 +1,142 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "41ff91e319d61cafcef44524d15988b1fe8422efbb19c599ba067bcf6d84444e",
+    "corpus_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 24,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 40
+    },
+    "database_identity": "3aca26caf2d2fcf703b42dfc4fc2cbace2175b9e86137d37f916a7e55c9767b3",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 223,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-26T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-26T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-26T23:59:59Z",
+      "principal_compartments": [
+        "security"
+      ],
+      "question": "Is the staging trace issue fixed and shared trace access reopened? Answer for security.",
+      "question_id": "Q057",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 222 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "Is the staging trace issue fixed and shared trace access reopened? Answer for security.",
+      "question_run_id": "live-0dbec93b9e9c-Q057",
+      "rendered_text": "For security: the staging authorization check is reported fixed, and the regression reproduction passed. Shared trace access has not yet been reported reopened or approved; reopening still requires Tomas Silva\u2019s operational check. The reports also do not establish which affected links were disabled. [Evidence ev_09300360a44679af94ae3948fb2bc92b] [Evidence ev_fff9da12d6f67972153da9be46f57d99]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 222 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Restricted staging trace review",
+        "Hana Park",
+        "Zoe Hart",
+        "Oscar Diaz",
+        "Tomas Silva",
+        "Bea Collins",
+        "Morgan Bell",
+        "Harbor",
+        "Noah Williams",
+        "Evan Brooks",
+        "Mina Patel",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Nikhil Rao",
+        "Grace Liu",
+        "Sofia Laurent",
+        "Ben Okafor",
+        "Alex Chen"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_09300360a44679af94ae3948fb2bc92b",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_27fb766423d7ca7a04983e07"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_fff9da12d6f67972153da9be46f57d99",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_dface936a04d3eb3d37a631a"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "For security: the staging authorization check is reported fixed, and the regression reproduction passed. Shared trace access has not yet been reported reopened or approved; reopening still requires Tomas Silva\u2019s operational check. The reports also do not establish which affected links were disabled."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "0e27d5807260900b06018aef8307c260281254af2c3119fac9f4e4f63d05c6c8",
+        "binding_cutoff_sequence": 938,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 222,
+        "frozen_at": "2026-08-27T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 1041,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q057",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

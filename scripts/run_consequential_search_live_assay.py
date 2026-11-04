@@ -9,7 +9,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
-from fyralis.app.companyyear_bundle import dump_postgres_database, write_atomic_json
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -51,6 +50,7 @@ from fyralis.semantic_loop import (
     SemanticTurnResponse,
     TrustedAdmission,
 )
+from fyralis_evaluation.companyyear_bundle import dump_postgres_database, write_atomic_json
 from scripts.run_state_only_normal_live_canary import (
     _bind,
     _connect_factory,
@@ -108,7 +108,6 @@ class _ReferenceReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
-
                                 topic="production approval status",
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 statement=(
@@ -139,7 +138,6 @@ class _ReferenceReconciler:
                     beliefs=(
                         ReconciledBelief(
                             belief=None,
-
                             topic="Vendor Nova delivery acceptance",
                             lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                             statement=(

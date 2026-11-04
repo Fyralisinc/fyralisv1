@@ -18,13 +18,6 @@ import psycopg
 from psycopg import Connection, sql
 
 from fyralis.app import compose_runtime
-from fyralis.app.companyyear import ProviderFreeCorpusModel
-from fyralis.evaluation.scientific_learning_world_model import (
-    ProviderFreeWorldModelScientificLearningModel,
-    ScientificLearningWorldModelCorpus,
-    ScientificLearningWorldModelReceipt,
-    ScientificLearningWorldModelRunner,
-)
 from fyralis.foundation import FrozenClock
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
@@ -36,22 +29,22 @@ from fyralis.semantic_loop import (
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
 )
+from fyralis_evaluation.companyyear import ProviderFreeCorpusModel
+from fyralis_evaluation.scientific_learning_world_model import (
+    ProviderFreeWorldModelScientificLearningModel,
+    ScientificLearningWorldModelCorpus,
+    ScientificLearningWorldModelReceipt,
+    ScientificLearningWorldModelRunner,
+)
 from scripts.migrate import apply_migrations
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CORPUS = (
-    ROOT / "benchmarks" / "scientific_learning_world_model_v2" / "corpus.json"
-)
-ARTIFACT_ROOT = (
-    ROOT
-    / "artifacts"
-    / "evaluation"
-    / "scientific-learning-world-model-v2"
-)
+DEFAULT_CORPUS = ROOT / "benchmarks" / "scientific_learning_world_model_v2" / "corpus.json"
+ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / "scientific-learning-world-model-v2"
 DEFAULT_PREFLIGHT = ARTIFACT_ROOT / "provider-free-preflight-v1.json"
 RUNTIME_SOURCE_FILES = (
     "scripts/run_scientific_learning_world_model.py",
-    "src/fyralis/evaluation/scientific_learning_world_model.py",
+    "fyralis_evaluation/scientific_learning_world_model.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/semantic_loop/scientific_learning.py",
 )
@@ -190,10 +183,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     receipt_path = args.receipt
     if receipt_path is None:
         receipt_path = (
-            ARTIFACT_ROOT
-            / "runs"
-            / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-            / "receipt.json"
+            ARTIFACT_ROOT / "runs" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ") / "receipt.json"
             if args.authorize_live
             else args.preflight
         )
@@ -267,9 +257,7 @@ def _drop_database(database: str) -> None:
 def _database_exists(database: str) -> bool:
     with psycopg.connect("postgresql:///postgres") as connection:
         return (
-            connection.execute(
-                "SELECT 1 FROM pg_database WHERE datname=%s", (database,)
-            ).fetchone()
+            connection.execute("SELECT 1 FROM pg_database WHERE datname=%s", (database,)).fetchone()
             is not None
         )
 

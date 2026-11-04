@@ -1,6 +1,7 @@
 {
   "ordered_core": [
     "foundation",
+    "tools",
     "evidence",
     "objects",
     "memory",
@@ -8,12 +9,14 @@
     "semantic_loop",
     "workflows",
     "answering",
-    "app"
+    "execution",
+    "app",
+    "product"
   ],
   "adapters": {
     "ingestion": ["foundation", "evidence"],
-    "connectors": ["foundation", "evidence", "ingestion"],
-    "providers": ["foundation", "semantic_loop"],
+    "connectors": ["foundation", "evidence", "ingestion", "tools"],
+    "providers": ["foundation", "objects", "semantic_loop", "execution"],
     "code_index": ["foundation"],
     "evaluation": [
       "foundation",
@@ -24,7 +27,9 @@
       "semantic_loop",
       "workflows",
       "answering",
+      "execution",
       "app",
+      "product",
       "connectors",
       "providers"
     ]
@@ -33,7 +38,9 @@
     "fyraliscore",
     "services",
     "lib.shared",
-    "lib.observability"
+    "lib.observability",
+    "fyralis_evaluation",
+    "fyralis.evaluation"
   ],
   "external_import_owners": {
     "boto3": ["connectors/runtime/s3.py"],

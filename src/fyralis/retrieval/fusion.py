@@ -11,7 +11,7 @@ RRF_K = 60
 RRF_SCALE = 1_000_000
 PATHWAY_BREADTH_SCALE = 100_000_000
 EXACT_BONUS = 10_000_000_000
-FUSION_VERSION = "integer-rrf-v4"
+FUSION_VERSION = "integer-rrf-v5"
 CandidateStableTieKey = tuple[int, tuple[str, ...]]
 
 
@@ -152,14 +152,21 @@ def rank_fusion_score(best_pathway_ranks: Collection[int], *, exact: bool = Fals
 
 def _fused_sort_key(
     item: FusedCandidate,
-) -> tuple[int, CandidateDomain, bool, CandidateStableTieKey, str]:
+) -> tuple[bool, int, int, CandidateDomain, bool, CandidateStableTieKey, str]:
     stable_keys = {
         receipt.stable_tie_key for receipt in item.receipts if receipt.stable_tie_key is not None
     }
     if len(stable_keys) > 1:
         raise ValueError("one canonical candidate produced conflicting stable tie keys")
     stable_key = next(iter(stable_keys), (0, ()))
+    content = [
+        r for r in item.receipts if r.pathway in (RetrievalPathway.LEXICAL, RetrievalPathway.VECTOR)
+    ]
+    broad_content = [r for r in content if "hard_only" in r.feature_codes]
+    content_rank = min((r.rank for r in (broad_content or content)), default=2**31)
     return (
+        not any(r.pathway == RetrievalPathway.EXACT for r in item.receipts),
+        content_rank,
         -item.score,
         item.candidate.domain,
         not stable_keys,

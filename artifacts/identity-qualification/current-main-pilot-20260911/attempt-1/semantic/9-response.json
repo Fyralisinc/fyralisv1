@@ -1,0 +1,17 @@
+{
+  "objects": [],
+  "open_investigations": [],
+  "investigation_decisions": [],
+  "investigation_assessment": {
+    "disposition": "none",
+    "reason": "The monitor shipment mismatch and Sofia Laurent's customer session are incidental office logistics that do not expose a consequential unresolved company question.",
+    "covered_investigation": null
+  },
+  "search_questions": [],
+  "no_change_evidence_handles": [
+    {
+      "kind": "evidence",
+      "token": "h_2bf5d5c1565c44b61ca916d7"
+    }
+  ]
+}

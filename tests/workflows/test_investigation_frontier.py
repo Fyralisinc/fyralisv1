@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 from psycopg import Connection
 
-from fyralis.app.companyyear_bundle import export_tenant_state
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, HandleKind, PrincipalContext, RunHandle, RunId, TenantId
 from fyralis.foundation.ids import EvidenceId
@@ -14,20 +13,21 @@ from fyralis.memory import MemoryLedger
 from fyralis.objects import ObjectRegistry
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
+    ContinueInvestigationCall,
     InvestigateCall,
-    InvestigationDecision,
     InvestigationDisposition,
     InvestigationDurability,
     InvestigationStore,
-    NoChange,
+    NoChangeCall,
     PostgresInvestigationStore,
     PostgresRunJournal,
+    RejectInvestigationCall,
     RememberCall,
+    ResolveInvestigationCall,
     RunCapability,
     RunMode,
     SearchCall,
     SemanticDisposition,
-    SemanticFinalization,
     SemanticLoop,
     SemanticRunRequest,
     SemanticTurnRequest,
@@ -35,6 +35,7 @@ from fyralis.semantic_loop import (
     TriggerSemanticDisposition,
     TrustedAdmission,
 )
+from fyralis_evaluation.companyyear_bundle import export_tenant_state
 from tests.retrieval.conftest import (
     bind_objects,
     commit_evidence,
@@ -97,29 +98,28 @@ class FrontierProvider:
         if not request.activated_investigations:
             if not request.search_results:
                 return SemanticTurnResponse(
-                    search=SearchCall(
-                        questions=(
-                            "What prior Atlas compliance events explain the deployment stall?",
-                        )
+                    calls=(
+                        SearchCall(
+                            questions=(
+                                "What prior Atlas compliance events explain the deployment stall?",
+                            )
+                        ),
                     )
                 )
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    investigations=(
-                        _investigate(
-                            focus_objects=(request.context.resolved_objects[0].handle,),
-                            question=(
-                                "Why does Atlas deployment repeatedly stall during compliance "
-                                "review?"
-                            ),
-                            seed_evidence_handles=(trigger,),
+                calls=(
+                    _investigate(
+                        focus_objects=(request.context.resolved_objects[0].handle,),
+                        question=(
+                            "Why does Atlas deployment repeatedly stall during compliance review?"
                         ),
-                    )
+                        seed_evidence_handles=(trigger,),
+                    ),
                 )
             )
         investigation = request.activated_investigations[0]
         if not request.search_results:
-            return SemanticTurnResponse(search=SearchCall(questions=(investigation.question,)))
+            return SemanticTurnResponse(calls=(SearchCall(questions=(investigation.question,)),))
         historical = next(
             item.handle
             for item in (
@@ -133,23 +133,18 @@ class FrontierProvider:
             if item.handle != trigger
         )
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                actions=(
-                    RememberCall(
-                        statement=(
-                            "Atlas deployment stalls when the compliance policy check is applied. "
-                            f"⟦{historical.token}⟧ ⟦{trigger.token}⟧"
-                        )
-                    ),
+            calls=(
+                RememberCall(
+                    statement=(
+                        "Atlas deployment stalls when the compliance policy check "
+                        f"is applied. ⟦{historical.token}⟧ ⟦{trigger.token}⟧"
+                    )
                 ),
-                investigation_decisions=(
-                    InvestigationDecision(
-                        investigation=investigation.handle,
-                        disposition=InvestigationDisposition.RESOLVED,
-                        reason="Two incidents now support a durable explanation.",
-                        evidence_handles=(historical, trigger),
-                        durability=InvestigationDurability.REUSABLE_STRUCTURE,
-                    ),
+                ResolveInvestigationCall(
+                    investigation=investigation.handle,
+                    reason="Two incidents now support a durable explanation.",
+                    evidence_handles=(historical, trigger),
+                    durability=InvestigationDurability.REUSABLE_STRUCTURE,
                 ),
             )
         )
@@ -163,6 +158,15 @@ class CrashOnceStore:
 
     def activate(self, *args: Any, **kwargs: Any) -> Any:
         return self.delegate.activate(*args, **kwargs)
+
+    def reauthorize_activation(self, *args: Any, **kwargs: Any) -> None:
+        self.delegate.reauthorize_activation(*args, **kwargs)
+
+    def validate_opening(self, *args: Any, **kwargs: Any) -> Any:
+        return self.delegate.validate_opening(*args, **kwargs)
+
+    def search_open(self, *args: Any, **kwargs: Any) -> Any:
+        return self.delegate.search_open(*args, **kwargs)
 
     def apply_effects(
         self, tenant_id: TenantId, semantic_run_id: RunId, *args: Any, **kwargs: Any
@@ -188,32 +192,37 @@ class ActivatedDecisionProvider:
         self.requests.append(request)
         investigation = request.activated_investigations[0]
         if self.search_first and not request.search_results:
-            return SemanticTurnResponse(search=SearchCall(questions=(investigation.question,)))
+            return SemanticTurnResponse(calls=(SearchCall(questions=(investigation.question,)),))
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                investigation_decisions=(
-                    InvestigationDecision(
+            calls=(
+                (
+                    ContinueInvestigationCall(
                         investigation=investigation.handle,
-                        disposition=self.disposition,
-                        reason=(
-                            "The contrary observation makes the suspected pattern immaterial."
-                            if self.disposition == InvestigationDisposition.REJECTED
-                            else "The available Evidence remains insufficient to explain the cause."
-                        ),
+                        reason="The contrary observation makes the suspected pattern immaterial."
+                        if self.disposition == InvestigationDisposition.REJECTED
+                        else "The available Evidence remains insufficient to explain the cause.",
                         evidence_handles=investigation.matching_evidence_handles,
                         working_state=(
-                            "Atlas remains stalled during compliance review; the decisive cause "
-                            "is still unconfirmed."
-                            if self.disposition == InvestigationDisposition.KEEP_OPEN
-                            else None
-                        ),
+                            "Atlas remains stalled during compliance review; "
+                            "the decisive cause is still unconfirmed."
+                        )
+                        if self.disposition == InvestigationDisposition.KEEP_OPEN
+                        else None,
                         next_needed=(
                             "An authoritative Atlas compliance decision or a direct revision."
-                            if self.disposition == InvestigationDisposition.KEEP_OPEN
-                            else None
-                        ),
-                    ),
-                )
+                        )
+                        if self.disposition == InvestigationDisposition.KEEP_OPEN
+                        else None,
+                    )
+                    if self.disposition == InvestigationDisposition.KEEP_OPEN
+                    else RejectInvestigationCall(
+                        investigation=investigation.handle,
+                        reason="The contrary observation makes the suspected pattern immaterial."
+                        if self.disposition == InvestigationDisposition.REJECTED
+                        else "The available Evidence remains insufficient to explain the cause.",
+                        evidence_handles=investigation.matching_evidence_handles,
+                    )
+                ),
             )
         )
 
@@ -416,9 +425,7 @@ def test_omitted_activated_investigation_is_auto_carried_without_progress(
         content="Atlas deployment stalled at compliance review again.",
     )
     bind_objects(object_registry, trigger, (atlas,), viewer)
-    response = SemanticTurnResponse(
-        finalization=SemanticFinalization(no_change=NoChange(reason="Nothing durable changed."))
-    )
+    response = SemanticTurnResponse(calls=(NoChangeCall(reason="Nothing durable changed."),))
     provider = type(
         "NoChangeProvider",
         (),
@@ -517,18 +524,17 @@ def test_investigation_can_settle_local_only_after_search_without_memory(
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             investigation = request.activated_investigations[0]
             if not request.search_results:
-                return SemanticTurnResponse(search=SearchCall(questions=(investigation.question,)))
+                return SemanticTurnResponse(
+                    calls=(SearchCall(questions=(investigation.question,)),)
+                )
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    investigation_decisions=(
-                        InvestigationDecision(
-                            investigation=investigation.handle,
-                            disposition=InvestigationDisposition.RESOLVED,
-                            reason="The difference is local dashboard scope, not reusable Memory.",
-                            evidence_handles=investigation.matching_evidence_handles,
-                            durability=InvestigationDurability.LOCAL_ONLY,
-                        ),
-                    )
+                calls=(
+                    ResolveInvestigationCall(
+                        investigation=investigation.handle,
+                        reason="The difference is local dashboard scope, not reusable Memory.",
+                        evidence_handles=investigation.matching_evidence_handles,
+                        durability=InvestigationDurability.LOCAL_ONLY,
+                    ),
                 )
             )
 
@@ -592,9 +598,7 @@ def test_routine_observation_can_remain_evidence_without_memory_or_frontier(
     )
     bind_objects(object_registry, evidence, (atlas,), viewer)
     response = SemanticTurnResponse(
-        finalization=SemanticFinalization(
-            no_change=NoChange(reason="This routine observation changes no durable understanding.")
-        )
+        calls=(NoChangeCall(reason="This routine observation changes no durable understanding."),)
     )
     provider = type(
         "RoutineNoChangeProvider",
@@ -755,14 +759,12 @@ def test_non_assimilation_modes_cannot_open_investigations(
     context = retrieval.bootstrap(tenant, viewer, bootstrap)
     invented_seed = RunHandle(kind=HandleKind.EVIDENCE, token="not-issued-evidence")
     response = SemanticTurnResponse(
-        finalization=SemanticFinalization(
-            investigations=(
-                _investigate(
-                    focus_objects=(context.resolved_objects[0].handle,),
-                    question="Why is Atlas status unresolved?",
-                    seed_evidence_handles=(invented_seed,),
-                ),
-            )
+        calls=(
+            _investigate(
+                focus_objects=(context.resolved_objects[0].handle,),
+                question="Why is Atlas status unresolved?",
+                seed_evidence_handles=(invented_seed,),
+            ),
         )
     )
     provider = type(
@@ -823,15 +825,15 @@ def test_per_run_question_flood_is_rejected_before_any_frontier_write(
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             seed = request.context.trigger.evidence_handles[0]
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    investigations=tuple(
+                calls=(
+                    *tuple(
                         _investigate(
                             focus_objects=(request.context.resolved_objects[0].handle,),
                             question=f"Why does Atlas show unexplained anomaly {index}?",
                             seed_evidence_handles=(seed,),
                         )
                         for index in range(3)
-                    )
+                    ),
                 )
             )
 
@@ -888,21 +890,21 @@ def test_one_finalization_can_write_memory_and_open_a_noncanonical_question(
             seed = request.context.trigger.evidence_handles[0]
             if not request.search_results:
                 return SemanticTurnResponse(
-                    search=SearchCall(
-                        questions=(
-                            "What prior Atlas compliance delays clarify this recurring cause?",
-                        )
+                    calls=(
+                        SearchCall(
+                            questions=(
+                                "What prior Atlas compliance delays clarify this recurring cause?",
+                            )
+                        ),
                     )
                 )
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    actions=(RememberCall(statement=f"Atlas is approved. ⟦{seed.token}⟧"),),
-                    investigations=(
-                        _investigate(
-                            focus_objects=(request.context.resolved_objects[0].handle,),
-                            question="Why does Atlas have a recurring compliance delay?",
-                            seed_evidence_handles=(seed,),
-                        ),
+                calls=(
+                    RememberCall(statement=f"Atlas is approved. ⟦{seed.token}⟧"),
+                    _investigate(
+                        focus_objects=(request.context.resolved_objects[0].handle,),
+                        question="Why does Atlas have a recurring compliance delay?",
+                        seed_evidence_handles=(seed,),
                     ),
                 )
             )

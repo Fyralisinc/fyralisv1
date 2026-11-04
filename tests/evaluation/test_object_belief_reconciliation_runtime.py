@@ -4,7 +4,6 @@ from datetime import datetime
 from psycopg import Connection
 
 from fyralis.app import compose_runtime
-from fyralis.app.companyyear import _companyyear_access_scope_digest, _state_meanings_at
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, TenantId
 from fyralis.objects import ObjectRegistry
@@ -39,8 +38,9 @@ from fyralis.semantic_loop import (
     TrustedAdmission,
     UpdateObjectStateCall,
 )
-from tests.evaluation.test_state_only_normal_assimilation import _state_only_request
+from fyralis_evaluation.companyyear import _companyyear_access_scope_digest, _state_meanings_at
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.support.evaluation_state_only_normal_assimilation import _state_only_request
 
 
 class _UnexpectedFallback:
@@ -131,7 +131,6 @@ class _WrongOwnerReviewFallback:
                     object=objects["Orion"],
                     add=(
                         StateEntryAdd(
-
                             dimension="execution status",
                             statement="Orion is blocked pending Security approval.",
                             basis_evidence_handles=(trigger,),
@@ -162,7 +161,6 @@ class _LifecycleReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
-
                                 topic="rollout execution",
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 statement="Orion rollout is queued.",
@@ -275,7 +273,6 @@ class _InvestigationReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
-
                                 topic="write-capacity integrity risk",
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 statement=("Orion corrupts records above 50k concurrent writes."),
@@ -323,7 +320,6 @@ class _WrongOwnerRepairReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
-
                                 topic="execution status",
                                 statement=(
                                     "Acme currently records Orion as blocked pending Security "
@@ -366,7 +362,6 @@ class _WrongOwnerRepairReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
-
                                 topic="execution status",
                                 statement="Orion is blocked pending Security approval.",
                                 basis_evidence_handles=(trigger,),

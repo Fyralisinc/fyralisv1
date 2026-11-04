@@ -1,0 +1,425 @@
+[
+  {
+    "object": "h_32f3f5db5cf1c4a23d1d5ffb",
+    "kind": "person",
+    "canonical_name": "Hana Park",
+    "aliases": [
+      "@hana",
+      "U18"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_b59ac7b5779c662e4085240a",
+    "kind": "organization",
+    "canonical_name": "Tidal Instruments",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": [
+      {
+        "belief": "olste_f7c83f404cdf7e5b981432caa782f232",
+        "stable_question": "What current product issue affects Tidal Instruments' notebook integration?",
+        "current_answer": "Qualified synthesis: Tidal Instruments has a reproduced SDK iterator issue in which the cursor must advance after an empty page when has_more is true; REL-17 is In Progress, assigned to Alex Morgan, with Bea Collins reviewing preservation of the empty-page documentation example. The issue is scoped to the SDK iterator and is not a streaming-engine data-loss report.",
+        "effective_at": "2026-07-02T16:05:00+05:45",
+        "basis_quality_flags": [],
+        "basis_evidence_handles": [
+          "h_72131c1307961ebf656c75ab",
+          "h_7fcb0c4886be74033a5fd6f2"
+        ],
+        "basis_preview": [
+          {
+            "handle": "h_72131c1307961ebf656c75ab",
+            "source_handle": "h_cec4689eb99a220d092b7374",
+            "signal_type": "rook_fixture.standup.content",
+            "content": "[09:31] Alex Morgan: Empty-page cursor bug reproduced in Tidal's notebook. SDK only, small patch today.\n[09:32] Bea: I'll keep the weird empty page in the docs example. It looks useless until you remove it.\n[09:33] Priya: Anchor reset test still needs a precise sequence. I have code, not acceptance yet.\n[09:34] Tomas: Please don't make \"restart until happy\" the runbook.\n[09:35] Grace: Customer session later; bringing the stale badge design. No new pilot promise.",
+            "event_time": "2026-07-02T15:30:00+05:45"
+          },
+          {
+            "handle": "h_7fcb0c4886be74033a5fd6f2",
+            "source_handle": "h_5910047ddc14e7131e05902d",
+            "signal_type": "rook_fixture.jira.content",
+            "content": "Issue REL-17 \u2014 Cursor advances after empty page when has_more is true\nAssignee: Alex Morgan. Status: In Progress. Customer: Tidal Instruments.\nRepro attached from their notebook. Patch must preserve the empty-page case in the example. This is\nan SDK iterator issue, not a streaming engine data-loss report. Bea to review example wording.",
+            "event_time": "2026-07-02T16:05:00+05:45"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "object": "h_d48311d4bf636a457ed3faf7",
+    "kind": "project",
+    "canonical_name": "Relay",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_df4bfbf9d1619b8faebf9cc5",
+    "kind": "project",
+    "canonical_name": "Harbor",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": [
+      {
+        "belief": "olste_096dceb2f388d32e67522cda9b214db5",
+        "stable_question": "Who owns engineering delivery for Harbor?",
+        "current_answer": "Qualified synthesis: Alex Chen owns Harbor engineering delivery and is assigned the HBR-12 Juniper mirror-feed work.",
+        "effective_at": "2026-07-01T16:45:00+05:45",
+        "basis_quality_flags": []
+      },
+      {
+        "belief": "olste_0ca4d3f48c8976193f36414758101157",
+        "stable_question": "Who governs Harbor's scope and acceptance wording?",
+        "current_answer": "Qualified synthesis: Noah Williams owns Harbor's promised scope and acceptance wording, and Noah Williams's pilot note is the reference for the actual gates.",
+        "effective_at": "2026-07-01T16:45:00+05:45",
+        "basis_quality_flags": []
+      },
+      {
+        "belief": "olste_2f384dd0bb3750a2eb9770f567a32e7b",
+        "stable_question": "What customer capture and replay input currently gates Harbor's Juniper mirror-feed work?",
+        "current_answer": "Qualified synthesis: Harbor's Juniper mirror-feed work is blocked on the customer replay manifest and still needs Mei Tan's capture shape; only a sample rather than the full customer capture is presently offered, upstream time fields are not all UTC, and source offsets must be preserved during normalization.",
+        "effective_at": "2026-07-01T16:45:00+05:45",
+        "basis_quality_flags": []
+      },
+      {
+        "belief": "olste_74905b6d539de6c144f1bffc34f96667",
+        "stable_question": "Who coordinates Harbor's customer-side scheduling and enablement?",
+        "current_answer": "Qualified synthesis: Grace Liu coordinates Harbor's Juniper Fleet feed and owns customer-side enablement scheduling with Morgan Bell.",
+        "effective_at": "2026-07-01T16:45:00+05:45",
+        "basis_quality_flags": []
+      },
+      {
+        "belief": "olste_7933cc80d22ff5dd26d6e0a52ba7866a",
+        "stable_question": "What is the current state of Harbor's console freshness and paused-feed indication?",
+        "current_answer": "Qualified synthesis: Harbor's working agreement requires an honest freshness badge and a visible paused-feed warning; Alex Chen reports the current freshness label is inaccurate and paused-state wiring is underway.",
+        "effective_at": "2026-07-01T16:03:00+05:45",
+        "basis_quality_flags": []
+      },
+      {
+        "belief": "olste_80e17e0b3d0587d8b97a710509b90fa3",
+        "stable_question": "What is the governing plan, scope, and acceptance basis for the Harbor pilot with Juniper Fleet?",
+        "current_answer": "Qualified synthesis: Harbor has a conditional July 24 shadow-pilot plan for Juniper Fleet, subject to acceptance: mirrored telemetry will feed isolated Rook output for selected SQL queries in one region while Juniper Fleet's operational dashboards retain their existing backend; initial targets are p99 below 250 ms on the agreed captured workload, freshness below 2 seconds, and no duplicate rows in the agreed restart sequence. The plan makes no multi-region or GA commitment, and Loom is optional subject to acceptable tail behavior rather than a contractual feature.",
+        "effective_at": "2026-07-01T16:45:00+05:45",
+        "basis_quality_flags": []
+      },
+      {
+        "belief": "olste_93ebd06d371fde5cd590ca629c86e2ae",
+        "stable_question": "What is Harbor's current rollback-ownership status?",
+        "current_answer": "Attributed report: Tomas Silva is proposed, but not yet accepted, as Harbor's rollback owner; the runbook must not be considered complete until Tomas Silva accepts.",
+        "effective_at": "2026-07-01T14:05:00+05:45",
+        "basis_quality_flags": [],
+        "basis_evidence_handles": [
+          "h_fef112881b24cecf748cac90"
+        ],
+        "basis_preview": [
+          {
+            "handle": "h_fef112881b24cecf748cac90",
+            "source_handle": "h_a6433cb12526db116cd083d8",
+            "signal_type": "rook_fixture.notion.content",
+            "content": "# Harbor: Juniper shadow pilot, working agreement\nTarget: July 24, conditional on acceptance. Customer contact: Morgan Bell at Juniper Fleet.\nAlex Chen owns engineering delivery. Noah owns scope and acceptance wording. Grace coordinates the\ncustomer feed. Jonah sponsors the architecture. This is mirrored telemetry into isolated Rook output;\nJuniper's operational dashboards keep their existing backend. One region, selected SQL queries.\n\nInitial targets: p99 below 250 ms on the agreed captured workload, result freshness below 2 s, and\nzero duplicate result rows observed in the agreed restart sequence. We still owe Hana the sequence.\nAnchor provides replay/checkpoint recovery. Lens provides a reproducible capture and run manifest.\nLoom is an option if its tail behavior is acceptable, not a contractual feature. The console needs\nan honest freshness badge and a visible warning when the feed is paused. No multi-region or GA claim.\nTomas is proposed for rollback; ask him to accept before calling the runbook complete.\nOpen: data retention/deletion wording and which customer traces we may keep for debugging.",
+            "event_time": "2026-07-01T14:05:00+05:45"
+          }
+        ]
+      },
+      {
+        "belief": "olste_dc20fed1def71ff10302011bc1555efe",
+        "stable_question": "What Anchor prerequisite currently gates Harbor's Juniper mirror-feed work?",
+        "current_answer": "Qualified synthesis: Harbor's Juniper mirror-feed work is blocked on Anchor restart acceptance; the required precise restart sequence and acceptance are still pending.",
+        "effective_at": "2026-07-02T15:30:00+05:45",
+        "basis_quality_flags": []
+      },
+      {
+        "belief": "olste_eeedf83d0d5a0488615fa6703b00a36f",
+        "stable_question": "What customer-data retention and debugging-trace terms remain unresolved for Harbor?",
+        "current_answer": "Attributed report: Harbor's data-retention and deletion wording, including which Juniper Fleet traces Rook Systems may retain for debugging, remains open.",
+        "effective_at": "2026-07-01T14:05:00+05:45",
+        "basis_quality_flags": [],
+        "basis_evidence_handles": [
+          "h_fef112881b24cecf748cac90"
+        ],
+        "basis_preview": [
+          {
+            "handle": "h_fef112881b24cecf748cac90",
+            "source_handle": "h_a6433cb12526db116cd083d8",
+            "signal_type": "rook_fixture.notion.content",
+            "content": "# Harbor: Juniper shadow pilot, working agreement\nTarget: July 24, conditional on acceptance. Customer contact: Morgan Bell at Juniper Fleet.\nAlex Chen owns engineering delivery. Noah owns scope and acceptance wording. Grace coordinates the\ncustomer feed. Jonah sponsors the architecture. This is mirrored telemetry into isolated Rook output;\nJuniper's operational dashboards keep their existing backend. One region, selected SQL queries.\n\nInitial targets: p99 below 250 ms on the agreed captured workload, result freshness below 2 s, and\nzero duplicate result rows observed in the agreed restart sequence. We still owe Hana the sequence.\nAnchor provides replay/checkpoint recovery. Lens provides a reproducible capture and run manifest.\nLoom is an option if its tail behavior is acceptable, not a contractual feature. The console needs\nan honest freshness badge and a visible warning when the feed is paused. No multi-region or GA claim.\nTomas is proposed for rollback; ask him to accept before calling the runbook complete.\nOpen: data retention/deletion wording and which customer traces we may keep for debugging.",
+            "event_time": "2026-07-01T14:05:00+05:45"
+          }
+        ]
+      },
+      {
+        "belief": "olste_f3201af13f9009f1235cec7b7694a92a",
+        "stable_question": "What is the current workflow stage of Harbor's Juniper mirror-feed work?",
+        "current_answer": "Attributed report: Harbor's HBR-12 Juniper mirror-feed issue is To Do and is not a release authorization for July 24.",
+        "effective_at": "2026-07-01T16:45:00+05:45",
+        "basis_quality_flags": []
+      }
+    ]
+  },
+  {
+    "object": "h_0e7392e0fee08b892745bdb7",
+    "kind": "person",
+    "canonical_name": "Grace Liu",
+    "aliases": [
+      "@grace",
+      "U23"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_4f7ed604990a902f2f85decb",
+    "kind": "person",
+    "canonical_name": "Luis Ortega",
+    "aliases": [
+      "@luis",
+      "U07"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_a26d4670a8a98b00be201dfb",
+    "kind": "person",
+    "canonical_name": "Zoe Hart",
+    "aliases": [
+      "@zoe",
+      "U16"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_1c5e5701f8ff62a7e67c0a3c",
+    "kind": "person",
+    "canonical_name": "Sofia Laurent",
+    "aliases": [
+      "@sofia",
+      "U20"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_c2886bf1fec91c19355735aa",
+    "kind": "person",
+    "canonical_name": "Ben Okafor",
+    "aliases": [
+      "@ben",
+      "U11"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_63d8218e229c2c99b6c9d739",
+    "kind": "person",
+    "canonical_name": "Camille Dubois",
+    "aliases": [
+      "@camille",
+      "U25"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_0271b7c5e8320ea8c231e53d",
+    "kind": "person",
+    "canonical_name": "Sara Kim",
+    "aliases": [
+      "@sara",
+      "U12"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_f7d322aa5f159f065ff56a28",
+    "kind": "person",
+    "canonical_name": "Mei Tan",
+    "aliases": [
+      "@mei",
+      "U14"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_7db3cef2660d005a03ff8883",
+    "kind": "project",
+    "canonical_name": "Quarry",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_5c59400d080b75418cfcdd33",
+    "kind": "system",
+    "canonical_name": "Loom",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_ab0b3382d9dbaa50a5860ffe",
+    "kind": "person",
+    "canonical_name": "Bea Collins",
+    "aliases": [
+      "@bea",
+      "U22"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_2d944733da9e9fde6cc73949",
+    "kind": "person",
+    "canonical_name": "Ilya Sokolov",
+    "aliases": [
+      "@ilya",
+      "U10"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_032cec8db406abdfd4440b53",
+    "kind": "system",
+    "canonical_name": "Lens",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_d5872c7816521e9b38ee01b4",
+    "kind": "project",
+    "canonical_name": "Cedar",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_284a05de9635991c27ac91e8",
+    "kind": "person",
+    "canonical_name": "Morgan Bell",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_97af7804d01797877910da98",
+    "kind": "person",
+    "canonical_name": "Leo Martins",
+    "aliases": [
+      "@leo",
+      "U17"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_f0df207b67961de7e8bf1f98",
+    "kind": "person",
+    "canonical_name": "Nikhil Rao",
+    "aliases": [
+      "@nikhil",
+      "U13"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_b6de02a4fac34f4b969c7f8a",
+    "kind": "system",
+    "canonical_name": "Anchor",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_6efd7e9e5100f123b3e8d70a",
+    "kind": "person",
+    "canonical_name": "Oscar Diaz",
+    "aliases": [
+      "@oscar",
+      "U19"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_e25a1621d79eaf749da53271",
+    "kind": "person",
+    "canonical_name": "Alex Morgan",
+    "aliases": [
+      "@amorgan",
+      "U09"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_f172f53251e03578109fc45c",
+    "kind": "person",
+    "canonical_name": "Alex Chen",
+    "aliases": [
+      "@achen",
+      "U08"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_6cd1f4b6940b7caba1b87eef",
+    "kind": "organization",
+    "canonical_name": "Rook Systems",
+    "aliases": [],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_2e2b4d39d43988d6553216cb",
+    "kind": "person",
+    "canonical_name": "Noah Williams",
+    "aliases": [
+      "@noah",
+      "U21"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_0745bfa034b8aac26954d086",
+    "kind": "person",
+    "canonical_name": "Priya Nair",
+    "aliases": [
+      "@priya",
+      "U05"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_a44dbd9ef277764a84d21dc7",
+    "kind": "person",
+    "canonical_name": "Tomas Silva",
+    "aliases": [
+      "@tomas",
+      "U15"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  },
+  {
+    "object": "h_b7cfa3cff036ee989c4b37b7",
+    "kind": "person",
+    "canonical_name": "Farah Qureshi",
+    "aliases": [
+      "@farah",
+      "U04"
+    ],
+    "write_scope": "direct",
+    "current_beliefs": []
+  }
+]

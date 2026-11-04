@@ -1,0 +1,7 @@
+{
+  "first_phase_trigger_count": 10,
+  "first_phase_correction_count": 5,
+  "route_order": "route.created_at, route.event_id",
+  "clock": "FrozenClock: all imports share the same created_at",
+  "result": "phase contamination confirmed"
+}

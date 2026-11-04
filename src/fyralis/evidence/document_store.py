@@ -965,7 +965,8 @@ def acknowledge_document_outbox(
                     tenant_id, event_id, evidence_id, semantic_route,
                     old_head_evidence_id, new_head_evidence_id, status, created_at
                 ) VALUES (%s, %s, %s, %s, NULL, %s, 'pending', %s)
-                ON CONFLICT (tenant_id, evidence_id) DO NOTHING
+                ON CONFLICT (tenant_id, evidence_id)
+                    WHERE reassessment_of_event_id IS NULL DO NOTHING
                 """,
                 (
                     str(tenant_id),
@@ -1058,17 +1059,18 @@ def visible_evidence_ids(
         return frozenset(EvidenceId(row["evidence_id"]) for row in cursor.fetchall())
 
 
-def document_citation(
+def document_citations(
     connect: ConnectionFactory,
     tenant_id: TenantId,
-    evidence_id: EvidenceId,
+    evidence_ids: tuple[EvidenceId, ...],
     *,
     catalog_version: int,
-) -> DocumentCitationMetadata | None:
+) -> tuple[DocumentCitationMetadata, ...]:
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             """
-            SELECT section.evidence_id, section.document_key, revision.title,
+            SELECT DISTINCT ON (section.evidence_id)
+                   section.evidence_id, section.document_key, revision.title,
                    section.revision_key, section.section_key, section.ordinal,
                    section.section_kind, section.heading_path, section.source_locator,
                    head.catalog_version
@@ -1084,7 +1086,7 @@ def document_citation(
              AND section.document_key = head.document_key
              AND section.revision_key = head.revision_key
             WHERE head.tenant_id = %s
-              AND section.evidence_id = %s
+              AND section.evidence_id = ANY(%s)
               AND head.is_active
               AND head.catalog_version = (
                   SELECT max(candidate.catalog_version)
@@ -1094,27 +1096,26 @@ def document_citation(
                     AND candidate.document_key = head.document_key
                     AND candidate.catalog_version <= %s
               )
-            ORDER BY head.catalog_version DESC
-            LIMIT 1
+            ORDER BY section.evidence_id, head.catalog_version DESC
             """,
-            (str(tenant_id), str(evidence_id), catalog_version),
+            (str(tenant_id), list(map(str, evidence_ids)), catalog_version),
         )
-        row = cursor.fetchone()
-        if row is None:
-            return None
         from fyralis.evidence.document_types import DocumentSectionKind
 
-        return DocumentCitationMetadata(
-            evidence_id=EvidenceId(row["evidence_id"]),
-            document_key=row["document_key"],
-            document_title=row["title"],
-            document_revision_key=row["revision_key"],
-            section_key=row["section_key"],
-            section_ordinal=row["ordinal"],
-            section_kind=DocumentSectionKind(row["section_kind"]),
-            heading_path=tuple(row["heading_path"]),
-            source_locator=row["source_locator"],
-            catalog_version=row["catalog_version"],
+        return tuple(
+            DocumentCitationMetadata(
+                evidence_id=EvidenceId(row["evidence_id"]),
+                document_key=row["document_key"],
+                document_title=row["title"],
+                document_revision_key=row["revision_key"],
+                section_key=row["section_key"],
+                section_ordinal=row["ordinal"],
+                section_kind=DocumentSectionKind(row["section_kind"]),
+                heading_path=tuple(row["heading_path"]),
+                source_locator=row["source_locator"],
+                catalog_version=row["catalog_version"],
+            )
+            for row in cursor.fetchall()
         )
 
 
@@ -1161,6 +1162,7 @@ def _insert_section_evidence(
         attributes=(
             ("content_digest", section.content_digest),
             ("document_key", occurrence.document_key),
+            *((key, value) for key, value in occurrence.attributes if key == "native_signal_type"),
             ("normalizer_policy_id", revision.normalizer_policy_id),
             ("section_key", section.section_key),
         ),

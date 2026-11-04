@@ -49,7 +49,6 @@ def test_contract_perfect_actions_are_representable_by_the_runtime_tool_schema()
                     object=_handle(HandleKind.OBJECT, owner),
                     add=tuple(
                         StateEntryAdd(
-
                             lifecycle=ObjectLocalStateLifecycle(
                                 item.get("lifecycle_mode", "continuous")
                             ),

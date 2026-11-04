@@ -1,11 +1,11 @@
-from fyralis.evaluation.retrieval_ablation import (
+from fyralis.foundation import AccessLabel, PrincipalContext, PrincipalId, TenantId
+from fyralis_evaluation.retrieval_ablation import (
     RetrievalAblationCase,
     RetrievalAblationItem,
     RetrievalAblationLane,
     RetrievalAblationVariant,
     evaluate_retrieval_ablation,
 )
-from fyralis.foundation import AccessLabel, PrincipalContext, PrincipalId, TenantId
 
 
 def _case(tenant: TenantId) -> RetrievalAblationCase:

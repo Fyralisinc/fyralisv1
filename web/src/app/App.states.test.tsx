@@ -1,0 +1,1222 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { BrowserRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  fixtureCompany as connectedCompany,
+  fixtureDecision,
+  fixtureDelegations,
+  fixtureFocus,
+  fixtureScenarios,
+  fixtureWaiting,
+} from "../data/fixture";
+import { fixtureEvidence } from "../data/executiveFixture";
+import { useUI } from "../state/ui";
+import { App } from "./App";
+
+// State/error workflows use an ungrouped catalog; hierarchy is exercised in GoalHome.test.
+const fixtureCompany = {
+  ...connectedCompany,
+  graph: { relations: [], routes: [] },
+};
+
+type Route = (
+  path: string,
+  method: string,
+  init?: RequestInit,
+) => Promise<Response> | Response;
+
+class EventSourceStub {
+  static instances: EventSourceStub[] = [];
+  readonly listeners = new Map<string, EventListener[]>();
+  closed = false;
+
+  constructor(
+    readonly url: string,
+    readonly options?: EventSourceInit,
+  ) {
+    EventSourceStub.instances.push(this);
+  }
+
+  addEventListener(type: string, listener: EventListener) {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+
+  emit(type: string, publicationSequence = 0) {
+    for (const listener of this.listeners.get(type) ?? [])
+      listener(
+        new MessageEvent(type, {
+          data: JSON.stringify({ publication_sequence: publicationSequence }),
+        }),
+      );
+  }
+
+  close() {
+    this.closed = true;
+  }
+}
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+
+function defaultRoute(path: string, method: string, _init?: RequestInit) {
+  if (path === "/api/company/personal-goals" && method === "GET")
+    return json(200, { configured: false, view: null });
+  if (path === "/api/session" && method === "GET")
+    return json(200, {
+      authenticated: true,
+      csrf_token: "csrf",
+      operations: {
+        company_write: true,
+        ask: true,
+        assessment_refresh: true,
+        next_resolve: true,
+        next_accept: true,
+        inquiry: true,
+        goal_create: true,
+        goal_revise: true,
+        clarification: true,
+        outcome_observation: true,
+        outcome_evaluate: true,
+        decision_commit: true,
+        route_transition: true,
+        delegation_transition: true,
+      },
+      actor_object_id: "alex",
+      goal_owner_options: [{ object_id: "company", name: "Company" }],
+    });
+  if (path === "/api/company/cards") return json(200, fixtureCompany);
+  if (path === "/api/waiting-on-you")
+    return json(200, { items: fixtureWaiting });
+  if (path === "/api/scenarios") return json(200, fixtureScenarios);
+  if (path === "/api/delegations")
+    return json(200, { items: fixtureDelegations });
+  if (path.endsWith("/focus")) return json(200, fixtureFocus("atlas"));
+  if (path.endsWith("/expectations")) return json(200, { items: [] });
+  if (path === "/api/decisions/atlas-route") return json(200, fixtureDecision);
+  return json(404, { error: "not_found" });
+}
+
+function installApi(route: Route = defaultRoute) {
+  const fetch = vi.fn((input: string | URL | Request, init?: RequestInit) => {
+    const raw = typeof input === "string" ? input : input.toString();
+    const path = new URL(raw, window.location.origin).pathname;
+    return Promise.resolve(
+      route(path, (init?.method ?? "GET").toUpperCase(), init),
+    ).then((response) =>
+      path === "/api/company/personal-goals" && response.status === 404
+        ? json(200, { configured: false, view: null })
+        : response,
+    );
+  });
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("EventSource", EventSourceStub);
+  return fetch;
+}
+
+function renderApp() {
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, staleTime: 0 },
+      mutations: { retry: false },
+    },
+  });
+  return {
+    client,
+    ...render(
+      <QueryClientProvider client={client}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>,
+    ),
+  };
+}
+
+describe("Fyralis product state handling", () => {
+  it.each(["missing", "created", "updated", "same", "distinct"])(
+    "keeps %s source creation, update and capture dates distinct through reopening",
+    async (dates) => {
+      const created = ["missing", "updated"].includes(dates)
+        ? null
+        : "2026-06-09T12:00:00Z";
+      const updated =
+        dates === "same"
+          ? created
+          : ["updated", "distinct"].includes(dates)
+            ? "2026-07-21T12:00:00Z"
+            : undefined;
+      const captured = "2026-09-20T12:00:00Z";
+      installApi((path, method, init) =>
+        path.startsWith("/api/evidence/")
+          ? json(200, {
+              evidence_id: path.slice("/api/evidence/".length),
+              kind: "ticket",
+              content: "The ticket snapshot reports Done.",
+              source_locator: "jira://ticket",
+              source_item_key: "ticket",
+              source_created_at: created,
+              ...(updated === undefined ? {} : { source_updated_at: updated }),
+              recorded_at: captured,
+            })
+          : defaultRoute(path, method, init),
+      );
+      const user = userEvent.setup();
+      renderApp();
+      await user.click(
+        await screen.findByRole("button", {
+          name: "Open Atlas is live for enterprise customers",
+        }),
+      );
+      await user.click(await screen.findByText(/Assessment details/));
+      const opener = screen.getByRole("button", { name: "Source 1 ↗" });
+      await user.click(opener);
+      const dialog = await screen.findByRole("dialog", {
+        name: "Original source",
+      });
+      const stamp = updated ?? created;
+      const heading = stamp
+        ? `${updated ? "Updated" : "Created"} ${new Date(
+            stamp,
+          ).toLocaleDateString(undefined, {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })}`
+        : "Source dates not recorded";
+      expect(dialog.querySelector(".source-date")).toHaveTextContent(heading);
+      await user.click(within(dialog).getByText("Source details"));
+      for (const [label, stamp] of [
+        ["Created", created],
+        ["Source updated", updated],
+        ["Captured", captured],
+      ]) {
+        const value = within(dialog).getByText(label!).nextElementSibling;
+        expect(value).toHaveTextContent(
+          stamp ? new Date(stamp).toLocaleString() : "Not recorded",
+        );
+      }
+      await user.click(
+        within(dialog).getByRole("button", { name: "Close source" }),
+      );
+      await user.click(opener);
+      const reopened = await screen.findByRole("dialog", {
+        name: "Original source",
+      });
+      expect(reopened.querySelector(".source-date")).toHaveTextContent(heading);
+      expect(reopened).toHaveTextContent("The ticket snapshot reports Done.");
+    },
+  );
+
+  it("lets the grantor revoke the exact accepted authority after confirmation", async () => {
+    let grant: (typeof fixtureDelegations)[number] = {
+      ...fixtureDelegations[0],
+      status: "accepted",
+      allowed_actions: ["revoke"],
+    };
+    const writes: Record<string, unknown>[] = [];
+    installApi((path, method, init) => {
+      if (path === "/api/delegations" && method === "GET")
+        return json(200, { items: [grant] });
+      if (
+        path === `/api/delegations/${grant.delegation_id}/revoke` &&
+        method === "POST"
+      ) {
+        const body = JSON.parse(String(init?.body));
+        expect(body.expected_version).toBe(grant.version);
+        writes.push(body);
+        grant = {
+          ...grant,
+          status: "revoked",
+          version: grant.version + 1,
+          allowed_actions: [],
+        };
+        return json(200, grant);
+      }
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open Atlas is live for enterprise customers",
+      }),
+    );
+    await user.click(screen.getByText("Goal record & sources"));
+    await user.click(
+      screen.getByRole("button", { name: "Authority for this goal" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Revoke" }));
+    expect(screen.getByText("Revoke this delegated authority?")).toBeVisible();
+    expect(writes).toHaveLength(0);
+    await user.click(screen.getByRole("button", { name: "Confirm revoke" }));
+    expect(await screen.findByText("revoked")).toBeVisible();
+    expect(writes).toHaveLength(1);
+    expect(
+      screen.queryByRole("button", { name: "Revoke" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps a unified contribution receipt through assessment invalidation and later recovery", async () => {
+    const focus = fixtureFocus("atlas");
+    let submitted: Record<string, unknown> | undefined;
+    let refreshState = "pending" as "pending" | "running" | "failed";
+    let completed = false;
+    installApi((path, method, init) => {
+      if (path.endsWith("/focus"))
+        return json(200, {
+          ...focus,
+          gap: {
+            ...focus.gap,
+            assessment_id: completed
+              ? "new-assessment"
+              : submitted
+                ? null
+                : focus.gap.assessment_id,
+            freshness: submitted && !completed ? "unavailable" : "current",
+            refresh_state: submitted && !completed ? refreshState : "idle",
+            inquiry_admission: { status: "none", questions: [] },
+            supporting_questions: [],
+          },
+        });
+      if (path === "/api/ask" && method === "POST") {
+        submitted = JSON.parse(String(init?.body));
+        return json(200, {
+          conversation_id: "unified-report",
+          query: submitted!.question,
+          mode: "quick_answer",
+          goal_id: "atlas",
+          outcome: "answered",
+          answer: "The earlier interpretation must be checked.",
+          segments: [],
+          message_receipt: {
+            report: {
+              kind: "update",
+              status: "saved_for_processing",
+              evidence_id: "original-update",
+            },
+          },
+        });
+      }
+      return defaultRoute(path, method, init);
+    });
+    window.history.replaceState({}, "", "/?view=company&goal=atlas");
+    useUI.setState({
+      section: "goals",
+      homeFilter: "all",
+      selectedGoalId: "atlas",
+      inspectorOpen: true,
+    });
+    renderApp();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Read assessment detail|Ask a follow-up/,
+      }),
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Follow up about this goal" }),
+      "The team has a dated update.{Enter}",
+    );
+    await screen.findByRole("button", { name: "Read your saved report ↗" });
+    expect(submitted).toMatchObject({
+      message_text: "The team has a dated update.",
+      goal_version_id: focus.goal.version_id,
+      mode: "auto",
+    });
+    expect(
+      screen.queryByText("The earlier interpretation must be checked."),
+    ).not.toBeInTheDocument();
+    await screen.findByText(/A new assessment is queued/);
+    for (const [stage, message, sequence] of [
+      ["running", "The assessment is being updated", 1],
+      ["failed", "The latest assessment could not finish", 2],
+      ["pending", "A new assessment is queued", 3],
+    ] as const) {
+      refreshState = stage;
+      act(() => EventSourceStub.instances.at(-1)!.emit("invalidate", sequence));
+      await screen.findByText(new RegExp(message));
+      expect(
+        screen.getByRole("button", { name: "Read your saved report ↗" }),
+      ).toBeVisible();
+    }
+    completed = true;
+    act(() => EventSourceStub.instances.at(-1)!.emit("invalidate", 4));
+    expect(
+      await screen.findByText("The earlier interpretation must be checked."),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Read your saved report ↗" }),
+    ).toBeVisible();
+  });
+
+  it("keeps a failed focus hidden until its explicit retry succeeds", async () => {
+    let reads = 0;
+    let release!: (response: Response) => void;
+    installApi((path, method, init) => {
+      if (!path.endsWith("/focus")) return defaultRoute(path, method, init);
+      if (++reads === 1) return json(500, { error: "unavailable" });
+      return new Promise<Response>((resolve) => {
+        release = resolve;
+      });
+    });
+    renderApp();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open Atlas is live for enterprise customers",
+      }),
+    );
+    await screen.findByText("The saved assessment couldn’t be loaded");
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByText("Opening the latest assessment…");
+    expect(document.querySelector(".brief-answer")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /Follow up on/ }),
+    ).not.toBeInTheDocument();
+    await act(async () => release(json(200, fixtureFocus("atlas"))));
+    expect(
+      await screen.findByRole("region", { name: "Where things stand" }),
+    ).toHaveTextContent("Legal approval and rollback verification remain.");
+    expect(
+      screen.queryByText("The saved assessment couldn’t be loaded"),
+    ).not.toBeInTheDocument();
+  });
+  it("loads company updates when requested from a populated personal home", async () => {
+    useUI.setState({ section: "home" });
+    const focused = fixtureFocus("atlas");
+    const fetch = installApi((path, method, init) =>
+      path === "/api/company/personal-goals"
+        ? json(200, {
+            configured: true,
+            view: null,
+            core: {
+              person_name: "Founder",
+              publication_sequence: 1,
+              coverage: "Recorded links only.",
+              graph: { relations: [], routes: [] },
+              items: [
+                {
+                  goal: focused.goal,
+                  gap: focused.gap,
+                  latest_next: null,
+                  relevance: [
+                    {
+                      kind: "owner",
+                      related_goal_id: null,
+                      relation_type: null,
+                      rationale: null,
+                    },
+                  ],
+                },
+              ],
+            },
+          })
+        : defaultRoute(path, method, init),
+    );
+    renderApp();
+    await screen.findByRole("article", {
+      name: "Atlas is live for enterprise customers",
+    });
+    expect(
+      fetch.mock.calls.some(([path]) =>
+        String(path).startsWith("/api/company/cards"),
+      ),
+    ).toBe(false);
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Company updates" }));
+    await screen.findAllByRole("button", { name: "Open goal →" });
+    expect(
+      fetch.mock.calls.some(([path]) =>
+        String(path).startsWith("/api/company/cards"),
+      ),
+    ).toBe(true);
+  });
+  it("retains a deep-linked goal when returning to a catalog that has not reached it yet", async () => {
+    window.history.replaceState(
+      {},
+      "",
+      "/?view=company&filter=assessed&goal=atlas",
+    );
+    useUI.setState({
+      section: "goals",
+      selectedGoalId: "atlas",
+      inspectorOpen: true,
+    });
+    let pages = 0;
+    installApi((path, method, init) => {
+      if (path !== "/api/company/cards")
+        return defaultRoute(path, method, init);
+      if (++pages === 1)
+        return json(200, {
+          ...fixtureCompany,
+          goal_index: {
+            goals: fixtureCompany.goal_index.goals.filter(
+              (goal) => goal.goal_id !== "atlas",
+            ),
+            next_cursor: "next",
+          },
+        });
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () =>
+          reject(init.signal!.reason),
+        );
+      });
+    });
+    const { client, unmount } = renderApp();
+    await screen.findByRole("heading", {
+      name: "Your part",
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Back to company goals" }));
+    const recent = await screen.findByRole("button", {
+      name: "Atlas is live for enterprise customers →",
+    });
+    await userEvent.setup().click(recent);
+    expect(
+      await screen.findByRole("heading", {
+        name: "Your part",
+      }),
+    ).toBeVisible();
+    unmount();
+    client.clear();
+  });
+
+  it("opens goal evidence without requesting object-wide State history", async () => {
+    const fetch = installApi(defaultRoute);
+    const user = userEvent.setup();
+    renderApp();
+    await user.type(
+      await screen.findByRole("textbox", { name: "Search Goals" }),
+      "Atlas",
+    );
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open Atlas is live for enterprise customers",
+      }),
+    );
+    await screen.findByRole("region", { name: "Where things stand" });
+    await user.click(screen.getByText("Goal record & sources"));
+    const focusCalls = fetch.mock.calls
+      .map(([path]) => String(path))
+      .filter((path) => path.includes("/focus"));
+    expect(focusCalls.length).toBeGreaterThan(0);
+    expect(
+      focusCalls.every((path) => path.endsWith("/focus?context=brief")),
+    ).toBe(true);
+    expect(
+      screen.queryByText("Inspect broader company records"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps missing personal priorities explicit and reads company context on request", async () => {
+    useUI.setState({ section: "home" });
+    const fetch = installApi((path, method, init) =>
+      path === "/api/company/personal-goals"
+        ? json(200, {
+            configured: true,
+            person_id: "person-founder",
+            view: null,
+          })
+        : defaultRoute(path, method, init),
+    );
+    renderApp();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Needs your input",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("What would you like to move forward?"),
+    ).toBeVisible();
+    expect(
+      fetch.mock.calls.some(([path]) =>
+        String(path).startsWith("/api/company/cards"),
+      ),
+    ).toBe(false);
+    const user = userEvent.setup();
+    await user.click(screen.getByText("About your requests", { exact: true }));
+    expect(
+      screen.getByText(
+        /Your personal goal connections haven’t been established yet/,
+      ),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Company goals" }));
+    expect(
+      await screen.findByRole("button", {
+        name: "Open Atlas is live for enterprise customers",
+      }),
+    ).toBeVisible();
+    expect(useUI.getState().section).toBe("goals");
+  });
+  beforeEach(() => {
+    EventSourceStub.instances = [];
+    window.history.replaceState({}, "", "/");
+    useUI.setState({
+      section: "goals",
+      selectedGoalId: undefined,
+      inspectorOpen: false,
+      askOpen: false,
+      selectedDecisionId: undefined,
+      utility: undefined,
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("handles denied login and then opens an empty authorized company", async () => {
+    let authenticated = false;
+    installApi((path, method, init) => {
+      if (path === "/api/session" && method === "GET")
+        return authenticated
+          ? json(200, { authenticated: true, csrf_token: "csrf" })
+          : json(401, { error: "authentication_required" });
+      if (path === "/api/session" && method === "POST") {
+        const accepted =
+          new Headers(init?.headers).get("Authorization") === "Bearer correct";
+        authenticated = accepted;
+        return accepted
+          ? json(201, { authenticated: true, csrf_token: "csrf" })
+          : json(401, { error: "authentication_required" });
+      }
+      if (path === "/api/company/cards")
+        return json(200, {
+          ...fixtureCompany,
+          goal_index: { goals: [], next_cursor: null },
+          review_queue: { items: [], next_cursor: null },
+          graph: { relations: [], routes: [] },
+          attention: [],
+          material_changes: [],
+          capabilities: [],
+        });
+      if (path === "/api/waiting-on-you") return json(200, { items: [] });
+      if (path === "/api/scenarios") return json(200, []);
+      if (path === "/api/delegations") return json(200, { items: [] });
+      return json(404, { error: "not_found" });
+    });
+    const user = userEvent.setup();
+    renderApp();
+
+    const secret = await screen.findByLabelText("Operator access secret");
+    await user.type(secret, "wrong");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(
+      await screen.findByText("The access secret was not accepted."),
+    ).toBeVisible();
+    await user.clear(secret);
+    await user.type(secret, "correct");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(
+      await screen.findByText(
+        "No Goals are visible yet. Add or authorize a Goal to begin.",
+      ),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(
+      screen.getByRole("button", { name: "Decisions, 0 requests" }),
+    );
+    expect(
+      within(
+        screen.getByRole("region", { name: "Decisions requested from you" }),
+      ).getByText("No decisions are recorded as waiting on you."),
+    ).toBeVisible();
+  });
+
+  it("distinguishes session-service failure from a bad access secret and retries", async () => {
+    let sessionCalls = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/session" && method === "GET") {
+        sessionCalls += 1;
+        return sessionCalls === 1
+          ? json(503, { error: "session_unavailable" })
+          : json(200, { authenticated: true, csrf_token: "csrf" });
+      }
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+
+    expect(
+      await screen.findByText("Fyralis is temporarily unavailable"),
+    ).toBeVisible();
+    expect(
+      screen.queryByLabelText("Operator access secret"),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(
+      await screen.findByRole("heading", { name: "Company goals" }),
+    ).toBeVisible();
+  });
+
+  it.each([403, 503])(
+    "keeps searched goals while reading, withdraws them on %s and recovers by explicit retry",
+    async (status) => {
+      let companyCalls = 0;
+      let release: ((response: Response) => void) | undefined;
+      installApi((path, method, init) => {
+        if (path === "/api/company/cards" && ++companyCalls === 2)
+          return new Promise<Response>((resolve) => {
+            release = resolve;
+          });
+        return defaultRoute(path, method, init);
+      });
+      const user = userEvent.setup();
+      renderApp();
+      await screen.findByRole("button", {
+        name: "Open Atlas is live for enterprise customers",
+      });
+      await user.type(screen.getByLabelText("Search Goals"), "Atlas");
+      await waitFor(() => expect(release).toBeDefined());
+      expect(
+        screen.getByRole("button", {
+          name: "Open Atlas is live for enterprise customers",
+        }),
+      ).toBeVisible();
+      expect(screen.getByText(/Checking for updates/)).toBeVisible();
+      await act(async () => release!(json(status, { error: "unavailable" })));
+      await screen.findByText(/Your Goals could not be loaded/);
+      expect(
+        screen.queryByRole("button", {
+          name: "Open Atlas is live for enterprise customers",
+        }),
+      ).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Retry" }));
+      expect(
+        await screen.findByRole("button", {
+          name: "Open Atlas is live for enterprise customers",
+        }),
+      ).toBeVisible();
+      expect(screen.getByLabelText("Search Goals")).toHaveValue("Atlas");
+    },
+  );
+
+  it("recovers from company failure and reads decisions through Home", async () => {
+    let companyCalls = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/company/cards" && companyCalls++ === 0)
+        return json(503, { error: "goal_read_unavailable" });
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(await screen.findByRole("button", { name: "Retry" }));
+    expect(
+      await screen.findByRole("button", {
+        name: "Open Atlas is live for enterprise customers",
+      }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(
+      screen.getByRole("button", { name: "Decisions, 1 request" }),
+    );
+    expect(
+      screen.getByRole("region", { name: "Decisions requested from you" }),
+    ).toBeVisible();
+  });
+
+  it("refreshes server projections when the authenticated event stream invalidates them", async () => {
+    let companyCalls = 0;
+    let waitingCalls = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/company/cards") companyCalls += 1;
+      if (path === "/api/waiting-on-you") waitingCalls += 1;
+      return defaultRoute(path, method, init);
+    });
+    renderApp();
+
+    await screen.findByRole("heading", { name: "Company goals" });
+    await waitFor(() => expect(EventSourceStub.instances).toHaveLength(1));
+    expect(EventSourceStub.instances[0].url).toBe("/api/events");
+    expect(EventSourceStub.instances[0].options).toEqual({
+      withCredentials: true,
+    });
+    EventSourceStub.instances[0].emit("invalidate", 10);
+    EventSourceStub.instances[0].emit("invalidate", 11);
+
+    await waitFor(() => {
+      expect(companyCalls).toBeGreaterThanOrEqual(2);
+      expect(waitingCalls).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  it("labels focus and outcome failures instead of claiming there is no Gap", async () => {
+    installApi((path, method, init) => {
+      if (path.endsWith("/focus"))
+        return json(503, { error: "goal_read_unavailable" });
+      if (path.endsWith("/expectations"))
+        return json(503, { error: "outcome_unavailable" });
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Open Atlas is live for enterprise customers/i,
+      }),
+    );
+    expect(
+      await screen.findByText(/The saved assessment couldn’t be loaded/),
+    ).toBeVisible();
+    await user.click(screen.getByText("Goal record & sources"));
+    expect(
+      screen.getByText("Action outcomes could not be read."),
+    ).toBeVisible();
+    expect(
+      screen.queryByText("No current assessed Gap."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders every backend-supported Goal presentation condition", async () => {
+    const conditionGoals = [
+      {
+        ...fixtureCompany.goal_index.goals[0],
+        goal_id: "healthy",
+        desired_state: "Healthy Goal",
+        presentation_condition: "healthy" as const,
+      },
+      {
+        ...fixtureCompany.goal_index.goals[0],
+        goal_id: "achieved",
+        desired_state: "Achieved Goal",
+        status: "closed",
+        close_reason: "achieved",
+        presentation_condition: "achieved" as const,
+      },
+      {
+        ...fixtureCompany.goal_index.goals[0],
+        goal_id: "unknown",
+        desired_state: "Unknown Goal",
+        presentation_condition: "unknown" as const,
+      },
+    ];
+    installApi((path, method, init) => {
+      if (path === "/api/company/cards")
+        return json(200, {
+          ...fixtureCompany,
+          goal_index: { goals: conditionGoals, next_cursor: null },
+          review_queue: { items: [], next_cursor: null },
+          graph: { relations: [], routes: [] },
+        });
+      return defaultRoute(path, method, init);
+    });
+    renderApp();
+
+    expect(
+      await screen.findByRole("button", { name: "Open Healthy Goal" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Open Achieved Goal" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Open Unknown Goal" }),
+    ).toBeVisible();
+  });
+
+  it("renders open, settled, and cancelled outcome contracts", async () => {
+    installApi((path, method, init) => {
+      if (path.endsWith("/expectations"))
+        return json(200, {
+          items: ["open", "settled", "cancelled"].map((status, index) => ({
+            expectation: {
+              expectation_id: `outcome-${status}`,
+              accepted_at: "2026-09-18T08:00:00Z",
+              context: {
+                chosen_next: "Ship Atlas",
+                immediate_effect: `${status} outcome`,
+                expectation: {
+                  parent_effect: "Customer adoption improves",
+                  observation_basis: "Measure customer adoption",
+                  evaluation_horizon: "After October 1",
+                },
+              },
+            },
+            status,
+            latest_assessment:
+              index === 0
+                ? null
+                : {
+                    assessment_id: `assessment-${index}`,
+                    status: "completed",
+                    freshness: "current",
+                    answer: {
+                      goal_outcome: {
+                        execution_outcome: "completed",
+                        execution_summary: "The action was performed.",
+                        immediate_effect: {
+                          status: "supported",
+                          summary: "The immediate change was observed.",
+                        },
+                        parent_effect: {
+                          status: "not_supported",
+                          summary: "Customer adoption stayed flat.",
+                        },
+                        observation_sufficiency:
+                          "Comparable measurement is available.",
+                        concurrent_changes: "No concurrent changes recorded.",
+                        disposition: "settle",
+                        disposition_reason: "Effect assessed.",
+                      },
+                    },
+                  },
+          })),
+        });
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Open Atlas is live for enterprise customers/i,
+      }),
+    );
+
+    expect(
+      await screen.findByText("The effect has not been assessed yet."),
+    ).toBeVisible();
+    expect(screen.getAllByText("Benefit not established")).toHaveLength(2);
+    expect(screen.getAllByText("Customer adoption stayed flat.")).toHaveLength(
+      2,
+    );
+  });
+
+  it("explains a grounded Ask refusal without losing the question", async () => {
+    installApi((path, method, init) => {
+      if (path === "/api/ask" && method === "POST")
+        return json(422, { error: "answer_unavailable" });
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      (
+        await screen.findAllByRole("button", {
+          name: /Ask about your company/i,
+        })
+      )[0],
+    );
+    const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
+    await user.type(input, "What changed?");
+    await user.keyboard("{Enter}");
+
+    expect(
+      await screen.findByText(
+        "Fyralis couldn’t finish this reply. Your writing is still here; you can try sending it again.",
+      ),
+    ).toBeVisible();
+    expect(input).toHaveValue("What changed?");
+  });
+
+  it("keeps source retry and parent-decision focus when the original source control disappears", async () => {
+    let decisionFails = false;
+    let sourceReads = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/decisions/atlas-route" && decisionFails)
+        return json(503, { error: "unavailable" });
+      if (path === "/api/evidence/atlas-legal-review") {
+        if (++sourceReads === 2) return json(503, { error: "unavailable" });
+        return json(200, fixtureEvidence["atlas-legal-review"]);
+      }
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    const { client } = renderApp();
+    const atlas = await screen.findByRole("article", {
+      name: "Atlas is live for enterprise customers",
+    });
+    await user.click(within(atlas).getByText("More for this goal"));
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Your decision · Choose Atlas certification route/,
+      }),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Decision source 1 ↗" }),
+    );
+    const drawer = screen.getByRole("dialog", { name: "Original source" });
+    await waitFor(() =>
+      expect(drawer.querySelector(".source-content")).toHaveTextContent(
+        fixtureEvidence["atlas-legal-review"].content,
+      ),
+    );
+    await act(async () => {
+      await client.refetchQueries({
+        queryKey: ["evidence", "atlas-legal-review"],
+      });
+    });
+    expect(
+      await within(drawer).findByText("This source could not be loaded."),
+    ).toBeVisible();
+    expect(
+      within(drawer).queryByText(fixtureEvidence["atlas-legal-review"].content),
+    ).not.toBeInTheDocument();
+    await user.click(within(drawer).getByRole("button", { name: "Try again" }));
+    await waitFor(() =>
+      expect(drawer.querySelector(".source-content")).toHaveTextContent(
+        fixtureEvidence["atlas-legal-review"].content,
+      ),
+    );
+    await waitFor(() => expect(drawer).toHaveFocus());
+    decisionFails = true;
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["decision", "atlas-route"] });
+    });
+    await user.click(
+      within(drawer).getByRole("button", { name: "Close source" }),
+    );
+    const decisionPanel = screen.getByRole("dialog", {
+      name: "Decision workspace",
+    });
+    await waitFor(() => expect(decisionPanel).toHaveFocus());
+    decisionFails = false;
+    await user.click(
+      within(decisionPanel).getByRole("button", { name: "Try again" }),
+    );
+    await within(decisionPanel).findByRole("button", {
+      name: "Decision source 1 ↗",
+    });
+    await waitFor(() => expect(decisionPanel).toHaveFocus());
+  });
+
+  it("recovers a stale decision version and records an explicitly corrected choice", async () => {
+    let version = 1;
+    let attempts = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/decisions/atlas-route" && method === "GET")
+        return json(200, { ...fixtureDecision, version });
+      if (path.endsWith("/commit") && method === "POST") {
+        if (++attempts === 1) {
+          version = 2;
+          return json(409, { error: "decision_conflict" });
+        }
+        const body = JSON.parse(String(init?.body));
+        expect(body.expected_version).toBe(2);
+        expect(body.chosen_option_id).toBe("certify");
+        return json(200, {
+          ...fixtureDecision,
+          version: 3,
+          status: "committed",
+          chosen_option_id: "certify",
+        });
+      }
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+    const atlas = await screen.findByRole("article", {
+      name: "Atlas is live for enterprise customers",
+    });
+    await user.click(within(atlas).getByText("More for this goal"));
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Your decision · Choose Atlas certification route/,
+      }),
+    );
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Request a formal launch exception review/i,
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Confirm choice" }));
+    expect(
+      await screen.findByText(
+        "The decision changed. Refresh its options before choosing again.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Confirm choice" }),
+    ).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Refresh decision" }));
+    await waitFor(() =>
+      expect(screen.queryByText("Record this choice?")).not.toBeInTheDocument(),
+    );
+    const corrected = await screen.findByRole("button", {
+      name: /Wait for full certification/,
+    });
+    await user.click(corrected);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(corrected).toHaveFocus());
+    await user.click(corrected);
+    await user.click(screen.getByRole("button", { name: "Confirm choice" }));
+    expect(
+      await screen.findByRole("status", { name: "Decision recorded" }),
+    ).toHaveTextContent("Wait for full certification.");
+    expect(attempts).toBe(2);
+  });
+
+  it("reports a failed pin beside the control and preserves other attention on successful retry", async () => {
+    let pinned = true;
+    let attempts = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/company/cards")
+        return json(200, {
+          ...fixtureCompany,
+          attention: [
+            ...fixtureCompany.attention,
+            ...(pinned
+              ? [
+                  {
+                    goal_id: "atlas",
+                    source: "pinned",
+                    reason: "Pinned by you.",
+                  },
+                ]
+              : []),
+          ],
+        });
+      if (path.endsWith("/home-preference")) {
+        if (++attempts === 1) return json(503, { error: "unavailable" });
+        const body = JSON.parse(String(init?.body));
+        pinned = body.pinned;
+        return json(200, { goal_id: "atlas", pinned });
+      }
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    const { client } = renderApp();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open Atlas is live for enterprise customers",
+      }),
+    );
+    await user.click(screen.getByText("Goal options"));
+    await user.click(await screen.findByRole("button", { name: "Unpin goal" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The pin could not be saved",
+    );
+    await user.click(screen.getByRole("button", { name: "Unpin goal" }));
+    expect(await screen.findByText("Pin removed.")).toBeVisible();
+    expect(
+      client
+        .getQueryData<{ pages: (typeof fixtureCompany)[] }>([
+          "company",
+          "",
+          false,
+        ])
+        ?.pages[0].attention.filter((item) => item.source === "fyralis"),
+    ).toEqual(fixtureCompany.attention);
+  });
+
+  it("shows query and mutation failures in scenario, delegation, and notification workspaces", async () => {
+    installApi((path, method, init) => {
+      if (path === "/api/scenarios")
+        return method === "GET"
+          ? json(503, { error: "scenario_unavailable" })
+          : defaultRoute(path, method, init);
+      if (path === "/api/delegations")
+        return json(503, { error: "delegation_unavailable" });
+      if (path.startsWith("/api/notifications/") && method === "POST")
+        return json(409, { error: "invalid_goal_read" });
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(
+      await screen.findByRole("button", {
+        name: /Open Atlas is live for enterprise customers/i,
+      }),
+    );
+    await user.click(await screen.findByText("Goal record & sources"));
+    await user.click(
+      screen.getByRole("button", { name: "Routes for this goal" }),
+    );
+    expect(
+      await screen.findByText("Route scenarios are temporarily unavailable."),
+    ).toBeVisible();
+    await user.click(screen.getByLabelText("Close scenarios workspace"));
+    await user.click(
+      screen.getByRole("button", { name: "Authority for this goal" }),
+    );
+    expect(
+      await screen.findByText(
+        "Delegated authority is temporarily unavailable.",
+      ),
+    ).toBeVisible();
+    await user.click(screen.getByLabelText("Close delegations workspace"));
+    await user.click(screen.getByRole("button", { name: /Company updates/ }));
+    await user.click(
+      await screen.findByRole("button", { name: "Mark latest read" }),
+    );
+    expect(
+      await screen.findByText("The read status could not be saved. Try again."),
+    ).toBeVisible();
+  });
+
+  it("returns to login when an established browser session expires", async () => {
+    let sessionChecks = 0;
+    installApi((path, method, init) => {
+      if (path === "/api/session" && method === "GET") {
+        sessionChecks += 1;
+        return sessionChecks === 1
+          ? json(200, { authenticated: true, csrf_token: "csrf" })
+          : json(401, { error: "authentication_required" });
+      }
+      if (path === "/api/company/cards")
+        return json(401, { error: "authentication_required" });
+      return defaultRoute(path, method, init);
+    });
+    renderApp();
+
+    expect(
+      await screen.findByLabelText("Operator access secret"),
+    ).toBeVisible();
+    expect(sessionChecks).toBeGreaterThanOrEqual(2);
+  });
+
+  it("signs out through the protected session route and returns to login", async () => {
+    let authenticated = true;
+    const fetch = installApi((path, method, init) => {
+      if (path === "/api/session" && method === "GET")
+        return authenticated
+          ? json(200, { authenticated: true, csrf_token: "csrf" })
+          : json(401, { error: "authentication_required" });
+      if (path === "/api/session" && method === "DELETE") {
+        authenticated = false;
+        return json(200, { authenticated: false });
+      }
+      return defaultRoute(path, method, init);
+    });
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(
+      await screen.findByText("Account", { selector: ".account-label" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(
+      await screen.findByLabelText("Operator access secret"),
+    ).toBeVisible();
+    const logoutCall = fetch.mock.calls.find(
+      ([input, init]) =>
+        String(input) === "/api/session" && init?.method === "DELETE",
+    );
+    expect(new Headers(logoutCall?.[1]?.headers).get("X-Fyralis-CSRF")).toBe(
+      "csrf",
+    );
+  });
+
+  it("opens Ask from the keyboard and closes the active surface with Escape", async () => {
+    installApi();
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByRole("heading", { name: "Company goals" });
+
+    await user.keyboard("{Meta>}k{/Meta}");
+    expect(screen.getByRole("dialog", { name: "Ask Fyralis" })).toBeVisible();
+    await user.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Ask Fyralis" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+});

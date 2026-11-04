@@ -27,7 +27,7 @@ from fyralis.ingestion import (
 from .trial_files import TrialCaptureAuthorityV1, TrialCaptureManifestV1
 
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-TrialSpoolSourceTypeV1 = Literal["slack", "notion"]
+TrialSpoolSourceTypeV1 = Literal["slack", "notion", "fireflies", "web"]
 
 
 class TrialSpoolError(Exception):
@@ -134,8 +134,10 @@ def _file_digest(path: Path) -> str:
 
 class TrialObservationSpool:
     def __init__(self, root: Path, capture_manifest: TrialCaptureManifestV1) -> None:
-        if capture_manifest.source_type not in {"slack", "notion"}:
-            raise TrialSpoolError("trial observation spool supports only Slack and Notion")
+        if capture_manifest.source_type not in {"slack", "notion", "fireflies", "web"}:
+            raise TrialSpoolError(
+                "trial observation spool supports only Slack, Notion, Fireflies and Web"
+            )
         if root.is_symlink():
             raise TrialSpoolError("trial spool root cannot be a symlink")
         self._root = root.resolve()

@@ -1,0 +1,28 @@
+{
+  "config": {
+    "assimilation_batch_size": 20,
+    "bootstrap_max_characters": 100000,
+    "canary_quality": null,
+    "continue_after_semantic_failure": false,
+    "enforce_quality_stops": true,
+    "live_model_enabled": true,
+    "max_search_rounds": 3,
+    "max_semantic_repairs": 4,
+    "model_version": "gpt-5.6-sol",
+    "physical_call_limit": 119,
+    "provider_id": "rook-downstream-v1",
+    "provider_timeout_seconds": 300.0,
+    "reasoning_effort": "medium",
+    "resolver_version": "companyyear-exact-v1",
+    "search_before_finalization": true,
+    "search_max_characters": 100000,
+    "search_max_results": 100,
+    "version": 9,
+    "worker_limit": 100
+  },
+  "database": "fyralis_rook_related221_c46cc323c8",
+  "embedding_cap": 355,
+  "runtime_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+  "selected_records": 238,
+  "through": null
+}

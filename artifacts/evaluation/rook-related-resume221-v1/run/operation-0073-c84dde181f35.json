@@ -1,0 +1,178 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "41ff91e319d61cafcef44524d15988b1fe8422efbb19c599ba067bcf6d84444e",
+    "corpus_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 26,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 42
+    },
+    "database_identity": "3aca26caf2d2fcf703b42dfc4fc2cbace2175b9e86137d37f916a7e55c9767b3",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 239,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-31T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-31T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-31T23:59:59Z",
+      "principal_compartments": [],
+      "question": "What is the state of Loom research versus its use in the customer pilot?",
+      "question_id": "Q041",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "What is the state of Loom research versus its use in the customer pilot?",
+      "question_run_id": "live-0dbec93b9e9c-Q041",
+      "rendered_text": "Loom remains research: its latest results support continued investigation, not enablement, and the realistic Juniper customer-tail behavior is still unresolved. In the customer pilot, Loom/adaptive execution was not used; fixed scheduling remained selected, the single-region mirrored feed remained enabled, and Juniper accepted that agreed shadow-pilot scope on August 28. [Evidence ev_8e4029cac008d257d5e9191528cbfab3] [Evidence ev_227a54e6385c8af650864efea33a2bd2] [Evidence ev_1b103a8387b67cf9ca2542dffe40c6bb]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Jonah Reed",
+        "Hana Park",
+        "Farah Qureshi",
+        "Harbor: Juniper shadow pilot, working agreement",
+        "Alex Morgan",
+        "Relay",
+        "People / who to ask",
+        "Lens",
+        "Quarry",
+        "Camille Dubois",
+        "Victor Allen",
+        "Zoe Hart",
+        "Oscar Diaz",
+        "Tomas Silva",
+        "Sara Kim",
+        "Bea Collins",
+        "Leo Martins",
+        "Priya Nair",
+        "Ilya Sokolov",
+        "Morgan Bell",
+        "Harbor",
+        "Loom",
+        "Noah Williams",
+        "July allocation",
+        "Evan Brooks",
+        "Tidal Instruments",
+        "Mina Patel",
+        "Rook Systems",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Nikhil Rao",
+        "Grace Liu",
+        "Sofia Laurent",
+        "Anchor",
+        "Switching policy review",
+        "Ben Okafor",
+        "Mei Tan",
+        "Elena Markovic",
+        "Cedar",
+        "Alex Chen",
+        "September planning \u2014 proposals for discussion"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_8e4029cac008d257d5e9191528cbfab3",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_3246da6a3062ca8f2908c93f"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_227a54e6385c8af650864efea33a2bd2",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e57e9a0e6d2e1c9b39078b46"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e2500c769f211abcf4dc273f"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "Loom remains research: its latest results support continued investigation, not enablement, and the realistic Juniper customer-tail behavior is still unresolved. In the customer pilot, Loom/adaptive execution was not used; fixed scheduling remained selected, the single-region mirrored feed remained enabled, and Juniper accepted that agreed shadow-pilot scope on August 28."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "40d92583386a8b6bb447f58e724b323c926b58f7764130f96d6151bbeaeb1361",
+        "binding_cutoff_sequence": 996,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 238,
+        "frozen_at": "2026-09-01T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 1102,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q041",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

@@ -49,7 +49,7 @@ def test_lexical_baselines_are_always_present_and_vector_is_conditional() -> Non
 
 def test_hard_constraints_survive_every_relaxation_and_programs_are_bounded() -> None:
     programs = generate_programs(
-        _frame("What evidence changed for Atlas after 2026-08-01 according to the source?"),
+        _frame("What evidence changed for object:atlas after 2026-08-01 according to the source?"),
         vector_available=True,
     )
 

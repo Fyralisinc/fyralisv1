@@ -1,0 +1,249 @@
+/* One reading hierarchy across the existing founder surfaces. */
+.goal-filter-options {
+  position: relative;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.goal-filter-options > summary {
+  cursor: pointer;
+  padding: 0.6rem 0.8rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.goal-filter-options[open] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.goal-filter-options[open] {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 38rem;
+}
+.goal-filter-options[open] > summary {
+  width: 100%;
+}
+
+.brief-reassurance {
+  padding: 0.6rem 0;
+  background: transparent;
+  border: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.brief-secondary {
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  cursor: pointer;
+}
+.brief-draft > p {
+  margin-top: 0;
+}
+
+.ask-reading-context details > summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.updates-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--paper);
+}
+.updates-page .company-news-panel {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: none;
+  margin: 0 auto;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 2rem 1.5rem 4rem;
+  overflow: visible;
+}
+.updates-page .company-news-panel > .close {
+  top: 1.5rem;
+  right: 1.5rem;
+}
+.updates-page .feed-intro {
+  margin-bottom: 1rem;
+}
+.updates-page .feed-card {
+  padding: 1.2rem 1.4rem;
+}
+.updates-page .feed-card h3 {
+  font-family: inherit;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+.source-content {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.source-content p,
+.source-content li {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.source-content ul {
+  padding-left: 1.4rem;
+}
+.source-content h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-family: inherit;
+  font-size: 1rem;
+}
+.source-title {
+  font-weight: 600;
+  line-height: 1.55;
+}
+.source-exact {
+  margin: 1rem 0;
+  color: var(--muted);
+}
+.source-exact summary {
+  cursor: pointer;
+}
+.source-exact pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+}
+.draft-exact-text > summary {
+  cursor: pointer;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+}
+.account-menu {
+  position: relative;
+  font-size: 0.8rem;
+}
+.account-menu > summary {
+  cursor: pointer;
+  padding: 0.7rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.account-menu > div {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding: 0.8rem;
+  min-width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-dialog);
+  display: grid;
+  gap: 0.5rem;
+}
+.account-menu small {
+  padding: 0.3rem;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .goal-home-inner {
+    padding-top: 1.25rem;
+  }
+  .goal-overview-heading h1 {
+    font-size: 2rem;
+  }
+  .goal-overview-tools {
+    gap: 0.5rem;
+  }
+  .goal-browse-bar {
+    margin-top: 0.8rem;
+  }
+  .home-action-card {
+    padding: 1rem;
+  }
+  .home-action-card .home-card-check-summary {
+    display: none;
+  }
+  .home-focus-heading h1 {
+    font-size: 2rem;
+  }
+  .home-focus-heading {
+    margin-bottom: 1rem;
+  }
+  .home-overview {
+    margin-bottom: 1rem;
+  }
+  .home-goal-focus .brief-header h1 {
+    font-size: 1.85rem;
+    line-height: 1.25;
+  }
+  .brief-situation {
+    padding: 1rem;
+  }
+  .updates-page .company-news-panel {
+    padding: 1.25rem 0.9rem 3rem;
+  }
+  .updates-page .feed-card {
+    padding: 1rem;
+  }
+  .updates-page .company-news-panel > h2 {
+    font-size: 1.9rem;
+  }
+  .updates-page .feed-filters {
+    gap: 0.15rem;
+    margin-bottom: 1rem;
+  }
+  .updates-page .feed-filters button {
+    padding: 0.5rem 0.65rem;
+  }
+  .ask-inline {
+    padding: 1rem;
+  }
+  .ask-panel .ask-composer-hint {
+    font-size: 0.75rem;
+  }
+}
+
+.brief-answer {
+  white-space: pre-line;
+}
+.home-saved-assessment {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+}
+.home-saved-assessment span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+@media (max-width: 640px) {
+  .home-saved-assessment {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}
+
+.brief-recorded-work h4 {
+  margin: 1rem 0 0.6rem;
+  font-size: 0.9rem;
+}
+.authority-dates {
+  margin: 0.6rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.authority-dates summary {
+  cursor: pointer;
+}

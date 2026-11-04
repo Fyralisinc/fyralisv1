@@ -1,0 +1,767 @@
+{
+  "learning_run_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c",
+  "frontier_entries": [
+    {
+      "learning_sequence": 92,
+      "entry_id": "olste_4848109fb668cd03169bf817a32a1ab9",
+      "entry_version_id": "olstev_0c933236c73250357120a2f32e631078",
+      "object_id": "obj_4276928746a977687908820540cadb3b",
+      "object_name": "Quarry",
+      "dimension": "Who owns Quarry delivery in the July allocation?",
+      "statement": "Attributed report: The superseding July allocation says that changes were already effective July 16, that Mei Tan accepted Quarry's bounded QRY-32 task, and that Evan Brooks retains Quarry design and review responsibility. Mei Tan explicitly said the task did not cover Quarry's full cold-tier roadmap. The superseding allocation describes the July 2 page as stale and does not identify a current Quarry-wide delivery owner.",
+      "grounded_object_ids": [
+        "obj_4276928746a977687908820540cadb3b",
+        "obj_accc28712db596323c056f0e6ddebdb1",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_f343a632dd669456ef00430f7aa0a9b7"
+      ]
+    },
+    {
+      "learning_sequence": 93,
+      "entry_id": "olste_834fd727fb2d3260a26df83f24f8905f",
+      "entry_version_id": "olstev_0b488e3825b9f139a2022aa3985f4365",
+      "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "object_name": "Anchor",
+      "dimension": "Who owns and reviews Anchor work in the July allocation?",
+      "statement": "Attributed report: The superseding July allocation says Evan Brooks became Anchor delivery owner effective July 16 and owns delivery and acceptance coordination. Priya Nair remains an expert technical reviewer and was temporarily assigned to investigate the Loom/Anchor cancellation boundary with Luis Ortega through August 7; Luis Ortega handled callback-lifetime reproduction and Priya Nair authored the fence. Hana Park owns acceptance results, and Leo Martins's trace-capture assistance did not make Leo Martins the feature owner. The temporary investigation does not transfer Loom research ownership from Farah Qureshi or constitute an organizational change.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_27dace57f021bd681fa7d8fd35199f95",
+        "obj_82b1c7f6cf888f6e7022a9930a438c35",
+        "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_accc28712db596323c056f0e6ddebdb1",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e"
+      ]
+    },
+    {
+      "learning_sequence": 94,
+      "entry_id": "olste_d14a0301e3704b33cd7d0c9092d79ceb",
+      "entry_version_id": "olstev_6e95b6de6b65aa446906067731afbc04",
+      "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+      "object_name": "Alex Chen",
+      "dimension": "What August leave availability is reported for Alex Chen?",
+      "statement": "Attributed report: Camille Dubois reported that Alex Chen is scheduled for leave from August 10 through August 21, while Alex Morgan is working during those weeks, and asked that full names be used because Alex Morgan had received calendar invitations intended for Alex Chen. Mina Patel reported on July 17 that the leave dates remained August 10–21 with no immediate change to Harbor. The superseding July allocation again reports the August 10–21 leave and says coverage had not yet been assigned on that page as of July 28.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_468e328b6b8cdc1a4fc8f38642eded96",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_accc28712db596323c056f0e6ddebdb1",
+        "obj_d612828aac70aa0b02de523bb5527955",
+        "obj_f92036e385854c192e8b52a2b4ea354e"
+      ]
+    },
+    {
+      "learning_sequence": 95,
+      "entry_id": "olste_7f1b37a31b9125f148e40a7e84cbbe49",
+      "entry_version_id": "olstev_9930a8b64a9e3dce483f51626d3a913a",
+      "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+      "object_name": "Relay",
+      "dimension": "What is the validation status of Relay's pagination fix with Tidal Instruments?",
+      "statement": "Attributed report: Grace Liu reported that Tidal Instruments' initial validation attempt for Relay's pagination fix imported SDK version 0.8.2 and therefore did not test the patch. Alex Morgan and Bea Collins then supplied a pinned example and environment printout, and Grace Liu accepted the receiving-reviewer role. On July 16, Grace Liu reported that Tidal Instruments' pinned example exercised the pagination patch and passed; Tidal Instruments requested that the warning text mention virtual environments. On July 28, Bea Collins reported that the example yielded rows, printed the installed package version, and had been reviewed with Tidal Instruments' notebook open; Bea Collins retained the empty-page example immediately below it. On July 29, Alex Morgan reported that the pagination fix was released in Python SDK 0.8.3, with no server-rollout dependency, while Grace Liu was still confirming the published wheel.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 96,
+      "entry_id": "olste_feb533ef14abf706cf76fa4b8e5d29ae",
+      "entry_version_id": "olstev_a271a7136abfb09f9eed1d91a663276f",
+      "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "object_name": "Anchor",
+      "dimension": "What is the status of Anchor's ANC-41 restart acceptance?",
+      "statement": "Attributed report: Priya Nair supplied ANC-41's restart inputs and Hana Park accepted the handoff, but the resulting isolated restart work exposed a stale-epoch duplicate-output defect. That implementation work moved to ANC-44 and was completed when the fence patch merged on July 23. Recovery acceptance remained separate in ANC-46, owned by Hana Park, whose matrix requires 30 runs over the agreed capture and reset sequence, retention of failed output, zero duplicate rows, and advancement of the expected committed prefix. On July 27, an apparent failed reset case used a different sequence because Leo Martins's injector wrapper restarted the reader without clearing its cached offset; Hana Park retained the output and did not attribute that failure to the merged fence patch. After Leo Martins corrected the wrapper, Hana Park reported on July 29 that the corrected sequence had passed 12 runs with zero observed duplicate rows. Hana Park said the full 30-run matrix was still required before signing the agreed gate, so ANC-46 remained open and the 12-run result did not establish universal correctness.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_82b1c7f6cf888f6e7022a9930a438c35",
+        "obj_83c8632d2f2a75c1336a05204ede8c8f"
+      ]
+    },
+    {
+      "learning_sequence": 97,
+      "entry_id": "olste_2f53a28dd8d7c774920833aef3506eb4",
+      "entry_version_id": "olstev_3cede8e1b7754dfe4e4d5dd0f192f9bf",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What dependencies block Harbor's Juniper Fleet mirror-feed work?",
+      "statement": "Attributed report: Harbor's August 7 Juniper Fleet customer target is conditional on accepted recovery testing and a rollback drill. Anchor's stale-epoch implementation patch was merged, and after correction of Leo Martins's injector wrapper, Hana Park reported on July 29 that the prescribed sequence had passed 12 runs with zero observed duplicate rows. Hana Park still required the full 30-run matrix before signing the recovery gate, so ANC-46 remained open. The rollback drill remained blocked by accepted recovery and completed runbook instructions; Bea Collins reported on July 29 that the draft still omitted Grace Liu's customer-feed-switch step and was being corrected before the drill. Lens must also pin the customer capture and document the disclosed hot-key exclusion. These unresolved gates mean the customer feed was not authorized by the implementation merge, the July 24 internal preview, or the partial 12-run result.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_3a664cac897ef28180c1a23c563204fb",
+        "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+        "obj_82b1c7f6cf888f6e7022a9930a438c35",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e"
+      ]
+    },
+    {
+      "learning_sequence": 98,
+      "entry_id": "olste_b8d6ba7739eb4a56b864e4e2fafb71d7",
+      "entry_version_id": "olstev_707fe83b2c85892e8844dd30665ee3ab",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What rollback ownership is proposed for Harbor's Juniper Fleet pilot?",
+      "statement": "Attributed report: Tomas Silva accepted responsibility for executing Harbor's rollback. Grace Liu holds the Juniper Fleet customer-side feed switch, while Zoe Hart's administrative disable control is a separate last-resort action rather than the routine rollback step. The rollback drill remains a condition of the August 7 customer target. On July 29, Bea Collins reported that the runbook draft still omitted Grace Liu's feed-switch step and was being corrected before the drill; Tomas Silva reiterated that rolling back Rook Systems would not itself stop the customer's mirror from sending data. The recovery gate also remained open after 12 of the required 30 corrected-sequence runs passed.",
+      "grounded_object_ids": [
+        "obj_66305fd167044c512ef0feca3959f5ea",
+        "obj_70f40216bc9b92a48054261a6b986eaf",
+        "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e3e51b6cf53051167b936aaeaaf83005",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 99,
+      "entry_id": "olste_6a567efe2358acf49c2c8a0b71ce4d55",
+      "entry_version_id": "olstev_0b40626729d6582a80a4f6e86997e0a6",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What initial technical acceptance targets are reported for Harbor's Juniper Fleet pilot?",
+      "statement": "Attributed report: Harbor's initial technical targets were p99 latency below 250 ms on the agreed captured workload, result freshness below two seconds, and zero duplicate result rows in the agreed restart sequence. The revised agreement proposes that the hot-key query may be outside the 250-ms set only through a disclosed adjustment presented to Morgan Bell; no final customer agreement is reported. The stale-epoch implementation patch was merged and ANC-44 was closed. After correction of an injector-wrapper setup mismatch, Hana Park reported on July 29 that 12 prescribed-sequence runs passed with zero observed duplicate rows, while retaining the July 27 setup failure. ANC-46 nevertheless remained open because the agreed gate requires a full 30-run matrix and forward progress of the committed prefix. The partial result does not establish universal correctness or authorize the Juniper Fleet feed.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d"
+      ]
+    },
+    {
+      "learning_sequence": 101,
+      "entry_id": "olste_6a567efe2358acf49c2c8a0b71ce4d55",
+      "entry_version_id": "olstev_53f2206c4e07e12ddd3894edacbd3b0c",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What initial technical acceptance targets are reported for Harbor's Juniper Fleet pilot?",
+      "statement": "Attributed report: Harbor's initial technical targets were p99 latency below 250 ms on the agreed captured workload, result freshness below two seconds, and zero duplicate result rows in the agreed restart sequence. The revised agreement proposes that the hot-key query may be outside the 250-ms set only through a disclosed adjustment presented to Morgan Bell. Grace Liu reported on July 31 that Morgan Bell was open in principle to excluding JF-9 if it remained explicit and fixed scheduling was retained, but that Juniper Fleet had not accepted the adjustment and written scope would be sent the following Monday. Anchor's stale-epoch implementation patch was merged and ANC-44 was closed. After correction of an injector-wrapper setup mismatch, Hana Park reported on July 29 that 12 prescribed-sequence runs passed with zero observed duplicate rows while retaining the July 27 setup failure. On July 31, Hana Park said the runs so far showed nothing alarming but were not final and that the full restart report was due Monday. ANC-46 therefore remained open because the agreed gate requires a full 30-run matrix and advancement of the committed prefix; the partial results do not establish universal correctness or authorize the Juniper Fleet feed.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e"
+      ]
+    },
+    {
+      "learning_sequence": 102,
+      "entry_id": "olste_2f53a28dd8d7c774920833aef3506eb4",
+      "entry_version_id": "olstev_3c8b03fac7a7b532a53a1a6b28398ae5",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What dependencies block Harbor's Juniper Fleet mirror-feed work?",
+      "statement": "Attributed report: Harbor's August 7 Juniper Fleet customer target remains conditional on accepted recovery testing and a rollback drill. Anchor's stale-epoch implementation patch was merged, but Hana Park reported on July 31 that the restart runs were not final and that the full report was due Monday. Harbor rollback draft 4 now includes Grace Liu's customer-side feed-switch step, correcting the earlier omission, but Oscar Diaz's PAUSED-state witness is still needed; Tomas Silva said the drill could occur Wednesday only if the restart report passes and Grace Liu and Oscar Diaz are present. Lens pinned manifest jf-20260731-b with the corrected capture-gap note and disclosed hot-key workload, and Sara Kim received it before the performance run. Juniper Fleet's proposed JF-9 exclusion still lacks final acceptance. These unresolved recovery, drill, and customer-scope gates mean the customer feed is not yet authorized.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_3a664cac897ef28180c1a23c563204fb",
+        "obj_4f089f3399a1123530d1e77c04af6a4c",
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_70f40216bc9b92a48054261a6b986eaf",
+        "obj_74b20ef1099796d18aec1e03f9c96627",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e"
+      ]
+    },
+    {
+      "learning_sequence": 103,
+      "entry_id": "olste_b8d6ba7739eb4a56b864e4e2fafb71d7",
+      "entry_version_id": "olstev_0ebd362b63ca5734c6f7f9ab32f99b03",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What rollback ownership is proposed for Harbor's Juniper Fleet pilot?",
+      "statement": "Attributed report: Tomas Silva accepted responsibility for executing Harbor's Rook Systems rollback. Grace Liu holds the Juniper Fleet customer-side feed switch, while Zoe Hart's administrative disable control is a separate last-resort action. Harbor rollback draft 4 corrected an earlier omission by adding Grace Liu's feed-switch step and requires confirmation that the badge changes to PAUSED and isolated results stop advancing; Oscar Diaz's PAUSED-state witness is still needed. Tomas Silva reported that the drill could occur Wednesday only if Hana Park's restart report passes and Grace Liu and Oscar Diaz are present. Recovery acceptance remained incomplete as of July 31.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_4f089f3399a1123530d1e77c04af6a4c",
+        "obj_66305fd167044c512ef0feca3959f5ea",
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_70f40216bc9b92a48054261a6b986eaf",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e3e51b6cf53051167b936aaeaaf83005",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 104,
+      "entry_id": "olste_9c99d3090ff35b96f5a442cc912c369f",
+      "entry_version_id": "olstev_35f4318e38784c91ffde4eefd3296d92",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "Who coordinates Harbor's Juniper Fleet customer feed and enablement timing?",
+      "statement": "Attributed report: Grace Liu coordinates Harbor's Juniper Fleet customer enablement and holds the customer-side feed switch. Grace Liu is also responsible for obtaining Morgan Bell's explicit agreement to any disclosed JF-9 exclusion. On July 31, Grace Liu reported that Morgan Bell was open in principle if the exclusion remained explicit and fixed scheduling was retained, but Juniper Fleet had not accepted the adjustment; written scope was to be sent the following Monday.",
+      "grounded_object_ids": [
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 105,
+      "entry_id": "olste_b7c7b815b33890db4577e78715288ce7",
+      "entry_version_id": "olstev_a9312374bac09e47f9619cd503d987f1",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What Juniper Fleet query-scope discussion followed Harbor's JF-9 latency result?",
+      "statement": "Attributed report: Noah Williams reported that Harbor's JF-9 query remained above the original 250-ms target with Loom disabled and that any exclusion must be disclosed to Morgan Bell rather than silently removed from reporting. The revised agreement proposes allowing the hot-key query outside the 250-ms set while keeping it explicit in the report. Grace Liu reported on July 31 that Morgan Bell was open in principle to that exclusion if it remained explicit and fixed scheduling was retained, but that this was not Juniper Fleet's acceptance; written scope was to be sent the following Monday.",
+      "grounded_object_ids": [
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_ac33affba956ff6c6c138fea1166f46f",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 106,
+      "entry_id": "olste_feb533ef14abf706cf76fa4b8e5d29ae",
+      "entry_version_id": "olstev_acc4182791264c243806f3edbf0f83fb",
+      "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "object_name": "Anchor",
+      "dimension": "What is the status of Anchor's ANC-41 restart acceptance?",
+      "statement": "Attributed report: Priya Nair supplied ANC-41's restart inputs and Hana Park accepted the handoff, but the isolated restart work exposed a stale-epoch duplicate-output defect. The ANC-44 fence implementation merged on July 23, while recovery acceptance remained separate in Hana Park's ANC-46 matrix requiring 30 runs over the agreed capture and reset sequence, retained failed output, zero duplicate rows, and advancement of the expected committed prefix. A July 27 apparent failure used a different sequence because Leo Martins's injector wrapper failed to clear its cached offset; the output was retained and not attributed to the fence patch. After correction, Hana Park reported on July 29 that 12 prescribed-sequence runs passed with zero observed duplicate rows. On July 31, Hana Park said the runs so far showed nothing alarming but were not final and that the full restart report was due Monday. ANC-46 therefore remained open, and the partial results do not establish universal correctness.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_82b1c7f6cf888f6e7022a9930a438c35",
+        "obj_83c8632d2f2a75c1336a05204ede8c8f"
+      ]
+    },
+    {
+      "learning_sequence": 107,
+      "entry_id": "olste_b8d6ba7739eb4a56b864e4e2fafb71d7",
+      "entry_version_id": "olstev_addff495536c68f129845685ce07d235",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What rollback ownership is proposed for Harbor's Juniper Fleet pilot?",
+      "statement": "Attributed report: Tomas Silva accepted responsibility for executing Harbor's Rook Systems rollback. Grace Liu holds the Juniper Fleet customer-side feed switch, while Zoe Hart's administrative disable control is a separate last-resort action. The rollback drill requires Tomas Silva to perform the Rook Systems rollback, Grace Liu to pause the mirror feed, and Oscar Diaz to witness the badge transition; Tomas Silva reported that the drill would be rescheduled if Grace Liu could not attend because Tomas Silva does not have Juniper Fleet's feed switch. Hana Park's prescribed restart report was posted on August 3 with 30 of 30 runs showing zero observed duplicate rows in the tested sequence, satisfying the separate Anchor delivery gate, but the Harbor rollback drill itself remained outstanding.",
+      "grounded_object_ids": [
+        "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "obj_66305fd167044c512ef0feca3959f5ea",
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_70f40216bc9b92a48054261a6b986eaf",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e3e51b6cf53051167b936aaeaaf83005",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e"
+      ]
+    },
+    {
+      "learning_sequence": 109,
+      "entry_id": "olste_9c99d3090ff35b96f5a442cc912c369f",
+      "entry_version_id": "olstev_256a5f33c3e2ebb2629c55d868c51132",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "Who coordinates Harbor's Juniper Fleet customer feed and enablement timing?",
+      "statement": "Attributed report: Grace Liu coordinates Harbor's Juniper Fleet customer enablement and holds the customer-side feed switch. Grace Liu is also responsible for obtaining Morgan Bell's explicit agreement to any disclosed JF-9 exclusion. Morgan Bell was open in principle if the exclusion remained explicit and fixed scheduling was retained, but had not accepted the adjustment. On August 3, Grace Liu reported that the written scope was being sent to Morgan Bell and that enablement still required Juniper Fleet's response.",
+      "grounded_object_ids": [
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 139,
+      "entry_id": "olste_b011f163339f3e6af24350d4631de19e",
+      "entry_version_id": "olstev_b5c4dde7ab6015ce1539c2b112bd52e6",
+      "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+      "object_name": "Relay",
+      "dimension": "What Relay 0.9 compatibility work did Alex Morgan report next?",
+      "statement": "Attributed report: On August 5, Alex Morgan reported that a Relay 0.9 compatibility reproduction was the next planned Relay task and that the pagination wheel had already been released. On August 10, Alex Morgan reported making a small reproduction for a separate Relay 0.9 client-header compatibility issue.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646"
+      ]
+    },
+    {
+      "learning_sequence": 140,
+      "entry_id": "olste_7f1b37a31b9125f148e40a7e84cbbe49",
+      "entry_version_id": "olstev_e26f6d25411deab6e45708996820519a",
+      "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+      "object_name": "Relay",
+      "dimension": "What is the validation status of Relay's pagination fix with Tidal Instruments?",
+      "statement": "Attributed report: Grace Liu reported that Tidal Instruments' initial validation attempt for Relay's pagination fix imported SDK version 0.8.2 and therefore did not test the patch. Alex Morgan and Bea Collins then supplied a pinned example and environment printout, and Grace Liu accepted the receiving-reviewer role. On July 16, Grace Liu reported that Tidal Instruments' pinned example exercised the pagination patch and passed; Tidal Instruments requested that the warning text mention virtual environments. On July 28, Bea Collins reported that the example yielded rows, printed the installed package version, and had been reviewed with Tidal Instruments' notebook open; Bea Collins retained the empty-page example immediately below it. On July 29, Alex Morgan reported that the pagination fix was released in Python SDK 0.8.3 with no server-rollout dependency. On August 10, Alex Morgan reported that Tidal Instruments confirmed pagination worked in its notebook with version 0.8.3.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 141,
+      "entry_id": "olste_6d11af74d22cfa0ae6c06292029daa81",
+      "entry_version_id": "olstev_3ccfa533f395bdedb41dcae6b971e178",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What user-visible freshness and paused-feed behavior is required for Harbor's console?",
+      "statement": "Attributed report: Harbor's console requires an honest freshness indicator, a visible paused-feed warning, wording in addition to color, and a timestamp describing when the last result applies. Oscar Diaz reported that the freshness badge uses result event time and that PAUSED persists after refresh; Sofia Laurent reported that the settled presentation is a short state label plus timestamp with a tooltip. During the August 5 rollback drill, Grace Liu paused the mirrored feed, isolated results stopped advancing, and Oscar Diaz witnessed PAUSED after refresh. On August 11, Grace Liu's reported customer interpretation showed that “caught up” could misleadingly imply that no source data was missing; Oscar Diaz was assigned a text-only correction to “processed available input,” linked to the known-gap note, with Sofia Laurent and Grace Liu reviewing the wording. The correction was in progress and did not change query or ingestion behavior.",
+      "grounded_object_ids": [
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ebc3517dfd55544d6ea2d16f01bd1a4f"
+      ]
+    },
+    {
+      "learning_sequence": 142,
+      "entry_id": "olste_e85d081e7ce4e1031ede660c5ff20192",
+      "entry_version_id": "olstev_8337f4ad18d844d858489f5b0b76d4e6",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "Who owns Harbor engineering delivery?",
+      "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen is on scheduled leave, with coverage continuing through the August 25 acceptance review if needed; Noah Williams remains product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_ac33affba956ff6c6c138fea1166f46f",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_d612828aac70aa0b02de523bb5527955",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f92036e385854c192e8b52a2b4ea354e"
+      ]
+    },
+    {
+      "learning_sequence": 143,
+      "entry_id": "olste_d14a0301e3704b33cd7d0c9092d79ceb",
+      "entry_version_id": "olstev_c1629dfbbfe6ef2189c6932ead9197a7",
+      "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+      "object_name": "Alex Chen",
+      "dimension": "What August leave availability is reported for Alex Chen?",
+      "statement": "Attributed report: Alex Chen is on scheduled leave from August 10 through August 21, while Alex Morgan reported being at work during that period; full names are required because Alex Morgan previously received calendar invitations intended for Alex Chen. Luis Ortega accepted and began acting Harbor engineering ownership on August 10, potentially through the August 25 review. Luis Ortega reported receiving the handover material and Grace Liu's customer questions. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's coverage.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f92036e385854c192e8b52a2b4ea354e"
+      ]
+    },
+    {
+      "learning_sequence": 144,
+      "entry_id": "olste_c07c9e8d6789e3a66a31d23d3a870028",
+      "entry_version_id": "olstev_49cf6752ca80e5e5f60b4c163e302f97",
+      "object_id": "obj_29faf6765d5e317940a97c522673610f",
+      "object_name": "Experiment 12: adaptive operator choice",
+      "dimension": "What adaptive-operator approach and open cost questions does Experiment 12 describe?",
+      "statement": "Attributed report: Experiment 12: adaptive operator choice describes switching away from an operator when its queue backs up instead of pinning one plan for the subscription's lifetime. Farah Qureshi's review reports that queue length can reflect one expensive key, an input burst, or an operator that is slower for the new distribution, so switching on length alone can incur migration cost without changing the expensive work. Minimum-dwell and observed-processing-cost thresholds may help but may react too slowly; evaluation must compare fixed scheduling on the same capture and keep switching count, state-transfer time, and tail latency together. Ben Okafor said minimum dwell alone may delay the same bad switch. Nikhil Rao reported one aligned run in which the tail began before switching and said more than one aligned example is needed before selecting a mechanism. On August 12, Ben Okafor reported that hysteresis reduced switching on balanced replay but that JF-9 remained worse than fixed scheduling; Ben Okafor explicitly said this did not authorize Loom for Juniper Fleet. Priya Nair's time-bounded cancellation-diagnosis loan ended on August 7, and the matched realistic-skew policy, handoff-path, migration-cost, and transition-latency comparisons remain unresolved.",
+      "grounded_object_ids": [
+        "obj_27dace57f021bd681fa7d8fd35199f95",
+        "obj_29faf6765d5e317940a97c522673610f",
+        "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+        "obj_f0a86944693e1f5f62bbf474f80210bd"
+      ]
+    },
+    {
+      "learning_sequence": 145,
+      "entry_id": "olste_b011f163339f3e6af24350d4631de19e",
+      "entry_version_id": "olstev_39e063464fbd5c1142b4d4af61459733",
+      "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+      "object_name": "Relay",
+      "dimension": "What Relay 0.9 compatibility work did Alex Morgan report next?",
+      "statement": "Attributed report: On August 5, Alex Morgan reported that a Relay 0.9 compatibility reproduction was the next planned Relay task and that the pagination wheel had already been released. On August 10, Alex Morgan reported making a small reproduction for a separate Relay 0.9 client-header compatibility issue. By August 14, REL-24 was In Progress with Alex Morgan assigned; Alex Morgan reported that a pinned client and reproduction environment had been supplied, that the header-parsing path failed locally in that environment, and that Grace Liu had accepted the customer-check handoff. REL-24 remains separate from REL-17 pagination, which was released and continued working for Tidal Instruments.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 146,
+      "entry_id": "olste_08df8157a029b82816faea1a53719737",
+      "entry_version_id": "olstev_5d03e28e1cecad84a7fb6037a667ee8e",
+      "object_id": "obj_4276928746a977687908820540cadb3b",
+      "object_name": "Quarry",
+      "dimension": "What is the status and evaluation scope of Quarry's QRY-38 cold-tier quota trial?",
+      "statement": "Attributed report: Evan Brooks reported that Quarry's QRY-38 bounded cold-tier quota trial was ready with the capture, tier, client version, reset behavior, and Nikhil Rao as an agreed receiving reviewer before handoff. The Jira issue was in Review with Evan Brooks assigned and Nikhil Rao accepted as receiver. Nikhil Rao reported that the run would keep the quota intact because removing it would answer a different question; the complete manifest makes the trial identifiable but does not promise that it will pass.",
+      "grounded_object_ids": [
+        "obj_4276928746a977687908820540cadb3b",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_e7ebd7d905eb34336ae31b7ed537d5a1"
+      ]
+    },
+    {
+      "learning_sequence": 147,
+      "entry_id": "olste_b58e399d2ae937102e8605edb085b454",
+      "entry_version_id": "olstev_05f08554da6d4fd35808c93e4569bce0",
+      "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "object_name": "Loom",
+      "dimension": "What did Loom's JF-9 Juniper Fleet skew replay report, and what remains unresolved?",
+      "statement": "Attributed report: Loom's JF-9 Juniper Fleet skew replay used a realistic capture with 92% traffic for one facility key. Nikhil Rao reported p99 latency of 310 ms with fixed scheduling and 740 ms with adaptive scheduling on the same capture and timer; both exceeded Harbor's original 250-ms planning target, and the run was not a production measurement. The stale callback surviving cancellation explains the reproduced Anchor duplicate-replay case, and its fence patch was merged, but Priya Nair and Luis Ortega explicitly reported that this does not establish why every high-tail Loom run is slow. Nikhil Rao's aligned observations also did not isolate switching as the whole cause. On August 12, Ben Okafor reported that hysteresis reduced switches on balanced replay but JF-9 remained worse than fixed scheduling and that no Loom enablement was requested for Juniper Fleet. The realistic-skew tail mechanism and the relationship between migration timing, switching cost, and p99 latency therefore remain unresolved.",
+      "grounded_object_ids": [
+        "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f0a86944693e1f5f62bbf474f80210bd"
+      ]
+    },
+    {
+      "learning_sequence": 148,
+      "entry_id": "olste_346b4aa4e54bd76155a96a067a69132b",
+      "entry_version_id": "olstev_30535c4dbf92478aba97e22f3d003634",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What operational condition was reported for Harbor's Juniper Fleet shadow feed at the end of the week of August 14?",
+      "statement": "Attributed report: Luis Ortega reported at the end of the week of August 14 that Harbor's Juniper Fleet shadow feed was stable in the observed window, with no newly accepted scope; Luis Ortega also reported that the deletion answer remained pending.",
+      "grounded_object_ids": [
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2"
+      ]
+    },
+    {
+      "learning_sequence": 149,
+      "entry_id": "olste_cafbb6031d3e85aae363ae7bb11c51c0",
+      "entry_version_id": "olstev_487e151ccd8c2cef96308e7de04c9d65",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What data-retention and deletion questions remain unresolved for Harbor's Juniper Fleet pilot?",
+      "statement": "Attributed report: Morgan Bell asked on July 2 and again on August 13 what happens when a Juniper Fleet replay capture is deleted. Mei Tan reported that quarantine prevents future replay jobs from selecting the capture and that the replay-worker cache expires after 24 hours, but explicitly said neither fact establishes when all retained copies or backups are purged. Zoe Hart is checking Rook Systems' storage policy. Rook Systems has not promised full deletion within 24 or 72 hours, and the approved debugging-retention scope and backup-deletion timing remain unresolved. Grace Liu's customer-data-questions page says Harbor customer acceptance may proceed for the agreed shadow scope with this question visibly open if Morgan Bell acknowledges that boundary.",
+      "grounded_object_ids": [
+        "obj_66305fd167044c512ef0feca3959f5ea",
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e3e51b6cf53051167b936aaeaaf83005",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_f343a632dd669456ef00430f7aa0a9b7"
+      ]
+    },
+    {
+      "learning_sequence": 150,
+      "entry_id": "olste_e85d081e7ce4e1031ede660c5ff20192",
+      "entry_version_id": "olstev_f7cd3fa56705bfd8f10e6879934ee64a",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "Who owns Harbor engineering delivery?",
+      "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen is on scheduled leave, with coverage continuing through the August 25 acceptance review if needed; Noah Williams remains product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions. On August 14, Luis Ortega reported that Alex Chen remained away the following week and that Luis Ortega remained acting Harbor engineering owner. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_ac33affba956ff6c6c138fea1166f46f",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_d612828aac70aa0b02de523bb5527955",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f92036e385854c192e8b52a2b4ea354e"
+      ]
+    },
+    {
+      "learning_sequence": 151,
+      "entry_id": "olste_6d11af74d22cfa0ae6c06292029daa81",
+      "entry_version_id": "olstev_9b486a37d6c60168dce922dec5968cf2",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What user-visible freshness and paused-feed behavior is required for Harbor's console?",
+      "statement": "Attributed report: Harbor's console requires an honest freshness indicator, a visible paused-feed warning, wording in addition to color, and a timestamp describing when the last result applies. Oscar Diaz reported that the freshness badge uses result event time and that PAUSED persists after refresh; Sofia Laurent reported that the settled presentation is a short state label plus timestamp with a tooltip. During the August 5 rollback drill, Grace Liu paused the mirrored feed, isolated results stopped advancing, and Oscar Diaz witnessed PAUSED after refresh. On August 11, Grace Liu reported that “caught up” could misleadingly imply that no source data was missing; Oscar Diaz was assigned a text-only correction to “processed available input,” linked to the known-gap note, with Sofia Laurent and Grace Liu reviewing the wording. On August 13, Grace Liu reported that Morgan Bell's operational concern was which screen an operator should trust during a facility incident and that the distinction between a source gap and processing lag became clear when Mei Tan showed the collector window beside the result timestamp. These reports concern console interpretation and wording, not a change to query or ingestion behavior.",
+      "grounded_object_ids": [
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ebc3517dfd55544d6ea2d16f01bd1a4f",
+        "obj_f343a632dd669456ef00430f7aa0a9b7"
+      ]
+    },
+    {
+      "learning_sequence": 152,
+      "entry_id": "olste_b011f163339f3e6af24350d4631de19e",
+      "entry_version_id": "olstev_172036ba21f6fd348ca5f1a9a023fa20",
+      "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+      "object_name": "Relay",
+      "dimension": "What Relay 0.9 compatibility work did Alex Morgan report next?",
+      "statement": "Attributed report: On August 5, Alex Morgan reported that a Relay 0.9 compatibility reproduction was the next planned Relay task and that the pagination wheel had already been released. On August 10, Alex Morgan reported making a small reproduction for the separate Relay 0.9 client-header compatibility issue. By August 14, REL-24 was In Progress with Alex Morgan assigned; Alex Morgan reported that a pinned client and reproduction environment had been supplied, that the header-parsing path failed locally in that environment, and that Grace Liu had accepted the customer-check handoff. On August 17, Alex Morgan reported that REL-24 also failed with pinned client 0.9 because Relay's header parser rejected a value omitted by the older client, and that Alex Morgan would examine the compatibility branch. REL-24 remains separate from REL-17 pagination, whose empty-page case continued to pass after its release and continued working for Tidal Instruments.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 153,
+      "entry_id": "olste_08df8157a029b82816faea1a53719737",
+      "entry_version_id": "olstev_b54a4b505df9220fe7104bfa374e36bb",
+      "object_id": "obj_4276928746a977687908820540cadb3b",
+      "object_name": "Quarry",
+      "dimension": "What is the status and evaluation scope of Quarry's QRY-38 cold-tier quota trial?",
+      "statement": "Attributed report: Evan Brooks reported that Quarry's QRY-38 bounded cold-tier quota trial was ready with the capture, tier, client version, reset behavior, and Nikhil Rao as an agreed receiving reviewer before handoff. The Jira issue entered Review with Evan Brooks assigned, and Nikhil Rao reported that retaining the quota was part of the trial's evaluation scope because removing it would answer a different question. On August 17, Nikhil Rao reported that QRY-38 failed after 19 minutes because the object-store quota was exhausted even though the input manifest and receiver were present. The issue moved from Review to Blocked with Evan Brooks still assigned. Evan Brooks called for a bounded retry budget rather than a new manifest, but that budget had not yet been approved; the reported failure was attributed to quota exhaustion rather than missing capture metadata.",
+      "grounded_object_ids": [
+        "obj_4276928746a977687908820540cadb3b",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_e7ebd7d905eb34336ae31b7ed537d5a1"
+      ]
+    },
+    {
+      "learning_sequence": 154,
+      "entry_id": "olste_6d11af74d22cfa0ae6c06292029daa81",
+      "entry_version_id": "olstev_07fc7280047d9d5a366f205b7cff3617",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What user-visible freshness and paused-feed behavior is required for Harbor's console?",
+      "statement": "Attributed report: Harbor's console requires an honest freshness indicator, a visible paused-feed warning, wording in addition to color, and a timestamp describing when the last result applies. Oscar Diaz reported that the freshness badge uses result event time and that PAUSED persists after refresh; Sofia Laurent reported that the settled presentation is a short state label plus timestamp with a tooltip. During the August 5 rollback drill, Grace Liu paused the mirrored feed, isolated results stopped advancing, and Oscar Diaz witnessed PAUSED after refresh. On August 11, Grace Liu reported that “caught up” could misleadingly imply that no source data was missing; Oscar Diaz was assigned a text-only correction to “processed available input,” linked to the known-gap note, with Sofia Laurent and Grace Liu reviewing the wording. On August 13, Grace Liu reported that Morgan Bell's operational concern was which screen an operator should trust during a facility incident and that the distinction between a source gap and processing lag became clear when Mei Tan showed the collector window beside the result timestamp. On August 18, Oscar Diaz reported that the static tooltip correction was ready with no runtime changes; Sofia Laurent approved the wording from the design side, while Grace Liu was still checking its customer interpretation. These reports concern Harbor console interpretation and wording, not a change to query or ingestion behavior.",
+      "grounded_object_ids": [
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ebc3517dfd55544d6ea2d16f01bd1a4f",
+        "obj_f343a632dd669456ef00430f7aa0a9b7"
+      ]
+    },
+    {
+      "learning_sequence": 155,
+      "entry_id": "olste_f5b191cd0458ca7d2f719aae969e0818",
+      "entry_version_id": "olstev_6b5387b00d19822af13e9ca711042d8e",
+      "object_id": "obj_70f40216bc9b92a48054261a6b986eaf",
+      "object_name": "Tomas Silva",
+      "dimension": "What diagnostic route did Tomas Silva report while trace-sharing links undergo access review?",
+      "statement": "Attributed report: On August 18, Tomas Silva reported that some trace-sharing links might pause for access review, that the notice did not change the customer feed, and that diagnostics should use the scoped local bundle while Tomas Silva posts the approved debugging route.",
+      "grounded_object_ids": [
+        "obj_70f40216bc9b92a48054261a6b986eaf"
+      ]
+    },
+    {
+      "learning_sequence": 156,
+      "entry_id": "olste_6d11af74d22cfa0ae6c06292029daa81",
+      "entry_version_id": "olstev_48e6a99772f1fcf346df928b3b87954e",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "What user-visible freshness and paused-feed behavior is required for Harbor's console?",
+      "statement": "Attributed report: Harbor's console requires an honest freshness indicator, a visible paused-feed warning, wording in addition to color, and a timestamp describing when the last result applies. Oscar Diaz reported that the freshness badge uses result event time and that PAUSED persists after refresh; Sofia Laurent reported that the settled presentation is a short state label plus timestamp with a tooltip. During the August 5 rollback drill, Grace Liu paused the mirrored feed, isolated results stopped advancing, and Oscar Diaz witnessed PAUSED after refresh. On August 11, Grace Liu reported that “caught up” could misleadingly imply that no source data was missing; Oscar Diaz was assigned a text-only correction to “processed available input,” linked to the known-gap note, with Sofia Laurent and Grace Liu reviewing the wording. On August 13, Grace Liu reported that Morgan Bell's operational concern was which screen an operator should trust during a facility incident and that the distinction between a source gap and processing lag became clear when Mei Tan showed the collector window beside the result timestamp. On August 18, Sofia Laurent and Grace Liu accepted the corrected wording and Oscar Diaz shipped the static tooltip correction. Oscar Diaz and Sofia Laurent reported that the change had no replay surface and made no runtime change; the underlying freshness behavior and missing customer source intervals remained unchanged.",
+      "grounded_object_ids": [
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ebc3517dfd55544d6ea2d16f01bd1a4f",
+        "obj_f343a632dd669456ef00430f7aa0a9b7"
+      ]
+    },
+    {
+      "learning_sequence": 160,
+      "entry_id": "olste_4d0692e7760b4db990616695a3bc55c6",
+      "entry_version_id": "olstev_8aa35234e660f5c4c9526fee4a0b1625",
+      "object_id": "obj_3a664cac897ef28180c1a23c563204fb",
+      "object_name": "Lens",
+      "dimension": "What run history should Lens acceptance tickets retain for the retrospective?",
+      "statement": "Attributed report: Sara Kim requested that each Lens acceptance ticket used for the retrospective link its first attempted run and explain why that attempt was rejected, because eventual green results were easier to find than the paths leading to them. Sara Kim said a few links in the existing ticket were sufficient and that no new template service was needed.",
+      "grounded_object_ids": [
+        "obj_3a664cac897ef28180c1a23c563204fb",
+        "obj_74b20ef1099796d18aec1e03f9c96627"
+      ]
+    },
+    {
+      "learning_sequence": 161,
+      "entry_id": "olste_5c6253db1346eb852af8307853551f93",
+      "entry_version_id": "olstev_daa67519a73fc7e37037b473c66c962d",
+      "object_id": "obj_101c0c0a4cd4423468fcd745f0d2a9f6",
+      "object_name": "Jonah Reed",
+      "dimension": "What work did Jonah Reed request that the retrospective include?",
+      "statement": "Attributed report: Jonah Reed requested that the retrospective include smaller work as well as major incidents, explaining that otherwise it would cover only the three launch emergencies.",
+      "grounded_object_ids": [
+        "obj_101c0c0a4cd4423468fcd745f0d2a9f6"
+      ]
+    },
+    {
+      "learning_sequence": 162,
+      "entry_id": "olste_e85d081e7ce4e1031ede660c5ff20192",
+      "entry_version_id": "olstev_3f8218c26c6cc9599ff83141a5ef1389",
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "dimension": "Who owns Harbor engineering delivery?",
+      "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave, with coverage continuing through the August 25 acceptance review if needed; Noah Williams remained product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions. On August 14, Luis Ortega reported that Alex Chen remained away the following week and that Luis Ortega remained acting Harbor engineering owner. On August 19, Luis Ortega reserved Friday afternoon for the handback document and instructed colleagues to list any additional small integration issue instead of directly messaging Alex Chen while Alex Chen was on leave; Luis Ortega said he could triage such issues but could not promise every fix that week. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_ac33affba956ff6c6c138fea1166f46f",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_d612828aac70aa0b02de523bb5527955",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f92036e385854c192e8b52a2b4ea354e"
+      ]
+    },
+    {
+      "learning_sequence": 163,
+      "entry_id": "olste_b011f163339f3e6af24350d4631de19e",
+      "entry_version_id": "olstev_8cfceab9b46923cd08ddb0796bed1033",
+      "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+      "object_name": "Relay",
+      "dimension": "What Relay 0.9 compatibility work did Alex Morgan report next?",
+      "statement": "Attributed report: On August 5, Alex Morgan reported that a Relay 0.9 compatibility reproduction was the next planned Relay task and that the pagination wheel had already been released. On August 10, Alex Morgan reported making a small reproduction for the separate Relay 0.9 client-header compatibility issue. By August 14, REL-24 was In Progress with Alex Morgan assigned; Alex Morgan reported that a pinned client and reproduction environment had been supplied, that the header-parsing path failed locally in that environment, and that Grace Liu had accepted the customer-check handoff. On August 17, Alex Morgan reported that REL-24 also failed with pinned client 0.9 because Relay's header parser rejected a value omitted by the older client. On August 19, Alex Morgan reported that the pinned 0.9 reproduction confirmed a header-parsing failure in Relay's compatibility path, that the patch was in review, and that Grace Liu was waiting for a candidate to send to Tidal Instruments. REL-24 remains separate from REL-17 pagination, whose empty-page iterator test continued to pass in version 0.8.3.",
+      "grounded_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ]
+    },
+    {
+      "learning_sequence": 164,
+      "entry_id": "olste_b58e399d2ae937102e8605edb085b454",
+      "entry_version_id": "olstev_47d798d6c0ec2e05c8e344e8a7921bf0",
+      "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "object_name": "Loom",
+      "dimension": "What did Loom's JF-9 Juniper Fleet skew replay report, and what remains unresolved?",
+      "statement": "Attributed report: Loom's JF-9 Juniper Fleet skew replay used a realistic capture with 92% traffic for one facility key. Nikhil Rao reported p99 latency of 310 ms with fixed scheduling and 740 ms with adaptive scheduling on the same capture and timer; both exceeded Harbor's original 250-ms planning target, and the run was not a production measurement. The stale callback surviving cancellation explains the reproduced Anchor duplicate-replay case, and its fence patch was merged, but Priya Nair and Luis Ortega explicitly reported that this does not establish why every high-tail Loom run is slow. Nikhil Rao's aligned observations also did not isolate switching as the whole cause. On August 12, Ben Okafor reported that hysteresis reduced switches on balanced replay but JF-9 remained worse than fixed scheduling and that no Loom enablement was requested for Juniper Fleet. On August 19, Farah Qureshi characterized Ben Okafor's latest plot as useful evidence for continuing research rather than an enablement decision, reiterated that fixed scheduling remained selected for Juniper Fleet, and said the customer-tail behavior still needed to be understood. The realistic-skew tail mechanism and the relationship between migration timing, switching cost, and p99 latency therefore remain unresolved.",
+      "grounded_object_ids": [
+        "obj_27dace57f021bd681fa7d8fd35199f95",
+        "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f0a86944693e1f5f62bbf474f80210bd"
+      ]
+    },
+    {
+      "learning_sequence": 165,
+      "entry_id": "olste_9795aea218a53d0a43da5d02f77e9cd9",
+      "entry_version_id": "olstev_325722acf4284389a3999f5d89955fb1",
+      "object_id": "obj_f6beb27166feb810fdde045292826e5d",
+      "object_name": "Cedar",
+      "dimension": "What is the status of Cedar's limitations review?",
+      "statement": "Attributed report: Ilya Sokolov reported on August 19 that Cedar's limitations review was scheduled for August 20.",
+      "grounded_object_ids": [
+        "obj_875948178011f4b6959fea5a94a7cf2b",
+        "obj_f6beb27166feb810fdde045292826e5d"
+      ]
+    },
+    {
+      "learning_sequence": 166,
+      "entry_id": "olste_720bf072812fb7fe4506dc1083ccfcbc",
+      "entry_version_id": "olstev_ff9f90820f92a635d5f41d0a1a7dcdc5",
+      "object_id": "obj_f6beb27166feb810fdde045292826e5d",
+      "object_name": "Cedar",
+      "dimension": "What production-integration step has Ilya Sokolov initiated for Cedar?",
+      "statement": "Attributed report: Ilya Sokolov reported on August 19 that Ilya Sokolov had not created a production-integration ticket for Cedar.",
+      "grounded_object_ids": [
+        "obj_875948178011f4b6959fea5a94a7cf2b",
+        "obj_f6beb27166feb810fdde045292826e5d"
+      ]
+    }
+  ],
+  "open_investigation_questions": [
+    "Across Anchor epoch-change tests used with Loom, does enforcing a cancellation-safe ownership handoff eliminate post-epoch callbacks or acknowledgements and reduce latency concentrated around operator transitions compared with the current handoff path?",
+    "Across Anchor, Relay, and Quarry acceptance attempts, do requests that specify the exact input or artifact identity, relevant runtime configuration, and an agreed receiving reviewer yield fewer invalid or unreviewable runs than requests missing one or more of those elements?",
+    "Across Harbor customer-feed pause tests, a persistent textual PAUSED label paired with the last-result timestamp will correspond to cessation of isolated-result advancement after refresh more reliably than a color-only state indication.",
+    "Across Loom replays of realistic skewed workloads, do p99 latency spikes begin after adaptive-operator migrations and increase with switching count or state-transfer time relative to fixed scheduling on the same capture?",
+    "Across repeated fixed-scheduling Harbor runs on the pinned Juniper Fleet workload, the disclosed JF-9 hot-key query will account for most p99 latency-gate failures, while the non-JF-9 query set remains below 250 ms p99 latency and two seconds freshness under the same manifest.",
+    "For Harbor's Juniper Fleet pilot, what is Rook Systems' actual policy and committed timing for deleting captured replays from active caches and backups, and which customer traces may be retained for debugging?",
+    "For Loom subscriptions exposed to concentrated expensive keys or transient input bursts, does a queue-length-only switching trigger produce more non-beneficial migrations and worse tail latency than observed-processing-cost or minimum-dwell policies evaluated against fixed scheduling on identical captures?"
+  ],
+  "resumable_investigations": [
+    {
+      "investigation_id": "inv_681ece8809f2b6d1230a682900d94fcd",
+      "status": "open",
+      "closure_reason": null,
+      "question": "Across Anchor epoch-change tests used with Loom, does enforcing a cancellation-safe ownership handoff eliminate post-epoch callbacks or acknowledgements and reduce latency concentrated around operator transitions compared with the current handoff path?",
+      "resolution_need": "For at least two distinct Anchor–Loom epoch-change cases, run the current and enforced cancellation-safe handoff paths with the same capture or workload, epoch-reset sequence, seed/run conditions, and operator transitions; record callback and acknowledgement timestamps relative to each epoch change and overlay transition times on the same latency metric. Resolve positively only if the safe path has no post-epoch callbacks or acknowledgements and lower transition-window latency than the current path; any post-epoch callback or acknowledgement under the safe path, or no latency reduction in a matched case, is contrary evidence.",
+      "working_state": "The fence implementation remains merged. After correction of the invalid injector-wrapper sequence, Hana Park completed 30 prescribed single-region restart runs with zero observed duplicate result rows, and ANC-46 was accepted for that tested capture and sequence. The evidence explicitly does not establish every failure mode or a second region and does not report a matched unsafe-path comparison, post-epoch callback or acknowledgement timestamps, or latency around operator transitions.",
+      "next_needed": "Obtain current-path and enforced cancellation-safe-path runs under matched workload, reset sequence, seed, and transition conditions for at least two Anchor–Loom cases, recording callback and acknowledgement timing relative to epoch changes and comparing transition-window latency.",
+      "focus_object_ids": [
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e"
+      ],
+      "target_entry_version_id": null
+    },
+    {
+      "investigation_id": "inv_ee2fda485ae4dee3f0a809a74b1294a5",
+      "status": "open",
+      "closure_reason": null,
+      "question": "For Loom subscriptions exposed to concentrated expensive keys or transient input bursts, does a queue-length-only switching trigger produce more non-beneficial migrations and worse tail latency than observed-processing-cost or minimum-dwell policies evaluated against fixed scheduling on identical captures?",
+      "resolution_need": "For each qualifying capture, replay the identical manifest under queue-length-only, observed-processing-cost, minimum-dwell, and fixed scheduling; report switching count, state-transfer time, and p99 latency together, annotate switch times on the p99 trace, and determine whether migrations fail to reduce the expensive work and whether tail increases begin before or after migration.",
+      "working_state": "Hysteresis reduced switches on balanced replay, but the realistic JF-9 case remained worse than fixed scheduling. No evidence yet compares all issued policies on identical realistic-skew captures with switching count, state-transfer time, and p99 latency together.",
+      "next_needed": "Run identical realistic-skew captures under queue-length-only, observed-processing-cost, minimum-dwell or hysteresis, and fixed scheduling; record switching count, transfer time, migration timestamps, and p99 traces to determine whether migrations are non-beneficial and when tail degradation begins.",
+      "focus_object_ids": [
+        "obj_29faf6765d5e317940a97c522673610f",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_f0a86944693e1f5f62bbf474f80210bd"
+      ],
+      "target_entry_version_id": null
+    },
+    {
+      "investigation_id": "inv_f25397c5823332e64ab98484cc7bf75e",
+      "status": "open",
+      "closure_reason": null,
+      "question": "Across Loom replays of realistic skewed workloads, do p99 latency spikes begin after adaptive-operator migrations and increase with switching count or state-transfer time relative to fixed scheduling on the same capture?",
+      "resolution_need": "For at least two distinct realistic-skew Loom captures, run matched fixed and adaptive scheduling replays under aligned conditions and record the p99 trace, every migration timestamp, switching count, and state-transfer duration; determine whether spikes start before or after migrations and whether the adaptive-minus-fixed p99 increase grows with switching count or transfer time. A replay where spikes precede migration or do not increase despite greater switching or transfer time is a falsifying observation.",
+      "working_state": null,
+      "next_needed": null,
+      "focus_object_ids": [
+        "obj_101c0c0a4cd4423468fcd745f0d2a9f6",
+        "obj_29faf6765d5e317940a97c522673610f",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0"
+      ],
+      "target_entry_version_id": null
+    },
+    {
+      "investigation_id": "inv_aa8198d6a9193be3ad56e2d7c1672308",
+      "status": "open",
+      "closure_reason": null,
+      "question": "Across Harbor customer-feed pause tests, a persistent textual PAUSED label paired with the last-result timestamp will correspond to cessation of isolated-result advancement after refresh more reliably than a color-only state indication.",
+      "resolution_need": "Run or observe multiple distinct Harbor customer-feed pause tests under matched feed and refresh conditions, including both the textual PAUSED-label-plus-last-result-timestamp condition and a color-only condition, and record for each whether isolated results actually stop or continue; resolve by comparing false-positive and false-negative correspondence across the two indication conditions.",
+      "working_state": null,
+      "next_needed": null,
+      "focus_object_ids": [
+        "obj_6f87834e32010451573bd97e644273c7",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_ebc3517dfd55544d6ea2d16f01bd1a4f"
+      ],
+      "target_entry_version_id": null
+    },
+    {
+      "investigation_id": "inv_ba00007a8804791e2e703e8b265d35d9",
+      "status": "open",
+      "closure_reason": null,
+      "question": "Across repeated fixed-scheduling Harbor runs on the pinned Juniper Fleet workload, the disclosed JF-9 hot-key query will account for most p99 latency-gate failures, while the non-JF-9 query set remains below 250 ms p99 latency and two seconds freshness under the same manifest.",
+      "resolution_need": "Obtain at least two distinctly identified fixed-scheduling Harbor runs on the exact same pinned manifest, each reporting paired JF-9 and non-JF-9 per-query p99 results plus non-JF-9 freshness; count the observed latency-gate failures by query. The hypothesis fails if non-JF-9 breaches either stated threshold under those conditions or if JF-9 does not constitute more than half of the observed p99 latency-gate failures.",
+      "working_state": null,
+      "next_needed": null,
+      "focus_object_ids": [
+        "obj_3a664cac897ef28180c1a23c563204fb",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d"
+      ],
+      "target_entry_version_id": null
+    }
+  ],
+  "active_synthesized_entries": [],
+  "required_challenges": []
+}

@@ -22,6 +22,43 @@ near-live runtime change, read
 difference between provider-free runtime completeness, bounded MCP source coverage, historical
 coverage and live production qualification for that change.
 
+## Fix requirements and verification
+
+- Before a fix, state the violated requirement and inventory all existing affected producers,
+  consumers and active wiring, including issuance, decoding, authorized reads, staging,
+  publication and durable recovery where relevant. Do not assume the observed fixture covers
+  every producer or that a guard rejecting an input completes the intended user interaction.
+- When the same failure family recurs, consult earlier incidents and convert the shared lesson
+  into executable gates before closing another isolated repair. Cover every known affected path
+  with the smallest meaningful checks; do not repeat unrelated suites for test-count confidence.
+- For intended correction paths, prove the original mistaken request can receive actionable
+  feedback, undergo explicit correction and complete through the actual native boundary within
+  authorized budgets. Preserve fault, authorization and publication rejection controls. A
+  rejection-only assertion proves containment, not successful correction or live reliability.
+- At closeout, report requirement -> affected paths -> executed proof -> remaining gaps. Identify
+  unverified requirements and keep component, provider-free, live-model and production claims
+  separate. Passing test counts or one recovered batch do not establish lower failure incidence.
+- Keep the implementation minimal and verification broad enough for the evidenced impact. These
+  proof requirements do not authorize paid calls, allowance increases, runtime policy changes or
+  resumption of a human-paused run.
+
+## Keep testing within the change's scope
+
+- Only add or run tests for behavior affected by the requested change. Include a dependent path
+  only when a concrete code, contract or data-flow dependency shows that the change affects it;
+  general architectural proximity or possible future impact is not enough.
+- Choose the smallest checks that prove the affected behavior. Before broadening verification,
+  identify the specific changed boundary or observed regression that requires the additional
+  checks. Do not run unrelated suites for reassurance or test-count confidence.
+- Do not expand a backend task into frontend changes, browser checks or Vitest work unless the
+  requested behavior requires a frontend change or an existing frontend contract is demonstrably
+  affected. Adding an unsolicited UI enhancement does not justify that scope expansion.
+- Do not investigate or repair unrelated test infrastructure, or make its failures a blocker for
+  the requested work. Once the relevant checks pass, stop testing unless a new change or concrete
+  unresolved failure justifies more verification.
+- For documentation-only changes, review the edited text and run scoped diff/whitespace checks.
+  Do not run application tests when no executable behavior or contract changed.
+
 ## Engineering simplicity
 
 - Always choose the simplest engineering path that satisfies the current, evidenced requirement.

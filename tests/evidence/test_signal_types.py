@@ -2,16 +2,17 @@ from __future__ import annotations
 
 import pytest
 
-from fyralis.evaluation.native_sources import native_source_profiles
 from fyralis.evidence.signal_types import (
     SignalTypeCatalogError,
     SignalTypeEpistemicCeiling,
     native_signal_type_key,
+    resolve_native_signal_type,
     signal_type_catalog,
     signal_type_definitions,
     signal_type_description,
     signal_type_epistemic_ceiling,
 )
+from fyralis_evaluation.native_sources import native_source_profiles
 
 
 def test_catalog_exactly_covers_every_current_native_content_projection() -> None:
@@ -31,12 +32,29 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "github.pull_request_review_comment.authored_content",
     }
 
-    assert catalog.version == "signal-types-v6"
+    assert catalog.version == "signal-types-v14"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
-    assert {item.signal_type for item in catalog.definitions} == (
-        profile_keys | github_connector_keys
-    )
+    assert {item.signal_type for item in catalog.definitions} == profile_keys | github_connector_keys | {
+        f"rook_fixture.{source}.content" for source in ("slack", "standup", "jira", "notion")
+    } | {
+        "slack.conversations.message.text",
+        "notion.page.blocks",
+        "jira.issue.snapshot",
+        "jira.comment.body",
+        "fireflies.transcript.sentences",
+        "web.public.document",
+        "local_repository.record.content",
+        "local_session.transcript.content",
+        "human_goal_declaration.event.content",
+        "human_goal_clarification.event.content",
+        "human_feedback.event.content",
+        "human_demonstration.event.content",
+        "human_capability_clarification.event.content",
+        "human_capability_operation.event.content",
+        "human_goal_outcome.event.content",
+        "human_goal_decision.event.content",
+    }
     ceilings = {item.signal_type: item.epistemic_ceiling for item in catalog.definitions}
     assert (
         ceilings["meeting_transcript.recording.transcript.summary"]
@@ -84,3 +102,49 @@ def test_document_reports_have_no_surviving_act_only_origination_policy() -> Non
     assert all(
         "Origination requires" not in item.description for item in signal_type_catalog().definitions
     )
+@pytest.mark.parametrize(
+    "key",
+    ["local_repository.record.content", "local_session.transcript.content"],
+)
+def test_local_records_have_explicit_attributed_report_ceiling(key: str) -> None:
+    assert signal_type_epistemic_ceiling(key) == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
+    selected = signal_type_definitions((key,))
+    assert len(selected) == 1 and selected[0].signal_type == key
+    if key == "local_repository.record.content":
+        assert "does not establish production deployment" in selected[0].description
+        assert "original output" in selected[0].description
+    else:
+        assert "agent-transcribed" in selected[0].description
+        assert "proof of an external identity" in selected[0].description
+        assert "not a verbatim user declaration" in selected[0].description
+
+
+@pytest.mark.parametrize(
+    "source,key",
+    [
+        ("fyralis:human-goal-declarations:v1", "human_goal_declaration.event.content"),
+        ("fyralis:human-goal-clarifications:v1", "human_goal_clarification.event.content"),
+        (
+            "fyralis:human-capability-clarifications:v1",
+            "human_capability_clarification.event.content",
+        ),
+        ("fyralis:human-capability-operations:v1", "human_capability_operation.event.content"),
+    ],
+)
+def test_builtin_human_v1_sources_project_without_mutating_payload(source, key):
+    from fyralis.foundation import SourceInstanceId
+
+    attributes = (("authenticated_principal_id", "operator"),)
+    assert resolve_native_signal_type(SourceInstanceId(source), attributes) == key
+    assert attributes == (("authenticated_principal_id", "operator"),)
+    assert signal_type_epistemic_ceiling(key) == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
+    assert resolve_native_signal_type(SourceInstanceId(source + "-unknown"), attributes) is None
+    assert resolve_native_signal_type(SourceInstanceId(source.replace(":v1", ":v2")), ()) is None
+    explicit = (("native_signal_type", "local_repository.record.content"),)
+    assert resolve_native_signal_type(SourceInstanceId("other"), explicit) == explicit[0][1]
+    unknown = (("native_signal_type", "unknown.projection"),)
+    assert resolve_native_signal_type(SourceInstanceId(source), unknown) == "unknown.projection"
+    with pytest.raises(SignalTypeCatalogError):
+        signal_type_definitions(("unknown.projection",))
+    with pytest.raises(ValueError, match="duplicate native signal types"):
+        resolve_native_signal_type(SourceInstanceId(source), (*explicit, *explicit))

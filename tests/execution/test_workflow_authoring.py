@@ -1,0 +1,466 @@
+"""The authoring core proposes and checks methods without inventing canonical identity."""
+
+import json
+
+import pytest
+from pydantic import ValidationError
+
+from fyralis.execution.preparation_contracts import (
+    ArgumentHandoff,
+    CapabilityBindingRef,
+    CompletionCheckTemplate,
+    LiteralValue,
+    PreparationSlot,
+    PreparationTemplate,
+    ResourceSelector,
+    SlotArgument,
+)
+from fyralis.execution.workflow_authoring import (
+    TrustedVerificationProfile,
+    WorkflowApplicabilityReason,
+    WorkflowCheckCoverage,
+    WorkflowChecks,
+    WorkflowContext,
+    WorkflowDraft,
+    WorkflowLimits,
+    WorkflowMethod,
+    WorkflowOutcome,
+    WorkflowRule,
+    WorkflowSelection,
+    WorkflowSource,
+    WorkflowStep,
+    canonical_workflow_descriptions,
+    compile_workflow,
+    project_workflow_review,
+    validate_workflow_selection,
+)
+from fyralis.tools import ToolDescription, ToolRef
+
+RECONCILE = ToolRef(tool_id="table.reconcile", version=1)
+VERIFY = ToolRef(tool_id="table.verify_reconciliation", version=1)
+
+
+def _tool(ref, effect, input_schema, output_schema):
+    return ToolDescription(
+        tool=ref,
+        description=ref.tool_id,
+        effect=effect,
+        connection_id="local",
+        input_schema_json=json.dumps(input_schema),
+        output_schema_json=json.dumps(output_schema),
+    )
+
+
+TOOLS = (
+    _tool(
+        RECONCILE,
+        "write",
+        {
+            "type": "object",
+            "properties": {"received_column": {"type": "string"}},
+            "required": ["received_column"],
+            "additionalProperties": False,
+        },
+        {
+            "type": "object",
+            "properties": {
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {"count": {"type": "integer"}},
+                    },
+                }
+            },
+        },
+    ),
+    _tool(
+        VERIFY,
+        "read",
+        {"type": "object", "properties": {}},
+        {
+            "type": "object",
+            "properties": {"valid": {"type": "boolean"}},
+            "required": ["valid"],
+            "additionalProperties": False,
+        },
+    ),
+)
+PROFILE = TrustedVerificationProfile(
+    profile_id="reconciliation-v1",
+    tool=VERIFY,
+    pointer="/valid",
+    semantics="Independent complete-row reconciliation against exact source revisions.",
+)
+
+
+def draft(**changes):
+    value = WorkflowDraft(
+        draft_id="native-draft-1",
+        name="Supplier exceptions",
+        provider_object_id="Alpen",
+        outcome=WorkflowOutcome(
+            description="Find unaccepted overdue quantities.", outputs=("Exceptions report",)
+        ),
+        context=WorkflowContext(
+            applicability=("Orders and receipt tables with an explicit reporting time",),
+            sources=(
+                WorkflowSource(
+                    reference="employee-message-1",
+                    kind="instruction",
+                    passage="Count accepted quantity.",
+                ),
+            ),
+        ),
+        method=WorkflowMethod(
+            steps=(
+                WorkflowStep(
+                    key="reconcile",
+                    action="Compare orders with accepted receipts.",
+                    tools=(RECONCILE,),
+                ),
+                WorkflowStep(
+                    key="verify",
+                    action="Check every report row against its sources.",
+                    tools=(VERIFY,),
+                    depends_on=("reconcile",),
+                ),
+            ),
+            rules=(
+                WorkflowRule(
+                    key="accepted",
+                    description="Use accepted quantities.",
+                    enforcement="argument",
+                    target="reconcile:/received_column",
+                    explanation="The installed reconciler accepts a column selector.",
+                ),
+            ),
+        ),
+        checks=WorkflowChecks(
+            coverage=(
+                WorkflowCheckCoverage(
+                    rule_key="accepted", check_key="complete", profile_id=PROFILE.profile_id
+                ),
+            )
+        ),
+        limits=WorkflowLimits(
+            scope="Create a local report only.",
+            effects=("read", "write"),
+            stop_conditions=("Stop on inaccessible or changed input.",),
+        ),
+        preparation=PreparationTemplate(
+            slots=(PreparationSlot(key="report", type="reference", reference_kind="artifact"),),
+            resources=(ResourceSelector(slot="report"),),
+            checks=(
+                CompletionCheckTemplate(
+                    key="complete",
+                    description="Verify reconciliation.",
+                    tool=VERIFY,
+                    pointer="/valid",
+                    expected=LiteralValue(value=True),
+                    resources=(ResourceSelector(slot="report"),),
+                ),
+            ),
+            slot_arguments=(
+                SlotArgument(
+                    target_step="reconcile",
+                    target_tool=RECONCILE,
+                    argument_pointer="/received_column",
+                    source=LiteralValue(value="accepted_quantity"),
+                ),
+            ),
+        ),
+    )
+    if changes:
+        return WorkflowDraft.model_validate({**value.model_dump(), **changes, "digest": ""})
+    return value
+
+
+def compile_candidate(value):
+    return compile_workflow(
+        value, tools=TOOLS, profiles=(PROFILE,), draft_evidence_id="native-evidence-1"
+    )
+
+
+def test_five_parts_compile_to_existing_recipe_without_canonical_capability():
+    candidate = draft()
+    result = compile_candidate(candidate)
+    assert result.ok and result.compiled is not None
+    recipe = result.compiled.recipe
+    assert recipe.selection is None
+    assert len(recipe.step_bindings) == 2
+    assert all(step.origin_kind == "workflow_draft" for step in recipe.step_bindings)
+    assert all(step.draft_digest == candidate.digest for step in recipe.step_bindings)
+    assert not hasattr(recipe.step_bindings[0], "capability_id")
+    assert recipe.template.slot_arguments[0].target_step == recipe.step_bindings[0].key
+    assert candidate.preparation.slot_arguments[0].target_step == "reconcile"
+    assert result.compiled.review.draft_digest == candidate.digest
+    assert WorkflowDraft.model_validate_json(candidate.model_dump_json()) == candidate
+
+
+def test_wrong_pointer_gives_editable_path_then_explicit_correction_compiles():
+    candidate = draft()
+    old = candidate.preparation.slot_arguments[0]
+    mistaken = draft(
+        preparation=candidate.preparation.model_copy(
+            update={
+                "slot_arguments": (
+                    old.model_copy(update={"argument_pointer": "/received_quantity"}),
+                ),
+            }
+        )
+    )
+    result = compile_candidate(mistaken)
+    assert not result.ok
+    pointer = next(item for item in result.feedback if item.code == "invalid_pointer")
+    assert pointer.path == "preparation.slot_arguments[0].argument_pointer"
+    assert "declared" in pointer.correction
+    assert compile_candidate(candidate).ok
+    assert mistaken.digest != candidate.digest
+
+
+def test_model_cannot_make_wrong_report_pass_by_selecting_false_or_untrusted_check():
+    candidate = draft()
+    check = candidate.preparation.checks[0]
+    weak = draft(
+        preparation=candidate.preparation.model_copy(
+            update={
+                "checks": (check.model_copy(update={"expected": LiteralValue(value=False)}),),
+            }
+        )
+    )
+    result = compile_candidate(weak)
+    assert not result.ok
+    feedback = next(item for item in result.feedback if item.code == "weakened_verifier")
+    assert "equal to true" in feedback.correction
+    assert compile_candidate(candidate).ok
+    unmapped = draft(
+        checks=WorkflowChecks(
+            coverage=(
+                WorkflowCheckCoverage(
+                    rule_key="accepted",
+                    check_key="complete",
+                    profile_id="model-made-profile",
+                ),
+            )
+        )
+    )
+    assert "untrusted_verifier" in {item.code for item in compile_candidate(unmapped).feedback}
+
+
+def test_review_has_exact_digest_and_preserves_all_actions_and_material_effects():
+    candidate = draft()
+    review = project_workflow_review(candidate)
+    assert review.draft_digest == candidate.digest
+    assert len(review.actions) == 2
+    assert "Declared changes" in review.boundary
+    assert all(step.action in review.boundary for step in candidate.method.steps)
+    changed = candidate.model_copy(update={"name": "Changed without new review"})
+    assert compile_candidate(changed).feedback[0].code == "stale_draft"
+    with pytest.raises(ValidationError, match="digest"):
+        WorkflowDraft.model_validate({**candidate.model_dump(), "name": "Changed"})
+
+
+def test_unavailable_tool_hidden_effect_and_unsupported_rule_remain_actionable_gaps():
+    candidate = draft()
+    missing = compile_workflow(
+        candidate, tools=TOOLS[1:], profiles=(PROFILE,), draft_evidence_id="native-evidence-1"
+    )
+    assert "unavailable_tool" in {item.code for item in missing.feedback}
+    hidden = draft(limits=candidate.limits.model_copy(update={"effects": ("read",)}))
+    assert "hidden_effect" in {item.code for item in compile_candidate(hidden).feedback}
+    unsupported_rule = candidate.method.rules[0].model_copy(
+        update={
+            "enforcement": "unsupported",
+            "explanation": "Consignment filtering is not installed.",
+        }
+    )
+    unsupported = draft(method=candidate.method.model_copy(update={"rules": (unsupported_rule,)}))
+    feedback = compile_candidate(unsupported).feedback
+    assert any(
+        item.code == "unsupported_rule" and "Consignment" in item.correction for item in feedback
+    )
+
+
+def test_selection_does_not_choose_lone_unrelated_method_and_rejects_unissued_refs():
+    issued = CapabilityBindingRef(
+        capability_id="onboarding", capability_version=1, binding_version=1
+    )
+    none = WorkflowSelection(status="no_applicable_method")
+    assert validate_workflow_selection(none, (issued,)) == none
+    proposed = WorkflowSelection(status="applicable", selection=issued)
+    with pytest.raises(ValueError, match="cited"):
+        validate_workflow_selection(proposed, (issued,))
+    explained = proposed.model_copy(
+        update={
+            "reasons": (
+                WorkflowApplicabilityReason(
+                    method=issued,
+                    reason="The request asks for onboarding handoffs.",
+                    source_refs=("issued-method:onboarding",),
+                ),
+            )
+        }
+    )
+    assert validate_workflow_selection(explained, (issued,)) == explained
+    with pytest.raises(ValueError, match="issued"):
+        validate_workflow_selection(explained, ())
+
+
+def test_step_dependencies_are_explicit_and_ordered_before_compilation():
+    candidate = draft()
+    with pytest.raises(ValidationError, match="preceding"):
+        WorkflowMethod(steps=tuple(reversed(candidate.method.steps)), rules=candidate.method.rules)
+
+
+def test_installed_verifier_can_require_companion_coverage_and_unresolved_question_blocks_trial():
+    candidate = draft()
+    profile = PROFILE.model_copy(update={"required_profiles": ("source-current-v1",)})
+    result = compile_workflow(
+        candidate, tools=TOOLS, profiles=(profile,), draft_evidence_id="native-evidence-1"
+    )
+    feedback = next(item for item in result.feedback if item.code == "incomplete_verifier_coverage")
+    assert "source-current-v1" in feedback.message
+    unresolved = draft(question="Which reporting timezone should apply?")
+    assert any(item.code == "decision_required" for item in compile_candidate(unresolved).feedback)
+
+
+def test_check_rule_requires_its_exact_covered_check_not_an_unrelated_positive_predicate():
+    candidate = draft()
+    check_rule = candidate.method.rules[0].model_copy(
+        update={"enforcement": "check", "target": "another_check"}
+    )
+    revised = draft(method=candidate.method.model_copy(update={"rules": (check_rule,)}))
+    assert any(item.code == "unbound_rule" for item in compile_candidate(revised).feedback)
+
+
+@pytest.mark.parametrize(
+    "part,update,path,code",
+    (
+        ("outcome", {"description": "x" * 2001}, "outcome.description", "canonical_text_bound"),
+        (
+            "outcome",
+            {"outputs": tuple(f"Output {i}" for i in range(13))},
+            "outcome.outputs",
+            "canonical_list_bound",
+        ),
+        (
+            "context",
+            {"exclusions": tuple(f"Excluded case {i} " + "x" * 1900 for i in range(13))},
+            "context_and_limits",
+            "canonical_description_bound",
+        ),
+        (
+            "limits",
+            {
+                "stop_conditions": tuple(f"Stop {i} " + "x" * 1900 for i in range(13)),
+                "escalations": ("Ask the owner.",),
+            },
+            "context_and_limits",
+            "canonical_description_bound",
+        ),
+    ),
+)
+def test_pretrial_feedback_preserves_canonical_description_bounds(part, update, path, code):
+    original = draft()
+    value = draft(**{part: getattr(original, part).model_copy(update=update)})
+    result = compile_candidate(value)
+    assert not result.ok
+    assert any(item.path == path and item.code == code for item in result.feedback)
+    # The employee/provider can explicitly narrow the proposal and run the same compiler.
+    assert compile_candidate(original).ok
+
+
+def test_pretrial_step_action_and_input_descriptions_fit_canonical_publication():
+    original = draft()
+    first, second = original.method.steps
+    step = first.model_copy(
+        update={"action": "x" * 2001, "inputs": tuple(f"Input {i}" for i in range(13))}
+    )
+    value = draft(method=original.method.model_copy(update={"steps": (step, second)}))
+    feedback = compile_candidate(value).feedback
+    assert any(item.path == "method.steps[0].action" for item in feedback)
+    assert any(item.path == "method.steps[0].inputs" for item in feedback)
+    assert compile_candidate(original).ok
+
+
+def test_pretrial_preserves_64_slots_and_bounds_grouped_canonical_transfer_descriptions():
+    original = draft()
+    slots = (
+        *original.preparation.slots,
+        *(PreparationSlot(key=f"input-{i}", type="string", required=False) for i in range(63)),
+    )
+    many_inputs = draft(preparation=original.preparation.model_copy(update={"slots": slots}))
+    result = compile_candidate(many_inputs)
+    assert result.ok and len(result.compiled.recipe.template.slots) == 64
+    inputs = canonical_workflow_descriptions(many_inputs).inputs
+    assert len(inputs) <= 12 and all(len(value) <= 2000 for value in inputs)
+    assert all(f"{slot.key}: {slot.type}" in "\n".join(inputs) for slot in slots)
+    transfers = tuple(
+        ArgumentHandoff(
+            source_step="reconcile",
+            target_step="verify",
+            source_tool=RECONCILE,
+            target_tool=VERIFY,
+            output_pointer="/" + "x" * 490,
+            argument_pointer="/" + str(i) + "y" * 488,
+        )
+        for i in range(3)
+    )
+    too_long = draft(preparation=original.preparation.model_copy(update={"handoffs": transfers}))
+    assert any(
+        item.path == "preparation.handoffs.reconcile->verify"
+        and item.code == "canonical_text_bound"
+        for item in compile_candidate(too_long).feedback
+    )
+    assert compile_candidate(original).ok
+
+
+def test_pretrial_reports_input_descriptions_only_when_packed_canonical_bounds_are_exceeded():
+    original = draft()
+    slots = (
+        *original.preparation.slots,
+        *(
+            PreparationSlot(
+                key=f"input-{i}-" + "x" * 190,
+                type="reference",
+                reference_kind="r" * 200,
+                required=False,
+            )
+            for i in range(63)
+        ),
+    )
+    candidate = draft(preparation=original.preparation.model_copy(update={"slots": slots}))
+    assert any(
+        item.path == "preparation.slots" and item.code == "canonical_description_bound"
+        for item in compile_candidate(candidate).feedback
+    )
+    assert compile_candidate(original).ok
+
+
+def test_canonical_descriptions_pack_full_rules_and_limits_without_truncation():
+    original = draft()
+    candidate = draft(
+        limits=original.limits.model_copy(
+            update={
+                "stop_conditions": tuple(f"Stop condition {i}." for i in range(12)),
+                "escalations": ("Ask the owner.",),
+            }
+        ),
+        context=original.context.model_copy(
+            update={
+                "exclusions": tuple(f"Excluded case {i}." for i in range(13)),
+            }
+        ),
+    )
+    description = canonical_workflow_descriptions(candidate)
+    assert compile_candidate(candidate).ok
+    assert len(description.exclusions) <= 12
+    assert all(len(value) <= 2000 for value in description.exclusions)
+    assert all(value in "\n".join(description.exclusions) for value in candidate.context.exclusions)
+    assert all(
+        f"Stop: {value}" in "\n".join(description.exclusions)
+        for value in candidate.limits.stop_conditions
+    )
+    assert "Escalate: Ask the owner." in "\n".join(description.exclusions)
+    assert "Rule: Use accepted quantities." in "\n".join(description.conditions)

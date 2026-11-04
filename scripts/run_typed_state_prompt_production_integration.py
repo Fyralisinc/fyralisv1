@@ -38,7 +38,7 @@ _RUNTIME_FILES = (
     "src/fyralis/semantic_loop/prompts.py",
     "src/fyralis/semantic_loop/runtime.py",
     "src/fyralis/semantic_loop/types.py",
-    "src/fyralis/app/companyyear.py",
+    "fyralis_evaluation/companyyear.py",
 )
 
 

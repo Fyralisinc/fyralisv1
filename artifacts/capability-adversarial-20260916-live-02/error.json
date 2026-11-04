@@ -1,0 +1,4 @@
+{
+  "message": "conversation allowance exhausted before next provider call",
+  "type": "RuntimeError"
+}

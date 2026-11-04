@@ -129,7 +129,7 @@ def test_trial_and_production_jira_adapters_match_when_contracts_overlap() -> No
                 access=access,
             ),
         ),
-        native_signal_type=None,
+        native_signal_type="jira.issue.snapshot",
     )
     command = derive_evidence_append_command_v1(installation, trial_candidate)
     root = EvidenceSnapshotEnvelopeV1(

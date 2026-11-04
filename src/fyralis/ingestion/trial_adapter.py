@@ -16,12 +16,14 @@ from fyralis.evidence import (
 from fyralis.foundation import AccessLabel
 
 from .observation import (
+    FirefliesTranscriptObservationPayloadV1,
     JiraCommentObservationPayloadV2,
     JiraIssueObservationPayloadV2,
     NormalizedObservationV1,
     NormalizedObservationV2,
     NotionDocumentObservationPayloadV1,
     SlackMessageObservationPayloadV1,
+    WebDocumentObservationPayloadV1,
 )
 
 _TRIAL_ATTRIBUTE_PREFIX = "trial_"
@@ -36,12 +38,24 @@ def _assert_tenant_wide_access(value: NormalizedObservationV1, access: AccessLab
 
 
 def _attributes(value: NormalizedObservationV1) -> tuple[tuple[str, str], ...]:
-    if any(key.startswith(_TRIAL_ATTRIBUTE_PREFIX) for key, _ in value.attributes):
+    if any(
+        key.startswith(_TRIAL_ATTRIBUTE_PREFIX) or key == "native_signal_type"
+        for key, _ in value.attributes
+    ):
         raise ValueError("observation attributes cannot use the reserved trial namespace")
     return tuple(
         sorted(
             (
                 *value.attributes,
+                (
+                    "native_signal_type",
+                    {
+                        "slack": "slack.conversations.message.text",
+                        "notion": "notion.page.blocks",
+                        "fireflies": "fireflies.transcript.sentences",
+                        "web": "web.public.document",
+                    }[value.source_type],
+                ),
                 ("trial_container_namespace", value.container_claim.reference_namespace),
                 ("trial_container_reference", value.container_claim.reference_value),
                 ("trial_immutable_event_id", value.immutable_event_id),
@@ -59,9 +73,12 @@ def trial_source_descriptor_v1(value: NormalizedObservationV1) -> SourceDescript
         source_instance_id=value.authority_assertion.source_instance_id,
         descriptor_version=1,
         source_type=source_type,
-        semantic_role=(
-            "company communication" if source_type == "slack" else "company knowledge document"
-        ),
+        semantic_role={
+            "slack": "company communication",
+            "notion": "company knowledge document",
+            "fireflies": "company meeting transcript",
+            "web": "public company material",
+        }[source_type],
         authority_notes="source-provided content captured by the expedited read-only trial lane",
         freshness_notes="one sealed immutable trial snapshot; continuous freshness is not claimed",
         revision_capability=(
@@ -125,10 +142,22 @@ def adapt_trial_jira_evidence_v2(
                 f"Jira assignee: {payload.assignee.display_name} "
                 f"[jira:user:{payload.assignee.account_id}]"
             )
-        body = (
-            payload.summary
-            if payload.description is None
-            else f"{payload.summary}\n\n{payload.description}"
+        issue_fields = [
+            f"Jira issue type: {payload.issue_type}",
+            f"Jira status: {payload.status}",
+            f"Jira status category: {payload.status_category}",
+        ]
+        if payload.priority is not None:
+            issue_fields.append(f"Jira priority: {payload.priority}")
+        if payload.labels:
+            issue_fields.append(f"Jira labels: {', '.join(payload.labels)}")
+        body = "\n".join(
+            (
+                *issue_fields,
+                "",
+                payload.summary,
+                *(() if payload.description is None else ("", payload.description)),
+            )
         )
         kind = EvidenceKind.TICKET
     elif isinstance(payload, JiraCommentObservationPayloadV2):
@@ -146,6 +175,12 @@ def adapt_trial_jira_evidence_v2(
         raise ValueError("Jira trial adapter received an unsupported payload")
     content = "\n".join((f"Jira project: {project}", f"Jira issue: {issue}", *actors, "", body))
     claim_attributes = (
+        (
+            "native_signal_type",
+            "jira.issue.snapshot"
+            if isinstance(payload, JiraIssueObservationPayloadV2)
+            else "jira.comment.body",
+        ),
         ("source_primary_claim_kind", "source_grounded_primary_object"),
         ("source_primary_object_kind", "project"),
         ("source_primary_reference_namespace", "jira.project.id"),
@@ -256,6 +291,147 @@ def adapt_trial_notion_document_v1(
             tenant_visible=True,
             observed_at=observed_at,
             source_acl_version=f"trial-capture-generation-{value.authority_assertion.installation_generation}",
+        ),
+        raw_content_digest=raw_digest,
+        blocks=tuple(blocks),
+        attributes=_attributes(value),
+    )
+
+
+def adapt_trial_fireflies_transcript_v1(
+    value: NormalizedObservationV1,
+    access: AccessLabel,
+) -> DocumentOccurrence:
+    if value.source_type != "fireflies" or not isinstance(
+        value.payload, FirefliesTranscriptObservationPayloadV1
+    ):
+        raise ValueError("Fireflies trial adapter requires a transcript observation")
+    _assert_tenant_wide_access(value, access)
+    observed_at = value.source_updated_at or value.source_created_at
+    if observed_at is None:
+        raise ValueError("Fireflies transcript requires a meeting timestamp")
+    metadata = []
+    if value.payload.host_email is not None:
+        metadata.append(f"Host: {value.payload.host_email}")
+    if value.payload.participants:
+        metadata.append(f"Participants: {', '.join(value.payload.participants)}")
+    title = value.payload.title
+    heading = title if not metadata else f"{title}\n" + "\n".join(metadata)
+    blocks = [
+        DocumentBlock(
+            kind=DocumentBlockKind.HEADING,
+            text=heading,
+            native_block_id=f"fireflies-title:{value.payload.transcript_id}",
+            heading_level=1,
+            source_locator=value.source_locator,
+        )
+    ]
+    for block in value.payload.blocks:
+        blocks.append(
+            DocumentBlock(
+                kind=DocumentBlockKind(block.kind),
+                text=block.text,
+                native_block_id=block.block_id,
+                parent_native_block_id=block.parent_block_id,
+                heading_level=(
+                    None if block.heading_level is None else min(block.heading_level + 1, 6)
+                ),
+                source_locator=value.source_locator,
+            )
+        )
+    raw_basis = [
+        [item.content_digest, item.content_length]
+        for item in sorted(value.raw_objects, key=lambda item: item.object_key)
+    ]
+    raw_digest = hashlib.sha256(
+        json.dumps(raw_basis, ensure_ascii=False, separators=(",", ":")).encode()
+    ).hexdigest()
+    return DocumentOccurrence(
+        tenant_id=value.authority_assertion.tenant_id,
+        source_instance_id=value.authority_assertion.source_instance_id,
+        document_key=value.immutable_event_id,
+        revision_key=value.provider_revision_id,
+        revision_order=1,
+        title=title,
+        source_locator=value.source_locator,
+        mime_type="application/vnd.fireflies.transcript+json",
+        source_created_at=value.source_created_at,
+        source_updated_at=value.source_updated_at,
+        author_locator=None,
+        access=access,
+        entitlement=DocumentEntitlement(
+            capability=EntitlementCapability.COARSE_ORGANIZATION,
+            tenant_visible=True,
+            observed_at=observed_at,
+            source_acl_version=(
+                f"trial-capture-generation-{value.authority_assertion.installation_generation}"
+            ),
+        ),
+        raw_content_digest=raw_digest,
+        blocks=tuple(blocks),
+        attributes=_attributes(value),
+    )
+
+
+def adapt_trial_web_document_v1(
+    value: NormalizedObservationV1,
+    access: AccessLabel,
+) -> DocumentOccurrence:
+    if value.source_type != "web" or not isinstance(value.payload, WebDocumentObservationPayloadV1):
+        raise ValueError("Web trial adapter requires a web document observation")
+    _assert_tenant_wide_access(value, access)
+    observed_at = value.source_updated_at or value.source_created_at
+    if observed_at is None:
+        raise ValueError("Web document requires an observation timestamp")
+    blocks = [
+        DocumentBlock(
+            kind=DocumentBlockKind.HEADING,
+            text=value.payload.title,
+            native_block_id=f"web-title:{value.provider_item_id}",
+            heading_level=1,
+            source_locator=value.source_locator,
+        )
+    ]
+    for block in value.payload.blocks:
+        blocks.append(
+            DocumentBlock(
+                kind=DocumentBlockKind(block.kind),
+                text=block.text,
+                native_block_id=block.block_id,
+                parent_native_block_id=block.parent_block_id,
+                heading_level=(
+                    None if block.heading_level is None else min(block.heading_level + 1, 6)
+                ),
+                source_locator=value.source_locator,
+            )
+        )
+    raw_basis = [
+        [item.content_digest, item.content_length]
+        for item in sorted(value.raw_objects, key=lambda item: item.object_key)
+    ]
+    raw_digest = hashlib.sha256(
+        json.dumps(raw_basis, ensure_ascii=False, separators=(",", ":")).encode()
+    ).hexdigest()
+    return DocumentOccurrence(
+        tenant_id=value.authority_assertion.tenant_id,
+        source_instance_id=value.authority_assertion.source_instance_id,
+        document_key=value.immutable_event_id,
+        revision_key=value.provider_revision_id,
+        revision_order=1,
+        title=value.payload.title,
+        source_locator=value.source_locator,
+        mime_type="text/html",
+        source_created_at=value.source_created_at,
+        source_updated_at=value.source_updated_at,
+        author_locator=None,
+        access=access,
+        entitlement=DocumentEntitlement(
+            capability=EntitlementCapability.COARSE_ORGANIZATION,
+            tenant_visible=True,
+            observed_at=observed_at,
+            source_acl_version=(
+                f"trial-capture-generation-{value.authority_assertion.installation_generation}"
+            ),
         ),
         raw_content_digest=raw_digest,
         blocks=tuple(blocks),

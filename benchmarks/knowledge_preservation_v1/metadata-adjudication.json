@@ -1,0 +1,16 @@
+{
+  "version": "knowledge-preservation-metadata-v1",
+  "normal_records": 80,
+  "native_amendments": 2,
+  "case_bearing_records": 50,
+  "routine_records": 32,
+  "used_channels": [
+    "wiki",
+    "monitoring"
+  ],
+  "registered_channels": 5,
+  "extreme_delay_count": 0,
+  "reported_perspective_disagreement_cases": 1,
+  "independent_company_count": 1,
+  "note": "The reused long-horizon metrics carry extreme_delay_count=1 from the source template; actual timestamps have zero arrival delay. This explicit adjudication supersedes that descriptive metric without rewriting the frozen manifest. All twelve referents use project type; this does not test Object type discovery."
+}

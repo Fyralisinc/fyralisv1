@@ -1,0 +1,48 @@
+{
+  "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+  "normalized": {
+    "access": {
+      "required_compartments": [],
+      "tenant_id": "goal-source-pilot"
+    },
+    "attributes": [
+      [
+        "native_signal_type",
+        "architecture_decisions.adr.decision"
+      ]
+    ],
+    "author_locator": "rook-engineering-sales",
+    "content": "October 2, 2026. Rook Systems Engineering reports that Project Atlas completed its repeat rollback drill today and checkpoint fencing passed. Engineering now forecasts launch on October 10, replacing its October 15 forecast. Rook Systems Sales confirms the customer promise was renegotiated from September 30 to October 12. Legal approval remains complete. Project Atlas has not launched, and no launch exception has been approved. This update does not revise Rook Systems' declared September 30 launch goal.",
+    "kind": "message",
+    "predecessor_revision_key": null,
+    "revision_key": "1",
+    "revision_order": null,
+    "source_created_at": "2026-10-02T18:00:00Z",
+    "source_instance_id": "synthetic-engineering-sales-update",
+    "source_item_key": "atlas-october-2-update",
+    "source_locator": "synthetic://rook/updates/atlas-october-2",
+    "source_updated_at": null,
+    "tenant_id": "goal-source-pilot"
+  },
+  "raw": {
+    "attributes": [
+      [
+        "native_signal_type",
+        "architecture_decisions.adr.decision"
+      ]
+    ],
+    "author": "rook-engineering-sales",
+    "item_key": "atlas-october-2-update",
+    "kind": "message",
+    "locator": "synthetic://rook/updates/atlas-october-2",
+    "predecessor_revision_key": null,
+    "required_compartments": [],
+    "revision_key": "1",
+    "revision_order": null,
+    "source_created_at": "2026-10-02T18:00:00Z",
+    "source_instance_id": "synthetic-engineering-sales-update",
+    "source_updated_at": null,
+    "tenant_id": "goal-source-pilot",
+    "text": "October 2, 2026. Rook Systems Engineering reports that Project Atlas completed its repeat rollback drill today and checkpoint fencing passed. Engineering now forecasts launch on October 10, replacing its October 15 forecast. Rook Systems Sales confirms the customer promise was renegotiated from September 30 to October 12. Legal approval remains complete. Project Atlas has not launched, and no launch exception has been approved. This update does not revise Rook Systems' declared September 30 launch goal."
+  }
+}

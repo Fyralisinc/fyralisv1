@@ -1,4 +1,4 @@
-from fyralis.evaluation.long_document_semantics import (
+from fyralis_evaluation.long_document_semantics import (
     LongDocumentFact,
     LongDocumentFactObservation,
     LongDocumentFixture,

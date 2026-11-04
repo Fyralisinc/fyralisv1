@@ -1,0 +1,195 @@
+{
+  "tenant_id": "rook-shared48",
+  "question_run_id": "demo-qa-unknowns-570f8aa1",
+  "question": "By the end of August, what remained unresolved about Juniper's data deletion and backup purge, who was following up, and how did this affect pilot acceptance? Distinguish an actual commitment from a technical property or an open question. Cite sources.",
+  "segments": [
+    {
+      "text": "By the end of August, the unresolved issue was the end-to-end deletion lifecycle for replay data: quarantining a capture prevents future replay selection, and the replay-worker cache expires after 24 hours, but neither property establishes when retained copies and backups are purged. No 24-hour or 72-hour end-to-end deletion promise had been made.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_705e81ae23c5494cfe00eccd"
+          },
+          "evidence_id": "ev_8bf64c58e5d201a406780f905fa88efb",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_89afb1f79214110f34435f1e"
+          },
+          "evidence_id": "ev_dde81e46062635308989bb431640e278",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    },
+    {
+      "text": "The actual follow-up commitments were separate from those technical properties: Zoe Hart was assigned to verify the governing storage policy, Grace Liu was to communicate the answer once verified, and Alex Chen owned getting the deletion question to an actual answer.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_f2682ecbe298f0b50603a9b9"
+          },
+          "evidence_id": "ev_1ab3fab9069ce3ccf32ca329733f9cf3",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_481cc4a9175500d548e9651b"
+          },
+          "evidence_id": "ev_225f1f2456879e1654aa41eedd8bfa46",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_705e81ae23c5494cfe00eccd"
+          },
+          "evidence_id": "ev_8bf64c58e5d201a406780f905fa88efb",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_89afb1f79214110f34435f1e"
+          },
+          "evidence_id": "ev_dde81e46062635308989bb431640e278",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    },
+    {
+      "text": "The open question did not prevent acceptance of the bounded shadow-pilot scope. Juniper accepted that scope on August 28 after the deletion question was explicitly acknowledged as still open. That acceptance did not resolve the purge question or establish a deletion guarantee, purchase, broader launch authorization, GA, or multi-region approval.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_776072d0ec972860e1dc721d"
+          },
+          "evidence_id": "ev_c4048136e386250ddcefeddc1834ed5f",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_9f669e8a88960be9ee48dbc8"
+          },
+          "evidence_id": "ev_dbc432b7de49395eaa59374df2ccf530",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    }
+  ],
+  "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+  "rendered_text": "By the end of August, the unresolved issue was the end-to-end deletion lifecycle for replay data: quarantining a capture prevents future replay selection, and the replay-worker cache expires after 24 hours, but neither property establishes when retained copies and backups are purged. No 24-hour or 72-hour end-to-end deletion promise had been made. [Evidence ev_8bf64c58e5d201a406780f905fa88efb] [Evidence ev_dde81e46062635308989bb431640e278]\nThe actual follow-up commitments were separate from those technical properties: Zoe Hart was assigned to verify the governing storage policy, Grace Liu was to communicate the answer once verified, and Alex Chen owned getting the deletion question to an actual answer. [Evidence ev_1ab3fab9069ce3ccf32ca329733f9cf3] [Evidence ev_225f1f2456879e1654aa41eedd8bfa46] [Evidence ev_8bf64c58e5d201a406780f905fa88efb] [Evidence ev_dde81e46062635308989bb431640e278]\nThe open question did not prevent acceptance of the bounded shadow-pilot scope. Juniper accepted that scope on August 28 after the deletion question was explicitly acknowledged as still open. That acceptance did not resolve the purge question or establish a deletion guarantee, purchase, broader launch authorization, GA, or multi-region approval. [Evidence ev_c4048136e386250ddcefeddc1834ed5f] [Evidence ev_dbc432b7de49395eaa59374df2ccf530]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+  "snapshot": {
+    "scope_id": "demo-qa-unknowns-570f8aa1",
+    "frozen_at": "2026-09-16T06:55:42.539784+05:45",
+    "evidence_cutoff_sequence": 238,
+    "semantic_cutoff_version": 0,
+    "object_cutoff_version": 156,
+    "binding_cutoff_sequence": 951,
+    "document_catalog_version": 0,
+    "document_entitlement_version": 0,
+    "access_policy_version": 1,
+    "access_scope_digest": "632926e3090952733111a29ff98b3a50cd069344251998c511ea2f4375d25924",
+    "compiler_version": "deterministic-query-v3",
+    "program_version": "retrieval-algebra-v3",
+    "fusion_version": "integer-rrf-v4",
+    "candidate_backend": null,
+    "candidate_backend_omission": null
+  },
+  "resolved_object_names": [
+    "Hana Park",
+    "Epoch fence review",
+    "Tidal Instruments",
+    "Evan Brooks",
+    "Juniper customer feed",
+    "Relay",
+    "Harbor",
+    "Grace Liu",
+    "Luis Ortega",
+    "Zoe Hart",
+    "Rhea",
+    "Jonah Reed",
+    "Juniper Fleet",
+    "Mei Tan",
+    "Loom",
+    "Harbor\u2013Juniper shadow pilot agreement",
+    "Quarry",
+    "Cedar",
+    "Morgan Bell",
+    "Oscar Diaz",
+    "Alex Chen",
+    "Rook Systems",
+    "Noah Williams",
+    "Priya Nair",
+    "Tomas Silva",
+    "Juniper capture"
+  ],
+  "semantic_calls": 1,
+  "searches": 0,
+  "replayed": false
+}

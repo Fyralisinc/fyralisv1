@@ -12,8 +12,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol, cast
 
-from fyralis.app.companyyear_bundle import write_atomic_json
-from fyralis.evaluation.state_admission_context_competition import (
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import BeliefReconciliationOutput, BeliefReconciliationRequest
+from fyralis_evaluation.companyyear_bundle import write_atomic_json
+from fyralis_evaluation.state_admission_context_competition import (
     NEWSROOM_EVIDENCE_ID,
     PROPOSAL_EVIDENCE_ID,
     StateAdmissionFixture,
@@ -21,8 +23,6 @@ from fyralis.evaluation.state_admission_context_competition import (
     merge_outputs,
     score_state_admission,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import BeliefReconciliationOutput, BeliefReconciliationRequest
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_ROOT = ROOT / "benchmarks" / "state_admission_context_competition_v1"

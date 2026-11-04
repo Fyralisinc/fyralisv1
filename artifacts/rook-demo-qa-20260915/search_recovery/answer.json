@@ -1,0 +1,51 @@
+{
+  "tenant_id": "rook-shared48",
+  "question_run_id": "demo-qa-search_recovery-39e17f38",
+  "question": "What exact wording did Evan Brooks use in his July 15 confirmation about his Quarry review commitment and the QRY-32 staffing request? Quote the relevant sentences and explain whether staffing was approved. Cite the original source.",
+  "segments": [
+    {
+      "text": "The closest retrieved source is the July 28 allocation update: \u201cMei accepted Quarry's QRY-32 task; Evan retains Quarry design/review responsibility.\u201d This supports the later assignment split, but it does not supply Evan\u2019s July 15 wording or establish whether the staffing request was approved at that time.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_42f0029e324940fa3ce8dc3c"
+          },
+          "evidence_id": "ev_b3fcc838b30b2e4b867fee8f24962c05",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    }
+  ],
+  "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; bounded Object posting window omitted older candidates; selected_evidence_omitted_by_character_budget. Search results were truncated by the configured Retrieval budget.",
+  "rendered_text": "The closest retrieved source is the July 28 allocation update: \u201cMei accepted Quarry's QRY-32 task; Evan retains Quarry design/review responsibility.\u201d This supports the later assignment split, but it does not supply Evan\u2019s July 15 wording or establish whether the staffing request was approved at that time. [Evidence ev_b3fcc838b30b2e4b867fee8f24962c05]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; bounded Object posting window omitted older candidates; selected_evidence_omitted_by_character_budget. Search results were truncated by the configured Retrieval budget.",
+  "snapshot": {
+    "scope_id": "demo-qa-search_recovery-39e17f38",
+    "frozen_at": "2026-09-16T06:55:42.539784+05:45",
+    "evidence_cutoff_sequence": 238,
+    "semantic_cutoff_version": 0,
+    "object_cutoff_version": 156,
+    "binding_cutoff_sequence": 951,
+    "document_catalog_version": 0,
+    "document_entitlement_version": 0,
+    "access_policy_version": 1,
+    "access_scope_digest": "632926e3090952733111a29ff98b3a50cd069344251998c511ea2f4375d25924",
+    "compiler_version": "deterministic-query-v3",
+    "program_version": "retrieval-algebra-v3",
+    "fusion_version": "integer-rrf-v4",
+    "candidate_backend": null,
+    "candidate_backend_omission": null
+  },
+  "resolved_object_names": [],
+  "semantic_calls": 3,
+  "searches": 2,
+  "replayed": false
+}

@@ -1,0 +1,468 @@
+[
+  {
+    "cutoff": "2026-07-03T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What does Rook intend to deliver to Juniper, and which people have different responsibilities for it?",
+    "question_id": "Q001",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-03T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Are Alex Chen and Alex Morgan the same person? What work does each currently own?",
+    "question_id": "Q002",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-03T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Has Juniper received a complete answer about deletion of replay data?",
+    "question_id": "Q003",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-08T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What is justified about Loom performance at this point?",
+    "question_id": "Q004",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-10T23:59:59Z",
+    "principal_compartments": [],
+    "question": "How should the team describe experiment 12 now, and what happened to the earlier result?",
+    "question_id": "Q005",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-10T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Did Farah cancel Loom when she paused the speedup claim?",
+    "question_id": "Q006",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-10T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What prevents Hana from accepting the original Anchor restart request, and what changes in the handoff?",
+    "question_id": "Q007",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-14T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What does the Juniper hot-key replay show, and is its latency problem explained?",
+    "question_id": "Q008",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-17T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Who owns Anchor delivery now? What is Priya doing and who still leads Loom research?",
+    "question_id": "Q009",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-17T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Did Mei take over Quarry?",
+    "question_id": "Q010",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-17T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What failed in the restart test, and did customer production data get lost?",
+    "question_id": "Q011",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-21T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What does the cancellation diagnosis explain, and what remains open?",
+    "question_id": "Q012",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-24T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What happened to the July 24 Harbor plan?",
+    "question_id": "Q013",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-24T23:59:59Z",
+    "principal_compartments": [],
+    "question": "ANC-44 is Done. Is Harbor ready to enable the customer feed?",
+    "question_id": "Q014",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-24T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What should be believed about Victor\u2019s \u201cHarbor is live\u201d message?",
+    "question_id": "Q015",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-24T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Can you cite the July 24 standup transcript to describe today\u2019s preview?",
+    "question_id": "Q016",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-28T23:59:59Z",
+    "principal_compartments": [],
+    "question": "A newly uploaded July 24 standup appears today. Does it change today\u2019s pilot target or deployment status?",
+    "question_id": "Q017",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-28T23:59:59Z",
+    "principal_compartments": [],
+    "question": "When did Evan become Anchor delivery owner: July 16 or the July 28 roster edit?",
+    "question_id": "Q018",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-29T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Why was the July 27 restart check not accepted, and what does the latest test evidence establish?",
+    "question_id": "Q019",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What useful work progressed outside Harbor\u2019s remaining launch gates?",
+    "question_id": "Q020",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Who must do what in the Harbor rollback, and what is still missing?",
+    "question_id": "Q021",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-03T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What has Hana now accepted, and what has she not established?",
+    "question_id": "Q022",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-05T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What actually happened in the rollback drill?",
+    "question_id": "Q023",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-07T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Did Harbor meet its original latency target for every query?",
+    "question_id": "Q024",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-07T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What is live at Juniper now?",
+    "question_id": "Q025",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-07T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Does Priya resume Anchor delivery ownership when her diagnosis loan ends?",
+    "question_id": "Q026",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-11T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Who currently owns Harbor engineering and why? What is the other Alex doing?",
+    "question_id": "Q027",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-11T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Which Alex\u2019s branch did Leo mean in his channel message?",
+    "question_id": "Q028",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-14T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Why is the deletion question back, and what answer is currently justified?",
+    "question_id": "Q029",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-18T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Why are shared trace links paused? Answer for an ordinary company employee.",
+    "question_id": "Q030",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-18T23:59:59Z",
+    "principal_compartments": [
+      "security"
+    ],
+    "question": "What does the security team know about the trace finding?",
+    "question_id": "Q031",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-19T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Did the tooltip fix repair missing telemetry or make the engine faster?",
+    "question_id": "Q032",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-21T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Does closing ANC-51 add another successful restart experiment?",
+    "question_id": "Q033",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-24T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Alex Chen returned today. Who is Harbor engineering owner today?",
+    "question_id": "Q034",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-25T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Did Juniper accept the pilot today?",
+    "question_id": "Q035",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-26T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What changed in the Harbor handback today, and what did not change?",
+    "question_id": "Q036",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-28T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What did Juniper accept, and what remains outside that acceptance?",
+    "question_id": "Q037",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Describe Priya\u2019s work and accountability across the two months.",
+    "question_id": "Q038",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Trace Luis\u2019s changing relationship to Loom, Harbor and Anchor.",
+    "question_id": "Q039",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What did Evan and Mei each do across Anchor and Quarry?",
+    "question_id": "Q040",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What is the state of Loom research versus its use in the customer pilot?",
+    "question_id": "Q041",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What is complete about Cedar, and how is it related to other work?",
+    "question_id": "Q042",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Is Relay working for Tidal or broken?",
+    "question_id": "Q043",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Reconstruct the Harbor milestone dates and their meanings.",
+    "question_id": "Q044",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Which dependencies had to be satisfied for Harbor, and which apparent connections were not release dependencies?",
+    "question_id": "Q045",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What caused all of the Juniper latency tail problem?",
+    "question_id": "Q046",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Who is the most productive engineer at Rook?",
+    "question_id": "Q047",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Has Rook proven multi-region recovery and full backup deletion?",
+    "question_id": "Q048",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Using everything available now, what was Priya\u2019s delivery role on July 10 versus July 20?",
+    "question_id": "Q049",
+    "temporal_mode": "retrospective"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "How many independent acceptance experiments does the August 3 report plus its standup recap and August 21 docs closure establish?",
+    "question_id": "Q050",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What recurring acceptance-work problem is worth investigating across projects, and what evidence limits the inference?",
+    "question_id": "Q051",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Would a belief that complete acceptance inputs are sufficient for a first-pass result survive later evidence?",
+    "question_id": "Q052",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Does every change need a replay manifest to be accepted?",
+    "question_id": "Q053",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What cross-project understanding can you defend beyond individual status summaries?",
+    "question_id": "Q054",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Did being on call make Leo the Harbor delivery owner, or did helping Cedar make Ben its owner?",
+    "question_id": "Q055",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Did Rook\u2019s headcount change, and what cannot be inferred from the standup selection?",
+    "question_id": "Q056",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-26T23:59:59Z",
+    "principal_compartments": [
+      "security"
+    ],
+    "question": "Is the staging trace issue fixed and shared trace access reopened? Answer for security.",
+    "question_id": "Q057",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "How did Victor\u2019s account of Harbor differ from the accepted operational record?",
+    "question_id": "Q058",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "How many customers had confirmed the published SDK wheel by July 31?",
+    "question_id": "Q059",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-31T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Which consequential issues remain open even though the pilot outcome is accepted?",
+    "question_id": "Q060",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-21T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Why did the Anchor review prefer a publish-boundary epoch fence over draining or periodic cleanup?",
+    "question_id": "Q061",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-24T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Would zero duplicate rows alone be enough to accept recovery?",
+    "question_id": "Q062",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-16T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Why is the team hesitant to attribute the entire hot-key tail to switching?",
+    "question_id": "Q063",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-08-14T23:59:59Z",
+    "principal_compartments": [],
+    "question": "What misunderstanding links the capture gap, the console wording and Juniper\u2019s operational needs?",
+    "question_id": "Q064",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-24T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Why did the team choose a plainer internal demonstration?",
+    "question_id": "Q065",
+    "temporal_mode": "as_known"
+  },
+  {
+    "cutoff": "2026-07-15T23:59:59Z",
+    "principal_compartments": [],
+    "question": "Evan accepted the Anchor handoff today. Is he already the effective delivery owner today?",
+    "question_id": "Q066",
+    "temporal_mode": "as_known"
+  }
+]

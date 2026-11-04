@@ -1,0 +1,234 @@
+{
+  "tenant_id": "rook-shared48",
+  "question_run_id": "demo-qa-perspectives-9242cd98",
+  "question": "What did people disagree about in interpreting Loom's Experiment 12 and the JF-9 results? Separate measured results, explicit corrections, and still-unproven explanations; retain who held each view. Cite sources.",
+  "segments": [
+    {
+      "text": "Measured results \u2014 Experiment 12: Ben Okafor initially described the adaptive compute-stage run as looking faster, while Sara Kim withheld judgment until the two timers\u2019 start points were inspected. The original 41% figure was later identified as a compute-stage measurement, not an end-to-end speedup. After correction, the balanced replay showed a 7% median improvement with \u00b16 percentage-point variation across five seeds; that variation was descriptive, not a confidence interval, and there was no p99 conclusion.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_c1cb77da599b9b5c35f90747"
+          },
+          "evidence_id": "ev_97410b813aad7d837526790d3a1bf07f",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_0a8b4bdd8ba19bc83ab6b334"
+          },
+          "evidence_id": "ev_38affaccbe860cd98ecb31b3fcc647dc",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    },
+    {
+      "text": "Explicit correction \u2014 Experiment 12: Sara identified two verified harness differences: decode was excluded from one timing path, and warm-up handling was unequal. Timer and warm-up alignment was then committed. Sara\u2019s earlier cache-based explanation was explicitly left unconfirmed, and closing the harness fix did not settle Loom\u2019s broader research questions or qualify the customer workload.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_0a8b4bdd8ba19bc83ab6b334"
+          },
+          "evidence_id": "ev_38affaccbe860cd98ecb31b3fcc647dc",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_a2eb315e3e12488bdf999e26"
+          },
+          "evidence_id": "ev_c39c2ab5e9b52df743306e019169c665",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    },
+    {
+      "text": "Measured results \u2014 JF-9: On the Juniper capture with 92% of traffic on one facility key, Nikhil Rao\u2019s LOM-28 record reported fixed-scheduling p99 of 310 ms and adaptive p99 of 740 ms; both exceeded the original 250-ms planning target. This was a distinct skew replay, not another seed of Experiment 12. Later reporting said hysteresis reduced switching on balanced replay, but JF-9 remained worse than fixed scheduling.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_9204b1e45bdf5b5a6f3775f0"
+          },
+          "evidence_id": "ev_5e3a058992f41b0eb762271b79a830da",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_ee0cbea395391b43898a2a54"
+          },
+          "evidence_id": "ev_33610d9e585537178bd58b016ed1bdcb",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_596dd924b97a257acdb7440d"
+          },
+          "evidence_id": "ev_58bbbb67edf81add24fd1673b5769201",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    },
+    {
+      "text": "Still-unproven explanations \u2014 JF-9: Ben suspected switching cost, but explicitly called for measurement rather than treating that as the cause. Nikhil\u2019s issue required switching cost to be isolated from epoch/cancellation behavior before any causal claim. Luis\u2019s discovery that a callback owner survived cancellation supported an epoch fence for a reproduced duplicate-row case, but Priya Nair\u2019s issue record explicitly said that fix did not explain why every Loom tail run was slow. Thus switching cost, epoch changes, and cancellation behavior remained competing, unproved explanations for the JF-9 tail; the verified callback defect resolved a different reproduced failure, not the performance dispute.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_9204b1e45bdf5b5a6f3775f0"
+          },
+          "evidence_id": "ev_5e3a058992f41b0eb762271b79a830da",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_ee0cbea395391b43898a2a54"
+          },
+          "evidence_id": "ev_33610d9e585537178bd58b016ed1bdcb",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_7e4d331141bcab41025db8bb"
+          },
+          "evidence_id": "ev_7d8a207aeb15b3f839336925665d2d70",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    }
+  ],
+  "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; bounded Object posting window omitted older candidates; selected_evidence_omitted_by_character_budget. Search results were truncated by the configured Retrieval budget.",
+  "rendered_text": "Measured results \u2014 Experiment 12: Ben Okafor initially described the adaptive compute-stage run as looking faster, while Sara Kim withheld judgment until the two timers\u2019 start points were inspected. The original 41% figure was later identified as a compute-stage measurement, not an end-to-end speedup. After correction, the balanced replay showed a 7% median improvement with \u00b16 percentage-point variation across five seeds; that variation was descriptive, not a confidence interval, and there was no p99 conclusion. [Evidence ev_97410b813aad7d837526790d3a1bf07f] [Evidence ev_38affaccbe860cd98ecb31b3fcc647dc]\nExplicit correction \u2014 Experiment 12: Sara identified two verified harness differences: decode was excluded from one timing path, and warm-up handling was unequal. Timer and warm-up alignment was then committed. Sara\u2019s earlier cache-based explanation was explicitly left unconfirmed, and closing the harness fix did not settle Loom\u2019s broader research questions or qualify the customer workload. [Evidence ev_38affaccbe860cd98ecb31b3fcc647dc] [Evidence ev_c39c2ab5e9b52df743306e019169c665]\nMeasured results \u2014 JF-9: On the Juniper capture with 92% of traffic on one facility key, Nikhil Rao\u2019s LOM-28 record reported fixed-scheduling p99 of 310 ms and adaptive p99 of 740 ms; both exceeded the original 250-ms planning target. This was a distinct skew replay, not another seed of Experiment 12. Later reporting said hysteresis reduced switching on balanced replay, but JF-9 remained worse than fixed scheduling. [Evidence ev_5e3a058992f41b0eb762271b79a830da] [Evidence ev_33610d9e585537178bd58b016ed1bdcb] [Evidence ev_58bbbb67edf81add24fd1673b5769201]\nStill-unproven explanations \u2014 JF-9: Ben suspected switching cost, but explicitly called for measurement rather than treating that as the cause. Nikhil\u2019s issue required switching cost to be isolated from epoch/cancellation behavior before any causal claim. Luis\u2019s discovery that a callback owner survived cancellation supported an epoch fence for a reproduced duplicate-row case, but Priya Nair\u2019s issue record explicitly said that fix did not explain why every Loom tail run was slow. Thus switching cost, epoch changes, and cancellation behavior remained competing, unproved explanations for the JF-9 tail; the verified callback defect resolved a different reproduced failure, not the performance dispute. [Evidence ev_5e3a058992f41b0eb762271b79a830da] [Evidence ev_33610d9e585537178bd58b016ed1bdcb] [Evidence ev_7d8a207aeb15b3f839336925665d2d70]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; bounded Object posting window omitted older candidates; selected_evidence_omitted_by_character_budget. Search results were truncated by the configured Retrieval budget.",
+  "snapshot": {
+    "scope_id": "demo-qa-perspectives-9242cd98",
+    "frozen_at": "2026-09-16T06:55:42.539784+05:45",
+    "evidence_cutoff_sequence": 238,
+    "semantic_cutoff_version": 0,
+    "object_cutoff_version": 156,
+    "binding_cutoff_sequence": 951,
+    "document_catalog_version": 0,
+    "document_entitlement_version": 0,
+    "access_policy_version": 1,
+    "access_scope_digest": "632926e3090952733111a29ff98b3a50cd069344251998c511ea2f4375d25924",
+    "compiler_version": "deterministic-query-v3",
+    "program_version": "retrieval-algebra-v3",
+    "fusion_version": "integer-rrf-v4",
+    "candidate_backend": null,
+    "candidate_backend_omission": null
+  },
+  "resolved_object_names": [
+    "Hana Park",
+    "Epoch fence review",
+    "Evan Brooks",
+    "Harbor",
+    "Grace Liu",
+    "Luis Ortega",
+    "Zoe Hart",
+    "Rhea",
+    "Ben Okafor",
+    "Jonah Reed",
+    "Camille Dubois",
+    "Juniper Fleet",
+    "Mei Tan",
+    "Loom",
+    "Bea Collins",
+    "Ilya Sokolov",
+    "Quarry",
+    "Cedar",
+    "Morgan Bell",
+    "Nikhil Rao",
+    "Anchor",
+    "Alex Morgan",
+    "Mina Patel",
+    "Alex Chen",
+    "July allocation page",
+    "Noah Williams",
+    "Priya Nair",
+    "Tomas Silva",
+    "Farah Qureshi"
+  ],
+  "semantic_calls": 2,
+  "searches": 1,
+  "replayed": false
+}

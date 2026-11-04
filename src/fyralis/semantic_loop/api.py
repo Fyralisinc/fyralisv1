@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Annotated, Any, Literal, Protocol
+from typing import Annotated, Any, Literal, Protocol, runtime_checkable
 
 from pydantic import Field, field_validator, model_validator
 
@@ -18,6 +18,10 @@ class SemanticModel(Protocol):
 class InlineSearchQuestions(Contract):
     """The only model-controlled input accepted by an in-session Search callback."""
 
+    breadth: Literal["focused", "expanded"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None or value == "expanded",
+    )
     questions: Annotated[
         tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
         Field(min_length=1, max_length=4),
@@ -32,11 +36,31 @@ class InlineSearchQuestions(Contract):
             raise ValueError("Search question character budget exceeded")
         return self
 
+    @property
+    def effective_breadth(self) -> Literal["focused", "expanded"]:
+        # Calls and historical receipts created before breadth existed used the full budget.
+        return self.breadth or "expanded"
+
+    def budget_limits(self, max_results: int, max_characters: int) -> tuple[int, int]:
+        if self.effective_breadth == "focused":
+            return min(8, max_results), min(8_000, max_characters)
+        return max_results, max_characters
+
+    def question_keys(self) -> tuple[str, ...]:
+        return tuple(
+            f"{self.effective_breadth}:{' '.join(item.casefold().split())}"
+            for item in self.questions
+        )
+
 
 class InlineSearchResult(Contract):
     """Compact, provider-visible result of one trusted Search execution."""
 
     search: SemanticSearchResult
+    identity_object_ids: dict[str, str] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    identity_evidence_ids: dict[str, EvidenceId] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
     remaining_search_rounds: Annotated[int, Field(ge=0, le=4)]
     request_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     result_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -117,6 +141,7 @@ class InlineCodeSearchResultV2(Protocol):
 InlineCodeSearchExecutorV2 = Callable[[InlineCodeSearchToolRequestV2], InlineCodeSearchResultV2]
 
 
+@runtime_checkable
 class InlineSearchCapableModel(Protocol):
     def supports_inline_search(self, request: SemanticTurnRequest) -> bool: ...
 
@@ -124,4 +149,43 @@ class InlineSearchCapableModel(Protocol):
         self,
         request: SemanticTurnRequest,
         execute_search: InlineSearchExecutor,
+        current_turn: Callable[[], SemanticTurnRequest],
     ) -> SemanticTurnResponse: ...
+
+
+@runtime_checkable
+class InvestigationLookupModel(Protocol):
+    @property
+    def supports_investigation_lookup(self) -> bool: ...
+
+
+@runtime_checkable
+class InvestigationSearchModel(InlineSearchCapableModel, InvestigationLookupModel, Protocol):
+    def deliberate_with_search(
+        self,
+        request: SemanticTurnRequest,
+        execute_search: InlineSearchExecutor,
+        current_turn: Callable[[], SemanticTurnRequest],
+        lookup_investigations: Callable[[dict[str, object]], dict[str, object]] | None = None,
+    ) -> SemanticTurnResponse: ...
+
+
+@runtime_checkable
+class PreflightModel(Protocol):
+    def preflight(self, request: SemanticTurnRequest) -> object: ...
+
+
+@runtime_checkable
+class PromptRenderer(Protocol):
+    def render_prompt(self, request: SemanticTurnRequest) -> str: ...
+
+
+@runtime_checkable
+class PayloadRenderer(Protocol):
+    def render_payload(self, request: SemanticTurnRequest) -> dict[str, object]: ...
+
+
+@runtime_checkable
+class DeadlineModel(Protocol):
+    @property
+    def call_timeout_seconds(self) -> float: ...

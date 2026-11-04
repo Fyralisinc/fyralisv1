@@ -8,6 +8,7 @@ from fyralis.foundation import ObjectId
 class GroundingCandidate:
     object_id: ObjectId
     names: tuple[str, ...]
+    is_person: bool = False
 
 
 @dataclass(frozen=True)
@@ -18,11 +19,15 @@ class GroundingMatch:
     object_ids: tuple[ObjectId, ...]
 
 
+# Grammatical it/its may refer to a clause, defect or report, not a registered Object.
+# Do not infer an identity or an unresolved Object from those words alone. Explicit
+# registered names still use exact matching below.
 _REFERENCE_PATTERN = re.compile(
-    r"(?<!\w)(?:he|she|they|it|him|her|them|his|hers|their|theirs|its|former|latter)(?!\w)",
+    r"(?<!\w)(?:he|she|they|him|her|them|his|hers|their|theirs|former|latter)(?!\w)",
     re.IGNORECASE,
 )
 _ALWAYS_UNRESOLVED_REFERENCES = frozenset({"former", "latter"})
+_PERSON_REFERENCES = frozenset({"he", "she", "him", "her", "his", "hers"})
 _SENTENCE_BOUNDARY_PATTERN = re.compile(r"[.!?\n]")
 
 
@@ -56,6 +61,7 @@ def exact_grounding_matches(
             continue
         matches.append(item)
     occupied = [(item.start, item.end) for item in matches]
+    person_ids = {candidate.object_id for candidate in candidates if candidate.is_person}
     for reference in _REFERENCE_PATTERN.finditer(meaning):
         if any(start <= reference.start() and reference.end() <= end for start, end in occupied):
             continue
@@ -64,6 +70,7 @@ def exact_grounding_matches(
             meaning,
             reference.start(),
             matches,
+            person_ids if normalized in _PERSON_REFERENCES else None,
         ):
             # The named Objects already carry canonical identity. A local pronoun is grammatical
             # reference, not evidence that the model introduced another Object. We deliberately do
@@ -86,11 +93,20 @@ def _has_prior_grounded_name(
     meaning: str,
     reference_start: int,
     matches: list[GroundingMatch],
+    required_ids: set[ObjectId] | None = None,
 ) -> bool:
     sentence_start = 0
     for boundary in _SENTENCE_BOUNDARY_PATTERN.finditer(meaning, 0, reference_start):
         sentence_start = boundary.end()
     return any(
-        item.object_ids and sentence_start <= item.start and item.end <= reference_start
+        item.object_ids
+        and sentence_start <= item.start
+        and item.end <= reference_start
+        and (required_ids is None or bool(set(item.object_ids) & required_ids))
         for item in matches
     )
+
+
+def is_grammatical_reference(text: str) -> bool:
+    """A diagnostic category, not an identity or an antecedent assignment."""
+    return _REFERENCE_PATTERN.fullmatch(text) is not None

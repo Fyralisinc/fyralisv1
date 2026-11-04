@@ -1,0 +1,7 @@
+{
+  "unique_selected_tests_passed": 59,
+  "host_defect_tests_rechecked_after_public_export": 3,
+  "scripted_harness_runs_passed": 2,
+  "mypy_changed_source_modules_passed": 5,
+  "full_suite_run": false
+}

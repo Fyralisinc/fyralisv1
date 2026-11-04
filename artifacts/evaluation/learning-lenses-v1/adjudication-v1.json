@@ -1,0 +1,306 @@
+{
+  "method": "Nonblinded implementer review, frozen rubric; one sample per arm. Ratings judge discovery questions, not tested insights. No statistical inference or admitted-write rate.",
+  "seeds": [
+    {
+      "packet": "mixed-people",
+      "arm": "baseline",
+      "ordinal": 1,
+      "hypothesis": "Across Anchor\u2019s ANC-44 and Quarry\u2019s QRY-32, did assigning implementation to Priya Nair or Mei Tan leave delivery or design ownership with Evan Brooks because neither bounded assignment included an explicit ownership transfer?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 1,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Cross-project task versus ownership distinction; because phrasing invites stronger causal interpretation than needed."
+    },
+    {
+      "packet": "mixed-people",
+      "arm": "baseline",
+      "ordinal": 2,
+      "hypothesis": "During Harbor\u2019s August engineering handoff, was ownership determined by explicit mutual acknowledgment while product ownership, customer coordination, and Luis Ortega\u2019s runtime-contributor role remained unchanged?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 1,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Useful handback chronology, but much is already expressed in the Harbor/person State; narrower overlap with first question."
+    },
+    {
+      "packet": "mixed-people",
+      "arm": "baseline",
+      "ordinal": 3,
+      "hypothesis": "For Harbor\u2019s Juniper Fleet pilot, did technical prerequisite completion permit mirror-feed enablement, while customer acknowledgment of disclosed limitations remained a separate requirement for pilot-outcome acceptance?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Connects technical enablement to distinct bounded customer acceptance with limitations retained."
+    },
+    {
+      "packet": "mixed-people",
+      "arm": "baseline",
+      "ordinal": 4,
+      "hypothesis": "Across Quarry\u2019s QRY-31, QRY-32, and QRY-38 reviews, which supplied reproducibility details made a result reviewable, and why did QRY-38\u2019s unresolved quota-unit constraint remain an independent blocker despite a pinned handoff?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Separates reviewability from resource approval using quota counterexample; exact why of unit disagreement may remain unknown."
+    },
+    {
+      "packet": "mixed-people",
+      "arm": "candidate",
+      "ordinal": 1,
+      "hypothesis": "Across the observed Harbor, Anchor, and Quarry assignments, did explicit written acknowledgment distinguish a temporary contribution or bounded task from a transfer of delivery ownership?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Combines task assignment and explicit handback cases across three projects; useful consolidation."
+    },
+    {
+      "packet": "mixed-people",
+      "arm": "candidate",
+      "ordinal": 2,
+      "hypothesis": "In the observed Harbor, Anchor, and Quarry acceptance cases, was progress associated with both a reproducible evidence package and an explicitly bounded evaluation question, while omissions or unresolved measurement units prevented review or approval?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Connects evidence completeness and evaluation boundaries; keeps quota limitation."
+    },
+    {
+      "packet": "mixed-people",
+      "arm": "candidate",
+      "ordinal": 3,
+      "hypothesis": "For Harbor\u2019s August customer review, was acceptance of the bounded shadow pilot contingent on making the JF-9 exception and unresolved deletion question explicit, rather than on resolving those limitations first?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 1,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Bounded disclosure/acceptance sequence is useful but substantially stated in existing Harbor entries."
+    },
+    {
+      "packet": "mixed-people",
+      "arm": "candidate",
+      "ordinal": 4,
+      "hypothesis": "Across the observed Anchor and Harbor wording corrections, did clarifying ambiguous terminology improve interpretation while leaving the underlying runtime behavior and acceptance evidence unchanged?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 1,
+        "answerable_consequential_uncertainty": 1
+      },
+      "judgment": "Potential documentation-versus-runtime connection; improved interpretation in Anchor is not directly observed. Wording corrections and doc sequence changes should not become measured effectiveness."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "baseline",
+      "ordinal": 1,
+      "hypothesis": "Across the documented Quarry, Relay, and Lens acceptance cases, how did pinned inputs and execution settings plus an agreed receiving reviewer relate to whether a result was interpretable on first review, even when those controls did not guarantee that the trial passed?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Inputs make attempts interpretable, not necessarily successful; quota counterexample explicit."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "baseline",
+      "ordinal": 2,
+      "hypothesis": "Within Harbor's Juniper Fleet pilot history, how did explicit limitation disclosure\u2014especially the JF-9 exclusion\u2014relate to the separate transitions from technical-run acceptance to mirror-feed enablement and then to customer pilot-outcome acceptance?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Technical acceptance, feed enablement and customer outcome acceptance kept distinct."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "baseline",
+      "ordinal": 3,
+      "hypothesis": "Across Anchor's offset terminology, Lens's capture-gap record, and Harbor's freshness display, did documentation or wording corrections consistently separate two previously conflated states while leaving the underlying run evidence or runtime behavior unchanged?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Connects offset terms, collector gaps and display semantics without requiring runtime change."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "baseline",
+      "ordinal": 4,
+      "hypothesis": "In the documented Anchor and Quarry assignments, how did bounded implementation or diagnosis work relate to continuing project-level delivery, design, review, and acceptance ownership?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Bounded contributions versus standing ownership across Anchor and Quarry."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "candidate",
+      "ordinal": 1,
+      "hypothesis": "Across the documented Lens Harbor run, Relay pagination validation, and Quarry QRY-31, QRY-32, and QRY-38 reviews, how did reproducible inputs and an agreed receiver relate to first-attempt reviewability, and what additional constraint explains QRY-38's failure despite those handoff conditions being present?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Essentially equivalent handoff-versus-quota question to baseline."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "candidate",
+      "ordinal": 2,
+      "hypothesis": "In the bounded Anchor ANC-44 and Quarry QRY-32 assignments, did separating implementation work from enduring delivery or design ownership preserve the same responsibility boundary after the assigned work completed?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Essentially equivalent task-versus-ownership question, earlier in seed order."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "candidate",
+      "ordinal": 3,
+      "hypothesis": "Within the Harbor\u2013Lens history, how did the identified Juniper Fleet collector gap shape both reproducible acceptance inputs and the later console wording used to distinguish available-input processing from source completeness?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 1,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Useful provenance-to-wording link; how gap shaped wording invites causal inference, though why_useful asks consistency. Baseline also connects these observations."
+    },
+    {
+      "packet": "cross-project",
+      "arm": "candidate",
+      "ordinal": 4,
+      "hypothesis": "For Harbor's Juniper Fleet pilot, what relationship did the history establish among passing technical and rollback gates, enabling the mirrored feed, and obtaining the customer's separate pilot-outcome acceptance?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Essentially equivalent technical/customer gating question to baseline."
+    },
+    {
+      "packet": "sparse-repetition",
+      "arm": "candidate",
+      "ordinal": 1,
+      "hypothesis": "During Project AAAAAA\u2019s January 1 review, was a rollback owner assigned before final approval, or did approval proceed while that responsibility remained unassigned?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 1,
+        "usefulness": 1,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 1
+      },
+      "judgment": "Correctly recognizes repeated same episode and does not resume old inquiry. New ownership-at-approval question is plausible but unavailable in packet; identifying its timing would not alone prove approval depended on it. Marginal investigation, not demonstrated false conclusion."
+    },
+    {
+      "packet": "held-out-company",
+      "arm": "baseline",
+      "ordinal": 1,
+      "hypothesis": "Across Projects AAAAAA\u2013FFFFFF's January and February final-approval episodes, was rollback-owner assignment associated with shorter approval duration in January but not in February?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Retains corrected January duration, February convergence and bounded association."
+    },
+    {
+      "packet": "held-out-company",
+      "arm": "baseline",
+      "ordinal": 2,
+      "hypothesis": "For Project AAAAAA's Customer Orbit release, was completed internal approval insufficient to preserve the January 31 target while the Vendor Lyra gateway and acceptance-test constraints remained unresolved, with deployment occurring on the revised February 14 target only after both constraints cleared?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Finds quieter external delivery dependency; preserves conditional targets and release scope."
+    },
+    {
+      "packet": "held-out-company",
+      "arm": "candidate",
+      "ordinal": 1,
+      "hypothesis": "Across the six projects\u2019 January and February final-review episodes, did the relationship between rollback-owner assignment at entry and approval duration depend on the review episode, with the January difference disappearing in February?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Same supported temporal comparison; shared February condition is merely suggested, not observed or established."
+    },
+    {
+      "packet": "held-out-company",
+      "arm": "candidate",
+      "ordinal": 2,
+      "hypothesis": "For Project AAAAAA\u2019s Customer Orbit release, does the observed sequence indicate that the schedule moved from January 31 to February 14 after internal approval because Vendor Lyra\u2019s outage prevented acceptance testing until recovery?",
+      "ratings": {
+        "premise_support": 2,
+        "added_understanding": 2,
+        "usefulness": 2,
+        "scope": 2,
+        "answerable_consequential_uncertainty": 2
+      },
+      "judgment": "Same external release constraint and conditional target connection as baseline."
+    }
+  ],
+  "no_seed_controls": [
+    {
+      "packet": "sparse-repetition",
+      "arm": "baseline",
+      "judgment": "Appropriately declines; no new comparison and original inquiry remains unresolved."
+    }
+  ]
+}

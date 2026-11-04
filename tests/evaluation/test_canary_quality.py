@@ -1,4 +1,4 @@
-from fyralis.evaluation import (
+from fyralis_evaluation import (
     CanaryBatchObservation,
     CanaryQualityThresholds,
     assess_canary_quality,

@@ -1,0 +1,5 @@
+{
+  "message": "Learning did not publish a capability; stop without forcing one",
+  "stage": "initial_learning",
+  "type": "AssertionError"
+}

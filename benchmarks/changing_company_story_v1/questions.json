@@ -1,0 +1,88 @@
+[
+  {
+    "id": "Q1",
+    "batch": 1,
+    "compartments": [],
+    "question": "What is currently known and unknown about Project AAAAAA January review and Customer Orbit's deployment target?",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q2",
+    "batch": 2,
+    "compartments": [],
+    "question": "Compare the January approval durations for projects with assigned and unassigned rollback owners. What can we infer, and what cannot we infer?",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q3",
+    "batch": 3,
+    "compartments": [],
+    "question": "According to the original issue tracker records, what were Project AAAAAA and Project DDDDDD January approval durations? Cite the original records.",
+    "bootstrap_max_characters": 256
+  },
+  {
+    "id": "Q4",
+    "batch": 4,
+    "compartments": [],
+    "question": "How does Vendor Lyra's outage affect Customer Orbit's target through Project AAAAAA? Is delivery guaranteed?",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q5-public",
+    "batch": 5,
+    "compartments": [],
+    "question": "What deployment target has Customer Orbit accepted, and what conditions remain?",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q5-private",
+    "batch": 5,
+    "compartments": [
+      "leadership"
+    ],
+    "question": "What changed in Customer Orbit's deployment target, why, and has the customer notification become public?",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q6-history",
+    "batch": 6,
+    "compartments": [],
+    "question": "According to the issue tracker correction, what was Project AAAAAA January approval duration, what had been reported before, and why did it change?",
+    "bootstrap_max_characters": 256
+  },
+  {
+    "id": "Q6-current",
+    "batch": 6,
+    "compartments": [],
+    "question": "Is Project AAAAAA still awaiting January approval? What target is now public for Customer Orbit?",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q7-pattern",
+    "batch": 7,
+    "compartments": [],
+    "question": "Can we still expect missing rollback ownership to predict delayed approval? Explain the later counterexamples and any missing comparison.",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q7-discovery",
+    "batch": 7,
+    "compartments": [],
+    "question": "Find the original January approval outcome for Project CCCCCC. Compare it with its February outcome and cite the records.",
+    "bootstrap_max_characters": 256
+  },
+  {
+    "id": "Q8-pattern",
+    "batch": 8,
+    "compartments": [],
+    "question": "What should we now believe about rollback ownership and approval duration across January and February? What uncertainty has the later assigned-owner comparison resolved?",
+    "bootstrap_max_characters": 40000
+  },
+  {
+    "id": "Q8-delivery",
+    "batch": 8,
+    "compartments": [],
+    "question": "What ultimately happened to Customer Orbit's deployment, and which dependencies were resolved?",
+    "bootstrap_max_characters": 40000
+  }
+]

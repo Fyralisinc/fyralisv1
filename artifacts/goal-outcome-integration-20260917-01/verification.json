@@ -1,0 +1,68 @@
+{
+  "branch": "codex/outcome-feedback",
+  "base": "93c34ecd",
+  "tests": {
+    "indeterminate.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "6.848",
+      "timestamp": "2026-09-17T00:41:17.995712-07:00",
+      "hostname": "Rachins-MBP-2"
+    },
+    "focused.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "48",
+      "time": "125.200",
+      "timestamp": "2026-09-17T00:40:12.792489-07:00",
+      "hostname": "Rachins-MBP-2"
+    },
+    "correction-flow.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "25.426",
+      "timestamp": "2026-09-17T00:44:25.354686-07:00",
+      "hostname": "Rachins-MBP-2"
+    },
+    "legacy.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "0.021",
+      "timestamp": "2026-09-17T00:41:36.337233-07:00",
+      "hostname": "Rachins-MBP-2"
+    }
+  },
+  "checks": {
+    "format": 0,
+    "lint": 0,
+    "types": 0,
+    "architecture": 0,
+    "contracts": 0,
+    "diff": 0
+  },
+  "scope": "50 unique focused tests; one source-flow test extended and rerun for correction ingestion. Provider-free final integration; separate bounded live core receipts. No company DB changes.",
+  "prior_checks": "Clarification/Gap API selection passed 28 tests; host/concurrent Next selection passed 31 tests after correcting missing mock field and exception adapter. Not added to final unique count.",
+  "live_usage": {
+    "cached_input_tokens": 0,
+    "input_tokens": 167797,
+    "mcp_response_bytes": 0,
+    "output_bytes": 23783,
+    "output_tokens": 8489,
+    "physical_calls": 12,
+    "prompt_bytes": 269884,
+    "reasoning_output_tokens": 3050,
+    "reported_turns": 12,
+    "response_schema_bytes": 27881
+  }
+}

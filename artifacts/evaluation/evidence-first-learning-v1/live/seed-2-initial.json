@@ -1,0 +1,77 @@
+{
+  "assessment": {
+    "claim_change": "new",
+    "comparison_unit": "A project-level decision episode in which workload-relevant limitations remained unresolved, assessed by whether a research or publication milestone proceeded and whether the same project obtained Harbor enablement or production integration.",
+    "cases": [
+      {
+        "scope": "Loom's Experiment 12/JF-9 decision episode: Farah Qureshi's research decision, Ben Okafor's continued experimentation, and the August 19 Juniper Fleet enablement boundary under unresolved realistic-skew tail behavior.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_33e4f11d8e1149c571370c31de32a011",
+            "quote": "Farah Qureshi paused the Experiment 12 speedup claim while Sara Kim corrected the measurement but explicitly did not cancel Loom; Farah Qureshi said Ben Okafor would continue the hysteresis experiment and Luis Ortega should keep the fixed baseline runnable alongside it."
+          },
+          {
+            "entry_version_id": "olstev_47d798d6c0ec2e05c8e344e8a7921bf0",
+            "quote": "On August 19, Farah Qureshi characterized Ben Okafor's latest plot as useful evidence for continuing research rather than an enablement decision, reiterated that fixed scheduling remained selected for Juniper Fleet, and said the customer-tail behavior still needed to be understood."
+          },
+          {
+            "entry_version_id": "olstev_47d798d6c0ec2e05c8e344e8a7921bf0",
+            "quote": "The realistic-skew tail mechanism and the relationship between migration timing, switching cost, and p99 latency therefore remain unresolved."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      },
+      {
+        "scope": "Cedar's workshop-draft decision episode: Ilya Sokolov's prototype evidence and August 28 submission milestone while adversarial-key and cost questions remained open and production integration was not achieved.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_958cd641c135b849f2aeb6a9818fa983",
+            "quote": "The draft retains open questions about adversarial keys, drift behavior, and whether synopsis-update cost cancels the probes saved; Ilya Sokolov reported that no result was available to fill the adversarial-key gap."
+          },
+          {
+            "entry_version_id": "olstev_ff9f90820f92a635d5f41d0a1a7dcdc5",
+            "quote": "Ilya Sokolov reported on August 19 that Ilya Sokolov had not created a production-integration ticket for Cedar."
+          },
+          {
+            "entry_version_id": "olstev_02ee7154c3ec9de41a28643419ce8f26",
+            "quote": "On August 28, Ilya Sokolov reported that Cedar's workshop draft was submitted and closed the submission task."
+          },
+          {
+            "entry_version_id": "olstev_02ee7154c3ec9de41a28643419ce8f26",
+            "quote": "The completed task establishes submission only; the workshop review outcome, adversarial-key experiments, and production integration remain uncompleted or unestablished, and Cedar remains separate from Harbor's release decision."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      }
+    ],
+    "case_separation": "These are two distinct project decision episodes: Loom's adaptive-scheduling research and Juniper Fleet enablement decision involved a realistic-skew replay and Farah Qureshi, Ben Okafor, and evaluation participants; Cedar's join-synopsis research involved Ilya Sokolov and a separate workshop submission. Some histories share Farah Qureshi and source lineage, so participants and documents are not counted as independent observations. The conclusion is limited to these two episodes; it does not establish a general Rook Systems policy, causal effect, comparative frequency, or that either project's open technical questions were resolved.",
+    "contribution": "additional_understanding",
+    "contribution_explanation": "Observed State separately records each project's limitations, milestone, and adoption boundary. Comparing the two adds the bounded cross-project understanding that research-output milestones coexisted with unresolved workload limitations without those milestones constituting operational adoption.",
+    "related_entry_version_ids": [
+      "olstev_33e4f11d8e1149c571370c31de32a011",
+      "olstev_47d798d6c0ec2e05c8e344e8a7921bf0",
+      "olstev_958cd641c135b849f2aeb6a9818fa983",
+      "olstev_ff9f90820f92a635d5f41d0a1a7dcdc5",
+      "olstev_02ee7154c3ec9de41a28643419ce8f26"
+    ],
+    "owner_object_id": "obj_e3e51b6cf53051167b936aaeaaf83005",
+    "owner_reason": "The conclusion compares decision boundaries across two Rook Systems projects rather than describing only Loom, Cedar, Harbor, or one participant's behavior, so the issued organization candidate is the appropriate owner."
+  },
+  "decision": "learned_belief",
+  "reason": "Two distinct project episodes directly establish the bounded descriptive comparison. Each episode also supplies a real falsification test because its records jointly identify the unresolved limitation, the permitted milestone, and the operational-adoption boundary; evidence that either milestone waited for resolution or itself authorized integration would have contradicted the proposal. No such contrary observation appears in the assessed cases.",
+  "search_questions": [],
+  "grounding_trajectory_ids": [],
+  "falsification_trajectory_ids": [],
+  "counterexample_trajectory_ids": [],
+  "proposal": {
+    "text": "In the bounded Loom and Cedar decision episodes, unresolved workload-specific limitations coexisted with permission to continue a research-output milestone—Loom experimentation and Cedar workshop submission—while those milestones did not constitute operational adoption: Loom remained unenabled for Juniper Fleet and Cedar production integration remained uncompleted or unestablished.",
+    "dimension": "How did unresolved workload limitations relate to research or publication milestones versus operational adoption in the bounded Loom and Cedar histories?",
+    "resolution_test": null,
+    "target_entry_version_id": null,
+    "retire": false
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": 2,
+  "generator_version": "changing-company-story-v1",
+  "manifest_digest": "ae58d76167a6e1c67ad55c81162bd797ac46beac9581532dca969915ba931516",
+  "runtime_namespace": "runtime",
+  "oracle_namespace": "oracle",
+  "native_profiles": {
+    "path": "runtime/native_profiles.jsonl.gz",
+    "record_count": 5,
+    "sha256": "289d69cb3900cf9583b95f59c055d356a558dd1680b07a94ac02532ae73d1b94",
+    "uncompressed_sha256": "0a68dc9ed9367e66788ed9790fa9afc143f1bf843d1e75df42f9c661638a9d88",
+    "compressed_bytes": 924
+  },
+  "source_channel_count": 5,
+  "companies": [
+    {
+      "company": {
+        "partition": "open",
+        "seed": 1,
+        "company_id": "changing-company-v1",
+        "company_name": "Northstar Systems"
+      },
+      "metrics": {
+        "company_id": "changing-company-v1",
+        "partition": "open",
+        "signal_count": 161,
+        "native_record_count": 161,
+        "native_profile_count": 5,
+        "source_channel_count": 5,
+        "entity_count": 9,
+        "narrative_arc_count": 1,
+        "semantic_event_count": 33,
+        "checkpoint_count": 8,
+        "question_count": 12,
+        "duplicate_count": 0,
+        "revision_count": 1,
+        "delayed_count": 1,
+        "restricted_count": 20,
+        "active_author_count": 1,
+        "cross_source_arc_count": 1,
+        "perspective_conflict_count": 1,
+        "extreme_delay_count": 1,
+        "access_compartment_count": 1,
+        "longest_arc_days": 49,
+        "time_span_days": 50,
+        "long_document_count": 1,
+        "notion_long_document_count": 0,
+        "google_docs_long_document_count": 0,
+        "minimum_long_document_characters": 1028,
+        "total_long_document_characters": 1028,
+        "role_counts": {
+          "story_primary": 31,
+          "long_document": 1,
+          "routine": 128,
+          "revision": 1
+        },
+        "source_counts": {
+          "monitoring": 13,
+          "wiki": 10,
+          "team_chat": 129,
+          "issue_tracker": 7,
+          "executive_email": 2
+        },
+        "compartment_counts": {
+          "leadership": 20
+        },
+        "signal_digest": "81114d220cc7f435d93a5087e018f58c5f7638b354ebf5fb1ede49d193232229",
+        "native_record_digest": "84400a3fd86692e5007060b8d23f8c62505bc1ca79474b2b6243597473a1cb0a",
+        "oracle_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "checkpoint_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "sources": {
+        "path": "runtime/sources.jsonl.gz",
+        "record_count": 5,
+        "sha256": "280ca82b4fcd2dd63aaf66ae447f160798e30060df273796d6f33b7e72abbf77",
+        "uncompressed_sha256": "6ef2579e1be585d8937a902aae3f2f62026ec5d972770eba668eb3425078d5b9",
+        "compressed_bytes": 409
+      },
+      "entities": {
+        "path": "runtime/entities.jsonl.gz",
+        "record_count": 9,
+        "sha256": "f4089be7a6743a334526b18ec0f42ebb33c9e6cc72c3792c4f243244a29e8237",
+        "uncompressed_sha256": "01b271146c51e56ce67b05af83923975eab4e53866f8e1ecfd17b6d39ff02f00",
+        "compressed_bytes": 232
+      },
+      "native_records": {
+        "path": "runtime/native_records.jsonl.gz",
+        "record_count": 161,
+        "sha256": "79e72ed4d75b4565faafb8eed6ca966fa8d61e51ae51615cca1a6b6edf0d6f66",
+        "uncompressed_sha256": "84400a3fd86692e5007060b8d23f8c62505bc1ca79474b2b6243597473a1cb0a",
+        "compressed_bytes": 25561
+      },
+      "signals": {
+        "path": "runtime/signals.jsonl.gz",
+        "record_count": 161,
+        "sha256": "8936508dce27667c190d599b11f7e39df9b626a6c3424b22b270bf01f4e56938",
+        "uncompressed_sha256": "81114d220cc7f435d93a5087e018f58c5f7638b354ebf5fb1ede49d193232229",
+        "compressed_bytes": 6652
+      },
+      "oracle": {
+        "path": "oracle/expectations.jsonl.gz",
+        "record_count": 8,
+        "sha256": "9ffd4767ff217ec048190ea90847f3db307f3c55cec52ebd303a863b22018f5a",
+        "uncompressed_sha256": "34f4b0df2adbd2fd1bad8ebdfa463e21431e244972e6e889f2de08534c9af463",
+        "compressed_bytes": 886
+      },
+      "checkpoints": {
+        "path": "oracle/questions.jsonl.gz",
+        "record_count": 12,
+        "sha256": "abe1b18fa10b064eed683433dcbfe1398d32bf13f125e368586480d2b2fd97ed",
+        "uncompressed_sha256": "c8e4fcc9f172e78807e2920ff731fb55f78b4bf329ded06d5be4ee242e7cd99e",
+        "compressed_bytes": 845
+      }
+    }
+  ],
+  "total_signals": 161,
+  "total_native_records": 161,
+  "total_semantic_events": 33,
+  "total_questions": 12,
+  "corpus_digest": "ae58d76167a6e1c67ad55c81162bd797ac46beac9581532dca969915ba931516"
+}

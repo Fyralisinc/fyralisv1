@@ -1,0 +1,26 @@
+{
+  "status": "blocked",
+  "live_calls_attempted": 8,
+  "reported_input_tokens": 175886,
+  "cached_input_tokens": 71808,
+  "reported_output_tokens": 6950,
+  "calls_without_reported_usage": [
+    7,
+    8
+  ],
+  "authorized_input_threshold": 500000,
+  "authorized_call_cap": 16,
+  "requested_call_cap": 20,
+  "call_extension_approved": false,
+  "semantic_failure": "Call 5 proposed factual discovery as a Goal; no acceptance occurred.",
+  "transport_failures": {
+    "7": "HTTP 503 upstream connection termination",
+    "8": "Response stream disconnected; error decoding response body"
+  },
+  "proven": "Live source discovery, identity, State and Goal; Gap with Search. Scripted full outcome/correction story passes.",
+  "unproven": "Final v6 Next semantics and live acceptance-to-correction flow. No merge or company migration.",
+  "final_runtime_hashes": {
+    "src/fyralis/providers/goal_next_wire.py": "448ecdddb972fb69df7d41acf75d793e62114c4d7ad654113fee808650c1fe1c",
+    "src/fyralis/app/goal_next.py": "a93eebd39e4acaeec930f2ecccd1d0516233724ace2b72ff9f0e397cd281806f"
+  }
+}

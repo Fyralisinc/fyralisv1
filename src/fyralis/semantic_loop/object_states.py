@@ -3,7 +3,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol, cast
 
@@ -23,17 +23,22 @@ from fyralis.foundation import (
     TenantId,
 )
 from fyralis.objects import ObjectKind
-from fyralis.retrieval import RetrievalSnapshot
+from fyralis.retrieval import EmbeddingTransport, RetrievalSnapshot
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
-MAX_OBJECT_STATE_ENTRY_CHARACTERS = 1_980
-MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE = 16
-MAX_OBJECT_STATE_CHARACTERS = 8_000
-MAX_QUESTION_STATE_OBJECTS = 4
-MAX_QUESTION_STATE_ENTRIES = 8
-MAX_QUESTION_STATE_CHARACTERS = MAX_OBJECT_STATE_CHARACTERS
+MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE = 64
+MAX_OBJECT_STATE_BASIS_STATES = 64
+MAX_SYNTHESIZED_STATE_EVIDENCE = (
+    MAX_OBJECT_STATE_BASIS_STATES * MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE
+)
+MAX_QUESTION_STATE_OBJECTS = 128
+MAX_QUESTION_STATE_ENTRIES = 256
+MAX_QUESTION_STATE_CHARACTERS = 100_000
+DEFAULT_QUESTION_STATE_OBJECTS = 20
+DEFAULT_QUESTION_STATE_ENTRIES = 32
+DEFAULT_QUESTION_STATE_CHARACTERS = 20_000
 _QUESTION_STATE_STOP_WORDS = frozenset(
     {
         "a",
@@ -100,27 +105,8 @@ def object_local_state_scope_allows(
     if write_scope == "visible_support_only":
         return operation == "support"
     if write_scope == "affected_existing":
-        return operation in {"keep", "revise", "close", "support"}
-    return operation in {"keep", "close"}
-
-
-def object_local_state_basis_authorizes_target(
-    operation: Literal["add", "revise", "close", "support"],
-    target_object_id: ObjectId,
-    basis_bound_object_ids: frozenset[ObjectId],
-    predecessor_grounded_object_ids: frozenset[ObjectId] = frozenset(),
-) -> bool:
-    """Authorize an owner directly for ADD or through one exact existing entry.
-
-    Existing-entry provenance identifies the belief that may be reconsidered. Current Evidence
-    still has to overlap that entry's grounded relationship; it never grants indirect ADD.
-    """
-
-    if target_object_id in basis_bound_object_ids:
         return True
-    return operation in {"revise", "close", "support"} and bool(
-        basis_bound_object_ids & predecessor_grounded_object_ids
-    )
+    return operation in {"keep", "close"}
 
 
 class ObjectLocalStateLifecycle(StrEnum):
@@ -128,6 +114,18 @@ class ObjectLocalStateLifecycle(StrEnum):
 
     CONTINUOUS = "continuous"
     EPISODIC = "episodic"
+
+
+def state_evidence_capacity(basis_state_entry_version_ids: tuple[str, ...] | list[str]) -> int:
+    """A synthesized union is bounded by its observed inputs, each independently bounded."""
+    return MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE * max(1, len(basis_state_entry_version_ids))
+
+
+class CapabilityAssessment(Contract):
+    """Learning's assessment of a scoped ability, independent of current availability."""
+
+    strength: Literal["weak", "moderate", "strong"]
+    confidence: Literal["low", "medium", "high"]
 
 
 class ObjectLocalStateEntryMutation(Contract):
@@ -141,16 +139,22 @@ class ObjectLocalStateEntryMutation(Contract):
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     lifecycle: ObjectLocalStateLifecycle = ObjectLocalStateLifecycle.CONTINUOUS
     support_mode: ObjectLocalStateRevisionSupportMode = ObjectLocalStateRevisionSupportMode.REPLACE
-    statement: (
-        Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)] | None
-    ) = None
+    statement: Annotated[str, Field(min_length=1)] | None = None
     basis_evidence_ids: Annotated[
         tuple[EvidenceId, ...],
-        Field(min_length=1, max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE),
+        Field(min_length=1, max_length=MAX_SYNTHESIZED_STATE_EVIDENCE),
     ]
     grounded_object_ids: tuple[ObjectId, ...] = ()
+    contextual_object_ids: tuple[ObjectId, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
-    basis_state_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=64)] = ()
+    basis_state_entry_version_ids: Annotated[
+        tuple[NonEmpty, ...], Field(max_length=MAX_OBJECT_STATE_BASIS_STATES)
+    ] = ()
     learning_receipt_digest: Digest | None = None
     predecessor_version_id: str | None = None
     close_disposition: ObjectLocalStateCloseDisposition | None = None
@@ -159,20 +163,27 @@ class ObjectLocalStateEntryMutation(Contract):
 
     @model_validator(mode="after")
     def coherent_mutation(self) -> "ObjectLocalStateEntryMutation":
+        limit = state_evidence_capacity(self.basis_state_entry_version_ids)
+        if len(self.basis_evidence_ids) > limit:
+            raise ValueError("State-entry Evidence exceeds its basis-derived capacity")
         if len(self.basis_evidence_ids) != len(set(self.basis_evidence_ids)):
             raise ValueError("State-entry basis Evidence must be unique")
         if len(self.grounded_object_ids) != len(set(self.grounded_object_ids)):
             raise ValueError("State-entry grounded Objects must be unique")
+        if len(self.contextual_object_ids) != len(set(self.contextual_object_ids)):
+            raise ValueError("State-entry contextual Objects must be unique")
         if len(self.basis_state_entry_version_ids) != len(set(self.basis_state_entry_version_ids)):
             raise ValueError("State-entry basis State versions must be unique")
         if self.basis_state_entry_version_ids != tuple(sorted(self.basis_state_entry_version_ids)):
             raise ValueError("State-entry basis State versions must be ordered")
+        if self.capability is not None and self.formation_mode != "synthesized":
+            raise ValueError("capability assessments require synthesized State")
         if self.formation_mode == "observed":
             if self.basis_state_entry_version_ids or self.learning_receipt_digest is not None:
                 raise ValueError("observed State entries cannot carry synthesized lineage")
-        elif len(self.basis_state_entry_version_ids) < 2 or self.learning_receipt_digest is None:
+        elif len(self.basis_state_entry_version_ids) < 1 or self.learning_receipt_digest is None:
             raise ValueError(
-                "synthesized State entries require multiple State bases and a Learning receipt"
+                "synthesized State entries require observed State support and a Learning receipt"
             )
         if self.operation == "add":
             if self.entry_version != 1 or self.predecessor_version_id is not None:
@@ -214,19 +225,25 @@ class ObjectLocalStateEntryRecord(Contract):
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     lifecycle: ObjectLocalStateLifecycle = ObjectLocalStateLifecycle.CONTINUOUS
     support_mode: ObjectLocalStateRevisionSupportMode = ObjectLocalStateRevisionSupportMode.REPLACE
-    statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
+    statement: Annotated[str, Field(min_length=1)]
     basis_evidence_ids: Annotated[
         tuple[EvidenceId, ...],
-        Field(min_length=1, max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE),
+        Field(min_length=1, max_length=MAX_SYNTHESIZED_STATE_EVIDENCE),
     ]
     grounded_object_ids: tuple[ObjectId, ...] = ()
+    contextual_object_ids: tuple[ObjectId, ...] = ()
     support_evidence_ids: Annotated[
-        tuple[EvidenceId, ...], Field(max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE)
+        tuple[EvidenceId, ...], Field(max_length=MAX_SYNTHESIZED_STATE_EVIDENCE)
     ] = ()
     support_grounded_object_ids: tuple[ObjectId, ...] = ()
     corroborating_evidence_ids: tuple[EvidenceId, ...] = ()
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
-    basis_state_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=64)] = ()
+    basis_state_entry_version_ids: Annotated[
+        tuple[NonEmpty, ...], Field(max_length=MAX_OBJECT_STATE_BASIS_STATES)
+    ] = ()
     learning_receipt_digest: Digest | None = None
     predecessor_version_id: str | None = None
     entry_version_digest: Digest
@@ -236,12 +253,19 @@ class ObjectLocalStateEntryRecord(Contract):
 
     @model_validator(mode="after")
     def coherent_record(self) -> "ObjectLocalStateEntryRecord":
+        limit = state_evidence_capacity(self.basis_state_entry_version_ids)
+        if len(self.basis_evidence_ids) > limit:
+            raise ValueError("State-entry Evidence exceeds its basis-derived capacity")
+        if len(self.support_evidence_ids) > limit:
+            raise ValueError("State-entry support exceeds its basis-derived capacity")
         if self.handle.token != self.entry_id:
             raise ValueError("State-entry handle must identify its durable lineage")
         if len(self.basis_evidence_ids) != len(set(self.basis_evidence_ids)):
             raise ValueError("State-entry basis Evidence must be unique")
         if len(self.grounded_object_ids) != len(set(self.grounded_object_ids)):
             raise ValueError("State-entry grounded Objects must be unique")
+        if len(self.contextual_object_ids) != len(set(self.contextual_object_ids)):
+            raise ValueError("State-entry contextual Objects must be unique")
         if len(self.support_evidence_ids) != len(set(self.support_evidence_ids)):
             raise ValueError("State-entry support Evidence must be unique")
         if len(self.support_grounded_object_ids) != len(set(self.support_grounded_object_ids)):
@@ -273,12 +297,14 @@ class ObjectLocalStateEntryRecord(Contract):
             raise ValueError("State-entry basis State versions must be ordered")
         if self.basis_quality_flags != tuple(sorted(set(self.basis_quality_flags))):
             raise ValueError("State-entry basis quality flags must be unique and ordered")
+        if self.capability is not None and self.formation_mode != "synthesized":
+            raise ValueError("capability assessments require synthesized State")
         if self.formation_mode == "observed":
             if self.basis_state_entry_version_ids or self.learning_receipt_digest is not None:
                 raise ValueError("observed State entries cannot carry synthesized lineage")
-        elif len(self.basis_state_entry_version_ids) < 2 or self.learning_receipt_digest is None:
+        elif len(self.basis_state_entry_version_ids) < 1 or self.learning_receipt_digest is None:
             raise ValueError(
-                "synthesized State entries require multiple State bases and a Learning receipt"
+                "synthesized State entries require observed State support and a Learning receipt"
             )
         if (self.entry_version == 1) != (self.predecessor_version_id is None):
             raise ValueError("State-entry predecessor must agree with its version")
@@ -300,6 +326,14 @@ class ObjectLocalStateEntryRecord(Contract):
         """Grounded identities authorized by the complete current support."""
 
         return self.support_grounded_object_ids or self.grounded_object_ids
+
+
+class StoredStateAnswer(Contract):
+    """A current, fully authorized answer candidate, never a similarity verdict."""
+
+    object_id: ObjectId
+    canonical_name: NonEmpty
+    entry: ObjectLocalStateEntryRecord
 
 
 class ObjectLocalStateError(RuntimeError):
@@ -327,6 +361,9 @@ class ObjectLocalStateFormationContext(Contract):
     """Exact model-visible inputs present when one Object state version was formed."""
 
     turn_request_digest: Digest
+    company_state_owner_object_id: ObjectId | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
     learning_receipt_digest: Digest | None = None
     model_evidence_ids: tuple[EvidenceId, ...]
@@ -399,9 +436,7 @@ class ObjectLocalStateRecord(Contract):
     object_version: Annotated[int, Field(ge=1)]
     state_version: Annotated[int, Field(ge=1)]
     state_contract_version: Literal[1, 2] = 1
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)] | None = (
-        None
-    )
+    summary: Annotated[str, Field(min_length=1)] | None = None
     supporting_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1)]
     active_entry_version_ids: tuple[NonEmpty, ...] = ()
     active_entry_set_digest: Digest | None = None
@@ -481,7 +516,7 @@ class ObjectLocalStateHistoricalVersion(Contract):
 
     object_id: ObjectId
     state_version: Annotated[int, Field(ge=1)]
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)]
+    summary: Annotated[str, Field(min_length=1)]
     effect_digest: Digest
     created_at: datetime
 
@@ -510,10 +545,26 @@ class ObjectLocalStateHistoryWindow(Contract):
         return self
 
 
+class DiscoveredStateEntry(Contract):
+    """An authorized current or historical entry; never grants mutation authority."""
+
+    object_id: ObjectId
+    entry: ObjectLocalStateEntryRecord
+    is_current: bool
+    neighboring_evidence_ids: tuple[EvidenceId, ...] = ()
+
+
 class ObjectLocalStateSnapshot(Contract):
     access_scope_digest: Digest
+    # Known authorized omissions only; false is not exhaustive company coverage.
+    selection_truncated: bool = Field(default=False, exclude_if=lambda value: not value)
     targets: tuple[ObjectLocalStateTarget, ...] = ()
     context_objects: tuple[ObjectLocalStateContextObject, ...] = ()
+    discovered_entries: tuple[DiscoveredStateEntry, ...] = Field(
+        default=(),
+        exclude_if=lambda value: not value,
+    )
+    discovery_omissions: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     history_windows: Annotated[tuple[ObjectLocalStateHistoryWindow, ...], Field(max_length=2)] = ()
 
     @model_validator(mode="after")
@@ -556,9 +607,7 @@ class ObjectLocalStateEffect(Contract):
     expected_state_version: Annotated[int, Field(ge=0)]
     expected_prior_effect_digest: Digest | None = None
     state_contract_version: Literal[1, 2] = 1
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)] | None = (
-        None
-    )
+    summary: Annotated[str, Field(min_length=1)] | None = None
     supporting_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1)]
     grounded_object_ids: tuple[ObjectId, ...] = ()
     entry_mutations: tuple[ObjectLocalStateEntryMutation, ...] = ()
@@ -632,6 +681,9 @@ class ObjectLocalStateSupportMutation(Contract):
 
     operation_ordinal: Annotated[int, Field(ge=1)]
     object_id: ObjectId
+    company_state_owner_object_id: ObjectId | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     expected_object_version: Annotated[int, Field(ge=1)]
     entry_version_id: NonEmpty
     evidence_id: EvidenceId
@@ -677,6 +729,9 @@ class ObjectLocalStateAffectedVersion(Contract):
 
 
 class ObjectLocalStateStore(Protocol):
+    @property
+    def semantic_search_enabled(self) -> bool: ...
+
     def load(
         self,
         tenant_id: TenantId,
@@ -695,7 +750,7 @@ class ObjectLocalStateStore(Protocol):
         exclude_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateSnapshot: ...
 
-    def search_current(
+    def search(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
@@ -703,9 +758,11 @@ class ObjectLocalStateStore(Protocol):
         question: str,
         *,
         seed_object_ids: tuple[ObjectId, ...] = (),
-        max_objects: int = MAX_QUESTION_STATE_OBJECTS,
-        max_entries: int = MAX_QUESTION_STATE_ENTRIES,
-        max_characters: int = MAX_QUESTION_STATE_CHARACTERS,
+        candidate_entry_version_ids: tuple[str, ...] = (),
+        embedding_discovery: bool = True,
+        max_objects: int = DEFAULT_QUESTION_STATE_OBJECTS,
+        max_entries: int = DEFAULT_QUESTION_STATE_ENTRIES,
+        max_characters: int = DEFAULT_QUESTION_STATE_CHARACTERS,
     ) -> ObjectLocalStateSnapshot: ...
 
     def apply_effects(
@@ -717,6 +774,8 @@ class ObjectLocalStateStore(Protocol):
         *,
         supports: tuple[ObjectLocalStateSupportMutation, ...] = (),
         write_authority: Literal["observed", "synthesized"] = "observed",
+        observed_through_sequence: int | None = None,
+        observed_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateReceipt: ...
 
     def load_version(
@@ -735,6 +794,7 @@ class ObjectLocalStateStore(Protocol):
         current_state: ObjectLocalStateRecord,
         *,
         max_candidates: int = 256,
+        before: datetime | None = None,
     ) -> tuple[ObjectLocalStateRecord, ...]: ...
 
     def affected_by_evidence(
@@ -748,9 +808,130 @@ class ObjectLocalStateStore(Protocol):
 class PostgresObjectLocalStateStore:
     """Append-only, access-scoped Object State with independently evidenced entries."""
 
-    def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
+    def __init__(
+        self,
+        connect: ConnectionFactory,
+        *,
+        clock: Clock | None = None,
+        embedding_transport: EmbeddingTransport | None = None,
+        in_write_transaction: Callable[[], bool] | None = None,
+    ) -> None:
         self._connect = connect
         self._clock = clock or SystemClock()
+        self._embedding_transport = embedding_transport
+        self._in_write_transaction = in_write_transaction or (lambda: False)
+
+    def _prepare_read(self, cursor: Any) -> None:
+        if not self._in_write_transaction():
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+
+    @property
+    def semantic_search_enabled(self) -> bool:
+        return self._embedding_transport is not None
+
+    def lookup_answers(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        question: str,
+        *,
+        entry_version_id: str | None = None,
+        all_current: bool = False,
+        entry_version_ids: tuple[str, ...] = (),
+    ) -> tuple[StoredStateAnswer, ...]:
+        """Exact question/explicit-version lookup without retrieval or inference.
+
+        Only current heads qualify. The normal State reader authorizes the complete
+        establishing support (including synthesized ancestors) before exposing text.
+        Multiple visible matches remain ambiguous; callers must not pick the first.
+        """
+        if (
+            principal.tenant_id != tenant_id
+            or _access_scope_digest(principal) != snapshot.access_scope_digest
+        ):
+            raise ObjectLocalStateConflict("State answer access scope changed")
+        normalized = " ".join(re.findall(r"\w+", question.casefold()))
+        if (
+            not normalized
+            and entry_version_id is None
+            and not all_current
+            and not entry_version_ids
+        ):
+            return ()
+        selected_ids = entry_version_ids or (
+            () if entry_version_id is None else (entry_version_id,)
+        )
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._prepare_read(cursor)
+            cursor.execute(
+                """
+                WITH candidates AS MATERIALIZED (
+                    SELECT entry_version_id, object_id, access_scope_digest
+                    FROM semantic_runs.object_local_state_entry_versions
+                    WHERE tenant_id=%s AND dimension IS NOT NULL AND statement IS NOT NULL
+                      AND CASE WHEN %s THEN TRUE
+                        WHEN %s::text[] <> '{}'::text[] THEN entry_version_id=ANY(%s)
+                        ELSE trim(regexp_replace(
+                          lower(dimension),'[^[:alnum:]_]+',' ','g'))=%s END
+                ), heads AS (
+                    SELECT DISTINCT ON (object_id, access_scope_digest)
+                           tenant_id,object_id,access_scope_digest,active_entry_version_ids,state_version
+                    FROM semantic_runs.object_local_state_effects
+                    WHERE tenant_id=%s AND created_at<=%s AND object_version<=%s
+                      AND state_contract_version=2
+                      AND (object_id,access_scope_digest) IN
+                          (SELECT object_id,access_scope_digest FROM candidates)
+                    ORDER BY object_id, access_scope_digest, state_version DESC
+                )
+                SELECT DISTINCT entry.entry_version_id, heads.object_id, object.canonical_name
+                FROM heads
+                JOIN candidates entry
+                  ON entry.object_id=heads.object_id
+                 AND entry.access_scope_digest=heads.access_scope_digest
+                 AND entry.entry_version_id=ANY(heads.active_entry_version_ids)
+                JOIN objects.objects object
+                  ON object.tenant_id=heads.tenant_id AND object.object_id=heads.object_id
+                WHERE objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
+                  AND NOT EXISTS (SELECT 1 FROM objects.object_merges merge
+                    WHERE merge.tenant_id=heads.tenant_id AND merge.source_object_id=heads.object_id
+                      AND merge.object_registry_version<=%s)
+                ORDER BY entry.entry_version_id
+                """,
+                (
+                    str(tenant_id),
+                    all_current,
+                    list(selected_ids),
+                    list(selected_ids),
+                    normalized,
+                    str(tenant_id),
+                    snapshot.frozen_at,
+                    snapshot.object_cutoff_version,
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    snapshot.object_cutoff_version,
+                ),
+            )
+            rows = cursor.fetchall()
+            if not rows:
+                return ()
+            visible = _visible_entry_records_at_snapshot(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                tuple(row["entry_version_id"] for row in rows),
+            )
+            by_id = {entry.entry_version_id: entry for entry in visible}
+            return tuple(
+                StoredStateAnswer(
+                    object_id=ObjectId(row["object_id"]),
+                    canonical_name=row["canonical_name"],
+                    entry=by_id[row["entry_version_id"]],
+                )
+                for row in rows
+                if row["entry_version_id"] in by_id
+            )
 
     def load(
         self,
@@ -772,12 +953,20 @@ class PostgresObjectLocalStateStore:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            self._prepare_read(cursor)
             cursor.execute(
                 """
                 SELECT object.object_id, object.object_version, object.object_kind,
-                       object.canonical_name
+                       object.canonical_name,
+                       COALESCE(aliases.aliases, ARRAY[]::text[]) AS aliases
                 FROM objects.objects AS object
+                LEFT JOIN LATERAL (
+                    SELECT array_agg(alias.alias ORDER BY alias.normalized_alias) AS aliases
+                    FROM objects.object_aliases AS alias
+                    WHERE alias.tenant_id = object.tenant_id
+                      AND alias.object_id = object.object_id
+                      AND alias.created_registry_version <= %s
+                ) AS aliases ON TRUE
                 WHERE object.tenant_id = %s
                   AND object.object_id = ANY(%s)
                   AND object.object_version <= %s
@@ -791,6 +980,7 @@ class PostgresObjectLocalStateStore:
                 ORDER BY object.object_id
                 """,
                 (
+                    snapshot.object_cutoff_version,
                     str(tenant_id),
                     [str(item) for item in object_ids],
                     snapshot.object_cutoff_version,
@@ -798,33 +988,50 @@ class PostgresObjectLocalStateStore:
                 ),
             )
             object_rows = cursor.fetchall()
+            cursor.execute(
+                "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                "AND object_id=ANY(%s) "
+                "AND objects.identity_visible(tenant_id,object_id,%s,%s)",
+                (
+                    str(tenant_id),
+                    list(object_ids),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            visible_ids = {row["object_id"] for row in cursor.fetchall()}
+            object_rows = [row for row in object_rows if row["object_id"] in visible_ids]
             if len(object_rows) != len(object_ids):
                 raise ObjectLocalStateConflict(
                     "Object-local state target is absent, merged, or outside the frozen snapshot"
                 )
+            cursor.execute(
+                """SELECT DISTINCT ON (object_id) *
+                   FROM semantic_runs.object_local_state_effects
+                   WHERE tenant_id=%s AND object_id=ANY(%s)
+                     AND access_scope_digest=%s AND created_at<=%s
+                   ORDER BY object_id,state_version DESC""",
+                (str(tenant_id), list(object_ids), snapshot.access_scope_digest,
+                 snapshot.frozen_at),
+            )
+            state_rows = {row["object_id"]: row for row in cursor.fetchall()}
+            entry_ids = tuple(dict.fromkeys(
+                version for row in state_rows.values()
+                if int(row.get("state_contract_version", 1)) == 2
+                for version in row["active_entry_version_ids"]
+            ))
+            visible_entries = {
+                entry.entry_version_id: entry for entry in (
+                    _visible_entry_records_at_snapshot(
+                        cursor, tenant_id, principal, snapshot, entry_ids
+                    ) if entry_ids else ()
+                )
+            }
             targets: list[ObjectLocalStateTarget] = []
             for object_row in object_rows:
                 object_id = ObjectId(object_row["object_id"])
                 object_version = int(object_row["object_version"])
-                cursor.execute(
-                    """
-                    SELECT *
-                    FROM semantic_runs.object_local_state_effects
-                    WHERE tenant_id = %s
-                      AND object_id = %s
-                      AND access_scope_digest = %s
-                      AND created_at <= %s
-                    ORDER BY state_version DESC
-                    LIMIT 1
-                    """,
-                    (
-                        str(tenant_id),
-                        str(object_id),
-                        snapshot.access_scope_digest,
-                        snapshot.frozen_at,
-                    ),
-                )
-                state_row = cursor.fetchone()
+                state_row = state_rows.get(object_id)
                 current = None
                 write_scope: ObjectLocalStateWriteScope = "direct"
                 if state_row is not None:
@@ -843,13 +1050,11 @@ class PostgresObjectLocalStateStore:
                     else:
                         current = _state_record(
                             state_row,
-                            active_entries=_visible_entry_records_at_snapshot(
-                                cursor,
-                                tenant_id,
-                                principal,
-                                snapshot,
-                                tuple(state_row["active_entry_version_ids"]),
-                            ),
+                            active_entries=tuple(sorted(
+                                (visible_entries[version]
+                                 for version in state_row["active_entry_version_ids"]
+                                 if version in visible_entries), key=lambda entry: entry.entry_id,
+                            )),
                         )
                 else:
                     cursor.execute(
@@ -874,16 +1079,16 @@ class PostgresObjectLocalStateStore:
                         cursor.fetchall(), key=lambda row: row["created_at"], reverse=True
                     )
                     for candidate in candidates:
-                        visible_entries = _visible_entry_records_at_snapshot(
+                        candidate_entries = _visible_entry_records_at_snapshot(
                             cursor,
                             tenant_id,
                             principal,
                             snapshot,
                             tuple(candidate["active_entry_version_ids"]),
                         )
-                        if visible_entries:
+                        if candidate_entries:
                             state_row = candidate
-                            current = _state_record(candidate, active_entries=visible_entries)
+                            current = _state_record(candidate, active_entries=candidate_entries)
                             write_scope = "visible_support_only"
                             break
                 targets.append(
@@ -892,6 +1097,7 @@ class PostgresObjectLocalStateStore:
                         object_version=object_version,
                         object_kind=ObjectKind(object_row["object_kind"]),
                         canonical_name=object_row["canonical_name"],
+                        aliases=tuple(object_row["aliases"]),
                         write_scope=write_scope,
                         state_access_scope_digest=(
                             None if state_row is None else state_row["access_scope_digest"]
@@ -903,7 +1109,9 @@ class PostgresObjectLocalStateStore:
             return ObjectLocalStateSnapshot(
                 access_scope_digest=snapshot.access_scope_digest,
                 targets=frozen_targets,
-                context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
+                context_objects=_state_context_objects(
+                    cursor, tenant_id, snapshot, frozen_targets, principal
+                ),
             )
 
     def load_referenced_active(
@@ -928,7 +1136,26 @@ class PostgresObjectLocalStateStore:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            self._prepare_read(cursor)
+            cursor.execute(
+                """SELECT object_id FROM objects.objects
+                WHERE tenant_id=%s AND object_id=ANY(%s::text[])
+                  AND created_registry_version<=%s
+                  AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])
+                  AND NOT EXISTS (SELECT 1 FROM objects.object_merges AS merge
+                    WHERE merge.tenant_id=objects.objects.tenant_id
+                      AND merge.source_object_id=objects.objects.object_id)""",
+                (
+                    str(tenant_id),
+                    [str(item) for item in referenced_object_ids],
+                    snapshot.object_cutoff_version,
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            referenced_object_ids = tuple(ObjectId(row["object_id"]) for row in cursor.fetchall())
+            if not referenced_object_ids:
+                return ObjectLocalStateSnapshot(access_scope_digest=snapshot.access_scope_digest)
             cursor.execute(
                 """
                 WITH latest AS (
@@ -953,7 +1180,8 @@ class PostgresObjectLocalStateStore:
                 JOIN semantic_runs.object_local_state_entry_versions AS entry
                   ON entry.tenant_id = latest.tenant_id
                  AND entry.entry_version_id = membership.entry_version_id
-                 AND entry.grounded_object_ids && %s::text[]
+                 AND (entry.grounded_object_ids && %s::text[]
+                      OR entry.contextual_object_ids && %s::text[])
                 WHERE NOT EXISTS (
                     SELECT 1
                     FROM objects.object_merges AS merge
@@ -970,6 +1198,7 @@ class PostgresObjectLocalStateStore:
                     [str(item) for item in exclude_object_ids],
                     snapshot.object_cutoff_version,
                     [str(item) for item in referenced_object_ids],
+                    [str(item) for item in referenced_object_ids],
                     snapshot.object_cutoff_version,
                 ),
             )
@@ -980,11 +1209,21 @@ class PostgresObjectLocalStateStore:
                 if object_id not in grouped:
                     grouped[object_id] = (row, [])
                 grouped[object_id][1].append(row["entry_version_id"])
+            selected_entry_ids = tuple(dict.fromkeys(row["entry_version_id"] for row in rows))
+            visible_entries = {
+                entry.entry_version_id: entry for entry in (
+                    _visible_entry_records_at_snapshot(
+                        cursor, tenant_id, principal, snapshot, selected_entry_ids
+                    ) if selected_entry_ids else ()
+                )
+            }
             targets = []
             for object_id, (effect, entry_ids) in grouped.items():
-                visible = _visible_entry_records_at_snapshot(
-                    cursor, tenant_id, principal, snapshot, tuple(entry_ids)
-                )
+                visible = tuple(sorted(
+                    (visible_entries[version] for version in entry_ids
+                     if version in visible_entries),
+                    key=lambda entry: entry.entry_id,
+                ))
                 if not visible:
                     continue
                 cursor.execute(
@@ -992,9 +1231,18 @@ class PostgresObjectLocalStateStore:
                     SELECT alias
                     FROM objects.object_aliases
                     WHERE tenant_id = %s AND object_id = %s
+                      AND created_registry_version <= %s
+                      AND objects.identity_alias_visible(
+                          tenant_id,object_id,normalized_alias,%s,%s::text[])
                     ORDER BY normalized_alias
                     """,
-                    (str(tenant_id), str(object_id)),
+                    (
+                        str(tenant_id),
+                        str(object_id),
+                        snapshot.object_cutoff_version,
+                        str(principal.principal_id),
+                        sorted(principal.compartments),
+                    ),
                 )
                 targets.append(
                     ObjectLocalStateTarget(
@@ -1012,10 +1260,12 @@ class PostgresObjectLocalStateStore:
             return ObjectLocalStateSnapshot(
                 access_scope_digest=snapshot.access_scope_digest,
                 targets=frozen_targets,
-                context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
+                context_objects=_state_context_objects(
+                    cursor, tenant_id, snapshot, frozen_targets, principal
+                ),
             )
 
-    def search_current(
+    def search(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
@@ -1023,11 +1273,13 @@ class PostgresObjectLocalStateStore:
         question: str,
         *,
         seed_object_ids: tuple[ObjectId, ...] = (),
-        max_objects: int = MAX_QUESTION_STATE_OBJECTS,
-        max_entries: int = MAX_QUESTION_STATE_ENTRIES,
-        max_characters: int = MAX_QUESTION_STATE_CHARACTERS,
+        candidate_entry_version_ids: tuple[str, ...] = (),
+        embedding_discovery: bool = True,
+        max_objects: int = DEFAULT_QUESTION_STATE_OBJECTS,
+        max_entries: int = DEFAULT_QUESTION_STATE_ENTRIES,
+        max_characters: int = DEFAULT_QUESTION_STATE_CHARACTERS,
     ) -> ObjectLocalStateSnapshot:
-        """Select bounded active State for a read-only question at one frozen snapshot."""
+        """Discover bounded State and historical source pointers at one frozen snapshot."""
 
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -1041,9 +1293,32 @@ class PostgresObjectLocalStateStore:
             raise ValueError("question State entry limit is outside the supported bound")
         if not 256 <= max_characters <= MAX_QUESTION_STATE_CHARACTERS:
             raise ValueError("question State character limit is outside the supported bound")
+        from fyralis.semantic_loop.question_intent import (
+            recent_company_question,
+            state_retrieval_question,
+        )
+
+        question = state_retrieval_question(question)
+        recent_company = recent_company_question(question)
+        if (self._embedding_transport is not None and not candidate_entry_version_ids
+                and embedding_discovery and not recent_company):
+            from fyralis.semantic_loop.state_discovery import discover_state
+
+            return discover_state(
+                self._connect,
+                self._embedding_transport,
+                tenant_id,
+                principal,
+                snapshot,
+                question,
+                seed_object_ids=seed_object_ids,
+                max_objects=max_objects,
+                max_entries=max_entries,
+                max_characters=max_characters,
+            )
         tsquery = _question_state_tsquery(question)
         question_phrases = _question_state_phrases(question)
-        if not seed_object_ids and not tsquery:
+        if not seed_object_ids and not tsquery and not candidate_entry_version_ids:
             return ObjectLocalStateSnapshot(access_scope_digest=snapshot.access_scope_digest)
 
         with (
@@ -1051,7 +1326,7 @@ class PostgresObjectLocalStateStore:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            self._prepare_read(cursor)
             cursor.execute(
                 """
                 WITH named_objects AS (
@@ -1060,12 +1335,15 @@ class PostgresObjectLocalStateStore:
                     WHERE object.tenant_id = %s
                       AND object.created_registry_version <= %s
                       AND object.normalized_name = ANY(%s::text[])
+                      AND objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
                     UNION
                     SELECT alias.object_id
                     FROM objects.object_aliases AS alias
                     WHERE alias.tenant_id = %s
                       AND alias.created_registry_version <= %s
                       AND alias.normalized_alias = ANY(%s::text[])
+                      AND objects.identity_alias_visible(
+                          alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s::text[])
                 ), latest AS (
                     SELECT DISTINCT ON (effect.access_scope_digest, effect.object_id) effect.*
                     FROM semantic_runs.object_local_state_effects AS effect
@@ -1089,11 +1367,27 @@ class PostgresObjectLocalStateStore:
                            aliases.aliases AS object_aliases,
                            entry.entry_id AS candidate_entry_id,
                            entry.entry_version_id AS candidate_entry_version_id,
+                           CASE WHEN %s THEN (
+                               SELECT max(coalesce(e.source_updated_at, e.source_created_at))
+                               FROM evidence.items e
+                               WHERE e.tenant_id = entry.tenant_id
+                                 AND e.evidence_id = ANY(entry.basis_evidence_ids)
+                                 AND NOT EXISTS (
+                                     SELECT 1 FROM jsonb_array_elements(e.attributes) AS flag
+                                     WHERE flag->>0 = 'quality.ambiguous_event_time'
+                                       AND lower(flag->>1) IN ('1', 'true', 'yes')
+                                 )
+                           ) END AS source_time,
                            latest.object_id = ANY(%s::text[]) AS seeded,
                            latest.object_id IN (SELECT object_id FROM named_objects) AS named,
                            ts_rank_cd(
+                               to_tsvector('english', entry.dimension),
+                               CASE WHEN %s = '' THEN NULL::tsquery
+                                    ELSE to_tsquery('english', %s) END
+                           ) AS dimension_rank,
+                           ts_rank_cd(
                                to_tsvector(
-                                   'simple',
+                                   'english',
                                    concat_ws(
                                        ' ',
                                        object.canonical_name,
@@ -1104,7 +1398,7 @@ class PostgresObjectLocalStateStore:
                                ),
                                CASE
                                    WHEN %s = '' THEN NULL::tsquery
-                                   ELSE to_tsquery('simple', %s)
+                                   ELSE to_tsquery('english', %s)
                                END
                            ) AS lexical_rank
                     FROM latest
@@ -1124,18 +1418,23 @@ class PostgresObjectLocalStateStore:
                         WHERE alias.tenant_id = object.tenant_id
                           AND alias.object_id = object.object_id
                           AND alias.created_registry_version <= %s
+                          AND objects.identity_alias_visible(
+                              alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s::text[])
                     ) AS aliases ON TRUE
-                    WHERE entry.dimension IS NOT NULL
+                    WHERE objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
+                      AND entry.dimension IS NOT NULL
                       AND entry.statement IS NOT NULL
                       AND (
-                          latest.object_id = ANY(%s::text[])
+                          %s OR entry.entry_version_id=ANY(%s)
+                          OR latest.object_id = ANY(%s::text[])
                           OR latest.object_id IN (SELECT object_id FROM named_objects)
+                          OR entry.grounded_object_ids && ARRAY(SELECT object_id FROM named_objects)
+                          OR entry.contextual_object_ids &&
+                             ARRAY(SELECT object_id FROM named_objects)
                           OR (
-                              cardinality(%s::text[]) = 0
-                              AND
                               %s <> ''
                               AND to_tsvector(
-                                  'simple',
+                                  'english',
                                   concat_ws(
                                       ' ',
                                       object.canonical_name,
@@ -1143,13 +1442,16 @@ class PostgresObjectLocalStateStore:
                                       entry.dimension,
                                       entry.statement
                                   )
-                              ) @@ to_tsquery('simple', %s)
+                              ) @@ to_tsquery('english', %s)
                           )
                       )
                 )
                 SELECT *
                 FROM candidates
-                ORDER BY seeded DESC, named DESC, lexical_rank DESC,
+                ORDER BY source_time DESC NULLS LAST,
+                         array_position(%s::text[],candidate_entry_version_id) ASC NULLS LAST,
+                         named DESC, seeded DESC,
+                         lexical_rank DESC, dimension_rank DESC,
                          created_at DESC, access_scope_digest,
                          object_id, candidate_entry_id
                 LIMIT %s
@@ -1158,22 +1460,35 @@ class PostgresObjectLocalStateStore:
                     str(tenant_id),
                     snapshot.object_cutoff_version,
                     list(question_phrases),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(tenant_id),
                     snapshot.object_cutoff_version,
                     list(question_phrases),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(tenant_id),
                     snapshot.frozen_at,
                     snapshot.object_cutoff_version,
                     snapshot.object_cutoff_version,
+                    recent_company,
                     [str(item) for item in seed_object_ids],
+                    tsquery,
+                    tsquery,
                     tsquery,
                     tsquery,
                     snapshot.object_cutoff_version,
-                    [str(item) for item in seed_object_ids],
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    recent_company,
+                    list(candidate_entry_version_ids),
                     [str(item) for item in seed_object_ids],
                     tsquery,
                     tsquery,
-                    max_entries * 4,
+                    list(candidate_entry_version_ids),
+                    MAX_QUESTION_STATE_ENTRIES * 4,
                 ),
             )
             rows = cursor.fetchall()
@@ -1188,49 +1503,157 @@ class PostgresObjectLocalStateStore:
                 effect_by_head.setdefault(head, row)
                 ranked_by_head.setdefault(head, []).append(str(row["candidate_entry_version_id"]))
 
-            targets: list[ObjectLocalStateTarget] = []
-            selected_entries = 0
-            selected_characters = 0
-            selected_object_ids: set[ObjectId] = set()
-            for head, entry_version_ids in ranked_by_head.items():
-                if len(targets) >= max_objects or selected_entries >= max_entries:
-                    break
-                object_id = head[0]
-                if object_id in selected_object_ids:
-                    continue
-                visible = _visible_entry_records_at_snapshot(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    snapshot,
-                    tuple(entry_version_ids),
+            # Establish authorized candidates before reporting omissions. Private rows must
+            # never publish their names, dimensions or presence through coverage metadata.
+            eligible: list[tuple[tuple[ObjectId, str, str], list[ObjectLocalStateEntryRecord]]] = []
+            visible_object_ids: set[ObjectId] = set()
+            # Authorize the recalled set once, including complete support closure. Loading
+            # it separately for every owner made broad reads an unnecessary N+1 query loop.
+            visible_by_id = {
+                entry.entry_version_id: entry
+                for entry in _visible_entry_records_at_snapshot(
+                    cursor, tenant_id, principal, snapshot,
+                    tuple(dict.fromkeys(row["candidate_entry_version_id"] for row in rows)),
                 )
-                visible_by_id = {item.entry_version_id: item for item in visible}
-                selected: list[ObjectLocalStateEntryRecord] = []
-                selected_dimensions: set[str] = set()
-                for entry_version_id in entry_version_ids:
-                    entry = visible_by_id.get(entry_version_id)
+            }
+            for head, entry_version_ids in ranked_by_head.items():
+                if head[0] in visible_object_ids:
+                    continue
+                dimensions: set[str] = set()
+                entries: list[ObjectLocalStateEntryRecord] = []
+                for version in entry_version_ids:
+                    entry = visible_by_id.get(version)
                     if entry is None:
                         continue
                     dimension = " ".join((entry.dimension or "").casefold().split())
-                    if dimension in selected_dimensions:
+                    if dimension in dimensions:
                         continue
-                    cost = len(entry.dimension or "") + len(entry.statement)
-                    if (
-                        selected_entries == max_entries
-                        or selected_characters + cost > max_characters
-                    ):
-                        break
-                    selected.append(entry)
-                    selected_dimensions.add(dimension)
-                    selected_entries += 1
-                    selected_characters += cost
-                if not selected:
+                    dimensions.add(dimension)
+                    entries.append(entry)
+                if entries:
+                    eligible.append((head, entries))
+                    visible_object_ids.add(head[0])
+
+            selected_by_head: dict[
+                tuple[ObjectId, str, str], list[ObjectLocalStateEntryRecord]
+            ] = {}
+            selected_entries = 0
+            selected_characters = 0
+            selection_truncated = False
+            # Derive soft subjects from authorized candidate identities. Generic source
+            # containers without their own State (e.g. a channel named "product") do not
+            # turn ordinary query words into an entity constraint.
+            from fyralis.semantic_loop.question_state_selection import question_state_focus
+
+            candidate_targets = tuple(
+                ObjectLocalStateTarget(
+                    object_id=head[0],
+                    object_version=int(effect_by_head[head]["object_version"]),
+                    object_kind=ObjectKind(effect_by_head[head]["object_kind"]),
+                    canonical_name=effect_by_head[head]["canonical_name"],
+                    aliases=tuple(effect_by_head[head]["object_aliases"] or ()),
+                    current=_state_record(effect_by_head[head], active_entries=tuple(entries)),
+                )
+                for head, entries in eligible
+            )
+            names = {
+                item.object_id: (item.canonical_name, *item.aliases)
+                for item in candidate_targets
+                if item.canonical_name is not None
+            }
+            names.update(
+                (item.object_id, (item.canonical_name, *item.aliases))
+                for item in _state_context_objects(
+                    cursor, tenant_id, snapshot, candidate_targets, principal
+                )
+                if item.object_kind != ObjectKind.OTHER
+            )
+            subjects, subject_pattern = question_state_focus(question, names)
+            authorized_entries = {
+                str(entry.entry_version_id): (head, entry)
+                for head, entries in eligible
+                for entry in entries
+            }
+
+            def subject_priority(row: dict[str, Any]) -> bool:
+                pair = authorized_entries.get(str(row["candidate_entry_version_id"]))
+                if pair is None:
+                    return False
+                head, entry = pair
+                return (
+                    head[0] in subjects
+                    or bool(subjects.intersection(entry.grounded_object_ids))
+                    or bool(
+                        subject_pattern
+                        and subject_pattern.search(f"{entry.dimension or ''} {entry.statement}")
+                    )
+                )
+
+            # Topical nominations precede other entries about the same explicit subject;
+            # matching a company name alone must not displace the requested topic.
+            # A subject prioritizes its linked neighborhood, never removes other topical
+            # candidates. Comparisons and implicit company dependencies need that recall.
+            if recent_company:
+                # Source time describes the learned observation. Assimilation/processing
+                # time and similarity to the word "recent" cannot establish recency.
+                rows.sort(key=lambda row: (
+                    authorized_entries[str(row["candidate_entry_version_id"])][1].effective_at
+                    or datetime.min.replace(tzinfo=UTC)
+                ) if str(row["candidate_entry_version_id"]) in authorized_entries
+                    else datetime.min.replace(tzinfo=UTC), reverse=True)
+                # One large recently captured document is not many independent company
+                # developments. Cover distinct originals before adding their other facets.
+                cursor.execute(
+                    "SELECT evidence_id,source_locator FROM evidence.items "
+                    "WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+                    (str(tenant_id), list({str(evidence_id)
+                        for _, entry in authorized_entries.values()
+                        for evidence_id in entry.full_support_evidence_ids})),
+                )
+                originals = {row["evidence_id"]: row["source_locator"] for row in cursor.fetchall()}
+                seen: dict[str, int] = {}
+                breadth_order: dict[str, int] = {}
+                for row in rows:
+                    version = str(row["candidate_entry_version_id"])
+                    pair = authorized_entries.get(version)
+                    if pair is None:
+                        continue
+                    sources = {originals.get(str(e), str(e))
+                               for e in pair[1].full_support_evidence_ids}
+                    breadth_order[version] = max((seen.get(s, 0) for s in sources), default=0)
+                    for source in sources:
+                        seen[source] = seen.get(source, 0) + 1
+                rows.sort(key=lambda row: breadth_order.get(
+                    str(row["candidate_entry_version_id"]), len(rows)))
+            else:
+                rows.sort(key=subject_priority, reverse=True)
+            # Pack individual entries in their ranked order. A second relevant dimension
+            # must not lose to unrelated owners merely to distribute the context evenly.
+            for row in rows:
+                pair = authorized_entries.get(str(row["candidate_entry_version_id"]))
+                if pair is None:
                     continue
+                head, entry = pair
+                cost = len(entry.dimension or "") + len(entry.statement)
+                if entry.capability is not None:
+                    cost += len(entry.capability.model_dump_json())
+                if (
+                    selected_entries >= max_entries
+                    or selected_characters + cost > max_characters
+                    or (head not in selected_by_head and len(selected_by_head) >= max_objects)
+                ):
+                    selection_truncated = True
+                    continue
+                selected_by_head.setdefault(head, []).append(entry)
+                selected_entries += 1
+                selected_characters += cost
+
+            targets: list[ObjectLocalStateTarget] = []
+            for head, selected in selected_by_head.items():
                 effect = effect_by_head[head]
                 targets.append(
                     ObjectLocalStateTarget(
-                        object_id=object_id,
+                        object_id=head[0],
                         object_version=int(effect["object_version"]),
                         object_kind=ObjectKind(effect["object_kind"]),
                         canonical_name=effect["canonical_name"],
@@ -1239,12 +1662,14 @@ class PostgresObjectLocalStateStore:
                         current=_state_record(effect, active_entries=tuple(selected)),
                     )
                 )
-                selected_object_ids.add(object_id)
             frozen_targets = tuple(targets)
             return ObjectLocalStateSnapshot(
                 access_scope_digest=snapshot.access_scope_digest,
+                selection_truncated=selection_truncated,
                 targets=frozen_targets,
-                context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
+                context_objects=_state_context_objects(
+                    cursor, tenant_id, snapshot, frozen_targets, principal
+                ),
             )
 
     def apply_effects(
@@ -1256,6 +1681,8 @@ class PostgresObjectLocalStateStore:
         *,
         supports: tuple[ObjectLocalStateSupportMutation, ...] = (),
         write_authority: Literal["observed", "synthesized"] = "observed",
+        observed_through_sequence: int | None = None,
+        observed_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateReceipt:
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -1325,6 +1752,38 @@ class PostgresObjectLocalStateStore:
                     )
                 return _receipt(replay_rows, replay_support_rows)
 
+            # Serialize observed publication with frontier capture so a lower sequence cannot
+            # commit after a worker has frozen a higher watermark. No model call holds this lock.
+            if write_authority == "observed":
+                cursor.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (f"observed-state-frontier:{tenant_id}",),
+                )
+            # Canonical ordering includes read dependencies. Locks last only for publication,
+            # never for model calls, and are shared by Assimilation and Learning writers.
+            locked_ids = sorted({item.object_id for item in effects} | set(observed_object_ids))
+            for object_id in locked_ids:
+                cursor.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (f"state-object:{tenant_id}:{object_id}",),
+                )
+            if observed_through_sequence is not None:
+                cursor.execute(
+                    """SELECT 1 FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND access_scope_digest=%s
+                         AND formation_mode='observed' AND object_id=ANY(%s)
+                         AND learning_sequence>%s LIMIT 1""",
+                    (
+                        str(tenant_id),
+                        scope_digest,
+                        list(observed_object_ids),
+                        observed_through_sequence,
+                    ),
+                )
+                if cursor.fetchone() is not None:
+                    raise ObjectLocalStateConflict(
+                        "Learning observed context changed before publication"
+                    )
             now = self._clock.now()
             inserted: list[dict[str, Any]] = []
             for effect in effects:
@@ -1444,13 +1903,14 @@ class PostgresObjectLocalStateStore:
                             lifecycle, support_mode,
                             operation, statement, basis_evidence_ids,
                             grounded_object_ids, formation_mode,
-                            basis_state_entry_version_ids, learning_receipt_digest,
+                            contextual_object_ids,
+                            basis_state_entry_version_ids, learning_receipt_digest, capability,
                             predecessor_version_id,
                             close_disposition, close_reason, formation_effect_id,
                             entry_version_digest, created_at
                         ) VALUES (
                             %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                         )
                         """,
                         (
@@ -1469,8 +1929,14 @@ class PostgresObjectLocalStateStore:
                             [str(item) for item in mutation.basis_evidence_ids],
                             [str(item) for item in mutation.grounded_object_ids],
                             mutation.formation_mode,
+                            [str(item) for item in mutation.contextual_object_ids],
                             list(mutation.basis_state_entry_version_ids),
                             mutation.learning_receipt_digest,
+                            (
+                                mutation.capability.model_dump_json()
+                                if mutation.capability is not None
+                                else None
+                            ),
                             mutation.predecessor_version_id,
                             (
                                 None
@@ -1572,8 +2038,16 @@ class PostgresObjectLocalStateStore:
         current_state: ObjectLocalStateRecord,
         *,
         max_candidates: int = 256,
+        before: datetime | None = None,
     ) -> tuple[ObjectLocalStateRecord, ...]:
-        """Load prior versions of one current State after access and snapshot filtering."""
+        """Load prior States after snapshot/access checks and optional inclusive time bound.
+
+        The bound filters candidate rows before expensive entry hydration. It does not change
+        which supplied current head must pass snapshot and source authorization. With a bound,
+        latest creation time (then version) determines the limited candidate window; returned
+        versions keep their normal ascending version order. An unreadable bounded candidate
+        is omitted, not replaced by an unbounded historical search.
+        """
 
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -1581,12 +2055,20 @@ class PostgresObjectLocalStateStore:
             raise ObjectLocalStateConflict("Object-local state access scope changed")
         if not 1 <= max_candidates <= 256:
             raise ValueError("Object-local State history candidate limit must be between 1 and 256")
+        if before is not None and before.tzinfo is None:
+            raise ValueError("Object-local State history time bound must be timezone-aware")
+        candidate_cutoff = (
+            min(before, snapshot.frozen_at) if before is not None else snapshot.frozen_at
+        )
+        candidate_order = (
+            "created_at DESC,state_version DESC" if before is not None else "state_version DESC"
+        )
         with (
             self._connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            self._prepare_read(cursor)
             cursor.execute(
                 """
                 SELECT object.object_version
@@ -1610,10 +2092,10 @@ class PostgresObjectLocalStateStore:
                 ),
             )
             object_row = cursor.fetchone()
-            if (
-                object_row is None
-                or int(object_row["object_version"]) != current_state.object_version
-            ):
+            # State records retain the Object version at formation. New source references
+            # may advance registry metadata without invalidating that State. The query
+            # validates snapshot identity; the head check below validates State freshness.
+            if object_row is None:
                 raise ObjectLocalStateConflict(
                     "Object-local state target is absent, merged, or outside the frozen snapshot"
                 )
@@ -1669,7 +2151,7 @@ class PostgresObjectLocalStateStore:
             ):
                 raise ObjectLocalStateConflict("current Object-local state changed at the snapshot")
             cursor.execute(
-                """
+                f"""
                 SELECT *
                 FROM (
                     SELECT *
@@ -1679,7 +2161,7 @@ class PostgresObjectLocalStateStore:
                       AND access_scope_digest = %s
                       AND state_version < %s
                       AND created_at <= %s
-                    ORDER BY state_version DESC
+                    ORDER BY {candidate_order}
                     LIMIT %s
                 ) AS bounded_history
                 ORDER BY state_version
@@ -1689,12 +2171,36 @@ class PostgresObjectLocalStateStore:
                     str(current_state.object_id),
                     snapshot.access_scope_digest,
                     current_state.state_version,
-                    snapshot.frozen_at,
+                    candidate_cutoff,
                     max_candidates,
                 ),
             )
+            rows = cursor.fetchall()
+            # Historical States share most entry versions. Reauthorize that union once in
+            # this same repeatable-read transaction instead of repeating every entry read
+            # for each candidate. No visibility decision survives this call.
+            entry_ids = tuple(
+                sorted(
+                    {
+                        entry_id
+                        for row in rows
+                        if int(row.get("state_contract_version", 1)) != 1
+                        for entry_id in row["active_entry_version_ids"]
+                    }
+                )
+            )
+            entries_by_version = {
+                entry.entry_version_id: entry
+                for entry in (
+                    _visible_entry_records_at_snapshot(
+                        cursor, tenant_id, principal, snapshot, entry_ids
+                    )
+                    if entry_ids
+                    else ()
+                )
+            }
             history: list[ObjectLocalStateRecord] = []
-            for row in cursor.fetchall():
+            for row in rows:
                 contract_version = int(row.get("state_contract_version", 1))
                 if contract_version == 1:
                     record = _state_record(row)
@@ -1708,12 +2214,15 @@ class PostgresObjectLocalStateStore:
                 else:
                     record = _state_record(
                         row,
-                        active_entries=_visible_entry_records_at_snapshot(
-                            cursor,
-                            tenant_id,
-                            principal,
-                            snapshot,
-                            tuple(row["active_entry_version_ids"]),
+                        active_entries=tuple(
+                            sorted(
+                                (
+                                    entries_by_version[entry_id]
+                                    for entry_id in row["active_entry_version_ids"]
+                                    if entry_id in entries_by_version
+                                ),
+                                key=lambda entry: entry.entry_id,
+                            )
                         ),
                     )
                     visible = record.summary is not None
@@ -1869,6 +2378,8 @@ def make_object_local_state_entry_mutation(
     statement: str | None,
     basis_evidence_ids: tuple[EvidenceId, ...],
     grounded_object_ids: tuple[ObjectId, ...],
+    contextual_object_ids: tuple[ObjectId, ...] = (),
+    capability: CapabilityAssessment | None = None,
     formation_mode: Literal["observed", "synthesized"] = "observed",
     basis_state_entry_version_ids: tuple[str, ...] = (),
     learning_receipt_digest: str | None = None,
@@ -1888,6 +2399,8 @@ def make_object_local_state_entry_mutation(
         statement=statement,
         basis_evidence_ids=basis_evidence_ids,
         grounded_object_ids=grounded_object_ids,
+        contextual_object_ids=contextual_object_ids,
+        capability=capability,
         formation_mode=formation_mode,
         basis_state_entry_version_ids=tuple(sorted(basis_state_entry_version_ids)),
         learning_receipt_digest=learning_receipt_digest,
@@ -1908,6 +2421,8 @@ def make_object_local_state_entry_mutation(
         statement=statement,
         basis_evidence_ids=basis_evidence_ids,
         grounded_object_ids=grounded_object_ids,
+        contextual_object_ids=contextual_object_ids,
+        capability=capability,
         formation_mode=formation_mode,
         basis_state_entry_version_ids=tuple(sorted(basis_state_entry_version_ids)),
         learning_receipt_digest=learning_receipt_digest,
@@ -1999,9 +2514,11 @@ def make_object_local_state_support_mutation(
     entry_version_id: str,
     evidence_id: EvidenceId,
     access_scope_digest: str,
+    company_state_owner_object_id: ObjectId | None = None,
 ) -> ObjectLocalStateSupportMutation:
     provisional = ObjectLocalStateSupportMutation.model_construct(
         operation_ordinal=operation_ordinal,
+        company_state_owner_object_id=company_state_owner_object_id,
         object_id=object_id,
         expected_object_version=expected_object_version,
         entry_version_id=entry_version_id,
@@ -2068,8 +2585,6 @@ def render_object_local_state_entries(
     if not statements:
         return None
     rendered = "\n".join(statements)
-    if len(rendered) > MAX_OBJECT_STATE_CHARACTERS:
-        raise ValueError("visible Object-local State entries exceed the character limit")
     return rendered
 
 
@@ -2211,9 +2726,9 @@ def _validate_entry_effect_transition(
                 cursor,
                 tenant_id,
                 principal,
-                effect.object_id,
                 mutation,
                 predecessor=predecessor,
+                company_state_owner_object_id=effect.formation_context.company_state_owner_object_id,
             )
         else:
             if mutation.support_mode != ObjectLocalStateRevisionSupportMode.REPLACE:
@@ -2223,6 +2738,22 @@ def _validate_entry_effect_transition(
             _validate_synthesized_entry_basis(
                 cursor, tenant_id, principal, effect.object_id, effect.access_scope_digest, mutation
             )
+        if mutation.contextual_object_ids:
+            cursor.execute(
+                """SELECT object_id FROM objects.objects
+                WHERE tenant_id=%s AND object_id=ANY(%s::text[])
+                  AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])""",
+                (
+                    str(tenant_id),
+                    [str(item) for item in mutation.contextual_object_ids],
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            if {row["object_id"] for row in cursor.fetchall()} != {
+                str(item) for item in mutation.contextual_object_ids
+            }:
+                raise ObjectLocalStateConflict("State contextual participant is not visible")
         contributed_evidence.update(mutation.basis_evidence_ids)
         contributed_objects.update(mutation.grounded_object_ids)
         if mutation.operation == "add":
@@ -2260,6 +2791,12 @@ def _validate_entry_effect_transition(
                 raise ObjectLocalStateConflict("State-entry revision changed lineage")
             if predecessor.get("formation_mode", "observed") != mutation.formation_mode:
                 raise ObjectLocalStateConflict("State-entry revision changed formation authority")
+            if (
+                mutation.operation == "revise"
+                and predecessor.get("capability") is not None
+                and mutation.capability is None
+            ):
+                raise ObjectLocalStateConflict("capability revision requires its full assessment")
             predecessor_dimension = predecessor.get("dimension")
             if mutation.dimension != predecessor_dimension:
                 raise ObjectLocalStateConflict("State-entry revision changed its dimension")
@@ -2286,9 +2823,10 @@ def _validate_entry_effect_transition(
             else:
                 support_evidence = {str(item) for item in mutation.basis_evidence_ids}
                 support_objects = {str(item) for item in mutation.grounded_object_ids}
-            if len(support_evidence) > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE:
+            limit = state_evidence_capacity(mutation.basis_state_entry_version_ids)
+            if len(support_evidence) > limit:
                 raise ObjectLocalStateConflict(
-                    "fused State support exceeds the sixteen-Evidence limit"
+                    f"fused State support exceeds the {limit}-Evidence limit"
                 )
             working[mutation.entry_version_id] = {
                 "entry_version_id": mutation.entry_version_id,
@@ -2300,12 +2838,18 @@ def _validate_entry_effect_transition(
                 "statement": mutation.statement,
                 "basis_evidence_ids": [str(item) for item in mutation.basis_evidence_ids],
                 "grounded_object_ids": [str(item) for item in mutation.grounded_object_ids],
+                "contextual_object_ids": [str(item) for item in mutation.contextual_object_ids],
                 "support_evidence_ids": sorted(support_evidence),
                 "support_grounded_object_ids": sorted(support_objects),
                 "object_id": str(effect.object_id),
                 "access_scope_digest": effect.access_scope_digest,
                 "operation": mutation.operation,
                 "formation_mode": mutation.formation_mode,
+                "capability": (
+                    mutation.capability.model_dump(mode="json")
+                    if mutation.capability is not None
+                    else None
+                ),
             }
 
     if contributed_evidence != set(effect.supporting_evidence_ids):
@@ -2323,29 +2867,21 @@ def _validate_entry_effect_transition(
         raise ObjectLocalStateConflict(
             "one Object cannot hold two active entries for the same State dimension"
         )
-    statements = tuple(str(row["statement"]) for row in working.values())
-    if (
-        sum(len(item) for item in statements) + max(0, len(statements) - 1)
-        > MAX_OBJECT_STATE_CHARACTERS
-    ):
-        raise ObjectLocalStateConflict("active Object-local State exceeds the character limit")
 
 
 def _validate_current_entry_evidence(
     cursor: Any,
     tenant_id: TenantId,
     principal: PrincipalContext,
-    target_object_id: ObjectId,
     mutation: ObjectLocalStateEntryMutation,
     *,
     predecessor: dict[str, Any] | None,
+    company_state_owner_object_id: ObjectId | None = None,
 ) -> None:
     evidence_ids = [str(item) for item in mutation.basis_evidence_ids]
     cursor.execute(
         """
-        SELECT item.evidence_id, item.source_instance_id, item.source_item_key,
-               item.revision_key, item.predecessor_revision_key,
-               item.source_created_at, item.source_updated_at, item.attributes
+        SELECT item.evidence_id
         FROM evidence.items AS item
         WHERE item.tenant_id = %s
           AND item.evidence_id = ANY(%s)
@@ -2365,19 +2901,12 @@ def _validate_current_entry_evidence(
     basis_rows = cursor.fetchall()
     if {row["evidence_id"] for row in basis_rows} != set(evidence_ids):
         raise ObjectLocalStateConflict("State-entry Evidence is no longer visible")
-    basis_flags = [_quality_flags(row) for row in basis_rows]
-    if all("stale_replica" in flags for flags in basis_flags):
-        raise ObjectLocalStateConflict(
-            "stale-replica Evidence cannot solely establish current State"
-        )
     predecessor_rows: list[dict[str, Any]] = []
     if predecessor is not None:
         predecessor_evidence_ids = list(predecessor["support_evidence_ids"])
         cursor.execute(
             """
-            SELECT evidence_id, source_instance_id, source_item_key,
-                   revision_key, predecessor_revision_key,
-                   source_created_at, source_updated_at, attributes
+            SELECT evidence_id
             FROM evidence.items
             WHERE tenant_id = %s AND evidence_id = ANY(%s)
             """,
@@ -2398,28 +2927,8 @@ def _validate_current_entry_evidence(
             raise ObjectLocalStateConflict(
                 "retained predecessor State support is no longer visible"
             )
-        direct_revision = any(
-            candidate["source_instance_id"] == prior["source_instance_id"]
-            and candidate["source_item_key"] == prior["source_item_key"]
-            and candidate["predecessor_revision_key"] == prior["revision_key"]
-            for candidate in basis_rows
-            for prior in predecessor_rows
-        )
-        candidate_effective_at = _reliable_effective_at(basis_rows)
-        predecessor_effective_at = _reliable_effective_at(predecessor_rows)
-        if not direct_revision and predecessor_effective_at is not None:
-            if candidate_effective_at is None:
-                raise ObjectLocalStateConflict(
-                    "ambiguous-time Evidence cannot replace time-established current State"
-                )
-            if candidate_effective_at < predecessor_effective_at:
-                raise ObjectLocalStateConflict(
-                    "State-entry Evidence would regress current effective time"
-                )
-    elif all("ambiguous_event_time" in flags for flags in basis_flags):
-        raise ObjectLocalStateConflict(
-            "ambiguous-time Evidence cannot solely establish current State"
-        )
+    # Source times and quality flags remain readback metadata. They cannot decide
+    # whether a qualified historical report or uncertainty belongs in the answer.
     cursor.execute(
         """
         SELECT DISTINCT binding.evidence_id, object.object_id
@@ -2445,20 +2954,6 @@ def _validate_current_entry_evidence(
         (EvidenceId(row["evidence_id"]), ObjectId(row["object_id"])) for row in cursor.fetchall()
     }
     authorized = {object_id for _, object_id in bindings}
-    predecessor_grounded = frozenset(
-        ()
-        if predecessor is None
-        else (ObjectId(item) for item in predecessor["support_grounded_object_ids"])
-    )
-    if not object_local_state_basis_authorizes_target(
-        mutation.operation,
-        target_object_id,
-        frozenset(authorized),
-        predecessor_grounded,
-    ):
-        raise ObjectLocalStateConflict(
-            "State-entry target is no longer bound to its basis Evidence"
-        )
     cursor.execute(
         """
         SELECT object_id
@@ -2477,8 +2972,43 @@ def _validate_current_entry_evidence(
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
     if predecessor is not None and mutation.operation == "close":
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
+    authorized.update(_registered_evidence_authors(cursor, tenant_id, evidence_ids))
     if not people <= authorized:
         raise ObjectLocalStateConflict("State-entry Person identity authorization changed")
+
+
+def _registered_evidence_authors(
+    cursor: Any, tenant_id: TenantId, evidence_ids: list[str]
+) -> set[ObjectId]:
+    """Registered authorship grounds reporter attribution, not owning-subject identity."""
+    return set().union(
+        *_registered_evidence_authors_by_evidence(cursor, tenant_id, evidence_ids).values()
+    )
+
+
+def _registered_evidence_authors_by_evidence(
+    cursor: Any, tenant_id: TenantId, evidence_ids: list[str]
+) -> dict[str, set[ObjectId]]:
+    """Batch immutable support membership without sharing one source's author authority."""
+    cursor.execute(
+        """WITH RECURSIVE authors(evidence_id,object_id) AS (
+            SELECT item.evidence_id,ref.object_id FROM evidence.items item
+            JOIN objects.object_source_refs ref
+              ON ref.tenant_id=item.tenant_id
+             AND ref.source_instance_id=item.source_instance_id
+             AND ref.reference_namespace='author' AND ref.reference_value=item.author_locator
+            WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
+            UNION
+            SELECT authors.evidence_id,merge.target_object_id FROM authors
+            JOIN objects.object_merges merge ON merge.source_object_id=authors.object_id
+            WHERE merge.tenant_id=%s
+        ) SELECT evidence_id,object_id FROM authors""",
+        (str(tenant_id), evidence_ids, str(tenant_id)),
+    )
+    result: dict[str, set[ObjectId]] = {}
+    for row in cursor.fetchall():
+        result.setdefault(row["evidence_id"], set()).add(ObjectId(row["object_id"]))
+    return result
 
 
 def _validate_state_support(
@@ -2531,7 +3061,7 @@ def _validate_state_support(
     ):
         raise ObjectLocalStateConflict("State-entry support target is no longer active")
 
-    establishing_ids, establishing_object_ids = _entry_support_closure(cursor, tenant_id, entry)
+    establishing_ids, _ = _entry_support_closure(cursor, tenant_id, entry)
     if support.evidence_id in establishing_ids:
         raise ObjectLocalStateConflict("State-entry support duplicates establishing Evidence")
     cursor.execute(
@@ -2570,8 +3100,6 @@ def _validate_state_support(
     if set(evidence_by_id) != set(comparison_ids):
         raise ObjectLocalStateConflict("State-entry support Evidence is no longer visible")
     candidate = evidence_by_id[str(support.evidence_id)]
-    if "stale_replica" in _quality_flags(candidate):
-        raise ObjectLocalStateConflict("stale-replica Evidence cannot support current State")
     candidate_lineage = (candidate["source_instance_id"], candidate["source_item_key"])
     if any(
         (
@@ -2582,32 +3110,6 @@ def _validate_state_support(
         for evidence_id in establishing_ids
     ):
         raise ObjectLocalStateConflict("State-entry support must be independently sourced")
-    cursor.execute(
-        """
-        SELECT object.object_id
-        FROM objects.current_evidence_bindings AS binding
-        JOIN objects.evidence_binding_decisions AS decision
-          ON decision.tenant_id = binding.tenant_id
-         AND decision.binding_id = binding.binding_id
-         AND decision.resolution_kind = 'resolved'
-        JOIN objects.evidence_binding_objects AS object
-          ON object.tenant_id = binding.tenant_id
-         AND object.binding_id = binding.binding_id
-        WHERE binding.tenant_id = %s
-          AND binding.evidence_id = %s
-        """,
-        (str(tenant_id), str(support.evidence_id)),
-    )
-    support_bound_object_ids = frozenset(
-        ObjectId(row["object_id"]) for row in cursor.fetchall()
-    )
-    if not object_local_state_basis_authorizes_target(
-        "support",
-        support.object_id,
-        support_bound_object_ids,
-        frozenset(establishing_object_ids),
-    ):
-        raise ObjectLocalStateConflict("State-entry support is not bound to its target Object")
 
 
 def _reliable_effective_at(rows: list[dict[str, Any]]) -> datetime | None:
@@ -2633,8 +3135,7 @@ def _validate_synthesized_entry_basis(
     basis_ids = list(mutation.basis_state_entry_version_ids)
     cursor.execute(
         """
-        SELECT entry_version_id, object_id, access_scope_digest, operation,
-               formation_mode, basis_evidence_ids, grounded_object_ids
+        SELECT *
         FROM semantic_runs.object_local_state_entry_versions
         WHERE tenant_id = %s
           AND entry_version_id = ANY(%s)
@@ -2697,8 +3198,52 @@ def _validate_synthesized_entry_basis(
         (str(tenant_id), [str(item) for item in expected_objects]),
     )
     people = {ObjectId(row["object_id"]) for row in cursor.fetchall()}
+    # Match observed-State attribution authority. Inherited reporters need not also
+    # be mentioned in the body of their own messages. Do not extend owner authority.
+    inherited = {object_id for _, objects in support for object_id in objects}
+    authors = _registered_evidence_authors(
+        cursor, tenant_id, [str(item) for item in expected_evidence]
+    )
+    authorized.update((authors & inherited) - {target_object_id})
     if not people <= authorized:
         raise ObjectLocalStateConflict("synthesized State Person identity authorization changed")
+
+
+def _visible_evidence_ids(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    evidence_ids: tuple[EvidenceId, ...],
+    snapshot: RetrievalSnapshot | None = None,
+) -> set[str]:
+    parameters: tuple[Any, ...] = (
+        str(tenant_id),
+        list(evidence_ids),
+        sorted(principal.compartments),
+        str(principal.principal_id),
+        sorted(principal.compartments),
+    )
+    visibility = (
+        "evidence.current_document_evidence_visible(item.tenant_id,item.evidence_id,%s,%s::text[])"
+    )
+    if snapshot is not None:
+        visibility = (
+            "evidence.document_evidence_visible_at("
+            "item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s) "
+            "AND item.evidence_sequence<=%s"
+        )
+        parameters += (
+            snapshot.document_catalog_version,
+            snapshot.document_entitlement_version,
+            snapshot.evidence_cutoff_sequence,
+        )
+    cursor.execute(
+        "SELECT item.evidence_id FROM evidence.items AS item "
+        "WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s) "
+        "AND item.access_compartments <@ %s::text[] AND " + visibility,
+        parameters,
+    )
+    return {row["evidence_id"] for row in cursor.fetchall()}
 
 
 def _evidence_visible_at_snapshot(
@@ -2708,30 +3253,9 @@ def _evidence_visible_at_snapshot(
     snapshot: RetrievalSnapshot,
     evidence_ids: tuple[EvidenceId, ...],
 ) -> bool:
-    cursor.execute(
-        """
-        SELECT item.evidence_id
-        FROM evidence.items AS item
-        WHERE item.tenant_id = %s
-          AND item.evidence_id = ANY(%s)
-          AND item.evidence_sequence <= %s
-          AND item.access_compartments <@ %s::text[]
-          AND evidence.document_evidence_visible_at(
-              item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s
-          )
-        """,
-        (
-            str(tenant_id),
-            [str(item) for item in evidence_ids],
-            snapshot.evidence_cutoff_sequence,
-            sorted(principal.compartments),
-            str(principal.principal_id),
-            sorted(principal.compartments),
-            snapshot.document_catalog_version,
-            snapshot.document_entitlement_version,
-        ),
+    return _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids, snapshot) == set(
+        evidence_ids
     )
-    return {row["evidence_id"] for row in cursor.fetchall()} == {str(item) for item in evidence_ids}
 
 
 def _current_evidence_visible(
@@ -2740,26 +3264,37 @@ def _current_evidence_visible(
     principal: PrincipalContext,
     evidence_ids: tuple[EvidenceId, ...],
 ) -> bool:
+    return _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids) == set(evidence_ids)
+
+
+def _mark_pending_learning_support(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    rows: list[dict[str, Any]],
+) -> None:
+    """Project current operational review status, never change a State version or its basis.
+
+    This warning describes outstanding work at read time, not an assertion about the
+    historical snapshot. Only already authorized synthesized entries can receive it.
+    """
+    targets = [row["entry_id"] for row in rows if row.get("formation_mode") == "synthesized"]
+    if not targets:
+        return
     cursor.execute(
         """
-        SELECT item.evidence_id
-        FROM evidence.items AS item
-        WHERE item.tenant_id = %s
-          AND item.evidence_id = ANY(%s)
-          AND item.access_compartments <@ %s::text[]
-          AND evidence.current_document_evidence_visible(
-              item.tenant_id, item.evidence_id, %s, %s::text[]
-          )
+        SELECT DISTINCT target_entry_id FROM semantic_runs.learning_pending_work
+        WHERE tenant_id = %s AND access_scope_digest = %s
+          AND work_kind = 'maintenance' AND target_entry_id = ANY(%s)
         """,
-        (
-            str(tenant_id),
-            [str(item) for item in evidence_ids],
-            sorted(principal.compartments),
-            str(principal.principal_id),
-            sorted(principal.compartments),
-        ),
+        (str(tenant_id), _access_scope_digest(principal), targets),
     )
-    return {row["evidence_id"] for row in cursor.fetchall()} == {str(item) for item in evidence_ids}
+    pending = {row["target_entry_id"] for row in cursor.fetchall()}
+    for row in rows:
+        if row["entry_id"] in pending:
+            row["basis_quality_flags"] = sorted(
+                set(row.get("basis_quality_flags") or ()) | {"learning_support_review_pending"}
+            )
 
 
 def _visible_entry_records_at_snapshot(
@@ -2769,28 +3304,7 @@ def _visible_entry_records_at_snapshot(
     snapshot: RetrievalSnapshot,
     entry_version_ids: tuple[str, ...],
 ) -> tuple[ObjectLocalStateEntryRecord, ...]:
-    rows = _active_entry_rows(cursor, tenant_id, entry_version_ids)
-    return tuple(
-        _entry_record(row).model_copy(
-            update={
-                "corroborating_evidence_ids": _visible_entry_corroboration(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    row["entry_version_id"],
-                    snapshot=snapshot,
-                )
-            }
-        )
-        for row in rows
-        if _evidence_visible_at_snapshot(
-            cursor,
-            tenant_id,
-            principal,
-            snapshot,
-            tuple(EvidenceId(item) for item in row["support_evidence_ids"]),
-        )
-    )
+    return _visible_entry_records_current(cursor, tenant_id, principal, entry_version_ids, snapshot)
 
 
 def _visible_entry_records_current(
@@ -2798,58 +3312,80 @@ def _visible_entry_records_current(
     tenant_id: TenantId,
     principal: PrincipalContext,
     entry_version_ids: tuple[str, ...],
+    snapshot: RetrievalSnapshot | None = None,
 ) -> tuple[ObjectLocalStateEntryRecord, ...]:
     rows = _active_entry_rows(cursor, tenant_id, entry_version_ids)
+    cursor.execute(
+        "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND object_id=ANY(%s) "
+        "AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])",
+        (
+            str(tenant_id),
+            list({row["object_id"] for row in rows}),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    visible_owners = {row["object_id"] for row in cursor.fetchall()}
+    rows = [row for row in rows if row["object_id"] in visible_owners]
+    contextual_ids = {item for row in rows for item in row.get("contextual_object_ids") or ()}
+    if contextual_ids:
+        cursor.execute(
+            """SELECT object_id FROM objects.objects
+            WHERE tenant_id=%s AND object_id=ANY(%s::text[])
+              AND (%s::bigint IS NULL OR created_registry_version<=%s)
+              AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])
+              AND NOT EXISTS (SELECT 1 FROM objects.object_merges AS merge
+                WHERE merge.tenant_id=objects.objects.tenant_id
+                  AND merge.source_object_id=objects.objects.object_id
+                  AND (%s::bigint IS NULL OR merge.object_registry_version<=%s))""",
+            (
+                str(tenant_id),
+                list(contextual_ids),
+                None if snapshot is None else snapshot.object_cutoff_version,
+                None if snapshot is None else snapshot.object_cutoff_version,
+                str(principal.principal_id),
+                sorted(principal.compartments),
+                None if snapshot is None else snapshot.object_cutoff_version,
+                None if snapshot is None else snapshot.object_cutoff_version,
+            ),
+        )
+        visible_contextual = {row["object_id"] for row in cursor.fetchall()}
+        for row in rows:
+            row["contextual_object_ids"] = [
+                item
+                for item in row.get("contextual_object_ids") or ()
+                if item in visible_contextual
+            ]
+    _mark_pending_learning_support(cursor, tenant_id, principal, rows)
+    cursor.execute(
+        "SELECT entry_version_id,evidence_id,created_at "
+        "FROM semantic_runs.object_local_state_entry_support_edges "
+        "WHERE tenant_id=%s AND entry_version_id=ANY(%s) ORDER BY created_at,evidence_id",
+        (str(tenant_id), [row["entry_version_id"] for row in rows]),
+    )
+    edges = [
+        edge
+        for edge in cursor.fetchall()
+        if snapshot is None or edge["created_at"] <= snapshot.frozen_at
+    ]
+    evidence_ids = {EvidenceId(item) for row in rows for item in row["support_evidence_ids"]}
+    evidence_ids.update(EvidenceId(edge["evidence_id"]) for edge in edges)
+    visible = _visible_evidence_ids(cursor, tenant_id, principal, tuple(evidence_ids), snapshot)
+    corroboration: dict[str, list[EvidenceId]] = {}
+    for edge in edges:
+        if edge["evidence_id"] in visible:
+            corroboration.setdefault(edge["entry_version_id"], []).append(
+                EvidenceId(edge["evidence_id"])
+            )
     return tuple(
         _entry_record(row).model_copy(
             update={
-                "corroborating_evidence_ids": _visible_entry_corroboration(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    row["entry_version_id"],
-                )
+                "corroborating_evidence_ids": tuple(corroboration.get(row["entry_version_id"], ())),
             }
         )
         for row in rows
-        if _current_evidence_visible(
-            cursor,
-            tenant_id,
-            principal,
-            tuple(EvidenceId(item) for item in row["support_evidence_ids"]),
-        )
+        if set(row["support_evidence_ids"]) <= visible
     )
-
-
-def _visible_entry_corroboration(
-    cursor: Any,
-    tenant_id: TenantId,
-    principal: PrincipalContext,
-    entry_version_id: str,
-    *,
-    snapshot: RetrievalSnapshot | None = None,
-) -> tuple[EvidenceId, ...]:
-    cursor.execute(
-        """
-        SELECT evidence_id, created_at
-        FROM semantic_runs.object_local_state_entry_support_edges
-        WHERE tenant_id = %s AND entry_version_id = %s
-        ORDER BY created_at, evidence_id
-        """,
-        (str(tenant_id), entry_version_id),
-    )
-    result: list[EvidenceId] = []
-    for row in cursor.fetchall():
-        evidence_id = EvidenceId(row["evidence_id"])
-        if snapshot is not None:
-            visible = row["created_at"] <= snapshot.frozen_at and _evidence_visible_at_snapshot(
-                cursor, tenant_id, principal, snapshot, (evidence_id,)
-            )
-        else:
-            visible = _current_evidence_visible(cursor, tenant_id, principal, (evidence_id,))
-        if visible:
-            result.append(evidence_id)
-    return tuple(result)
 
 
 def _active_entry_rows(
@@ -2874,8 +3410,11 @@ def _active_entry_rows(
         raise ObjectLocalStateConflict("active State-entry membership is incomplete")
     if any(row["operation"] == "close" or row["statement"] is None for row in rows):
         raise ObjectLocalStateConflict("closed State-entry version was marked active")
+    ancestors = _support_ancestors(cursor, tenant_id, rows)
     for row in rows:
-        support_evidence, support_objects = _entry_support_closure(cursor, tenant_id, row)
+        support_evidence, support_objects = _entry_support_closure(
+            cursor, tenant_id, row, ancestors
+        )
         row["support_evidence_ids"] = [str(item) for item in support_evidence]
         row["support_grounded_object_ids"] = [str(item) for item in support_objects]
     evidence_ids = sorted(
@@ -2911,6 +3450,7 @@ def _state_context_objects(
     tenant_id: TenantId,
     snapshot: RetrievalSnapshot,
     targets: tuple[ObjectLocalStateTarget, ...],
+    principal: PrincipalContext,
 ) -> tuple[ObjectLocalStateContextObject, ...]:
     """Load exact frozen identities already named by visible active State."""
 
@@ -2921,7 +3461,7 @@ def _state_context_objects(
                 for target in targets
                 if target.current is not None
                 for entry in target.current.active_entries
-                for object_id in entry.grounded_object_ids
+                for object_id in (*entry.grounded_object_ids, *entry.contextual_object_ids)
             },
             key=str,
         )
@@ -2934,22 +3474,29 @@ def _state_context_objects(
                COALESCE(aliases.aliases, ARRAY[]::text[]) AS aliases
         FROM objects.objects AS object
         LEFT JOIN LATERAL (
-            SELECT array_agg(alias.alias ORDER BY lower(alias.alias), alias.alias_id) AS aliases
+            SELECT array_agg(alias.alias ORDER BY alias.normalized_alias) AS aliases
             FROM objects.object_aliases AS alias
             WHERE alias.tenant_id = object.tenant_id
               AND alias.object_id = object.object_id
               AND alias.created_registry_version <= %s
+              AND objects.identity_alias_visible(
+                  alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s)
         ) AS aliases ON TRUE
         WHERE object.tenant_id = %s
           AND object.object_id = ANY(%s)
           AND object.created_registry_version <= %s
+          AND objects.identity_visible(object.tenant_id,object.object_id,%s,%s)
         ORDER BY object.object_id
         """,
         (
             snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
             str(tenant_id),
             [str(item) for item in object_ids],
             snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
         ),
     )
     rows = cursor.fetchall()
@@ -2968,15 +3515,42 @@ def _state_context_objects(
     )
 
 
+def _support_ancestors(
+    cursor: Any,
+    tenant_id: TenantId,
+    rows: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    roots = [row["entry_version_id"] for row in rows if row.get("support_mode") == "extend"]
+    if not roots:
+        return {}
+    cursor.execute(
+        """WITH RECURSIVE lineage AS (
+               SELECT * FROM semantic_runs.object_local_state_entry_versions
+               WHERE tenant_id=%s AND entry_version_id=ANY(%s)
+               UNION
+               SELECT predecessor.* FROM semantic_runs.object_local_state_entry_versions predecessor
+               JOIN lineage child ON predecessor.tenant_id=child.tenant_id
+                    AND predecessor.entry_version_id=child.predecessor_version_id
+               WHERE child.support_mode='extend'
+           ) SELECT * FROM lineage""",
+        (str(tenant_id), roots),
+    )
+    return {item["entry_version_id"]: item for item in cursor.fetchall()}
+
+
 def _entry_support_closure(
     cursor: Any,
     tenant_id: TenantId,
     row: dict[str, Any],
+    ancestors: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[tuple[EvidenceId, ...], tuple[ObjectId, ...]]:
     """Follow only explicit extend revisions to recover the bounded current support."""
 
+    limit = state_evidence_capacity(row.get("basis_state_entry_version_ids", ()))
     evidence = {EvidenceId(item) for item in row["basis_evidence_ids"]}
     objects = {ObjectId(item) for item in row["grounded_object_ids"]}
+    if ancestors is None:
+        ancestors = _support_ancestors(cursor, tenant_id, [row])
     current = row
     visited = {str(row["entry_version_id"])}
     while (
@@ -2985,15 +3559,7 @@ def _entry_support_closure(
         predecessor_id = current.get("predecessor_version_id")
         if predecessor_id is None or predecessor_id in visited:
             raise ObjectLocalStateConflict("extended State support lineage is invalid")
-        cursor.execute(
-            """
-            SELECT *
-            FROM semantic_runs.object_local_state_entry_versions
-            WHERE tenant_id = %s AND entry_version_id = %s
-            """,
-            (str(tenant_id), predecessor_id),
-        )
-        predecessor = cursor.fetchone()
+        predecessor = ancestors.get(predecessor_id)
         if (
             predecessor is None
             or predecessor["entry_id"] != row["entry_id"]
@@ -3006,8 +3572,10 @@ def _entry_support_closure(
         visited.add(predecessor_id)
         evidence.update(EvidenceId(item) for item in predecessor["basis_evidence_ids"])
         objects.update(ObjectId(item) for item in predecessor["grounded_object_ids"])
-        if len(evidence) > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE:
-            raise ObjectLocalStateConflict("fused State support exceeds the sixteen-Evidence limit")
+        if len(evidence) > limit:
+            raise ObjectLocalStateConflict(
+                f"fused State support exceeds the {limit}-Evidence limit"
+            )
         current = predecessor
     return tuple(sorted(evidence, key=str)), tuple(sorted(objects, key=str))
 
@@ -3028,12 +3596,16 @@ def _entry_record(row: dict[str, Any]) -> ObjectLocalStateEntryRecord:
         statement=row["statement"],
         basis_evidence_ids=tuple(EvidenceId(item) for item in row["basis_evidence_ids"]),
         grounded_object_ids=tuple(ObjectId(item) for item in row["grounded_object_ids"]),
+        contextual_object_ids=tuple(
+            ObjectId(item) for item in row.get("contextual_object_ids") or ()
+        ),
         support_evidence_ids=tuple(
             EvidenceId(item) for item in row.get("support_evidence_ids") or ()
         ),
         support_grounded_object_ids=tuple(
             ObjectId(item) for item in row.get("support_grounded_object_ids") or ()
         ),
+        capability=row.get("capability"),
         formation_mode=row.get("formation_mode", "observed"),
         basis_state_entry_version_ids=tuple(sorted(row.get("basis_state_entry_version_ids") or ())),
         learning_receipt_digest=row.get("learning_receipt_digest"),
@@ -3059,7 +3631,7 @@ def _question_state_tsquery(question: str) -> str:
     terms = tuple(
         dict.fromkeys(
             term
-            for term in re.findall(r"[a-z0-9]+", question.casefold())
+            for term in re.findall(r"[a-z0-9]+(?:-[0-9]+)?", question.casefold())
             if len(term) >= 2 and term not in _QUESTION_STATE_STOP_WORDS
         )
     )

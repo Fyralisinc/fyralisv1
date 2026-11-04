@@ -1,7 +1,8 @@
 import hashlib
 from pathlib import Path
 
-from fyralis.evaluation import (
+from fyralis.foundation import FairnessBudget, UsageAccounting
+from fyralis_evaluation import (
     PHASE9_EXECUTION_VARIANTS,
     PHASE9_ROBUSTNESS_VARIANTS,
     BlindedAdjudication,
@@ -9,12 +10,10 @@ from fyralis.evaluation import (
     EvaluationVerdict,
     ExecutionVariant,
     FailureOwner,
-    FairnessBudget,
     QualificationCorpusManifest,
     QualificationThresholds,
     RobustnessVariant,
     SyntheticCompanyGenerator,
-    UsageAccounting,
     blinded_case_id,
     run_qualification,
     score_observation,

@@ -1,0 +1,144 @@
+........................................................................ [ 64%]
+..........................F.............                                 [100%]
+=================================== FAILURES ===================================
+__ test_runtime_revises_affected_existing_entry_without_direct_owner_binding ___
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10e737ce0>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10e765760>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10e767e30>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10e7662a0>
+tenant = 'tenant-a'
+
+    def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        memory_ledger: MemoryLedger,
+        tenant: TenantId,
+    ) -> None:
+        retrieval = PostgresRetrieval(connection_factory)
+        viewer = principal(tenant)
+        atlas = register_object(object_registry, tenant, "Atlas", "cross-revise-atlas")
+        nimbus = register_object(object_registry, tenant, "Nimbus", "cross-revise-nimbus")
+        pending = commit_evidence(
+            evidence_ledger,
+            tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+            source="cross-revise-atlas-plan",
+            item="approval",
+            content="Atlas rollout's required Nimbus approval is pending.",
+        )
+        bind_objects(object_registry, pending, (atlas, nimbus), viewer)
+        pending_context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("cross-revise-pending"),
+                trigger_evidence_id=pending.evidence_id,
+            ),
+        )
+        atlas_handle = next(
+            item.handle for item in pending_context.resolved_objects if item.canonical_name == "Atlas"
+        )
+        state_store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
+        seed_outcome = SemanticLoop(
+            ScriptedProvider(
+                (
+                    SemanticTurnResponse(
+                        calls=(
+                            UpdateObjectStateCall(
+                                object=atlas_handle,
+                                add=(
+                                    StateEntryAdd(
+                                        dimension="required Nimbus approval state",
+                                        statement=(
+                                            "Atlas rollout's required Nimbus approval is pending."
+                                        ),
+                                        basis_evidence_handles=pending_context.trigger.evidence_handles,
+                                    ),
+                                ),
+                            ),
+                        )
+                    ),
+                )
+            ),
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+            object_state_store=state_store,
+        ).run(_run_request(tenant, viewer, pending_context))
+        assert seed_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    
+        granted = commit_evidence(
+            evidence_ledger,
+            tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+            source="cross-revise-nimbus-approval",
+            item="approval",
+            content="Nimbus approval is granted.",
+        )
+        bind_objects(object_registry, granted, (nimbus,), viewer)
+        granted_context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("cross-revise-granted"),
+                trigger_evidence_id=granted.evidence_id,
+            ),
+        )
+    
+        class RevisionProvider:
+            def __init__(self) -> None:
+                self.request: SemanticTurnRequest | None = None
+    
+            def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+                self.request = request
+                affected = next(
+                    item
+                    for item in request.object_local_states
+                    if item.write_scope == "affected_existing"
+                )
+                return SemanticTurnResponse(
+                    calls=(
+                        UpdateObjectStateCall(
+                            object=affected.object_handle,
+                            revise=(
+                                StateEntryRevision(
+                                    entry=affected.entries[0].entry,
+                                    support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
+                                    statement=("Atlas rollout's required Nimbus approval is granted."),
+                                    basis_evidence_handles=request.context.trigger.evidence_handles,
+                                ),
+                            ),
+                        ),
+                    )
+                )
+    
+        provider = RevisionProvider()
+        outcome = SemanticLoop(
+            provider,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+            object_state_store=state_store,
+        ).run(_run_request(tenant, viewer, granted_context))
+    
+        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+        assert outcome.semantic_repairs == 0
+        assert provider.request is not None
+>       assert provider.request.required_state_review_entry_handles
+E       AssertionError: assert ()
+E        +  where () = SemanticTurnRequest(mode=<RunMode.ASSIMILATE: 'assimilate'>, phase=<SemanticPhase.INVESTIGATION: 'investigation'>, cap...b97b80d0c39e43465069')), required_state_review_entry_handles=(), max_questions_per_search=4, remaining_search_rounds=2).required_state_review_entry_handles
+E        +    where SemanticTurnRequest(mode=<RunMode.ASSIMILATE: 'assimilate'>, phase=<SemanticPhase.INVESTIGATION: 'investigation'>, cap...b97b80d0c39e43465069')), required_state_review_entry_handles=(), max_questions_per_search=4, remaining_search_rounds=2) = <tests.semantic_loop.test_runtime_loop.test_runtime_revises_affected_existing_entry_without_direct_owner_binding.<locals>.RevisionProvider object at 0x10d4663f0>.request
+
+tests/semantic_loop/test_runtime_loop.py:5907: AssertionError
+=========================== short test summary info ============================
+FAILED tests/semantic_loop/test_runtime_loop.py::test_runtime_revises_affected_existing_entry_without_direct_owner_binding

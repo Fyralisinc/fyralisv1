@@ -1,0 +1,2177 @@
+{
+  "source_database": "fyralis_consolidated_demo_20261019_01",
+  "initial_state_ids": [
+    "olstev_4330d3d1be5cc8265622edb5198a7d57",
+    "olstev_a82463fed10ac2261bb126135dad104d",
+    "olstev_7a3074e065b9163c649d142f24e9e186",
+    "olstev_84973b624e69661c627006f247131556"
+  ],
+  "late_state_ids": [
+    "olstev_f35a49d46960940a2eaacf3e68ec09a0"
+  ],
+  "goal": {
+    "reason": "Pramod described this as a current priority and Monika identified product-validation time as a launch dependency; it extends beyond the existing staging-health and deployment-repository promotion goals.",
+    "status": "active",
+    "goal_id": "goal:be52b27a6614fef3191e03629aee84ab",
+    "ordinal": 2,
+    "version": 1,
+    "standing": "inferred",
+    "operation": "add",
+    "created_at": "2026-10-11T09:41:45.474799Z",
+    "version_id": "goalv_2e8559a39bb5c08bc947fd71139bb696",
+    "close_reason": null,
+    "effective_at": null,
+    "desired_state": "Make release and upgrade promotion a clear, tested cross-functional process for mainnet changes: put each change on staging first, require risk-proportionate dwell time and testing before testnet and mainnet promotion, define engineering and product responsibilities and handoffs by feature, and obtain product checks for externally affected behavior early enough to include signoff time in launch plans. Practice the process on actual releases before treating the policy draft as operational.",
+    "effect_digest": "53b97d39c13b427f726fdb540c1fc0ee62d71dab27ce95f04d3e6addf05eec83",
+    "owner_object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609",
+    "semantic_run_id": "assimilation-batch:43c4facb97afbfa5afbae005d4176bfb:1",
+    "expected_version": 0,
+    "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+    "grounded_object_ids": [
+      "obj_8e00906f09b44f8ee5e939416d76ebc1",
+      "obj_9a8db5cdb8f34fb3ceb1923919367609"
+    ],
+    "publication_sequence": 1564,
+    "contextual_object_ids": [
+      "obj_56e6c8c3445bec5ad33643a3c9d15e39",
+      "obj_7bb9674dce5ccd8e1d092e06eec07c35",
+      "obj_f8c5eafb9cf821f7769ed629e74cfeca",
+      "obj_fc846bcaff1c2ff91468520df9758011"
+    ],
+    "inherit_prior_support": false,
+    "operation_evidence_ids": [
+      "ev_0e6daecd38fd6e92f25ec2a96f640f24",
+      "ev_6819e0b437bb953518551ef6c9434dcd",
+      "ev_6e61f0fdcba35858d7f325533103dc79"
+    ],
+    "predecessor_version_id": null,
+    "supporting_evidence_ids": [
+      "ev_0e6daecd38fd6e92f25ec2a96f640f24",
+      "ev_6819e0b437bb953518551ef6c9434dcd",
+      "ev_6e61f0fdcba35858d7f325533103dc79"
+    ]
+  },
+  "states": [
+    {
+      "entry_id": "olste_e32884738fbecdb677a3965b56d184b8",
+      "entry_version": 2,
+      "entry_version_id": "olstev_4330d3d1be5cc8265622edb5198a7d57",
+      "object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 3,
+      "operation": "revise",
+      "statement": "At the July 7 core sync, Jose Storopoli said dependencies were pinned by tags on main and releases/0.3. Purushotam Sangroula described selective backports through staging, Testnet III and production as the working approach. Sapin Bajracharya said synchronizing main and the Testnet III release branch was infeasible because changes could alter verification keys; participants also identified verification-key upgrades and database migrations requiring manual attention. Purushotam raised automation as a possible route to rolling upgrades. Jose instead advocated a new branch for breaking changes, with nonbreaking changes backported to releases/0.3; he expected a releases/1.0 branch cut from main near mainnet and opposed automatic CI tagging, saying tags should remain gated to repository maintainers and admins. Purushotam asked participants to discuss the approaches asynchronously before reaching a conclusion. These were differing positions, not an adopted continuous-merge or branching policy. A July 23 backend message said a documentation fix was still needed before its side could freeze releases/0.3 and deferred the protocol team's freeze decision; it did not confirm a freeze.",
+      "basis_evidence_ids": [
+        "ev_e28670d0677b1dd0191d330da35d0c42",
+        "ev_0b20cbbb98c03edcf96fc76aefbd582b"
+      ],
+      "grounded_object_ids": [
+        "obj_32f782efae9d272a78b36412091a989d"
+      ],
+      "predecessor_version_id": "olstev_4478ef1f68163985b4a56692bd7df319",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_bbdd0b4c6a0a2b3b4f534917591c7f6f",
+      "entry_version_digest": "b26aca5c0b368f80ee898bcb2b07e8a334e2717f24b43f3402b7367a9057d84d",
+      "created_at": "2026-09-29 18:35:25.683996+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 858,
+      "dimension": "What release-branch and upgrade constraints did the July 2026 core sync report?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_02b77d8d0ad2c813efcb5f6bcb12f79f",
+        "obj_32f782efae9d272a78b36412091a989d"
+      ]
+    },
+    {
+      "entry_id": "olste_c8485f3b93a8f7c8fd4b9dc036c60f8b",
+      "entry_version": 1,
+      "entry_version_id": "olstev_f35a49d46960940a2eaacf3e68ec09a0",
+      "object_id": "obj_8e00906f09b44f8ee5e939416d76ebc1",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "In a September 7 operations message, slack:user:U08DYJ60LKT reported that the team had applied a testnet hotfix on the preceding Friday to limit concurrently generated proofs and resolve a proving issue. The author said that hotfix was absent from the release branch and had not been deployed on mainnet, and asked whether to revert testnet to the release code or update the release and deploy to mainnet. The same message reported a separate Alpen-client memory-growth fix and an Alpen-prover edge-case fix still under testing, with engineering recommending rollout of the fixes but no decision or completed rollout reported.",
+      "basis_evidence_ids": [
+        "ev_0f33ab7c4d0cb0e09d6b0f31265b3516"
+      ],
+      "grounded_object_ids": [
+        "obj_58610f57bf4119c41163087dd91e227d"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_0749381a8fc1f5fbe593887161dbac7a",
+      "entry_version_digest": "ed1de8069904485b5f787847563cee7e7fa695f6d3d5f128cbcb345fd5181b78",
+      "created_at": "2026-09-29 20:52:49.218552+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 925,
+      "dimension": "What September testnet proving hotfix and release gap were reported for Alpen?",
+      "support_mode": "replace",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": []
+    },
+    {
+      "entry_id": "olste_93a99b312661cf2869d80b26bc873cca",
+      "entry_version": 2,
+      "entry_version_id": "olstev_a82463fed10ac2261bb126135dad104d",
+      "object_id": "obj_6bc7a36c1186bf4dfdc25f64298c2586",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 3,
+      "operation": "revise",
+      "statement": "During the September 4 incident, participants found that release/0.3.0 contained many changes beyond deployed testnet commit d24ebe2. Infrastructure advised building the hotfix on a separate branch atop d24ebe2 to avoid carrying unrelated changes. Others agreed on isolating this fix over the deployed commit, and infrastructure asked for a separate branch with the fix cherry-picked so images could be built. The implementer then said functional-test flakiness would be resolved before doing that. The thread establishes the agreed immediate branch approach and requested next step, not branch creation, image build, deployment, or a settled long-term release-branch policy.",
+      "basis_evidence_ids": [
+        "ev_6e5ae050cfe4b7bc94ce6d59be42e44c",
+        "ev_a38b35f2f2638d3caa9aee4ddf4ddef1",
+        "ev_31d5df54f0bb06c281e05069700d3e8b",
+        "ev_b1b30f896c0fbe98b5d22b1ee686aebc",
+        "ev_ace362d844c376537a972bae18b15175",
+        "ev_4fb704ec5bda18ae3754b20463c4b9fa",
+        "ev_3cbd6baf65b4a743b1db3d7a02baf561"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": "olstev_398869f07430d7bcfb5b94e675f63e63",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_9fc01a802d5f651f61f21b6a60e9549a",
+      "entry_version_digest": "8bb9b57aca863ce8579561c6235ce7288c28a69e2bf0893a9bcd815adfc89da3",
+      "created_at": "2026-10-17 08:08:19.394966+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 8249,
+      "dimension": "What release-branch constraint was raised during the September 4 hotfix incident?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": []
+    },
+    {
+      "entry_id": "olste_12795478312f40db2382e784f7fc990f",
+      "entry_version": 3,
+      "entry_version_id": "olstev_84973b624e69661c627006f247131556",
+      "object_id": "obj_4c5651d33985f2da38b20663daf5f459",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 2,
+      "operation": "revise",
+      "statement": "STR-3842 was marked Done on June 24 and reported deployment of Alpen's three testnet-prod operators plus bridge-onboarding handoff corrections: bury_depth=5, the v5c.ckt circuit filename and 142374338560 size flagged by Chainflow, FDB 3/3/3 high availability and 1 vCPU/2 GiB resources, and the RC 2-of-3 admin-key parameter. It reported the Signet fullnode, FDB, secret-service and asm-runner healthy, but Mosaic and bridge-client blocked until Stakely and Chainflow published their Mosaic load-balancer and DNS endpoints. The issue attributed the crash loop to Mosaic resolving all peers at boot and exiting on an unresolved peer, after which bridge-client panicked because Mosaic was unavailable; it expected self-healing once external DNS appeared. On June 25, the Testnet Alpha deployment lead reported all five Alpen, Stakely and Chainflow operators deployed and onboarded, eight configuration gaps corrected through nine PRs, and all 20 garbling directions completed and verified on June 24. They described stake setup as the final pre-go-live phase, blocked by a fee-rate configuration whose fix was in progress, and estimated the rollout about 90% complete. This reported progress supersedes the June 24 DNS blockage as a status, but not its mechanism; it does not verify stake completion or go-live. On June 28 a participant separately suspected testnet-alpha might still be blocked by configuration drift. That later suspicion does not establish a confirmed cause or negate the earlier DNS dependency. The Done issue disposition did not itself establish an operational five-operator bridge.",
+      "basis_evidence_ids": [
+        "ev_01cd78e4dfaf33cacacb33cba0b21b9c"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": "olstev_89a0b0e3070fffab75ac64f3b5acfad3",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_267d4936ef40f48492f7e1876b4e70f8",
+      "entry_version_digest": "96ac0041166da631c69ead5c308bc02d559c0a41e9b272561e93b6bd0b06d361",
+      "created_at": "2026-10-19 11:26:57.937021+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 10274,
+      "dimension": "What was delivered and still blocked in the June Testnet Alpha bridge deployment?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_0d019350b5013c9ada4733531aa3dd6e",
+        "obj_4e6303fd092adc9bcb29c8bcca570108",
+        "obj_91ed2625150141c91b74f8563d5f5cc6",
+        "obj_d8dbca0c06e247a53a7c8fa3c4433c97"
+      ]
+    },
+    {
+      "entry_id": "olste_f5b84dbd60e142597429c812e79244cb",
+      "entry_version": 5,
+      "entry_version_id": "olstev_7a3074e065b9163c649d142f24e9e186",
+      "object_id": "obj_fc846bcaff1c2ff91468520df9758011",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 2,
+      "operation": "revise",
+      "statement": "An August 6 recurring mainnet sync participant said Alpen software is handed over through releases and tags cut when ready, and users should not rely on untagged code. The participant said public Alpen CLI documentation did not name a versioned tag, so recent docstring changes had not been tagged for that reason; they recommended that public docs specify a version and said the team would follow through. On August 7, another participant asked where to find the canonical CLI tag for QA handover and, after QA completion, documentation. In a separate August 7 exchange, the QA-side participant said docs had specified `alpen-cli@0.3.0-alpha.1` because `alpen-cli@0.3.0` errored, but `cargo +nightly install --list` showed that same CLI version with three different git hashes across three machines. They wanted engineering-tested code fixed in a persistent pre-distribution branch, tag or release without further code changes once QA starts, followed by QA acceptance before official distribution, and asked how documentation would learn that a release was cut and ready for testing; this was a requested process, not confirmed adoption. A reply elsewhere gave a releases/0.3.0 branch commit hash and said the CLI had no separate branch; another participant conditionally offered to consider tagging latest code the following week if requested. On August 24, a product-QA participant supplied the Alpen v0.3.1 release tag to test for both node and CLI; another participant identified v0.3.1 as the latest release version, while someone asked whether the CLI and full-node guides should point to it. A subsequent acknowledgement said the tag was noticed, not that testing passed. These reports do not establish a canonical QA handover tag for the earlier August 7 request, completed v0.3.1 QA, or updated public docs.",
+      "basis_evidence_ids": [
+        "ev_89b1fc7bf074d248d5e351d5a206fdd5"
+      ],
+      "grounded_object_ids": [
+        "obj_b36759f1d77714e8fbde6df9cef5a158"
+      ],
+      "predecessor_version_id": "olstev_cfc5c6d3ad84e688461728693c6d7c6b",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4357fc7dc67d955703762c793418a965",
+      "entry_version_digest": "95be3a2313845b685295a060de7d22cf9b6a655adcaf0baadc078ad789f41a5c",
+      "created_at": "2026-10-19 11:24:37.634632+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 10265,
+      "dimension": "How were Alpen releases handed over and public CLI documentation versioned in August 2026?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_9e536985d7eecd9e1cab5c882a3609a4"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "evidence_id": "ev_0b20cbbb98c03edcf96fc76aefbd582b",
+      "evidence_sequence": 183,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00/section/sec_3d8a572dc592757775e39937",
+      "revision_key": "2026-07-07T12:00:00.000000+00:00/a2d1ac50ba468f59",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Core sync\nParticipants: ashish@alpenlabs.io, barak@alpenlabs.io, bibek@alpenlabs.io, dilli@alpenlabs.io, evgeniy@alpenlabs.io, fireflies@alpenlabs.io, hamid@alpenlabs.io, jose@alpenlabs.io, madan@alpenlabs.io, prajwol@alpenlabs.io, purushotam@alpenlabs.io, sapin@alpenlabs.io, trey@alpenlabs.io\n\nPurushotam Sangroula: Like if.\n\nPurushotam Sangroula: If there are more important stuff then.\n\nJose Storopoli: No, no, this is more important.\n\nPurushotam Sangroula: Okay.\n\nPurushotam Sangroula: So the idea is.\n\nPurushotam Sangroula: Let me share my screen.\n\nPurushotam Sangroula: I just created some.\n\nPurushotam Sangroula: Some drawing quickly while I was in the call, hoping it will be more helpful when we have something to visualize.\n\nPurushotam Sangroula: So the idea is, as we already know, our workflow has been something like this.\n\nPurushotam Sangroula: This is our main brands, our development brands, and this is our releases brands.\n\nPurushotam Sangroula: We have released 0.3.0 brands as our release brands and we got tags at certain comments once we feel like we need to deploy something and we.\n\nPurushotam Sangroula: We take that to the staging, we test if they're sufficiently.\n\nPurushotam Sangroula: Then after we take it to the production and while doing that at times we.\n\nPurushotam Sangroula: We resonances.\n\nPurushotam Sangroula: We do resonances in the staging.\n\nPurushotam Sangroula: That has been the workflow.\n\nPurushotam Sangroula: And, and regarding Testnet 3 production, we only very recently we deployed for the first time in the production for Testnet 3.\n\nPurushotam Sangroula: So there has not been resensis.\n\nPurushotam Sangroula: But the idea Here is as far as possible Barack wants to make releases and main brands in sync.\n\nPurushotam Sangroula: That that was his motive and I think that was also guided by the fact that like companies targeting going to mainnet as soon as possible something like September that means he seems to be not expecting lots of rating changes in the code.\n\nPurushotam Sangroula: So, so I want to discuss on like what would be our method for syncing our brands for releases and main or if we want to do it or not.\n\nPurushotam Sangroula: So I'm not saying we should be doing this or that but it's about opening a discussion and if you have some opinion we can discuss on this call or on this Slack trade that Oracle.\n\nJose Storopoli: Yeah so couple things that I have.\n\nJose Storopoli: First of all I do think that for mainnet we'll probably have releases 1.0 branch which will be for cut off close to mainnet from main.\n\nJose Storopoli: I don't think we should babysit releases 030 as the branch that will push towards mainnet.\n\nJose Storopoli: I think this is a lot of this is not worth it.\n\nJose Storopoli: I don't see any benefit of doing that.\n\nJose Storopoli: Maybe the releases 030 they have all of the keys for the operators, yada yada.\n\nJose Storopoli: Yeah but just, just, just fork off from from main and do a simple, a simple PR that adds the keys again to the to the new branch.\n\nJose Storopoli: This is one thing.\n\nJose Storopoli: The second thing is that.\n\nJose Storopoli: If we need to have more tagged if the cadence of tagging in the releases 030 like 031032 or even bumping the RC versions the release candidates if we need more faster cadence I'm fine but I'm totally against having it being manual sorry being automatic by some CI.\n\nJose Storopoli: I really think that tagging should be gated by only maintainers and admin of the repos.\n\nJose Storopoli: We can discuss this who should maintain or admin what and we can have proper distribution of that load and we already have the tag and the release security or hardening or policies in the repos that only admins and maintainers can push tags.\n\nJose Storopoli: So Those are my 2 comments on this one is more like a hard stance.\n\nJose Storopoli: Another one is pretty much we do like A releases 1.0.",
+      "source_created_at": "2026-07-07 17:45:00+05:45",
+      "source_updated_at": "2026-07-07 17:45:00+05:45",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "a2d1ac50ba468f599a0889136e7babd838d537395e2808907c45c8d8cd647dca"
+        ],
+        [
+          "document_key",
+          "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_3d8a572dc592757775e39937"
+        ]
+      ],
+      "stable_payload_digest": "2740b8429ac8fc40582992559cc6371650dfd0d353fd01093333a4a44b4db096",
+      "recorded_at": "2026-09-20 16:36:28.750269+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'0.3.0':121 '030':414,453,525 '031032':527 '1.0':391,654 '2':631 '3':201,218 'a':345,429,479,481,639,652 'about':343 'adds':485 'admin':575,589 'admins':619 'after':162 'again':488 'against':550 'all':379,456 'already':91,602 'also':260 'and':110,127,143,169,197,198,243,255,315,347,477,574,591,600,606,620 'another':644 'any':443 'are':25,629 'as':89,123,234,236,272,274,415 'ashish@alpenlabs.io':4 'at':131,173 'automatic':557 'babysit':412 'barack':238 'barak@alpenlabs.io':5 'be':74,284,306,335,395,569 'been':96,192,225 'being':553,556 'benefit':444 'bibek@alpenlabs.io':6 'branch':392,417,494 'brands':106,109,115,122,126,245,312 'bumping':530 'but':229,340,468,546 'by':262,558,571 'cadence':519,542 'call':70,358 'can':354,582,593,622 'candidates':536 'certain':132 'changes':290 'ci':560 'close':399 'code':293 'comments':133,632 'companies':267 'core':1 'couple':370 'created':58 'cut':397 'deploy':141 'deployed':208 'development':108 'dilli@alpenlabs.io':7 'discuss':301,355,583 'discussion':346 'distribution':596 'do':183,322,381,478,650 'doing':171,336,446 'don':407,440 'drawing':63 'even':529 'evgeniy@alpenlabs.io':8 'expecting':286 'fact':264 'far':235 'faster':541 'feel':136 'fine':545 'fireflies@alpenlabs.io':9 'first':211,377 'for':209,216,309,313,384,396,460 'fork':472 'from':402,474,475 'gated':570 'going':269 'got':129 'guided':261 'hamid@alpenlabs.io':10 'hard':640 'hardening':611 'has':95,191,223 'have':79,119,350,374,389,455,514,594,603 'having':551 'he':281 'helpful':76 'here':232 'his':253 'hoping':71 'i':56,66,256,298,329,373,380,406,425,439,543,547,563 'idea':45,87,231 'if':20,23,155,318,348,510,517,537 'important':27,37 'in':68,185,213,246,291,522,614 'is':35,46,88,103,112,233,428,433,498,506,636,646 'it':72,165,323,341,436,552 'jose':30,366,375,404,423,437,448,465,495,501,508,561,579,625,642 'jose@alpenlabs.io':11 'just':57,469,470,471 'keys':459,487 'know':92 'let':49 'like':19,98,137,266,277,303,526,638,651 'll':387 'load':599 'lot':430 'lots':287 'm':330,544,548 'madan@alpenlabs.io':12 'main':105,244,316,403,476 'mainnet':271,385,401,422 'maintain':587 'maintainers':573,621 'make':241 'manual':554 'maybe':450 'me':50 'means':280 'method':308 'more':26,36,75,515,540,637 'motive':254 'much':648 'my':52,630 'need':139,512,539 'new':493 'no':32,33 'not':224,285,325,331,434 'of':288,378,431,445,457,520,576,597 'off':398,473 'okay':40 'on':302,356,360,633 'once':134 'one':499,635,645 'only':204,572,618 'opening':344 'operators':462 'opinion':352 'or':317,324,338,359,528,588,610,612 'oracle':365 'our':93,104,107,113,124,307,311 'participants':3 'policies':613 'possible':237,275 'pr':483 'prajwol@alpenlabs.io':13 'pretty':647 'probably':388 'production':168,202,215 'proper':595 'purushotam':17,21,38,41,47,54,60,83,100,116,145,159,176,180,188,195,219,227,248,294,326 'purushotam@alpenlabs.io':14 'push':420,623 'quickly':64 'rating':289 'rc':532 're':157 'really':564 'recently':206 'regarding':199 'release':125,535,608 'released':120 'releases':114,242,314,390,413,452,524,653 'repos':578,616 'resensis':226 'resonances':179,184 's':342 'sangroula':18,22,39,42,48,55,61,84,101,117,146,160,177,181,189,196,220,228,249,295,327 'sapin@alpenlabs.io':15 'saying':332 'screen':53 'second':504 'security':609 'see':442 'seems':282 'september':278 'share':51 'should':334,411,568,586 'simple':480,482 'slack':362 'so':43,85,221,296,297,328,369,627 'some':59,62,351,559 'something':80,97,142,276 'soon':273 'sorry':555 'staging':152,187 'stance':641 'storopoli':31,367,376,405,424,438,449,466,496,502,509,562,580,626,643 'stuff':28 'sufficiently':158 'sync':2,247 'syncing':310 't':408,441 'tag':605 'tagged':516 'tagging':521,567 'tags':130,624 'take':148,164 'targeting':268 'test':154 'testnet':200,217 'that':149,172,190,250,251,258,265,279,339,364,372,383,418,447,484,507,566,598,617 'the':44,69,86,151,167,186,193,210,214,230,263,292,416,451,458,461,486,490,492,503,518,523,531,534,577,604,607,615 'then':29,161 'there':24,222 'they':156,454 'thing':500,505 'things':371 'think':257,382,409,426,565 'this':34,99,102,111,337,357,361,427,432,497,584,634 'those':628 'time':212 'times':174 'to':81,140,150,166,240,270,283,300,321,400,489,491,513 'totally':549 'towards':421 'trade':363 'trey@alpenlabs.io':16 'versions':533 'very':205 'visualize':82 'want':299,320 'wants':239 'was':67,252,259 'we':78,90,118,128,135,138,144,147,153,163,175,178,182,203,207,319,333,353,386,410,511,538,581,592,601,649 'what':304,590 'when':77 'which':393 'while':65,170 'who':585 'will':73,394,419 'workflow':94,194 'worth':435 'would':305 'yada':463,464 'yeah':368,467 'you':349"
+    },
+    {
+      "evidence_id": "ev_bdf7d8b7fe6aad6c3c7ab23f3d89d05e",
+      "evidence_sequence": 184,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00/section/sec_7d90ceec3b4224778ca05087",
+      "revision_key": "2026-07-07T12:00:00.000000+00:00/7dbd0daa0f7cbd1c",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Core sync\nParticipants: ashish@alpenlabs.io, barak@alpenlabs.io, bibek@alpenlabs.io, dilli@alpenlabs.io, evgeniy@alpenlabs.io, fireflies@alpenlabs.io, hamid@alpenlabs.io, jose@alpenlabs.io, madan@alpenlabs.io, prajwol@alpenlabs.io, purushotam@alpenlabs.io, sapin@alpenlabs.io, trey@alpenlabs.io\n\nJose Storopoli: Just to recap what we discussed a couple both in Slack and also in at least two Core syncs.\n\nJose Storopoli: Is that how we manage dependencies is that we pin everything by tag we are not doing commit tags and we are going to do it by tags both in the main branch but also in the releases 0.3.0 branch.\n\nPurushotam Sangroula: Yeah, I just wanted like I also.\n\nSapin Bajracharya: Agree with Josie that merging mean like or at least keeping mean and sync will not be.\n\nSapin Bajracharya: I don't believe it is even feasible.\n\nSapin Bajracharya: Like 360 branch is meant to track our current TestNet 3 deployment.\n\nSapin Bajracharya: So any changes we push here added to releases 3.\n\nSapin Bajracharya: 0 Is meant to be deployed onto TestNet and whether changes we do on.\n\nPurushotam Sangroula: Nest, whether, whether they are big or.\n\nSapin Bajracharya: Small, even like unrelated changes might end up changing the case and stuff like that, which has already happened.\n\nSapin Bajracharya: Like one of my comments ended up changing the VK this last week.\n\nSapin Bajracharya: So I don't believe maintaining mean and releases is really feasible.\n\nPurushotam Sangroula: Sapin on that regard like Vivek, ASIS and I had an informal discussion like what could be the blocker for that process?\n\nPurushotam Sangroula: And the main blocker that was pointed out was verification key upgrades and database migrations.\n\nPurushotam Sangroula: And the opinion of the the people were something like this.\n\nPurushotam Sangroula: If, if the code itself could handle very recently upgrades and database migrations without manual interventions, then such kinds of rolling, rolling upgrades that, that.\n\nPurushotam Sangroula: That enables tested three products to migrate towards mainnet ready code or the code version that we target for the mainnet is possible.\n\nPurushotam Sangroula: So what do you think about that?\n\nPurushotam Sangroula: Or anybody.\n\nJose Storopoli: Sorry, I got a bad connection.\n\nJose Storopoli: Can you repeat that?\n\nJose Storopoli: Sorry about that.\n\nPurushotam Sangroula: Yeah, yeah, sorry.\n\nPurushotam Sangroula: Okay, so we had this discussion in office and like when you set out all the possible approaches and this is our current approach, like you're seeing my screen, right?\n\nPurushotam Sangroula: I'm sharing.\n\nPurushotam Sangroula: Okay, so this is our current approach where we backport the selected ones that are supposed to be non breaking minor changes most of the times and we comfortably upgrade our staging, tested there and again upgrade our production.\n\nPurushotam Sangroula: And we don't have much issues when we do selective backboarding.\n\nPurushotam Sangroula: But regarding syncing the main end release completely, like rebasing or merging or creating a new rank, the main issue or blocker that was flagged was DT upgrade and DB migration that may require manual attention, but what if our code could itself handle it?\n\nPurushotam Sangroula: Like will there be like huge lift if we sync the releases and main brands all the time?\n\nPurushotam Sangroula: Because mainnet is very soon and yeah, that was it.\n\nJose Storopoli: I mean why do we have like semantic versioning tags?\n\nJose Storopoli: I don't understand so why you are going to.\n\nJose Storopoli: I mean, okay, VK updates, VK upgrade and DB migrations are breaking changes.\n\nJose Storopoli: They do not belong in a 020 branch, they belong in a 040.\n\nJose Storopoli: So just fork off from a 040 branch and bada bing, bada doom, you tag it and there you go.\n\nJose Storopoli: And pretty much everybody that has at least like a couple months of engineering knows that.\n\nJose Storopoli: Okay, this is 0 for 0.",
+      "source_created_at": "2026-07-07 17:45:00+05:45",
+      "source_updated_at": "2026-07-07 17:45:00+05:45",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "7dbd0daa0f7cbd1c561086ff67a5c50109ff1d1e64ab5772f24695b632407fac"
+        ],
+        [
+          "document_key",
+          "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_7d90ceec3b4224778ca05087"
+        ]
+      ],
+      "stable_payload_digest": "01508b9205c1e995b9805b538d607a2c17728e179398cff3f334ab6eafa72283",
+      "recorded_at": "2026-09-20 16:36:28.750269+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'0':146,633,635 '0.3.0':78 '020':581 '040':587,596 '3':130,143 '360':121 'a':25,343,471,580,586,595,621 'about':332,355 'added':140 'again':437 'agree':91 'all':378,519 'already':188 'also':31,74,88 'an':231 'and':30,59,103,154,182,214,228,245,257,262,285,372,382,428,436,443,485,516,529,567,598,606,612 'any':135 'anybody':337 'approach':387,408 'approaches':381 'are':54,61,166,416,555,570 'ashish@alpenlabs.io':4 'asis':227 'at':33,99,618 'attention':492 'backboarding':454 'backport':411 'bad':344 'bada':599,601 'bajracharya':90,109,119,133,145,170,191,206 'barak@alpenlabs.io':5 'be':107,150,237,419,507 'because':524 'believe':113,211 'belong':578,584 'bibek@alpenlabs.io':6 'big':167 'bing':600 'blocker':239,248,478 'both':27,68 'branch':72,79,122,582,597 'brands':518 'breaking':421,571 'but':73,457,493 'by':51,66 'can':348 'case':181 'changes':136,156,175,423,572 'changing':179,199 'code':278,312,315,497 'comfortably':430 'comments':196 'commit':57 'completely':464 'connection':345 'core':1,36 'could':236,280,498 'couple':26,622 'creating':470 'current':128,386,407 'database':258,286 'db':486,568 'dependencies':45 'deployed':151 'deployment':131 'dilli@alpenlabs.io':7 'discussed':24 'discussion':233,369 'do':64,158,329,452,539,576 'doing':56 'don':111,209,445,549 'doom':602 'dt':483 'enables':303 'end':177,462 'ended':197 'engineering':625 'even':116,172 'everybody':615 'everything':50 'evgeniy@alpenlabs.io':8 'feasible':117,218 'fireflies@alpenlabs.io':9 'flagged':481 'for':240,320,634 'fork':592 'from':594 'go':609 'going':62,556 'got':342 'had':230,367 'hamid@alpenlabs.io':10 'handle':281,500 'happened':189 'has':187,617 'have':447,541 'here':139 'how':42 'huge':509 'i':83,87,110,208,229,341,397,536,548,560 'if':275,276,495,511 'in':28,32,69,75,370,579,585 'informal':232 'interventions':290 'is':40,46,115,123,147,216,323,384,405,526,632 'issue':476 'issues':449 'it':65,114,501,533,605 'itself':279,499 'jose':17,38,338,346,352,534,546,558,573,588,610,628 'jose@alpenlabs.io':11 'josie':93 'just':19,84,591 'keeping':101 'key':255 'kinds':293 'knows':626 'last':203 'least':34,100,619 'lift':510 'like':86,97,120,173,184,192,225,234,271,373,388,465,504,508,542,620 'm':398 'madan@alpenlabs.io':12 'main':71,247,461,475,517 'mainnet':310,322,525 'maintaining':212 'manage':44 'manual':289,491 'may':489 'mean':96,102,213,537,561 'meant':124,148 'merging':95,468 'might':176 'migrate':308 'migration':487 'migrations':259,287,569 'minor':422 'months':623 'most':424 'much':448,614 'my':195,392 'nest':162 'new':472 'non':420 'not':55,106,577 'of':194,265,294,425,624 'off':593 'office':371 'okay':364,402,562,630 'on':159,222 'one':193 'ones':414 'onto':152 'opinion':264 'or':98,168,313,336,467,469,477 'our':127,385,406,432,439,496 'out':252,377 'participants':3 'people':268 'pin':49 'pointed':251 'possible':324,380 'prajwol@alpenlabs.io':13 'pretty':613 'process':242 'production':440 'products':306 'purushotam':80,160,219,243,260,273,300,325,334,357,362,395,400,441,455,502,522 'purushotam@alpenlabs.io':14 'push':138 'rank':473 're':390 'ready':311 'really':217 'rebasing':466 'recap':21 'recently':283 'regard':224 'regarding':458 'release':463 'releases':77,142,215,515 'repeat':350 'require':490 'right':394 'rolling':295,296 'sangroula':81,161,220,244,261,274,301,326,335,358,363,396,401,442,456,503,523 'sapin':89,108,118,132,144,169,190,205,221 'sapin@alpenlabs.io':15 'screen':393 'seeing':391 'selected':413 'selective':453 'semantic':543 'set':376 'sharing':399 'slack':29 'small':171 'so':134,207,327,365,403,552,590 'something':270 'soon':528 'sorry':340,354,361 'staging':433 'storopoli':18,39,339,347,353,535,547,559,574,589,611,629 'stuff':183 'such':292 'supposed':417 'sync':2,104,513 'syncing':459 'syncs':37 't':112,210,446,550 'tag':52,604 'tags':58,67,545 'target':319 'tested':304,434 'testnet':129,153 'that':41,47,94,185,223,241,249,298,299,302,317,333,351,356,415,479,488,531,616,627 'the':70,76,180,200,238,246,263,266,267,277,314,321,379,412,426,460,474,514,520 'then':291 'there':435,506,607 'they':165,575,583 'think':331 'this':202,272,368,383,404,631 'three':305 'time':521 'times':427 'to':20,63,125,141,149,307,418,557 'towards':309 'track':126 'trey@alpenlabs.io':16 'two':35 'understand':551 'unrelated':174 'up':178,198 'updates':564 'upgrade':431,438,484,566 'upgrades':256,284,297 'verification':254 'version':316 'versioning':544 'very':282,527 'vivek':226 'vk':201,563,565 'wanted':85 'was':250,253,480,482,532 'we':23,43,48,53,60,137,157,318,366,410,429,444,451,512,540 'week':204 'were':269 'what':22,235,328,494 'when':374,450 'where':409 'whether':155,163,164 'which':186 'why':538,553 'will':105,505 'with':92 'without':288 'yeah':82,359,360,530 'you':330,349,375,389,554,603,608"
+    },
+    {
+      "evidence_id": "ev_e28670d0677b1dd0191d330da35d0c42",
+      "evidence_sequence": 185,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00/section/sec_8240d2c35653df41701c4718",
+      "revision_key": "2026-07-07T12:00:00.000000+00:00/8f070a0f1369e1ef",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Core sync\nParticipants: ashish@alpenlabs.io, barak@alpenlabs.io, bibek@alpenlabs.io, dilli@alpenlabs.io, evgeniy@alpenlabs.io, fireflies@alpenlabs.io, hamid@alpenlabs.io, jose@alpenlabs.io, madan@alpenlabs.io, prajwol@alpenlabs.io, purushotam@alpenlabs.io, sapin@alpenlabs.io, trey@alpenlabs.io\n\nJose Storopoli: Okay.\n\nJose Storopoli: If I bump this all things might go wrong.\n\nJose Storopoli: So.\n\nJose Storopoli: And then we don't have any more like surprises in engineering.\n\nJose Storopoli: Sorry in infra.\n\nJose Storopoli: So just do that.\n\nJose Storopoli: I mean guys, we have.\n\nJose Storopoli: I mean we know that.\n\nJose Storopoli: I mean it's U16 right.\n\nJose Storopoli: I think the versioning the number system that cargo uses.\n\nJose Storopoli: So we have a U16 space to use it before going to mainnet.\n\nJose Storopoli: 01010 I don't understand why we are complicating things.\n\nJose Storopoli: Doing merge main to the release 030 and then I don't know putting some makeover in 030 saying that yes, this is still 030 with a lot of breaking changes.\n\nJose Storopoli: Does that make sense?\n\nPurushotam Sangroula: Yes, that is also an approach.\n\nPurushotam Sangroula: Like here you can see it's new branch for deployment kind of approach.\n\nPurushotam Sangroula: Like we have JP Open 0 and we deploy from there.\n\nPurushotam Sangroula: Right.\n\nJose Storopoli: I mean it's not a new branch per deployment.\n\nJose Storopoli: Is a new branch.\n\nJose Storopoli: New branch per breaking change.\n\nJose Storopoli: The breaking change needs a deployment then.\n\nJose Storopoli: Or if all deployments are breaking changes then yes, it is a new branch per deployment.\n\nJose Storopoli: Suppose that we need to do a new deployment.\n\nJose Storopoli: There is no breaking change.\n\nJose Storopoli: Okay.\n\nJose Storopoli: This is.\n\nJose Storopoli: We backport all of the non breaking changes to the releases.\n\nJose Storopoli: 030 We don't need a new branch.\n\nPurushotam Sangroula: Right?\n\nSapin Bajracharya: Yeah.\n\nPurushotam Sangroula: Okay.\n\nPurushotam Sangroula: So the motive of this discussion is to figure out like what our team feels comfortable and agree on.\n\nPurushotam Sangroula: Are there more opinions on this?\n\nJose Storopoli: I know that some people here, they are not inclined to do.\n\nJose Storopoli: They do not feel comfortable doing discussions live right now.\n\nJose Storopoli: So we could, I mean puru.\n\nJose Storopoli: If you, if you accept it, could you open.\n\nJose Storopoli: Could you.\n\nJose Storopoli: Could you like do a call of action and ask people to comment on all of the different approaches that we have.\n\nJose Storopoli: I know that you posted something on Slack.\n\nJose Storopoli: I, I haven't clicked on that yet.\n\nJose Storopoli: I mean I click it but it didn't take to the place it take me to like a June.\n\nJose Storopoli: Very, very old thing.\n\nJose Storopoli: But I think it's because I use Slack in the browser so it doesn't work.\n\nJose Storopoli: But I, I digress.\n\nJose Storopoli: Sorry, would you mind taking.\n\nJose Storopoli: Taking action here and, and, and, and calling people to discuss this and then we let it sit in discussion until the end of the week and then until Friday or Thursday and then if we have enough agreement we.\n\nJose Storopoli: You go with the proposal, whatever solution, we discuss that.\n\nJose Storopoli: What, what do you think?\n\nJose Storopoli: And what does everyone think about this, this idea?\n\nJose Storopoli: Or do you guys want to keep discussing in this meeting?\n\nJose Storopoli: We still have 11 minutes.\n\nPurushotam Sangroula: Jose.\n\nPurushotam Sangroula: Yeah.\n\nPurushotam Sangroula: I have shared the trade opened by Barack and I think I don't need to open a new one and since I've already shared the intention in this call, I would really appreciate like if people could share their opinion, a sync in that trade and we can come to a conclusion sooner.\n\nPurushotam Sangroula: That's all from my side.",
+      "source_created_at": "2026-07-07 17:45:00+05:45",
+      "source_updated_at": "2026-07-07 17:45:00+05:45",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "8f070a0f1369e1ef1af0b6053d9252c946ae1571bd1ec588911488fd9d91cb2b"
+        ],
+        [
+          "document_key",
+          "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_8240d2c35653df41701c4718"
+        ]
+      ],
+      "stable_payload_digest": "fe3f5c4a25bc3fc8545ab34fb4dac53c05dca7872d283e408362ffd0d137a04c",
+      "recorded_at": "2026-09-20 16:36:28.750269+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'0':190 '01010':110 '030':128,139,146,291 '11':580 'a':98,148,206,214,230,246,259,296,392,450,607,632,642 'about':558 'accept':377 'action':395,493 'agree':327 'agreement':530 'all':26,237,280,402,649 'already':614 'also':164 'an':165 'and':36,129,191,326,396,495,496,497,498,504,518,524,553,598,610,637 'any':42 'appreciate':624 'approach':166,182 'approaches':406 'are':117,239,331,346 'ashish@alpenlabs.io':4 'ask':397 'backport':279 'bajracharya':303 'barack':597 'barak@alpenlabs.io':5 'because':465 'before':104 'bibek@alpenlabs.io':6 'branch':177,208,216,220,248,298 'breaking':151,222,227,240,267,284 'browser':471 'bump':24 'but':437,460,479 'by':596 'call':393,620 'calling':499 'can':172,639 'cargo':91 'change':223,228,268 'changes':152,241,285 'click':435 'clicked':426 'come':640 'comfortable':325,357 'comment':400 'complicating':118 'conclusion':643 'core':1 'could':367,379,384,388,628 'deploy':193 'deployment':179,210,231,250,261 'deployments':238 'didn':439 'different':405 'digress':482 'dilli@alpenlabs.io':7 'discuss':502,542 'discussing':571 'discussion':315,511 'discussions':359 'do':57,258,350,354,391,548,565 'does':155,555 'doesn':474 'doing':122,358 'don':39,112,132,293,602 'end':514 'engineering':47 'enough':529 'everyone':556 'evgeniy@alpenlabs.io':8 'feel':356 'feels':324 'figure':318 'fireflies@alpenlabs.io':9 'for':178 'friday':521 'from':194,650 'go':29,535 'going':105 'guys':63,567 'hamid@alpenlabs.io':10 'have':41,65,97,187,409,528,579,591 'haven':424 'here':170,344,494 'i':23,61,68,75,83,111,131,201,339,368,412,422,423,432,434,461,466,480,481,590,599,601,612,621 'idea':561 'if':22,236,373,375,526,626 'in':46,51,138,469,510,572,618,634 'inclined':348 'infra':52 'intention':617 'is':144,163,213,245,265,275,316 'it':77,103,174,203,244,378,436,438,445,463,473,508 'jose':17,20,31,34,48,53,59,66,73,81,93,108,120,153,199,211,217,224,233,251,262,269,272,276,289,337,351,363,371,382,386,410,420,430,452,458,477,483,490,532,544,551,562,575,584 'jose@alpenlabs.io':11 'jp':188 'june':451 'just':56 'keep':570 'kind':180 'know':71,134,340,413 'let':507 'like':44,169,185,320,390,449,625 'live':360 'lot':149 'madan@alpenlabs.io':12 'main':124 'mainnet':107 'make':157 'makeover':137 'me':447 'mean':62,69,76,202,369,433 'meeting':574 'merge':123 'might':28 'mind':488 'minutes':581 'more':43,333 'motive':312 'my':651 'need':256,295,604 'needs':229 'new':176,207,215,219,247,260,297,608 'no':266 'non':283 'not':205,347,355 'now':362 'number':88 'of':150,181,281,313,394,403,515 'okay':19,271,307 'old':456 'on':328,335,401,418,427 'one':609 'open':189,381,606 'opened':595 'opinion':631 'opinions':334 'or':235,522,564 'our':322 'out':319 'participants':3 'people':343,398,500,627 'per':209,221,249 'place':444 'posted':416 'prajwol@alpenlabs.io':13 'proposal':538 'puru':370 'purushotam':159,167,183,196,299,305,308,329,582,585,588,645 'purushotam@alpenlabs.io':14 'putting':135 'really':623 'release':127 'releases':288 'right':80,198,301,361 's':78,175,204,464,648 'sangroula':160,168,184,197,300,306,309,330,583,586,589,646 'sapin':302 'sapin@alpenlabs.io':15 'saying':140 'see':173 'sense':158 'share':629 'shared':592,615 'side':652 'since':611 'sit':509 'slack':419,468 'so':33,55,95,310,365,472 'solution':540 'some':136,342 'something':417 'sooner':644 'sorry':50,485 'space':100 'still':145,578 'storopoli':18,21,32,35,49,54,60,67,74,82,94,109,121,154,200,212,218,225,234,252,263,270,273,277,290,338,352,364,372,383,387,411,421,431,453,459,478,484,491,533,545,552,563,576 'suppose':253 'surprises':45 'sync':2,633 'system':89 't':40,113,133,294,425,440,475,603 'take':441,446 'taking':489,492 'team':323 'that':58,72,90,141,156,162,254,341,407,414,428,543,635,647 'the':85,87,126,226,282,287,311,404,443,470,513,516,537,593,616 'their':630 'then':37,130,232,242,505,519,525 'there':195,264,332 'they':345,353 'thing':457 'things':27,119 'think':84,462,550,557,600 'this':25,143,274,314,336,503,559,560,573,619 'thursday':523 'to':101,106,125,257,286,317,349,399,442,448,501,569,605,641 'trade':594,636 'trey@alpenlabs.io':16 'u16':79,99 'understand':114 'until':512,520 'use':102,467 'uses':92 've':613 'versioning':86 'very':454,455 'want':568 'we':38,64,70,96,116,186,192,255,278,292,366,408,506,527,531,541,577,638 'week':517 'what':321,546,547,554 'whatever':539 'why':115 'with':147,536 'work':476 'would':486,622 'wrong':30 'yeah':304,587 'yes':142,161,243 'yet':429 'you':171,374,376,380,385,389,415,487,534,549,566"
+    },
+    {
+      "evidence_id": "ev_0e6daecd38fd6e92f25ec2a96f640f24",
+      "evidence_sequence": 2923,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00/section/sec_2c43a934849b775c5dbbca4c",
+      "revision_key": "2026-09-17T11:00:00.000000+00:00/22eb7f0096197393",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Pramod <> Monika : Bi-weekly Sync\nParticipants: fireflies@alpenlabs.io, jmonika@alpenlabs.io, pramod@alpenlabs.io\n\nMonika Juskaite: So the ones that kind of are more clear like observability monitoring and alerting, like what's your kind of gut feeling on how much work is there left to do for to be like announcement at ready or is majority pretty much in place?\n\nPramod Kandel: I think Alex is working on making a system system little bit more like maintainable and, and so on.\n\nPramod Kandel: So coverage wise it's, it's almost there.\n\nPramod Kandel: We need to add a little bit more about like you know, the bridge peg and so on but right now like the way it is done is in a quick and dirty way and he's trying to make it a little bit more systematic and sustainable but I think it's fine.\n\nPramod Kandel: Like we are, we are.\n\nPramod Kandel: I mean we can start with this right?\n\nPramod Kandel: Like we can start with this like with a little bit, I mean some more, some more things but like time wise I don't think.\n\nPramod Kandel: Yeah, it's going to take, take more.\n\nPramod Kandel: Is this about the kind of maturity of the platform that we want but the result or outcome of like what we're getting from it?\n\nPramod Kandel: We are kind of ready if we want to, if we want to do it quickly for upgrades and change management.\n\nPramod Kandel: I think we need to do one round of testing of test practice for this.\n\nPramod Kandel: But the policy like draft policy is there and Alex is fine with it.\n\nPramod Kandel: Barack had a couple of comments but mostly he's okay with that.\n\nPramod Kandel: So at least on the policy side like operators and chairman, we have something there that we can, we can work with or start working with and revise along the way.\n\nMonika Juskaite: And when you say it's a test practice like what does, how does that look like?\n\nPramod Kandel: So there are, there are features right now we want to ship to domain it so we will, we will put this through this policy or runbook to like have it go through staging and testnet and mainnet and so on.\n\nPramod Kandel: So and that kind of like yeah, that's beautiful.\n\nMonika Juskaite: Okay, that's awesome.\n\nMonika Juskaite: So I guess it's also like not, not a lot of work and it's going to be kind of wrapped up in probably a few months, right?\n\nPramod Kandel: Yeah, definitely.\n\nPramod Kandel: And I guess like this one upgrades and change management, I'm planning to, to give it to engineering, some, some engineering because it's, it's mostly about engineering and new changes and as soon as like product decides okay, this is, we want these features.\n\nPramod Kandel: Pretty much everything else is like how, how to cut a release, how to do all that like is operationalized by engineering.\n\nPramod Kandel: This, this policy or framework is useful for them to follow.\n\nPramod Kandel: So it's, it's good, good to have it here.\n\nPramod Kandel: But I will, I will work.\n\nPramod Kandel: Yeah, I'll try to ask engineering to, to take a lead on this one, but.\n\nPramod Kandel: Yeah, but I'll.\n\nPramod Kandel: I'll have it.\n\nPramod Kandel: I'll have it handled while Barak is here, I'll talk with him and some engineers and Alex to come to some kind of agreement on who can own what on this one.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: And then the fund management.\n\nMonika Juskaite: So when I talked with Stefano about this, he said that the kind of.\n\nMonika Juskaite: One thing that's kind of missing here is just to have the right kind of dashboards and monitoring in place so that we can know when things need to be rebalanced and kind of notified in advance.\n\nMonika Juskaite: I think there might, there might be more things, but the overall impression that I got from him is that there's not.\n\nMonika Juskaite: Not a lot left as well.\n\nMonika Juskaite: And he's kind of already working on this.\n\nMonika Juskaite: I don't know if you have any other things to add here.\n\nPramod Kandel: Yeah, yeah.",
+      "source_created_at": "2026-09-17 16:45:00+05:45",
+      "source_updated_at": "2026-09-17 16:45:00+05:45",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01M24AH2VBTFQNX1G2HKJ2A23R",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "22eb7f0096197393b15263da08da99146f018e9bc11442d5af97a55415b48c73"
+        ],
+        [
+          "document_key",
+          "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_2c43a934849b775c5dbbca4c"
+        ]
+      ],
+      "stable_payload_digest": "e06439625730c300773b3a3938d439428bc8c7f6200a71d4ace311b4eb4b857d",
+      "recorded_at": "2026-09-20 16:36:50.132110+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'a':67,96,121,133,173,289,341,424,440,509,567,715 'about':100,205,478,639 'add':95,744 'advance':686 'agreement':612 'alerting':26 'alex':62,280,605 'all':514 'almost':88 'along':330 'already':727 'also':420 'and':25,75,76,107,123,126,138,249,279,311,328,335,388,390,392,398,428,450,457,480,483,601,604,626,666,681,722 'announcement':48 'any':740 'are':19,150,152,232,356,358 'as':484,486,718 'ask':562 'at':49,303 'awesome':412 'barack':287 'barak':593 'be':46,433,679,695 'beautiful':406 'because':472 'bi':4 'bi-weekly':3 'bit':71,98,135,175 'bridge':105 'but':110,140,183,216,271,293,549,572,576,698 'by':519 'can':158,167,319,321,615,673 'chairman':312 'change':250,458 'changes':482 'clear':21 'come':607 'comments':292 'couple':290 'coverage':82 'cut':508 'dashboards':665 'decides':489 'definitely':447 'dirty':124 'do':43,244,259,513 'does':346,348 'domain':367 'don':188,734 'done':118 'draft':275 'else':502 'engineering':468,471,479,520,563 'engineers':603 'everything':501 'features':359,496 'feeling':34 'few':441 'fine':145,282 'fireflies@alpenlabs.io':8 'follow':533 'for':44,247,267,530 'framework':527 'from':227,705 'fund':629 'getting':226 'give':465 'go':385 'going':196,431 'good':541,542 'got':704 'guess':417,452 'gut':33 'had':288 'handled':591 'have':314,383,544,583,589,660,739 'he':127,295,641,723 'here':546,595,656,745 'him':600,706 'how':36,347,505,506,511 'i':60,141,155,176,187,254,416,451,460,550,552,558,577,581,587,596,635,689,703,733 'if':236,240,737 'impression':701 'in':56,120,438,668,685 'is':39,52,63,117,119,203,277,281,492,503,517,528,594,657,707 'it':84,86,116,132,143,194,228,245,284,339,368,384,418,429,466,473,475,537,539,545,584,590 'jmonika@alpenlabs.io':9 'juskaite':12,334,408,414,622,625,632,648,688,713,721,732 'just':658 'kandel':59,80,91,147,154,164,192,202,230,253,270,286,301,353,396,445,449,498,522,535,548,556,574,580,586,747 'kind':17,31,207,233,400,434,610,645,653,663,682,725 'know':103,674,736 'lead':568 'least':304 'left':41,717 'like':22,27,47,73,101,113,148,165,171,184,222,274,309,344,351,382,402,421,453,487,504,516 'little':70,97,134,174 'll':559,578,582,588,597 'look':350 'lot':425,716 'm':461 'mainnet':391 'maintainable':74 'majority':53 'make':131 'making':66 'management':251,459,630 'maturity':209 'mean':156,177 'might':692,694 'missing':655 'monika':2,11,333,407,413,621,624,631,647,687,712,720,731 'monitoring':24,667 'months':442 'more':20,72,99,136,179,181,200,696 'mostly':294,477 'much':37,55,500 'need':93,257,677 'new':481 'not':422,423,711,714 'notified':684 'now':112,361 'observability':23 'of':18,32,208,210,221,234,262,264,291,401,426,435,611,646,654,664,683,726 'okay':297,409,490,623 'on':35,65,78,109,305,394,569,613,618,729 'one':260,455,571,620,649 'ones':15 'operationalized':518 'operators':310 'or':51,219,324,379,526 'other':741 'outcome':220 'overall':700 'own':616 'participants':7 'peg':106 'place':57,669 'planning':462 'platform':212 'policy':273,276,307,378,525 'practice':266,343 'pramod':1,58,79,90,146,153,163,191,201,229,252,269,285,300,352,395,444,448,497,521,534,547,555,573,579,585,746 'pramod@alpenlabs.io':10 'pretty':54,499 'probably':439 'product':488 'put':374 'quick':122 'quickly':246 're':225 'ready':50,235 'rebalanced':680 'release':510 'result':218 'revise':329 'right':111,162,360,443,662 'round':261 'runbook':380 's':29,85,87,128,144,195,296,340,405,411,419,430,474,476,538,540,652,710,724 'said':642 'say':338 'ship':365 'side':308 'so':13,77,81,108,302,354,369,393,397,415,536,633,670 'some':178,180,469,470,602,609 'something':315 'soon':485 'staging':387 'start':159,168,325 'stefano':638 'sustainable':139 'sync':6 'system':68,69 'systematic':137 't':189,735 'take':198,199,566 'talk':598 'talked':636 'test':265,342 'testing':263 'testnet':389 'that':16,213,299,317,349,399,404,410,515,643,651,671,702,708 'the':14,104,114,206,211,217,272,306,331,628,644,661,699 'them':531 'then':627 'there':40,89,278,316,355,357,691,693,709 'these':495 'thing':650 'things':182,676,697,742 'think':61,142,190,255,690 'this':161,170,204,268,375,377,454,491,523,524,570,619,640,730 'through':376,386 'time':185 'to':42,45,94,130,197,239,243,258,364,366,381,432,463,464,467,507,512,532,543,561,564,565,606,608,659,678,743 'try':560 'trying':129 'up':437 'upgrades':248,456 'useful':529 'want':215,238,242,363,494 'way':115,125,332 'we':92,149,151,157,166,214,224,231,237,241,256,313,318,320,362,370,372,493,672 'weekly':5 'well':719 'what':28,223,345,617 'when':336,634,675 'while':592 'who':614 'will':371,373,551,553 'wise':83,186 'with':160,169,172,283,298,323,327,599,637 'work':38,322,427,554 'working':64,326,728 'wrapped':436 'yeah':193,403,446,557,575,748,749 'you':102,337,738 'your':30"
+    },
+    {
+      "evidence_id": "ev_6819e0b437bb953518551ef6c9434dcd",
+      "evidence_sequence": 2926,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00/section/sec_fcb2c9e1efc0c64dee2181f6",
+      "revision_key": "2026-09-17T11:00:00.000000+00:00/93410d29730f148c",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Pramod <> Monika : Bi-weekly Sync\nParticipants: fireflies@alpenlabs.io, jmonika@alpenlabs.io, pramod@alpenlabs.io\n\nPramod Kandel: Like VK change, meaning if there is a, some, some kind of consensus change and if one full node that's running externally needs to change its code, then yeah, then we can do it easily.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: And this is also coming end of September or October?\n\nPramod Kandel: Yeah, I think, I think that was, that's the plan.\n\nPramod Kandel: Yeah.\n\nMonika Juskaite: Okay.\n\nMonika Juskaite: And I guess, like, more generally, like, I'm a little bit burned after this when those CLI issues came up and you know, engineering, like, what's the status?\n\nMonika Juskaite: We escalate.\n\nMonika Juskaite: Like, we're finally done and then it takes another week for product to sign off.\n\nMonika Juskaite: I don't know if these kind of things happened a lot, but like, when all of these kind of features are being ready or like engineering says, like, hey, it's done but tested, you know, like what kind of happens then?\n\nMonika Juskaite: Is there a process with like the product sign off and like, what is product going to do to kind of approve it?\n\nMonika Juskaite: And how long do these things take to take into account?\n\nMonika Juskaite: Yeah, like how do we kind of do these things?\n\nMonika Juskaite: Today.\n\nPramod Kandel: Today?\n\nPramod Kandel: I mean, the way that's being done probably is like some feature goes to testnet and product tests.\n\nPramod Kandel: It is supposed to test it and sign off.\n\nPramod Kandel: But in the, in the release policy, maybe I need to expand that a little bit to include this process as well.\n\nPramod Kandel: Like, yeah, whenever a new change is requested, how it goes through, what's this life cycle.\n\nPramod Kandel: But yeah, products should, like, as soon as it's on staging, product can test it.\n\nPramod Kandel: It doesn't even need to be on testnet.\n\nPramod Kandel: And yeah, when it's on staging, we can like do a qa, we can do testing.\n\nPramod Kandel: We have all the environments.\n\nPramod Kandel: We have Explorers, we have clis, we have everything that we also have for testnet and mainnet.\n\nPramod Kandel: And we can already test internally on staging that like the functionality works before moving to testnet.\n\nPramod Kandel: So.\n\nMonika Juskaite: Yeah, but I guess there's the QA and testing that engineering does kind of regardless before they say something is ready.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: So let's say like upgradability.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: So Prajalen Jose says it's ready, we tested it, blah, blah, blah.\n\nMonika Juskaite: Then it kind of goes technically to Stefano.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: And then is Stefano going to like go in, do additional testing and qa and then kind of when he determines it's actually ready and it's all good, then it can go kind of to mainnet.\n\nMonika Juskaite: Right.\n\nMonika Juskaite: I mean, this is an internal future, but like, is the flow more or less like that?\n\nMonika Juskaite: And how does this handover works?\n\nMonika Juskaite: And like, is there, because I've also heard from Jose, I mean, keep this to yourself.\n\nMonika Juskaite: But he was a little bit annoyed that Stefano was waiting until CLI was in production to do the testing because he found a lot of bugs, which was great.\n\nMonika Juskaite: But he's like, you know, it has, CLI was in staging for like weeks before it moved to production and he could have done, you know, testing there.\n\nMonika Juskaite: So.\n\nMonika Juskaite: Yeah, but I don't know if these kind of things happen a lot or, you know, or is it clear to everyone what, you know, how these handover works?\n\nPramod Kandel: Yeah, it may not, it may not be clear.\n\nPramod Kandel: Yeah, it may not be be clear.\n\nPramod Kandel: It's a good point.",
+      "source_created_at": "2026-09-17 16:45:00+05:45",
+      "source_updated_at": "2026-09-17 16:45:00+05:45",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01M24AH2VBTFQNX1G2HKJ2A23R",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "93410d29730f148c3568bbdd57a893be7ead4669442ba8dcaef0f5c79ada3d84"
+        ],
+        [
+          "document_key",
+          "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_fcb2c9e1efc0c64dee2181f6"
+        ]
+      ],
+      "stable_payload_digest": "ff5f33d4b0614894fe36a26ad19a0f8e9990ae6f9d646071c2a15efeca3ddb79",
+      "recorded_at": "2026-09-20 16:36:50.132110+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'a':20,97,152,189,288,302,358,572,592,647,689 'account':222 'actually':503 'additional':490 'after':101 'all':157,368,508 'already':395 'also':60,384,557 'an':527 'and':27,57,88,109,129,197,212,259,270,347,388,392,422,480,492,494,505,542,550,621 'annoyed':575 'another':133 'approve':208 'are':163 'as':295,323,325 'be':342,674,682,683 'because':554,589 'before':405,430,616 'being':164,249 'bi':4 'bi-weekly':3 'bit':99,290,574 'blah':462,463,464 'bugs':595 'burned':100 'but':154,175,275,318,415,530,569,601,636 'came':107 'can':45,331,355,361,394,512 'change':15,26,38,304 'clear':655,675,684 'cli':105,581,609 'clis':378 'code':40 'coming':61 'consensus':25 'could':623 'cycle':315 'determines':500 'do':46,204,215,228,232,357,362,489,586 'does':426,544 'doesn':337 'don':143,638 'done':128,174,250,625 'easily':48 'end':62 'engineering':112,168,425 'environments':370 'escalate':121 'even':339 'everyone':657 'everything':381 'expand':286 'explorers':375 'externally':35 'feature':255 'features':162 'finally':127 'fireflies@alpenlabs.io':8 'flow':534 'for':135,386,613 'found':591 'from':559 'full':30 'functionality':403 'future':529 'generally':93 'go':487,513 'goes':256,309,471 'going':202,484 'good':509,690 'great':598 'guess':90,417 'handover':546,663 'happen':646 'happened':151 'happens':183 'has':608 'have':367,374,377,380,385,624 'he':499,570,590,602,622 'heard':558 'hey':171 'how':213,227,307,543,661 'i':70,72,89,95,142,243,283,416,523,555,561,637 'if':17,28,146,641 'in':276,278,488,583,611 'include':292 'internal':528 'internally':397 'into':221 'is':19,59,187,200,252,265,305,434,482,526,532,552,653 'issues':106 'it':47,131,172,209,264,269,308,326,333,336,350,456,461,468,501,506,511,607,617,654,668,671,679,687 'its':39 'jmonika@alpenlabs.io':9 'jose':454,560 'juskaite':50,53,56,84,87,119,123,141,186,211,224,236,413,437,440,448,451,466,476,479,519,522,541,549,568,600,631,634 'kandel':12,68,81,239,242,263,274,298,317,335,346,365,372,391,410,666,677,686 'keep':563 'kind':23,148,160,181,206,230,427,469,496,514,643 'know':111,145,178,606,627,640,651,660 'less':537 'let':442 'life':314 'like':13,91,94,113,124,155,167,170,179,192,198,226,253,299,322,356,401,445,486,531,538,551,604,614 'little':98,289,573 'long':214 'lot':153,593,648 'm':96 'mainnet':389,517 'may':669,672,680 'maybe':282 'mean':244,524,562 'meaning':16 'monika':2,49,52,55,83,86,118,122,140,185,210,223,235,412,436,439,447,450,465,475,478,518,521,540,548,567,599,630,633 'more':92,535 'moved':618 'moving':406 'need':284,340 'needs':36 'new':303 'node':31 'not':670,673,681 'october':66 'of':24,63,149,158,161,182,207,231,428,470,497,515,594,644 'off':139,196,272 'okay':51,54,85 'on':328,343,352,398 'one':29 'or':65,166,536,649,652 'participants':7 'plan':79 'point':691 'policy':281 'prajalen':453 'pramod':1,11,67,80,238,241,262,273,297,316,334,345,364,371,390,409,665,676,685 'pramod@alpenlabs.io':10 'probably':251 'process':190,294 'product':136,194,201,260,330 'production':584,620 'products':320 'qa':359,421,493 're':126 'ready':165,435,458,504 'regardless':429 'release':280 'requested':306 'right':438,449,477,520 'running':34 's':33,77,115,173,248,312,327,351,419,443,457,502,507,603,688 'say':432,444 'says':169,455 'september':64 'should':321 'sign':138,195,271 'so':411,441,452,632 'some':21,22,254 'something':433 'soon':324 'staging':329,353,399,612 'status':117 'stefano':474,483,577 'supposed':266 'sync':6 't':144,338,639 'take':218,220 'takes':132 'technically':472 'test':268,332,396 'tested':176,460 'testing':363,423,491,588,628 'testnet':258,344,387,408 'tests':261 'that':32,74,76,247,287,382,400,424,539,576 'the':78,116,193,245,277,279,369,402,420,533,587 'then':41,43,130,184,467,481,495,510 'there':18,188,418,553,629 'these':147,159,216,233,642,662 'they':431 'things':150,217,234,645 'think':71,73 'this':58,102,293,313,525,545,564 'those':104 'through':310 'to':37,137,203,205,219,257,267,285,291,341,407,473,485,516,565,585,619,656 'today':237,240 'until':580 'up':108 'upgradability':446 've':556 'vk':14 'waiting':579 'was':75,571,578,582,597,610 'way':246 'we':44,120,125,229,354,360,366,373,376,379,383,393,459 'week':134 'weekly':5 'weeks':615 'well':296 'what':114,180,199,311,658 'when':103,156,349,498 'whenever':301 'which':596 'with':191 'works':404,547,664 'yeah':42,69,82,225,300,319,348,414,635,667,678 'you':110,177,605,626,650,659 'yourself':566"
+    },
+    {
+      "evidence_id": "ev_6e61f0fdcba35858d7f325533103dc79",
+      "evidence_sequence": 2927,
+      "source_instance_id": "fireflies:alpen-meetings-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00/section/sec_258ced738261a158136865b5",
+      "revision_key": "2026-09-17T11:00:00.000000+00:00/40154f633f3d4a3d",
+      "predecessor_revision_key": null,
+      "revision_order": 1,
+      "evidence_kind": "document",
+      "content": "# Pramod <> Monika : Bi-weekly Sync\nParticipants: fireflies@alpenlabs.io, jmonika@alpenlabs.io, pramod@alpenlabs.io\n\nPramod Kandel: I think it's, we need to do an alignment here and it should be within the rollout and release policy.\n\nPramod Kandel: So the current policy kind of hints at this, but it doesn't explicitly say so things are under review and I think soon enough I will need to put different people in the same place and talk about whose role is what during this release policy.\n\nPramod Kandel: Because for this upgradability, for example, it's as a special, like it's a, yeah, it's an interesting case because upgradability is more like new features coming into the system and retesting it.\n\nPramod Kandel: So on staging it should be tested first.\n\nPramod Kandel: But like who tests what?\n\nPramod Kandel: Probably depends on what features.\n\nPramod Kandel: So this upgradability, like probably engineering would test it because it's an internal.\n\nMonika Juskaite: Feature,.\n\nPramod Kandel: But it needs to be done in coordination with product.\n\nPramod Kandel: But like it could also be just tested by engineering on staging too.\n\nPramod Kandel: So it depends on feature.\n\nPramod Kandel: But like what should be standardized is for any change it should go to staging first.\n\nPramod Kandel: And depending on the type of the change, whether it's like how severe it is, how deep it is, it needs to stay on staging for a certain amount of time and it needs to go through certain amount of testing before it can be promoted to testnet and should be done the same on testnet and then before it goes to maintenance.\n\nPramod Kandel: So that kind of process is laid out either release or policy already right now, I guess, like on who does what.\n\nPramod Kandel: So product would do, do the user facing thing.\n\nPramod Kandel: So they would always like whenever a new change is there, they would like they would see how, whether any functions externally have been affected or not and they would give the green light on staging.\n\nPramod Kandel: So, but yeah, but it may not be clear yet, but it should be clear soon.\n\nPramod Kandel: Which, yeah, which, yeah, I, I, I'll, I'll work on this.\n\nPramod Kandel: I've been working on this.\n\nPramod Kandel: But like I'll, yeah, this is My priority.\n\nMonika Juskaite: Okay, cool.\n\nMonika Juskaite: Very cool.\n\nMonika Juskaite: Yeah, because I think like, I mean there's like the bigger process for sure what you're working on, but like also even for like this main app perspective, like if you want to have like a proper plan and a roadmap, it's okay.\n\nMonika Juskaite: If things take time, like again with the cli, that's fine.\n\nMonika Juskaite: But if this is going to happen with all these features and there's going to be a lot of stuff coming out, right, like we need to account for that for the timeline because we only have two product managers, like they're not going to be able to test everything in a few days.\n\nMonika Juskaite: It's going to take few, a few weeks if not more.\n\nMonika Juskaite: So yeah, it's also like good to bring up.\n\nMonika Juskaite: If you do kind of talk to them, let me know.\n\nMonika Juskaite: If not, I can also talk to them whenever I talk to them about this.\n\nMonika Juskaite: But yeah, I would like to account for that I guess in the timeline that if we say upgradeability is a bad one, but let's say operator set rotation is done October 15th and then we know that there's like the testing, the you know, testing with Edenia potentially on testnet, but then there's also product testing that we need to account for which might take like a week or two.\n\nMonika Juskaite: So the timeline extends even more.\n\nMonika Juskaite: So yeah, I definitely want to kind of include that so that it's not just the engineering view.\n\nMonika Juskaite: But yeah, yeah, yeah, okay, very cool.\n\nMonika Juskaite: I know we're over time.\n\nMonika Juskaite: Do you have a few more minutes?\n\nMonika Juskaite: I just have a few more things.",
+      "source_created_at": "2026-09-17 16:45:00+05:45",
+      "source_updated_at": "2026-09-17 16:45:00+05:45",
+      "author_locator": null,
+      "source_locator": "https://app.fireflies.ai/view/01M24AH2VBTFQNX1G2HKJ2A23R",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "content_digest",
+          "40154f633f3d4a3d95748fb12972c2d6a429498a7bf6b15900ca473a52717136"
+        ],
+        [
+          "document_key",
+          "fireflies:01M24AH2VBTFQNX1G2HKJ2A23R:2026-09-17T11:00:00.000000+00:00"
+        ],
+        [
+          "native_signal_type",
+          "fireflies.transcript.sentences"
+        ],
+        [
+          "normalizer_policy_id",
+          "document-structural-v1"
+        ],
+        [
+          "section_key",
+          "sec_258ced738261a158136865b5"
+        ]
+      ],
+      "stable_payload_digest": "8441f97f21540a854da082c5c2b7fd7e685a231cae6a2c06a31f03c51a569081",
+      "recorded_at": "2026-09-20 16:36:50.132110+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'15th':625 'a':94,99,244,324,453,457,495,531,542,612,662,717,726 'able':526 'about':74,588 'account':506,598,656 'affected':342 'again':469 'alignment':22 'all':486 'already':295 'also':181,438,554,579,649 'always':321 'amount':246,256 'an':21,103,158 'and':24,31,56,72,117,217,249,266,274,345,456,489,626 'any':207,337 'app':444 'are':53 'as':93 'at':43 'bad':613 'be':27,127,169,182,203,262,268,363,369,494,525 'because':85,106,155,417,512 'been':341,391 'before':259,276 'bi':4 'bi-weekly':3 'bigger':427 'bring':558 'but':45,132,165,177,199,357,359,366,397,436,478,592,615,645,697 'by':185 'can':261,578 'case':105 'certain':245,255 'change':208,224,326 'clear':364,370 'cli':472 'coming':113,499 'cool':409,413,703 'coordination':172 'could':180 'current':38 'days':533 'deep':234 'definitely':679 'depending':218 'depends':140,194 'different':66 'do':20,310,311,564,714 'does':303 'doesn':47 'done':170,269,623 'during':79 'edenia':641 'either':291 'engineering':151,186,693 'enough':60 'even':439,672 'everything':529 'example':90 'explicitly':49 'extends':671 'externally':339 'facing':314 'feature':162,196 'features':112,143,488 'few':532,541,543,718,727 'fine':475 'fireflies@alpenlabs.io':8 'first':129,214 'for':86,89,206,243,429,440,507,509,599,657 'functions':338 'give':348 'go':211,253 'goes':278 'going':482,492,523,538 'good':556 'green':350 'guess':299,602 'happen':484 'have':340,451,515,716,725 'here':23 'hints':42 'how':229,233,335 'i':13,57,61,298,378,379,380,382,389,399,418,421,577,584,594,601,678,706,723 'if':447,464,479,545,562,575,607 'in':68,171,530,603 'include':684 'interesting':104 'internal':159 'into':114 'is':77,108,205,232,236,288,327,403,481,611,622 'it':15,25,46,91,97,101,119,125,154,156,166,179,193,209,226,231,235,237,250,260,277,360,367,459,536,552,688 'jmonika@alpenlabs.io':9 'juskaite':161,407,411,415,463,477,535,549,561,574,591,667,675,696,705,713,722 'just':183,691,724 'kandel':12,35,84,121,131,138,145,164,176,191,198,216,282,306,317,355,373,388,396 'kind':40,285,565,682 'know':572,629,638,707 'laid':289 'let':570,616 'light':351 'like':96,110,133,149,178,200,228,300,322,331,398,420,425,437,441,446,452,468,502,519,555,596,633,661 'll':381,383,400 'lot':496 'main':443 'maintenance':280 'managers':518 'may':361 'me':571 'mean':422 'might':659 'minutes':720 'monika':2,160,406,410,414,462,476,534,548,560,573,590,666,674,695,704,712,721 'more':109,547,673,719,728 'my':404 'need':18,63,504,654 'needs':167,238,251 'new':111,325 'not':344,362,522,546,576,690 'now':297 'october':624 'of':41,222,247,257,286,497,566,683 'okay':408,461,701 'on':123,141,187,195,219,241,272,301,352,385,393,435,643 'one':614 'only':514 'operator':619 'or':293,343,664 'out':290,500 'over':710 'participants':7 'people':67 'perspective':445 'place':71 'plan':455 'policy':33,39,82,294 'potentially':642 'pramod':1,11,34,83,120,130,137,144,163,175,190,197,215,281,305,316,354,372,387,395 'pramod@alpenlabs.io':10 'priority':405 'probably':139,150 'process':287,428 'product':174,308,517,650 'promoted':263 'proper':454 'put':65 're':433,521,709 'release':32,81,292 'retesting':118 'review':55 'right':296,501 'roadmap':458 'role':76 'rollout':30 'rotation':621 's':16,92,98,102,157,227,424,460,474,491,537,553,617,632,648,689 'same':70,271 'say':50,609,618 'see':334 'set':620 'severe':230 'should':26,126,202,210,267,368 'so':36,51,122,146,192,283,307,318,356,550,668,676,686 'soon':59,371 'special':95 'staging':124,188,213,242,353 'standardized':204 'stay':240 'stuff':498 'sure':430 'sync':6 'system':116 't':48 'take':466,540,660 'talk':73,567,580,585 'test':153,528 'tested':128,184 'testing':258,635,639,651 'testnet':265,273,644 'tests':135 'that':284,473,508,600,606,630,652,685,687 'the':29,37,69,115,220,223,270,312,349,426,471,510,604,634,636,669,692 'them':569,582,587 'then':275,627,646 'there':328,423,490,631,647 'these':487 'they':319,329,332,346,520 'thing':315 'things':52,465,729 'think':14,58,419 'this':44,80,87,147,386,394,402,442,480,589 'through':254 'time':248,467,711 'timeline':511,605,670 'to':19,64,168,212,239,252,264,279,450,483,493,505,524,527,539,557,568,581,586,597,655,681 'too':189 'two':516,665 'type':221 'under':54 'up':559 'upgradability':88,107,148 'upgradeability':610 'user':313 've':390 'very':412,702 'view':694 'want':449,680 'we':17,503,513,608,628,653,708 'week':663 'weekly':5 'weeks':544 'what':78,136,142,201,304,431 'whenever':323,583 'whether':225,336 'which':374,376,658 'who':134,302 'whose':75 'will':62 'with':173,470,485,640 'within':28 'work':384 'working':392,434 'would':152,309,320,330,333,347,595 'yeah':100,358,375,377,401,416,551,593,677,698,699,700 'yet':365 'you':432,448,563,637,715"
+    },
+    {
+      "evidence_id": "ev_c8ac3bcde4dc82d3f94568836efd6d9b",
+      "evidence_sequence": 25566,
+      "source_instance_id": "jira:alpen-export-20260918",
+      "source_descriptor_version": 2,
+      "source_item_key": "jira:issue:39881",
+      "revision_key": "2026-06-24T13:43:00.000000+00:00",
+      "predecessor_revision_key": null,
+      "revision_order": 1782308580000000,
+      "evidence_kind": "ticket",
+      "content": "Jira project: Alpen\nJira issue: STR-3842\nJira reporter: Madan Shah [jira:user:712020:2237a67e-fc6c-45e3-a30f-6f5368affef0]\nJira assignee: Madan Shah [jira:user:712020:2237a67e-fc6c-45e3-a30f-6f5368affef0]\n\nJira issue type: Story\nJira status: Done\nJira status category: Done\nJira priority: Medium\n\nTestnet Alpha bridge deployment \u2014 testnet-prod fixes + bridge-onboarding alignment\n\nTestnet Alpha (testnet-prod) 5-operator bridge deployment: deployed Alpen's 3 operators, aligned the external-operator handoff repo to the deployment baseline, right-sized mosaic/FDB resources, documented the RC admin-keys param, and root-caused the mosaic/bridge-client crash-loop.\n\nh3. deployments (testnet-prod)\n\n* #921 \u2014 add bury_depth = 5 to bridge [protocol] (fixed bridge-client config-parse panic)\n* #926 \u2014 right-size: mosaic CPU limit 7->3.5; FDB storage/log/stateless limits 1 vCPU / 2Gi\n\nh3. bridge-onboarding (testnet operator handoff)\n\n* #91 \u2014 bury_depth = 5 (consensus match)\n* #92 \u2014 circuit filename g16.v5c -> v5c.ckt + correct size 142374338560 (Chainflow flagged)\n* #93 \u2014 FDB double redundancy 3/3/3 (was non-HA single/1/1/1)\n* #94 \u2014 FDB resources 1 vCPU / 2Gi (filled REPLACE_WITH placeholders)\n* #95 \u2014 document [keys.admin] 2-of-3 multisig param added in the RC (Pramod flagged)\n\nh3. RCA + upstream bugs\n\nmosaic + bridge-client crash-loop root-caused to external peer DNS not resolving (Stakely/Chainflow not up). mosaic resolves all peers at boot and exits fatally if one is unresolvable; bridge-client then can't reach mosaic and panics. 3 upstream bugs documented in Notion (RCA & Upstream Bugs page). Self-heals once external operators publish their mosaic LB + DNS.\n\nh3. Status\n\nAlpen side deployed + healthy: Signet fullnode, FoundationDB (HA), secret-service, asm-runner. mosaic + bridge-client blocked on external operators (Stakely + Chainflow Wave 2). No code/config change needed on our side.\n\nSprint: Infra Sprint 10\nTeam Name: Infrastructure\nResolution: Done",
+      "source_created_at": "2026-06-24 19:21:00+05:45",
+      "source_updated_at": "2026-06-24 19:28:00+05:45",
+      "author_locator": null,
+      "source_locator": "jira://offline/STR-3842",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "jira_export_timezone",
+          "UTC"
+        ],
+        [
+          "native_signal_type",
+          "jira.issue.snapshot"
+        ],
+        [
+          "source_primary_claim_kind",
+          "source_grounded_primary_object"
+        ],
+        [
+          "source_primary_object_kind",
+          "project"
+        ],
+        [
+          "source_primary_reference_namespace",
+          "jira.project.id"
+        ],
+        [
+          "source_primary_reference_value",
+          "STR"
+        ],
+        [
+          "source_primary_relationship",
+          "issue_belongs_to_project"
+        ]
+      ],
+      "stable_payload_digest": "6a4f98f8c0188e82ec904160bd20a7f312e4f79f75d41ca0f84dc8852b0352bc",
+      "recorded_at": "2026-09-20 16:44:44.220761+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'-3':190 '-3842':7 '1':139,178 '10':304 '142374338560':162 '2':188,293 '2237a67e':16,29 '2237a67e-fc6c-45e3-a30f-6f5368affef0':15,28 '2gi':141,180 '3':72,245 '3.5':135 '3/3/3':169 '45e3':18,31 '5':65,115,152 '6f5368affef0':20,33 '7':134 '712020':14,27 '91':149 '92':155 '921':111 '926':127 '93':165 '94':175 '95':185 'a30f':19,32 'add':112 'added':193 'admin':94 'admin-keys':93 'aligned':74 'alignment':59 'all':224 'alpen':3,70,268 'alpha':49,61 'and':97,228,243 'asm':280 'asm-runner':279 'assignee':22 'at':226 'baseline':84 'blocked':286 'boot':227 'bridge':50,57,67,117,121,144,205,236,284 'bridge-client':120,204,235,283 'bridge-onboarding':56,143 'bugs':202,247,253 'bury':113,150 'can':239 'category':43 'caused':100,212 'chainflow':163,291 'change':296 'circuit':156 'client':122,206,237,285 'code/config':295 'config':124 'config-parse':123 'consensus':153 'correct':160 'cpu':132 'crash':104,208 'crash-loop':103,207 'deployed':69,270 'deployment':51,68,83 'deployments':107 'depth':114,151 'dns':216,265 'document':186 'documented':90,248 'done':40,44,309 'double':167 'exits':229 'external':77,214,259,288 'external-operator':76 'fatally':230 'fc6c':17,30 'fdb':136,166,176 'filename':157 'filled':181 'fixed':119 'fixes':55 'flagged':164,198 'foundationdb':274 'fullnode':273 'g16.v5c':158 'h3':106,142,199,266 'ha':173,275 'handoff':79,148 'heals':257 'healthy':271 'if':231 'in':194,249 'infra':302 'infrastructure':307 'is':233 'issue':5,35 'jira':1,4,8,12,21,25,34,38,41,45 'keys':95 'keys.admin':187 'lb':264 'limit':133 'limits':138 'loop':105,209 'madan':10,23 'match':154 'medium':47 'mosaic':131,203,222,242,263,282 'mosaic/bridge-client':102 'mosaic/fdb':88 'multisig':191 'name':306 'needed':297 'no':294 'non':172 'non-ha':171 'not':217,220 'notion':250 'of':189 'on':287,298 'onboarding':58,145 'once':258 'one':232 'operator':66,78,147 'operators':73,260,289 'our':299 'page':254 'panic':126 'panics':244 'param':96,192 'parse':125 'peer':215 'peers':225 'placeholders':184 'pramod':197 'priority':46 'prod':54,64,110 'project':2 'protocol':118 'publish':261 'rc':92,196 'rca':200,251 'reach':241 'redundancy':168 'replace':182 'repo':80 'reporter':9 'resolution':308 'resolves':223 'resolving':218 'resources':89,177 'right':86,129 'right-size':128 'right-sized':85 'root':99,211 'root-caused':98,210 'runner':281 's':71 'secret':277 'secret-service':276 'self':256 'self-heals':255 'service':278 'shah':11,24 'side':269,300 'signet':272 'single/1/1/1':174 'size':130,161 'sized':87 'sprint':301,303 'stakely':290 'stakely/chainflow':219 'status':39,42,267 'storage/log/stateless':137 'story':37 'str':6 't':240 'team':305 'testnet':48,53,60,63,109,146 'testnet-prod':52,62,108 'the':75,82,91,101,195 'their':262 'then':238 'to':81,116,213 'type':36 'unresolvable':234 'up':221 'upstream':201,246,252 'user':13,26 'v5c.ckt':159 'vcpu':140,179 'was':170 'wave':292 'with':183"
+    },
+    {
+      "evidence_id": "ev_841484d5887836cb82c7106824c671dd",
+      "evidence_sequence": 5920,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0AUP27EFQD:1784821632.153579:1784821632.153579",
+      "revision_key": "1784821632.153579",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: testnet-iii-release\nSlack actor: slack:user:U07FBUTAMUN\n\nWe need to get this last doc fix for the `alpen-cli` in (<https://github.com/alpenlabs/alpen/pull/2148>). Then from <!subteam^S0AL4HUHBSM|@backend> point of view we could freeze the `releases/0.3` branch.\nIdeally, I'd like also to fix this <https://alpenlabs.atlassian.net/browse/STR-4015|bug> that will cause a restarted OL sequencer to post a checkpoint twice in L1, but it's inoffensive since it only wastes L1 sBTC funds.\nIt can be fixed later since it does incur in a regenesis and is only localized at the OL sequencer and a sequencer binary upgrade/restart will fix.\n\nDeferring to <@U06ME6KP30T> on <!subteam^S0AKA69C0KZ|@protocol> stance on freezing `releases/0.3`.",
+      "source_created_at": "2026-07-23 21:32:12.153579+05:45",
+      "source_updated_at": "2026-07-23 21:32:12.153579+05:45",
+      "author_locator": "slack:user:U07FBUTAMUN",
+      "source_locator": "slack://alpen-export/C0AUP27EFQD/1784821632.153579",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0AUP27EFQD"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1784713567.259219"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0AUP27EFQD"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0AUP27EFQD:1784821632.153579:1784821632.153579"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0AUP27EFQD:1784821632.153579"
+        ]
+      ],
+      "stable_payload_digest": "bacdd826b5256e59a5f5dee738c53c449c5a46d9f04b1f70f2f9c9f24906f861",
+      "recorded_at": "2026-09-20 16:37:35.478063+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/alpenlabs/alpen/pull/2148':28 '/browse/str-4015':53 'a':58,64,90,101 'actor':8 'alpen':23 'alpen-cli':22 'alpenlabs.atlassian.net':52 'alpenlabs.atlassian.net/browse/str-4015':51 'also':47 'and':92,100 'at':96 'backend':33 'be':82 'binary':103 'branch':42 'bug':54 'but':69 'can':81 'cause':57 'channel':2 'checkpoint':65 'cli':24 'could':38 'd':45 'deferring':107 'doc':18 'does':87 'fix':19,49,106 'fixed':83 'for':20 'freeze':39 'freezing':116 'from':30 'funds':79 'get':15 'github.com':27 'github.com/alpenlabs/alpen/pull/2148':26 'i':44 'ideally':43 'iii':5 'in':25,67,89 'incur':88 'inoffensive':72 'is':93 'it':70,74,80,86 'l1':68,77 'last':17 'later':84 'like':46 'localized':95 'need':13 'of':35 'ol':60,98 'on':110,115 'only':75,94 'point':34 'post':63 'protocol':113 'regenesis':91 'release':6 'releases/0.3':41,117 'restarted':59 's':71 's0aka69c0kz':112 's0al4huhbsm':32 'sbtc':78 'sequencer':61,99,102 'since':73,85 'slack':1,7,9 'stance':114 'subteam':31,111 'testnet':4 'testnet-iii-release':3 'that':55 'the':21,40,97 'then':29 'this':16,50 'to':14,48,62,108 'twice':66 'u06me6kp30t':109 'u07fbutamun':11 'upgrade/restart':104 'user':10 'view':36 'wastes':76 'we':12,37 'will':56,105"
+    },
+    {
+      "evidence_id": "ev_0f33ab7c4d0cb0e09d6b0f31265b3516",
+      "evidence_sequence": 5995,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BDYJ8EUSC:1788781120.808639:1788781120.808639",
+      "revision_key": "1788781120.808639",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: ops-testnet-mainnet\nSlack actor: slack:user:U08DYJ60LKT\n\nTeam, we applied a hotfix on testnet on Friday to resolve the proving issue -- the fix makes sure we limit how many proofs are generated concurrently.\n\nThere are a few fixes we'd like to push, though nothing is extremely urgent -- Eng recommends to roll them out though:\n1. The hotfix above is not part of the release branch, and also not deployed on mainnet. We can either revert the change in testnet (that is, make the testnet deployment match the current release code) or update the release and deploy on mainnet.\n2. There is a fix to the <https://alpen-labs.slack.com/archives/C060N6GHHAL/p1785518813750769|growing memory on alpen client>.\n3. A fix to an edge case with the Alpen prover (communicated to Pramod separately) -- this is under ongoing testing, but should be ready some time this week.\n<@U03EWKMTHR7> please advise how to continue. cc <@U0AG8JGCHRQ>.",
+      "source_created_at": "2026-09-07 17:23:40.808639+05:45",
+      "source_updated_at": "2026-09-07 17:23:40.808639+05:45",
+      "author_locator": "slack:user:U08DYJ60LKT",
+      "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BDYJ8EUSC"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788781120.808639"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BDYJ8EUSC"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BDYJ8EUSC:1788781120.808639:1788781120.808639"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BDYJ8EUSC:1788781120.808639"
+        ]
+      ],
+      "stable_payload_digest": "d3271dfd41ca4bc4c0757e235544ee5111e198be3faa314f0ae25845658100ac",
+      "recorded_at": "2026-09-20 16:37:36.689741+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/archives/c060n6ghhal/p1785518813750769':113 '1':60 '2':104 '3':119 'a':15,40,107,120 'above':63 'actor':8 'advise':149 'alpen':117,128 'alpen-labs.slack.com':112 'alpen-labs.slack.com/archives/c060n6ghhal/p1785518813750769':111 'also':72 'an':123 'and':71,100 'applied':14 'are':35,39 'be':141 'branch':70 'but':139 'can':78 'case':125 'cc':153 'change':82 'channel':2 'client':118 'code':95 'communicated':130 'concurrently':37 'continue':152 'current':93 'd':44 'deploy':101 'deployed':74 'deployment':90 'edge':124 'either':79 'eng':53 'extremely':51 'few':41 'fix':27,108,121 'fixes':42 'friday':20 'generated':36 'growing':114 'hotfix':16,62 'how':32,150 'in':83 'is':50,64,86,106,135 'issue':25 'like':45 'limit':31 'mainnet':6,76,103 'make':87 'makes':28 'many':33 'match':91 'memory':115 'not':65,73 'nothing':49 'of':67 'on':17,19,75,102,116 'ongoing':137 'ops':4 'ops-testnet-mainnet':3 'or':96 'out':58 'part':66 'please':148 'pramod':132 'proofs':34 'prover':129 'proving':24 'push':47 'ready':142 'recommends':54 'release':69,94,99 'resolve':22 'revert':80 'roll':56 'separately':133 'should':140 'slack':1,7,9 'some':143 'sure':29 'team':12 'testing':138 'testnet':5,18,84,89 'that':85 'the':23,26,61,68,81,88,92,98,110,127 'them':57 'there':38,105 'this':134,145 'though':48,59 'time':144 'to':21,46,55,109,122,131,151 'u03ewkmthr7':147 'u08dyj60lkt':11 'u0ag8jgchrq':154 'under':136 'update':97 'urgent':52 'user':10 'we':13,30,43,77 'week':146 'with':126"
+    },
+    {
+      "evidence_id": "ev_b1b30f896c0fbe98b5d22b1ee686aebc",
+      "evidence_sequence": 6338,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BUKLJGLDT:1788502361.083549:1788502361.083549",
+      "revision_key": "1788502361.083549",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U03EWKMTHR7\n\nSince this is a hotfix and we don't want to carry any other changes, let's go with the option that guarantees only this fix over the deployed commit.",
+      "source_created_at": "2026-09-04 11:57:41.083549+05:45",
+      "source_updated_at": "2026-09-04 11:57:41.083549+05:45",
+      "author_locator": "slack:user:U03EWKMTHR7",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502361.083549",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788502361.083549:1788502361.083549"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788502361.083549"
+        ]
+      ],
+      "stable_payload_digest": "677a265cbe0b19e65879fdfe093e69946c4422be35e8673b37ac030e38c75da2",
+      "recorded_at": "2026-09-20 16:37:42.555737+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'2':6 'a':15 'actor':8 'and':17 'any':24 'carry':23 'changes':26 'channel':2 'commit':41 'deployed':40 'don':19 'fix':37 'go':29 'guarantees':34 'hotfix':16 'incident260903':5 'is':14 'let':27 'only':35 'option':32 'other':25 'over':38 's':28 'since':12 'slack':1,7,9 't':20 'that':33 'the':31,39 'this':13,36 'to':22 'u03ewkmthr7':11 'user':10 'want':21 'warroom':4 'warroom-incident260903':3 'we':18 'with':30"
+    },
+    {
+      "evidence_id": "ev_40dd957211b2a9b324c056b4c59b537b",
+      "evidence_sequence": 9881,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C08FG394ZHR:1786036728.930549:1786036728.930549",
+      "revision_key": "1786036728.930549",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: recurring-mainnet-sync\nSlack actor: slack:user:U08DYJ60LKT\n\nWe have releases and tags <https://github.com/alpenlabs/alpen/tags|here>, which we cut once we are ready to handover the software -- you should not bother yourselves with untagged code. For the CLI, since the <https://docs.alpen.org/welcome/using-the-alpen-cli|docs> does not specify a versioned tag, we did not see a reason to tag the latest docstring changes, however <https://alpen-labs.slack.com/archives/C0AUP27EFQD/p1784841666419669?thread_ts=1784713567.259219&amp;cid=C0AUP27EFQD|as said before>, I do recommend that also our public docs mention a specific version (and we will follow through). Does that unblock you?",
+      "source_created_at": "2026-08-06 23:03:48.930549+05:45",
+      "source_updated_at": "2026-08-06 23:03:48.930549+05:45",
+      "author_locator": "slack:user:U08DYJ60LKT",
+      "source_locator": "slack://alpen-export/C08FG394ZHR/1786036728.930549",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C08FG394ZHR"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1786035633.195789"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C08FG394ZHR"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C08FG394ZHR:1786036728.930549:1786036728.930549"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C08FG394ZHR:1786036728.930549"
+        ]
+      ],
+      "stable_payload_digest": "bd0105b675cb9c6cfa9bad70372377ebd46c8e08c75022dde03f9afb5901b905",
+      "recorded_at": "2026-09-20 16:38:45.770407+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/alpenlabs/alpen/tags':19 '/archives/c0aup27efqd/p1784841666419669?thread_ts=1784713567.259219&amp;cid=c0aup27efqd':70 '/welcome/using-the-alpen-cli':47 'a':52,59,83 'actor':8 'alpen-labs.slack.com':69 'alpen-labs.slack.com/archives/c0aup27efqd/p1784841666419669?thread_ts=1784713567.259219&amp;cid=c0aup27efqd':68 'also':78 'and':15,86 'are':26 'as':71 'before':73 'bother':35 'changes':66 'channel':2 'cli':42 'code':39 'cut':23 'did':56 'do':75 'docs':48,81 'docs.alpen.org':46 'docs.alpen.org/welcome/using-the-alpen-cli':45 'docstring':65 'does':49,91 'follow':89 'for':40 'github.com':18 'github.com/alpenlabs/alpen/tags':17 'handover':29 'have':13 'here':20 'however':67 'i':74 'latest':64 'mainnet':5 'mention':82 'not':34,50,57 'once':24 'our':79 'public':80 'ready':27 'reason':60 'recommend':76 'recurring':4 'recurring-mainnet-sync':3 'releases':14 'said':72 'see':58 'should':33 'since':43 'slack':1,7,9 'software':31 'specific':84 'specify':51 'sync':6 'tag':54,62 'tags':16 'that':77,92 'the':30,41,44,63 'through':90 'to':28,61 'u08dyj60lkt':11 'unblock':93 'untagged':38 'user':10 'version':85 'versioned':53 'we':12,22,25,55,87 'which':21 'will':88 'with':37 'you':32,94 'yourselves':36"
+    },
+    {
+      "evidence_id": "ev_31d5df54f0bb06c281e05069700d3e8b",
+      "evidence_sequence": 12886,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BUKLJGLDT:1788501865.923299:1788501865.923299",
+      "revision_key": "1788501865.923299",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U0AG8JGCHRQ\n\nIt's a big jump to include a lot of changes from `d24ebe2` to the this hotfix in `release/0.3.0` . I would advise a separate branch on top of the existing deployment `d24ebe2`.",
+      "source_created_at": "2026-09-04 11:49:25.923299+05:45",
+      "source_updated_at": "2026-09-04 11:49:25.923299+05:45",
+      "author_locator": "slack:user:U0AG8JGCHRQ",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788501865.923299",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788501865.923299:1788501865.923299"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788501865.923299"
+        ]
+      ],
+      "stable_payload_digest": "fbd748654e364ea54f0a8c3763a69969e123c9bbedfb7a82c50e2e1a5d84c732",
+      "recorded_at": "2026-09-20 16:39:44.804533+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'2':6 'a':14,19,34 'actor':8 'advise':33 'big':15 'branch':36 'changes':22 'channel':2 'd24ebe2':24,43 'deployment':42 'existing':41 'from':23 'hotfix':28 'i':31 'in':29 'incident260903':5 'include':18 'it':12 'jump':16 'lot':20 'of':21,39 'on':37 'release/0.3.0':30 's':13 'separate':35 'slack':1,7,9 'the':26,40 'this':27 'to':17,25 'top':38 'u0ag8jgchrq':11 'user':10 'warroom':4 'warroom-incident260903':3 'would':32"
+    },
+    {
+      "evidence_id": "ev_2a5d8ac869cff57f8015d5b4c5f12dbc",
+      "evidence_sequence": 13037,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C08FG394ZHR:1787582472.231969:1787582472.231969",
+      "revision_key": "1787582472.231969",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: recurring-mainnet-sync\nSlack actor: slack:user:U09FZUEJ5CG\n\n<@U08DYJ60LKT> and 0.3.1 is the release we should point at - from now on - in the CLI and full-node guides, correct?",
+      "source_created_at": "2026-08-24 20:26:12.231969+05:45",
+      "source_updated_at": "2026-08-24 20:26:12.231969+05:45",
+      "author_locator": "slack:user:U09FZUEJ5CG",
+      "source_locator": "slack://alpen-export/C08FG394ZHR/1787582472.231969",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C08FG394ZHR"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1786035633.195789"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C08FG394ZHR"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C08FG394ZHR:1787582472.231969:1787582472.231969"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C08FG394ZHR:1787582472.231969"
+        ]
+      ],
+      "stable_payload_digest": "2f87725902499f92109bc2d6a367b8f38e10fa9fd19f4d56d4e542deeab20072",
+      "recorded_at": "2026-09-20 16:39:47.999847+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'0.3.1':14 'actor':8 'and':13,28 'at':21 'channel':2 'cli':27 'correct':33 'from':22 'full':30 'full-node':29 'guides':32 'in':25 'is':15 'mainnet':5 'node':31 'now':23 'on':24 'point':20 'recurring':4 'recurring-mainnet-sync':3 'release':17 'should':19 'slack':1,7,9 'sync':6 'the':16,26 'u08dyj60lkt':12 'u09fzuej5cg':11 'user':10 'we':18"
+    },
+    {
+      "evidence_id": "ev_43373ff0d8486707a978075e68f94f06",
+      "evidence_sequence": 13234,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C08FG394ZHR:1786085892.995759:1786085892.995759",
+      "revision_key": "1786085892.995759",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: recurring-mainnet-sync\nSlack actor: slack:user:U08DYJ60LKT\n\nThis is the hash `5643210dc7648fcf3820d13e29d9a3fb63d50d58`, it's from <https://github.com/alpenlabs/alpen/commits/releases/0.3.0/|releases/0.3.0 branch>. There's no special branch for the cli.",
+      "source_created_at": "2026-08-07 12:43:12.995759+05:45",
+      "source_updated_at": "2026-08-07 12:43:12.995759+05:45",
+      "author_locator": "slack:user:U08DYJ60LKT",
+      "source_locator": "slack://alpen-export/C08FG394ZHR/1786085892.995759",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C08FG394ZHR"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1786035633.195789"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C08FG394ZHR"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C08FG394ZHR:1786085892.995759:1786085892.995759"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C08FG394ZHR:1786085892.995759"
+        ]
+      ],
+      "stable_payload_digest": "92737165894891834a7e9e459020800b7e2265913bfbb7e085091dabfa95595d",
+      "recorded_at": "2026-09-20 16:39:52.133052+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/alpenlabs/alpen/commits/releases/0.3.0/':22 '5643210dc7648fcf3820d13e29d9a3fb63d50d58':16 'actor':8 'branch':24,29 'channel':2 'cli':32 'for':30 'from':19 'github.com':21 'github.com/alpenlabs/alpen/commits/releases/0.3.0/':20 'hash':15 'is':13 'it':17 'mainnet':5 'no':27 'recurring':4 'recurring-mainnet-sync':3 'releases/0.3.0':23 's':18,26 'slack':1,7,9 'special':28 'sync':6 'the':14,31 'there':25 'this':12 'u08dyj60lkt':11 'user':10"
+    },
+    {
+      "evidence_id": "ev_6e5ae050cfe4b7bc94ce6d59be42e44c",
+      "evidence_sequence": 14971,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BUKLJGLDT:1788501776.542949:1788501776.542949",
+      "revision_key": "1788501776.542949",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U08DYJ60LKT\n\n<@U08MM3R4JD8> is there intention to port it to main later? Or does this stay a hotfix?",
+      "source_created_at": "2026-09-04 11:47:56.542949+05:45",
+      "source_updated_at": "2026-09-04 11:47:56.542949+05:45",
+      "author_locator": "slack:user:U08DYJ60LKT",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788501776.542949",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788501776.542949:1788501776.542949"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788501776.542949"
+        ]
+      ],
+      "stable_payload_digest": "5c5c33ed80980f09799b66f0d911c91a2371a4f75abc59614ff43ccb83147e1b",
+      "recorded_at": "2026-09-20 16:40:29.368200+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'2':6 'a':26 'actor':8 'channel':2 'does':23 'hotfix':27 'incident260903':5 'intention':15 'is':13 'it':18 'later':21 'main':20 'or':22 'port':17 'slack':1,7,9 'stay':25 'there':14 'this':24 'to':16,19 'u08dyj60lkt':11 'u08mm3r4jd8':12 'user':10 'warroom':4 'warroom-incident260903':3"
+    },
+    {
+      "evidence_id": "ev_90a4d09cc56214681d22288d3b229249",
+      "evidence_sequence": 15666,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BBAR5DUA0:1782637911.982459:1782637920.000000",
+      "revision_key": "1782637920.000000",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: testnet-iii-deployment\nSlack actor: slack:user:U0AG8JGCHRQ\n\nI see the testnet-alpha might still blocked due some configuration drift. :cry:",
+      "source_created_at": "2026-06-28 14:56:51.982459+05:45",
+      "source_updated_at": "2026-06-28 14:57:00+05:45",
+      "author_locator": "slack:user:U0AG8JGCHRQ",
+      "source_locator": "slack://alpen-export/C0BBAR5DUA0/1782637911.982459",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BBAR5DUA0"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1782479243.500659"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BBAR5DUA0"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BBAR5DUA0:1782637911.982459:1782637920.000000"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BBAR5DUA0:1782637911.982459"
+        ]
+      ],
+      "stable_payload_digest": "8419e3203f3228b9316baf6c3a5090f5e68c8db8cfb6a94fa758e522311f3ced",
+      "recorded_at": "2026-09-20 16:40:44.281237+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'actor':8 'alpha':17 'blocked':20 'channel':2 'configuration':23 'cry':25 'deployment':6 'drift':24 'due':21 'i':12 'iii':5 'might':18 'see':13 'slack':1,7,9 'some':22 'still':19 'testnet':4,16 'testnet-alpha':15 'testnet-iii-deployment':3 'the':14 'u0ag8jgchrq':11 'user':10"
+    },
+    {
+      "evidence_id": "ev_2fe219a6917860d1c91277ba5e6884f3",
+      "evidence_sequence": 15849,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C08FG394ZHR:1786085656.454129:1786085656.454129",
+      "revision_key": "1786085656.454129",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: recurring-mainnet-sync\nSlack actor: slack:user:U08DYJ60LKT\n\n&gt; For the CLI, since the <https://docs.alpen.org/welcome/using-the-alpen-cli|docs> does not specify a versioned tag, we did not see a reason to tag the latest docstring changes,\nIf there's a request to tag the latest code, we can look into it next week.",
+      "source_created_at": "2026-08-07 12:39:16.454129+05:45",
+      "source_updated_at": "2026-08-07 12:39:16.454129+05:45",
+      "author_locator": "slack:user:U08DYJ60LKT",
+      "source_locator": "slack://alpen-export/C08FG394ZHR/1786085656.454129",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C08FG394ZHR"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1786035633.195789"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C08FG394ZHR"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C08FG394ZHR:1786085656.454129:1786085656.454129"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C08FG394ZHR:1786085656.454129"
+        ]
+      ],
+      "stable_payload_digest": "52a80245ed32fcf186d0e6f3be28ed5a0790772ead0f058c15c092666c49cf27",
+      "recorded_at": "2026-09-20 16:40:48.360524+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/welcome/using-the-alpen-cli':19 'a':24,31,42 'actor':8 'can':50 'changes':38 'channel':2 'cli':14 'code':48 'did':28 'docs':20 'docs.alpen.org':18 'docs.alpen.org/welcome/using-the-alpen-cli':17 'docstring':37 'does':21 'for':12 'if':39 'into':52 'it':53 'latest':36,47 'look':51 'mainnet':5 'next':54 'not':22,29 'reason':32 'recurring':4 'recurring-mainnet-sync':3 'request':43 's':41 'see':30 'since':15 'slack':1,7,9 'specify':23 'sync':6 'tag':26,34,45 'the':13,16,35,46 'there':40 'to':33,44 'u08dyj60lkt':11 'user':10 'versioned':25 'we':27,49 'week':55"
+    },
+    {
+      "evidence_id": "ev_ace362d844c376537a972bae18b15175",
+      "evidence_sequence": 15875,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BUKLJGLDT:1788502195.876729:1788502195.876729",
+      "revision_key": "1788502195.876729",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U0AG8JGCHRQ\n\nWe can take discussion on how we maintain the long-term release-branch and regular deployment in another channel.  Now it seems the best way is to create a separate branch for this hot fix.",
+      "source_created_at": "2026-09-04 11:54:55.876729+05:45",
+      "source_updated_at": "2026-09-04 11:54:55.876729+05:45",
+      "author_locator": "slack:user:U0AG8JGCHRQ",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502195.876729",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788502195.876729:1788502195.876729"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788502195.876729"
+        ]
+      ],
+      "stable_payload_digest": "a0d673c29c9ac948192863e7b04b4e1952be4994f23bfce287621c28529a7f2a",
+      "recorded_at": "2026-09-20 16:40:48.936828+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'2':6 'a':42 'actor':8 'and':27 'another':31 'best':37 'branch':26,44 'can':13 'channel':2,32 'create':41 'deployment':29 'discussion':15 'fix':48 'for':45 'hot':47 'how':17 'in':30 'incident260903':5 'is':39 'it':34 'long':22 'long-term':21 'maintain':19 'now':33 'on':16 'regular':28 'release':25 'release-branch':24 'seems':35 'separate':43 'slack':1,7,9 'take':14 'term':23 'the':20,36 'this':46 'to':40 'u0ag8jgchrq':11 'user':10 'warroom':4 'warroom-incident260903':3 'way':38 'we':12,18"
+    },
+    {
+      "evidence_id": "ev_a38b35f2f2638d3caa9aee4ddf4ddef1",
+      "evidence_sequence": 16976,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BUKLJGLDT:1788502043.418999:1788502060.000000",
+      "revision_key": "1788502060.000000",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U0AG8JGCHRQ\n\n> what do you mean by \"a lot  of changes\"?\nWhat we deployed for testnet now is ``d24ebe2`  on July 17 while you can see how many changes coming along to the relase/0.3.0. <https://github.com/alpenlabs/alpen/commits/releases/0.3.0/|github.com/alpenlabs/alpen/commits/\u2026/0.3.0> until today.",
+      "source_created_at": "2026-09-04 11:52:23.418999+05:45",
+      "source_updated_at": "2026-09-04 11:52:40+05:45",
+      "author_locator": "slack:user:U0AG8JGCHRQ",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502043.418999",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788502043.418999:1788502060.000000"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788502043.418999"
+        ]
+      ],
+      "stable_payload_digest": "a7b13752094f6e826ebbebd2700f041dcc6c42bfa5d07f6e4e7140f479fa0a78",
+      "recorded_at": "2026-09-20 16:41:13.745769+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/0.3.0':50 '/alpenlabs/alpen/commits/':49 '/alpenlabs/alpen/commits/releases/0.3.0/':46 '17':31 '2':6 'a':17 'actor':8 'along':40 'by':16 'can':34 'changes':20,38 'channel':2 'coming':39 'd24ebe2':28 'deployed':23 'do':13 'for':24 'github.com':45,48 'github.com/alpenlabs/alpen/commits/':47 'github.com/alpenlabs/alpen/commits/releases/0.3.0/':44 'how':36 'incident260903':5 'is':27 'july':30 'lot':18 'many':37 'mean':15 'now':26 'of':19 'on':29 'relase/0.3.0':43 'see':35 'slack':1,7,9 'testnet':25 'the':42 'to':41 'today':52 'u0ag8jgchrq':11 'until':51 'user':10 'warroom':4 'warroom-incident260903':3 'we':22 'what':12,21 'while':32 'you':14,33"
+    },
+    {
+      "evidence_id": "ev_d29c4b171e81694020518d0a6a125004",
+      "evidence_sequence": 18676,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C08FG394ZHR:1786085549.889119:1786085569.000000",
+      "revision_key": "1786085569.000000",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: recurring-mainnet-sync\nSlack actor: slack:user:U09FZUEJ5CG\n\n...and where do I find what is the canonical `<tag_name>` for the CLI that must be handed over to QA and - once \"done-done\" - put in the docs?",
+      "source_created_at": "2026-08-07 12:37:29.889119+05:45",
+      "source_updated_at": "2026-08-07 12:37:49+05:45",
+      "author_locator": "slack:user:U09FZUEJ5CG",
+      "source_locator": "slack://alpen-export/C08FG394ZHR/1786085549.889119",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C08FG394ZHR"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1786035633.195789"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C08FG394ZHR"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C08FG394ZHR:1786085549.889119:1786085569.000000"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C08FG394ZHR:1786085549.889119"
+        ]
+      ],
+      "stable_payload_digest": "28de74ca6dd58af05771c9196bf8fa1f32a471db37befb954b0f1849c01137fd",
+      "recorded_at": "2026-09-20 16:41:54.001779+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'actor':8 'and':12,31 'be':26 'canonical':20 'channel':2 'cli':23 'do':14 'docs':39 'done':34,35 'done-done':33 'find':16 'for':21 'handed':27 'i':15 'in':37 'is':18 'mainnet':5 'must':25 'once':32 'over':28 'put':36 'qa':30 'recurring':4 'recurring-mainnet-sync':3 'slack':1,7,9 'sync':6 'that':24 'the':19,22,38 'to':29 'u09fzuej5cg':11 'user':10 'what':17 'where':13"
+    },
+    {
+      "evidence_id": "ev_c4b2040feb562b147548125c08344793",
+      "evidence_sequence": 19101,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BMV4SDBE0:1787753767.993229:1787753767.993229",
+      "revision_key": "1787753767.993229",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: product-qa\nSlack actor: slack:user:U0BMA7YG8B1\n\nOk it is noticed",
+      "source_created_at": "2026-08-26 20:01:07.993229+05:45",
+      "source_updated_at": "2026-08-26 20:01:07.993229+05:45",
+      "author_locator": "slack:user:U0BMA7YG8B1",
+      "source_locator": "slack://alpen-export/C0BMV4SDBE0/1787753767.993229",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BMV4SDBE0"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1787582379.459239"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BMV4SDBE0"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BMV4SDBE0:1787753767.993229:1787753767.993229"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BMV4SDBE0:1787753767.993229"
+        ]
+      ],
+      "stable_payload_digest": "a623bed4f079d6965a647d39e0752039d1085c21eec2e8a7f0539f915afa07b5",
+      "recorded_at": "2026-09-20 16:42:04.597978+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'actor':7 'channel':2 'is':13 'it':12 'noticed':14 'ok':11 'product':4 'product-qa':3 'qa':5 'slack':1,6,8 'u0bma7yg8b1':10 'user':9"
+    },
+    {
+      "evidence_id": "ev_89b1fc7bf074d248d5e351d5a206fdd5",
+      "evidence_sequence": 20953,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C08FG394ZHR:1786083956.955249:1786084097.000000",
+      "revision_key": "1786084097.000000",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: recurring-mainnet-sync\nSlack actor: slack:user:U09FZUEJ5CG\n\n<@U08DYJ60LKT> thanks for the link, now it's more clear. This answer the question about the node, I can take it from there. We'll need a separate discussion (out of scope here) on how to make the best use of QA when a new release is ready for distribution.\n\nRegarding the CLI, docs were specifying the versioned tag `alpen-cli@0.3.0-alpha.1` which was identified by ChatGPT by looking at the code - because using just `alpen-cli@0.3.0` similarly to the previous docs was returning an error.\nBut still I can't explain how the command `cargo +nightly install --list | grep -A2 'alpen-cli'` shows the same alpen-cli version number (still 0.3.0-alpha.1), but with three different git hash on three machines.\n\nTo rephrase my concept above - common practice in our sector - is the expectation that engineering calls something \"done\" and gives it a pre-release tag/state. QA takes it, tests it, accepts it, and we get to the \"done-done\" state, where the tag/state becomes ready for distribution. I'm good with anything between branches, tags or releases, as long as:\n1. they passed engineering tests and can be considered \"done\"\n2. the pre-distribution process is persistent - either branch, tag or release, and it doesn't get any additional pull requests/code changes once QA work began\n<https://alpen-labs.slack.com/archives/C0AUP27EFQD/p1784841666419669?thread_ts=1784713567.259219&cid=C0AUP27EFQD|As you said before>, CLI docs must follow releases, but it can be done as long as \"the docs\" know when a release is cut and ready for testing. How this can be done today?",
+      "source_created_at": "2026-08-07 12:10:56.955249+05:45",
+      "source_updated_at": "2026-08-07 12:13:17+05:45",
+      "author_locator": "slack:user:U09FZUEJ5CG",
+      "source_locator": "slack://alpen-export/C08FG394ZHR/1786083956.955249",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C08FG394ZHR"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1786035633.195789"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C08FG394ZHR"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C08FG394ZHR:1786083956.955249:1786084097.000000"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C08FG394ZHR:1786083956.955249"
+        ]
+      ],
+      "stable_payload_digest": "c23fa6be0a946ec2e19dca541cb351f387bddc9f30c70f66f12f3c91a9d905a1",
+      "recorded_at": "2026-09-20 16:42:51.868026+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/archives/c0aup27efqd/p1784841666419669?thread_ts=1784713567.259219&cid=c0aup27efqd':241 '0.3.0':74,92,129 '1':202 '2':212 'a':38,55,161,263 'a2':116 'about':26 'above':144 'accepts':171 'actor':8 'additional':231 'alpen':72,90,118,124 'alpen-cli':71,89,117,123 'alpen-labs.slack.com':240 'alpen-labs.slack.com/archives/c0aup27efqd/p1784841666419669?thread_ts=1784713567.259219&cid=c0aup27efqd':239 'alpha.1':75,130 'an':100 'and':158,173,207,225,267 'answer':23 'any':230 'anything':193 'as':199,201,242,256,258 'at':83 'be':209,254,274 'because':86 'becomes':185 'before':245 'began':238 'best':50 'between':194 'branch':221 'branches':195 'but':102,131,251 'by':79,81 'calls':155 'can':30,105,208,253,273 'cargo':111 'changes':234 'channel':2 'chatgpt':80 'clear':21 'cli':64,73,91,119,125,246 'code':85 'command':110 'common':145 'concept':143 'considered':210 'cut':266 'different':134 'discussion':40 'distribution':61,188,216 'docs':65,97,247,260 'doesn':227 'done':157,179,180,211,255,275 'done-done':178 'either':220 'engineering':154,205 'error':101 'expectation':152 'explain':107 'follow':249 'for':14,60,187,269 'from':33 'get':175,229 'git':135 'gives':159 'good':191 'grep':115 'hash':136 'here':44 'how':46,108,271 'i':29,104,189 'identified':78 'in':147 'install':113 'is':58,150,218,265 'it':18,32,160,168,170,172,226,252 'just':88 'know':261 'link':16 'list':114 'll':36 'long':200,257 'looking':82 'm':190 'machines':139 'mainnet':5 'make':48 'more':20 'must':248 'my':142 'need':37 'new':56 'nightly':112 'node':28 'now':17 'number':127 'of':42,52 'on':45,137 'once':235 'or':197,223 'our':148 'out':41 'passed':204 'persistent':219 'practice':146 'pre':163,215 'pre-distribution':214 'pre-release':162 'previous':96 'process':217 'pull':232 'qa':53,166,236 'question':25 'ready':59,186,268 'recurring':4 'recurring-mainnet-sync':3 'regarding':62 'release':57,164,224,264 'releases':198,250 'rephrase':141 'requests/code':233 'returning':99 's':19 'said':244 'same':122 'scope':43 'sector':149 'separate':39 'shows':120 'similarly':93 'slack':1,7,9 'something':156 'specifying':67 'state':181 'still':103,128 'sync':6 't':106,228 'tag':70,222 'tag/state':165,184 'tags':196 'take':31 'takes':167 'testing':270 'tests':169,206 'thanks':13 'that':153 'the':15,24,27,49,63,68,84,95,109,121,151,177,183,213,259 'there':34 'they':203 'this':22,272 'three':133,138 'to':47,94,140,176 'today':276 'u08dyj60lkt':12 'u09fzuej5cg':11 'use':51 'user':10 'using':87 'version':126 'versioned':69 'was':77,98 'we':35,174 'were':66 'when':54,262 'where':182 'which':76 'with':132,192 'work':237 'you':243"
+    },
+    {
+      "evidence_id": "ev_01cd78e4dfaf33cacacb33cba0b21b9c",
+      "evidence_sequence": 20983,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0ANBF7PZQU:1782372351.462349:1782372351.462349",
+      "revision_key": "1782372351.462349",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: bridge-operator-onboarding\nSlack actor: slack:user:U09ETDT3F08\n\nTestnet Alpha \u2014 Status\n*Where we are:* First 5-operator bridge on public Signet (Alpen \u00d73 + Stakely + Chainflow) is deployed and through the hard part.\n\u2022 :white_check_mark:*All 5 operators deployed &amp; onboarded*(fixed 8 config gaps along the way, 9 PRs)\n\u2022 :white_check_mark:*Garbling complete \u2014 all 20 directions*(the heavy cryptographic setup; done &amp; verified 24 Jun)\n\u2022 :wrench:*Now working on stake setup*\u2014 final phase before go-live. Blocked on a fee-rate config; both understood, fix in progress.\n*Bottom line:* ~90% there \u2014 deployment + garbling done, just finishing the stake setup. :rocket:\n\nCC: <@U03EWKMTHR7> <@U0AG8JGCHRQ> <@U08DYJ60LKT>",
+      "source_created_at": "2026-06-25 13:10:51.462349+05:45",
+      "source_updated_at": "2026-06-25 13:10:51.462349+05:45",
+      "author_locator": "slack:user:U09ETDT3F08",
+      "source_locator": "slack://alpen-export/C0ANBF7PZQU/1782372351.462349",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0ANBF7PZQU"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1782280294.292759"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0ANBF7PZQU"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0ANBF7PZQU:1782372351.462349:1782372351.462349"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0ANBF7PZQU:1782372351.462349"
+        ]
+      ],
+      "stable_payload_digest": "c123b483673ce1ee3c5a684b50d6df24cee7029ed9853acb3397e8a7e4ab3edc",
+      "recorded_at": "2026-09-20 16:42:52.640947+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'20':59 '24':67 '3':26 '5':19,40 '8':45 '9':51 '90':95 'a':83 'actor':8 'all':39,58 'along':48 'alpen':25 'alpha':13 'and':31 'are':17 'before':77 'blocked':81 'both':88 'bottom':93 'bridge':4,21 'bridge-operator-onboarding':3 'cc':106 'chainflow':28 'channel':2 'check':37,54 'complete':57 'config':46,87 'cryptographic':63 'deployed':30,42 'deployment':97 'directions':60 'done':65,99 'fee':85 'fee-rate':84 'final':75 'finishing':101 'first':18 'fix':90 'fixed':44 'gaps':47 'garbling':56,98 'go':79 'go-live':78 'hard':34 'heavy':62 'in':91 'is':29 'jun':68 'just':100 'line':94 'live':80 'mark':38,55 'now':70 'on':22,72,82 'onboarded':43 'onboarding':6 'operator':5,20 'operators':41 'part':35 'phase':76 'progress':92 'prs':52 'public':23 'rate':86 'rocket':105 'setup':64,74,104 'signet':24 'slack':1,7,9 'stake':73,103 'stakely':27 'status':14 'testnet':12 'the':33,49,61,102 'there':96 'through':32 'u03ewkmthr7':107 'u08dyj60lkt':109 'u09etdt3f08':11 'u0ag8jgchrq':108 'understood':89 'user':10 'verified':66 'way':50 'we':16 'where':15 'white':36,53 'working':71 'wrench':69"
+    },
+    {
+      "evidence_id": "ev_6030c85522fdebb40a6587110b654dac",
+      "evidence_sequence": 21523,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BMV4SDBE0:1787582379.459239:1787582379.459239",
+      "revision_key": "1787582379.459239",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: product-qa\nSlack actor: slack:user:U09FZUEJ5CG\n\n<@U0BMA7YG8B1> we have a new tag to test: <https://github.com/alpenlabs/alpen/releases/tag/v0.3.1|github.com/alpenlabs/alpen/\u2026/v0.3.1> - this is both for node and CLI",
+      "source_created_at": "2026-08-24 20:24:39.459239+05:45",
+      "source_updated_at": "2026-08-24 20:24:39.459239+05:45",
+      "author_locator": "slack:user:U09FZUEJ5CG",
+      "source_locator": "slack://alpen-export/C0BMV4SDBE0/1787582379.459239",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BMV4SDBE0"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1787582379.459239"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BMV4SDBE0"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BMV4SDBE0:1787582379.459239:1787582379.459239"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BMV4SDBE0:1787582379.459239"
+        ]
+      ],
+      "stable_payload_digest": "444910339fe1bf7a33867f10a287e7d7c24b36b843b068407e847182192683e4",
+      "recorded_at": "2026-09-20 16:43:06.415961+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/alpenlabs/alpen/':24 '/alpenlabs/alpen/releases/tag/v0.3.1':21 '/v0.3.1':25 'a':14 'actor':7 'and':31 'both':28 'channel':2 'cli':32 'for':29 'github.com':20,23 'github.com/alpenlabs/alpen/':22 'github.com/alpenlabs/alpen/releases/tag/v0.3.1':19 'have':13 'is':27 'new':15 'node':30 'product':4 'product-qa':3 'qa':5 'slack':1,6,8 'tag':16 'test':18 'this':26 'to':17 'u09fzuej5cg':10 'u0bma7yg8b1':11 'user':9 'we':12"
+    },
+    {
+      "evidence_id": "ev_4fb704ec5bda18ae3754b20463c4b9fa",
+      "evidence_sequence": 21559,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BUKLJGLDT:1788502478.472049:1788502478.472049",
+      "revision_key": "1788502478.472049",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U0AG8JGCHRQ\n\n<@U08MM3R4JD8> can you create a separate branch and cherry pick your changes there? Then I can trigger to build the images.",
+      "source_created_at": "2026-09-04 11:59:38.472049+05:45",
+      "source_updated_at": "2026-09-04 11:59:38.472049+05:45",
+      "author_locator": "slack:user:U0AG8JGCHRQ",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502478.472049",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788502478.472049:1788502478.472049"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788502478.472049"
+        ]
+      ],
+      "stable_payload_digest": "879f3f80c87c5ed827119399b3e7532a18e899ae346f36222486426d0c762389",
+      "recorded_at": "2026-09-20 16:43:07.343077+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'2':6 'a':16 'actor':8 'and':19 'branch':18 'build':30 'can':13,27 'changes':23 'channel':2 'cherry':20 'create':15 'i':26 'images':32 'incident260903':5 'pick':21 'separate':17 'slack':1,7,9 'the':31 'then':25 'there':24 'to':29 'trigger':28 'u08mm3r4jd8':12 'u0ag8jgchrq':11 'user':10 'warroom':4 'warroom-incident260903':3 'you':14 'your':22"
+    },
+    {
+      "evidence_id": "ev_294a658b5f38537ad9d4325d8dab1ea2",
+      "evidence_sequence": 22039,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C08FG394ZHR:1787579885.352639:1787579885.352639",
+      "revision_key": "1787579885.352639",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: recurring-mainnet-sync\nSlack actor: slack:user:U08DYJ60LKT\n\n<@U09FZUEJ5CG>, <https://github.com/alpenlabs/alpen/releases/tag/v0.3.1|v0.3.1> is the most recent version on the release version.",
+      "source_created_at": "2026-08-24 19:43:05.352639+05:45",
+      "source_updated_at": "2026-08-24 19:43:05.352639+05:45",
+      "author_locator": "slack:user:U08DYJ60LKT",
+      "source_locator": "slack://alpen-export/C08FG394ZHR/1787579885.352639",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C08FG394ZHR"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1786035633.195789"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C08FG394ZHR"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C08FG394ZHR:1787579885.352639:1787579885.352639"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C08FG394ZHR:1787579885.352639"
+        ]
+      ],
+      "stable_payload_digest": "87b3d9d87ae3906ad8ec60f6313f8f57b921bfa2524501a89e647c2f19e20ae3",
+      "recorded_at": "2026-09-20 16:43:20.051536+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'/alpenlabs/alpen/releases/tag/v0.3.1':15 'actor':8 'channel':2 'github.com':14 'github.com/alpenlabs/alpen/releases/tag/v0.3.1':13 'is':17 'mainnet':5 'most':19 'on':22 'recent':20 'recurring':4 'recurring-mainnet-sync':3 'release':24 'slack':1,7,9 'sync':6 'the':18,23 'u08dyj60lkt':11 'u09fzuej5cg':12 'user':10 'v0.3.1':16 'version':21,25"
+    },
+    {
+      "evidence_id": "ev_3cbd6baf65b4a743b1db3d7a02baf561",
+      "evidence_sequence": 22978,
+      "source_instance_id": "slack:alpen-export-20260918",
+      "source_descriptor_version": 1,
+      "source_item_key": "slack:C0BUKLJGLDT:1788502802.027549:1788502802.027549",
+      "revision_key": "1788502802.027549",
+      "predecessor_revision_key": null,
+      "revision_order": null,
+      "evidence_kind": "message",
+      "content": "Slack channel: warroom-incident260903-2\nSlack actor: slack:user:U08MM3R4JD8\n\nThere is a flakiness in the functional test. I will do it after resolving that.",
+      "source_created_at": "2026-09-04 12:05:02.027549+05:45",
+      "source_updated_at": "2026-09-04 12:05:02.027549+05:45",
+      "author_locator": "slack:user:U08MM3R4JD8",
+      "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502802.027549",
+      "access_compartments": [],
+      "attributes": [
+        [
+          "native_signal_type",
+          "slack.conversations.message.text"
+        ],
+        [
+          "slack_channel_id",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "slack_thread_timestamp",
+          "1788501679.686139"
+        ],
+        [
+          "trial_container_namespace",
+          "slack.channel.id"
+        ],
+        [
+          "trial_container_reference",
+          "C0BUKLJGLDT"
+        ],
+        [
+          "trial_immutable_event_id",
+          "slack:C0BUKLJGLDT:1788502802.027549:1788502802.027549"
+        ],
+        [
+          "trial_normalizer_version",
+          "trial-slack-normalizer-v1"
+        ],
+        [
+          "trial_provider_item_id",
+          "C0BUKLJGLDT:1788502802.027549"
+        ]
+      ],
+      "stable_payload_digest": "dbb6e4527ea41b3ebb0d63b3e6d3cc4e76e05f8882ecc1f9579434bfed489773",
+      "recorded_at": "2026-09-20 16:43:45.624138+05:45",
+      "historical_no_semantic_route": false,
+      "content_search_document": "'2':6 'a':14 'actor':8 'after':24 'channel':2 'do':22 'flakiness':15 'functional':18 'i':20 'in':16 'incident260903':5 'is':13 'it':23 'resolving':25 'slack':1,7,9 'test':19 'that':26 'the':17 'there':12 'u08mm3r4jd8':11 'user':10 'warroom':4 'warroom-incident260903':3 'will':21"
+    }
+  ],
+  "objects": [
+    {
+      "object_id": "obj_32f782efae9d272a78b36412091a989d",
+      "object_kind": "document",
+      "canonical_name": "Core sync",
+      "normalized_name": "core sync",
+      "object_version": 20,
+      "created_at": "2026-09-20 16:36:13.687945+05:45",
+      "created_registry_version": 20
+    },
+    {
+      "object_id": "obj_58610f57bf4119c41163087dd91e227d",
+      "object_kind": "person",
+      "canonical_name": "slack:user:U08DYJ60LKT",
+      "normalized_name": "slack:user:u08dyj60lkt",
+      "object_version": 3033,
+      "created_at": "2026-09-20 16:36:25.473779+05:45",
+      "created_registry_version": 1357
+    },
+    {
+      "object_id": "obj_6bc7a36c1186bf4dfdc25f64298c2586",
+      "object_kind": "other",
+      "canonical_name": "warroom-incident260903-2",
+      "normalized_name": "warroom-incident260903-2",
+      "object_version": 1397,
+      "created_at": "2026-09-20 16:36:25.796898+05:45",
+      "created_registry_version": 1397
+    },
+    {
+      "object_id": "obj_b36759f1d77714e8fbde6df9cef5a158",
+      "object_kind": "other",
+      "canonical_name": "product-qa",
+      "normalized_name": "product-qa",
+      "object_version": 1439,
+      "created_at": "2026-09-20 16:36:26.172339+05:45",
+      "created_registry_version": 1439
+    },
+    {
+      "object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609",
+      "object_kind": "organization",
+      "canonical_name": "Alpen Labs",
+      "normalized_name": "alpen labs",
+      "object_version": 2938,
+      "created_at": "2026-09-24 15:44:26.820993+05:45",
+      "created_registry_version": 2938
+    },
+    {
+      "object_id": "obj_8e00906f09b44f8ee5e939416d76ebc1",
+      "object_kind": "system",
+      "canonical_name": "Alpen",
+      "normalized_name": "alpen",
+      "object_version": 3058,
+      "created_at": "2026-09-28 05:37:33.634623+05:45",
+      "created_registry_version": 3058
+    },
+    {
+      "object_id": "obj_4c5651d33985f2da38b20663daf5f459",
+      "object_kind": "system",
+      "canonical_name": "Alpen bridge",
+      "normalized_name": "alpen bridge",
+      "object_version": 3088,
+      "created_at": "2026-09-28 05:40:09.749704+05:45",
+      "created_registry_version": 3088
+    },
+    {
+      "object_id": "obj_fc846bcaff1c2ff91468520df9758011",
+      "object_kind": "system",
+      "canonical_name": "Alpen CLI",
+      "normalized_name": "alpen cli",
+      "object_version": 3125,
+      "created_at": "2026-09-28 11:38:53.179090+05:45",
+      "created_registry_version": 3125
+    }
+  ],
+  "provenance": "Read-only consistent export of actual persisted Alpen observed State and full Evidence support. Native IDs may be remapped; exact State statement and Evidence content preserved. Retrospective Goal plus held later delivery: not a historical forecasting test.",
+  "support_closures": {
+    "olstev_4330d3d1be5cc8265622edb5198a7d57": [
+      "ev_0b20cbbb98c03edcf96fc76aefbd582b",
+      "ev_841484d5887836cb82c7106824c671dd",
+      "ev_bdf7d8b7fe6aad6c3c7ab23f3d89d05e",
+      "ev_e28670d0677b1dd0191d330da35d0c42"
+    ],
+    "olstev_f35a49d46960940a2eaacf3e68ec09a0": [
+      "ev_0f33ab7c4d0cb0e09d6b0f31265b3516"
+    ],
+    "olstev_a82463fed10ac2261bb126135dad104d": [
+      "ev_31d5df54f0bb06c281e05069700d3e8b",
+      "ev_3cbd6baf65b4a743b1db3d7a02baf561",
+      "ev_4fb704ec5bda18ae3754b20463c4b9fa",
+      "ev_6e5ae050cfe4b7bc94ce6d59be42e44c",
+      "ev_a38b35f2f2638d3caa9aee4ddf4ddef1",
+      "ev_ace362d844c376537a972bae18b15175",
+      "ev_b1b30f896c0fbe98b5d22b1ee686aebc"
+    ],
+    "olstev_84973b624e69661c627006f247131556": [
+      "ev_01cd78e4dfaf33cacacb33cba0b21b9c",
+      "ev_90a4d09cc56214681d22288d3b229249",
+      "ev_c8ac3bcde4dc82d3f94568836efd6d9b"
+    ],
+    "olstev_7a3074e065b9163c649d142f24e9e186": [
+      "ev_294a658b5f38537ad9d4325d8dab1ea2",
+      "ev_2a5d8ac869cff57f8015d5b4c5f12dbc",
+      "ev_2fe219a6917860d1c91277ba5e6884f3",
+      "ev_40dd957211b2a9b324c056b4c59b537b",
+      "ev_43373ff0d8486707a978075e68f94f06",
+      "ev_6030c85522fdebb40a6587110b654dac",
+      "ev_89b1fc7bf074d248d5e351d5a206fdd5",
+      "ev_c4b2040feb562b147548125c08344793",
+      "ev_d29c4b171e81694020518d0a6a125004"
+    ]
+  },
+  "support_ancestors": [
+    {
+      "entry_id": "olste_e32884738fbecdb677a3965b56d184b8",
+      "entry_version": 2,
+      "entry_version_id": "olstev_4330d3d1be5cc8265622edb5198a7d57",
+      "object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 3,
+      "operation": "revise",
+      "statement": "At the July 7 core sync, Jose Storopoli said dependencies were pinned by tags on main and releases/0.3. Purushotam Sangroula described selective backports through staging, Testnet III and production as the working approach. Sapin Bajracharya said synchronizing main and the Testnet III release branch was infeasible because changes could alter verification keys; participants also identified verification-key upgrades and database migrations requiring manual attention. Purushotam raised automation as a possible route to rolling upgrades. Jose instead advocated a new branch for breaking changes, with nonbreaking changes backported to releases/0.3; he expected a releases/1.0 branch cut from main near mainnet and opposed automatic CI tagging, saying tags should remain gated to repository maintainers and admins. Purushotam asked participants to discuss the approaches asynchronously before reaching a conclusion. These were differing positions, not an adopted continuous-merge or branching policy. A July 23 backend message said a documentation fix was still needed before its side could freeze releases/0.3 and deferred the protocol team's freeze decision; it did not confirm a freeze.",
+      "basis_evidence_ids": [
+        "ev_e28670d0677b1dd0191d330da35d0c42",
+        "ev_0b20cbbb98c03edcf96fc76aefbd582b"
+      ],
+      "grounded_object_ids": [
+        "obj_32f782efae9d272a78b36412091a989d"
+      ],
+      "predecessor_version_id": "olstev_4478ef1f68163985b4a56692bd7df319",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_bbdd0b4c6a0a2b3b4f534917591c7f6f",
+      "entry_version_digest": "b26aca5c0b368f80ee898bcb2b07e8a334e2717f24b43f3402b7367a9057d84d",
+      "created_at": "2026-09-29 18:35:25.683996+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 858,
+      "dimension": "What release-branch and upgrade constraints did the July 2026 core sync report?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_02b77d8d0ad2c813efcb5f6bcb12f79f",
+        "obj_32f782efae9d272a78b36412091a989d"
+      ]
+    },
+    {
+      "entry_id": "olste_c8485f3b93a8f7c8fd4b9dc036c60f8b",
+      "entry_version": 1,
+      "entry_version_id": "olstev_f35a49d46960940a2eaacf3e68ec09a0",
+      "object_id": "obj_8e00906f09b44f8ee5e939416d76ebc1",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "In a September 7 operations message, slack:user:U08DYJ60LKT reported that the team had applied a testnet hotfix on the preceding Friday to limit concurrently generated proofs and resolve a proving issue. The author said that hotfix was absent from the release branch and had not been deployed on mainnet, and asked whether to revert testnet to the release code or update the release and deploy to mainnet. The same message reported a separate Alpen-client memory-growth fix and an Alpen-prover edge-case fix still under testing, with engineering recommending rollout of the fixes but no decision or completed rollout reported.",
+      "basis_evidence_ids": [
+        "ev_0f33ab7c4d0cb0e09d6b0f31265b3516"
+      ],
+      "grounded_object_ids": [
+        "obj_58610f57bf4119c41163087dd91e227d"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_0749381a8fc1f5fbe593887161dbac7a",
+      "entry_version_digest": "ed1de8069904485b5f787847563cee7e7fa695f6d3d5f128cbcb345fd5181b78",
+      "created_at": "2026-09-29 20:52:49.218552+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 925,
+      "dimension": "What September testnet proving hotfix and release gap were reported for Alpen?",
+      "support_mode": "replace",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": []
+    },
+    {
+      "entry_id": "olste_93a99b312661cf2869d80b26bc873cca",
+      "entry_version": 2,
+      "entry_version_id": "olstev_a82463fed10ac2261bb126135dad104d",
+      "object_id": "obj_6bc7a36c1186bf4dfdc25f64298c2586",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 3,
+      "operation": "revise",
+      "statement": "During the September 4 incident, participants found that release/0.3.0 contained many changes beyond deployed testnet commit d24ebe2. Infrastructure advised building the hotfix on a separate branch atop d24ebe2 to avoid carrying unrelated changes. Others agreed on isolating this fix over the deployed commit, and infrastructure asked for a separate branch with the fix cherry-picked so images could be built. The implementer then said functional-test flakiness would be resolved before doing that. The thread establishes the agreed immediate branch approach and requested next step, not branch creation, image build, deployment, or a settled long-term release-branch policy.",
+      "basis_evidence_ids": [
+        "ev_6e5ae050cfe4b7bc94ce6d59be42e44c",
+        "ev_a38b35f2f2638d3caa9aee4ddf4ddef1",
+        "ev_31d5df54f0bb06c281e05069700d3e8b",
+        "ev_b1b30f896c0fbe98b5d22b1ee686aebc",
+        "ev_ace362d844c376537a972bae18b15175",
+        "ev_4fb704ec5bda18ae3754b20463c4b9fa",
+        "ev_3cbd6baf65b4a743b1db3d7a02baf561"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": "olstev_398869f07430d7bcfb5b94e675f63e63",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_9fc01a802d5f651f61f21b6a60e9549a",
+      "entry_version_digest": "8bb9b57aca863ce8579561c6235ce7288c28a69e2bf0893a9bcd815adfc89da3",
+      "created_at": "2026-10-17 08:08:19.394966+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 8249,
+      "dimension": "What release-branch constraint was raised during the September 4 hotfix incident?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": []
+    },
+    {
+      "entry_id": "olste_12795478312f40db2382e784f7fc990f",
+      "entry_version": 3,
+      "entry_version_id": "olstev_84973b624e69661c627006f247131556",
+      "object_id": "obj_4c5651d33985f2da38b20663daf5f459",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 2,
+      "operation": "revise",
+      "statement": "STR-3842 was marked Done on June 24 and reported deployment of Alpen's three testnet-prod operators plus bridge-onboarding handoff corrections: bury_depth=5, the v5c.ckt circuit filename and 142374338560 size flagged by Chainflow, FDB 3/3/3 high availability and 1 vCPU/2 GiB resources, and the RC 2-of-3 admin-key parameter. It reported the Signet fullnode, FDB, secret-service and asm-runner healthy, but Mosaic and bridge-client blocked until Stakely and Chainflow published their Mosaic load-balancer and DNS endpoints. The issue attributed the crash loop to Mosaic resolving all peers at boot and exiting on an unresolved peer, after which bridge-client panicked because Mosaic was unavailable; it expected self-healing once external DNS appeared. On June 25, the Testnet Alpha deployment lead reported all five Alpen, Stakely and Chainflow operators deployed and onboarded, eight configuration gaps corrected through nine PRs, and all 20 garbling directions completed and verified on June 24. They described stake setup as the final pre-go-live phase, blocked by a fee-rate configuration whose fix was in progress, and estimated the rollout about 90% complete. This reported progress supersedes the June 24 DNS blockage as a status, but not its mechanism; it does not verify stake completion or go-live. On June 28 a participant separately suspected testnet-alpha might still be blocked by configuration drift. That later suspicion does not establish a confirmed cause or negate the earlier DNS dependency. The Done issue disposition did not itself establish an operational five-operator bridge.",
+      "basis_evidence_ids": [
+        "ev_01cd78e4dfaf33cacacb33cba0b21b9c"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": "olstev_89a0b0e3070fffab75ac64f3b5acfad3",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_267d4936ef40f48492f7e1876b4e70f8",
+      "entry_version_digest": "96ac0041166da631c69ead5c308bc02d559c0a41e9b272561e93b6bd0b06d361",
+      "created_at": "2026-10-19 11:26:57.937021+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 10274,
+      "dimension": "What was delivered and still blocked in the June Testnet Alpha bridge deployment?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_0d019350b5013c9ada4733531aa3dd6e",
+        "obj_4e6303fd092adc9bcb29c8bcca570108",
+        "obj_91ed2625150141c91b74f8563d5f5cc6",
+        "obj_d8dbca0c06e247a53a7c8fa3c4433c97"
+      ]
+    },
+    {
+      "entry_id": "olste_f5b84dbd60e142597429c812e79244cb",
+      "entry_version": 5,
+      "entry_version_id": "olstev_7a3074e065b9163c649d142f24e9e186",
+      "object_id": "obj_fc846bcaff1c2ff91468520df9758011",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 2,
+      "operation": "revise",
+      "statement": "An August 6 recurring mainnet sync participant said Alpen software is handed over through releases and tags cut when ready, and users should not rely on untagged code. The participant said public Alpen CLI documentation did not name a versioned tag, so recent docstring changes had not been tagged for that reason; they recommended that public docs specify a version and said the team would follow through. On August 7, another participant asked where to find the canonical CLI tag for QA handover and, after QA completion, documentation. In a separate August 7 exchange, the QA-side participant said docs had specified `alpen-cli@0.3.0-alpha.1` because `alpen-cli@0.3.0` errored, but `cargo +nightly install --list` showed that same CLI version with three different git hashes across three machines. They wanted engineering-tested code fixed in a persistent pre-distribution branch, tag or release without further code changes once QA starts, followed by QA acceptance before official distribution, and asked how documentation would learn that a release was cut and ready for testing; this was a requested process, not confirmed adoption. A reply elsewhere gave a releases/0.3.0 branch commit hash and said the CLI had no separate branch; another participant conditionally offered to consider tagging latest code the following week if requested. On August 24, a product-QA participant supplied the Alpen v0.3.1 release tag to test for both node and CLI; another participant identified v0.3.1 as the latest release version, while someone asked whether the CLI and full-node guides should point to it. A subsequent acknowledgement said the tag was noticed, not that testing passed. These reports do not establish a canonical QA handover tag for the earlier August 7 request, completed v0.3.1 QA, or updated public docs.",
+      "basis_evidence_ids": [
+        "ev_89b1fc7bf074d248d5e351d5a206fdd5"
+      ],
+      "grounded_object_ids": [
+        "obj_b36759f1d77714e8fbde6df9cef5a158"
+      ],
+      "predecessor_version_id": "olstev_cfc5c6d3ad84e688461728693c6d7c6b",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4357fc7dc67d955703762c793418a965",
+      "entry_version_digest": "95be3a2313845b685295a060de7d22cf9b6a655adcaf0baadc078ad789f41a5c",
+      "created_at": "2026-10-19 11:24:37.634632+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 10265,
+      "dimension": "How were Alpen releases handed over and public CLI documentation versioned in August 2026?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_9e536985d7eecd9e1cab5c882a3609a4"
+      ]
+    },
+    {
+      "entry_id": "olste_f5b84dbd60e142597429c812e79244cb",
+      "entry_version": 4,
+      "entry_version_id": "olstev_cfc5c6d3ad84e688461728693c6d7c6b",
+      "object_id": "obj_fc846bcaff1c2ff91468520df9758011",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "revise",
+      "statement": "An August 6 recurring mainnet sync participant said Alpen software is handed over through releases and tags cut when ready, and users should not rely on untagged code. The participant said the public Alpen CLI documentation did not name a versioned tag, so recent docstring changes had not been tagged for that reason; they recommended that public docs specify a version and said the team would follow through. On August 7, another participant asked where to find the canonical CLI tag for QA handover and, after QA completion, documentation. A reply gave a releases/0.3.0 branch commit hash and said the CLI had no separate branch; another participant conditionally offered to consider tagging the latest code the following week if requested. On August 24, a product-QA participant supplied the Alpen v0.3.1 release tag to test for both node and CLI; another participant identified v0.3.1 as the latest release version, while someone asked whether the CLI and full-node guides should point to it. A subsequent acknowledgement said the tag was noticed, not that testing passed. These reports do not establish a canonical QA handover tag for the earlier August 7 request, completed v0.3.1 QA, or updated public docs.",
+      "basis_evidence_ids": [
+        "ev_6030c85522fdebb40a6587110b654dac",
+        "ev_c4b2040feb562b147548125c08344793"
+      ],
+      "grounded_object_ids": [
+        "obj_b36759f1d77714e8fbde6df9cef5a158"
+      ],
+      "predecessor_version_id": "olstev_cfb3c134d0ffbc99f596e2eae210ff06",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_ad4a992f562aa772d4031b534db44d33",
+      "entry_version_digest": "b1c630f31fd2d7824f9b17206e4869e383582583471f74be7dd491fe4f2e058f",
+      "created_at": "2026-10-19 05:02:38.636688+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 9638,
+      "dimension": "How were Alpen releases handed over and public CLI documentation versioned in August 2026?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_9e536985d7eecd9e1cab5c882a3609a4"
+      ]
+    },
+    {
+      "entry_id": "olste_f5b84dbd60e142597429c812e79244cb",
+      "entry_version": 3,
+      "entry_version_id": "olstev_cfb3c134d0ffbc99f596e2eae210ff06",
+      "object_id": "obj_fc846bcaff1c2ff91468520df9758011",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "revise",
+      "statement": "An August 6 recurring mainnet sync participant said Alpen software is handed over through releases and tags cut when ready, and users should not rely on untagged code. The participant said the public Alpen CLI documentation did not name a versioned tag, so recent docstring changes had not been tagged for that reason; they recommended that public docs specify a version and said the team would follow through. On August 7, another participant asked where to find the canonical CLI tag for QA handover and, after QA completion, documentation. A reply gave a releases/0.3.0 branch commit hash and said the CLI had no separate branch; another participant conditionally offered to consider tagging the latest code the following week if requested. On August 24, a participant identified v0.3.1 as the latest release version, while another asked whether the CLI and full-node guides should point to it. These reports did not establish that a canonical QA handover tag had been supplied for the August 7 request or that public docs were updated.",
+      "basis_evidence_ids": [
+        "ev_d29c4b171e81694020518d0a6a125004",
+        "ev_43373ff0d8486707a978075e68f94f06",
+        "ev_294a658b5f38537ad9d4325d8dab1ea2",
+        "ev_2a5d8ac869cff57f8015d5b4c5f12dbc"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": "olstev_79da8adc8b6eda3e34bf63c9498393e0",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_67eeaae36b8710efa0e464c7cefe7096",
+      "entry_version_digest": "f4ca7f7573dd623a5341f75d52338907911e337693a8a84910566d41a731415d",
+      "created_at": "2026-10-17 13:43:10.729296+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 9498,
+      "dimension": "How were Alpen releases handed over and public CLI documentation versioned in August 2026?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_9e536985d7eecd9e1cab5c882a3609a4"
+      ]
+    },
+    {
+      "entry_id": "olste_f5b84dbd60e142597429c812e79244cb",
+      "entry_version": 2,
+      "entry_version_id": "olstev_79da8adc8b6eda3e34bf63c9498393e0",
+      "object_id": "obj_fc846bcaff1c2ff91468520df9758011",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 2,
+      "operation": "revise",
+      "statement": "An August 6 recurring mainnet sync participant said Alpen software is handed over through releases and tags cut when ready, and users should not rely on untagged code. The participant said the public Alpen CLI documentation did not name a versioned tag, so recent docstring changes had not been tagged for that reason; they recommended that public docs specify a version and said the team would follow through. In an August 7 reply, another participant quoted that rationale and said they could consider tagging the latest code the following week if someone requested it. These are participants' release and documentation accounts and a conditional offer, not confirmation that a tag was requested or public docs updated.",
+      "basis_evidence_ids": [
+        "ev_2fe219a6917860d1c91277ba5e6884f3"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": "olstev_36d49b045c5d803fd57387ca3380ceb1",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_1cb5326495531abfa50b54ac564d6850",
+      "entry_version_digest": "569adf393f9776a0ee26aeaaecd0ed0cfa2cf885d799fb54725cfb65c83e632f",
+      "created_at": "2026-10-17 09:25:15.975737+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 8563,
+      "dimension": "How were Alpen releases handed over and public CLI documentation versioned in August 2026?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_9e536985d7eecd9e1cab5c882a3609a4"
+      ]
+    },
+    {
+      "entry_id": "olste_f5b84dbd60e142597429c812e79244cb",
+      "entry_version": 1,
+      "entry_version_id": "olstev_36d49b045c5d803fd57387ca3380ceb1",
+      "object_id": "obj_fc846bcaff1c2ff91468520df9758011",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "An August 6 recurring mainnet sync participant said Alpen software is handed over through releases and tags cut when ready, and users should not rely on untagged code. The participant said the public Alpen CLI documentation did not name a versioned tag, so recent docstring changes had not been tagged for that reason; they recommended that public docs specify a version and said the team would follow through. This is the participant's release and documentation account, not confirmation that public docs were updated.",
+      "basis_evidence_ids": [
+        "ev_40dd957211b2a9b324c056b4c59b537b"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4d0c92d1f1887bf5322502a23f17557b",
+      "entry_version_digest": "8c774d4ef920265370dc3984994660a766f8bbd3f2cddbcde9efc6691cb73793",
+      "created_at": "2026-10-12 05:11:13.018366+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 6907,
+      "dimension": "How were Alpen releases handed over and public CLI documentation versioned in August 2026?",
+      "support_mode": "replace",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_9e536985d7eecd9e1cab5c882a3609a4"
+      ]
+    },
+    {
+      "entry_id": "olste_12795478312f40db2382e784f7fc990f",
+      "entry_version": 2,
+      "entry_version_id": "olstev_89a0b0e3070fffab75ac64f3b5acfad3",
+      "object_id": "obj_4c5651d33985f2da38b20663daf5f459",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "revise",
+      "statement": "STR-3842 was marked Done on June 24 and reported deployment of Alpen's three testnet-prod operators plus bridge-onboarding handoff corrections: bury_depth=5, the v5c.ckt circuit filename and 142374338560 size flagged by Chainflow, FDB 3/3/3 high availability and 1 vCPU/2 GiB resources, and the RC 2-of-3 admin-key parameter. It reported the Signet fullnode, FDB, secret-service and asm-runner healthy, but Mosaic and bridge-client blocked until Stakely and Chainflow published their Mosaic load-balancer and DNS endpoints. The issue attributed the crash loop to Mosaic resolving all peers at boot and exiting on an unresolved peer, after which bridge-client panicked because Mosaic was unavailable; it expected self-healing once external DNS appeared. On June 28 a participant separately suspected testnet-alpha might still be blocked by configuration drift. That later suspicion does not establish a confirmed cause or negate the earlier DNS dependency. The Done issue disposition did not establish an operational five-operator bridge.",
+      "basis_evidence_ids": [
+        "ev_90a4d09cc56214681d22288d3b229249"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": "olstev_44f041e7db880493685593c09b021f7c",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_defc3873d1686f5bdf1929fd88cfd0d9",
+      "entry_version_digest": "542e2770cc764574ccb23daa8447967b7ea3a60d35a363e59cbe12843075822c",
+      "created_at": "2026-10-17 09:10:17.832820+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 8500,
+      "dimension": "What was delivered and still blocked in the June Testnet Alpha bridge deployment?",
+      "support_mode": "extend",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_0d019350b5013c9ada4733531aa3dd6e",
+        "obj_4e6303fd092adc9bcb29c8bcca570108",
+        "obj_91ed2625150141c91b74f8563d5f5cc6",
+        "obj_d8dbca0c06e247a53a7c8fa3c4433c97"
+      ]
+    },
+    {
+      "entry_id": "olste_12795478312f40db2382e784f7fc990f",
+      "entry_version": 1,
+      "entry_version_id": "olstev_44f041e7db880493685593c09b021f7c",
+      "object_id": "obj_4c5651d33985f2da38b20663daf5f459",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "STR-3842 was marked Done on June 24 and reported deployment of Alpen's three testnet-prod operators plus bridge-onboarding handoff corrections: bury_depth=5, the v5c.ckt circuit filename and 142374338560 size flagged by Chainflow, FDB 3/3/3 high availability and 1 vCPU/2 GiB resources, and the RC 2-of-3 admin-key parameter. It reported the Signet fullnode, FDB, secret-service and asm-runner healthy, but Mosaic and bridge-client blocked until Stakely and Chainflow published their Mosaic load-balancer and DNS endpoints. The issue attributed the crash loop to Mosaic resolving all peers at boot and exiting on an unresolved peer, after which bridge-client panicked because Mosaic was unavailable; it expected self-healing once external DNS appeared. The Done issue disposition did not establish an operational five-operator bridge.",
+      "basis_evidence_ids": [
+        "ev_c8ac3bcde4dc82d3f94568836efd6d9b"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_d3742f8af2427dc3c6f25375746930aa",
+      "entry_version_digest": "d96e0a88da47828afd4039a6721951cd79c6956ee34f868816d8494bdf1d79bb",
+      "created_at": "2026-10-10 21:00:48.445318+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 4997,
+      "dimension": "What was delivered and still blocked in the June Testnet Alpha bridge deployment?",
+      "support_mode": "replace",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_0d019350b5013c9ada4733531aa3dd6e",
+        "obj_4e6303fd092adc9bcb29c8bcca570108",
+        "obj_91ed2625150141c91b74f8563d5f5cc6",
+        "obj_d8dbca0c06e247a53a7c8fa3c4433c97"
+      ]
+    },
+    {
+      "entry_id": "olste_93a99b312661cf2869d80b26bc873cca",
+      "entry_version": 1,
+      "entry_version_id": "olstev_398869f07430d7bcfb5b94e675f63e63",
+      "object_id": "obj_6bc7a36c1186bf4dfdc25f64298c2586",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "During the September 4 incident, a participant advised building the hotfix on a separate branch atop deployed commit d24ebe2 because taking it from release/0.3.0 would include many unrelated changes. This was a recommendation, not confirmation that the branch was made or deployed.",
+      "basis_evidence_ids": [
+        "ev_31d5df54f0bb06c281e05069700d3e8b"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_1775595d24f16c48b3fde0741598733c",
+      "entry_version_digest": "466b3576f677e31a79ea4d07fb14c7d80f4da185920a50c3f0dae17ad1dcb9a0",
+      "created_at": "2026-10-13 10:27:22.532476+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 7642,
+      "dimension": "What release-branch constraint was raised during the September 4 hotfix incident?",
+      "support_mode": "replace",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": []
+    },
+    {
+      "entry_id": "olste_e32884738fbecdb677a3965b56d184b8",
+      "entry_version": 1,
+      "entry_version_id": "olstev_4478ef1f68163985b4a56692bd7df319",
+      "object_id": "obj_9a8db5cdb8f34fb3ceb1923919367609",
+      "access_scope_digest": "e6aa1f0786daf871dfcf956fa33d2f6d60ea31afe954b8ef6757a547eaf6a111",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "At the July 7 core sync, Jose Storopoli said dependencies were pinned by tags on main and the releases/0.3 branch. Purushotam Sangroula described selective backports through staging, Testnet III and production as the working approach. Sapin Bajracharya said keeping main and the Testnet III release branch synchronized was infeasible because even unrelated changes could alter verification keys; participants also identified verification-key upgrades and database migrations needing manual attention as blockers to continuous branch synchronization. Purushotam raised automated handling as a possible way to permit rolling upgrades toward mainnet code, while Jose argued that breaking VK and database changes belonged in a new semantic-version branch. These were differing positions, not an adopted continuous-merge policy. On July 23, a backend-channel message said a documentation fix was still needed before its side could freeze releases/0.3 and deferred the protocol team's freeze decision; it did not confirm that the branch was frozen.",
+      "basis_evidence_ids": [
+        "ev_bdf7d8b7fe6aad6c3c7ab23f3d89d05e",
+        "ev_841484d5887836cb82c7106824c671dd"
+      ],
+      "grounded_object_ids": [
+        "obj_32f782efae9d272a78b36412091a989d"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_29ddbf3ebefdeee52a6d8fa6be1fd44c",
+      "entry_version_digest": "2d129b7ce1918472e7506f8b9dcb3563e2f4747f5ed454013f39039e302e533c",
+      "created_at": "2026-09-29 18:30:06.617998+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 845,
+      "dimension": "What release-branch and upgrade constraints did the July 2026 core sync report?",
+      "support_mode": "replace",
+      "lifecycle": "continuous",
+      "capability": null,
+      "contextual_object_ids": [
+        "obj_02b77d8d0ad2c813efcb5f6bcb12f79f"
+      ]
+    }
+  ]
+}

@@ -5,15 +5,13 @@ import pytest
 from psycopg import Connection
 
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, RunId, TenantId
+from fyralis.foundation import EvidenceId, FrozenClock, RunId, TenantId
 from fyralis.memory import MemoryLedger
 from fyralis.objects import ObjectRegistry
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
-    ObjectLocalStateEntryRecord,
-    ObjectLocalStateRecord,
     ObjectLocalStateRevisionSupportMode,
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
@@ -34,14 +32,12 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.object_states import (
     ObjectLocalStateSnapshot,
-    ObjectLocalStateTarget,
-    ObjectLocalStateWriteScope,
-    object_local_state_active_entry_set_digest,
-    render_object_local_state_entries,
 )
 from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
+from fyralis.semantic_loop.state_entry_routing import StateEntryRoutingObjectMetadata
 from fyralis.semantic_loop.runtime import (
     _ExecutionState,
+    _mentioned_state_seed_ids,
     _object_local_state_contexts,
     _object_state_target_handles,
     _required_state_review_entry_handles,
@@ -52,14 +48,85 @@ from tests.retrieval.conftest import (
     principal,
     register_object,
 )
+from tests.support.semantic_loop_runtime_state_entry_routing import _target
 
 
+def test_unbound_exact_candidate_exposes_prior_state_on_first_turn(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    viewer = principal(tenant)
+    ledger = register_object(object_registry, tenant, "Ledger", "routing-ledger")
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="routing-unbound-source",
+        item="status",
+        content="Ledger discussed the borrowing integration.",
+    )
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("routing-before-identity"),
+            trigger_evidence_id=trigger.evidence_id,
+            object_ids=(ledger.object_id,),
+        ),
+    )
+    target = _target(
+        object_id=ledger.object_id,
+        canonical_name="Ledger",
+        evidence_id=trigger.evidence_id,
+        ordinal=0,
+        instant=instant,
+        write_scope="direct",
+        synthesized=False,
+    )
+    state = _ExecutionState(
+        exposure=retrieval.expose(tenant, viewer, context),
+        context=context,
+        object_state_snapshot=ObjectLocalStateSnapshot(
+            access_scope_digest=context.snapshot.access_scope_digest,
+            targets=(target,),
+        ),
+    )
+    request = SemanticRunRequest(
+        tenant_id=tenant,
+        semantic_run_id=context.snapshot.scope_id,
+        principal=viewer,
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.OBJECT_STATE}),
+        context=context,
+        direct_state_object_ids=(ledger.object_id,),
+    )
+
+    assert state.exposure.evidence[0].bound_object_ids == ()
+    routed = _object_local_state_contexts(request, state)
+    assert [(item.entry, item.presentation) for owner in routed for item in owner.entries] == [
+        (target.current.active_entries[0].handle, "detailed")
+    ]
+    assert _mentioned_state_seed_ids(
+        "The ledger records changed.",
+        (ledger.object_id,),
+        {ledger.object_id: StateEntryRoutingObjectMetadata(
+            object_id=ledger.object_id, name="Ledger"
+        )},
+    ) == (ledger.object_id,)
+
+
+@pytest.mark.parametrize("all_relevant", [False, True])
 def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    all_relevant: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant)
@@ -77,9 +144,13 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         tenant,
         source="runtime-routing-signal",
         item="status",
-        content="Project 00 status changed.",
+        content=(
+            "Status changed for " + ", ".join(item.canonical_name for item in objects)
+            if all_relevant
+            else "Project 00 status changed."
+        ),
     )
-    bind_objects(object_registry, trigger, (objects[0],), viewer)
+    bind_objects(object_registry, trigger, objects if all_relevant else (objects[0],), viewer)
     context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -123,6 +194,9 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         mode=RunMode.ASSIMILATE,
         capabilities=frozenset({RunCapability.OBJECT_STATE}),
         context=context,
+        direct_state_object_ids=tuple(
+            item.object_id for item in (objects if all_relevant else objects[:1])
+        ),
         config=SemanticExecutionConfig(
             prompt_version=STATE_ONLY_PROMPT_VERSION,
             protocol_version=STATE_ONLY_PROTOCOL_VERSION,
@@ -134,24 +208,103 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     entries = tuple(entry for item in routed for entry in item.entries)
     detailed = tuple(entry for entry in entries if entry.presentation == "detailed")
     catalog = tuple(entry for entry in entries if entry.presentation == "catalog")
-    required = _required_state_review_entry_handles(routed)
-    expected_required = {entry.entry for entry in detailed if entry.formation_mode == "observed"}
+    required = _required_state_review_entry_handles(snapshot, routed, frozenset())
+    expected_required = set()  # No changed Evidence was supplied for mandatory review.
 
     assert routed == replayed
-    assert len(entries) == 2
-    assert len(detailed) == 2
+    assert len(entries) == (30 if all_relevant else 2)
+    assert len(detailed) == (30 if all_relevant else 2)
     assert catalog == ()
     assert targets[27].current is not None
     assert targets[28].current is not None
     assert targets[29].current is not None
     hard_required = {targets[27].current.active_entries[0].handle}
     assert hard_required <= {entry.entry for entry in detailed}
-    assert targets[28].current.active_entries[0].handle not in {entry.entry for entry in entries}
-    assert targets[29].current.active_entries[0].handle not in {entry.entry for entry in entries}
+    if not all_relevant:
+        visible_handles = {entry.entry for entry in entries}
+        assert targets[28].current.active_entries[0].handle not in visible_handles
+        assert targets[29].current.active_entries[0].handle not in visible_handles
     assert set(required) == expected_required
     assert not {entry.entry for entry in catalog} & set(required)
     assert {entry.entry for entry in catalog} <= {entry.entry for entry in entries}
     assert len(_object_state_target_handles(request, state)) == 30
+
+    # One hidden supporting source must not erase a trusted trigger link from review selection.
+    primary = targets[0]
+    raw_entry = primary.current.active_entries[0].model_copy(
+        update={
+            "basis_evidence_ids": (trigger.evidence_id, EvidenceId("unexposed-support")),
+        }
+    )
+    partial = snapshot.model_copy(
+        update={
+            "targets": (
+                primary.model_copy(
+                    update={
+                        "current": primary.current.model_copy(
+                            update={"active_entries": (raw_entry,)}
+                        )
+                    }
+                ),
+                *targets[1:],
+            )
+        }
+    )
+    partial_state = _ExecutionState(
+        exposure=state.exposure, context=context, object_state_snapshot=partial
+    )
+    partial_contexts = _object_local_state_contexts(request, partial_state)
+    displayed = next(e for o in partial_contexts for e in o.entries if e.entry == raw_entry.handle)
+    assert displayed.support_evidence_count == 2 and displayed.supporting_evidence_handles == ()
+    assert raw_entry.handle in _required_state_review_entry_handles(
+        partial, partial_contexts, frozenset((trigger.evidence_id,))
+    )
+
+    # A related owner can become direct when Search returns it. Its already issued
+    # entries must not disappear just because their text does not match the trigger.
+    from types import SimpleNamespace
+
+    search_request = request.model_copy(
+        update={
+            "prior_searches": (
+                SimpleNamespace(replay=SimpleNamespace(object_ids=(objects[28].object_id,))),
+            )
+        }
+    )
+    promoted = snapshot.model_copy(
+        update={
+            "targets": tuple(
+                target.model_copy(update={"write_scope": "direct"})
+                if target.object_id == objects[28].object_id
+                else target
+                for target in snapshot.targets
+            )
+        }
+    )
+    # Search hydration exposes the reached object's identity independently of the trigger.
+    from fyralis.foundation import HandleKind
+    from fyralis.retrieval import ExposedObject, make_run_handle
+
+    exposure = state.exposure.model_copy(
+        update={
+            "objects": (
+                *state.exposure.objects,
+                ExposedObject(
+                    handle=make_run_handle(
+                        tenant, context.snapshot, HandleKind.OBJECT, str(objects[28].object_id)
+                    ),
+                    object_id=objects[28].object_id,
+                ),
+            )
+        }
+    )
+    promoted_state = _ExecutionState(
+        exposure=exposure, context=context, object_state_snapshot=promoted
+    )
+    after_search = _object_local_state_contexts(search_request, promoted_state)
+    assert {entry.entry for entry in entries} <= {
+        entry.entry for owner in after_search for entry in owner.entries
+    }
 
     question_context = retrieval.bootstrap(
         tenant,
@@ -234,8 +387,13 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
             )
             assert len(entries) == 1
             assert entries[0].dimension == "approval"
-            keep = (
-                StateEntryKeep(entry=entries[0].entry, reason="Approval remains under review."),
+            keep = tuple(
+                StateEntryKeep(entry=entry, reason="Approval remains under review.")
+                for entry in (
+                    (entries[0].entry,)
+                    if action == "hidden_close_repair"
+                    else request.required_state_review_entry_handles
+                )
             )
             if action == "revise":
                 call = UpdateObjectStateCall(
@@ -352,7 +510,11 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
     outcome = loop.run(request)
     expected_calls = 3 if action == "hidden_close_repair" else 2
     assert len(requests) == expected_calls
-    assert "retrieved subset" in requests[-1].instructions
+    if action == "hidden_close_repair":
+        assert requests[-1].repair_scope is not None
+        assert "Repair only the invalid operations" in requests[-1].instructions
+    else:
+        assert "Missing entries are preserved" in requests[-1].instructions
     assert loop.run(request) == outcome.model_copy(update={"replayed": True})
     assert len(requests) == expected_calls
     current = store.load(tenant, viewer, context.snapshot, (project.object_id,)).targets[0].current
@@ -368,7 +530,9 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
             entry for entry in current.active_entries if entry.dimension == "approval"
         ).statement == ("Project Cedar approval is granted.")
     elif action == "hidden_close_repair":
-        assert outcome.disposition == SemanticDisposition.COMPLETED_NO_CHANGE, outcome
+        # The earlier accountable-repair contract forbids silently dropping the closure.
+        assert outcome.disposition == SemanticDisposition.UNRESOLVED_NO_WRITE, outcome
+        assert outcome.error_code == "repair_state_change_unresolved"
         assert current == prior
         assert requests[-1].repair_scope is not None
         assert requests[-1].repair_scope.issues[0].code == "object_state_entry_not_issued"
@@ -389,56 +553,3 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
             else "invalid_object_state_update"
         )
         assert any(expected in str(row[0]) for row in errors)
-
-
-def _target(
-    *,
-    object_id: ObjectId,
-    canonical_name: str,
-    evidence_id: EvidenceId,
-    ordinal: int,
-    instant: datetime,
-    write_scope: ObjectLocalStateWriteScope,
-    synthesized: bool,
-) -> ObjectLocalStateTarget:
-    entry_id = f"state-entry-{ordinal:02d}"
-    entry_version_id = f"state-entry-version-{ordinal:02d}"
-    entry = ObjectLocalStateEntryRecord(
-        handle=ObjectLocalStateEntryHandle(token=entry_id),
-        entry_id=entry_id,
-        entry_version=1,
-        entry_version_id=entry_version_id,
-        dimension="current status" if ordinal == 0 else f"office room {ordinal:02d}",
-        statement=(
-            f"Project {ordinal:02d} has an active status entry."
-            if ordinal == 0
-            else f"Project {ordinal:02d} occupies office room {ordinal:02d}."
-        ),
-        basis_evidence_ids=(evidence_id,),
-        grounded_object_ids=(object_id,),
-        formation_mode="synthesized" if synthesized else "observed",
-        basis_state_entry_version_ids=("basis-a", "basis-b") if synthesized else (),
-        learning_receipt_digest="2" * 64 if synthesized else None,
-        entry_version_digest="3" * 64,
-        created_at=instant,
-    )
-    return ObjectLocalStateTarget(
-        object_id=object_id,
-        object_version=1,
-        canonical_name=canonical_name,
-        aliases=(f"P{ordinal:02d}",),
-        write_scope=write_scope,
-        current=ObjectLocalStateRecord(
-            object_id=object_id,
-            object_version=1,
-            state_version=1,
-            state_contract_version=2,
-            summary=render_object_local_state_entries((entry,)),
-            supporting_evidence_ids=(evidence_id,),
-            active_entry_version_ids=(entry_version_id,),
-            active_entry_set_digest=object_local_state_active_entry_set_digest((entry_version_id,)),
-            active_entries=(entry,),
-            effect_digest="4" * 64,
-            created_at=instant,
-        ),
-    )

@@ -1,10 +1,10 @@
-from fyralis.evaluation.retrieval_forensics import (
+from fyralis.foundation import EvidenceId
+from fyralis_evaluation.retrieval_forensics import (
     RetrievalFailureClass,
     RetrievalForensicLabel,
     RetrievalForensicTrace,
     analyze_retrieval_forensics,
 )
-from fyralis.foundation import EvidenceId
 
 
 def _label(case_id: str, evidence_id: str = "evidence-1") -> RetrievalForensicLabel:

@@ -1,0 +1,11 @@
+{
+  "scripted_harness": "mechanical gates passed with phase-isolation assertions",
+  "pytest": "tests/app/test_capability_advisory.py: 1 passed",
+  "ruff_lint": "passed",
+  "ruff_format": "2 files already formatted",
+  "live_rerun_of_phase_separated_fixture": false,
+  "final_source_sha256": {
+    "scripts/qualify_capability_full_flow.py": "e219a1e8ef2a4745e72df92af996d79a3dcacb590389a2e144cfaaddf2f963f9",
+    "tests/app/test_capability_advisory.py": "822ff63fc92d330a6c994207cdb80f8243c1d10d0cddaa1d84c65f1a5b25d18d"
+  }
+}

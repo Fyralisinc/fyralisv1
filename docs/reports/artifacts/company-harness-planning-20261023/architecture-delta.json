@@ -1,0 +1,7 @@
+{
+  "basis": "all changed source files versus committed HEAD; preexisting rules retained",
+  "files": 24,
+  "before": 6,
+  "after": 6,
+  "new_violations": []
+}

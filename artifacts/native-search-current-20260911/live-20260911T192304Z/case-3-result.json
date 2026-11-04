@@ -1,0 +1,83 @@
+{
+  "case": "case-3",
+  "outcome": {
+    "tenant_id": "codex-mcp-search-preliminary",
+    "semantic_run_id": "case-3-154a6c50",
+    "mode": "assimilate",
+    "disposition": "completed_with_writes",
+    "semantic_calls": 1,
+    "searches": 1,
+    "repairs": 0,
+    "protocol_corrections": 0,
+    "semantic_repairs": 0,
+    "memory_commit": null,
+    "object_state_receipt": {
+      "updates": [
+        {
+          "object_id": "obj_456812f55ef1bfb974f96cb5b989a448",
+          "state_version": 1,
+          "effect_digest": "3a3366f25d8c157ebb478a2f814237ecb9b1e9855bccf02543249472891a7aca"
+        }
+      ],
+      "supports": []
+    },
+    "investigation_receipt": null,
+    "no_change": null,
+    "abstain": null,
+    "answer": null,
+    "answer_citations": [],
+    "answer_search_coverage": null,
+    "error_code": null,
+    "trigger_accounting": [
+      {
+        "evidence_id": "ev_c2bc954388e6afed0058deb80ccd2bc4",
+        "disposition": "contributed"
+      }
+    ],
+    "rejected_noncanonical_calls": [],
+    "replayed": false
+  },
+  "sessions": 1,
+  "replay": {
+    "replayed": true,
+    "unchanged": true,
+    "extra_sessions": 0,
+    "extra_events": 0
+  },
+  "new_state_versions": [
+    {
+      "tenant_id": "codex-mcp-search-preliminary",
+      "entry_id": "olste_4beb5d5805d03f4de5d62c0a799e8bd5",
+      "entry_version": 1,
+      "entry_version_id": "olstev_02ec04375ae9eabe107d7149c232b37b",
+      "object_id": "obj_456812f55ef1bfb974f96cb5b989a448",
+      "access_scope_digest": "275a64255c2dc5cbe4a48b326ebf71d6dcb57ba6bd0d9982a53628a4453662c6",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Qualified synthesis: Chain Project delivery requires Nimbus Service approval; Nimbus Service's governing approval register records production approval as granted, so this prerequisite is satisfied, without establishing Chain Project's overall delivery readiness.",
+      "basis_evidence_ids": [
+        "ev_c2bc954388e6afed0058deb80ccd2bc4",
+        "ev_3fe56c30f2f352cf8f663dd2980e0587",
+        "ev_f967dc157e108473684b4459b9bb2623"
+      ],
+      "grounded_object_ids": [
+        "obj_456812f55ef1bfb974f96cb5b989a448",
+        "obj_517ab78a83ecce29c611f7799cf2d1f7"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_2f8510ad879a98744ffa47fa33ff2a20",
+      "entry_version_digest": "4b0be03fa167b02dde5c317ad4e744246a2ee30b5831aedae4352bfa3b14cae6",
+      "created_at": "2026-09-12T01:08:05.002122+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 3,
+      "dimension": "What approval dependency governs Chain Project delivery, and is that dependency satisfied?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    }
+  ],
+  "new_investigations": []
+}

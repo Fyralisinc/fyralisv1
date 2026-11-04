@@ -1,0 +1,26 @@
+[
+  {
+    "id": "KQ1",
+    "batch": 1,
+    "compartments": [],
+    "question": "What do Alder Guide and Brook Onboarding teach or practice, and why? Distinguish instructional examples from actual incidents."
+  },
+  {
+    "id": "KQ2",
+    "batch": 2,
+    "compartments": [],
+    "question": "What do Delta Reviews and Flint Vendor currently believe, and what evidence supports or limits those beliefs?"
+  },
+  {
+    "id": "KQ3",
+    "batch": 3,
+    "compartments": [],
+    "question": "What did Indigo Audit know at the August 4 rejection, and what remains unresolved about the new request? What is the current approach decision for Ember Migration?"
+  },
+  {
+    "id": "KQ4",
+    "batch": 4,
+    "compartments": [],
+    "question": "Compare the three Linden Trial measurements, including the correction, and distinguish Harbor Access releases. What is Alder Guide teaching now?"
+  }
+]

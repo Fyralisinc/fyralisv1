@@ -1,0 +1,43 @@
+{
+  "version": "temporal-trajectories-v1",
+  "baseline_semantic_wording": "unchanged",
+  "protocols": [
+    "capability-calls-v25",
+    "capability-calls-v41"
+  ],
+  "model": "gpt-5.6-sol",
+  "reasoning": "medium",
+  "tracks": {
+    "clean": {
+      "policies": [
+        "old",
+        "revised"
+      ],
+      "normal_batches_per_policy": 8,
+      "members_per_batch": 20,
+      "native_corrections_per_policy": 1
+    },
+    "legacy": {
+      "policies": [
+        "old",
+        "revised"
+      ],
+      "starting_checkpoint": 6,
+      "new_normal_batches_per_policy": 2
+    },
+    "transfer": {
+      "status": "extension not yet materialized; no live calls",
+      "stages_per_policy": 4,
+      "meaningful_signals_per_stage": 12,
+      "distractors_per_stage": 8
+    }
+  },
+  "frozen_files": {
+    "docs/plans/fyralis-v1-temporal-trajectory-qualification-plan.md": "6cdf8fb6caa7c16059af6633aa299e8a8b905524fab33920832e24ee0c1a481a",
+    "docs/reports/temporal-trajectory-qualification-20260908.md": "bd07d71c45ba355cf9180ac926e653df31534d1634f143fee96b0995761b3884",
+    "benchmarks/changing_company_story_v2/manifest.json": "03687195f59d47954f02462ae723943fcdda2c326be0b45df1877bd6289d0c9d",
+    "benchmarks/changing_company_story_v2/expectations.json": "9b9a944a8ee562376155f7efcad68a2186a722783713199283e78450453e6139",
+    "benchmarks/persisted_scope_v1/transfer/scenarios.json": "cec62d7971cd8f7b79345f87b4eea9890ac60c9a9afaee178ceeff4a4696d329"
+  },
+  "runtime_digest": "da7d032f4e9e719d1d4d11f595f311821d9233a7c5c08b5ae965f6815cfef2b1"
+}

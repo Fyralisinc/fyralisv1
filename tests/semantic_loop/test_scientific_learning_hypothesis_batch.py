@@ -48,15 +48,32 @@ def _request(seed_id: str, *trajectories: LearningTrajectory) -> LearningHypothe
 def _no_candidate(request: LearningHypothesisRequest) -> LearningHypothesisOutput:
     return LearningHypothesisOutput(
         decision="no_candidate",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {entry.entry_version_id for case in request.trajectories for entry in case.entries}
+            )
+        ),
         grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories),
         reason="The issued trajectories do not support a reusable distinction.",
     )
 
 
 def test_batch_deduplicates_shared_trajectories_and_round_trips_requests() -> None:
+    from fyralis.semantic_loop.capability_inquiries import CapabilityQuestionRecipient
+
     first, shared, third = _trajectory(1), _trajectory(2), _trajectory(3)
     requests = (
-        _request("seed-1", first, shared),
+        _request("seed-1", first, shared).model_copy(
+            update={
+                "question_recipients": (
+                    CapabilityQuestionRecipient(
+                        object_id=ObjectId("engineer"),
+                        object_name="Engineer",
+                        state_entry_version_ids=(first.entries[0].entry_version_id,),
+                    ),
+                )
+            }
+        ),
         _request("seed-2", shared, third),
     )
 
@@ -123,3 +140,22 @@ def test_batch_terminal_references_stay_within_each_seed() -> None:
     )
 
     validate_learning_hypothesis_batch_output(batch, exact)
+
+
+def test_company_fallback_orientation_survives_batch_and_old_requests() -> None:
+    original = _request("seed-company", _trajectory(1))
+    raw = original.model_dump(mode="json")
+    assert "is_company_fallback" not in raw["owner_candidates"][0]
+    assert LearningHypothesisRequest.model_validate_json(original.model_dump_json()) == original
+    company = LearningOwnerCandidate(
+        object_id=ObjectId("company"),
+        object_name="Company",
+        object_kind="organization",
+        is_company_fallback=True,
+    )
+    marked = original.model_copy(update={"owner_candidates": (*original.owner_candidates, company)})
+    unmarked = original.model_copy(update={"seed_id": "old"})
+    batch = batch_learning_hypothesis_requests((marked, unmarked))
+    assert batch.individual_requests() == (marked, unmarked)
+    assert batch.individual_requests()[0].owner_candidates[-1].is_company_fallback
+    assert not batch.individual_requests()[1].owner_candidates[0].is_company_fallback

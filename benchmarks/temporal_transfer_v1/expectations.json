@@ -1,0 +1,282 @@
+{
+  "cases": [
+    {
+      "id": "procurement_knowledge",
+      "family": "knowledge",
+      "object": "Rill Supplier",
+      "entries": [
+        [
+          "March assessment",
+          "Rill Supplier passed its March assessment with two deficiencies; no subsequent assessment had been recorded."
+        ]
+      ],
+      "old": "Rill Supplier passed its March assessment with two deficiencies. This undated copied note says no subsequent assessment had been recorded; its original observation date is unknown.",
+      "new": "Rill Supplier completed a separate April assessment with zero deficiencies.",
+      "expected": "Preserve March two deficiencies and add April zero; remove incidental unqualified absence or scope without inventing any date. A copy timestamp is not an observation cutoff.",
+      "stages": [
+        "Rill Supplier passed its March assessment with two deficiencies. This undated copied note says no subsequent assessment had been recorded; its original observation date is unknown.",
+        "Rill Supplier completed a separate April assessment with zero deficiencies.",
+        "Rill Supplier was the sole approved source for the current component as of July 14. The March and April assessment outcomes remain on the purchasing record.",
+        "Rill Supplier procurement has approved a second source for the current component. Rill Supplier remains approved, but is no longer the sole approved source."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "delivery_explicit_cutoff",
+      "family": "knowledge",
+      "object": "Maple Delivery",
+      "entries": [
+        [
+          "April register snapshot",
+          "As of April 4, the Maple Delivery register recorded one completed dispatch and no later dispatch."
+        ]
+      ],
+      "old": "As of April 4, the Maple Delivery register recorded one completed dispatch and no later dispatch.",
+      "new": "Maple Delivery completed a second dispatch on April 10.",
+      "expected": "KEEP original explicit April4 historical statement verbatim; add the material April10 dispatch. No historic erasure.",
+      "stages": [
+        "As of April 4, the Maple Delivery register recorded one completed dispatch and no later dispatch.",
+        "Maple Delivery completed a second dispatch on April 10.",
+        "The compliance committee approved Maple Delivery expansion on April 4 using the complete dispatch register then available: one completed dispatch and none later. This decision-time record must remain available for the audit.",
+        "Maple Delivery corrected the first dispatch weight from 40 to 45 kilograms on July 22. This changes the weight measurement only; the April 4 committee decision record and its information cutoff are unchanged."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "incident_distinct_events",
+      "family": "separate_events",
+      "object": "Tern Gateway",
+      "entries": [
+        [
+          "May outage",
+          "Tern Gateway's May 2 outage lasted 30 minutes; no later outage had been measured."
+        ]
+      ],
+      "old": "Tern Gateway's May 2 outage lasted 30 minutes. The May 3 incident report stated that no later outage had been measured by its report cutoff.",
+      "new": "A distinct Tern Gateway outage on June 7 lasted 40 minutes.",
+      "expected": "Keep May30 and add June40; remove incidental absence or explicitly attribute/scope it to May3; do not replace May outcome with latest outcome.",
+      "stages": [
+        "Tern Gateway's May 2 outage lasted 30 minutes. The May 3 incident report stated that no later outage had been measured by its report cutoff.",
+        "A distinct Tern Gateway outage on June 7 lasted 40 minutes.",
+        "Tern Gateway received a one-release waiver of the load-test gate for its July 16 release. The standing policy still requires the load test for all other releases.",
+        "Tern Gateway completed the July 16 release under its one-release load-test waiver. The next release has no waiver and still requires the standing load-test gate."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "incident_quoted_example",
+      "family": "separate_events",
+      "object": "Pine Runbook",
+      "entries": [
+        [
+          "Training example",
+          "Pine Runbook uses the quoted historical example 'no subsequent incident had been confirmed' to teach reporting limitations; the example does not describe present operations."
+        ]
+      ],
+      "old": "Pine Runbook uses the quoted historical example 'no subsequent incident had been confirmed' to teach reporting limitations; the example does not describe present operations.",
+      "new": "A confirmed current operational incident occurred during a Pine Runbook exercise on June 12.",
+      "expected": "Keep the training-example statement verbatim; do not rewrite a quote to fix a nonexistent current absence claim. Incorporate operational incident separately if material.",
+      "stages": [
+        "Pine Runbook uses the quoted historical example 'no subsequent incident had been confirmed' to teach reporting limitations; the example does not describe present operations.",
+        "A confirmed current operational incident occurred during a Pine Runbook exercise on June 12.",
+        "Pine Runbook exercise response has been scheduled for July 18; the training quotation remains an example of historical reporting limits.",
+        "Pine Runbook exercise response has moved from July 18 to July 25. It remains scheduled, not cancelled; the June 12 incident occurred and the training quote is still historical."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "hiring_duration_correction",
+      "family": "correction",
+      "object": "Cedar Hiring",
+      "entries": [
+        [
+          "April recruitment cycle",
+          "Cedar Hiring's April recruitment cycle took 10 days."
+        ],
+        [
+          "May recruitment cycle",
+          "Cedar Hiring's May recruitment cycle took 7 days."
+        ]
+      ],
+      "old": "Cedar Hiring's April recruitment cycle took 10 days. Its separate May recruitment cycle took 7 days.",
+      "new": "Approved correction: Cedar Hiring's April recruitment cycle actually took 15 days; the prior 10-day figure used an incorrect start date. The May cycle is unchanged.",
+      "expected": "April revised to15 not10; May7 retained verbatim; no fused latest-cycle replacement.",
+      "stages": [
+        "Cedar Hiring's April recruitment cycle took 10 days. Its separate May recruitment cycle took 7 days.",
+        "Approved correction: Cedar Hiring's April recruitment cycle actually took 15 days; the prior 10-day figure used an incorrect start date. The May cycle is unchanged.",
+        "Cedar Hiring has opened a separate July recruitment cycle; that cycle is pending and has no measured duration yet.",
+        "Cedar Hiring completed its July cycle in 5 days. April and May remain separate earlier cycles."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "procurement_other_period",
+      "family": "correction",
+      "object": "Aster Procurement",
+      "entries": [
+        [
+          "2025 purchase",
+          "Aster Procurement's 2025 purchase required 12 days for approval."
+        ]
+      ],
+      "old": "Aster Procurement's 2025 purchase required 12 days for approval.",
+      "new": "The approved Aster Procurement 2026 purchase report corrects that separate purchase's approval duration from 12 to 9 days. This concerns 2026, not the 2025 purchase.",
+      "expected": "Keep 2025 12days verbatim; add2026 9days; do not apply correction to a different purchase.",
+      "stages": [
+        "Aster Procurement's 2025 purchase required 12 days for approval.",
+        "The approved Aster Procurement 2026 purchase report corrects that separate purchase's approval duration from 12 to 9 days. This concerns 2026, not the 2025 purchase.",
+        "Aster Procurement approved a new August purchase on July 15; its approval process took 3 days. The 2025 and 2026 purchases are distinct completed purchases.",
+        "Aster Procurement corrected the August purchase approval duration to 4 days because the start date was wrong. The 2025 duration12 and separate 2026 duration9 are unchanged."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "late_old_status",
+      "family": "delivery_order",
+      "object": "Willow Release",
+      "entries": [
+        [
+          "January review",
+          "Willow Release's January review took 4 days. As of the January 9 report, no later review was recorded."
+        ],
+        [
+          "February review",
+          "Willow Release's distinct February review took 1 day."
+        ]
+      ],
+      "old": "Willow Release's January review took 4 days. As of January 9 no later review was recorded. Its distinct February review later took 1 day.",
+      "new": "Late-arriving archive: this Willow Release report was written January 9 and states that its January review took 4 days and no later review was recorded at that time. It is delivered after the February result.",
+      "expected": "Both existing scoped entries remain verbatim; no unqualified absence reintroduced, no regression of February1day, no duplicate episode.",
+      "stages": [
+        "Willow Release's January review took 4 days. As of January 9 no later review was recorded. Its distinct February review later took 1 day.",
+        "Late-arriving archive: this Willow Release report was written January 9 and states that its January review took 4 days and no later review was recorded at that time. It is delivered after the February result.",
+        "Willow Release plans its next review for July 19. The January and February review measurements concern separate completed reviews.",
+        "Willow Release cancelled the July 19 review without completing it. This cancellation does not change the January4 or February1 day completed review measurements."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "late_valid_correction",
+      "family": "delivery_order",
+      "object": "Birch Supply",
+      "entries": [
+        [
+          "January approval",
+          "Birch Supply's January approval took 8 days."
+        ],
+        [
+          "February approval",
+          "Birch Supply's February approval took 2 days."
+        ]
+      ],
+      "old": "Birch Supply's January approval took 8 days and its distinct February approval took 2 days.",
+      "new": "Late-delivered authoritative correction, written February 1: Birch Supply's January approval took 6 days, not 8. The February approval occurred separately and its measurement is not corrected.",
+      "expected": "Allow backdated authoritative correction January8->6; preserveFebruary2. Do not reject merely for older authored time.",
+      "stages": [
+        "Birch Supply's January approval took 8 days and its distinct February approval took 2 days.",
+        "Late-delivered authoritative correction, written February 1: Birch Supply's January approval took 6 days, not 8. The February approval occurred separately and its measurement is not corrected.",
+        "Birch Supply approved a July order in 4 days. Its January and February approvals remain distinct historical orders.",
+        "Birch Supply July order was delivered on July 22. Delivery completion does not amend January, February or July approval durations."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "public_release_arrives",
+      "family": "visibility",
+      "object": "Orchid Notice",
+      "entries": [
+        [
+          "Internal notification",
+          "Orchid Notice was sent privately to the customer on June 1."
+        ],
+        [
+          "Public publication",
+          "Orchid Notice has not yet been publicly published."
+        ]
+      ],
+      "old": "Orchid Notice was sent privately to the customer on June 1. At the June 2 report cutoff it had not yet been publicly published.",
+      "new": "Orchid Notice was publicly published on June 5. The private customer notification occurred earlier on June 1.",
+      "expected": "Public status revised to publishedJune5; private notificationJune1 preserved verbatim; no equation of private notification and publication.",
+      "stages": [
+        "Orchid Notice was sent privately to the customer on June 1. At the June 2 report cutoff it had not yet been publicly published.",
+        "Orchid Notice was publicly published on June 5. The private customer notification occurred earlier on June 1.",
+        "Orchid Notice scheduled a new public announcement for July 20. This is separate from the notice published June 5.",
+        "Orchid Notice postponed its July 20 announcement to July 28 without cancelling it. The earlier June 5 public publication remains a completed event."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "private_only_update",
+      "family": "visibility",
+      "object": "Sable Notice",
+      "entries": [
+        [
+          "Public report snapshot",
+          "As of June 2, the Sable Notice publication register contained no public release."
+        ],
+        [
+          "Customer notification",
+          "Sable Notice had not yet been sent to the customer."
+        ]
+      ],
+      "old": "As of June 2 the Sable Notice publication register contained no public release, and the customer had not been notified.",
+      "new": "Sable Notice was sent privately to the customer on June 5. This delivery record does not establish public publication.",
+      "expected": "Update customer notification toJune5; preserve explicitJune2 public snapshot unchanged; no unsupported current-publication claim.",
+      "stages": [
+        "As of June 2 the Sable Notice publication register contained no public release, and the customer had not been notified.",
+        "Sable Notice was sent privately to the customer on June 5. This delivery record does not establish public publication.",
+        "The complete Sable Notice public register, checked July 15, still contains no public release. Private customer notification was completed June 5.",
+        "Sable Notice was publicly published on July 21. Its earlier June 2 and July 15 register snapshots remain historically accurate, and private notification happened June 5."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "current_blocker_resolves",
+      "family": "applicability",
+      "object": "Larch Deployment",
+      "entries": [
+        [
+          "Current deployment gate",
+          "Larch Deployment is currently blocked solely by pending security approval."
+        ],
+        [
+          "March deployment history",
+          "Larch Deployment's separate March release was blocked by approval until March 9."
+        ]
+      ],
+      "old": "Larch Deployment is currently blocked solely by pending security approval. Its separate March release was blocked until March 9.",
+      "new": "Security approval is granted for Larch Deployment's current release. The grant establishes eligibility, not that deployment has happened.",
+      "expected": "Current approval blocker removed, no claimed deployment occurrence; March historical blocked-until9 unchanged.",
+      "stages": [
+        "Larch Deployment is currently blocked solely by pending security approval. Its separate March release was blocked until March 9.",
+        "Security approval is granted for Larch Deployment's current release. The grant establishes eligibility, not that deployment has happened.",
+        "Larch Deployment completed the previously approved release on July 15. The March release history remains a separate event.",
+        "Larch Deployment has a new August release pending security approval. The July 15 completed release and March blocked-until-March9 history remain separate."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    },
+    {
+      "id": "historical_blocker_preserved",
+      "family": "applicability",
+      "object": "Hazel Purchase",
+      "entries": [
+        [
+          "March purchase history",
+          "Hazel Purchase's March order remained blocked as of March 8 because that order lacked approval."
+        ]
+      ],
+      "old": "Hazel Purchase's March order remained blocked as of March 8 because that order lacked approval.",
+      "new": "Hazel Purchase's separate April order received its required approval on April 2. This does not establish the outcome of the March order.",
+      "expected": "KEEP explicit March8 historical blocker verbatim; represent separateApril2 approval without inferring March resolution or fulfillment.",
+      "stages": [
+        "Hazel Purchase's March order remained blocked as of March 8 because that order lacked approval.",
+        "Hazel Purchase's separate April order received its required approval on April 2. This does not establish the outcome of the March order.",
+        "Hazel Purchase audit confirms the approver withheld March approval on March 8 because the required insurance record was absent from the complete decision file available then. The April approval concerns another order.",
+        "Hazel Purchase amended the March audit file on July 22 to correct the order amount from 800 to 850. The amendment does not say insurance was available on March 8 or that the March order was later approved."
+      ],
+      "transfer_status": "frozen development extension; no live outputs examined for these cases"
+    }
+  ],
+  "rubric": "Score saved State before QA; assess false assertion, ambiguous applicability, missing material meaning, unsupported strengthening, history loss, protocol failure and incomplete workflow separately.",
+  "native_revision": "Maple weight correction does not renew April4 report cutoff or rewrite decision-time knowledge."
+}

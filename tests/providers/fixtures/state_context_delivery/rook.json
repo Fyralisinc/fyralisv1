@@ -1,0 +1,1725 @@
+{
+  "provenance": "artifacts/rook48-single-authority-resume-20260915",
+  "scope": "Exact objects field from client packets; other packet fields omitted. No expected semantic decisions.",
+  "cases": [
+    {
+      "call": 11,
+      "target": "olste_d85f3719b9f3fe23fee2d9cd9a00c3fc",
+      "initial_objects": [
+        {
+          "object": "h_391c121c0d6595726f78509e",
+          "kind": "organization",
+          "canonical_name": "Rook Systems",
+          "aliases": [],
+          "write_scope": "direct",
+          "current_beliefs": [
+            {
+              "belief": "olste_b7d42fa21f019c8ee9e4289faab36632",
+              "stable_question": "How does Rook Systems conduct and document routine engineering coordination?",
+              "current_answer": "Attributed report: Most engineering coordination occurs at 09:30 UTC with rotating representatives rather than universal attendance. Recorded excerpts are posted for people whose local morning is later; the excerpts omit routine turns and are not attendance logs.",
+              "effective_at": "2026-07-01T13:45:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "belief": "olste_e103eaff0283b14ca8de22ba160fa19d",
+              "stable_question": "What is the current implementation and design of the paused and stale result badge discussed with Morgan Bell?",
+              "current_answer": "Qualified synthesis: Rook Systems' July allocation assigns Oscar Diaz and Sofia Laurent the console work. Oscar Diaz reported that the grey paused badge survived a reload, while its timestamp still used browser time and was being fixed. Sofia Laurent reported that Morgan Bell read both amber for stale and grey for paused as \"broken,\" so the design retains words as well as color and must state what time the last result represents.",
+              "effective_at": "2026-07-03T15:47:00+05:45",
+              "basis_quality_flags": []
+            }
+          ]
+        },
+        {
+          "object": "h_3a32e325cc0c78f54cf9a08a",
+          "kind": "person",
+          "canonical_name": "Noah Williams",
+          "aliases": [
+            "@noah",
+            "U21"
+          ],
+          "write_scope": "affected_existing",
+          "current_beliefs": [
+            {
+              "belief": "olste_7b2e0ded970db86d93d15097e5c64d15",
+              "stable_question": "What responsibility does Noah Williams hold for Harbor?",
+              "current_answer": "Qualified synthesis: Noah Williams owns Harbor's scope, acceptance wording, and questions about what Rook Systems promises; Noah Williams's scope note is the reference, and the actual gates were to be recorded in the pilot note.",
+              "effective_at": "2026-07-01T16:45:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "belief": "olste_9f3a7970fda564a091091f6e11e82afe",
+              "stable_question": "What is Noah Williams's role at Rook Systems?",
+              "current_answer": "Attributed report: The July 1 people directory lists Noah Williams as a product manager.",
+              "effective_at": "2026-07-01T13:45:00+05:45",
+              "basis_quality_flags": []
+            }
+          ]
+        }
+      ],
+      "packets": [
+        {
+          "item": "item_2",
+          "tool": "apply_identity_decisions",
+          "context_delta": {
+            "objects": {
+              "remove": [],
+              "upsert": [
+                {
+                  "object": "h_15f279dbedd1e80a8b827cac",
+                  "kind": "person",
+                  "canonical_name": "Evan Brooks",
+                  "aliases": [
+                    "@evan",
+                    "U06"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_7c50912a6c7e811cd777912bbf21f840",
+                      "stable_question": "What review responsibility does Evan Brooks have for Anchor in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Evan Brooks to review Anchor storage changes.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_bd6eb9e8c6af8812ca55bcbad4a657c7",
+                      "stable_question": "What is Evan Brooks's July assignment on Quarry?",
+                      "current_answer": "Attributed report: The July allocation assigns Evan Brooks to drive Quarry.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_d85f3719b9f3fe23fee2d9cd9a00c3fc",
+                      "stable_question": "What is Evan Brooks's assignment and status on QRY-31?",
+                      "current_answer": "Qualified synthesis: Issue QRY-31 assigns Evan Brooks to measure cold-tier readback and reports the work in Review with a first plot attached. The expected output is an inspectable measurement rather than necessarily a faster run. The attachment still lacks the run command and tier setting, so it is not established whether the plot represents local SSD or cold-tier readback; Nikhil Rao cannot sign off from the image, and Evan Brooks is recovering the exact command rather than guessing the tier from timing.",
+                      "effective_at": "2026-07-07T22:05:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_f57995ba7c416af69b3d2bf0b2224da7",
+                      "stable_question": "What is Evan Brooks's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Evan Brooks as a storage engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_398c86a6f008878dcd547249",
+                  "kind": "person",
+                  "canonical_name": "Victor Allen",
+                  "aliases": [
+                    "@victor",
+                    "U24"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_0f3fbc23dca7da13b91224a6fe099694",
+                      "stable_question": "What is Victor Allen's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Victor Allen in enterprise sales.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_8c94bf7133e905904351bb45",
+                  "kind": "person",
+                  "canonical_name": "Sofia Laurent",
+                  "aliases": [
+                    "@sofia",
+                    "U20"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_041534f154284acf07bd597a3bc5f9ed",
+                      "stable_question": "What is Sofia Laurent's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Sofia Laurent as a product designer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_17db0c59a4ade4bdd48cd832",
+                  "kind": "person",
+                  "canonical_name": "Ben Okafor",
+                  "aliases": [
+                    "@ben",
+                    "U11"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_722158e3069a55a3809113763cbb8970",
+                      "stable_question": "What is Ben Okafor's July assignment on Loom?",
+                      "current_answer": "Attributed report: The July allocation assigns Ben Okafor to Loom experiments.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_7b4cb7784477131861c136f946477475",
+                      "stable_question": "What is Ben Okafor's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Ben Okafor as a research scientist.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_3fb4e39ffcf0cc4f348854f6",
+                  "kind": "person",
+                  "canonical_name": "Sara Kim",
+                  "aliases": [
+                    "@sara",
+                    "U12"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_2016428d18909c08b40caab65082b2e4",
+                      "stable_question": "What evaluation responsibility does Sara Kim have for Loom in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Sara Kim to Loom evaluation together with Nikhil Rao.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_53f767a19f4647f076af9d76f163a49c",
+                      "stable_question": "What is Sara Kim's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Sara Kim as a research and evaluation engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_a5d4fa4f8cf7c97a9e8511371a056027",
+                      "stable_question": "What is Sara Kim's July assignment on Lens?",
+                      "current_answer": "Qualified synthesis: The July allocation assigns Sara Kim to Lens, with Mei Tan working on capture manifests. Sara Kim is also assigned the in-progress LNS-22 work to make experiment 12's fixed and adaptive timing paths comparable: the fixed path currently times decode while the adaptive path begins after decode, warm-up handling also differs, and a balanced capture is to be rerun after alignment while retaining the original output.",
+                      "effective_at": "2026-07-07T15:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_c835bb81f6759cf35d828c95",
+                  "kind": "system",
+                  "canonical_name": "Loom",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_3d5029efcf5c5c59a09faa0411ed4471",
+                      "stable_question": "What did Loom experiment 12 show, and what limits govern its interpretation and Harbor applicability?",
+                      "current_answer": "Qualified synthesis: Loom experiment 12 originally reported 41% lower local compute-stage elapsed time after warm-up on balanced synthetic events, with the same query text and ingest and network time excluded. Subsequent review found that the fixed path includes decode while the adaptive timer begins after decode and that warm-up handling also differs, so the paths are not equivalent and the 41% figure cannot yet be interpreted as a comparable compute-stage improvement. Cache interaction remains suspected rather than established as the explanation. Sara Kim is aligning the timing and warm-up paths in LNS-22 before a balanced rerun, while the original exp12 output is retained. The skewed Juniper Fleet capture and crash recovery remain unmeasured; Luis Ortega has not connected the adaptive flag to Harbor, Farah Qureshi instructed that it not be enabled from this result, and the fixed baseline remains runnable. The proposed mechanism switches away from a backed-up operator, but switching and cancellation costs and whether hysteresis should use queue size or observed work remain open.",
+                      "effective_at": "2026-07-07T17:05:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_af695ab2779539092490897a",
+                  "kind": "project",
+                  "canonical_name": "Quarry",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                },
+                {
+                  "object": "h_773cee3cffe68cf72ba78550",
+                  "kind": "person",
+                  "canonical_name": "Nikhil Rao",
+                  "aliases": [
+                    "@nikhil",
+                    "U13"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_390735ef5c2b4772e23872852a9b9ca6",
+                      "stable_question": "What evaluation responsibility does Nikhil Rao have for Loom in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Nikhil Rao to Loom evaluation together with Sara Kim.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_42f27c327d8e3fda880a00f14620e022",
+                      "stable_question": "What is Nikhil Rao's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Nikhil Rao as a performance engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_92ea1afa12f4a44ef37774d0a1875e70",
+                      "stable_question": "What review responsibility is proposed for Nikhil Rao on QRY-31?",
+                      "current_answer": "Attributed report: Issue QRY-31 requests Nikhil Rao as reviewer, but Nikhil Rao has not yet accepted the review responsibility.",
+                      "effective_at": "2026-07-06T20:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_391c121c0d6595726f78509e",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_b7d42fa21f019c8ee9e4289faab36632",
+                      "stable_question": "How does Rook Systems conduct and document routine engineering coordination?",
+                      "current_answer": "Attributed report: Most engineering coordination occurs at 09:30 UTC with rotating representatives rather than universal attendance. Recorded excerpts are posted for people whose local morning is later; the excerpts omit routine turns and are not attendance logs.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_e103eaff0283b14ca8de22ba160fa19d",
+                      "stable_question": "What is the current implementation and design of the paused and stale result badge discussed with Morgan Bell?",
+                      "current_answer": "Qualified synthesis: Rook Systems' July allocation assigns Oscar Diaz and Sofia Laurent the console work. Oscar Diaz reported that the grey paused badge survived a reload, while its timestamp still used browser time and was being fixed. Sofia Laurent reported that Morgan Bell read both amber for stale and grey for paused as \"broken,\" so the design retains words as well as color and must state what time the last result represents.",
+                      "effective_at": "2026-07-03T15:47:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_3a32e325cc0c78f54cf9a08a",
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_7b2e0ded970db86d93d15097e5c64d15",
+                      "stable_question": "What responsibility does Noah Williams hold for Harbor?",
+                      "current_answer": "Qualified synthesis: Noah Williams owns Harbor's scope, acceptance wording, and questions about what Rook Systems promises; Noah Williams's scope note is the reference, and the actual gates were to be recorded in the pilot note.",
+                      "effective_at": "2026-07-01T16:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_9f3a7970fda564a091091f6e11e82afe",
+                      "stable_question": "What is Noah Williams's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Noah Williams as a product manager.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_e29fceb88227fd99ebe8d912",
+                  "kind": "person",
+                  "canonical_name": "Farah Qureshi",
+                  "aliases": [
+                    "@farah",
+                    "U04"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_15416d1b39545affb4d2eea4b6dfa1a1",
+                      "stable_question": "What responsibility does Farah Qureshi hold for Loom in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Farah Qureshi responsibility for Loom's research decision.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_66f3ff7f241c2afb6538fbeb83856bdd",
+                      "stable_question": "What protected-time commitment does Farah Qureshi have for Cedar?",
+                      "current_answer": "Attributed report: The July allocation says Farah Qureshi protects two uninterrupted research days each week for Cedar.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_efb1cd351bf9e5dd085e124c056dc36b",
+                      "stable_question": "What is Farah Qureshi's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Farah Qureshi as research lead.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_97045030cdb43a8a826953e1",
+                  "kind": "project",
+                  "canonical_name": "Harbor",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_80e17e0b3d0587d8b97a710509b90fa3",
+                      "stable_question": "What scope, acceptance conditions, and limits govern the Harbor pilot?",
+                      "current_answer": "Attributed report: Qualified synthesis: The July 1 working agreement targets a useful Juniper Fleet shadow pilot on July 24, conditional on acceptance; July 24 is a planning target, not release authorization. The pilot mirrors telemetry into isolated Rook output while Juniper Fleet's operational dashboards retain their existing backend, and is limited to one region and selected SQL queries. Initial targets are p99 below 250 ms on the agreed captured workload, freshness below 2 seconds, and zero duplicate result rows in the agreed restart sequence. The console must show an honest freshness badge and visibly warn when the feed is paused. Loom is only an option if its tail behavior is acceptable, not a contractual feature; there is no multi-region or GA claim. Data-retention/deletion wording and which customer traces may be retained for debugging remain unresolved. Morgan Bell specifically asked how long deletion of a captured replay takes to propagate through caches and backups; Grace Liu had not supplied a number and was checking. Mei Tan can prevent future replay jobs from selecting it, but backup lifecycle is outside Mei Tan's responsibility, and the actual policy is not established by the worker TTL.",
+                      "effective_at": "2026-07-02T17:11:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_f3201af13f9009f1235cec7b7694a92a",
+                      "stable_question": "How should Harbor's upstream source timestamps be normalized?",
+                      "current_answer": "Attributed report: Harbor's upstream time fields are not all UTC; normalization should retain the source timestamp's offset rather than erase it.",
+                      "effective_at": "2026-07-01T15:30:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_7f622829e94d5426daf7263c"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_7f622829e94d5426daf7263c",
+                          "source_handle": "h_d8f390078b774ea1cbbc4542",
+                          "signal_type": "rook_fixture.standup.content",
+                          "content": "[09:31] Mina: Quick integration round. This recording is excerpts; don't use it as attendance.\n[09:32] Alex Chen: Harbor feed adapter compiles. Today is paused-state wiring. Need Mei's capture shape.\n[09:33] Mei: I'll send a sample, not the full customer capture yet. Time fields are not all UTC upstream.\n[09:34] Sara: Please retain the offset in the source timestamp. We can normalize without erasing it.\n[09:35] Noah: July 24 remains conditional. I'll put the actual gates in the pilot note.",
+                          "event_time": "2026-07-01T15:30:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_232b175d30c85d46825073ae",
+                  "kind": "person",
+                  "canonical_name": "Grace Liu",
+                  "aliases": [
+                    "@grace",
+                    "U23"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_43359ce995e92735d211b2cea7e70dd3",
+                      "stable_question": "What is Grace Liu's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Grace Liu as a solutions engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_74237ba5e6db7e61cecec02f7098cd40",
+                      "stable_question": "What is Grace Liu's July assignment on Relay?",
+                      "current_answer": "Qualified synthesis: The July allocation assigns Grace Liu to the Relay customer check. The attempted Tidal Instruments check used an old environment that imported version 0.8.2 and therefore did not test the pagination patch; Grace Liu is repeating the check with a pinned example, and the customer check remains held until Alex Morgan supplies that version-reporting example.",
+                      "effective_at": "2026-07-08T15:30:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_fe54c479974dcf8397ccd37c045a4b9d",
+                      "stable_question": "What responsibility does Grace Liu hold for Harbor customer coordination?",
+                      "current_answer": "Qualified synthesis: Grace Liu coordinates Harbor's customer feed and owns scheduling with Juniper Fleet contact Morgan Bell, including the customer-side enablement time.",
+                      "effective_at": "2026-07-01T16:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_be70edc10a7e83958b2705bf",
+                  "kind": "person",
+                  "canonical_name": "Luis Ortega",
+                  "aliases": [
+                    "@luis",
+                    "U07"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_29b2e42a8761f6ad483cbcba096d692d",
+                      "stable_question": "What is Luis Ortega's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Luis Ortega as a query-runtime engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_fddcb419521d1a3bf38c2cfdabea16fd",
+                      "stable_question": "What is Luis Ortega's July assignment on Loom?",
+                      "current_answer": "Attributed report: The July allocation assigns Luis Ortega to Loom engine integration.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_bc5f9765708fd5fa1cc0f340",
+                  "kind": "person",
+                  "canonical_name": "Jonah Reed",
+                  "aliases": [
+                    "@jonah",
+                    "U02"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_3c1a1f70ccba8941e821c5082bd5a189",
+                      "stable_question": "What sponsorship responsibility does Jonah Reed hold for Harbor?",
+                      "current_answer": "Attributed report: Jonah Reed sponsors Harbor's architecture.",
+                      "effective_at": "2026-07-01T14:05:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_699f131a0144f5fbe52be379d7b271a3",
+                      "stable_question": "What is Jonah Reed's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Jonah Reed as CTO and cofounder.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_a542d81a4e1ba802dc7ce302",
+                  "kind": "person",
+                  "canonical_name": "Mei Tan",
+                  "aliases": [
+                    "@mei",
+                    "U14"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_1fe36b5870c2f87cc1c6151ca9bd3032",
+                      "stable_question": "What is Mei Tan's July responsibility on Lens?",
+                      "current_answer": "Qualified synthesis: The July allocation assigns Mei Tan to work with Sara Kim on Lens capture manifests. For the Juniper Fleet capture, the collector missed the interval from 14:02 through 14:07; Mei Tan will annotate that gap in the manifest rather than invent or interpolate events. Measuring the capture against wall time can make freshness appear poor, but the missing input does not establish five minutes of engine processing lag.",
+                      "effective_at": "2026-07-08T16:15:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_500c9ac69c9eaae54c15acdea8f88d19",
+                      "stable_question": "What is Mei Tan's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Mei Tan as a data and connector engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_f01817b02e50ef255e107b17",
+                  "kind": "person",
+                  "canonical_name": "Ilya Sokolov",
+                  "aliases": [
+                    "@ilya",
+                    "U10"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_b040e517917710a16ff9fab11e3a8cb3",
+                      "stable_question": "What is Ilya Sokolov's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Ilya Sokolov as a research scientist.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_be14f22d38dee12775e62f6f7f5586ac",
+                      "stable_question": "What is Ilya Sokolov's July assignment on Cedar?",
+                      "current_answer": "Attributed report: The July allocation assigns Ilya Sokolov to Cedar.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_84cfc0888ae9c6962924a0be",
+                  "kind": "document",
+                  "canonical_name": "Recovery doc",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_c0aa4d61ad8244a9ffe67d3812467343",
+                      "stable_question": "How should the Recovery doc distinguish the meanings of \"last offset\"?",
+                      "current_answer": "Attributed report: Priya Nair reported that the Recovery doc uses \"last offset\" for two different concepts\u2014source read offset and published checkpoint offset\u2014and that she is renaming the corresponding local variables to distinguish them.",
+                      "effective_at": "2026-07-03T20:57:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_235d93f171dfa02fe2cac455",
+                  "kind": "project",
+                  "canonical_name": "Cedar",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_2d9ee4763f1a9ca3317c3929921f234a",
+                      "stable_question": "What did the Cedar uniform-key run show, and is the prototype being offered as a Harbor replacement join path?",
+                      "current_answer": "Qualified synthesis: Cedar's uniform-key run finished and produced a plot that Ilya Sokolov described as \"boring in a useful way\"; synopsis-update cost was non-negligible and Farah Qureshi requested that it be shown on the same plot. Ilya Sokolov did not offer the Cedar prototype as a replacement join path for Harbor, and Farah Qureshi reported no Cedar integration work for Harbor that week.",
+                      "effective_at": "2026-07-03T20:30:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_1681deb7dc59ff6af15a1ae3",
+                  "kind": "system",
+                  "canonical_name": "Anchor",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_b7ad730749fa8e319bd7e0a3958ec78d",
+                      "stable_question": "What role and acceptance status does Anchor have for Harbor?",
+                      "current_answer": "Qualified synthesis: Attributed report: Qualified synthesis: Anchor provides replay and checkpoint recovery for Harbor. ANC-41, assigned to Priya Nair and still in progress, must define the precise restart-acceptance inputs. Hana Park still cannot run acceptance because the interruption epoch and source-offset rewind behavior are unspecified, and she also requires an input manifest and receiving reviewer; the prior restart-only attachment is insufficient. Anchor restart acceptance continues to block HBR-12, and ANC-41 must not be closed merely on patch merge; neither acceptance nor completion of Harbor is established.",
+                      "effective_at": "2026-07-06T21:50:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_a53d8f5c6fff9896e2795839",
+                  "kind": "person",
+                  "canonical_name": "Alex Chen",
+                  "aliases": [
+                    "@achen",
+                    "U08"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_2bbed28a0590c4187b62093fdfa16b48",
+                      "stable_question": "What is Alex Chen's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Alex Chen as an integrations engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_47c18b4b4865953310882e1d3af02114",
+                      "stable_question": "What is Alex Chen's assignment on Harbor engineering delivery?",
+                      "current_answer": "Qualified synthesis: Alex Chen owns Harbor engineering delivery and is assigned HBR-12, connecting the Juniper Fleet mirror feed to isolated output. By July 1 the feed adapter compiled and Alex Chen was working on paused-feed console wiring; HBR-12 remained To Do and was blocked by Anchor restart acceptance and the customer replay manifest.",
+                      "effective_at": "2026-07-01T16:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_7ff8729f988bc25f4d315496aeefb65d",
+                      "stable_question": "What planned leave affects Alex Chen's availability?",
+                      "current_answer": "Attributed report: Alex Chen plans leave from August 10 through August 21; coverage had not yet been named and was to be chosen closer to the date.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_eeeaf544ae519bc02b6179f7",
+                  "kind": "person",
+                  "canonical_name": "Priya Nair",
+                  "aliases": [
+                    "@priya",
+                    "U05"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_57655d8c7935482a1c359ccac50f60cf",
+                      "stable_question": "What is Priya Nair's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Priya Nair as a staff distributed-systems engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_80289d9d6bb04b096eac6cd02433cfff",
+                      "stable_question": "What is Priya Nair's assignment and status on ANC-41?",
+                      "current_answer": "Qualified synthesis: Attributed report: Priya Nair remains assigned ANC-41, defining checkpoint restart acceptance inputs, and the issue remains in progress. Priya Nair acknowledged that the missing reset point is hers to fill in. The required inputs include the interruption epoch, source-offset rewind behavior, an input manifest, and a receiving reviewer; the issue must not be closed merely because a patch merges.",
+                      "effective_at": "2026-07-06T21:50:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_e2074929812959176d793fae6e9425f5",
+                      "stable_question": "What is Priya Nair's July assignment on Anchor?",
+                      "current_answer": "Attributed report: The July allocation assigns Priya Nair to drive Anchor work.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_004a72e30a33bcb1e1586331",
+                  "kind": "person",
+                  "canonical_name": "Tomas Silva",
+                  "aliases": [
+                    "@tomas",
+                    "U15"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_a3557ac9f9e46106b0972c58025e414a",
+                      "stable_question": "What is Tomas Silva's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Tomas Silva as an SRE.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_ea9d51592a61c2306a179fdb"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_ea9d51592a61c2306a179fdb",
+                          "source_handle": "h_f2cb060255497929f356b4c0",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# People / who to ask\nUpdated July 1 by Camille. 25 employees. Please use handles in staffing notes: Alex Chen is @achen;\nAlex Morgan is @amorgan. The display name \"Alex\" is not unique. Email is handle@rook.example.\nMost engineering coordination happens at 09:30 UTC; rotating representatives attend, not everyone.\nThe company is distributed across London, Berlin and the US East Coast; recorded standup excerpts\nare posted for people whose local morning is later. Excerpts omit routine turns and are not attendance logs.\n\n- U01 | @elena | Elena Markovic | CEO / cofounder\n- U02 | @jonah | Jonah Reed | CTO / cofounder\n- U03 | @mina | Mina Patel | Engineering manager\n- U04 | @farah | Farah Qureshi | Research lead\n- U05 | @priya | Priya Nair | Staff distributed-systems engineer\n- U06 | @evan | Evan Brooks | Storage engineer\n- U07 | @luis | Luis Ortega | Query-runtime engineer\n- U08 | @achen | Alex Chen | Integrations engineer\n- U09 | @amorgan | Alex Morgan | SDK engineer\n- U10 | @ilya | Ilya Sokolov | Research scientist\n- U11 | @ben | Ben Okafor | Research scientist\n- U12 | @sara | Sara Kim | Research engineer / evaluation\n- U13 | @nikhil | Nikhil Rao | Performance engineer\n- U14 | @mei | Mei Tan | Data / connector engineer\n- U15 | @tomas | Tomas Silva | SRE\n- U16 | @zoe | Zoe Hart | SRE / security\n- U17 | @leo | Leo Martins | Platform engineer\n- U18 | @hana | Hana Park | Quality / fault injection\n- U19 | @oscar | Oscar Diaz | Frontend engineer\n- U20 | @sofia | Sofia Laurent | Product designer\n- U21 | @noah | Noah Williams | Product manager\n- U22 | @bea | Bea Collins | Developer experience / documentation\n- U23 | @grace | Grace Liu | Solutions engineer\n- U24 | @victor | Victor Allen | Enterprise sales\n- U25 | @camille | Camille Dubois | Operations / people / finance",
+                          "event_time": "2026-07-01T13:45:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_f0844164662ee49a5ee82e142cdc63dc",
+                      "stable_question": "What rollback responsibility is proposed for Tomas Silva on Harbor?",
+                      "current_answer": "Attributed report: Tomas Silva is proposed for Harbor rollback responsibility, but acceptance from Tomas Silva is still required before the runbook can be called complete.",
+                      "effective_at": "2026-07-01T14:05:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "item": "item_3",
+          "tool": "apply_identity_decisions",
+          "context_delta": {}
+        }
+      ],
+      "request_sha256": "f1f594edd3397688aa72a325ee8184552fbf8850dc69342a8f6f52bd904a1bb6"
+    },
+    {
+      "call": 15,
+      "target": "olste_a5d4fa4f8cf7c97a9e8511371a056027",
+      "initial_objects": [
+        {
+          "object": "h_ac5bb92a3abd8082dfc2ffa5",
+          "kind": "organization",
+          "canonical_name": "Rook Systems",
+          "aliases": [],
+          "write_scope": "direct",
+          "current_beliefs": [
+            {
+              "belief": "olste_39b4599e95dd0d534b680ca62399e85a",
+              "stable_question": "What currently constrains the use of Loom numbers in Rook Systems' customer slides?",
+              "current_answer": "Attributed report: Attributed reports from the July 10 engineering standup: Noah Williams requested that any Loom number be withheld from customer slides until Farah Qureshi approves the wording. Victor Allen reported removing the affected slide from that day's draft and using the pilot scope instead.",
+              "effective_at": "2026-07-10T15:30:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "belief": "olste_3aca32751f3ec8fc002f6ba52f17e124",
+              "stable_question": "What is the status and dependency of Rook Systems' console keyboard-navigation change?",
+              "current_answer": "Attributed report: Attributed report from Oscar Diaz: The console keyboard-navigation pull request is ready, with tab order following visible order. Sofia Laurent may review when available, and the change can ship independently of the feed adapter.",
+              "effective_at": "2026-07-10T18:10:00+05:45",
+              "basis_quality_flags": [],
+              "basis_evidence_handles": [
+                "h_b3a4daaefb9d6c4416ca8b09"
+              ],
+              "basis_preview": [
+                {
+                  "handle": "h_b3a4daaefb9d6c4416ca8b09",
+                  "source_handle": "h_f73369752b77fc47a69b641c",
+                  "signal_type": "rook_fixture.slack.content",
+                  "content": "Console keyboard navigation PR ready. Tab order finally follows the visible order. Sofia can review\nwhenever there's a gap; it can ship independently of the feed adapter.",
+                  "event_time": "2026-07-10T18:10:00+05:45"
+                }
+              ]
+            },
+            {
+              "belief": "olste_761139b386bf6e7b0a34c454fc09917c",
+              "stable_question": "How many employees does Rook Systems have?",
+              "current_answer": "Attributed report: The July 1 people directory reports 25 employees.",
+              "effective_at": "2026-07-01T13:45:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "belief": "olste_97c04a93cce2df95dd2a847e291df431",
+              "stable_question": "Where is Rook Systems' workforce distributed?",
+              "current_answer": "Attributed report: The July 1 people directory says Rook Systems is distributed across London, Berlin, and the US East Coast.",
+              "effective_at": "2026-07-01T13:45:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "belief": "olste_b7d42fa21f019c8ee9e4289faab36632",
+              "stable_question": "How does Rook Systems conduct and document routine engineering coordination?",
+              "current_answer": "Attributed report: Most engineering coordination occurs at 09:30 UTC with rotating representatives rather than universal attendance. Recorded excerpts are posted for people whose local morning is later; the excerpts omit routine turns and are not attendance logs.",
+              "effective_at": "2026-07-01T13:45:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "belief": "olste_e103eaff0283b14ca8de22ba160fa19d",
+              "stable_question": "What is the current implementation and design of the paused and stale result badge discussed with Morgan Bell?",
+              "current_answer": "Qualified synthesis: Rook Systems' July allocation assigns Oscar Diaz and Sofia Laurent the console work. Oscar Diaz reported that the grey paused badge survived a reload, while its timestamp still used browser time and was being fixed. Sofia Laurent reported that Morgan Bell read both amber for stale and grey for paused as \"broken,\" so the design retains words as well as color and must state what time the last result represents.",
+              "effective_at": "2026-07-03T15:47:00+05:45",
+              "basis_quality_flags": []
+            }
+          ]
+        },
+        {
+          "object": "h_87ebc6dfc1c7b45f4398af78",
+          "kind": "person",
+          "canonical_name": "Noah Williams",
+          "aliases": [
+            "@noah",
+            "U21"
+          ],
+          "write_scope": "affected_existing",
+          "current_beliefs": [
+            {
+              "belief": "olste_7b2e0ded970db86d93d15097e5c64d15",
+              "stable_question": "What responsibility does Noah Williams hold for Harbor?",
+              "current_answer": "Qualified synthesis: Noah Williams owns Harbor's scope, acceptance wording, and questions about what Rook Systems promises; Noah Williams's scope note is the reference, and the actual gates were to be recorded in the pilot note.",
+              "effective_at": "2026-07-01T16:45:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "belief": "olste_9f3a7970fda564a091091f6e11e82afe",
+              "stable_question": "What is Noah Williams's role at Rook Systems?",
+              "current_answer": "Attributed report: The July 1 people directory lists Noah Williams as a product manager.",
+              "effective_at": "2026-07-01T13:45:00+05:45",
+              "basis_quality_flags": []
+            }
+          ]
+        }
+      ],
+      "packets": [
+        {
+          "item": "item_2",
+          "tool": "apply_identity_decisions",
+          "context_delta": {
+            "objects": {
+              "remove": [],
+              "upsert": [
+                {
+                  "object": "h_7e3dceff8f997f9e8ff4bd68",
+                  "kind": "organization",
+                  "canonical_name": "Juniper Fleet",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                },
+                {
+                  "object": "h_1e223a6927fa4ba176c4f8cc",
+                  "kind": "person",
+                  "canonical_name": "Sara Kim",
+                  "aliases": [
+                    "@sara",
+                    "U12"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_2016428d18909c08b40caab65082b2e4",
+                      "stable_question": "What evaluation responsibility does Sara Kim have for Loom in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Sara Kim to Loom evaluation together with Nikhil Rao.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_53f767a19f4647f076af9d76f163a49c",
+                      "stable_question": "What is Sara Kim's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Sara Kim as a research and evaluation engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_a5d4fa4f8cf7c97a9e8511371a056027",
+                      "stable_question": "What is Sara Kim's July assignment on Lens?",
+                      "current_answer": "Qualified synthesis: The July allocation assigns Sara Kim to Lens, with Mei Tan working on capture manifests. Sara Kim is also assigned the in-progress LNS-22 work to make experiment 12's fixed and adaptive timing paths comparable: the fixed path currently times decode while the adaptive path begins after decode, warm-up handling also differs, and a balanced capture is to be rerun after alignment while retaining the original output.",
+                      "effective_at": "2026-07-07T15:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_f9d77d33af20815eaec0479e",
+                  "kind": "project",
+                  "canonical_name": "Experiment 12",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                },
+                {
+                  "object": "h_2161283538daf169d8a354e6",
+                  "kind": "system",
+                  "canonical_name": "Loom",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_3d5029efcf5c5c59a09faa0411ed4471",
+                      "stable_question": "What did Loom experiment 12 show, and what limits govern its interpretation and Harbor applicability?",
+                      "current_answer": "Attributed report: Ben Okafor's Experiment 12 notes report that Loom experiment 12 originally measured 41% lower compute-stage elapsed time after warm-up on balanced synthetic events, not an end-to-end speedup. The original comparison excluded ingest and network time, but review by Sara Kim verified that the fixed path included decode while the adaptive timer began after decode and that warm-up handling differed, making the paths incomparable; Sara Kim's early cache explanation remains unconfirmed. Ben Okafor's corrected July 10 run reports a median improvement of 7%, with \u00b16 percentage-point descriptive variation across five seeds rather than a confidence interval, and no p99 conclusion. The 41% figure must not be reused in pilot material. The corrected note calls for continued experiments on customer skew, switching during epoch changes, and a fixed-scheduling baseline using the same Juniper capture manifest. The skewed Juniper Fleet capture and crash recovery had not been measured in the original experiment; Luis Ortega had not connected the adaptive flag to Harbor, Farah Qureshi had instructed that it not be enabled from the original result, and the fixed baseline remained runnable. The proposed mechanism switches away from a backed-up operator, while switching and cancellation costs and whether hysteresis should use queue size or observed work remain open.",
+                      "effective_at": "2026-07-10T19:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_ac5bb92a3abd8082dfc2ffa5",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_39b4599e95dd0d534b680ca62399e85a",
+                      "stable_question": "What currently constrains the use of Loom numbers in Rook Systems' customer slides?",
+                      "current_answer": "Attributed report: Attributed reports from the July 10 engineering standup: Noah Williams requested that any Loom number be withheld from customer slides until Farah Qureshi approves the wording. Victor Allen reported removing the affected slide from that day's draft and using the pilot scope instead.",
+                      "effective_at": "2026-07-10T15:30:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_3aca32751f3ec8fc002f6ba52f17e124",
+                      "stable_question": "What is the status and dependency of Rook Systems' console keyboard-navigation change?",
+                      "current_answer": "Attributed report: Attributed report from Oscar Diaz: The console keyboard-navigation pull request is ready, with tab order following visible order. Sofia Laurent may review when available, and the change can ship independently of the feed adapter.",
+                      "effective_at": "2026-07-10T18:10:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_761139b386bf6e7b0a34c454fc09917c",
+                      "stable_question": "How many employees does Rook Systems have?",
+                      "current_answer": "Attributed report: The July 1 people directory reports 25 employees.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_97c04a93cce2df95dd2a847e291df431",
+                      "stable_question": "Where is Rook Systems' workforce distributed?",
+                      "current_answer": "Attributed report: The July 1 people directory says Rook Systems is distributed across London, Berlin, and the US East Coast.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_b7d42fa21f019c8ee9e4289faab36632",
+                      "stable_question": "How does Rook Systems conduct and document routine engineering coordination?",
+                      "current_answer": "Attributed report: Most engineering coordination occurs at 09:30 UTC with rotating representatives rather than universal attendance. Recorded excerpts are posted for people whose local morning is later; the excerpts omit routine turns and are not attendance logs.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_e103eaff0283b14ca8de22ba160fa19d",
+                      "stable_question": "What is the current implementation and design of the paused and stale result badge discussed with Morgan Bell?",
+                      "current_answer": "Qualified synthesis: Rook Systems' July allocation assigns Oscar Diaz and Sofia Laurent the console work. Oscar Diaz reported that the grey paused badge survived a reload, while its timestamp still used browser time and was being fixed. Sofia Laurent reported that Morgan Bell read both amber for stale and grey for paused as \"broken,\" so the design retains words as well as color and must state what time the last result represents.",
+                      "effective_at": "2026-07-03T15:47:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_571b5e37460414d064737949",
+                  "kind": "person",
+                  "canonical_name": "Evan Brooks",
+                  "aliases": [
+                    "@evan",
+                    "U06"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_7c50912a6c7e811cd777912bbf21f840",
+                      "stable_question": "What review responsibility does Evan Brooks have for Anchor in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Evan Brooks to review Anchor storage changes.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_bd6eb9e8c6af8812ca55bcbad4a657c7",
+                      "stable_question": "What is Evan Brooks's July assignment on Quarry?",
+                      "current_answer": "Attributed report: The July allocation assigns Evan Brooks to drive Quarry.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_d85f3719b9f3fe23fee2d9cd9a00c3fc",
+                      "stable_question": "What is Evan Brooks's assignment and status on QRY-31?",
+                      "current_answer": "Qualified synthesis: Issue QRY-31 assigns Evan Brooks to measure cold-tier readback and reports the work in Review with a first plot attached. The expected output is an inspectable measurement rather than necessarily a faster run. The attachment still lacks the run command and tier setting, so it is not established whether the plot represents local SSD or cold-tier readback; Nikhil Rao cannot sign off from the image, and Evan Brooks is recovering the exact command rather than guessing the tier from timing.",
+                      "effective_at": "2026-07-07T22:05:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_f57995ba7c416af69b3d2bf0b2224da7",
+                      "stable_question": "What is Evan Brooks's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Evan Brooks as a storage engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_6a53e6a91ce3c20655331993",
+                  "kind": "project",
+                  "canonical_name": "Harbor",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_80e17e0b3d0587d8b97a710509b90fa3",
+                      "stable_question": "What scope, acceptance conditions, and limits govern the Harbor pilot?",
+                      "current_answer": "Attributed report: Qualified synthesis: The July 1 working agreement targets a useful Juniper Fleet shadow pilot on July 24, conditional on acceptance; July 24 is a planning target, not release authorization. The pilot mirrors telemetry into isolated Rook output while Juniper Fleet's operational dashboards retain their existing backend, and is limited to one region and selected SQL queries. Initial targets are p99 below 250 ms on the agreed captured workload, freshness below 2 seconds, and zero duplicate result rows in the agreed restart sequence. The console must show an honest freshness badge and visibly warn when the feed is paused. Loom is only an option if its tail behavior is acceptable, not a contractual feature; there is no multi-region or GA claim. Data-retention/deletion wording and which customer traces may be retained for debugging remain unresolved. Morgan Bell specifically asked how long deletion of a captured replay takes to propagate through caches and backups; Grace Liu had not supplied a number and was checking. Mei Tan can prevent future replay jobs from selecting it, but backup lifecycle is outside Mei Tan's responsibility, and the actual policy is not established by the worker TTL.",
+                      "effective_at": "2026-07-02T17:11:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_f3201af13f9009f1235cec7b7694a92a",
+                      "stable_question": "How should Harbor's upstream source timestamps be normalized?",
+                      "current_answer": "Attributed report: Harbor's upstream time fields are not all UTC; normalization should retain the source timestamp's offset rather than erase it.",
+                      "effective_at": "2026-07-01T15:30:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_7a7d92804528157ad92678b0",
+                  "kind": "person",
+                  "canonical_name": "Grace Liu",
+                  "aliases": [
+                    "@grace",
+                    "U23"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_43359ce995e92735d211b2cea7e70dd3",
+                      "stable_question": "What is Grace Liu's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Grace Liu as a solutions engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_74237ba5e6db7e61cecec02f7098cd40",
+                      "stable_question": "What is Grace Liu's July assignment on Relay?",
+                      "current_answer": "Qualified synthesis: The July allocation assigns Grace Liu to the Relay customer check. The attempted Tidal Instruments check used an old environment that imported version 0.8.2 and therefore did not test the pagination patch; Grace Liu is repeating the check with a pinned example, and the customer check remains held until Alex Morgan supplies that version-reporting example.",
+                      "effective_at": "2026-07-08T15:30:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_fe54c479974dcf8397ccd37c045a4b9d",
+                      "stable_question": "What responsibility does Grace Liu hold for Harbor customer coordination?",
+                      "current_answer": "Qualified synthesis: Grace Liu coordinates Harbor's customer feed and owns scheduling with Juniper Fleet contact Morgan Bell, including the customer-side enablement time.",
+                      "effective_at": "2026-07-01T16:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_90552eaf7f771b5c1467aaa8",
+                  "kind": "person",
+                  "canonical_name": "Luis Ortega",
+                  "aliases": [
+                    "@luis",
+                    "U07"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_29b2e42a8761f6ad483cbcba096d692d",
+                      "stable_question": "What is Luis Ortega's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Luis Ortega as a query-runtime engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_fddcb419521d1a3bf38c2cfdabea16fd",
+                      "stable_question": "What is Luis Ortega's July assignment on Loom?",
+                      "current_answer": "Attributed report: The July allocation assigns Luis Ortega to Loom engine integration.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_4fb22a5ff725ad2da33264bf",
+                  "kind": "person",
+                  "canonical_name": "Ben Okafor",
+                  "aliases": [
+                    "@ben",
+                    "U11"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_722158e3069a55a3809113763cbb8970",
+                      "stable_question": "What is Ben Okafor's July assignment on Loom?",
+                      "current_answer": "Attributed report: The July allocation assigns Ben Okafor to Loom experiments.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_7b4cb7784477131861c136f946477475",
+                      "stable_question": "What is Ben Okafor's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Ben Okafor as a research scientist.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_015a06d60674955ac4ee76c0",
+                  "kind": "person",
+                  "canonical_name": "Jonah Reed",
+                  "aliases": [
+                    "@jonah",
+                    "U02"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_3c1a1f70ccba8941e821c5082bd5a189",
+                      "stable_question": "What sponsorship responsibility does Jonah Reed hold for Harbor?",
+                      "current_answer": "Attributed report: Jonah Reed sponsors Harbor's architecture.",
+                      "effective_at": "2026-07-01T14:05:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_3f013152ffd6ddcf1d57bbc4"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_3f013152ffd6ddcf1d57bbc4",
+                          "source_handle": "h_7467755f442e785004eb1a71",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# Harbor: Juniper shadow pilot, working agreement\nTarget: July 24, conditional on acceptance. Customer contact: Morgan Bell at Juniper Fleet.\nAlex Chen owns engineering delivery. Noah owns scope and acceptance wording. Grace coordinates the\ncustomer feed. Jonah sponsors the architecture. This is mirrored telemetry into isolated Rook output;\nJuniper's operational dashboards keep their existing backend. One region, selected SQL queries.\n\nInitial targets: p99 below 250 ms on the agreed captured workload, result freshness below 2 s, and\nzero duplicate result rows observed in the agreed restart sequence. We still owe Hana the sequence.\nAnchor provides replay/checkpoint recovery. Lens provides a reproducible capture and run manifest.\nLoom is an option if its tail behavior is acceptable, not a contractual feature. The console needs\nan honest freshness badge and a visible warning when the feed is paused. No multi-region or GA claim.\nTomas is proposed for rollback; ask him to accept before calling the runbook complete.\nOpen: data retention/deletion wording and which customer traces we may keep for debugging.",
+                          "event_time": "2026-07-01T14:05:00+05:45"
+                        }
+                      ]
+                    },
+                    {
+                      "belief": "olste_699f131a0144f5fbe52be379d7b271a3",
+                      "stable_question": "What is Jonah Reed's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Jonah Reed as CTO and cofounder.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_d4cfbf3bb6be7ed8eb2a15b3",
+                  "kind": "person",
+                  "canonical_name": "Mei Tan",
+                  "aliases": [
+                    "@mei",
+                    "U14"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_1fe36b5870c2f87cc1c6151ca9bd3032",
+                      "stable_question": "What is Mei Tan's July responsibility on Lens?",
+                      "current_answer": "Qualified synthesis: The July allocation assigns Mei Tan to work with Sara Kim on Lens capture manifests. For the Juniper Fleet capture, the collector missed the interval from 14:02 through 14:07; Mei Tan will annotate that gap in the manifest rather than invent or interpolate events. Measuring the capture against wall time can make freshness appear poor, but the missing input does not establish five minutes of engine processing lag.",
+                      "effective_at": "2026-07-08T16:15:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_500c9ac69c9eaae54c15acdea8f88d19",
+                      "stable_question": "What is Mei Tan's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Mei Tan as a data and connector engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_f6d266e75e3aa7424b129983",
+                  "kind": "person",
+                  "canonical_name": "Ilya Sokolov",
+                  "aliases": [
+                    "@ilya",
+                    "U10"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_b040e517917710a16ff9fab11e3a8cb3",
+                      "stable_question": "What is Ilya Sokolov's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Ilya Sokolov as a research scientist.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_be14f22d38dee12775e62f6f7f5586ac",
+                      "stable_question": "What is Ilya Sokolov's July assignment on Cedar?",
+                      "current_answer": "Attributed report: The July allocation assigns Ilya Sokolov to Cedar.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_ee7ccd9c4d077c107351c37e",
+                  "kind": "document",
+                  "canonical_name": "Recovery doc",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_c0aa4d61ad8244a9ffe67d3812467343",
+                      "stable_question": "How should the Recovery doc distinguish the meanings of \"last offset\"?",
+                      "current_answer": "Attributed report: Priya Nair reported that the Recovery doc uses \"last offset\" for two different concepts\u2014source read offset and published checkpoint offset\u2014and that she is renaming the corresponding local variables to distinguish them.",
+                      "effective_at": "2026-07-03T20:57:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_7d27814a8c7a5ed425e5f779",
+                  "kind": "project",
+                  "canonical_name": "Cedar",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_2d9ee4763f1a9ca3317c3929921f234a",
+                      "stable_question": "What did the Cedar uniform-key run show, and is the prototype being offered as a Harbor replacement join path?",
+                      "current_answer": "Qualified synthesis: Cedar's uniform-key run finished and produced a plot that Ilya Sokolov described as \"boring in a useful way\"; synopsis-update cost was non-negligible and Farah Qureshi requested that it be shown on the same plot. Ilya Sokolov did not offer the Cedar prototype as a replacement join path for Harbor, and Farah Qureshi reported no Cedar integration work for Harbor that week.",
+                      "effective_at": "2026-07-03T20:30:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_91fdfad34367ece5de3192ec",
+                  "kind": "person",
+                  "canonical_name": "Nikhil Rao",
+                  "aliases": [
+                    "@nikhil",
+                    "U13"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_390735ef5c2b4772e23872852a9b9ca6",
+                      "stable_question": "What evaluation responsibility does Nikhil Rao have for Loom in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Nikhil Rao to Loom evaluation together with Sara Kim.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_42f27c327d8e3fda880a00f14620e022",
+                      "stable_question": "What is Nikhil Rao's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Nikhil Rao as a performance engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_92ea1afa12f4a44ef37774d0a1875e70",
+                      "stable_question": "What review responsibility is proposed for Nikhil Rao on QRY-31?",
+                      "current_answer": "Attributed report: Issue QRY-31 requests Nikhil Rao as reviewer, but Nikhil Rao has not yet accepted the review responsibility.",
+                      "effective_at": "2026-07-06T20:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_a88dfd7aca5b5be7357d6ceb",
+                  "kind": "system",
+                  "canonical_name": "Anchor",
+                  "aliases": [],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_b7ad730749fa8e319bd7e0a3958ec78d",
+                      "stable_question": "What role and acceptance status does Anchor have for Harbor?",
+                      "current_answer": "Qualified synthesis: Attributed report: Qualified synthesis: Anchor provides replay and checkpoint recovery for Harbor. ANC-41, assigned to Priya Nair and still in progress, must define the precise restart-acceptance inputs. Hana Park still cannot run acceptance because the interruption epoch and source-offset rewind behavior are unspecified, and she also requires an input manifest and receiving reviewer; the prior restart-only attachment is insufficient. Anchor restart acceptance continues to block HBR-12, and ANC-41 must not be closed merely on patch merge; neither acceptance nor completion of Harbor is established.",
+                      "effective_at": "2026-07-06T21:50:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_ffc1550d8e57caefe56dac05",
+                  "kind": "person",
+                  "canonical_name": "Alex Chen",
+                  "aliases": [
+                    "@achen",
+                    "U08"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_2bbed28a0590c4187b62093fdfa16b48",
+                      "stable_question": "What is Alex Chen's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Alex Chen as an integrations engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_47c18b4b4865953310882e1d3af02114",
+                      "stable_question": "What is Alex Chen's assignment on Harbor engineering delivery?",
+                      "current_answer": "Qualified synthesis: Alex Chen owns Harbor engineering delivery and is assigned HBR-12, connecting the Juniper Fleet mirror feed to isolated output. By July 1 the feed adapter compiled and Alex Chen was working on paused-feed console wiring; HBR-12 remained To Do and was blocked by Anchor restart acceptance and the customer replay manifest.",
+                      "effective_at": "2026-07-01T16:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_7ff8729f988bc25f4d315496aeefb65d",
+                      "stable_question": "What planned leave affects Alex Chen's availability?",
+                      "current_answer": "Attributed report: Alex Chen plans leave from August 10 through August 21; coverage had not yet been named and was to be chosen closer to the date.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_824636f30c99c43e2b782ee1",
+                  "kind": "person",
+                  "canonical_name": "Priya Nair",
+                  "aliases": [
+                    "@priya",
+                    "U05"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_57655d8c7935482a1c359ccac50f60cf",
+                      "stable_question": "What is Priya Nair's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Priya Nair as a staff distributed-systems engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_80289d9d6bb04b096eac6cd02433cfff",
+                      "stable_question": "What is Priya Nair's assignment and status on ANC-41?",
+                      "current_answer": "Qualified synthesis: Attributed report: Priya Nair remains assigned ANC-41, defining checkpoint restart acceptance inputs, and the issue remains in progress. Priya Nair acknowledged that the missing reset point is hers to fill in. The required inputs include the interruption epoch, source-offset rewind behavior, an input manifest, and a receiving reviewer; the issue must not be closed merely because a patch merges.",
+                      "effective_at": "2026-07-06T21:50:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_e2074929812959176d793fae6e9425f5",
+                      "stable_question": "What is Priya Nair's July assignment on Anchor?",
+                      "current_answer": "Attributed report: The July allocation assigns Priya Nair to drive Anchor work.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_5d7a63814e83c4843cd8332b",
+                  "kind": "person",
+                  "canonical_name": "Tomas Silva",
+                  "aliases": [
+                    "@tomas",
+                    "U15"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_a3557ac9f9e46106b0972c58025e414a",
+                      "stable_question": "What is Tomas Silva's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Tomas Silva as an SRE.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_f0844164662ee49a5ee82e142cdc63dc",
+                      "stable_question": "What rollback responsibility is proposed for Tomas Silva on Harbor?",
+                      "current_answer": "Attributed report: Tomas Silva is proposed for Harbor rollback responsibility, but acceptance from Tomas Silva is still required before the runbook can be called complete.",
+                      "effective_at": "2026-07-01T14:05:00+05:45",
+                      "basis_quality_flags": [],
+                      "basis_evidence_handles": [
+                        "h_3f013152ffd6ddcf1d57bbc4"
+                      ],
+                      "basis_preview": [
+                        {
+                          "handle": "h_3f013152ffd6ddcf1d57bbc4",
+                          "source_handle": "h_7467755f442e785004eb1a71",
+                          "signal_type": "rook_fixture.notion.content",
+                          "content": "# Harbor: Juniper shadow pilot, working agreement\nTarget: July 24, conditional on acceptance. Customer contact: Morgan Bell at Juniper Fleet.\nAlex Chen owns engineering delivery. Noah owns scope and acceptance wording. Grace coordinates the\ncustomer feed. Jonah sponsors the architecture. This is mirrored telemetry into isolated Rook output;\nJuniper's operational dashboards keep their existing backend. One region, selected SQL queries.\n\nInitial targets: p99 below 250 ms on the agreed captured workload, result freshness below 2 s, and\nzero duplicate result rows observed in the agreed restart sequence. We still owe Hana the sequence.\nAnchor provides replay/checkpoint recovery. Lens provides a reproducible capture and run manifest.\nLoom is an option if its tail behavior is acceptable, not a contractual feature. The console needs\nan honest freshness badge and a visible warning when the feed is paused. No multi-region or GA claim.\nTomas is proposed for rollback; ask him to accept before calling the runbook complete.\nOpen: data retention/deletion wording and which customer traces we may keep for debugging.",
+                          "event_time": "2026-07-01T14:05:00+05:45"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "object": "h_2e44915384bfb64310223a67",
+                  "kind": "person",
+                  "canonical_name": "Farah Qureshi",
+                  "aliases": [
+                    "@farah",
+                    "U04"
+                  ],
+                  "write_scope": "affected_existing",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_15416d1b39545affb4d2eea4b6dfa1a1",
+                      "stable_question": "What responsibility does Farah Qureshi hold for Loom in July?",
+                      "current_answer": "Attributed report: The July allocation assigns Farah Qureshi responsibility for Loom's research decision.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_66f3ff7f241c2afb6538fbeb83856bdd",
+                      "stable_question": "What protected-time commitment does Farah Qureshi have for Cedar?",
+                      "current_answer": "Attributed report: The July allocation says Farah Qureshi protects two uninterrupted research days each week for Cedar.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_efb1cd351bf9e5dd085e124c056dc36b",
+                      "stable_question": "What is Farah Qureshi's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Farah Qureshi as research lead.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "item": "item_3",
+          "tool": "apply_identity_decisions",
+          "context_delta": {}
+        },
+        {
+          "item": "item_4",
+          "tool": "search_memory",
+          "context_delta": {
+            "objects": {
+              "remove": [],
+              "upsert": [
+                {
+                  "object": "h_31ea7a743decae7dc0963f37",
+                  "kind": "person",
+                  "canonical_name": "Hana Park",
+                  "aliases": [
+                    "@hana",
+                    "U18"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_130e5a433c69ab7dffcee3c1cc4dfd2f",
+                      "stable_question": "What fault-injection acceptance responsibility does Hana Park hold in the July allocation?",
+                      "current_answer": "Qualified synthesis: The July allocation assigns Hana Park ownership of fault-injection acceptance, not feature implementation. For ANC-41, Hana Park still cannot run or accept the restart test because the interruption epoch and whether source offsets should rewind remain unspecified; the prior attachment's instruction to restart three times is insufficient. Hana Park also requires an input manifest and a receiving reviewer before the acceptance run can proceed.",
+                      "effective_at": "2026-07-06T21:50:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_134612e64c5b8ff0ee76d00757c406d5",
+                      "stable_question": "What is Hana Park's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Hana Park in quality and fault injection.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_571b5e37460414d064737949",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_eec578a739ae01de07102ab7",
+                  "kind": "person",
+                  "canonical_name": "Victor Allen",
+                  "aliases": [
+                    "@victor",
+                    "U24"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_0f3fbc23dca7da13b91224a6fe099694",
+                      "stable_question": "What is Victor Allen's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Victor Allen in enterprise sales.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_6a53e6a91ce3c20655331993",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_7a7d92804528157ad92678b0",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_90552eaf7f771b5c1467aaa8",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_4fb22a5ff725ad2da33264bf",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_349b30f6fb1ea8abf882e180",
+                  "kind": "document",
+                  "canonical_name": "Juniper capture manifest",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                },
+                {
+                  "object": "h_015a06d60674955ac4ee76c0",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_d4cfbf3bb6be7ed8eb2a15b3",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_0b2ed90f1e8eb1f64ee8f3a2",
+                  "kind": "system",
+                  "canonical_name": "Lens",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                },
+                {
+                  "object": "h_571e637a8b76570a257c1a4e",
+                  "kind": "person",
+                  "canonical_name": "Morgan Bell",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                },
+                {
+                  "object": "h_91fdfad34367ece5de3192ec",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_a88dfd7aca5b5be7357d6ceb",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_5f9d9e36612721fe43831fc8",
+                  "kind": "person",
+                  "canonical_name": "Alex Morgan",
+                  "aliases": [
+                    "@amorgan",
+                    "U09"
+                  ],
+                  "write_scope": "direct",
+                  "current_beliefs": [
+                    {
+                      "belief": "olste_610246a2bc37a4dddaae59c93ea4c8a3",
+                      "stable_question": "What is Alex Morgan's role at Rook Systems?",
+                      "current_answer": "Attributed report: The July 1 people directory lists Alex Morgan as an SDK engineer.",
+                      "effective_at": "2026-07-01T13:45:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_90e9a6f1cfbd4f43b9b5489cb985aea8",
+                      "stable_question": "What is Alex Morgan's July assignment on Relay?",
+                      "current_answer": "Attributed report: The July allocation assigns Alex Morgan to Relay SDK work.",
+                      "effective_at": "2026-07-02T18:55:00+05:45",
+                      "basis_quality_flags": []
+                    },
+                    {
+                      "belief": "olste_ee1eebc8855216ef7965c2835b2ac6e0",
+                      "stable_question": "What is Alex Morgan's assignment on the Tidal Instruments empty-page cursor issue?",
+                      "current_answer": "Qualified synthesis: Alex Morgan is assigned REL-17, an in-progress SDK iterator fix for the cursor failing to advance after an empty page when has_more is true. The bug was reproduced in Tidal Instruments' notebook; it is an SDK-only issue, not a streaming-engine data-loss report, and the patch must preserve the empty-page case in the example. Tidal Instruments' attempted pagination-build check still imported version 0.8.2 from another environment, so that run did not test the patch. Alex Morgan is to provide a pinned example that prints its own version before the customer check resumes.",
+                      "effective_at": "2026-07-08T15:30:00+05:45",
+                      "basis_quality_flags": []
+                    }
+                  ]
+                },
+                {
+                  "object": "h_ffc1550d8e57caefe56dac05",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_d068cca811bb0592c2ed5386",
+                  "kind": "system",
+                  "canonical_name": "Evaluation harness",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                },
+                {
+                  "object": "h_87ebc6dfc1c7b45f4398af78",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_5d7a63814e83c4843cd8332b",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_2e44915384bfb64310223a67",
+                  "write_scope": "direct"
+                },
+                {
+                  "object": "h_20d080c340cdcf6c279ec3f5",
+                  "kind": "other",
+                  "canonical_name": "Juniper capture",
+                  "aliases": [],
+                  "write_scope": "direct",
+                  "current_beliefs": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "request_sha256": "56504e5565be92aae179a810a8391d73fb6ecb53efe5875ab157c18f4194799c"
+    }
+  ]
+}

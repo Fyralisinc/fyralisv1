@@ -1,0 +1,5 @@
+{
+  "message": "live Think canary did not complete; receipt was written",
+  "stage": "contrary_ingestion",
+  "type": "TrialSourceImportError"
+}

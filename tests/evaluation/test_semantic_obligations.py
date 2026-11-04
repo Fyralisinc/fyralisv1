@@ -1,11 +1,11 @@
-from fyralis.evaluation import (
+from fyralis_evaluation import (
     ForbiddenCurrentMeaning,
     ForbiddenScope,
     MeaningRequirement,
     SemanticObligations,
     evaluate_semantic_obligations,
 )
-from fyralis.evaluation.scenarios import ExpectedEffect
+from fyralis_evaluation.scenarios import ExpectedEffect
 
 
 def test_commercial_obligations_can_be_satisfied_across_distinct_current_propositions() -> None:

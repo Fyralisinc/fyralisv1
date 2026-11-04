@@ -1,0 +1,105 @@
+{
+  "source": "artifacts/learning-question-selection-20260920/continuation-v2/call-13-response.json",
+  "question": "Do Spindle\u2019s repeated independent uses by Payments and Customer Support establish a durable internal reconciliation capability whose observed benefit warrants a maintained tool, or could written documentation around the script preserve that benefit with fewer interruptions?",
+  "output": {
+    "decision": "investigation",
+    "search_questions": [],
+    "assessment": {
+      "claim_change": "new",
+      "comparison_unit": "A distinct internal reconciliation task or rehearsal in which Payments or Customer Support used Spindle, compared by runner independence, completion, use of its row-level explanation, downstream effect, and support or maintenance interruption; a documented-script workflow would be a separate comparison condition on a comparable task.",
+      "cases": [
+        {
+          "scope": "Customer Support\u2019s February 18 billing-import reconciliation and intended customer-call use",
+          "observations": [
+            {
+              "entry_version_id": "entry-704cf651867f2b9bc708-v1",
+              "quote": "Tomas used Spindle on a billing import because it explained which rows changed. He saved its output for a customer call. No time measurement or customer purchase was recorded."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": false,
+          "counterexample": false
+        },
+        {
+          "scope": "Payments\u2019 two March 17 migration rehearsals performed without Mira",
+          "observations": [
+            {
+              "entry_version_id": "entry-36a1616c00752811ef79-v1",
+              "quote": "Payments engineers, without Mira present, used Spindle on two migration rehearsals and retained its explanations in their review."
+            },
+            {
+              "entry_version_id": "entry-36a1616c00752811ef79-v1",
+              "quote": "The command currently assumes internal database access and has no stable external interface."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": false,
+          "counterexample": false
+        },
+        {
+          "scope": "Aggregated post-migration Payments and Customer Support use and May maintenance burden",
+          "observations": [
+            {
+              "entry_version_id": "entry-99503dca2aff33576036-v1",
+              "quote": "Spindle was used again by Payments and Customer Support after the migration ended."
+            },
+            {
+              "entry_version_id": "entry-99503dca2aff33576036-v1",
+              "quote": "Mira spent six hours this month answering usage questions and fixing parsing assumptions."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": true,
+          "counterexample": true
+        },
+        {
+          "scope": "Next-quarter internal demand and absence of a documented-script comparison",
+          "observations": [
+            {
+              "entry_version_id": "entry-b02ded9828d583dce284-v1",
+              "quote": "Two internal teams independently request keeping Spindle available next quarter. Both can describe actual repeat uses, but neither has compared a maintained product against a script with written documentation."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": false,
+          "counterexample": false
+        }
+      ],
+      "case_separation": "The February Customer Support import and the March Payments rehearsals involve different teams, tasks, and periods. The two Payments rehearsals are distinct events but are reported together and therefore cannot support separate episode-level judgments. The May record aggregates later uses by both teams and does not identify individual tasks, completion, or which interruptions affected which use, so it is treated as one period-level case rather than manufactured independent cases.",
+      "contribution": "additional_understanding",
+      "contribution_explanation": "The inquiry would distinguish repeated availability requests and explanation retention from a durable, independently usable capability with demonstrated downstream benefit, and would compare that benefit and interruption burden with the unresolved documented-script alternative. Existing State establishes those inputs separately but does not establish which operating form preserves the benefit.",
+      "related_entry_version_ids": [
+        "entry-704cf651867f2b9bc708-v1",
+        "entry-36a1616c00752811ef79-v1",
+        "entry-99503dca2aff33576036-v1",
+        "entry-b02ded9828d583dce284-v1"
+      ],
+      "owner_object_id": "obj_cef3a6a86166fceb0f61b2f37516307c",
+      "owner_reason": "The question concerns Spindle\u2019s internal operating durability, benefit, and maintenance form, so the Spindle project is the most specific issued owner."
+    },
+    "proposal": {
+      "text": "Across comparable recurring Payments and Customer Support reconciliation tasks, does maintained Spindle enable independent completion and useful row-level explanations with downstream benefit that exceeds its usage and parsing interruptions, or does a documented-script workflow preserve those benefits with less support burden?",
+      "dimension": "Which operating form\u2014maintained Spindle or a documented script\u2014best preserves Spindle\u2019s observed internal reconciliation benefit relative to interruptions across recurring Payments and Customer-S7596?",
+      "capability": null,
+      "resolution_test": "Observe comparable reconciliation tasks completed under maintained-Spindle and documented-script conditions, recording who ran each task, Mira\u2019s involvement, completion or recovery, whether the row-level explanation was used in a review, correction, customer interaction, or decision, and the usage-question and parsing-fix time required; the comparison must show whether either form preserves the observed benefit with fewer interruptions across both teams.",
+      "reviewed_investigation_ids": [],
+      "novelty_reason": "The only issued open inquiry concerns Kestrel operator-export decline and its July minimum review. This inquiry instead needs a comparative observation of two internal Spindle operating forms, their downstream reconciliation benefit, and their interruption burden, so its resolution need is distinct.",
+      "reuse_investigation_id": null,
+      "target_entry_version_id": null,
+      "retire": false
+    },
+    "reason": "Observed State shows repeated use by both internal teams, including Payments rehearsals without Mira, and shows explanations retained or saved for later work. It also records six hours of usage-question and parsing-fix burden. Those observations support neither a durable maintained-tool conclusion nor the documented-script alternative: downstream effects beyond retention are unobserved, May uses are aggregated, and no team has compared the two operating forms. The question therefore remains consequentially unresolved, and another history search would not create the missing comparison."
+  },
+  "candidate": {
+    "investigation_id": "inv_328bfc60b4f531471ab5dce836015caa",
+    "question": "Which explanation best fits Kestrel\u2019s stable paid minimum alongside the decline from 38 to 22 monthly dispatch-export users: reduced operator need, changed operating roles, product or data-format friction, or another behavior hidden by Kestrel\u2019s help-desk routing\u2014and what does that imply for the July minimum review?",
+    "resolution_need": "Operator-linked observations must distinguish operators who stopped, continued, or resumed exporting under the unchanged instrumentation by their dispatch-role changes, continuing need, CSV or product friction, workarounds, and outcomes; the July 8 review record must then identify the operator evidence considered, its rationale, and whether the 80-subscription minimum was continued or reset.",
+    "focus_object_ids": [
+      "obj_1008f6f93284c12e52aeeb04293726c6",
+      "obj_754878810811fa8b4d6921616c2290f3",
+      "obj_c66fce43be087998f6bd18925af630d2"
+    ],
+    "access_compartments": [],
+    "status": "open"
+  }
+}

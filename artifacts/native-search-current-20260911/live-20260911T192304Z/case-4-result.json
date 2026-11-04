@@ -1,0 +1,133 @@
+{
+  "case": "case-4",
+  "outcome": {
+    "tenant_id": "codex-mcp-search-preliminary",
+    "semantic_run_id": "case-4-661cbe31",
+    "mode": "assimilate",
+    "disposition": "completed_with_writes",
+    "semantic_calls": 1,
+    "searches": 1,
+    "repairs": 0,
+    "protocol_corrections": 0,
+    "semantic_repairs": 0,
+    "memory_commit": null,
+    "object_state_receipt": {
+      "updates": [
+        {
+          "object_id": "obj_98353dd48d14fa5e98d726ee6bb04740",
+          "state_version": 1,
+          "effect_digest": "2e288100eb75f4f15065655810e0a7c74f2119c9dd41f7f4ecad3407ff16a652"
+        }
+      ],
+      "supports": []
+    },
+    "investigation_receipt": {
+      "opened_investigation_ids": [
+        "inv_016f4985da7b4c7c22d1ad43e517da79"
+      ],
+      "deduplicated_investigation_ids": [],
+      "kept_open_investigation_ids": [],
+      "resolved_investigation_ids": [],
+      "rejected_investigation_ids": [],
+      "expired_investigation_ids": [],
+      "open_investigation_backlog": 1,
+      "settlements": []
+    },
+    "no_change": null,
+    "abstain": null,
+    "answer": null,
+    "answer_citations": [],
+    "answer_search_coverage": null,
+    "error_code": null,
+    "trigger_accounting": [
+      {
+        "evidence_id": "ev_7c21213afcf97ec23974ea11d1706ec7",
+        "disposition": "contributed"
+      }
+    ],
+    "rejected_noncanonical_calls": [],
+    "replayed": false
+  },
+  "sessions": 1,
+  "replay": {
+    "replayed": true,
+    "unchanged": true,
+    "extra_sessions": 0,
+    "extra_events": 0
+  },
+  "new_state_versions": [
+    {
+      "tenant_id": "codex-mcp-search-preliminary",
+      "entry_id": "olste_80f215d01bcb31386f98f30be434eb5e",
+      "entry_version": 1,
+      "entry_version_id": "olstev_6322a2f2b077179616cc405522688b18",
+      "object_id": "obj_98353dd48d14fa5e98d726ee6bb04740",
+      "access_scope_digest": "275a64255c2dc5cbe4a48b326ebf71d6dcb57ba6bd0d9982a53628a4453662c6",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Qualified synthesis: Conflict Project's governing release register records approval as granted; separately, risk committee minutes report that launch remains blocked pending review.",
+      "basis_evidence_ids": [
+        "ev_7c21213afcf97ec23974ea11d1706ec7",
+        "ev_bc7dda793b016cb8eda34eb28baf9666",
+        "ev_94c4a2acf60e95a2f36a6e8081c231f6"
+      ],
+      "grounded_object_ids": [
+        "obj_98353dd48d14fa5e98d726ee6bb04740"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_016f4985da7b4c7c22d1ad43e517da79",
+      "entry_version_digest": "151ad257d76e21bc71c8a84955ca8d0ffab36d885722e6d9eeb668382199e6df",
+      "created_at": "2026-09-12T01:08:05.002122+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 4,
+      "dimension": "What is the current governing launch decision for Conflict Project?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    }
+  ],
+  "new_investigations": [
+    {
+      "tenant_id": "codex-mcp-search-preliminary",
+      "investigation_id": "inv_016f4985da7b4c7c22d1ad43e517da79",
+      "question": "Does the pending review reported by the risk committee remain an operative gate on Conflict Project launch despite the governing approval?",
+      "normalized_question": "does the pending review reported by the risk committee remain an operative gate on conflict project launch despite the governing approval?",
+      "status": "open",
+      "access_compartments": [],
+      "created_by_run": "case-4-661cbe31",
+      "creation_ordinal": 1,
+      "created_at": "2026-09-12T01:08:05.002122+05:45",
+      "created_evidence_sequence": 9,
+      "last_matched_evidence_sequence": 9,
+      "last_evaluated_evidence_sequence": 9,
+      "expires_after_evidence_sequence": 5009,
+      "closed_by_run": null,
+      "closed_at": null,
+      "close_reason": null,
+      "last_effect_run": null,
+      "last_effect_ordinal": null,
+      "last_effect_disposition": null,
+      "last_effect_digest": null,
+      "search_document": "'an':11 'approval':21 'by':6 'committee':9 'conflict':15 'despite':18 'does':1 'gate':13 'governing':20 'launch':17 'on':14 'operative':12 'pending':3 'project':16 'remain':10 'reported':5 'review':4 'risk':8 'the':2,7,19",
+      "frontier_contract_version": 2,
+      "materiality": "An operative review gate would directly determine whether Conflict Project can act on its governing launch approval.",
+      "resolution_need": "A governing release, risk, or review record establishing whether the pending review still blocks launch and, if so, the condition required to clear it.",
+      "focus_object_ids": [
+        "obj_98353dd48d14fa5e98d726ee6bb04740"
+      ],
+      "working_state": null,
+      "next_needed": null,
+      "state_evidence_ids": [],
+      "progress_count": 0,
+      "no_progress_count": 0,
+      "last_progress_evidence_sequence": null,
+      "resolution_search_document": "'a':1 'and':16 'blocks':14 'clear':23 'condition':20 'establishing':8 'governing':2 'if':17 'it':24 'launch':15 'or':5 'pending':11 'record':7 'release':3 'required':21 'review':6,12 'risk':4 'so':18 'still':13 'the':10,19 'to':22 'whether':9",
+      "close_durability": null,
+      "represented_by_proposition_id": null,
+      "state_access_compartments": []
+    }
+  ]
+}

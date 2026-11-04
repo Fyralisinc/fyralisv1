@@ -1,0 +1,9 @@
+discovery complete
+Traceback (most recent call last):
+  File "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/evidence-first-learning-v1/compare.py", line 62, in <module>
+    q=LearningHypothesisRequest(seed_id=f'frozen-candidate-{seed.ordinal}',hypothesis=seed.hypothesis,why_useful=seed.why_useful,trajectories=tuple(sorted(cases,key=lambda c:c.trajectory_id)),owner_candidates=tuple(LearningOwnerCandidate(object_id=o,object_name=objects[o]['canonical_name'],object_kind=objects[o]['kind']) for o in owners))
+                                                                                                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/evidence-first-learning-v1/compare.py", line 62, in <genexpr>
+    q=LearningHypothesisRequest(seed_id=f'frozen-candidate-{seed.ordinal}',hypothesis=seed.hypothesis,why_useful=seed.why_useful,trajectories=tuple(sorted(cases,key=lambda c:c.trajectory_id)),owner_candidates=tuple(LearningOwnerCandidate(object_id=o,object_name=objects[o]['canonical_name'],object_kind=objects[o]['kind']) for o in owners))
+                                                                                                                                                                                                                                                                                                               ~~~~~~~~~~^^^^^^^^
+KeyError: 'kind'

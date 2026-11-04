@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from fyralis.app.companyyear_bundle import json_digest
-from fyralis.evaluation import (
+from fyralis.foundation import HandleKind, RunHandle
+from fyralis.providers import CodexCliProtocolError, CodexCliTimeout
+from fyralis_evaluation import (
     CorpusPartition,
     LongHorizonMaterializedCorpus,
     LongHorizonSignal,
     NativeSourceRecord,
 )
-from fyralis.foundation import HandleKind, RunHandle
-from fyralis.providers import CodexCliProtocolError, CodexCliTimeout
+from fyralis_evaluation.companyyear_bundle import json_digest
 from scripts import run_multisource_automatic_learning_pilot_200 as multisource
 from scripts.run_full_system_e2e_100 import (
     BATCH_SIZE,
@@ -131,8 +131,7 @@ def test_provider_free_source_answer_uses_exact_visible_evidence_without_search(
         context=SimpleNamespace(
             trigger=SimpleNamespace(
                 question=(
-                    "What does Qualtrics report in the record that says "
-                    "Project 1056EE is watching?"
+                    "What does Qualtrics report in the record that says Project 1056EE is watching?"
                 )
             ),
             visible_evidence=(
@@ -188,11 +187,11 @@ def test_live_preflight_requires_exact_git_commit(tmp_path: Path) -> None:
         _validate_live_preflight(path, "a" * 64, "c" * 40)
 
 
-@pytest.mark.parametrize("hypotheses_batched", [True, False, None])
+@pytest.mark.parametrize("seed_work_complete", [True, False, None])
 def test_multisource_quality_review_is_digest_bound_and_uses_dynamic_counts(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    hypotheses_batched: bool | None,
+    seed_work_complete: bool | None,
 ) -> None:
     monkeypatch.setattr(multisource, "SIGNAL_COUNT", 40)
     monkeypatch.setattr(multisource, "EXPECTED_BATCH_COUNT", 2)
@@ -255,21 +254,22 @@ def test_multisource_quality_review_is_digest_bound_and_uses_dynamic_counts(
         "invariants": {
             "automatic_learning_replay_zero_calls": True,
             "automatic_learning_tail_below_trigger_threshold": True,
+            "automatic_learning_cadence_respected": True,
         },
     }
-    if hypotheses_batched is not None:
-        receipt["invariants"]["automatic_learning_hypotheses_batched"] = hypotheses_batched
+    if seed_work_complete is not None:
+        receipt["invariants"]["automatic_learning_seed_work_complete"] = seed_work_complete
     (run_dir / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
 
-    assert multisource._quality_review(run_dir) is (hypotheses_batched is True)
+    assert multisource._quality_review(run_dir) is (seed_work_complete is True)
     quality = json.loads((run_dir / multisource.QUALITY_REVIEW).read_text(encoding="utf-8"))
     quality_digest = quality.pop("receipt_digest")
 
     assert json_digest(quality) == quality_digest
     assert quality["base_receipt_digest"] == base_receipt_digest
     assert quality["checks"]["exactly_2_true_width_20_batches"] is True
-    assert quality["checks"]["automatic_learning_checkpointed_every_boundary"] is True
-    assert quality["checks"]["hypothesis_calls_are_batched"] is (hypotheses_batched is True)
+    assert quality["checks"]["automatic_learning_cadence_respected"] is True
+    assert quality["checks"]["hypothesis_seed_work_complete"] is (seed_work_complete is True)
     assert "40 assimilations" in quality["proof_boundary"]
 
 

@@ -1,0 +1,7 @@
+{
+  "evaluation_command": "evaluate-outcome",
+  "history_count": 0,
+  "prior_assessment_id": null,
+  "report_command": "outcome-report",
+  "republished": false
+}

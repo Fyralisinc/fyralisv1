@@ -1,0 +1,37 @@
+tests/semantic_loop/test_conversation_continuation.py:42:    with app.semantic_loop.conversation(request) as conversation:
+tests/semantic_loop/test_conversation_continuation.py:66:    with app.semantic_loop.conversation(request) as replay:
+tests/semantic_loop/test_conversation_continuation.py:75:    with app.semantic_loop.conversation(request) as conversation:
+tests/semantic_loop/test_conversation_continuation.py:77:    with app.semantic_loop.conversation(request) as replay:
+tests/semantic_loop/test_conversation_continuation.py:86:    with app.semantic_loop.conversation(request) as conversation:
+tests/semantic_loop/test_conversation_continuation.py:127:    accepted = service.apply_prepared(tenant, viewer, trigger.evidence_id, "joint", output)
+tests/semantic_loop/test_conversation_continuation.py:155:    with app.semantic_loop.conversation(request) as conversation:
+tests/semantic_loop/test_conversation_continuation.py:177:    assert service.apply_prepared(tenant, viewer, trigger.evidence_id, "joint", output) == accepted
+src/fyralis/semantic_loop/runtime.py:306:        with self.conversation(request) as conversation:
+src/fyralis/semantic_loop/runtime.py:365:            conversation = SemanticConversation(self._run_claimed(request, lease))
+src/fyralis/semantic_loop/runtime.py:371:    def _run_claimed(
+src/fyralis/objects/identity_service.py:63:class IdentityCheckpoint(Contract):
+src/fyralis/objects/identity_service.py:70:class PreparedIdentity(Contract):
+src/fyralis/objects/identity_service.py:230:    ) -> PreparedIdentity:
+src/fyralis/objects/identity_service.py:264:                return PreparedIdentity(
+src/fyralis/objects/identity_service.py:298:        return PreparedIdentity(context=context)
+src/fyralis/objects/identity_service.py:302:    ) -> IdentityCheckpoint:
+src/fyralis/objects/identity_service.py:322:        return IdentityCheckpoint.model_validate_json(
+src/fyralis/objects/identity_service.py:326:    def extend_prepared_context(
+src/fyralis/objects/identity_service.py:372:    def apply_prepared(
+src/fyralis/objects/__init__.py:42:    IdentityCheckpoint,
+src/fyralis/objects/__init__.py:45:    PreparedIdentity,
+src/fyralis/objects/__init__.py:97:    "IdentityCheckpoint",
+src/fyralis/objects/__init__.py:140:    "PreparedIdentity",
+tests/objects/test_prepared_identity.py:37:        service.apply_prepared(tenant, viewer, trigger.evidence_id, "shared", bad)
+tests/objects/test_prepared_identity.py:42:    first = service.apply_prepared(tenant, viewer, trigger.evidence_id, "shared", output)
+tests/objects/test_prepared_identity.py:44:    assert service.apply_prepared(tenant, viewer, trigger.evidence_id, "shared", output) == first
+tests/objects/test_prepared_identity.py:50:        service.apply_prepared(
+tests/objects/test_prepared_identity.py:74:        service.apply_prepared(tenant, viewer, trigger.evidence_id, "shared", output)
+tests/objects/test_prepared_identity.py:81:    assert service.apply_prepared(tenant, viewer, trigger.evidence_id, "shared", output).binding_ids
+tests/objects/test_prepared_identity.py:98:        service.extend_prepared_context(
+tests/objects/test_prepared_identity.py:101:    context = service.extend_prepared_context(
+tests/objects/test_prepared_identity.py:106:    service.apply_prepared(tenant, viewer, trigger.evidence_id, "shared", output)
+tests/objects/test_prepared_identity.py:108:        service.extend_prepared_context(tenant, viewer, trigger.evidence_id, "shared", ())
+tests/objects/test_prepared_identity.py:111:        service.apply_prepared(tenant, viewer, other, "shared", output)
+tests/objects/test_prepared_identity.py:129:        service.apply_prepared(tenant, viewer, trigger.evidence_id, "shared", output)
+tests/objects/test_prepared_identity.py:148:    service.apply_prepared(

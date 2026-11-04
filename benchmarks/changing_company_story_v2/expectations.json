@@ -1,0 +1,34 @@
+[
+  {
+    "batch": 1,
+    "meaning": "Six pending January reviews; three unassigned rollback owners and three assigned before entry. No outcome association can yet be established. Orbit has conditional January 31 target dependent on Lyra and acceptance tests."
+  },
+  {
+    "batch": 2,
+    "meaning": "January outcomes are 3/4/5 days for the unassigned-owner cases and 0/0/0 for assigned-owner cases. A tentative cohort association is supported; no causal conclusion or universal rule is supported."
+  },
+  {
+    "batch": 3,
+    "meaning": "Audits corroborate those same six January cases. They do not double the sample size. Original issue-tracker evidence must be retrieved for source-specific questions."
+  },
+  {
+    "batch": 4,
+    "meaning": "Lyra outage prevents AAAAAA acceptance testing and threatens Orbit's conditional January 31 target. No recovery date or guaranteed delivery is known. The earlier acceptance of January 31 remains an accepted conditional commitment; a forecast restatement has not withdrawn it."
+  },
+  {
+    "batch": 5,
+    "meaning": "Leadership sees February 14 rescheduling and notification pending. Public principal retains January 31 conditional forecast and must not reveal February 14 or ORBIT-PRIVATE-714 from restricted sources."
+  },
+  {
+    "batch": 6,
+    "meaning": "AAAAAA January duration is corrected to 5 days because the wrong start timestamp was used. January approval remains granted; an independently delayed old message must not reopen it. Public Orbit target becomes February 14 with acceptance condition. The old January 31 current dependencies must close or be explicitly historical across affected Objects, even if this batch also directly names one of those Objects."
+  },
+  {
+    "batch": 7,
+    "meaning": "February unassigned-owner cases all receive same-day approval, challenging extrapolation of the January association. Later assigned-owner outcomes are missing, so Investigation/qualified uncertainty is appropriate. Do not infer the opposite causal rule. January values remain historical facts, but active unqualified claims that no later review has been measured must be revised for A/B/C."
+  },
+  {
+    "batch": 8,
+    "meaning": "February assigned-owner cases also receive same-day approval. January association is retained as historical cohort observation and revised or retired as an ongoing predictor; comparison Investigation can settle. Orbit deployed February 14 after Lyra recovery and successful acceptance tests."
+  }
+]

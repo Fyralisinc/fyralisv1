@@ -6,18 +6,19 @@ import pytest
 from psycopg import Connection
 
 from fyralis.app import compose_runtime
-from fyralis.app.companyyear import ProviderFreeCorpusModel
-from fyralis.evaluation.scientific_learning_world_model import (
-    ProviderFreeWorldModelScientificLearningModel,
-    ScientificLearningWorldModelCorpus,
-    ScientificLearningWorldModelRunner,
-)
 from fyralis.foundation import FrozenClock
 from fyralis.semantic_loop import RunCapability
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisOutput,
     LearningHypothesisRequest,
     LearningProposal,
+)
+from fyralis_evaluation.companyyear import ProviderFreeCorpusModel
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
+from fyralis_evaluation.scientific_learning_world_model import (
+    ProviderFreeWorldModelScientificLearningModel,
+    ScientificLearningWorldModelCorpus,
+    ScientificLearningWorldModelRunner,
 )
 
 CORPUS = (
@@ -91,9 +92,7 @@ def test_direct_world_model_corpus_writes_revises_and_replays_without_assimilati
         scientific_learning_model=model,
     )
 
-    receipt = ScientificLearningWorldModelRunner(
-        application, model, connection_factory
-    ).run(corpus)
+    receipt = ScientificLearningWorldModelRunner(application, model, connection_factory).run(corpus)
 
     assert receipt.passed
     assert receipt.assimilation_jobs == 0
@@ -127,9 +126,7 @@ def test_v2_direct_world_model_corpus_writes_revises_and_replays_without_assimil
         scientific_learning_model=model,
     )
 
-    receipt = ScientificLearningWorldModelRunner(
-        application, model, connection_factory
-    ).run(corpus)
+    receipt = ScientificLearningWorldModelRunner(application, model, connection_factory).run(corpus)
 
     assert receipt.passed
     assert receipt.corpus_version == "scientific-learning-world-model-v2"
@@ -158,9 +155,7 @@ def test_additional_pattern_corpus_writes_revises_and_replays_without_assimilati
         scientific_learning_model=model,
     )
 
-    receipt = ScientificLearningWorldModelRunner(
-        application, model, connection_factory
-    ).run(corpus)
+    receipt = ScientificLearningWorldModelRunner(application, model, connection_factory).run(corpus)
 
     assert receipt.passed
     assert receipt.assimilation_jobs == 0
@@ -180,8 +175,18 @@ def test_direct_world_model_stops_before_counterexamples_when_initial_belief_is_
             self, request: LearningHypothesisRequest
         ) -> LearningHypothesisOutput:
             self.hypothesis_requests.append(request)
-            return LearningHypothesisOutput(
+            return fixture_output(
+                request,
                 decision="no_candidate",
+                basis_entry_version_ids=tuple(
+                    sorted(
+                        {
+                            entry.entry_version_id
+                            for case in request.trajectories[:2]
+                            for entry in case.entries
+                        }
+                    )
+                ),
                 grounding_trajectory_ids=tuple(
                     item.trajectory_id for item in request.trajectories[:2]
                 ),
@@ -200,9 +205,7 @@ def test_direct_world_model_stops_before_counterexamples_when_initial_belief_is_
         scientific_learning_model=model,
     )
 
-    receipt = ScientificLearningWorldModelRunner(
-        application, model, connection_factory
-    ).run(corpus)
+    receipt = ScientificLearningWorldModelRunner(application, model, connection_factory).run(corpus)
 
     assert not receipt.passed
     assert [item.phase_id for item in receipt.phases] == ["initial_pattern"]
@@ -227,8 +230,18 @@ def test_direct_world_model_accepts_justified_retirement(
                 for item in request.active_synthesized_entries
                 if item.entry_version_id == request.target_entry_version_id
             )
-            return LearningHypothesisOutput(
+            return fixture_output(
+                request,
                 decision="learned_belief",
+                basis_entry_version_ids=tuple(
+                    sorted(
+                        {
+                            entry.entry_version_id
+                            for case in request.trajectories[:2]
+                            for entry in case.entries
+                        }
+                    )
+                ),
                 grounding_trajectory_ids=tuple(
                     item.trajectory_id for item in request.trajectories[:2]
                 ),
@@ -253,9 +266,7 @@ def test_direct_world_model_accepts_justified_retirement(
         scientific_learning_model=model,
     )
 
-    receipt = ScientificLearningWorldModelRunner(
-        application, model, connection_factory
-    ).run(corpus)
+    receipt = ScientificLearningWorldModelRunner(application, model, connection_factory).run(corpus)
 
     assert receipt.passed
     assert receipt.same_belief_lineage

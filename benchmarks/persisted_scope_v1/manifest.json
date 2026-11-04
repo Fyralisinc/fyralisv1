@@ -1,0 +1,8 @@
+{
+  "source": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-semantic-meaning-repair/artifacts/evaluation/practical-company-story-v1/live-meaning-checkpoint6-recovery-20260907T180312Z/model-calls.jsonl",
+  "source_sha256": "1d9a5d80847e4ab640067cb091f5c335cdf0c88cd4b66d79750a8ab4d94e51dc",
+  "packets": {
+    "original-24.json": "f925941f40615235b13cc6ae6b984d182378743ef26eaec16da8b77148974130",
+    "original-18.json": "abb7fbb879bd8b2ad4ec041551b2967efa82c39a52b3009963487c27343273c6"
+  }
+}

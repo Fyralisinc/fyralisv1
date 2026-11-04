@@ -1,0 +1,12 @@
+{
+  "batch_size": 20,
+  "boundary": "Synthetic single-story source-to-outcome flow, not full company or Learning qualification",
+  "expectation_id": "goal-expectation:9f1a4b8818095a14febd7ecb154daee8",
+  "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+  "learning_due": false,
+  "mechanics": "passed",
+  "provider_calls": 15,
+  "semantic_review": "pending",
+  "source_batches": 3,
+  "source_items_per_phase": 1
+}

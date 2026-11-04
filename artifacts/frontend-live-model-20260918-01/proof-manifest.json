@@ -1,0 +1,31 @@
+{
+  "browser_console_warnings_or_errors": 0,
+  "candidate_head": "2981f83df713285a5df5a9bef9e0e26478deb39f",
+  "combined_usage": {
+    "cached_input_tokens": 43136,
+    "input_tokens": 118775,
+    "mcp_response_bytes": 7778,
+    "output_bytes": 8648,
+    "output_tokens": 4766,
+    "physical_calls": 5,
+    "prompt_bytes": 130330,
+    "reasoning_output_tokens": 2590,
+    "response_schema_bytes": 18704
+  },
+  "database": "fyralis_goal_source_1d9c134fd0a1",
+  "database_dump_sha256": "961841e0237bf50bca954106750f52e9d5ff9ef5d715cb8970913a7270b82e86",
+  "frontend_client_sha256": "98d6e349cc12222af084dfd1e2f299b3a681dfd9d189141f54bf30ea1f059589",
+  "frontend_http_status": 200,
+  "runtime_note": "Core live runtime was candidate_head; browser rerun used the saved CSRF-repaired frontend client bytes later committed with this receipt.",
+  "semantic_adjudication": {
+    "all_factual_segments_cited": true,
+    "goal_correct": true,
+    "identity_correct": true,
+    "material_source_claims_correct": true,
+    "search_used_in_frontend_question": true,
+    "search_used_in_source_question": true,
+    "state_distinctions_correct": true,
+    "unsupported_material_claims": 0
+  },
+  "source_mechanical_gate_passed": true
+}

@@ -13,7 +13,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, cast
 
-from fyralis.app.companyyear_bundle import write_atomic_json
 from fyralis.evidence import signal_type_catalog, signal_type_definitions
 from fyralis.foundation import HandleKind, RunHandle
 from fyralis.providers import CodexCliConfig, CodexCliProvider
@@ -39,6 +38,7 @@ from fyralis.semantic_loop import (
     UpdateObjectStateCall,
     compile_reconciliation,
 )
+from fyralis_evaluation.companyyear_bundle import write_atomic_json
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK = ROOT / "benchmarks/mandatory_investigation_v1"
@@ -134,7 +134,6 @@ def build_request(case: dict[str, object]) -> BeliefReconciliationRequest:
             ReconciliationSignalType(
                 signal_type=signal_type,
                 description=signal_description,
-
             ),
         ),
         sources=(
@@ -232,7 +231,6 @@ def contract_perfect_output(case: dict[str, object]) -> BeliefReconciliationOutp
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic=_string(case, "state_topic"),
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement=statement,

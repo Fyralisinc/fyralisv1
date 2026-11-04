@@ -1,0 +1,6 @@
+{
+  "source_bytes_match_prior_final_runtime": true,
+  "prior_receipt": "artifacts/anchor-review-diagnosis-20260915/provider-tests-after-fix.txt",
+  "prior_provider_tests_passed": 390,
+  "current_turn_runtime_edits": 0
+}

@@ -11,18 +11,10 @@ from fyralis.evidence import (
     DocumentBlock,
     DocumentBlockKind,
     DocumentEntitlement,
-    DocumentOccurrence,
     EntitlementCapability,
-    EvidenceLedger,
     PriorDocumentSection,
-    RevisionCapability,
-    SourceDescriptor,
 )
 from fyralis.foundation import (
-    AccessLabel,
-    FrozenClock,
-    PrincipalContext,
-    PrincipalId,
     RunId,
     SourceInstanceId,
     TenantId,
@@ -39,6 +31,12 @@ from fyralis.retrieval import (
     RetrievalStaleSnapshot,
     SearchRequest,
     anchors_from_contexts,
+)
+from tests.support.retrieval_document_retrieval import (
+    _entitlement,
+    _ledger,
+    _occurrence,
+    _principal,
 )
 
 
@@ -59,63 +57,6 @@ class _DocumentVisibilityEmbedding:
         else:
             head = (0.0, 1.0)
         return (*head, *((0.0,) * (self.dimensions - len(head))))
-
-
-def _principal(tenant: TenantId, principal_id: str) -> PrincipalContext:
-    return PrincipalContext(
-        tenant_id=tenant,
-        principal_id=PrincipalId(principal_id),
-        policy_version=1,
-    )
-
-
-def _entitlement(
-    *principal_ids: str,
-    observed_at: datetime = datetime(2026, 8, 12, tzinfo=UTC),
-) -> DocumentEntitlement:
-    return DocumentEntitlement(
-        capability=EntitlementCapability.FINE_GRAINED,
-        allowed_principal_ids=principal_ids,
-        observed_at=observed_at,
-    )
-
-
-def _occurrence(
-    tenant: TenantId,
-    entitlement: DocumentEntitlement,
-    *,
-    document_key: str = "annual-plan",
-    title: str = "Annual Plan",
-    blocks: tuple[DocumentBlock, ...] | None = None,
-) -> DocumentOccurrence:
-    selected_blocks = blocks or (
-        DocumentBlock(
-            kind=DocumentBlockKind.HEADING,
-            text="Finance",
-            heading_level=1,
-            native_block_id="finance-heading",
-        ),
-        DocumentBlock(
-            kind=DocumentBlockKind.PARAGRAPH,
-            text="The Quasar operating budget is forty two million dollars.",
-            native_block_id="finance-body",
-        ),
-    )
-    return DocumentOccurrence(
-        tenant_id=tenant,
-        source_instance_id=SourceInstanceId("knowledge-docs"),
-        document_key=document_key,
-        revision_key="r1",
-        revision_order=1,
-        title=title,
-        source_locator=f"https://docs.example/{document_key}",
-        mime_type="application/vnd.example.document",
-        source_updated_at=datetime(2026, 8, 12, tzinfo=UTC),
-        access=AccessLabel(tenant_id=tenant),
-        entitlement=entitlement,
-        raw_content_digest=hashlib.sha256(f"{document_key}-r1".encode()).hexdigest(),
-        blocks=selected_blocks,
-    )
 
 
 def _section_blocks(*sections: tuple[str, str]) -> tuple[DocumentBlock, ...]:
@@ -153,27 +94,114 @@ def _prior_sections(manifest: object) -> tuple[PriorDocumentSection, ...]:
     )
 
 
-def _ledger(
-    connection_factory: Callable[[], Connection[tuple[object, ...]]],
-    tenant: TenantId,
-) -> EvidenceLedger:
-    ledger = EvidenceLedger(
-        connection_factory,
-        clock=FrozenClock(datetime(2026, 8, 12, tzinfo=UTC)),
+def test_exact_document_read_returns_all_frozen_sections_without_topical_padding(
+    connection_factory, tenant
+):
+    from fyralis.retrieval import RetrievalNotFound
+
+    ledger = _ledger(connection_factory, tenant)
+    manifest = ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                _entitlement("reader"),
+                document_key="meeting-23",
+                blocks=_section_blocks(
+                    ("Stipends", "The wellness stipend starts July 1."),
+                    ("Migration", "Move approved vacation dates into Vacation Tracker."),
+                    ("Product", "Launch images remain unfinished."),
+                    ("Closing", "Thanks everyone."),
+                ),
+            )
+        ),
+        "meeting-r1",
     )
-    ledger.register_source(
-        SourceDescriptor(
-            tenant_id=tenant,
-            source_instance_id=SourceInstanceId("knowledge-docs"),
-            descriptor_version=1,
-            source_type="synthetic-documents",
-            semantic_role="company knowledge base",
-            authority_notes="authoritative provider-free fixture",
-            freshness_notes="frozen test revision",
-            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+    ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                _entitlement("reader"),
+                document_key="unrelated",
+                blocks=_section_blocks(
+                    ("Stipends", "Bond-market stipend commentary unrelated to HR.")
+                ),
+            )
+        ),
+        "unrelated-r1",
+    )
+    retrieval = PostgresRetrieval(connection_factory)
+    reader = _principal(tenant, "reader")
+    context = retrieval.bootstrap(
+        tenant,
+        reader,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=RunId("exact-meeting"),
+            question="stipends",
+        ),
+    )
+    request = SearchRequest(
+        questions=("read https://docs.example/meeting-23",),
+        snapshot=context.snapshot,
+        anchors=anchors_from_contexts(context),
+    )
+    found = retrieval.search(tenant, reader, request)
+    expected = {item.evidence_id for item in manifest.inserted_evidence}
+    exposure = retrieval.expose(tenant, reader, found.results)
+    assert {item.evidence_id for item in exposure.evidence} == expected
+    from fyralis.retrieval import RetrievalBudget
+
+    bounded = retrieval.search(
+        tenant,
+        reader,
+        request.model_copy(
+            update={
+                "questions": ("read https://docs.example/meeting-23 about Vacation Tracker",),
+                "budget": RetrievalBudget(max_results=1, max_characters=1000),
+            }
+        ),
+    )
+    bounded_exposure = retrieval.expose(tenant, reader, bounded.results)
+    assert len(bounded_exposure.evidence) == 1
+    assert "Vacation Tracker" in bounded.results.visible_evidence[0].content
+    assert bounded.results.budget_report.consumed_characters <= 1000
+    assert bounded.results.budget_report.truncated
+    section = manifest.inserted_evidence[0]
+    section_only = retrieval.search(
+        tenant,
+        reader,
+        request.model_copy(
+            update={
+                "questions": (f"read {section.candidate.source_locator}",),
+            }
+        ),
+    )
+    assert {
+        e.evidence_id for e in retrieval.expose(tenant, reader, section_only.results).evidence
+    } == {
+        section.evidence_id,
+    }
+    outsider = _principal(tenant, "outsider")
+    hidden = retrieval.bootstrap(
+        tenant,
+        outsider,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=RunId("hidden-meeting"),
+            question="stipends",
+        ),
+    )
+    with pytest.raises(RetrievalNotFound):
+        retrieval.search(
+            tenant,
+            outsider,
+            request.model_copy(
+                update={
+                    "snapshot": hidden.snapshot,
+                    "anchors": anchors_from_contexts(hidden),
+                }
+            ),
         )
-    )
-    return ledger
 
 
 def test_document_retrieval_is_active_acl_bound_and_hydrates_section_metadata(

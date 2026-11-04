@@ -1,0 +1,85 @@
+{
+  "source": "artifacts/learning-question-selection-20260920/recovery/call-10-response.json",
+  "question": "Does the March pipeline migration create a material assurance-renewal bottleneck, or can the new retention store produce the required logs in time once extraction is attempted and ownership or a fallback is established?",
+  "output": {
+    "decision": "investigation",
+    "search_questions": [],
+    "assessment": {
+      "claim_change": "new",
+      "comparison_unit": "Enterprise-assurance evidence-export episodes under the storage system in use, comparing the prior annual audit\u2019s old-storage context with the current renewal\u2019s post-March retention-store context.",
+      "cases": [
+        {
+          "scope": "Prior annual assurance audit using the old storage system, as referenced in leadership\u2019s June 14 reasoning.",
+          "observations": [
+            {
+              "entry_version_id": "entry-9f32f71a85a7f66e9903-v1",
+              "quote": "assumes the data export is routine because the last annual audit used the old storage system. No current extraction result was reviewed."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": false,
+          "counterexample": false
+        },
+        {
+          "scope": "Current enterprise-assurance renewal after the March pipeline migration, through June 18.",
+          "observations": [
+            {
+              "entry_version_id": "entry-fbee1336d8acfc905b7d-v1",
+              "quote": "The enterprise assurance renewal expires July 31. The founder already knows this is a risk and assigned Priya to the renewal. Evidence export is scheduled for June 26; assessment for July 12. Those are planned steps, not completed renewal."
+            },
+            {
+              "entry_version_id": "entry-f72ca83bb98ec42d3018-v1",
+              "quote": "Engineering migrated that pipeline in March, but evidence extraction from its new retention store has not been attempted. No confirmed extraction owner or fallback exists."
+            },
+            {
+              "entry_version_id": "entry-8b6a1c1e10248b4d380e-v1",
+              "quote": "Renewal audit failure would block new enterprise contract starts requiring current assurance. Existing customers do not automatically terminate on July 31. Pipeline log availability remains unverified."
+            },
+            {
+              "entry_version_id": "entry-9f32f71a85a7f66e9903-v1",
+              "quote": "No current extraction result was reviewed."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": false,
+          "counterexample": false
+        }
+      ],
+      "case_separation": "The cases concern different annual-audit periods and different storage systems, but the prior case is represented only by a leadership note that the old system was used; it contains no direct extraction result, timing, ownership, or fallback record. The current case has planned dates and an observed readiness gap but no attempted extraction or renewal outcome. Consequently, the records cannot yet compare execution or establish that migration either created or avoided a bottleneck.",
+      "contribution": "additional_understanding",
+      "contribution_explanation": "The inquiry connects the March storage change, the absence of a current extraction attempt and recovery ownership, and the bounded commercial consequence for new enterprise starts. Existing State establishes those ingredients separately but does not determine whether the new store can deliver the required logs in time or whether ownership rather than store behavior is the limiting factor.",
+      "related_entry_version_ids": [
+        "entry-fbee1336d8acfc905b7d-v1",
+        "entry-f72ca83bb98ec42d3018-v1",
+        "entry-8b6a1c1e10248b4d380e-v1",
+        "entry-9f32f71a85a7f66e9903-v1"
+      ],
+      "owner_object_id": "obj_51f9f3d5fdf98462d58847877af96429",
+      "owner_reason": "Security is the most specific issued owner for the enterprise-assurance renewal and its required evidence availability; Engineering\u2019s migration is a condition of the question, not the property being assessed."
+    },
+    "proposal": {
+      "text": "Can the post-March retention store produce the required pipeline logs in time for the current enterprise-assurance renewal once extraction is attempted, and if the primary attempt fails or stalls, does established ownership or a fallback prevent a material delay to assessment or qualifying new contract starts?",
+      "dimension": "Whether the March pipeline migration and unresolved extraction ownership create a material assurance-renewal bottleneck.",
+      "capability": null,
+      "resolution_test": "Observe the first assurance-log extraction from the new retention store, recording who owns it, start and completion times, required-log completeness, errors, remediation or fallback used, and evidence-availability time; then compare those facts with the July 12 assessment and July 31 renewal results and any qualifying new enterprise start delayed or blocked specifically by log availability.",
+      "reviewed_investigation_ids": [],
+      "novelty_reason": "The only issued open inquiry concerns Kestrel operator export behavior and its July minimum review. This inquiry instead requires assurance-log extraction execution, ownership or fallback evidence, and renewal effects, so its resolution need is distinct.",
+      "reuse_investigation_id": null,
+      "target_entry_version_id": null,
+      "retire": false
+    },
+    "reason": "The record establishes a time-bound current readiness gap: the renewal has an owner and planned dates, but extraction from the migrated retention store had not been attempted, no extraction owner or fallback was confirmed, and log availability remained unverified. It also establishes that failure would affect new enterprise starts requiring current assurance, while existing customers would not automatically terminate. Two precise searches returned no later execution or outcome history, so another repetition would not resolve evidence that was explicitly still prospective. The migration may be the constraint, ownership may be the constraint, or the first extraction may succeed routinely; the observed State cannot distinguish these accounts, so the consequential question remains unresolved."
+  },
+  "candidate": {
+    "investigation_id": "inv_328bfc60b4f531471ab5dce836015caa",
+    "question": "Which explanation best fits Kestrel\u2019s stable paid minimum alongside the decline from 38 to 22 monthly dispatch-export users: reduced operator need, changed operating roles, product or data-format friction, or another behavior hidden by Kestrel\u2019s help-desk routing\u2014and what does that imply for the July minimum review?",
+    "resolution_need": "Operator-linked observations must distinguish operators who stopped, continued, or resumed exporting under the unchanged instrumentation by their dispatch-role changes, continuing need, CSV or product friction, workarounds, and outcomes; the July 8 review record must then identify the operator evidence considered, its rationale, and whether the 80-subscription minimum was continued or reset.",
+    "focus_object_ids": [
+      "obj_1008f6f93284c12e52aeeb04293726c6",
+      "obj_754878810811fa8b4d6921616c2290f3",
+      "obj_c66fce43be087998f6bd18925af630d2"
+    ],
+    "access_compartments": [],
+    "status": "open"
+  }
+}

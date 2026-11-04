@@ -179,11 +179,54 @@ class EvidenceLedger:
                 )
             return _row_to_descriptor(row)
 
+    def append_for_identity(self, candidate: EvidenceCandidate, command_id: str) -> AppendResult:
+        """Append durably with an unclaimable route until this command completes identity."""
+        return self._append(candidate, command_id, identity_hold=True)
+
+    def release_identity_route(self, tenant_id: TenantId, command_id: str) -> None:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            receipt = _load_receipt(cursor, tenant_id, command_id)
+            if receipt is None:
+                raise EvidenceCommandConflict("identity append receipt is absent")
+            result = _result_from_receipt(cursor, receipt)
+            self._check_identity_route(cursor, result, command_id)
+            cursor.execute(
+                "UPDATE evidence.route_outbox SET identity_ready=true "
+                "WHERE tenant_id=%s AND identity_command_id=%s",
+                (str(tenant_id), command_id),
+            )
+
+    @staticmethod
+    def _check_identity_route(cursor: Any, result: AppendResult, command_id: str) -> None:
+        cursor.execute(
+            "SELECT identity_command_id FROM evidence.route_outbox "
+            "WHERE tenant_id=%s AND evidence_id=%s AND reassessment_of_event_id IS NULL",
+            (str(result.evidence.candidate.tenant_id), str(result.evidence.evidence_id)),
+        )
+        rows = cursor.fetchall()
+        if any(row["identity_command_id"] != command_id for row in rows):
+            raise EvidenceCommandConflict("Evidence route is owned by another ingestion path")
+
     def append(
         self,
         candidate: EvidenceCandidate,
         command_id: str,
         *,
+        route_readiness_policy: RouteReadinessPolicy | None = None,
+    ) -> AppendResult:
+        return self._append(
+            candidate,
+            command_id,
+            identity_hold=False,
+            route_readiness_policy=route_readiness_policy,
+        )
+
+    def _append(
+        self,
+        candidate: EvidenceCandidate,
+        command_id: str,
+        *,
+        identity_hold: bool,
         route_readiness_policy: RouteReadinessPolicy | None = None,
     ) -> AppendResult:
         if not command_id.strip():
@@ -202,7 +245,10 @@ class EvidenceLedger:
                     raise EvidenceCommandConflict(
                         "command replay changed its EvidenceCandidate payload"
                     )
-                return _result_from_receipt(cursor, receipt)
+                result = _result_from_receipt(cursor, receipt)
+                if identity_hold:
+                    self._check_identity_route(cursor, result, command_id)
+                return result
 
             descriptor = _latest_descriptor(
                 cursor, candidate.tenant_id, candidate.source_instance_id
@@ -278,6 +324,8 @@ class EvidenceLedger:
                     old_head_evidence_id=None if head is None else head.evidence_id,
                     new_head_evidence_id=None if head is None else head.evidence_id,
                 )
+                if identity_hold:
+                    self._check_identity_route(cursor, result, command_id)
                 _insert_receipt(cursor, candidate.tenant_id, command_id, digest, result, now)
                 self._hit("after_receipt_insert")
                 return result
@@ -423,6 +471,14 @@ class EvidenceLedger:
                 if new_head_id is None:
                     raise RuntimeError("a semantic route requires a new head")
                 _insert_outbox(cursor, result, now, route_readiness_policy)
+                if identity_hold:
+                    cursor.execute(
+                        "UPDATE evidence.route_outbox "
+                        "SET identity_ready=false, identity_command_id=%s "
+                        "WHERE tenant_id=%s AND evidence_id=%s "
+                        "AND reassessment_of_event_id IS NULL",
+                        (command_id, str(candidate.tenant_id), str(evidence_id)),
+                    )
                 self._hit("after_outbox_insert")
             _insert_receipt(cursor, candidate.tenant_id, command_id, digest, result, now)
             self._hit("after_receipt_insert")
@@ -501,6 +557,56 @@ class EvidenceLedger:
             ):
                 return None
             return evidence if row["current_authorized"] is True else None
+
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]:
+        """Return IDs visible under the same current checks as ``get_many``."""
+        return frozenset(
+            evidence.evidence_id for evidence in self.get_many(tenant_id, evidence_ids, principal)
+        )
+
+    def get_many(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        if principal.tenant_id != tenant_id or not evidence_ids:
+            return ()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT item.*, auth_head.authorized AS current_authorized
+                FROM evidence.items AS item
+                LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                  ON auth_head.tenant_id = item.tenant_id
+                 AND auth_head.evidence_id = item.evidence_id
+                WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
+                  AND (
+                      NOT EXISTS (
+                          SELECT 1 FROM evidence.document_revision_sections AS section
+                          WHERE section.tenant_id=item.tenant_id
+                            AND section.evidence_id=item.evidence_id
+                      )
+                      OR evidence.current_document_evidence_visible(
+                          item.tenant_id, item.evidence_id, %s, %s::text[]
+                      )
+                  )
+                ORDER BY item.evidence_id
+                """,
+                (
+                    str(tenant_id),
+                    list(map(str, evidence_ids)),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            visible: list[Evidence] = []
+            for row in cursor.fetchall():
+                evidence = _row_to_evidence(row)
+                if can_read(evidence.candidate.access, principal) or (
+                    _custody_fenced(evidence.candidate) and row["current_authorized"] is True
+                ):
+                    visible.append(evidence)
+            return tuple(visible)
 
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
@@ -741,13 +847,24 @@ class EvidenceLedger:
         *,
         catalog_version: int,
     ) -> DocumentCitationMetadata | None:
-        from fyralis.evidence.document_store import document_citation
+        return next(
+            iter(
+                self.document_citations(tenant_id, (evidence_id,), catalog_version=catalog_version)
+            ),
+            None,
+        )
 
-        return document_citation(
-            self._connect,
-            tenant_id,
-            evidence_id,
-            catalog_version=catalog_version,
+    def document_citations(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: tuple[EvidenceId, ...],
+        *,
+        catalog_version: int,
+    ) -> tuple[DocumentCitationMetadata, ...]:
+        from fyralis.evidence.document_store import document_citations
+
+        return document_citations(
+            self._connect, tenant_id, evidence_ids, catalog_version=catalog_version
         )
 
     def head(
@@ -798,7 +915,7 @@ class EvidenceLedger:
                     WITH selected AS (
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
-                        WHERE tenant_id = %s
+                        WHERE identity_ready AND tenant_id = %s
                           AND (%s::text IS NULL OR semantic_route = %s)
                           AND (
                               route_readiness_policy IS NULL
@@ -861,12 +978,67 @@ class EvidenceLedger:
             )
             return tuple(_row_to_route_event(row) for row in rows)
 
+    def claim_identity_sources(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: tuple[EvidenceId, ...],
+        worker_id: str,
+        lease_until: datetime,
+    ) -> tuple[EvidenceRouteEvent, ...]:
+        """Exclusively claim held fresh routes; ordinary workers still cannot see them."""
+        if not evidence_ids or len(evidence_ids) > 8 or len(set(evidence_ids)) != len(evidence_ids):
+            raise ValueError("shared identity requires one to eight unique sources")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            rows = cursor.execute(
+                "SELECT event_id,evidence_id FROM evidence.route_outbox WHERE tenant_id=%s "
+                "AND evidence_id=ANY(%s) AND NOT identity_ready AND semantic_route='assimilate' "
+                "AND reassessment_of_event_id IS NULL",
+                (str(tenant_id), list(evidence_ids)),
+            ).fetchall()
+        by_source = {r["evidence_id"]: r["event_id"] for r in rows}
+        if len(rows) != len(evidence_ids):
+            raise OutboxClaimConflict(
+                "shared batch requires held ASSIMILATE routes for every source"
+            )
+        return self.claim_outbox_events(
+            tenant_id,
+            tuple(by_source[str(e)] for e in evidence_ids),
+            worker_id,
+            lease_until,
+            _identity_ready=False,
+        )
+
+    def outbox_batch_published(self, tenant_id: TenantId, event_ids: tuple[str, ...]) -> bool:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT count(*) FROM evidence.route_outbox WHERE tenant_id=%s "
+                "AND event_id=ANY(%s) AND status='published'",
+                (str(tenant_id), list(event_ids)),
+            ).fetchone()
+        return bool(event_ids) and row is not None and row[0] == len(event_ids)
+
+    def release_outbox_batch(
+        self,
+        tenant_id: TenantId,
+        event_ids: tuple[str, ...],
+        worker_id: str,
+    ) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE evidence.route_outbox SET "
+                "status='pending',claimed_by=NULL,lease_until=NULL "
+                "WHERE tenant_id=%s AND event_id=ANY(%s) AND claimed_by=%s AND status='processing'",
+                (str(tenant_id), list(event_ids), worker_id),
+            )
+
     def claim_outbox_events(
         self,
         tenant_id: TenantId,
         event_ids: tuple[str, ...],
         worker_id: str,
         lease_until: datetime,
+        *,
+        _identity_ready: bool = True,
     ) -> tuple[EvidenceRouteEvent, ...]:
         now = self._clock.now()
         if not event_ids or len(event_ids) > 100 or len(event_ids) != len(set(event_ids)):
@@ -885,7 +1057,7 @@ class EvidenceLedger:
                     WITH selected AS (
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
-                        WHERE tenant_id = %s
+                        WHERE identity_ready = %s AND tenant_id = %s
                           AND event_id = ANY(%s::text[])
                           AND (
                               route_readiness_policy IS NULL
@@ -930,6 +1102,7 @@ class EvidenceLedger:
                     RETURNING outbox.*
                     """,
                 (
+                    _identity_ready,
                     str(tenant_id),
                     list(event_ids),
                     now,

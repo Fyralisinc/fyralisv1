@@ -5,8 +5,8 @@ from pathlib import Path
 
 from psycopg import Connection
 
-from fyralis.app.companyyear_bundle import export_tenant_state
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter, UsageAccounting
+from fyralis.foundation import UsageAccounting
+from fyralis.providers import BudgetedModelAdapter, ModelCallRecord
 from fyralis.semantic_loop import (
     NoChangeCall,
     RememberCall,
@@ -17,6 +17,7 @@ from fyralis.semantic_loop import (
     StateEntryKeep,
     UpdateObjectStateCall,
 )
+from fyralis_evaluation.companyyear_bundle import export_tenant_state
 from scripts.run_state_first_longitudinal_assay import (
     ASSAY_VERSION,
     BATCH_SIZE,
@@ -499,8 +500,7 @@ def test_perfect_retrieval_reference_gate_checks_formations_only_for_actual_upda
                                     ),
                                 }
                             )
-                            if isinstance(call, UpdateObjectStateCall)
-                            and call.object == selene
+                            if isinstance(call, UpdateObjectStateCall) and call.object == selene
                             else call
                         )
                         for call in response.calls
@@ -525,7 +525,7 @@ def test_perfect_retrieval_reference_gate_checks_formations_only_for_actual_upda
 def test_perfect_retrieval_reference_gate_separates_attempts_from_executed_calls(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
 ) -> None:
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         ProviderFreePerfectRetrievalReferenceModel(),
         physical_call_limit=8,
     )
@@ -612,8 +612,7 @@ def test_perfect_retrieval_reference_gate_rejects_restricted_answer_hallucinatio
                         *(
                             call
                             for call in base.calls
-                            if not isinstance(call, UpdateObjectStateCall)
-                            or call.object != orion
+                            if not isinstance(call, UpdateObjectStateCall) or call.object != orion
                         ),
                     )
                 )
@@ -1126,7 +1125,7 @@ def test_perfect_retrieval_reference_gate_rejects_stale_meaning_in_related_objec
 
 
 def test_evaluation_call_record_serializes_without_pydantic_assumptions() -> None:
-    record = EvaluationCallRecord(
+    record = ModelCallRecord(
         ordinal=1,
         semantic_phase="investigation",
         semantic_request_characters=100,

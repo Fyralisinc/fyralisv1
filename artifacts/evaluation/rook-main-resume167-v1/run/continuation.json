@@ -1,0 +1,195 @@
+{
+  "caps": "148 model /434 embedding remaining after all prior continuation and interrupted retry calls. Main96ffd957 replaces the frozen old runtime under explicit user authorization. No historical completed batches reopened.",
+  "checkpointed_records": 167,
+  "exact_members": [
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "5ea9713dae6a95f07a487a0053cc4b6e015a262eab1dc0ce290f8e035be921f6",
+      "event_id": "route_c3f95356da8be43793e5d34b1583753b",
+      "evidence_id": "ev_a64c55634dd558aa26bb46fe2e52761d",
+      "ordinal": 1,
+      "routed_at": "2026-08-12 15:30:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "75fd8e7657abe49f3737a2ff6a529b74d7664ff23b7ee33c161d0e269186dcc0",
+      "event_id": "route_459cff4b9479b2c7cc3ec60542836b62",
+      "evidence_id": "ev_b5b42cc2d7885fcfedec028a05495c95",
+      "ordinal": 2,
+      "routed_at": "2026-08-12 17:01:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "ce67b8327002766dcd785ac9eed017ee922df7184274e52865a242dd25a6f659",
+      "event_id": "route_8724d83e1790d213b7d4155627199eff",
+      "evidence_id": "ev_6f639cc4c24bcac71d4b00185c315b9c",
+      "ordinal": 3,
+      "routed_at": "2026-08-12 17:45:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "7c6b2276871ecaf1d41408ad4e7128f858a2bc5d2ff05b19f181b5eb66b1f465",
+      "event_id": "route_97de2cd01d4c8206af5b4ea60e7be93d",
+      "evidence_id": "ev_c01a76592dd1a0ca302c54015d3031af",
+      "ordinal": 4,
+      "routed_at": "2026-08-12 21:15:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "62c675a115609117ee57077fd083ff0cd301a8e16c9f4a0bd848ef518ae33d9f",
+      "event_id": "route_4a84778f1fd805f706123f4647f4b9e4",
+      "evidence_id": "ev_380d9393f2cc8e3af337f6f3882d551c",
+      "ordinal": 5,
+      "routed_at": "2026-08-12 21:50:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "cb3f67db29d560810e7815585e91a17ea82eb9fcdb15a4b54e9756172725d506",
+      "event_id": "route_498d1235f1adb7866fdc6ac0470e2e07",
+      "evidence_id": "ev_f8c90cbddbab0977f56e988c65f94184",
+      "ordinal": 6,
+      "routed_at": "2026-08-13 15:30:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "f2d664b9f26a9c5ba8164bbe01977eb2277200af3365f5f2a5f8a668177b4691",
+      "event_id": "route_a5670ed1c6f02d9740caea2ce9e5ba28",
+      "evidence_id": "ev_af0a43d0f869139ae38d77088db06dac",
+      "ordinal": 7,
+      "routed_at": "2026-08-13 16:30:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "0f70b80935d23938988a52ae50971354da0f912186bef0ace2e2aaa8d6ee27a4",
+      "event_id": "route_82d61753abbb32e0f20c91763feb6d4f",
+      "evidence_id": "ev_b98666b117f1e193d9a5eccb2d50983a",
+      "ordinal": 8,
+      "routed_at": "2026-08-13 16:57:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "84f8a0cc0fe9d051e5ac3dc54f1117788e8e030d8df6e1bf47873244870de8a3",
+      "event_id": "route_f86190f83c19a8233dd681085904b017",
+      "evidence_id": "ev_616b896bc33a1e4d19804836532a0d46",
+      "ordinal": 9,
+      "routed_at": "2026-08-13 18:45:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "e6365dd9023806a88a40ed1076725f8084da71ca526b1631aea704e5e5a05b9c",
+      "event_id": "route_8f5dd162b57af5d0a5fa9aeab2df34f8",
+      "evidence_id": "ev_391182bbf119061a8b23748ccea5e952",
+      "ordinal": 10,
+      "routed_at": "2026-08-13 21:50:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "758e2fc3154f5d73c52580cc7a28ab939b08ced30ae46b1c5d42a7eeacbdf6bc",
+      "event_id": "route_a079116beb1770a73ae6adf06c67d427",
+      "evidence_id": "ev_cc864c0f33266f5af6b7be86b7fd165e",
+      "ordinal": 11,
+      "routed_at": "2026-08-14 15:30:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "284e87386543766825c56da233695d2232f53daa4681c97def62c9edb6ffd5d8",
+      "event_id": "route_185cc4735c9a9ccfeed1f686bddea9d1",
+      "evidence_id": "ev_901d7c940a8fe04cd91f3b2c7026c4c4",
+      "ordinal": 12,
+      "routed_at": "2026-08-14 16:00:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "184a71a576836ed29f71b0083009f545227d37a1196404a17218cb6e64205705",
+      "event_id": "route_7310bd7227e4142e195fea52a8a80d85",
+      "evidence_id": "ev_9eb59836218fcccdc42b2eabf67327cb",
+      "ordinal": 13,
+      "routed_at": "2026-08-14 18:45:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "bad683a424371d96967b558779c6ea4796305ea8ef134326c68e11fa73eac3f1",
+      "event_id": "route_9f162416913cea25eb6b684af057958c",
+      "evidence_id": "ev_6d741d7e2f76dd29d1af8b321397ec81",
+      "ordinal": 14,
+      "routed_at": "2026-08-14 20:25:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "1697ce55932bbbf40b0e2250d33754070a707171b6ce437a9821c102af0495cd",
+      "event_id": "route_30db032a7b513d47dcf1cc21145b2b00",
+      "evidence_id": "ev_9821e13ed1c76a81dad2a334f748a844",
+      "ordinal": 15,
+      "routed_at": "2026-08-14 21:45:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "98be8e241dbc336009e261ab8710afde",
+      "event_digest": "0e187ed4ae6b602762fb0b5166b56a9ab2951acf5f1d1052cd5f493cb79bfbfa",
+      "event_id": "route_a72a910f0c8c3fc2b5bc6587c1f7812b",
+      "evidence_id": "ev_002506537b26a721ac653a709218fc24",
+      "ordinal": 16,
+      "routed_at": "2026-08-14 21:45:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    }
+  ],
+  "parent_database": "fyralis_rook_remaining_80003289fb6a",
+  "parent_run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-rook-demo-stage/artifacts/evaluation/rook-remaining-160-v1/run",
+  "policy": "User-authorized retry of terminal batch in preserved database clone. Retain original attempt and journal; next normal workflow attempt receives four semantic repairs. Only this batch and its 16 outbox deliveries reopened.",
+  "reopened_batch": {
+    "batch_id": "98be8e241dbc336009e261ab8710afde",
+    "completed_at": "2026-08-14 21:45:00+05:45",
+    "config_digest": "c0685703032c50cbdbefeae35f539ac3fc4968c9a81357c47df3a0f8f3e7666e",
+    "created_at": "2026-08-14 21:45:00+05:45",
+    "current_attempt": 1,
+    "last_error_code": "semantic_repair_exhausted",
+    "member_digest": "85d2ace23635263cd9299ff6eb0048a1cbdc25fe0196d955884e1aa856c8913d",
+    "policy_id": "fixed-count-v1:20",
+    "principal_digest": "41c2273b5c26db773558aaa8ac8200e284d163728821f6f477887293c2f96ca5",
+    "semantic_run_id": "assimilation-batch:880c820900a14e9bc3e8441413b254ef:1",
+    "status": "failed",
+    "target_size": 20,
+    "tenant_id": "live-0dbec93b9e9c",
+    "terminal_outcome": {
+      "abstain": null,
+      "answer": null,
+      "answer_citations": [],
+      "answer_search_coverage": null,
+      "disposition": "failed_terminal",
+      "error_code": "semantic_repair_exhausted",
+      "investigation_receipt": null,
+      "memory_commit": null,
+      "mode": "assimilate",
+      "no_change": null,
+      "object_state_receipt": null,
+      "protocol_corrections": 0,
+      "rejected_noncanonical_calls": [],
+      "repairs": 2,
+      "replayed": false,
+      "searches": 0,
+      "semantic_calls": 2,
+      "semantic_repairs": 2,
+      "semantic_run_id": "assimilation-batch:880c820900a14e9bc3e8441413b254ef:1",
+      "tenant_id": "live-0dbec93b9e9c",
+      "trigger_accounting": []
+    },
+    "updated_at": "2026-08-14 21:45:00+05:45",
+    "workflow_id": "assimilation-batch:98be8e241dbc336009e261ab8710afde"
+  },
+  "semantic_repairs": 4,
+  "stored_evidence": 183
+}

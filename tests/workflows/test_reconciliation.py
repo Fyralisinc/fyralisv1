@@ -46,15 +46,14 @@ from fyralis.objects import (
 from fyralis.providers import ScriptedProvider
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
-    Abstain,
-    NoChange,
+    AbstainCall,
+    NoChangeCall,
     PostgresRunJournal,
     RememberCall,
     ReplaceCall,
     RetireCall,
     SameAsCall,
     SemanticExecutionConfig,
-    SemanticFinalization,
     SemanticLoop,
     SemanticTurnRequest,
     SemanticTurnResponse,
@@ -190,19 +189,15 @@ class MultiTargetRevisionProvider:
 
 
 def _finalize(*actions: object) -> SemanticTurnResponse:
-    return SemanticTurnResponse(
-        finalization=SemanticFinalization.model_validate({"actions": actions})
-    )
+    return SemanticTurnResponse(calls=(*actions,))
 
 
 def _no_change(reason: str) -> SemanticTurnResponse:
-    return SemanticTurnResponse(
-        finalization=SemanticFinalization(no_change=NoChange(reason=reason))
-    )
+    return SemanticTurnResponse(calls=(NoChangeCall(reason=reason),))
 
 
 def _abstain(reason: str) -> SemanticTurnResponse:
-    return SemanticTurnResponse(finalization=SemanticFinalization(abstain=Abstain(reason=reason)))
+    return SemanticTurnResponse(calls=(AbstainCall(reason=reason),))
 
 
 class InjectedReconciliationCrash(RuntimeError):

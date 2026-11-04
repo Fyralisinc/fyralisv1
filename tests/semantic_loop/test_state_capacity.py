@@ -24,50 +24,31 @@ def _entry(ordinal: int, statement: str) -> ObjectLocalStateEntryContext:
     )
 
 
-def test_state_entry_accepts_1980_characters_and_sixteen_evidence_handles() -> None:
+def test_state_entry_accepts_long_statements_and_sixty_four_evidence_handles() -> None:
     entry = StateEntryAdd(
-
         dimension="execution status",
-        statement="x" * 1_980,
-        basis_evidence_handles=_evidence_handles(16),
+        statement="x" * 20_000,
+        basis_evidence_handles=_evidence_handles(64),
     )
 
-    assert len(entry.statement) == 1_980
-    assert len(entry.basis_evidence_handles) == 16
+    assert len(entry.statement) == 20_000
+    assert len(entry.basis_evidence_handles) == 64
 
 
-def test_state_entry_rejects_1981_characters_or_seventeen_evidence_handles() -> None:
-    with pytest.raises(ValidationError, match="at most 1980 characters"):
+def test_state_entry_rejects_sixty_five_evidence_handles() -> None:
+    with pytest.raises(ValidationError, match="at most 64 items"):
         StateEntryAdd(
-
-            dimension="execution status",
-            statement="x" * 1_981,
-            basis_evidence_handles=_evidence_handles(1),
-        )
-    with pytest.raises(ValidationError, match="at most 16 items"):
-        StateEntryAdd(
-
             dimension="execution status",
             statement="current",
-            basis_evidence_handles=_evidence_handles(17),
+            basis_evidence_handles=_evidence_handles(65),
         )
 
 
-def test_object_state_accepts_8000_rendered_characters_and_rejects_8001() -> None:
-    object_handle = RunHandle(kind=HandleKind.OBJECT, token="atlas")
-    exact = (
-        _entry(1, "a" * 1_980),
-        _entry(2, "b" * 1_980),
-        _entry(3, "c" * 1_980),
-        _entry(4, "d" * 1_980),
-        _entry(5, "e" * 76),
+@pytest.mark.parametrize("entry_count", [5, 16, 64])
+def test_object_state_has_no_aggregate_character_cap(entry_count: int) -> None:
+    entries = tuple(_entry(i, "x" * 20_000) for i in range(entry_count))
+    context = ObjectLocalStateContext(
+        object_handle=RunHandle(kind=HandleKind.OBJECT, token="atlas"), entries=entries
     )
-
-    context = ObjectLocalStateContext(object_handle=object_handle, entries=exact)
-    assert sum(len(item.statement) for item in context.entries) + len(context.entries) - 1 == 8_000
-
-    with pytest.raises(ValidationError, match="character limit"):
-        ObjectLocalStateContext(
-            object_handle=object_handle,
-            entries=(*exact[:-1], _entry(5, "e" * 77)),
-        )
+    assert context.entries == entries
+    assert sum(len(item.statement) for item in context.entries) > 8_000

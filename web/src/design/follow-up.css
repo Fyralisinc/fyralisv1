@@ -1,0 +1,307 @@
+.follow-up-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+
+  background: #15271e42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(6px);
+}
+.follow-up-backdrop > .follow-up-dialog {
+  display: flex;
+  flex-direction: column;
+
+  background: var(--surface);
+  border: 1px solid var(--line);
+
+  border-radius: 20px;
+
+  box-shadow: var(--shadow-dialog);
+  width: 680px;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.follow-up-dialog > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 18px;
+
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.follow-up-dialog header h2 {
+  font-size: 30px;
+
+  line-height: 1.15;
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.follow-up-dialog small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.follow-up-dialog header button {
+  border: 0;
+  background: none;
+  color: #52695a;
+  font-size: 24px;
+  cursor: pointer;
+}
+.follow-up-dialog > .brief-follow-up {
+  overflow: auto;
+
+  padding: 0 28px 24px;
+}
+.follow-up-dialog .brief-follow-up p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.follow-up-dialog > footer {
+  padding: 18px 28px;
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+  background: var(--surface-soft);
+}
+.follow-up-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.follow-up-actions > button:not(.brief-primary),
+.follow-up-goal {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: white;
+  color: #46614d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.follow-up-dialog footer p {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.brief-follow-up {
+  min-height: 0;
+}
+.brief-follow-up summary {
+  cursor: pointer;
+  color: #46614d;
+  font-weight: 600;
+  font-size: 14px;
+}
+.follow-up-dialog .brief-follow-up label {
+  display: grid;
+  gap: 7px;
+  margin: 16px 0;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.brief-follow-up input,
+.brief-follow-up select,
+.brief-follow-up textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.65;
+}
+.brief-follow-up select {
+  text-overflow: ellipsis;
+}
+.brief-follow-up p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.follow-up-context {
+  margin: 16px 0;
+  color: var(--muted);
+}
+.follow-up-context summary {
+  font-size: 12px;
+  font-weight: 500;
+}
+.follow-up-context p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.follow-up-context small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.follow-up-context button {
+  margin-top: 8px;
+  margin-right: 12px;
+}
+
+.follow-up-details {
+  margin: 0 0 16px;
+  display: grid;
+  gap: 12px;
+}
+.follow-up-details details {
+  margin: 0;
+}
+.follow-up-details summary {
+  font-size: 12px;
+  font-weight: 500;
+}
+.follow-up-dialog .brief-primary {
+  border: 0;
+
+  border-radius: 8px;
+
+  background: var(--accent);
+  color: white;
+  padding: 10px 14px;
+  font: inherit;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+.follow-up-dialog .brief-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.follow-up-dialog .brief-follow-up textarea,
+.follow-up-dialog .brief-follow-up input,
+.follow-up-dialog .brief-follow-up select {
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .follow-up-backdrop {
+    padding: 8px;
+  }
+  .follow-up-dialog > header,
+  .follow-up-dialog > footer {
+    padding: 14px 18px;
+  }
+  .follow-up-dialog > .brief-follow-up {
+    padding: 0 18px 18px;
+  }
+  .follow-up-dialog .brief-follow-up textarea,
+  .follow-up-dialog .brief-follow-up input,
+  .follow-up-dialog .brief-follow-up select {
+    font-size: 16px;
+  }
+  .follow-up-dialog .brief-follow-up p {
+    font-size: 14px;
+  }
+}
+
+.follow-up-task {
+  margin: 14px 0;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.follow-up-task > strong {
+  font-size: 16px;
+}
+.follow-up-material {
+  padding: 18px;
+  margin: 16px 0;
+
+  background: var(--surface-soft);
+
+  border-radius: 12px;
+}
+.follow-up-material h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #35543f;
+}
+.follow-up-material button {
+  margin-right: 10px;
+}
+.request-source blockquote {
+  white-space: pre-wrap;
+  margin: 12px 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.request-source > button {
+  display: block;
+  border: 0;
+  background: none;
+  color: #365b41;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.follow-up-material-recovery {
+  margin: 16px 0;
+}
+.follow-up-material-recovery > p {
+  color: #566a5c;
+}
+.follow-up-message {
+  margin: 20px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.follow-up-dialog .goal-feedback {
+  margin: 16px 0;
+}
+.follow-up-dialog .goal-feedback textarea {
+  min-height: 90px;
+}
+
+.follow-up-dialog .goal-feedback-focused {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+}
+.follow-up-dialog .goal-feedback-focused form {
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+.goal-feedback-focused form > strong {
+  display: block;
+
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+.goal-feedback-focused .clarification-context {
+  margin-top: 14px;
+}
+.goal-feedback-focused .clarification-context summary {
+  font-size: 12px;
+  font-weight: 400;
+}
+.follow-up-dialog .goal-feedback-focused button[type="submit"],
+.follow-up-dialog .goal-feedback-focused form > button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  padding: 10px 16px;
+}
+.follow-up-dialog .goal-feedback-focused form > button:disabled {
+  opacity: 0.45;
+}

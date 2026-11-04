@@ -82,6 +82,7 @@ class ResolutionKind(StrEnum):
     RESOLVED = "resolved"
     AMBIGUOUS = "ambiguous"
     UNRESOLVED = "unresolved"
+    ATTRIBUTED = "attributed"
 
 
 class Resolution(Contract):
@@ -94,6 +95,8 @@ class Resolution(Contract):
     def shape_matches_kind(self) -> "Resolution":
         if any(handle.kind != HandleKind.OBJECT for handle in self.object_handles):
             raise ValueError("Object resolutions may contain only Object handles")
+        if self.kind == ResolutionKind.ATTRIBUTED:
+            raise ValueError("exact-name resolution cannot establish speaker attribution")
         count = len(self.object_handles)
         if self.kind == ResolutionKind.RESOLVED and count != 1:
             raise ValueError("resolved mentions require exactly one Object")
@@ -121,8 +124,10 @@ class EvidenceObjectBinding(Contract):
     @model_validator(mode="after")
     def objects_match_resolution(self) -> "EvidenceObjectBinding":
         count = len(self.object_ids)
-        if self.resolution_kind == ResolutionKind.RESOLVED and count != 1:
-            raise ValueError("resolved bindings require exactly one Object")
+        if self.resolution_kind == ResolutionKind.ATTRIBUTED and count != 1:
+            raise ValueError("attributed bindings require exactly one author")
+        if self.resolution_kind == ResolutionKind.RESOLVED and count < 1:
+            raise ValueError("resolved bindings require a nonempty set of identified Objects")
         if self.resolution_kind == ResolutionKind.AMBIGUOUS and count < 2:
             raise ValueError("ambiguous decisions require at least two Object candidates")
         if self.resolution_kind == ResolutionKind.UNRESOLVED and count:
@@ -193,6 +198,28 @@ class BindEvidenceRequest(Contract):
         return self
 
 
+class ContextualBindEvidenceRequest(BindEvidenceRequest):
+    """Trusted contextual commit; source references retain their independent exact route."""
+
+    selected_object_ids: tuple[ObjectId, ...]
+    collective: bool = False
+    author_fallback: bool = False
+    support_evidence_ids: tuple[EvidenceId, ...] = Field(min_length=1)
+    expected_registry_version: Annotated[int, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def no_source_override(self) -> "ContextualBindEvidenceRequest":
+        if self.source_reference is not None:
+            raise ValueError("contextual binding cannot override a native source identity")
+        if self.author_fallback and (self.collective or len(self.selected_object_ids) != 1):
+            raise ValueError("author fallback requires one author and no collective")
+        if self.collective and len(self.selected_object_ids) < 2:
+            raise ValueError("collective binding requires at least two identified members")
+        if len(set(self.selected_object_ids)) != len(self.selected_object_ids):
+            raise ValueError("duplicate selected identities")
+        return self
+
+
 class MergeObjectsRequest(Contract):
     tenant_id: TenantId
     source_object_id: ObjectId
@@ -203,6 +230,25 @@ class MergeObjectsRequest(Contract):
     def distinct_objects(self) -> "MergeObjectsRequest":
         if self.source_object_id == self.target_object_id:
             raise ValueError("an Object cannot be merged into itself")
+        return self
+
+
+class CorrectIdentityRequest(MergeObjectsRequest):
+    """Explicit operator correction of a source-derived identity, including a mistaken kind."""
+
+    principal: PrincipalContext
+    evidence_id: EvidenceId
+    quote: NonEmpty
+    reason: NonEmpty
+
+    @model_validator(mode="after")
+    def correction_scope(self) -> "CorrectIdentityRequest":
+        if (
+            self.principal.tenant_id != self.tenant_id
+            or not self.quote.strip()
+            or not self.reason.strip()
+        ):
+            raise ValueError("identity correction requires matching principal and nonblank support")
         return self
 
 

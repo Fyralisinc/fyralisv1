@@ -1,0 +1,18 @@
+{
+  "evidence.items": {
+    "count": 238,
+    "sha256": "690cd7f67a8d6998b0f2a5ecc68716c90ccf6c760cc1780c20f15c646b6b04c5"
+  },
+  "objects.objects": {
+    "count": 52,
+    "sha256": "b91fba446124977bccb3d9f4fd2fecea963e2b468686986022b685dfa1d1f990"
+  },
+  "semantic_runs.object_local_state_entry_versions": {
+    "count": 201,
+    "sha256": "807bd7e80af5e1cfe7bec2c0482e26d322c347972a1080c039ff88dd4f5e60ab"
+  },
+  "semantic_runs.background_learning_jobs": {
+    "count": 5,
+    "sha256": "b5109cb5cf27c08f3826a9a0e9063b85b05dddf74b468a18d26c6c1680e294dd"
+  }
+}

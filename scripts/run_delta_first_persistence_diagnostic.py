@@ -14,9 +14,13 @@ from typing import Annotated, Any, cast
 
 from pydantic import Field, model_validator
 
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter
 from fyralis.foundation import Contract
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.providers.codex_cli import _strict_output_schema
 from fyralis.semantic_loop import (
     AnswerCall,
@@ -125,7 +129,8 @@ coverage_statement="evaluation-only Proposition-delta diagnostic".
 
 _RUNTIME_FILES = (
     "scripts/run_delta_first_persistence_diagnostic.py",
-    "src/fyralis/evaluation/model_adapter.py",
+    "src/fyralis/providers/model_budget.py",
+    "src/fyralis/foundation/usage.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/semantic_loop/types.py",
 )
@@ -497,7 +502,7 @@ def _parse_diagnostic[Diagnostic: StateDeltaDiagnostic | PropositionDeltaDiagnos
     return cast(Diagnostic, contract.model_validate_json(segment.text))
 
 
-def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
+def _call_record(record: ModelCallRecord) -> dict[str, object]:
     return {
         **record.__dict__,
         "usage": record.usage.model_dump(mode="json"),
@@ -560,7 +565,7 @@ def _run_live(args: argparse.Namespace) -> int:
     prompt_log = args.output.with_suffix(".prompts.jsonl")
     model_call_log = args.output.with_suffix(".model-calls.jsonl")
     _write_jsonl(prompt_log, prompts)
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         CodexCliProvider(
             CodexCliConfig(
                 model=args.model,

@@ -1,0 +1,251 @@
+{
+  "seed_id": "controlled-employee-question",
+  "hypothesis": "What bounded understanding of Luis Ortega's contributions and changing responsibilities across the observed company work can be established from this history?",
+  "why_useful": "Connect this employee's observed contributions and responsibility changes across time and projects, distinguishing demonstrated work from formal ownership and identifying what the history does not establish. Do not infer personal traits, performance, or expertise from visibility alone.",
+  "target_entry_version_id": null,
+  "investigation": null,
+  "trajectories": [
+    {
+      "trajectory_id": "employee-context:obj_a63b7499a21c0afca0c7046da77d35f9",
+      "episode_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+      "entries": [
+        {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "state_version": 15,
+          "state_effect_digest": "a2ec8090c2675e5131998c4cfaaab476307d533b0807320da0747446da77cda6",
+          "entry_version_id": "olstev_8337f4ad18d844d858489f5b0b76d4e6",
+          "dimension": "Who owns Harbor engineering delivery?",
+          "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen is on scheduled leave, with coverage continuing through the August 25 acceptance review if needed; Noah Williams remains product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_eaeb01130c5ad1181418c1a2f7d34bc3",
+            "ev_370b40b51fadfaf93fe1dacaaf843a78",
+            "ev_346ed4cddf1ea28a39d44147a89a0dd4",
+            "ev_efd67f645de952778999f0361d43d2a3"
+          ]
+        },
+        {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "state_version": 16,
+          "state_effect_digest": "de0fd08e1199304993d2f48f86e38c06b752a7092ac14d620ff0e133b1fabecd",
+          "entry_version_id": "olstev_30535c4dbf92478aba97e22f3d003634",
+          "dimension": "What operational condition was reported for Harbor's Juniper Fleet shadow feed at the end of the week of August 14?",
+          "statement": "Attributed report: Luis Ortega reported at the end of the week of August 14 that Harbor's Juniper Fleet shadow feed was stable in the observed window, with no newly accepted scope; Luis Ortega also reported that the deletion answer remained pending.",
+          "source_lineage_ids": [
+            "ev_901d7c940a8fe04cd91f3b2c7026c4c4"
+          ]
+        },
+        {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "state_version": 16,
+          "state_effect_digest": "de0fd08e1199304993d2f48f86e38c06b752a7092ac14d620ff0e133b1fabecd",
+          "entry_version_id": "olstev_f7cd3fa56705bfd8f10e6879934ee64a",
+          "dimension": "Who owns Harbor engineering delivery?",
+          "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen is on scheduled leave, with coverage continuing through the August 25 acceptance review if needed; Noah Williams remains product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions. On August 14, Luis Ortega reported that Alex Chen remained away the following week and that Luis Ortega remained acting Harbor engineering owner. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_cc864c0f33266f5af6b7be86b7fd165e",
+            "ev_901d7c940a8fe04cd91f3b2c7026c4c4"
+          ]
+        },
+        {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "state_version": 20,
+          "state_effect_digest": "7a7482abcfa171ac9f15821bcad7cdc7c39fd6ac9e27b7624d163e8719058074",
+          "entry_version_id": "olstev_011df6c8b24943755a7dd913b19e24e0",
+          "dimension": "Who owns Harbor engineering delivery?",
+          "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave; Noah Williams remained product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions, maintaining coverage during Alex Chen's absence, and preparing a handback document. On August 21, Luis Ortega reported that Alex Chen was expected to return Monday, August 24, but that Luis Ortega would remain acting Harbor owner through the Tuesday, August 25 review; Mina Patel confirmed that the handoff after the review requires acknowledgment from both Luis Ortega and Alex Chen, so Alex Chen's return would not automatically switch ownership during acceptance preparation. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_1014906586c7dd456eae9b7be6559c38",
+            "ev_036c94f562480bc1ee32de2598d487f6",
+            "ev_a363fad1102b06c4b962bdfe001d766c"
+          ]
+        },
+        {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "state_version": 21,
+          "state_effect_digest": "eaa86ee541f14d8ab24f5dbff878c365d04f9f3239700398c6627163f9b75aa4",
+          "entry_version_id": "olstev_f9a8df45ebd27d0ec94c60127fd469e2",
+          "dimension": "Who owns Harbor engineering delivery?",
+          "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave; Noah Williams remained product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions, maintaining coverage during Alex Chen's absence, and preparing a handback document. Alex Chen returned on August 24 and reported that Luis Ortega remained acting owner through the August 25 review; Alex Chen would take over only after an explicit handback rather than automatically upon returning. Mina Patel had previously confirmed that the post-review handoff requires acknowledgment from both Luis Ortega and Alex Chen. Alex Chen reported that the handback was taking longer because the acceptance set changed during the leave and that Alex Chen would read the decision notes before closing Luis Ortega's open items. Luis Ortega committed to remain a runtime contributor after the handback. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_22b879f5093b07fda31cac57c7117de2",
+            "ev_736443d4a697f7a8cb2af102051dc8a4",
+            "ev_aecc0ee1ece3e79bde8a259ff9fd3e9e"
+          ]
+        },
+        {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "state_version": 22,
+          "state_effect_digest": "0eb2da1961685cf0f2516e2d61f64a72ba7485d53bb0d4a297dd67218fd7ee28",
+          "entry_version_id": "olstev_8b443ca004b183e86563c068e06ccc79",
+          "dimension": "Who owns Harbor engineering delivery?",
+          "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave; Noah Williams remained product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions, maintaining coverage during Alex Chen's absence, and preparing a handback document. Alex Chen returned on August 24, but Luis Ortega remained acting Harbor engineering owner through the August 25 review while Alex Chen received context. After the review, Luis Ortega proposed a handback effective August 26 under which Alex Chen would resume engineering ownership and Luis Ortega would remain a runtime contributor; the proposed handback remained pending Alex Chen's confirmation. Mina Patel had previously reported that the handoff requires acknowledgment from both Luis Ortega and Alex Chen, so the proposal did not itself transfer ownership. Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_e033b53e8da6805c4f64b520b166503d",
+            "ev_198e9cfe94d4fa91cdcbca7f99190a92",
+            "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+            "ev_2d282445cc32da82ba7d4d4e9a8ebd2d"
+          ]
+        },
+        {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "state_version": 23,
+          "state_effect_digest": "25f01246ea586c00fc5ff33f464470db977950634aa3d87f7d9195ebc88b6a1e",
+          "entry_version_id": "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+          "dimension": "Who owns Harbor engineering delivery?",
+          "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave; Noah Williams remained product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions, maintaining coverage during Alex Chen's absence, and preparing a handback document. Alex Chen returned on August 24, but Luis Ortega remained acting Harbor engineering owner through the August 25 review while Alex Chen received context. After the review, Luis Ortega proposed a handback effective August 26. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership; Luis Ortega remained a runtime contributor, while Noah Williams's product role and Grace Liu's customer-coordination role remained unchanged. Mina Patel had previously reported that the handoff required acknowledgment from both Luis Ortega and Alex Chen; Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work remained outside Luis Ortega's Harbor engineering-ownership coverage, as did the separately described Anchor responsibility.",
+          "source_lineage_ids": [
+            "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+            "ev_81a0c15305e22c6647beb94a6378ed83",
+            "ev_3a9a580392e40025a781c961175bfcbe"
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "employee-context:obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "episode_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+      "entries": [
+        {
+          "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+          "state_version": 8,
+          "state_effect_digest": "fb54ff1c4de20f31a5b17c601e9bffbfcb98f6b417dc000a0a94dd80339fc86d",
+          "entry_version_id": "olstev_05f08554da6d4fd35808c93e4569bce0",
+          "dimension": "What did Loom's JF-9 Juniper Fleet skew replay report, and what remains unresolved?",
+          "statement": "Attributed report: Loom's JF-9 Juniper Fleet skew replay used a realistic capture with 92% traffic for one facility key. Nikhil Rao reported p99 latency of 310 ms with fixed scheduling and 740 ms with adaptive scheduling on the same capture and timer; both exceeded Harbor's original 250-ms planning target, and the run was not a production measurement. The stale callback surviving cancellation explains the reproduced Anchor duplicate-replay case, and its fence patch was merged, but Priya Nair and Luis Ortega explicitly reported that this does not establish why every high-tail Loom run is slow. Nikhil Rao's aligned observations also did not isolate switching as the whole cause. On August 12, Ben Okafor reported that hysteresis reduced switches on balanced replay but JF-9 remained worse than fixed scheduling and that no Loom enablement was requested for Juniper Fleet. The realistic-skew tail mechanism and the relationship between migration timing, switching cost, and p99 latency therefore remain unresolved.",
+          "source_lineage_ids": [
+            "ev_c01a76592dd1a0ca302c54015d3031af",
+            "ev_a64c55634dd558aa26bb46fe2e52761d"
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "employee-context:obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "episode_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+      "entries": [
+        {
+          "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+          "state_version": 1,
+          "state_effect_digest": "26249b18a4ce8fad16a0b234b55d5ac9e97091ed37cd27c8d3fa504be08c3338",
+          "entry_version_id": "olstev_69eb9bc7b896bce6a426e6c238f87706",
+          "dimension": "What Harbor role will Luis Ortega retain after the ownership handback?",
+          "statement": "Attributed report: On August 24, Luis Ortega committed to remain a Harbor runtime contributor after acting engineering ownership is explicitly handed back to Alex Chen following the August 25 review.",
+          "source_lineage_ids": [
+            "ev_22b879f5093b07fda31cac57c7117de2"
+          ]
+        },
+        {
+          "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+          "state_version": 2,
+          "state_effect_digest": "ea59876f14d51bb66abf9a16efa700516c00857be508a440dd0ff757318ffd9b",
+          "entry_version_id": "olstev_3093f4180f4b0d3b5530fa930075b81c",
+          "dimension": "What Harbor role will Luis Ortega retain after the ownership handback?",
+          "statement": "Attributed report: Luis Ortega committed on August 24 to remain a Harbor runtime contributor after acting engineering ownership is explicitly handed back to Alex Chen following the August 25 review. After that review, Luis Ortega proposed a handback effective August 26 under which Alex Chen would resume Harbor engineering ownership and Luis Ortega would remain the runtime contributor; the proposal remained pending Alex Chen's confirmation.",
+          "source_lineage_ids": [
+            "ev_198e9cfe94d4fa91cdcbca7f99190a92",
+            "ev_2d282445cc32da82ba7d4d4e9a8ebd2d"
+          ]
+        },
+        {
+          "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+          "state_version": 3,
+          "state_effect_digest": "fd31382287d2400fcc02d81064010585db3862758c1f24d86c468296dfd0b31e",
+          "entry_version_id": "olstev_555335df406fa0c33b1c60599f5c5b5c",
+          "dimension": "What Harbor role will Luis Ortega retain after the ownership handback?",
+          "statement": "Attributed report: Luis Ortega committed on August 24 to remain a Harbor runtime contributor after acting engineering ownership was explicitly handed back to Alex Chen following the August 25 review. After that review, Luis Ortega proposed a handback effective August 26. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership, and Luis Ortega remained a Harbor runtime contributor.",
+          "source_lineage_ids": [
+            "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+            "ev_81a0c15305e22c6647beb94a6378ed83",
+            "ev_3a9a580392e40025a781c961175bfcbe"
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory_id": "employee-context:obj_f92036e385854c192e8b52a2b4ea354e",
+      "episode_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+      "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+      "entries": [
+        {
+          "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+          "state_version": 5,
+          "state_effect_digest": "b78eda4c9b835b8b5bf9fe51a9c8ed4b812f997f73c4c4b3e00c730120fa5d4b",
+          "entry_version_id": "olstev_c1629dfbbfe6ef2189c6932ead9197a7",
+          "dimension": "What August leave availability is reported for Alex Chen?",
+          "statement": "Attributed report: Alex Chen is on scheduled leave from August 10 through August 21, while Alex Morgan reported being at work during that period; full names are required because Alex Morgan previously received calendar invitations intended for Alex Chen. Luis Ortega accepted and began acting Harbor engineering ownership on August 10, potentially through the August 25 review. Luis Ortega reported receiving the handover material and Grace Liu's customer questions. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's coverage.",
+          "source_lineage_ids": [
+            "ev_eaeb01130c5ad1181418c1a2f7d34bc3",
+            "ev_370b40b51fadfaf93fe1dacaaf843a78",
+            "ev_346ed4cddf1ea28a39d44147a89a0dd4",
+            "ev_efd67f645de952778999f0361d43d2a3",
+            "ev_875108bffcc9bc6450f8e937ae1801f7"
+          ]
+        },
+        {
+          "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+          "state_version": 6,
+          "state_effect_digest": "635bb6702b9652462b165036b09f6aa4c121544cc4cfcbf7dd5ae4870a7511b8",
+          "entry_version_id": "olstev_a37680fa35736f4310e6ce26cbea2e0e",
+          "dimension": "What August leave availability is reported for Alex Chen?",
+          "statement": "Attributed report: Alex Chen was on scheduled leave from August 10 through August 21 and was expected to return Monday, August 24; Alex Morgan reported being at work during that leave period, and full names were required because Alex Morgan had previously received calendar invitations intended for Alex Chen. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 and reported that the acting assignment would continue through the August 25 review. Mina Patel said the post-review handoff requires acknowledgment from both Luis Ortega and Alex Chen, so Alex Chen's return would not automatically switch ownership during acceptance preparation. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_036c94f562480bc1ee32de2598d487f6",
+            "ev_a363fad1102b06c4b962bdfe001d766c"
+          ]
+        },
+        {
+          "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+          "state_version": 7,
+          "state_effect_digest": "65dd6e30a3a7a6ce51e290cb2140439cea7c585dfa4dd96fae27a92d0bd99aa4",
+          "entry_version_id": "olstev_3865ab1cd1d9395aa0091c56a685bd9e",
+          "dimension": "What August leave availability is reported for Alex Chen?",
+          "statement": "Attributed report: Alex Chen was on scheduled leave from August 10 through August 21 and returned on August 24. Alex Morgan reported being at work during that leave period, and full names were required because Alex Morgan had previously received calendar invitations intended for Alex Chen. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 and remained acting owner through the August 25 review after Alex Chen returned. Alex Chen reported that ownership would transfer only through an explicit handback, consistent with Mina Patel's prior statement that the handoff requires acknowledgment from both Luis Ortega and Alex Chen. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remain outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_22b879f5093b07fda31cac57c7117de2",
+            "ev_736443d4a697f7a8cb2af102051dc8a4"
+          ]
+        },
+        {
+          "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+          "state_version": 8,
+          "state_effect_digest": "297a18cf2597240bbcccd50f069e453a848e111ac99b190ee212a60ccc42957d",
+          "entry_version_id": "olstev_95b6f9b8adc36ac589bec33b21ee46d7",
+          "dimension": "What August leave availability is reported for Alex Chen?",
+          "statement": "Attributed report: Alex Chen was on scheduled leave from August 10 through August 21 and returned on August 24. Alex Morgan reported being at work during that leave period, and full names were required because Alex Morgan had previously received calendar invitations intended for Alex Chen. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 and remained acting owner through the August 25 review after Alex Chen returned. Alex Chen had reported that ownership would transfer only through an explicit handback, consistent with Mina Patel's prior statement that the handoff required acknowledgment from both Luis Ortega and Alex Chen. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership, while Luis Ortega remained a runtime contributor. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remained outside Luis Ortega's Harbor coverage.",
+          "source_lineage_ids": [
+            "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+            "ev_81a0c15305e22c6647beb94a6378ed83",
+            "ev_3a9a580392e40025a781c961175bfcbe"
+          ]
+        }
+      ]
+    }
+  ],
+  "owner_candidates": [
+    {
+      "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "object_name": "Luis Ortega",
+      "object_kind": "person"
+    },
+    {
+      "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "object_name": "Harbor",
+      "object_kind": "project"
+    },
+    {
+      "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "object_name": "Loom",
+      "object_kind": "project"
+    },
+    {
+      "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+      "object_name": "Alex Chen",
+      "object_kind": "person"
+    }
+  ],
+  "active_synthesized_entries": [],
+  "search_rounds": []
+}

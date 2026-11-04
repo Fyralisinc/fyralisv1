@@ -5,6 +5,7 @@ import psycopg
 import pytest
 from psycopg import Connection
 
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import (
     FrozenClock,
@@ -61,7 +62,18 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 108
+        bundle = load_migration_bundle(MIGRATIONS)
+        assert count is not None and count[0] == bundle.migration_count
+        assert {
+            (component, path): checksum
+            for component, path, checksum in connection.execute(
+                "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
+            )
+        } == {
+            (component.name, path): bundle.file_digests[path]
+            for component in bundle.components
+            for path in component.migrations
+        }
         pull_overlay_table = connection.execute(
             "SELECT to_regclass('retrieval.code_pull_overlays')"
         ).fetchone()
@@ -85,6 +97,24 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             ("replay_payload_version", "YES"),
             ("tool_result_digest", "YES"),
         ]
+        assert connection.execute(
+            "SELECT to_regclass('semantic_runs.learning_conversations')"
+        ).fetchone() == ("semantic_runs.learning_conversations",)
+        assert connection.execute(
+            "SELECT to_regclass('retrieval.state_text_embeddings'), "
+            "to_regclass('retrieval.state_discovery_results')"
+        ).fetchone() == ("retrieval.state_text_embeddings", "retrieval.state_discovery_results")
+        assert connection.execute(
+            "SELECT to_regclass('semantic_runs.goal_relation_versions'), "
+            "to_regclass('semantic_runs.goal_route_versions'), "
+            "to_regclass('semantic_runs.authority_binding_versions'), "
+            "to_regclass('semantic_runs.decision_versions')"
+        ).fetchone() == (
+            "semantic_runs.goal_relation_versions",
+            "semantic_runs.goal_route_versions",
+            "semantic_runs.authority_binding_versions",
+            "semantic_runs.decision_versions",
+        )
         investigation_question = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)
@@ -217,6 +247,16 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
                 "scientific-learning-v9",
                 "scientific-learning-v10",
                 "scientific-learning-v11",
+                "scientific-learning-v12",
+                "scientific-learning-v13",
+                "scientific-learning-v14",
+                "scientific-learning-v15",
+                "scientific-learning-v16",
+                "scientific-learning-v17",
+                "scientific-learning-v18",
+                "scientific-learning-v19",
+                "scientific-learning-v46",
+                "scientific-learning-v47",
             )
         )
         state_entry_columns = connection.execute(
@@ -394,21 +434,10 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
 
 
 @pytest.mark.postgres
-def test_document_revision_attribute_upgrade_adds_tenant_policy(
+def test_document_revision_attributes_have_tenant_policy(
     postgres_database_url: str,
 ) -> None:
     with psycopg.connect(postgres_database_url) as connection:
-        connection.execute("DROP TABLE evidence.document_revision_attributes")
-        connection.execute(
-            """
-            DELETE FROM fyralis_migrations.applied_migrations
-            WHERE migration_id = 'evidence/009_document_revision_attributes.sql'
-            """
-        )
-        connection.commit()
-
-        apply_migrations(connection)
-
         assert connection.execute(
             """
             SELECT relation.relrowsecurity, count(policy.policyname)

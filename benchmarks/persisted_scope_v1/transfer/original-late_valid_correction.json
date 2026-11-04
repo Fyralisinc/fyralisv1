@@ -1,0 +1,318 @@
+{
+  "request": {
+    "mode": "assimilate",
+    "phase": "investigation",
+    "capabilities": [
+      "object_state"
+    ],
+    "instructions": "Filled by frozen policy arm",
+    "context": {
+      "tenant_id": "scope-transfer-7",
+      "mode": "assimilation",
+      "snapshot": {
+        "scope_id": "scope-late_valid_correction",
+        "frozen_at": "2026-09-08T01:46:09.012614+05:45",
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 1,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "44fbac2c357dd8819a0946a98abc36a0b60664e78a40e3cc713a45a8ec8bc69b",
+        "compiler_version": "deterministic-query-v3",
+        "program_version": "retrieval-algebra-v3",
+        "fusion_version": "integer-rrf-v4",
+        "candidate_backend": null,
+        "candidate_backend_omission": null
+      },
+      "trigger": {
+        "mode": "assimilation",
+        "evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_39918ce24b4b00355845374d"
+          }
+        ],
+        "previous_evidence_handle": null,
+        "question": null,
+        "reconciliation_instruction": null
+      },
+      "resolved_objects": [
+        {
+          "handle": {
+            "kind": "object",
+            "token": "h_7b33f6b63a41dedbbc8d1db1"
+          },
+          "kind": "project",
+          "canonical_name": "Birch Supply",
+          "aliases": []
+        }
+      ],
+      "source_context": [
+        {
+          "handle": {
+            "kind": "source_instance",
+            "token": "h_267d4cca5b5c23537bbbff74"
+          },
+          "source_type": "synthetic",
+          "semantic_role": "operational record",
+          "authority_notes": "authoritative for its own fields",
+          "freshness_notes": "frozen retrieval fixture",
+          "descriptor_version": 1
+        }
+      ],
+      "current_propositions": [],
+      "historical_predecessors": [],
+      "directly_affected_propositions": [],
+      "counterevidence_candidates": [
+        {
+          "kind": "evidence",
+          "token": "h_b87939be55bff3abee8b933f"
+        }
+      ],
+      "visible_evidence": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_b87939be55bff3abee8b933f"
+          },
+          "content": "Birch Supply's January approval took 8 days and its distinct February approval took 2 days.",
+          "source_handle": {
+            "kind": "source_instance",
+            "token": "h_267d4cca5b5c23537bbbff74"
+          },
+          "source_locator": "synthetic://approved-records/old/r1",
+          "signal_type": "architecture_decisions.adr.decision",
+          "recorded_at": "2026-09-08T01:46:08.974548+05:45",
+          "source_created_at": null,
+          "source_updated_at": null,
+          "author_locator": "synthetic:user",
+          "source_item_key": "old",
+          "revision_key": "r1",
+          "predecessor_revision_key": null,
+          "quality_flags": [],
+          "bound_object_handles": [
+            {
+              "kind": "object",
+              "token": "h_7b33f6b63a41dedbbc8d1db1"
+            }
+          ],
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": []
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_39918ce24b4b00355845374d"
+          },
+          "content": "Late-delivered authoritative correction, written February 1: Birch Supply's January approval took 6 days, not 8. The February approval occurred separately and its measurement is not corrected.",
+          "source_handle": {
+            "kind": "source_instance",
+            "token": "h_267d4cca5b5c23537bbbff74"
+          },
+          "source_locator": "synthetic://approved-records/new/r1",
+          "signal_type": "architecture_decisions.adr.decision",
+          "recorded_at": "2026-09-08T01:46:08.993636+05:45",
+          "source_created_at": null,
+          "source_updated_at": null,
+          "author_locator": "synthetic:user",
+          "source_item_key": "new",
+          "revision_key": "r1",
+          "predecessor_revision_key": null,
+          "quality_flags": [],
+          "bound_object_handles": [
+            {
+              "kind": "object",
+              "token": "h_7b33f6b63a41dedbbc8d1db1"
+            }
+          ],
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": []
+        }
+      ],
+      "unsettled_reconciliation_coverage": {
+        "scope_id": null,
+        "pending_target_handles": [],
+        "complete": true,
+        "note": "No reconciliation scope applies to this retrieval."
+      },
+      "retrieval_coverage": {
+        "searched_sources": [
+          {
+            "kind": "source_instance",
+            "token": "h_267d4cca5b5c23537bbbff74"
+          }
+        ],
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 1,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "44fbac2c357dd8819a0946a98abc36a0b60664e78a40e3cc713a45a8ec8bc69b",
+        "omissions": [],
+        "truncated": false
+      },
+      "budget_report": {
+        "max_results": 10,
+        "max_characters": 20000,
+        "consumed_results": 1,
+        "consumed_characters": 455,
+        "omitted_results": 0,
+        "mandatory_closure_results": 0,
+        "lane_reports": [
+          {
+            "lane": "proposition",
+            "offered_results": 0,
+            "selected_results": 0,
+            "omitted_results": 0
+          },
+          {
+            "lane": "evidence",
+            "offered_results": 1,
+            "selected_results": 1,
+            "omitted_results": 0
+          }
+        ],
+        "truncated": false
+      },
+      "why_retrieved": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_b87939be55bff3abee8b933f"
+          },
+          "reasons": [
+            "lexical",
+            "source_local",
+            "recent_evidence",
+            "counterevidence_candidate"
+          ],
+          "score": 30000000000
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_39918ce24b4b00355845374d"
+          },
+          "reasons": [
+            "trigger"
+          ],
+          "score": 200
+        }
+      ],
+      "evidence_candidates": []
+    },
+    "model_evidence_handles": [
+      {
+        "kind": "evidence",
+        "token": "h_39918ce24b4b00355845374d"
+      },
+      {
+        "kind": "evidence",
+        "token": "h_b87939be55bff3abee8b933f"
+      }
+    ],
+    "signal_type_catalog_version": null,
+    "signal_types": [],
+    "prior_searches": [],
+    "search_results": [],
+    "mutable_proposition_handles": [],
+    "corroboration_proposition_handles": [],
+    "activated_investigations": [],
+    "question_uncertainties": [],
+    "allowed_tools": [
+      "update_object_state",
+      "abstain"
+    ],
+    "protocol_issues": [],
+    "repair_scope": null,
+    "object_dossiers": [],
+    "unresolved_evidence_handles": [],
+    "object_local_states": [
+      {
+        "object_handle": {
+          "kind": "object",
+          "token": "h_7b33f6b63a41dedbbc8d1db1"
+        },
+        "write_scope": "direct",
+        "entries": [
+          {
+            "entry": {
+              "token": "scope-7-0"
+            },
+            "presentation": "detailed",
+            "dimension": "January approval",
+            "lifecycle": "continuous",
+            "statement": "Birch Supply's January approval took 8 days.",
+            "entry_version_id": "scope-7-0-v1",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "effective_at": null,
+            "basis_quality_flags": [],
+            "support_evidence_count": 1,
+            "supporting_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_b87939be55bff3abee8b933f"
+              }
+            ],
+            "corroborating_evidence_handles": []
+          },
+          {
+            "entry": {
+              "token": "scope-7-1"
+            },
+            "presentation": "detailed",
+            "dimension": "February approval",
+            "lifecycle": "continuous",
+            "statement": "Birch Supply's February approval took 2 days.",
+            "entry_version_id": "scope-7-1-v1",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "effective_at": null,
+            "basis_quality_flags": [],
+            "support_evidence_count": 1,
+            "supporting_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_b87939be55bff3abee8b933f"
+              }
+            ],
+            "corroborating_evidence_handles": []
+          }
+        ],
+        "legacy_orientation": null,
+        "historical_states": []
+      }
+    ],
+    "object_state_target_handles": [
+      {
+        "kind": "object",
+        "token": "h_7b33f6b63a41dedbbc8d1db1"
+      }
+    ],
+    "required_state_review_entry_handles": [
+      {
+        "token": "scope-7-0"
+      },
+      {
+        "token": "scope-7-1"
+      }
+    ],
+    "max_questions_per_search": 4,
+    "remaining_search_rounds": 0
+  }
+}

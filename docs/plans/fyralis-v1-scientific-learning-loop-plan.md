@@ -1207,3 +1207,36 @@ three discovered hypotheses each searched once and opened one durable Investigat
 the complete visual checkpoint and all receipt/source checks pass. No learned belief was written
 because the frontier did not contain the outcome cohorts required to support one. The demo
 Investigation path is qualified; learned-belief quality, deployment and production remain separate.
+
+## 2026-09-06 — Repair synthesized support validation
+
+Restore the existing EXTEND support contract by loading complete observed entry rows in the
+synthesized-State validator. Add real PostgreSQL regression coverage for inherited support across
+multiple revisions, REPLACE boundaries, exact Evidence rejection, and Learning write/replay.
+Modify only this shared validator query and focused tests; no new abstraction or compatibility
+path. Preserve closure semantics, visibility/identity checks, support limits, prompts, contracts,
+schemas, migrations, configuration, and all failed live databases/receipts. No runtime path is
+retired; the incomplete projection is superseded. Update journey, reusable lessons and TODO
+status at closeout. This repair does not authorize new live calls or qualify the complete story.
+
+## 2026-09-06 — Complete-story blocker repair lifecycle
+
+User authorized fixing the identified blockers and continuing both stories. Modify runtime Search
+composition to keep State-owner anchors soft, and reserve the existing configured repair allowance
+independently for coherence findings versus ordinary semantic admission. Preserve total repair
+telemetry and replay reconstruction; adjust finite call bound. No migration/provider schema/config
+field or prompt change. Retire only automatic State-owner hard filtering and the shared exhaustion
+behavior. Preserve explicit Retrieval hard filters and all historical journals/receipts.
+
+Add focused real-runtime regressions and a checkpoint continuation runner with stage receipts,
+passed-checkpoint clone restore, distinct retry question IDs, per-question failures, and no skipping
+failed State. Candidate restarts only B5 from passed B4; baseline keeps recovered B7 and retries
+failed Q7 separately. Preflight without provider calls before live. Existing cumulative64-call arm
+ceilings remain (candidate24 inherited, baseline47). No production recovery schema or terminal-journal
+rewriting. Preserve source DBs; disposable preflight clones removed after dumps; live clones retained.
+
+Continuation adjustment: add only general reviewer update-compatibility clarification and explicit
+B5 source/output selection in the evaluation runner. Preserve failed correction receipt; restore
+passed B5 on a new clone with36 inherited calls. No runtime journal reset, new schema, additional
+repair allowance, or mutation to completed baseline. Version the changed reviewer policy in source
+and new receipts; do not claim a controlled old/new prompt comparison across this extra change.

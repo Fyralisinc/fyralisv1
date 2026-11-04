@@ -1,0 +1,30 @@
+{
+  "tenant_id": "rook-integrated-pilot",
+  "semantic_run_id": "state:N001",
+  "mode": "assimilate",
+  "disposition": "completed_no_change",
+  "semantic_calls": 1,
+  "searches": 0,
+  "repairs": 0,
+  "protocol_corrections": 0,
+  "semantic_repairs": 0,
+  "memory_commit": null,
+  "object_state_receipt": null,
+  "investigation_receipt": null,
+  "no_change": {
+    "reason": "Trigger Evidence changes no current Object belief."
+  },
+  "abstain": null,
+  "answer": null,
+  "answer_citations": [],
+  "answer_search_coverage": null,
+  "error_code": null,
+  "trigger_accounting": [
+    {
+      "evidence_id": "ev_e3dbdb69a0c4ae9353100b10befeee82",
+      "disposition": "no_change"
+    }
+  ],
+  "rejected_noncanonical_calls": [],
+  "replayed": false
+}

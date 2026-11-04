@@ -1,0 +1,49 @@
+{
+  "response": {
+    "kind": "finalize",
+    "objects": [
+      {
+        "object": "h_96f023015bab4a63e1e6dcee",
+        "beliefs": [
+          {
+            "belief": null,
+            "decision": "current",
+            "stable_question": "What is the current governing launch decision for Conflict Project?",
+            "current_answer": "Conflict Project's governing release register records approval as granted; separately, risk committee minutes report that launch remains blocked pending review.",
+            "retains_existing_meaning": false,
+            "admission_path": "direct_durable",
+            "consequence": "The governing approval authorizes launch, while the separately attributed pending-review block may still constrain whether launch can proceed.",
+            "basis_evidence_handles": [
+              "h_38236cf8a0a6af70df15451e",
+              "h_4391ef01dcf9a08b812da714",
+              "h_1f4cfee576d2c69e8ea9b6e0"
+            ]
+          }
+        ],
+        "remove": []
+      }
+    ],
+    "open_investigations": [
+      {
+        "focus_objects": [
+          "h_96f023015bab4a63e1e6dcee"
+        ],
+        "question": "Does the pending review reported by the risk committee remain an operative gate on Conflict Project launch despite the governing approval?",
+        "materiality": "An operative review gate would directly determine whether Conflict Project can act on its governing launch approval.",
+        "resolution_need": "A governing release, risk, or review record establishing whether the pending review still blocks launch and, if so, the condition required to clear it.",
+        "seed_evidence_handles": [
+          "h_38236cf8a0a6af70df15451e",
+          "h_4391ef01dcf9a08b812da714",
+          "h_1f4cfee576d2c69e8ea9b6e0"
+        ]
+      }
+    ],
+    "investigation_decisions": [],
+    "investigation_assessment": {
+      "disposition": "open",
+      "reason": "Whether the reported review remains an operative launch gate outranks the now-resolved question of the authoritative decision because it directly controls whether the approved launch can proceed.",
+      "covered_investigation": null
+    },
+    "no_change_evidence_handles": []
+  }
+}

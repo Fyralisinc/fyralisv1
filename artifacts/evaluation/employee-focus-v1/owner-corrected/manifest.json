@@ -1,0 +1,14 @@
+{
+  "reason": "Initial generic Mei declined solely for absent company owner. Cannot score that as semantic failure. Repeat all paired hypothesis calls with shared owner pools including company and subject; no discovery or Search rerun.",
+  "changed_fields": [
+    "owner_candidates"
+  ],
+  "max_total_physical_calls": 14,
+  "request_hashes": {
+    "luis-generic-quote-repair-request.json": "a2690663da9743d425212be5f348861963fd5ca6b69fbca8fa835332b205702d",
+    "luis-focused-request.json": "537086a03c8a3f25c3160c7e10ffc12cb559f29677508dd6786a971e19a9b7e0",
+    "mei-focused-request.json": "ba773766ac181f6ab999a30abb20b58b75ddad832df58ae81c72fb4c8ba2c92c",
+    "luis-generic-request.json": "f278de4c79900b85b03f990f3e789bcd1ad3a97e7b3a09169e33777e047bd7e5",
+    "mei-generic-request.json": "fed9bcfb1ab892e42c442e5488fef51c0c57a334d44552b389f115dc784cea01"
+  }
+}

@@ -4,6 +4,7 @@ from fyralis.workflows.api import (
     ReconciliationCoverageReader,
 )
 from fyralis.workflows.batch_store import PostgresAssimilationBatches
+from fyralis.workflows.batch_store import _digest as workflow_digest
 from fyralis.workflows.batching import (
     AssimilationBatchPolicy,
     BatchClaim,
@@ -32,6 +33,7 @@ from fyralis.workflows.reconcile import (
     ReconciliationImpactSelector,
     ReconciliationWorker,
 )
+from fyralis.workflows.shared_identity import SharedIdentitySessions
 from fyralis.workflows.types import (
     AssimilationAttempt,
     AssimilationBatch,
@@ -96,6 +98,8 @@ __all__ = [
     "ReconciliationWorkResult",
     "ReconciliationWorker",
     "SemanticRunner",
+    "SharedIdentitySessions",
     "WorkflowFaultInjector",
     "WorkflowResult",
+    "workflow_digest",
 ]

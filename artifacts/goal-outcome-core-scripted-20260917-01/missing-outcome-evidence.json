@@ -1,0 +1,32 @@
+{
+  "candidate": {
+    "access": {
+      "required_compartments": [],
+      "tenant_id": "gap-core-outcome-deployment"
+    },
+    "attributes": [
+      [
+        "revision",
+        "r1"
+      ]
+    ],
+    "author_locator": "synthetic:user",
+    "content": "October 30 Atlas enterprise observation review: no completion record is available for the approved rollout. Whether anyone performed it is unknown. Deployment measurements and subsequent qualified opportunity outcomes have not been collected. Time passed, but the required observation window cannot be verified from these records.",
+    "kind": "ticket",
+    "predecessor_revision_key": null,
+    "revision_key": "r1",
+    "revision_order": null,
+    "source_created_at": null,
+    "source_instance_id": "gap-original",
+    "source_item_key": "missing",
+    "source_locator": "synthetic://gap-original/missing/r1",
+    "source_updated_at": null,
+    "tenant_id": "gap-core-outcome-deployment"
+  },
+  "evidence_id": "ev_126e53fed8deb2c3df9e50bcc722f36c",
+  "evidence_sequence": 3,
+  "historical_no_semantic_route": false,
+  "recorded_at": "2026-09-16T12:00:00Z",
+  "source_descriptor_version": 1,
+  "stable_payload_digest": "2232b1b34f9024dcda395129eb395af3f7af7ff5409aee6e37e23ee4da53acb7"
+}

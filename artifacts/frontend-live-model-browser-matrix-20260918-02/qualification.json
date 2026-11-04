@@ -1,0 +1,30 @@
+{
+  "all_factual_segments_cited": true,
+  "answers_replayed": [
+    false,
+    false,
+    false
+  ],
+  "browser_console_errors_or_warnings": 0,
+  "http_statuses": [
+    200,
+    200,
+    200
+  ],
+  "meaningful_search_question": "For Project Atlas, what original source records show Engineering's launch forecast and Sales' customer promise on September 16, 2026 and how each changed by October 2, 2026?",
+  "model_call_tools": [
+    "answer",
+    "search_memory",
+    "answer",
+    "answer"
+  ],
+  "questions": 3,
+  "semantic_assertions": {
+    "current_readiness_and_dates_correct": true,
+    "goal_distinct_from_forecast_and_promise": true,
+    "history_preserved_and_change_correct": true,
+    "legal_approval_not_treated_as_launch_authority": true,
+    "no_launch_or_exception_claim": true
+  },
+  "verdict": "pass"
+}

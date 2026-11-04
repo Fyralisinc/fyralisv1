@@ -2,10 +2,10 @@ import pytest
 from pydantic import ValidationError
 
 from fyralis.semantic_loop import (
-    Abstain,
+    AbstainCall,
     InvestigationDurability,
     InvestigationHandle,
-    NoChange,
+    NoChangeCall,
     ObjectLocalStateEntryHandle,
     RememberCall,
     ReplaceCall,
@@ -13,7 +13,6 @@ from fyralis.semantic_loop import (
     RetireCall,
     SameAsCall,
     SearchCall,
-    SemanticFinalization,
     SemanticTurnResponse,
     StateEntryAdd,
     StateEntryKeep,
@@ -96,6 +95,28 @@ def test_reserved_citations_are_extracted_once_and_stripped_from_meaning() -> No
     assert strip_citations(statement) == "Atlas is approved and scheduled."
 
 
+def test_product_reference_annotations_preserve_meaning_unknowns_and_source_quotes() -> None:
+    issued = ("h_issued", "olstev_first", "olstev_second")
+    for annotation in ("(h_issued)", "(State: olstev_first; olstev_second)",
+                       "[h_issued]", "[State: olstev_first; olstev_second]",
+                       "[h_issued, olstev_first]", "(h_issued, olstev_first; olstev_second)",
+                       "[Citations: h_issued, olstev_first; olstev_second]",
+                       "[Citations: h_issued; olstev_first]", "[citations]", "[citation]"):
+        assert strip_citations("Approval is unconfirmed. " + annotation,
+                               issued_references=issued) == "Approval is unconfirmed."
+    for text in ('Source says "Approval (h_issued)".', "Approval (h_unknown)",
+                 "Approval (h_issued; unsupported)", "Approval (subject to review)",
+                 "Approval [Citations: h_issued; h_unknown]",
+                 "Approval [h_issued, h_unknown]",
+                 "Approval [h_issued, subject to review]",
+                 'Source says "Approval [h_issued, olstev_first]".',
+                 'Source says "Approval [Citations: h_issued]".',
+                 'Source says "Approval [citations]".',
+                 "Approval [citations still required]"):
+        assert strip_citations(text, issued_references=issued) == text
+    assert strip_citations("Approval (h_issued)") == "Approval (h_issued)"
+
+
 def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
     atlas = object_handle("atlas")
     evidence = evidence_handle("e7")
@@ -104,7 +125,6 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
         object=atlas,
         add=(
             StateEntryAdd(
-
                 dimension="deployment review status",
                 statement="Atlas deployment has recently stalled during review.",
                 basis_evidence_handles=(evidence,),
@@ -117,7 +137,7 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
 
     assert "origin" not in StateEntryAdd.model_json_schema()["properties"]
     statement_schema = StateEntryAdd.model_json_schema()["properties"]["statement"]
-    assert statement_schema["description"].startswith("The single fused current answer")
+    assert statement_schema["description"].startswith("The complete warranted answer")
     assert UpdateObjectStateCall.model_json_schema()["properties"]["add"]["maxItems"] == 16
     multi = UpdateObjectStateCall(
         object=atlas,
@@ -163,32 +183,25 @@ def test_escaped_source_lookalike_cannot_become_a_citation() -> None:
 
 
 def test_response_distinguishes_search_and_complete_finalization_shapes() -> None:
-    memory = SemanticTurnResponse(
-        finalization=SemanticFinalization(
-            actions=(RememberCall(statement="Atlas is approved ⟦e7⟧."),)
-        )
+    memory = SemanticTurnResponse(calls=(RememberCall(statement="Atlas is approved ⟦e7⟧."),))
+    search = SemanticTurnResponse(
+        calls=(SearchCall(questions=("What is Atlas approval status?",)),)
     )
-    search = SemanticTurnResponse(search=SearchCall(questions=("What is Atlas approval status?",)))
-    no_change = SemanticTurnResponse(
-        finalization=SemanticFinalization(no_change=NoChange(reason="Already represented."))
-    )
-    abstain = SemanticTurnResponse(
-        finalization=SemanticFinalization(abstain=Abstain(reason="Atlas identity is ambiguous."))
-    )
+    no_change = SemanticTurnResponse(calls=(NoChangeCall(reason="Already represented."),))
+    abstain = SemanticTurnResponse(calls=(AbstainCall(reason="Atlas identity is ambiguous."),))
 
-    assert memory.finalization is not None
-    assert len(memory.finalization.actions) == 1
-    assert search.search is not None
-    assert no_change.finalization is not None
-    assert no_change.finalization.no_change is not None
-    assert abstain.finalization is not None
-    assert abstain.finalization.abstain is not None
+    assert len(memory.calls) == 1 and isinstance(memory.calls[0], RememberCall)
+    assert isinstance(search.calls[0], SearchCall)
+    assert isinstance(no_change.calls[0], NoChangeCall)
+    assert isinstance(abstain.calls[0], AbstainCall)
 
     assert SemanticTurnResponse().calls == ()
     with pytest.raises(ValidationError):
         SemanticTurnResponse(
-            search=SearchCall(questions=("What changed?",)),
-            finalization=SemanticFinalization(no_change=NoChange(reason="Nothing changed.")),
+            calls=(
+                SearchCall(questions=("What changed?",)),
+                NoChangeCall(reason="Nothing changed."),
+            )
         )
 
 

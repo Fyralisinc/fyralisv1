@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="25.095" timestamp="2026-09-17T11:35:23.653347-07:00" hostname="Rachins-MBP-2"><testcase classname="tests.goals.test_goal_outcome_source_flow" name="test_source_to_outcome_feedback_and_recovery" time="24.890" /></testsuite></testsuites>

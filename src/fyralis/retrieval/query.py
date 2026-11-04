@@ -20,7 +20,7 @@ from pydantic import Field, model_validator
 from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.retrieval.types import ContextBundle, SearchAnchorSet
 
-COMPILER_VERSION = "deterministic-query-v2"
+COMPILER_VERSION = "deterministic-query-v7"
 _ISO_TIME = r"(\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)"
 _ISO_DATE = re.compile(rf"\b(\d{{4}}-\d{{2}}-\d{{2}})(?:[T ]{_ISO_TIME})?\b")
 _BETWEEN = re.compile(
@@ -179,6 +179,7 @@ def compile_questions(
     sources: tuple[SourceLexiconEntry, ...] = (),
     actors: tuple[ActorLexiconEntry, ...] = (),
     trusted_hard_object_ids: tuple[str, ...] = (),
+    exact_evidence_by_question: dict[str, tuple[RunHandle, ...]] | None = None,
 ) -> tuple[CompiledQueryFrame, ...]:
     """Compile one-to-four questions without an interpretation-model call."""
 
@@ -194,6 +195,7 @@ def compile_questions(
             sources=sources,
             actors=actors,
             trusted_hard_object_ids=trusted_hard_object_ids,
+            exact_evidence=(exact_evidence_by_question or {}).get(question, ()),
         )
         for ordinal, question in enumerate(questions, start=1)
     )
@@ -209,9 +211,10 @@ def _compile_one(
     sources: tuple[SourceLexiconEntry, ...],
     actors: tuple[ActorLexiconEntry, ...],
     trusted_hard_object_ids: tuple[str, ...],
+    exact_evidence: tuple[RunHandle, ...] = (),
 ) -> CompiledQueryFrame:
     issued = {str(handle): handle for handle in anchors.shown_handles}
-    explicit_handles: list[RunHandle] = []
+    explicit_handles: list[RunHandle] = list(exact_evidence)
     unresolved: list[str] = []
     for match in _HANDLE.finditer(question):
         literal = match.group(0)
@@ -224,6 +227,7 @@ def _compile_one(
     normalized_question = _normalize(question)
     hard_objects: set[str] = set()
     hard_objects.update(trusted_hard_object_ids)
+    named_objects: set[str] = set()
     ambiguous_names: set[str] = set()
     matches_by_span: dict[tuple[int, int, str], set[str]] = {}
     for item in objects:
@@ -252,7 +256,7 @@ def _compile_one(
         selected_matches.append((name, object_ids))
     for name, object_ids in selected_matches:
         if len(object_ids) == 1:
-            hard_objects.update(object_ids)
+            named_objects.update(object_ids)
         else:
             ambiguous_names.add(name)
             unresolved.append(f"ambiguous_object:{name}")
@@ -291,6 +295,9 @@ def _compile_one(
         for handle in anchors.object_handles
         if handle in object_by_handle and object_by_handle[handle] not in hard_objects
     }
+    # Recognizing a name does not establish exhaustive scope. Keep recall pathways open;
+    # only explicit handles and caller-issued filters authorize Object exclusion.
+    soft_objects.update(named_objects - hard_objects)
     soft_sources = {
         source_by_handle[handle]
         for handle in anchors.source_handles
@@ -427,9 +434,6 @@ def _time_role(question: str) -> TimeRole | None:
     if any(
         phrase in normalized
         for phrase in (
-            "arrived",
-            "received",
-            "observed",
             "evidence time",
             "source time",
         )

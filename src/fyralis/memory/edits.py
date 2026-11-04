@@ -103,7 +103,7 @@ class MemoryEditBatch(Contract):
         return tuple(sorted(self.edits, key=_canonical_edit_json))
 
     def digest(self) -> str:
-        payload = [_canonical_edit_value(edit) for edit in self.canonical_edits()]
+        payload = [canonical_edit_value(edit) for edit in self.canonical_edits()]
         return hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
 
     @classmethod
@@ -115,7 +115,7 @@ def _normal_meaning(value: str) -> str:
     return " ".join(value.casefold().split())
 
 
-def _canonical_edit_value(edit: MemoryEdit) -> dict[str, object]:
+def canonical_edit_value(edit: MemoryEdit) -> dict[str, object]:
     value = edit.model_dump(mode="json")
     for field in (
         "object_ids",
@@ -132,7 +132,7 @@ def _canonical_edit_value(edit: MemoryEdit) -> dict[str, object]:
 
 
 def _canonical_edit_json(edit: MemoryEdit) -> str:
-    return json.dumps(_canonical_edit_value(edit), sort_keys=True, separators=(",", ":"))
+    return json.dumps(canonical_edit_value(edit), sort_keys=True, separators=(",", ":"))
 
 
 def _unique(values: tuple[object, ...], field: str) -> None:

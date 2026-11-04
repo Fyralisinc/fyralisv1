@@ -1,0 +1,166 @@
+......F.                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_state_entry_discovered_after_identity_keeps_its_real_handle_format[False] _
+
+forged = False
+
+    @pytest.mark.parametrize("forged", [False, True])
+    def test_state_entry_discovered_after_identity_keeps_its_real_handle_format(forged):
+        from fyralis.objects import IdentityModelOutput
+        from fyralis.providers.codex_cli import (
+            _belief_reconciliation_output_schema,
+            _parse_belief_reconciliation_response,
+        )
+        from fyralis.semantic_loop import (
+            ObjectLocalStateContext,
+            ObjectLocalStateEntryContext,
+            ObjectLocalStateEntryHandle,
+        )
+        from fyralis.semantic_loop.belief_reconciliation import reconciliation_request
+    
+        f = SharedFixture()
+        before = reconciliation_request(f.turn, identity_pending=True)
+        f.apply(IdentityModelOutput.model_validate_json(json.dumps(proposal(f))))
+        existing = ObjectLocalStateEntryHandle(token="olste_existing_milestone")
+        f.turn = f.turn.model_copy(
+            update={
+                "object_local_states": (
+                    ObjectLocalStateContext(
+                        object_handle=f.turn.object_state_target_handles[0],
+                        entries=(
+                            ObjectLocalStateEntryContext(
+                                entry=existing,
+                                dimension="What is the checkpoint milestone?",
+                                statement="The checkpoint milestone was August 1.",
+                            ),
+                        ),
+                    ),
+                )
+            }
+        )
+        value = final()
+        value["response"]["objects"][0]["beliefs"][0]["belief"] = (
+            "olste_unissued" if forged else existing.token
+        )
+        jsonschema.validate(value, _belief_reconciliation_output_schema(before, dynamic_identity=True))
+        if forged:
+            with pytest.raises(ValueError, match="unissued"):
+                _parse_belief_reconciliation_response(
+                    reconciliation_request(f.turn), json.dumps(value).encode()
+                )
+        else:
+>           parsed = _parse_belief_reconciliation_response(
+                reconciliation_request(f.turn), json.dumps(value).encode()
+            )
+
+tests/providers/test_shared_identity_core.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+request = BeliefReconciliationRequest(identity_pending=False, protocol_version='capability-calls-v56', signal_type_catalog_versi...anticToolName.NO_CHANGE: 'no_change'>), max_questions_per_search=4, remaining_search_rounds=1, protocol_issue_codes=())
+response_bytes = b'{"response": {"kind": "finalize", "objects": [{"object": "h_created_1", "beliefs": [{"belief": "olste_existing_miles...reason": "The project and milestone are explicit.", "covered_investigation": null}, "no_change_evidence_handles": []}}'
+
+    def _parse_belief_reconciliation_response(
+        request: BeliefReconciliationRequest,
+        response_bytes: bytes,
+    ) -> BeliefReconciliationOutput:
+        payload = json.loads(response_bytes)
+        if not isinstance(payload, dict) or set(payload) != {"response"}:
+            raise ValueError("reconciliation response has an invalid envelope")
+        response = payload["response"]
+        if not isinstance(response, dict):
+            raise TypeError("reconciliation response body must be an object")
+        kind = _required_string(response, "kind")
+        if kind == "search":
+            if request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
+                raise ValueError("native Search cannot be a terminal response")
+            if set(response) != {"kind", "search_questions"}:
+                raise ValueError("reconciliation Search has an invalid envelope")
+            return BeliefReconciliationOutput(
+                search_questions=tuple(_string_list(response, "search_questions"))
+            )
+        expected_finalization = {
+            "kind",
+            "objects",
+            "open_investigations",
+            "investigation_decisions",
+            "no_change_evidence_handles",
+        }
+        can_open = SemanticToolName.OPEN_INVESTIGATION in request.allowed_tools
+        if can_open:
+            expected_finalization.add("investigation_assessment")
+        if kind != "finalize" or set(response) != expected_finalization:
+            raise ValueError("reconciliation response has an invalid envelope")
+        payload = response
+        object_handles = {item.object.token: item.object for item in request.objects}
+        catalog_object_handles = {item.object.token: item.object for item in request.object_catalog}
+        evidence_handles = {item.handle.token: item.handle for item in request.evidence}
+        belief_handles = {
+            belief.belief.token: belief.belief for item in request.objects for belief in item.beliefs
+        }
+        belief_contexts = {belief.belief: belief for item in request.objects for belief in item.beliefs}
+        belief_owners = {
+            belief.belief: item.object for item in request.objects for belief in item.beliefs
+        }
+        object_contexts = {item.object: item for item in request.objects}
+        stable_questions = {item.stable_question_id: item for item in request.stable_questions}
+        decided_beliefs: set[ObjectLocalStateEntryHandle] = set()
+        returned_objects: set[RunHandle] = set()
+        objects: list[ReconciledObject] = []
+        for raw_object in _object_list(payload, "objects"):
+            resolved_object = _resolved(raw_object, "object", object_handles)
+            if resolved_object in returned_objects:
+                raise ValueError("one Object may occur only once in a reconciliation response")
+            returned_objects.add(resolved_object)
+            target = object_contexts[resolved_object]
+            beliefs: list[ReconciledBelief] = []
+            for raw_belief in _object_list(raw_object, "beliefs"):
+                if set(raw_belief) != {
+                    "belief",
+                    "decision",
+                    "stable_question",
+                    "current_answer",
+                    "retains_existing_meaning",
+                    "admission_path",
+                    "consequence",
+                    "basis_evidence_handles",
+                }:
+                    raise ValueError("reconciled belief decision has an invalid envelope")
+                belief_token = raw_belief.get("belief")
+                decision = _required_string(raw_belief, "decision")
+                stable_question = raw_belief.get("stable_question")
+                current_answer = raw_belief.get("current_answer")
+                retains = raw_belief.get("retains_existing_meaning")
+                admission_path = raw_belief.get("admission_path")
+                consequence = raw_belief.get("consequence")
+                if belief_token is not None and not isinstance(belief_token, str):
+                    raise TypeError("belief must be a string or null")
+                if decision not in {"current", "unaffected"}:
+                    raise ValueError("belief decision must be current or unaffected")
+                if stable_question is not None and not isinstance(stable_question, str):
+                    raise TypeError("stable_question must be a string or null")
+                if current_answer is not None and not isinstance(current_answer, str):
+                    raise TypeError("current_answer must be a string or null")
+                if not isinstance(retains, bool):
+                    raise TypeError("retains_existing_meaning must be boolean")
+                if admission_path is not None and not isinstance(admission_path, str):
+                    raise TypeError("admission_path must be a string or null")
+                if consequence is not None and not isinstance(consequence, str):
+                    raise TypeError("consequence must be a string or null")
+                basis_tokens = tuple(_string_list(raw_belief, "basis_evidence_handles"))
+                resolved_belief = (
+                    None if belief_token is None else _resolved_token(belief_token, belief_handles)
+                )
+                if resolved_belief is not None:
+                    if belief_owners[resolved_belief] != resolved_object:
+                        raise ValueError("issued belief decision moved to another Object")
+                    if resolved_belief in decided_beliefs:
+                        raise ValueError("one issued belief may be decided only once")
+                    decided_beliefs.add(resolved_belief)
+                    if stable_question is not None:
+>                       raise ValueError("existing belief decisions require a null stable question")
+E                       ValueError: existing belief decisions require a null stable question
+
+src/fyralis/providers/codex_cli.py:3421: ValueError
+=========================== short test summary info ============================
+FAILED tests/providers/test_shared_identity_core.py::test_state_entry_discovered_after_identity_keeps_its_real_handle_format[False]
+1 failed, 7 passed in 1.50s

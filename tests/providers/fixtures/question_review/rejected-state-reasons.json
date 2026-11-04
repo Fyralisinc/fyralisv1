@@ -1,0 +1,92 @@
+[
+  {
+    "belief": null,
+    "question": "What is the status of the missing run context for Quarry's QRY-31 cold-tier readback measurement?",
+    "retains_existing_meaning": false,
+    "disposition": "state",
+    "object": "h_834e9caf955d1f7762fdcaa2",
+    "current_answer": "The QRY-31 attachment initially lacked the run command and tier setting, preventing Nikhil Rao from determining whether it measured cold-tier readback and from signing off. On July 10, Evan Brooks reported that he had recovered the rerun command and was sending it with the tier setting to Nikhil Rao; Nikhil Rao's review or sign-off is not yet established.",
+    "admission_path": "new_consequence",
+    "consequence": "This records that the missing run-context blocker was resolved while preserving that review completion remains unconfirmed.",
+    "reason": "Earlier Evidence establishes the missing context and its effect on review; the trigger establishes recovery and transmission of that context.",
+    "basis_evidence_handles": [
+      "h_200a0851becbb1bc6883e6fc",
+      "h_8c5540857e9e873db3692440",
+      "h_f0ed8a047652523af3789536"
+    ]
+  },
+  {
+    "belief": null,
+    "question": "What is the current evidential status of Loom Experiment 12's speedup claim?",
+    "retains_existing_meaning": false,
+    "disposition": "state",
+    "object": "h_c835bb81f6759cf35d828c95",
+    "current_answer": "Farah Qureshi paused Loom Experiment 12's speedup claim while Sara Kim corrected the measurement, without cancelling Loom or its research. On July 10, Ben Okafor reported that the corrected five-seed run showed a much smaller result, with numbers due in a note that afternoon; Sara Kim characterized it as a comparable small difference rather than a large timer difference.",
+    "admission_path": "new_consequence",
+    "consequence": "This records why the prior speedup claim remains paused and the qualified result of the corrected run.",
+    "reason": "The earlier pause and the trigger's corrected-run report jointly establish the current claim status without inventing numerical results.",
+    "basis_evidence_handles": [
+      "h_c214951d815a5e59a955bb95",
+      "h_f0ed8a047652523af3789536"
+    ]
+  },
+  {
+    "belief": null,
+    "question": "What constraint governs use of Loom numbers in customer-facing slides?",
+    "retains_existing_meaning": false,
+    "disposition": "state",
+    "object": "h_c835bb81f6759cf35d828c95",
+    "current_answer": "Noah Williams requested that Loom numbers be withheld from customer slides until Farah Qureshi approves the wording. Victor Allen reported removing the Loom slide from the July 10 draft and using the pilot scope instead.",
+    "admission_path": "new_consequence",
+    "consequence": "This records the approval dependency governing external use of Loom results and its immediate effect on the customer-slide draft.",
+    "reason": "The trigger explicitly establishes both the approval constraint and removal of the affected slide.",
+    "basis_evidence_handles": [
+      "h_f0ed8a047652523af3789536"
+    ]
+  },
+  {
+    "belief": null,
+    "question": "What is Oscar Diaz's delivery status for the console keyboard-navigation change?",
+    "retains_existing_meaning": false,
+    "disposition": "state",
+    "object": "h_6e38c63700ff8536da60fc15",
+    "current_answer": "Oscar Diaz reported that the console keyboard-navigation pull request was ready, with tab order following visible order. Sofia Laurent can review when she has a gap, and the change can ship independently of the feed adapter.",
+    "admission_path": "new_consequence",
+    "consequence": "This records the change's readiness, pending review availability, and lack of a feed-adapter shipping dependency.",
+    "reason": "Oscar Diaz's authored message directly reports the implementation status and release dependency.",
+    "basis_evidence_handles": [
+      "h_fc429ffbb71e9ac1ddfd898d"
+    ]
+  },
+  {
+    "belief": null,
+    "question": "What performance result and limitations did Experiment 12 establish after correction?",
+    "retains_existing_meaning": false,
+    "disposition": "state",
+    "object": "h_f9d77d33af20815eaec0479e",
+    "current_answer": "Attributed reports: Ben Okafor reported that Experiment 12's corrected result was a 7% median improvement with \u00b16 percentage-point variation across five seeds on balanced replay only; the earlier 41% figure was not end-to-end. Sara Kim verified decode and warm-up differences, while cache effects remain unproven. Nikhil Rao clarified that the result contains no tail measurement and that next week's Juniper Fleet keys will form a different test, not a sixth seed added to this chart. The completed harness fix likewise establishes no p99 claim, does not qualify the customer workload, and does not close Loom's research questions.",
+    "admission_path": "new_consequence",
+    "consequence": "This establishes the corrected Experiment 12 result and the limits governing how it may be interpreted or communicated.",
+    "reason": "The reports jointly establish a corrected scoped benchmark result while explicitly superseding the unsupported 41% interpretation and preserving unresolved cache, tail, Loom, and customer-workload limitations.",
+    "basis_evidence_handles": [
+      "h_e7edc20225bdbf0376fb61e7",
+      "h_718298974b4d1e7c249050eb",
+      "h_03a5762692c82f15da8f7716",
+      "h_d150e2f22e3b261971873caa"
+    ]
+  },
+  {
+    "belief": null,
+    "question": "What is the status and completion scope of the Experiment 12 harness timing-alignment fix?",
+    "retains_existing_meaning": false,
+    "disposition": "state",
+    "object": "h_d068cca811bb0592c2ed5386",
+    "current_answer": "Documented Jira update: The Experiment 12 harness timer and warm-up alignment fix is Done, with the alignment committed and Sara Kim remaining the assignee. Closing this harness fix does not close Loom's research questions or qualify the customer workload.",
+    "admission_path": "new_consequence",
+    "consequence": "This records completion of the harness fix while preserving the explicit boundary that completion does not resolve the broader research or customer-workload questions.",
+    "reason": "The Jira update directly establishes both the fix's completed status and the limits of that closure.",
+    "basis_evidence_handles": [
+      "h_03a5762692c82f15da8f7716"
+    ]
+  }
+]

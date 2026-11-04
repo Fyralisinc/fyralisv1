@@ -1,0 +1,78 @@
+{
+  "seeds": [
+    {
+      "ordinal": 1,
+      "hypothesis": "Within Harbor\u2019s August 25\u201328 Juniper Fleet review sequence, did pilot-outcome acceptance occur only after the exact JF-9 and deletion limitations were documented and acknowledged, even though those limitations themselves remained unresolved?",
+      "why_useful": "The August 25 review finished without acceptance because Juniper Fleet still required the exact limitation list, whereas the August 28 report records acceptance after the operations lead acknowledged that list while the backup-deletion question remained open. Comparing the pre- and post-acknowledgment states could establish whether this bounded acceptance transition corresponded to explicit disclosure rather than technical resolution, without implying that disclosure generally causes customer acceptance.",
+      "focus_object_ids": [
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d"
+      ],
+      "source_entry_version_ids": [
+        "olstev_6ef126d3f7fc046cb916a58fdb425a56",
+        "olstev_aaf802722a410aed0138d1467e45d43a",
+        "olstev_e7ab3560d13a6b73794144ae2141cacd",
+        "olstev_eee63ea109cb6d950aa644f81c1f6784"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    },
+    {
+      "ordinal": 2,
+      "hypothesis": "Across Relay\u2019s REL-17 pagination fix and REL-24 client-header compatibility work, does issue completion track validation by Tidal Instruments using the relevant pinned client version rather than the availability of an internal reproduction or patch candidate alone?",
+      "why_useful": "REL-17\u2019s first customer attempt used the wrong SDK, then passed with a pinned example and was later confirmed by Tidal Instruments on version 0.8.3; REL-24 has a pinned 0.9 reproduction and patch candidate but remains open without Tidal Instruments\u2019 confirmation. Comparing these two bounded Relay cases could clarify which validation milestone distinguishes an internally actionable fix from a customer-validated completion.",
+      "focus_object_ids": [
+        "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ],
+      "source_entry_version_ids": [
+        "olstev_6c0bb0706c44270c767ddafade2fc766",
+        "olstev_e26f6d25411deab6e45708996820519a"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    },
+    {
+      "ordinal": 3,
+      "hypothesis": "Across Priya Nair\u2019s temporary Anchor\u2013Loom diagnosis assignment and Luis Ortega\u2019s acting Harbor ownership, how did explicit end or handback events relate to restoration of the standing delivery owner while preserving a narrower continuing technical role for the temporary assignee?",
+      "why_useful": "Priya Nair\u2019s bounded diagnosis loan ended with Evan Brooks retaining Anchor delivery and Priya returning to design and review; Luis Ortega\u2019s acting Harbor ownership continued through review and ended only after Alex Chen explicitly accepted the handback, with Luis remaining a runtime contributor. Comparing these two completed temporary assignments could establish a bounded recurring distinction between temporary delivery authority and continuing technical participation.",
+      "focus_object_ids": [
+        "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f92036e385854c192e8b52a2b4ea354e"
+      ],
+      "source_entry_version_ids": [
+        "olstev_011df6c8b24943755a7dd913b19e24e0",
+        "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+        "olstev_555335df406fa0c33b1c60599f5c5b5c",
+        "olstev_a76a70974287a0c542d2b77d43b4160f"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    },
+    {
+      "ordinal": 4,
+      "hypothesis": "For the Juniper Fleet case, did separating Loom\u2019s unresolved adaptive-scheduling research from Harbor\u2019s fixed-scheduling shadow scope allow the bounded pilot outcome to be accepted without treating the JF-9 result as an enablement decision?",
+      "why_useful": "JF-9 showed adaptive scheduling worse than fixed scheduling and left the tail mechanism unresolved, after which Farah Qureshi kept the result in research and fixed scheduling remained selected. Harbor\u2019s later accepted pilot scope explicitly excluded Loom and retained JF-9 as an acknowledged exception outside the latency gate. Comparing the research decision with the accepted deployment boundary could show whether scope separation reconciled these otherwise connected outcomes in this specific customer case.",
+      "focus_object_ids": [
+        "obj_29faf6765d5e317940a97c522673610f",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d"
+      ],
+      "source_entry_version_ids": [
+        "olstev_47d798d6c0ec2e05c8e344e8a7921bf0",
+        "olstev_aaf802722a410aed0138d1467e45d43a",
+        "olstev_d323f661d572c1bc39af1d3eff665888"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    }
+  ]
+}

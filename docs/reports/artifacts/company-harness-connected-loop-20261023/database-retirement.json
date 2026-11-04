@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-10-23T20:46:25.421641+00:00",
+  "owned_databases": [
+    "fyralis_demo_live_32f4183a09a5",
+    "fyralis_demo_live_09b14a618eae",
+    "fyralis_demo_live_25580810bce7",
+    "fyralis_demo_live_2139cec189ff",
+    "fyralis_demo_live_7ecd227c6870"
+  ],
+  "all_absent": true,
+  "retained_owned_copies": [],
+  "free_bytes": 33276211200,
+  "rule": "Empty controlled databases; exact OID, zero-client, non-force DROP and absence receipts retained per run. No company copy."
+}

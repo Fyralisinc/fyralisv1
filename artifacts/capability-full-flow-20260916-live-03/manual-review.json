@@ -1,0 +1,22 @@
+{
+  "status": "partial_live_qualification",
+  "initial_capability": {
+    "strength": "strong",
+    "confidence": "high",
+    "scope": "Nine named releases; availability explicitly separate"
+  },
+  "initial_advisory": {
+    "evidence_searches": 1,
+    "manual_review": "Correct channel attribution, bounded capability, latest report treated as unavailable pending newer confirmation; evidence citations present."
+  },
+  "initial_reauthorization_and_replay": "Passed harness assertions before correction import; replay made no additional provider call.",
+  "phase_isolation": "Ten corrections imported only after initial advisory replay; initial database contained none.",
+  "stop": "Reported input threshold exceeded by call 12; next provider invocation blocked by ConversationBudget.begin_call. One correction batch completed, four remain.",
+  "counter_interpretation": "think-later.json counts two attempted provider calls; only one launched. Global usage and saved call requests show twelve physical invocations total.",
+  "unproven": [
+    "Correction Learning reassessment",
+    "Updated advisory and replay",
+    "Production operation"
+  ],
+  "runtime_changed": false
+}

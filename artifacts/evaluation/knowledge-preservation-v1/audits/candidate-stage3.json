@@ -1,0 +1,20 @@
+{
+  "version": "knowledge-preservation-audit-v1",
+  "label": "candidate",
+  "stage": 3,
+  "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-knowledge-preservation/artifacts/evaluation/practical-company-story-v1/live-revised-20260908T160010172633Z",
+  "snapshot_sha256": "2fe744091d08873d54a0590ed4ad52c70822aa402d0ecbc93bcdbb8732ca3b4d",
+  "observed_entries": 29,
+  "learned_entries": 0,
+  "findings": {
+    "teaching_method": "retained alongside incident and separate future exercise",
+    "historical_cutoff": "January8 snapshot still absent despite stage3 restatement",
+    "billing_incident_outcome": "historical outcome retained beside now-resolved policy",
+    "native_correction": "two-day onboarding correction retained with purpose and correction history",
+    "temporal_decisions": "Incremental decision remains despite staffing change; new request stays separate from historical rejection; Grove gateway recovery does not imply deployment",
+    "qualified_lesson": "Delta updated reported belief without general causal claim",
+    "question_fidelity": "Some factual overlap in lesson/outcome and completion/checklist entries, but distinct answer purposes; no broad duplicated operational histories",
+    "qualification": "strict required-meaning gate not met"
+  },
+  "method": "Agent semantic assessment of saved active State before QA"
+}

@@ -1,0 +1,1189 @@
+{
+  "request": {
+    "active_synthesized_entries": [
+      {
+        "dimension": "Across Operations Workstreams 08, 02, 15, and 09 from July 31 through September 30, 2026, was the timing of a temporary amber status associated with their unchanged north-versus-south owner rotations,",
+        "entry_version_id": "olstev_120b3c64bbaca0492b7ecd314b20c88c",
+        "owner_object_id": "obj_80f789d6c5c67a860ec683f091c847df",
+        "statement": "Within Operations Workstreams 08, 02, 15, and 09 from July 31 through September 30, 2026, temporary amber timing aligned with unchanged owner rotation despite the same one-item checklist increase at each checkpoint: both north-rotation workstreams were green in July, amber in August, and green in September, while both south-rotation workstreams were amber in July and green in August and September. This is a descriptive association limited to these four workstreams. It does not show that rotation determined or caused the timing, and other observed north- and south-rotation workstreams had contrary timing; the records do not identify status criteria or concurrent changes."
+      },
+      {
+        "dimension": "Across Operations Workstreams 07, 14, and 18 from April 30 through September 30, 2026, how did the timing and recurrence of amber status differ despite each workstream adding exactly one reviewed or \u201c",
+        "entry_version_id": "olstev_2e83add01c3f68f79235585506c24399",
+        "owner_object_id": "obj_80f789d6c5c67a860ec683f091c847df",
+        "statement": "Across Operations Workstreams 07, 14, and 18 from April 30 through September 30, 2026, one-additional-reviewed-item progress at every checkpoint under each workstream\u2019s unchanged owner rotation accompanied three different amber paths: Workstream 07 was amber in April and again in September after two green checkpoints; Workstream 18 was amber only in July and then green in August and September; and Workstream 14 was amber only in August and then green in September. Thus, within these three workstreams, the shared progression pattern and stable rotations did not correspond to consistent amber timing or recurrence. This is a bounded descriptive comparison; different checklist totals and workstream subjects limit comparability, and the records do not identify status criteria or concurrent changes, so they do not establish why the paths differed or that checklist progress or rotation caused them."
+      },
+      {
+        "dimension": "Within Northstar Delivery\u2019s April records, was observed external acceptance connected specifically to package-level receiver evidence rather than to Northstar\u2019s use of green internal labels acrossboth",
+        "entry_version_id": "olstev_b0f9868e16ee9775c6b39ed97b5f56e7",
+        "owner_object_id": "obj_80f789d6c5c67a860ec683f091c847df",
+        "statement": "In Northstar Delivery\u2019s examined April records, external package acceptance was established through package-level receiver-ledger acknowledgments, not through the shared green label alone: Aster, Birch, and Cedar each had a green internal build plus a separate receiver-ledger acknowledgment, while examined green operational-workstream records explicitly contained no package-receiving measurement. This is an evidentiary distinction within these records; it does not show that receiver evidence caused acceptance, that green packages are generally accepted, that unmeasured operational outcomes failed, or that customers used the packages."
+      },
+      {
+        "dimension": "Whether matched checklist progress and owner rotation determine green versus amber status within the April 30 workstream records",
+        "entry_version_id": "olstev_ccd0b52822c9cdceffa97e9c399836bb",
+        "owner_object_id": "obj_80f789d6c5c67a860ec683f091c847df",
+        "statement": "Within the examined April 30 Operations Workstream records, checklist progress and owner rotation do not determine green versus amber status: the matched strata 8 of 13 with north rotation, 5 of 10 with south rotation, and 6 of 11 with north rotation each include both statuses. The records do not identify the additional criteria responsible for the differences."
+      },
+      {
+        "dimension": "How a one-item increase in reviewed checklist items under unchanged owner rotation related to the April 30\u2013July 31 status paths of Operations Workstreams 11, 06, and 13",
+        "entry_version_id": "olstev_ea2fd5725222e976da635530fa1ecfaf",
+        "owner_object_id": "obj_80f789d6c5c67a860ec683f091c847df",
+        "statement": "Across Operations Workstreams 11, 06, and 13 from April 30 to July 31, 2026, the same one-item increase in reviewed checklist items under unchanged owner rotation accompanied three different status paths: Workstream 11 remained green, Workstream 06 changed from green to amber, and Workstream 13 changed from amber to green. Thus, within this three-workstream comparison, that progress-and-rotation condition did not correspond to a consistent direction of status change. The records do not identify the status criteria or concurrent changes, so they do not establish why the paths differed or that checklist progress caused them."
+      }
+    ],
+    "goal_context": null,
+    "hypothesis": "Across the August 9\u201310 Kestrel and Linden deliveries, after comparing each receipt with its destination\u2019s recorded receiver key and the receiver-time authorization applicable to SA-19, did their opposite receiver outcomes align with R2\u2019s binding alternatives rather than with east-versus-west corridor?",
+    "investigation": null,
+    "maintenance_source_entry_version_ids": [],
+    "owner_candidates": [
+      {
+        "object_id": "obj_05294527dd5b825c8e8253f8b34bf102",
+        "object_kind": "project",
+        "object_name": "Linden"
+      },
+      {
+        "object_id": "obj_70548cba4dd9ad2a966396062b159cde",
+        "object_kind": "system",
+        "object_name": "Operations Review"
+      },
+      {
+        "object_id": "obj_740e4c2aa8d47260a899099ea9d8dc10",
+        "object_kind": "project",
+        "object_name": "Kestrel"
+      },
+      {
+        "object_id": "obj_353f834d6005adce54a331f07486e599",
+        "object_kind": "project",
+        "object_name": "Operations Workstream 12"
+      },
+      {
+        "object_id": "obj_4907af590f06ebf23079f9931997863f",
+        "object_kind": "project",
+        "object_name": "Operations Workstream 08"
+      },
+      {
+        "object_id": "obj_6b8f1c4bd26a1d9e4272c9841b73d79e",
+        "object_kind": "project",
+        "object_name": "Maple"
+      },
+      {
+        "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+        "object_kind": "project",
+        "object_name": "Operations Workstream 02"
+      },
+      {
+        "is_company_fallback": true,
+        "object_id": "obj_80f789d6c5c67a860ec683f091c847df",
+        "object_kind": "organization",
+        "object_name": "Northstar Delivery"
+      }
+    ],
+    "prior_assessed_clauses": [],
+    "search_rounds": [
+      {
+        "ordinal": 1,
+        "questions": [
+          "What State histories record the receiver keys for Harbor Commerce and Summit Stores that were effective for the August 10, 2026 Kestrel and Linden receiver events?",
+          "What State history states R2\u2019s binding alternatives and their applicability at the August 10 receiver event time, including whether a receipt matching the destination key or an active signer delegation satisfies binding?"
+        ],
+        "result_digest": "76dbf0eaacf7cb77e4ff368472c7af09633d456f098914f0b7345f4f01378aa5",
+        "trajectories": [
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "receiving",
+                "entry_version_id": "entry-0c506ee0b0309ec6042f-v1",
+                "object_id": "obj_05294527dd5b825c8e8253f8b34bf102",
+                "source_lineage_ids": [
+                  "ev_197d7444ae91a8ab857feb07135d720a"
+                ],
+                "state_effect_digest": "a38b2c7c6398c535324826767d9a59bab5dcf4cf8d64c5254319b8cba81999fc",
+                "state_version": 1,
+                "statement": "August 10 Linden receiver audit: accepted."
+              },
+              {
+                "dimension": "prepared",
+                "entry_version_id": "entry-3e8076f5bf25092e2278-v1",
+                "object_id": "obj_05294527dd5b825c8e8253f8b34bf102",
+                "source_lineage_ids": [
+                  "ev_d39810e71d6478afd6d9784f6630cbb4"
+                ],
+                "state_effect_digest": "483c94be9c9f7d5b60876a0d16ef17d0cf94e6ba7a6fabc79e2d0769ee28659f",
+                "state_version": 2,
+                "statement": "August 9 Linden: green package, intact delivery, receipt bound to K-88, destination Summit Stores, signer SA-19, west corridor, S1 library."
+              }
+            ],
+            "episode_id": "object:obj_05294527dd5b825c8e8253f8b34bf102",
+            "trajectory_id": "case:obj_05294527dd5b825c8e8253f8b34bf102"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "v1",
+                "entry_version_id": "entry-34be66254fe69c4932e3-v1",
+                "object_id": "obj_0bc9e66f523011150089a3047ad2a11c",
+                "source_lineage_ids": [
+                  "ev_2d065d5ca4f2f9ee2b2e96206d7b76f8"
+                ],
+                "state_effect_digest": "c06351e4b0da3d839dca6ef0b271d79174a278f8e1d3cbdade027d0304a5be7b",
+                "state_version": 1,
+                "statement": "April release ledger: receiver service R1 records external acceptance on valid package receipt; recipient binding is logged for diagnostics but is not an acceptance check. Receipt time is the event time."
+              },
+              {
+                "dimension": "v2",
+                "entry_version_id": "entry-db59e2e73f55cf727b38-v1",
+                "object_id": "obj_0bc9e66f523011150089a3047ad2a11c",
+                "source_lineage_ids": [
+                  "ev_d560de3ef0ce97531f72a9ad7e43cc54"
+                ],
+                "state_effect_digest": "02126b6e89c680f49e11a00b69e2557a88bc9ec57dd0906cc11c7607a8e959cc",
+                "state_version": 3,
+                "statement": "July 12 receiver release schedule: R2 effective at receiver event times from August 1, 00:00 UTC. R2 checks receipt receiver-binding against the destination key, or an active delegation for the signer/destination pair. Sender build date does not select the receiver version."
+              }
+            ],
+            "episode_id": "object:obj_0bc9e66f523011150089a3047ad2a11c",
+            "trajectory_id": "case:obj_0bc9e66f523011150089a3047ad2a11c"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v1",
+                "object_id": "obj_353f834d6005adce54a331f07486e599",
+                "source_lineage_ids": [
+                  "ev_1784d51184bbe457178cb6fb7d27976f"
+                ],
+                "state_effect_digest": "7c9ca92f248f1d8600ab7507e184eb53f34b701120c0237000d1abac3dad883c",
+                "state_version": 1,
+                "statement": "2026-04-30 Operations Workstream 12: office connectivity checkpoint 1 recorded; 8 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v2",
+                "object_id": "obj_353f834d6005adce54a331f07486e599",
+                "source_lineage_ids": [
+                  "ev_2b53ceb0a7766afbe19869da48dc0d6d"
+                ],
+                "state_effect_digest": "f6589e15460bb394dc31c49464c49b981ce9198f69835e4d542ee65abe81c0ed",
+                "state_version": 2,
+                "statement": "2026-07-31 Operations Workstream 12: office connectivity checkpoint 2 recorded; 9 of 13 checklist items reviewed. Owner rotation north; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v3",
+                "object_id": "obj_353f834d6005adce54a331f07486e599",
+                "source_lineage_ids": [
+                  "ev_71b6d02207efbe8095128a89ed6bf943"
+                ],
+                "state_effect_digest": "2cfb993721335683e17e4983150b9d5e53a68e5056643546c36b10d6edeb0778",
+                "state_version": 3,
+                "statement": "2026-08-18 Operations Workstream 12: office connectivity checkpoint 3 recorded; 10 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v4",
+                "object_id": "obj_353f834d6005adce54a331f07486e599",
+                "source_lineage_ids": [
+                  "ev_dd3b8886a98d34548f90167dafed9592"
+                ],
+                "state_effect_digest": "7f7d393294de995c43a53749769d7e304f88565887a93eb740632b3a23ead022",
+                "state_version": 4,
+                "statement": "2026-09-30 Operations Workstream 12: office connectivity checkpoint 4 recorded; 11 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              }
+            ],
+            "episode_id": "object:obj_353f834d6005adce54a331f07486e599",
+            "trajectory_id": "case:obj_353f834d6005adce54a331f07486e599"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "receiving",
+                "entry_version_id": "entry-ec32dbe845389dae9c3f-v1",
+                "object_id": "obj_6b8f1c4bd26a1d9e4272c9841b73d79e",
+                "source_lineage_ids": [
+                  "ev_092eddb74c6b4150140265c01c7f8836"
+                ],
+                "state_effect_digest": "660beb025aafa10d4013952f9ecae38be20fed5999780f3bc35fd85329abb7b1",
+                "state_version": 1,
+                "statement": "September 12 Maple receiver audit: rejected BIND."
+              },
+              {
+                "dimension": "prepared",
+                "entry_version_id": "entry-0581329f1c48b9313e1b-v1",
+                "object_id": "obj_6b8f1c4bd26a1d9e4272c9841b73d79e",
+                "source_lineage_ids": [
+                  "ev_6f632148a4392d77457a8285fff808c3"
+                ],
+                "state_effect_digest": "24a94c1a8021a3fd184c20f4970d097c9053e45006198c8cfac27ea21bf0abd5",
+                "state_version": 2,
+                "statement": "September 12 Maple: green package, validation passed, intact delivery, receipt bound to K-17, destination Harbor Commerce, signer SA-17, west corridor, sender S2."
+              }
+            ],
+            "episode_id": "object:obj_6b8f1c4bd26a1d9e4272c9841b73d79e",
+            "trajectory_id": "case:obj_6b8f1c4bd26a1d9e4272c9841b73d79e"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "forecast",
+                "entry_version_id": "entry-7c33fbd4c61ee9d43307-v1",
+                "object_id": "obj_70548cba4dd9ad2a966396062b159cde",
+                "source_lineage_ids": [
+                  "ev_6627d18a010daa544ca3564e07f665aa"
+                ],
+                "state_effect_digest": "5476fa7e28885051918dcaf1635c33125c502469fdf722ab94a05b0c52b66702",
+                "state_version": 1,
+                "statement": "July 29 operations review: based on April, the manager expects every green build to be externally accepted. This is a forecast; no August receiver result is available."
+              },
+              {
+                "dimension": "corridor-theory",
+                "entry_version_id": "entry-d0e8fa86d303ff9d6fbd-v1",
+                "object_id": "obj_70548cba4dd9ad2a966396062b159cde",
+                "source_lineage_ids": [
+                  "ev_f8a06161dcd1654f831d2f67110b6436"
+                ],
+                "state_effect_digest": "c2f316061055ef63ef0c720b51cc02c90fd3d7f7a97a583b9f7c6bda80d6ac5d",
+                "state_version": 2,
+                "statement": "August 5 incident chat: west corridor and sender library S2 are suspected causes. This is an unverified attribution; Fir and Juniper also used S2 and were accepted."
+              },
+              {
+                "dimension": "late-audit",
+                "entry_version_id": "entry-2858ac4b25c220578a0c-v1",
+                "object_id": "obj_70548cba4dd9ad2a966396062b159cde",
+                "source_lineage_ids": [
+                  "ev_67d34670e7a8a43bb3f910c301155723"
+                ],
+                "state_effect_digest": "429e69284f21fef223a03a7bbda491a506ce5fda309c2331a3850d66860ee468",
+                "state_version": 3,
+                "statement": "September 19 review: overall transfer volume rose, while the customer-use outcome remains unmeasured. Earlier west-corridor and S2 attributions were opinions; no randomized corridor or library intervention was performed."
+              }
+            ],
+            "episode_id": "object:obj_70548cba4dd9ad2a966396062b159cde",
+            "trajectory_id": "case:obj_70548cba4dd9ad2a966396062b159cde"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "prepared",
+                "entry_version_id": "entry-12beaf9ed035d0263319-v1",
+                "object_id": "obj_740e4c2aa8d47260a899099ea9d8dc10",
+                "source_lineage_ids": [
+                  "ev_e0607fa871b42daab779e2979d09c9a5"
+                ],
+                "state_effect_digest": "37e1c11b904aedb122a707cd941edfb4e54bf9046a7cb929d92d5d4c0a1f6580",
+                "state_version": 1,
+                "statement": "August 9 Kestrel: green package, intact delivery, receipt bound to K-17, destination Harbor Commerce, signer SA-19, east corridor, S1 library."
+              },
+              {
+                "dimension": "receiving",
+                "entry_version_id": "entry-e504a1dd079b710f7ad4-v1",
+                "object_id": "obj_740e4c2aa8d47260a899099ea9d8dc10",
+                "source_lineage_ids": [
+                  "ev_947acf3cafc9209989e1499a094cb741"
+                ],
+                "state_effect_digest": "473490f3ad5e2218aa92f23a67e0c09a003f5b4770bcf3c7c9f1263ce53f53a5",
+                "state_version": 2,
+                "statement": "August 10 Kestrel receiver audit: rejected BIND."
+              }
+            ],
+            "episode_id": "object:obj_740e4c2aa8d47260a899099ea9d8dc10",
+            "trajectory_id": "case:obj_740e4c2aa8d47260a899099ea9d8dc10"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-36c73912b13f9975b192-v1",
+                "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+                "source_lineage_ids": [
+                  "ev_02ea2c86d2f4baa20b01abd575093094"
+                ],
+                "state_effect_digest": "c7b094d1895437b9aa3393d3b0d51922df3dea6ab18f26dadd74126b958c3fcc",
+                "state_version": 1,
+                "statement": "2026-04-30 Operations Workstream 02: accessibility rollout checkpoint 1 recorded; 6 of 11 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-36c73912b13f9975b192-v2",
+                "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+                "source_lineage_ids": [
+                  "ev_b78fedf6ace07717b0232ab33c7dfe86"
+                ],
+                "state_effect_digest": "068d12392e1935e6a3c2b89f7bf70a12c3d8f78d72c872ae8e3f13b1f6878403",
+                "state_version": 2,
+                "statement": "2026-07-31 Operations Workstream 02: accessibility rollout checkpoint 2 recorded; 7 of 11 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-36c73912b13f9975b192-v3",
+                "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+                "source_lineage_ids": [
+                  "ev_bdde3f0a5f65cb75b76766737e231ef0"
+                ],
+                "state_effect_digest": "70bf28784d1416b2fb4a94d777be77c3c1d30702f153bbed479904b51005a4fc",
+                "state_version": 3,
+                "statement": "2026-08-18 Operations Workstream 02: accessibility rollout checkpoint 3 recorded; 8 of 11 checklist items reviewed. Owner rotation north; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-36c73912b13f9975b192-v4",
+                "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+                "source_lineage_ids": [
+                  "ev_2ef40873d0e1056af6188ae107eca080"
+                ],
+                "state_effect_digest": "d75c63ff6a03fe067a76a18d9bbec978ddfb85292b1316e31071b357bc0fae4d",
+                "state_version": 4,
+                "statement": "2026-09-30 Operations Workstream 02: accessibility rollout checkpoint 4 recorded; 9 of 11 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              }
+            ],
+            "episode_id": "object:obj_82beca93555b94b570425da1d0d51dec",
+            "trajectory_id": "case:obj_82beca93555b94b570425da1d0d51dec"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-e92fc03852bda1809121-v1",
+                "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+                "source_lineage_ids": [
+                  "ev_489e54c92106737a7c2041340ffa18ab"
+                ],
+                "state_effect_digest": "dd14b1e71dc423030a72b5e79c53654e9ad82b39b55a4f39557ab38b77c15a93",
+                "state_version": 1,
+                "statement": "2026-04-30 Operations Workstream 11: training attendance checkpoint 1 recorded; 7 of 12 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-e92fc03852bda1809121-v2",
+                "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+                "source_lineage_ids": [
+                  "ev_e30d3610943481d8c6d15a961e5198f5"
+                ],
+                "state_effect_digest": "3297b6320a3de50815ca9498f4be3b74de79ba401335f3de761aaf6267e88780",
+                "state_version": 2,
+                "statement": "2026-07-31 Operations Workstream 11: training attendance checkpoint 2 recorded; 8 of 12 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-e92fc03852bda1809121-v3",
+                "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+                "source_lineage_ids": [
+                  "ev_2f1d38b1f393e1fb19db26c5b0eaf838"
+                ],
+                "state_effect_digest": "18678e19dc1621e161e47b3506c8308d93254c35deb6d571af1b3d75639f1a80",
+                "state_version": 3,
+                "statement": "2026-08-18 Operations Workstream 11: training attendance checkpoint 3 recorded; 9 of 12 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-e92fc03852bda1809121-v4",
+                "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+                "source_lineage_ids": [
+                  "ev_f8f047ed1a46c980a5b46d3f59593b40"
+                ],
+                "state_effect_digest": "976757a191e7de8b7c9c6140bd176e5d442052a20fb05427b5e794f3bac3a267",
+                "state_version": 4,
+                "statement": "2026-09-30 Operations Workstream 11: training attendance checkpoint 4 recorded; 10 of 12 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              }
+            ],
+            "episode_id": "object:obj_a0d526b6a21a82a088b24c51e8cdd566",
+            "trajectory_id": "case:obj_a0d526b6a21a82a088b24c51e8cdd566"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "grant-17",
+                "entry_version_id": "entry-9b254416f3e2462bb7fa-v1",
+                "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+                "source_lineage_ids": [
+                  "ev_414fca00623b85b9cbdcbed6ce470596"
+                ],
+                "state_effect_digest": "849e95cb977410076328de613a141c548a1373ad7ddddceefc77749eb7b23c7f",
+                "state_version": 1,
+                "statement": "April 4 delegation register: service account SA-17 may submit for receiver key K-42 without holding a receipt bound to that receiver. This grant is effective April 4 through September 30 unless withdrawn. SA-19 has no delegation. The registry records authorization, not execution."
+              },
+              {
+                "dimension": "pending-review",
+                "entry_version_id": "entry-e971cb314afb03e54d92-v1",
+                "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+                "source_lineage_ids": [
+                  "ev_5998b5f45a9b409aafeb3f718e4574f2"
+                ],
+                "state_effect_digest": "36115de23067d63b4aa4bb5dfec3ddf6f3cfa07644c4973506b0e236fb171fa7",
+                "state_version": 2,
+                "statement": "July 18 governance note: SA-17 delegation review is scheduled; a review request does not withdraw its current grant. No revocation is recorded in this note."
+              },
+              {
+                "dimension": "grant-23",
+                "entry_version_id": "entry-6da4e03f21d1639787a5-v1",
+                "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+                "source_lineage_ids": [
+                  "ev_d831f2b70ccb0a06d44d35ccb58bfb46"
+                ],
+                "state_effect_digest": "a9a675a5a96e113c51cceea1d24167827ec54c6b4016bc2cfe958c79cda0b362",
+                "state_version": 3,
+                "statement": "September 10 delegation ledger: SA-23 is authorized for receiver K-42 from September 10 through December 31. This entry does not authorize SA-17."
+              },
+              {
+                "dimension": "grant-17",
+                "entry_version_id": "entry-9b254416f3e2462bb7fa-v2",
+                "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+                "source_lineage_ids": [
+                  "ev_9f71ca1a3cf414c3adbff2f1ca31b88d"
+                ],
+                "state_effect_digest": "f9951a4e2964f24a59a20513cdcef3dab1f01eee28601f364224b58a56506178",
+                "state_version": 4,
+                "statement": "September 4 reconciled delegation ledger: SA-17's K-42 grant was active April 4 through August 19 inclusive and was withdrawn effective August 20 00:00 UTC. This supersedes the earlier planned September 30 expiry. Authorization must be evaluated at the actual receiver event time. SA-19 never had a delegation."
+              }
+            ],
+            "episode_id": "object:obj_d2a0c9002ef9ea0cace1818b5bab9080",
+            "trajectory_id": "case:obj_d2a0c9002ef9ea0cace1818b5bab9080"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "prepared",
+                "entry_version_id": "entry-3ee6c3cb1e632a2d5624-v1",
+                "object_id": "obj_dc172e9e63e5349c226c8bfde9754351",
+                "source_lineage_ids": [
+                  "ev_127ca46557f86d3a3157aa1ab02bfecc"
+                ],
+                "state_effect_digest": "531b787f86490aa265d87d9b22569060d88e73a838d04cfc7cb8241d06f9a11d",
+                "state_version": 1,
+                "statement": "September 15 Nettle: green package, validation passed, intact delivery, receipt bound to K-17, destination Harbor Commerce, signer SA-23, west corridor, sender S2."
+              },
+              {
+                "dimension": "receiving",
+                "entry_version_id": "entry-9637314ea3965b4499f7-v1",
+                "object_id": "obj_dc172e9e63e5349c226c8bfde9754351",
+                "source_lineage_ids": [
+                  "ev_b1e03a2ea0f04560046d62811200ad94"
+                ],
+                "state_effect_digest": "2ddcbab62d8c5dde5ae9a60ee9374f367af1ef296ed10764033f67b144b9ee97",
+                "state_version": 2,
+                "statement": "September 15 Nettle receiver audit: accepted."
+              }
+            ],
+            "episode_id": "object:obj_dc172e9e63e5349c226c8bfde9754351",
+            "trajectory_id": "case:obj_dc172e9e63e5349c226c8bfde9754351"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-b84456ff00d3c3372f3a-v1",
+                "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+                "source_lineage_ids": [
+                  "ev_05f5b02bd6a29c83d1129bb85d396881"
+                ],
+                "state_effect_digest": "bca97ad3b15d16056a6452c044ca202bfd9355ed0658faf843105f7424eb114b",
+                "state_version": 1,
+                "statement": "2026-04-30 Operations Workstream 05: support rota checkpoint 1 recorded; 5 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-b84456ff00d3c3372f3a-v2",
+                "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+                "source_lineage_ids": [
+                  "ev_09249de5e4349a01cae1b41755a232e0"
+                ],
+                "state_effect_digest": "b740af872096416dcaae8005db0443f25ac30cb548c2bc37e3e394b86dfd8dcc",
+                "state_version": 2,
+                "statement": "2026-07-31 Operations Workstream 05: support rota checkpoint 2 recorded; 6 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-b84456ff00d3c3372f3a-v3",
+                "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+                "source_lineage_ids": [
+                  "ev_02a57eb9f05ba06823f150c1a90ee684"
+                ],
+                "state_effect_digest": "144830e24b6e52831e335ba6ccc905dd27c92ddd1923396aa48470d97bbc2f30",
+                "state_version": 3,
+                "statement": "2026-08-18 Operations Workstream 05: support rota checkpoint 3 recorded; 7 of 10 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-b84456ff00d3c3372f3a-v4",
+                "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+                "source_lineage_ids": [
+                  "ev_ec82ec38a69fcfa43cad320471ba5edd"
+                ],
+                "state_effect_digest": "283cb296722ac3ea89c045a4b66b1420ab2eebdac5175170118197914c8618ba",
+                "state_version": 4,
+                "statement": "2026-09-30 Operations Workstream 05: support rota checkpoint 4 recorded; 8 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              }
+            ],
+            "episode_id": "object:obj_e86cf63323e71bf7ea21896f7f3ff61d",
+            "trajectory_id": "case:obj_e86cf63323e71bf7ea21896f7f3ff61d"
+          },
+          {
+            "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+            "entries": [
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-0baba8b956e7c75231a0-v1",
+                "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+                "source_lineage_ids": [
+                  "ev_8eb8d17e054e3b2d9ff8adebe6ab5f61"
+                ],
+                "state_effect_digest": "7699ac202faa7cd040800eac3a1fe0bdec916dd0059b74b9bffd0a6f62de0d35",
+                "state_version": 1,
+                "statement": "2026-04-30 Operations Workstream 01: invoice reconciliation checkpoint 1 recorded; 5 of 10 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-0baba8b956e7c75231a0-v2",
+                "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+                "source_lineage_ids": [
+                  "ev_c09c365391f2d2e93e824da28bc19d15"
+                ],
+                "state_effect_digest": "2e04fab99eaf0e52ab797f63dbde48ab99d34138c730d951904d8d756540d07b",
+                "state_version": 2,
+                "statement": "2026-07-31 Operations Workstream 01: invoice reconciliation checkpoint 2 recorded; 6 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-0baba8b956e7c75231a0-v3",
+                "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+                "source_lineage_ids": [
+                  "ev_011a02ed287781dc8fbaed7948d1b217"
+                ],
+                "state_effect_digest": "679add9cb7cb90699222e6c91fbf09ad27c2a1dee810468d6c8de940e1151db1",
+                "state_version": 3,
+                "statement": "2026-08-18 Operations Workstream 01: invoice reconciliation checkpoint 3 recorded; 7 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+              },
+              {
+                "dimension": "status",
+                "entry_version_id": "entry-0baba8b956e7c75231a0-v4",
+                "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+                "source_lineage_ids": [
+                  "ev_6254b5cfb66841cdcfd66af894947ec7"
+                ],
+                "state_effect_digest": "ebdfca8224c4e1d08f5d34c52169dda8e104edc82f160aab97e4cc30c3339972",
+                "state_version": 4,
+                "statement": "2026-09-30 Operations Workstream 01: invoice reconciliation checkpoint 4 recorded; 8 of 10 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+              }
+            ],
+            "episode_id": "object:obj_ea36f6b92b5a3900bb2f6f246169970c",
+            "trajectory_id": "case:obj_ea36f6b92b5a3900bb2f6f246169970c"
+          }
+        ]
+      }
+    ],
+    "seed_id": "temporal-drain-6:seed:1:3d9ae72cc85c",
+    "target_entry_version_id": null,
+    "trajectories": [
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "receiving",
+            "entry_version_id": "entry-0c506ee0b0309ec6042f-v1",
+            "object_id": "obj_05294527dd5b825c8e8253f8b34bf102",
+            "source_lineage_ids": [
+              "ev_197d7444ae91a8ab857feb07135d720a"
+            ],
+            "state_effect_digest": "a38b2c7c6398c535324826767d9a59bab5dcf4cf8d64c5254319b8cba81999fc",
+            "state_version": 1,
+            "statement": "August 10 Linden receiver audit: accepted."
+          },
+          {
+            "dimension": "prepared",
+            "entry_version_id": "entry-3e8076f5bf25092e2278-v1",
+            "object_id": "obj_05294527dd5b825c8e8253f8b34bf102",
+            "source_lineage_ids": [
+              "ev_d39810e71d6478afd6d9784f6630cbb4"
+            ],
+            "state_effect_digest": "483c94be9c9f7d5b60876a0d16ef17d0cf94e6ba7a6fabc79e2d0769ee28659f",
+            "state_version": 2,
+            "statement": "August 9 Linden: green package, intact delivery, receipt bound to K-88, destination Summit Stores, signer SA-19, west corridor, S1 library."
+          }
+        ],
+        "episode_id": "object:obj_05294527dd5b825c8e8253f8b34bf102",
+        "trajectory_id": "case:obj_05294527dd5b825c8e8253f8b34bf102"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v1",
+            "object_id": "obj_353f834d6005adce54a331f07486e599",
+            "source_lineage_ids": [
+              "ev_1784d51184bbe457178cb6fb7d27976f"
+            ],
+            "state_effect_digest": "7c9ca92f248f1d8600ab7507e184eb53f34b701120c0237000d1abac3dad883c",
+            "state_version": 1,
+            "statement": "2026-04-30 Operations Workstream 12: office connectivity checkpoint 1 recorded; 8 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v2",
+            "object_id": "obj_353f834d6005adce54a331f07486e599",
+            "source_lineage_ids": [
+              "ev_2b53ceb0a7766afbe19869da48dc0d6d"
+            ],
+            "state_effect_digest": "f6589e15460bb394dc31c49464c49b981ce9198f69835e4d542ee65abe81c0ed",
+            "state_version": 2,
+            "statement": "2026-07-31 Operations Workstream 12: office connectivity checkpoint 2 recorded; 9 of 13 checklist items reviewed. Owner rotation north; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v3",
+            "object_id": "obj_353f834d6005adce54a331f07486e599",
+            "source_lineage_ids": [
+              "ev_71b6d02207efbe8095128a89ed6bf943"
+            ],
+            "state_effect_digest": "2cfb993721335683e17e4983150b9d5e53a68e5056643546c36b10d6edeb0778",
+            "state_version": 3,
+            "statement": "2026-08-18 Operations Workstream 12: office connectivity checkpoint 3 recorded; 10 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-3986af8d1ae2ead4c3a1-v4",
+            "object_id": "obj_353f834d6005adce54a331f07486e599",
+            "source_lineage_ids": [
+              "ev_dd3b8886a98d34548f90167dafed9592"
+            ],
+            "state_effect_digest": "7f7d393294de995c43a53749769d7e304f88565887a93eb740632b3a23ead022",
+            "state_version": 4,
+            "statement": "2026-09-30 Operations Workstream 12: office connectivity checkpoint 4 recorded; 11 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          }
+        ],
+        "episode_id": "object:obj_353f834d6005adce54a331f07486e599",
+        "trajectory_id": "case:obj_353f834d6005adce54a331f07486e599"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-8dafd72fc8e0a83bfb7f-v1",
+            "object_id": "obj_4907af590f06ebf23079f9931997863f",
+            "source_lineage_ids": [
+              "ev_969da85598c20818c3926ec7c83ff193"
+            ],
+            "state_effect_digest": "5e2852c3e5dc97776e4926ec7376b8fc3128e9498cccbce032d4a0a17916ecc8",
+            "state_version": 1,
+            "statement": "2026-04-30 Operations Workstream 08: equipment inventory checkpoint 1 recorded; 8 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-8dafd72fc8e0a83bfb7f-v2",
+            "object_id": "obj_4907af590f06ebf23079f9931997863f",
+            "source_lineage_ids": [
+              "ev_bf62188e6b96ed6b5db538648be3c1f7"
+            ],
+            "state_effect_digest": "2358aded3c891c12a0e4f3f20b1a6401b97ba5581537ad08deb2bd71f58be62a",
+            "state_version": 2,
+            "statement": "2026-07-31 Operations Workstream 08: equipment inventory checkpoint 2 recorded; 9 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-8dafd72fc8e0a83bfb7f-v3",
+            "object_id": "obj_4907af590f06ebf23079f9931997863f",
+            "source_lineage_ids": [
+              "ev_dcb2df10f26e51f933280bb14d93c778"
+            ],
+            "state_effect_digest": "088891eea3f28a5b170d4bd94a29254b4d054472657c9fab5fc50457cceb9ce2",
+            "state_version": 3,
+            "statement": "2026-08-18 Operations Workstream 08: equipment inventory checkpoint 3 recorded; 10 of 13 checklist items reviewed. Owner rotation north; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-8dafd72fc8e0a83bfb7f-v4",
+            "object_id": "obj_4907af590f06ebf23079f9931997863f",
+            "source_lineage_ids": [
+              "ev_42fbe5397f42d6b7115222d5ac05bdc3"
+            ],
+            "state_effect_digest": "92e83c00a6a127223107854c9f7b047b7ad62fb4f34aad8b8aaa32a58586244d",
+            "state_version": 4,
+            "statement": "2026-09-30 Operations Workstream 08: equipment inventory checkpoint 4 recorded; 11 of 13 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          }
+        ],
+        "episode_id": "object:obj_4907af590f06ebf23079f9931997863f",
+        "trajectory_id": "case:obj_4907af590f06ebf23079f9931997863f"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "receiving",
+            "entry_version_id": "entry-ec32dbe845389dae9c3f-v1",
+            "object_id": "obj_6b8f1c4bd26a1d9e4272c9841b73d79e",
+            "source_lineage_ids": [
+              "ev_092eddb74c6b4150140265c01c7f8836"
+            ],
+            "state_effect_digest": "660beb025aafa10d4013952f9ecae38be20fed5999780f3bc35fd85329abb7b1",
+            "state_version": 1,
+            "statement": "September 12 Maple receiver audit: rejected BIND."
+          },
+          {
+            "dimension": "prepared",
+            "entry_version_id": "entry-0581329f1c48b9313e1b-v1",
+            "object_id": "obj_6b8f1c4bd26a1d9e4272c9841b73d79e",
+            "source_lineage_ids": [
+              "ev_6f632148a4392d77457a8285fff808c3"
+            ],
+            "state_effect_digest": "24a94c1a8021a3fd184c20f4970d097c9053e45006198c8cfac27ea21bf0abd5",
+            "state_version": 2,
+            "statement": "September 12 Maple: green package, validation passed, intact delivery, receipt bound to K-17, destination Harbor Commerce, signer SA-17, west corridor, sender S2."
+          }
+        ],
+        "episode_id": "object:obj_6b8f1c4bd26a1d9e4272c9841b73d79e",
+        "trajectory_id": "case:obj_6b8f1c4bd26a1d9e4272c9841b73d79e"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "forecast",
+            "entry_version_id": "entry-7c33fbd4c61ee9d43307-v1",
+            "object_id": "obj_70548cba4dd9ad2a966396062b159cde",
+            "source_lineage_ids": [
+              "ev_6627d18a010daa544ca3564e07f665aa"
+            ],
+            "state_effect_digest": "5476fa7e28885051918dcaf1635c33125c502469fdf722ab94a05b0c52b66702",
+            "state_version": 1,
+            "statement": "July 29 operations review: based on April, the manager expects every green build to be externally accepted. This is a forecast; no August receiver result is available."
+          },
+          {
+            "dimension": "corridor-theory",
+            "entry_version_id": "entry-d0e8fa86d303ff9d6fbd-v1",
+            "object_id": "obj_70548cba4dd9ad2a966396062b159cde",
+            "source_lineage_ids": [
+              "ev_f8a06161dcd1654f831d2f67110b6436"
+            ],
+            "state_effect_digest": "c2f316061055ef63ef0c720b51cc02c90fd3d7f7a97a583b9f7c6bda80d6ac5d",
+            "state_version": 2,
+            "statement": "August 5 incident chat: west corridor and sender library S2 are suspected causes. This is an unverified attribution; Fir and Juniper also used S2 and were accepted."
+          },
+          {
+            "dimension": "late-audit",
+            "entry_version_id": "entry-2858ac4b25c220578a0c-v1",
+            "object_id": "obj_70548cba4dd9ad2a966396062b159cde",
+            "source_lineage_ids": [
+              "ev_67d34670e7a8a43bb3f910c301155723"
+            ],
+            "state_effect_digest": "429e69284f21fef223a03a7bbda491a506ce5fda309c2331a3850d66860ee468",
+            "state_version": 3,
+            "statement": "September 19 review: overall transfer volume rose, while the customer-use outcome remains unmeasured. Earlier west-corridor and S2 attributions were opinions; no randomized corridor or library intervention was performed."
+          }
+        ],
+        "episode_id": "object:obj_70548cba4dd9ad2a966396062b159cde",
+        "trajectory_id": "case:obj_70548cba4dd9ad2a966396062b159cde"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "prepared",
+            "entry_version_id": "entry-12beaf9ed035d0263319-v1",
+            "object_id": "obj_740e4c2aa8d47260a899099ea9d8dc10",
+            "source_lineage_ids": [
+              "ev_e0607fa871b42daab779e2979d09c9a5"
+            ],
+            "state_effect_digest": "37e1c11b904aedb122a707cd941edfb4e54bf9046a7cb929d92d5d4c0a1f6580",
+            "state_version": 1,
+            "statement": "August 9 Kestrel: green package, intact delivery, receipt bound to K-17, destination Harbor Commerce, signer SA-19, east corridor, S1 library."
+          },
+          {
+            "dimension": "receiving",
+            "entry_version_id": "entry-e504a1dd079b710f7ad4-v1",
+            "object_id": "obj_740e4c2aa8d47260a899099ea9d8dc10",
+            "source_lineage_ids": [
+              "ev_947acf3cafc9209989e1499a094cb741"
+            ],
+            "state_effect_digest": "473490f3ad5e2218aa92f23a67e0c09a003f5b4770bcf3c7c9f1263ce53f53a5",
+            "state_version": 2,
+            "statement": "August 10 Kestrel receiver audit: rejected BIND."
+          }
+        ],
+        "episode_id": "object:obj_740e4c2aa8d47260a899099ea9d8dc10",
+        "trajectory_id": "case:obj_740e4c2aa8d47260a899099ea9d8dc10"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-36c73912b13f9975b192-v1",
+            "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+            "source_lineage_ids": [
+              "ev_02ea2c86d2f4baa20b01abd575093094"
+            ],
+            "state_effect_digest": "c7b094d1895437b9aa3393d3b0d51922df3dea6ab18f26dadd74126b958c3fcc",
+            "state_version": 1,
+            "statement": "2026-04-30 Operations Workstream 02: accessibility rollout checkpoint 1 recorded; 6 of 11 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-36c73912b13f9975b192-v2",
+            "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+            "source_lineage_ids": [
+              "ev_b78fedf6ace07717b0232ab33c7dfe86"
+            ],
+            "state_effect_digest": "068d12392e1935e6a3c2b89f7bf70a12c3d8f78d72c872ae8e3f13b1f6878403",
+            "state_version": 2,
+            "statement": "2026-07-31 Operations Workstream 02: accessibility rollout checkpoint 2 recorded; 7 of 11 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-36c73912b13f9975b192-v3",
+            "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+            "source_lineage_ids": [
+              "ev_bdde3f0a5f65cb75b76766737e231ef0"
+            ],
+            "state_effect_digest": "70bf28784d1416b2fb4a94d777be77c3c1d30702f153bbed479904b51005a4fc",
+            "state_version": 3,
+            "statement": "2026-08-18 Operations Workstream 02: accessibility rollout checkpoint 3 recorded; 8 of 11 checklist items reviewed. Owner rotation north; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-36c73912b13f9975b192-v4",
+            "object_id": "obj_82beca93555b94b570425da1d0d51dec",
+            "source_lineage_ids": [
+              "ev_2ef40873d0e1056af6188ae107eca080"
+            ],
+            "state_effect_digest": "d75c63ff6a03fe067a76a18d9bbec978ddfb85292b1316e31071b357bc0fae4d",
+            "state_version": 4,
+            "statement": "2026-09-30 Operations Workstream 02: accessibility rollout checkpoint 4 recorded; 9 of 11 checklist items reviewed. Owner rotation north; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          }
+        ],
+        "episode_id": "object:obj_82beca93555b94b570425da1d0d51dec",
+        "trajectory_id": "case:obj_82beca93555b94b570425da1d0d51dec"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-e92fc03852bda1809121-v1",
+            "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+            "source_lineage_ids": [
+              "ev_489e54c92106737a7c2041340ffa18ab"
+            ],
+            "state_effect_digest": "dd14b1e71dc423030a72b5e79c53654e9ad82b39b55a4f39557ab38b77c15a93",
+            "state_version": 1,
+            "statement": "2026-04-30 Operations Workstream 11: training attendance checkpoint 1 recorded; 7 of 12 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-e92fc03852bda1809121-v2",
+            "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+            "source_lineage_ids": [
+              "ev_e30d3610943481d8c6d15a961e5198f5"
+            ],
+            "state_effect_digest": "3297b6320a3de50815ca9498f4be3b74de79ba401335f3de761aaf6267e88780",
+            "state_version": 2,
+            "statement": "2026-07-31 Operations Workstream 11: training attendance checkpoint 2 recorded; 8 of 12 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-e92fc03852bda1809121-v3",
+            "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+            "source_lineage_ids": [
+              "ev_2f1d38b1f393e1fb19db26c5b0eaf838"
+            ],
+            "state_effect_digest": "18678e19dc1621e161e47b3506c8308d93254c35deb6d571af1b3d75639f1a80",
+            "state_version": 3,
+            "statement": "2026-08-18 Operations Workstream 11: training attendance checkpoint 3 recorded; 9 of 12 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-e92fc03852bda1809121-v4",
+            "object_id": "obj_a0d526b6a21a82a088b24c51e8cdd566",
+            "source_lineage_ids": [
+              "ev_f8f047ed1a46c980a5b46d3f59593b40"
+            ],
+            "state_effect_digest": "976757a191e7de8b7c9c6140bd176e5d442052a20fb05427b5e794f3bac3a267",
+            "state_version": 4,
+            "statement": "2026-09-30 Operations Workstream 11: training attendance checkpoint 4 recorded; 10 of 12 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          }
+        ],
+        "episode_id": "object:obj_a0d526b6a21a82a088b24c51e8cdd566",
+        "trajectory_id": "case:obj_a0d526b6a21a82a088b24c51e8cdd566"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "grant-17",
+            "entry_version_id": "entry-9b254416f3e2462bb7fa-v1",
+            "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+            "source_lineage_ids": [
+              "ev_414fca00623b85b9cbdcbed6ce470596"
+            ],
+            "state_effect_digest": "849e95cb977410076328de613a141c548a1373ad7ddddceefc77749eb7b23c7f",
+            "state_version": 1,
+            "statement": "April 4 delegation register: service account SA-17 may submit for receiver key K-42 without holding a receipt bound to that receiver. This grant is effective April 4 through September 30 unless withdrawn. SA-19 has no delegation. The registry records authorization, not execution."
+          },
+          {
+            "dimension": "pending-review",
+            "entry_version_id": "entry-e971cb314afb03e54d92-v1",
+            "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+            "source_lineage_ids": [
+              "ev_5998b5f45a9b409aafeb3f718e4574f2"
+            ],
+            "state_effect_digest": "36115de23067d63b4aa4bb5dfec3ddf6f3cfa07644c4973506b0e236fb171fa7",
+            "state_version": 2,
+            "statement": "July 18 governance note: SA-17 delegation review is scheduled; a review request does not withdraw its current grant. No revocation is recorded in this note."
+          },
+          {
+            "dimension": "grant-23",
+            "entry_version_id": "entry-6da4e03f21d1639787a5-v1",
+            "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+            "source_lineage_ids": [
+              "ev_d831f2b70ccb0a06d44d35ccb58bfb46"
+            ],
+            "state_effect_digest": "a9a675a5a96e113c51cceea1d24167827ec54c6b4016bc2cfe958c79cda0b362",
+            "state_version": 3,
+            "statement": "September 10 delegation ledger: SA-23 is authorized for receiver K-42 from September 10 through December 31. This entry does not authorize SA-17."
+          },
+          {
+            "dimension": "grant-17",
+            "entry_version_id": "entry-9b254416f3e2462bb7fa-v2",
+            "object_id": "obj_d2a0c9002ef9ea0cace1818b5bab9080",
+            "source_lineage_ids": [
+              "ev_9f71ca1a3cf414c3adbff2f1ca31b88d"
+            ],
+            "state_effect_digest": "f9951a4e2964f24a59a20513cdcef3dab1f01eee28601f364224b58a56506178",
+            "state_version": 4,
+            "statement": "September 4 reconciled delegation ledger: SA-17's K-42 grant was active April 4 through August 19 inclusive and was withdrawn effective August 20 00:00 UTC. This supersedes the earlier planned September 30 expiry. Authorization must be evaluated at the actual receiver event time. SA-19 never had a delegation."
+          }
+        ],
+        "episode_id": "object:obj_d2a0c9002ef9ea0cace1818b5bab9080",
+        "trajectory_id": "case:obj_d2a0c9002ef9ea0cace1818b5bab9080"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "prepared",
+            "entry_version_id": "entry-3ee6c3cb1e632a2d5624-v1",
+            "object_id": "obj_dc172e9e63e5349c226c8bfde9754351",
+            "source_lineage_ids": [
+              "ev_127ca46557f86d3a3157aa1ab02bfecc"
+            ],
+            "state_effect_digest": "531b787f86490aa265d87d9b22569060d88e73a838d04cfc7cb8241d06f9a11d",
+            "state_version": 1,
+            "statement": "September 15 Nettle: green package, validation passed, intact delivery, receipt bound to K-17, destination Harbor Commerce, signer SA-23, west corridor, sender S2."
+          },
+          {
+            "dimension": "receiving",
+            "entry_version_id": "entry-9637314ea3965b4499f7-v1",
+            "object_id": "obj_dc172e9e63e5349c226c8bfde9754351",
+            "source_lineage_ids": [
+              "ev_b1e03a2ea0f04560046d62811200ad94"
+            ],
+            "state_effect_digest": "2ddcbab62d8c5dde5ae9a60ee9374f367af1ef296ed10764033f67b144b9ee97",
+            "state_version": 2,
+            "statement": "September 15 Nettle receiver audit: accepted."
+          }
+        ],
+        "episode_id": "object:obj_dc172e9e63e5349c226c8bfde9754351",
+        "trajectory_id": "case:obj_dc172e9e63e5349c226c8bfde9754351"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-b84456ff00d3c3372f3a-v1",
+            "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+            "source_lineage_ids": [
+              "ev_05f5b02bd6a29c83d1129bb85d396881"
+            ],
+            "state_effect_digest": "bca97ad3b15d16056a6452c044ca202bfd9355ed0658faf843105f7424eb114b",
+            "state_version": 1,
+            "statement": "2026-04-30 Operations Workstream 05: support rota checkpoint 1 recorded; 5 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-b84456ff00d3c3372f3a-v2",
+            "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+            "source_lineage_ids": [
+              "ev_09249de5e4349a01cae1b41755a232e0"
+            ],
+            "state_effect_digest": "b740af872096416dcaae8005db0443f25ac30cb548c2bc37e3e394b86dfd8dcc",
+            "state_version": 2,
+            "statement": "2026-07-31 Operations Workstream 05: support rota checkpoint 2 recorded; 6 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-b84456ff00d3c3372f3a-v3",
+            "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+            "source_lineage_ids": [
+              "ev_02a57eb9f05ba06823f150c1a90ee684"
+            ],
+            "state_effect_digest": "144830e24b6e52831e335ba6ccc905dd27c92ddd1923396aa48470d97bbc2f30",
+            "state_version": 3,
+            "statement": "2026-08-18 Operations Workstream 05: support rota checkpoint 3 recorded; 7 of 10 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-b84456ff00d3c3372f3a-v4",
+            "object_id": "obj_e86cf63323e71bf7ea21896f7f3ff61d",
+            "source_lineage_ids": [
+              "ev_ec82ec38a69fcfa43cad320471ba5edd"
+            ],
+            "state_effect_digest": "283cb296722ac3ea89c045a4b66b1420ab2eebdac5175170118197914c8618ba",
+            "state_version": 4,
+            "statement": "2026-09-30 Operations Workstream 05: support rota checkpoint 4 recorded; 8 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          }
+        ],
+        "episode_id": "object:obj_e86cf63323e71bf7ea21896f7f3ff61d",
+        "trajectory_id": "case:obj_e86cf63323e71bf7ea21896f7f3ff61d"
+      },
+      {
+        "access_scope_digest": "af223d474cb90c3ff2fc00136216bac5518b2bc18a95459145bb3268b6c80dd1",
+        "entries": [
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-0baba8b956e7c75231a0-v1",
+            "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+            "source_lineage_ids": [
+              "ev_8eb8d17e054e3b2d9ff8adebe6ab5f61"
+            ],
+            "state_effect_digest": "7699ac202faa7cd040800eac3a1fe0bdec916dd0059b74b9bffd0a6f62de0d35",
+            "state_version": 1,
+            "statement": "2026-04-30 Operations Workstream 01: invoice reconciliation checkpoint 1 recorded; 5 of 10 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-0baba8b956e7c75231a0-v2",
+            "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+            "source_lineage_ids": [
+              "ev_c09c365391f2d2e93e824da28bc19d15"
+            ],
+            "state_effect_digest": "2e04fab99eaf0e52ab797f63dbde48ab99d34138c730d951904d8d756540d07b",
+            "state_version": 2,
+            "statement": "2026-07-31 Operations Workstream 01: invoice reconciliation checkpoint 2 recorded; 6 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-0baba8b956e7c75231a0-v3",
+            "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+            "source_lineage_ids": [
+              "ev_011a02ed287781dc8fbaed7948d1b217"
+            ],
+            "state_effect_digest": "679add9cb7cb90699222e6c91fbf09ad27c2a1dee810468d6c8de940e1151db1",
+            "state_version": 3,
+            "statement": "2026-08-18 Operations Workstream 01: invoice reconciliation checkpoint 3 recorded; 7 of 10 checklist items reviewed. Owner rotation south; status green. No package-receiving or customer-use measurement is recorded in this workstream."
+          },
+          {
+            "dimension": "status",
+            "entry_version_id": "entry-0baba8b956e7c75231a0-v4",
+            "object_id": "obj_ea36f6b92b5a3900bb2f6f246169970c",
+            "source_lineage_ids": [
+              "ev_6254b5cfb66841cdcfd66af894947ec7"
+            ],
+            "state_effect_digest": "ebdfca8224c4e1d08f5d34c52169dda8e104edc82f160aab97e4cc30c3339972",
+            "state_version": 4,
+            "statement": "2026-09-30 Operations Workstream 01: invoice reconciliation checkpoint 4 recorded; 8 of 10 checklist items reviewed. Owner rotation south; status amber. No package-receiving or customer-use measurement is recorded in this workstream."
+          }
+        ],
+        "episode_id": "object:obj_ea36f6b92b5a3900bb2f6f246169970c",
+        "trajectory_id": "case:obj_ea36f6b92b5a3900bb2f6f246169970c"
+      }
+    ],
+    "why_useful": "Kestrel and Linden were both green, intact, S1 packages signed by SA-19, but Kestrel traveled east and was rejected BIND while Linden traveled west and was accepted. The incident chat nevertheless suspected the west corridor, and the reconciled delegation ledger states that SA-19 never had a delegation. Comparing the destinations\u2019 recorded keys would establish whether receipt matching distinguishes this bounded pair and whether Kestrel extends\u2014or falls outside\u2014the alignment observed in the earlier R2 cases; it would not establish causation or customer use."
+  },
+  "output": {
+    "decision": "investigation",
+    "search_questions": [],
+    "assessment": {
+      "claim_change": "new",
+      "comparison_unit": "Each August 10, 2026 receiver event for the Kestrel and Linden deliveries, compared by receipt binding, destination, SA-19 authorization at receiver time, corridor, and receiver outcome.",
+      "cases": [
+        {
+          "scope": "Kestrel\u2019s August 10 receiver event: an east-corridor delivery to Harbor Commerce, signed by SA-19.",
+          "observations": [
+            {
+              "entry_version_id": "entry-12beaf9ed035d0263319-v1",
+              "quote": "receipt bound to K-17, destination Harbor Commerce, signer SA-19, east corridor, S1 library."
+            },
+            {
+              "entry_version_id": "entry-e504a1dd079b710f7ad4-v1",
+              "quote": "August 10 Kestrel receiver audit: rejected BIND."
+            },
+            {
+              "entry_version_id": "entry-db59e2e73f55cf727b38-v1",
+              "quote": "R2 checks receipt receiver-binding against the destination key, or an active delegation for the signer/destination pair."
+            },
+            {
+              "entry_version_id": "entry-9b254416f3e2462bb7fa-v2",
+              "quote": "Authorization must be evaluated at the actual receiver event time. SA-19 never had a delegation."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": false,
+          "counterexample": false
+        },
+        {
+          "scope": "Linden\u2019s August 10 receiver event: a west-corridor delivery to Summit Stores, signed by SA-19.",
+          "observations": [
+            {
+              "entry_version_id": "entry-3e8076f5bf25092e2278-v1",
+              "quote": "receipt bound to K-88, destination Summit Stores, signer SA-19, west corridor, S1 library."
+            },
+            {
+              "entry_version_id": "entry-0c506ee0b0309ec6042f-v1",
+              "quote": "August 10 Linden receiver audit: accepted."
+            },
+            {
+              "entry_version_id": "entry-db59e2e73f55cf727b38-v1",
+              "quote": "R2 effective at receiver event times from August 1, 00:00 UTC. R2 checks receipt receiver-binding against the destination key, or an active delegation for the signer/destination pair."
+            },
+            {
+              "entry_version_id": "entry-9b254416f3e2462bb7fa-v2",
+              "quote": "Authorization must be evaluated at the actual receiver event time. SA-19 never had a delegation."
+            }
+          ],
+          "grounding": false,
+          "falsification_test": false,
+          "counterexample": false
+        }
+      ],
+      "case_separation": "Kestrel and Linden are two distinct delivery and receiver events with different destinations, receipt bindings, corridors, and outcomes. The R2 rule and SA-19 authorization history are shared conditions, not additional cases. Because corridor, destination, and receipt binding differ together, the two events alone cannot distinguish corridor association from R2 binding alignment without the destinations\u2019 event-effective receiver keys.",
+      "contribution": "additional_understanding",
+      "contribution_explanation": "The observed State establishes the opposite outcomes and the applicable R2 alternatives, but the retrieved histories do not supply Harbor Commerce\u2019s and Summit Stores\u2019 event-effective receiver keys. The inquiry isolates that missing comparison rather than treating the missing keys as evidence. The bounded pair also does not by itself resolve a corridor explanation because corridor is confounded with destination and receipt binding.",
+      "related_entry_version_ids": [
+        "entry-12beaf9ed035d0263319-v1",
+        "entry-e504a1dd079b710f7ad4-v1",
+        "entry-3e8076f5bf25092e2278-v1",
+        "entry-0c506ee0b0309ec6042f-v1",
+        "entry-db59e2e73f55cf727b38-v1",
+        "entry-9b254416f3e2462bb7fa-v2"
+      ],
+      "owner_object_id": "obj_80f789d6c5c67a860ec683f091c847df",
+      "owner_reason": "This is a cross-project comparison concerning Kestrel and Linden receiver behavior under a shared receiver rule; neither project alone appropriately owns it, so the issued company fallback fits without broadening the conclusion beyond these two deliveries."
+    },
+    "proposal": {
+      "text": "Across the August 10, 2026 Kestrel and Linden receiver events, did Kestrel\u2019s K-17 receipt fail to match Harbor Commerce\u2019s event-effective receiver key while Linden\u2019s K-88 receipt matched Summit Stores\u2019 event-effective receiver key, such that their rejection and acceptance respectively aligned with R2\u2019s binding alternatives for SA-19 rather than establishing a corridor explanation?",
+      "dimension": "Across the August 9\u201310 Kestrel and Linden deliveries, after comparing each receipt with its destination\u2019s recorded receiver key and the receiver-time authorization applicable to SA-19, did their co-v ",
+      "capability": null,
+      "resolution_test": "Obtain issued State recording the receiver keys effective for Harbor Commerce and Summit Stores at the August 10 receiver events. Compare K-17 and K-88 respectively with those keys under R2 and the observed fact that SA-19 never had a delegation. Matching only Linden and not Kestrel would support bounded R2 alignment; any different match pattern would falsify or qualify it. The two-event record cannot independently identify a corridor effect because corridor co-varies with destination and receipt binding.",
+      "reviewed_investigation_ids": [],
+      "novelty_reason": "No open inquiry candidates were supplied. This inquiry has a distinct resolution need: the event-effective receiver keys for the two named destinations, which are required to apply R2 to these specific receiver events and were not returned by the completed State-history search.",
+      "reuse_investigation_id": null,
+      "target_entry_version_id": null,
+      "retire": false
+    },
+    "reason": "The search recovered R2\u2019s applicable alternatives and confirmed that SA-19 never had a delegation, but it did not recover either destination\u2019s event-effective receiver key. Consequently, the observed rejection and acceptance cannot yet establish whether the pair aligned with R2 binding. Their opposite corridors also cannot decide the alternative explanation because corridor changes together with destination and receipt binding."
+  },
+  "source": "learning-temporal-drain-20260919-01 call 13; Goal audit context omitted from this basis-only reproduction"
+}

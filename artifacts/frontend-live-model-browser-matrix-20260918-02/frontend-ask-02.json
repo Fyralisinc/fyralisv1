@@ -1,0 +1,92 @@
+{
+  "request": {
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "question": "What original source records show how Engineering's forecast and Sales' customer promise changed between September 16 and October 2?"
+  },
+  "response": {
+    "answer": "The September 16 CEO-approved record kept three things distinct: Rook Systems\u2019 declared goal was to launch Project Atlas by September 30; Engineering independently forecast October 15 because checkpoint fencing had failed in the rollback drill, with a repeat drill scheduled for October 2 and no passing result yet; and Sales\u2019 customer promise remained September 30 and had not been renegotiated. No launch or exception had been approved. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nThe October 2 Engineering and Sales update records the change: the repeat rollback drill completed and checkpoint fencing passed; Engineering moved its forecast five days earlier, from October 15 to October 10; and Sales renegotiated the customer promise twelve days later, from September 30 to October 12. Project Atlas still had not launched, no launch exception had been approved, and the update explicitly did not revise the declared September 30 goal. [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nAccordingly, the passed repeat drill is supported execution progress and resolves the cited rollback-readiness obstacle. The forecast and customer-promise revisions are changes in expectations and commitments, not launch progress or changes to company intent. These records establish status only through October 2; they do not establish the eventual launch outcome. [Evidence ev_82df1b39ab0abe53459d49b224769492] [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0.",
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "replayed": false,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_dfc0046a413fd246e52abbb2"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "The September 16 CEO-approved record kept three things distinct: Rook Systems\u2019 declared goal was to launch Project Atlas by September 30; Engineering independently forecast October 15 because checkpoint fencing had failed in the rollback drill, with a repeat drill scheduled for October 2 and no passing result yet; and Sales\u2019 customer promise remained September 30 and had not been renegotiated. No launch or exception had been approved."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4b021a6c145c08a8713d093d"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "The October 2 Engineering and Sales update records the change: the repeat rollback drill completed and checkpoint fencing passed; Engineering moved its forecast five days earlier, from October 15 to October 10; and Sales renegotiated the customer promise twelve days later, from September 30 to October 12. Project Atlas still had not launched, no launch exception had been approved, and the update explicitly did not revise the declared September 30 goal."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_dfc0046a413fd246e52abbb2"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          },
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4b021a6c145c08a8713d093d"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "Accordingly, the passed repeat drill is supported execution progress and resolves the cited rollback-readiness obstacle. The forecast and customer-promise revisions are changes in expectations and commitments, not launch progress or changes to company intent. These records establish status only through October 2; they do not establish the eventual launch outcome."
+      }
+    ]
+  },
+  "status": 200
+}

@@ -24,7 +24,12 @@ import psycopg
 from psycopg import Connection, sql
 from pydantic import JsonValue
 
-from fyralis.app.companyyear import (
+from fyralis.foundation import UsageAccounting
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import ReconciliationSemanticModel, RunCapability
+from fyralis_evaluation import CanaryQualityThresholds, assess_canary_quality
+from fyralis_evaluation.belief_churn import load_belief_churn_report
+from fyralis_evaluation.companyyear import (
     CompanyYearCorpusExecutor,
     CorpusExecutionConfig,
     CorpusExecutionState,
@@ -35,7 +40,7 @@ from fyralis.app.companyyear import (
     score_corpus_execution,
     score_state_corpus_execution,
 )
-from fyralis.app.companyyear_bundle import (
+from fyralis_evaluation.companyyear_bundle import (
     CompanyYearFailureReceipt,
     CompanyYearRunManifest,
     DatabaseSnapshotReceipt,
@@ -53,25 +58,16 @@ from fyralis.app.companyyear_bundle import (
     write_atomic_json,
     write_immutable_json,
 )
-from fyralis.evaluation import (
-    CanaryQualityThresholds,
-    EvaluationOnlyModelAdapter,
-    UsageAccounting,
-    assess_canary_quality,
-)
-from fyralis.evaluation.belief_churn import load_belief_churn_report
-from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.evaluation.long_horizon import (
+from fyralis_evaluation.corpus import CorpusPartition
+from fyralis_evaluation.long_horizon import (
     LongHorizonCorpusManifest,
     validate_materialized_corpus,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import ReconciliationSemanticModel, RunCapability
 from scripts.migrate import apply_migrations
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CORPUS = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
-DEFAULT_MANIFEST = ROOT / "src" / "fyralis" / "evaluation" / "phase9_long_horizon_manifest_v3.json"
+DEFAULT_MANIFEST = ROOT / "fyralis_evaluation" / "phase9_long_horizon_manifest_v3.json"
 DEFAULT_EXECUTIONS = ROOT / "artifacts" / "evaluation" / "companyyear-executions"
 COMPANYYEAR_RENDERED_PROMPT_CHARACTER_LIMIT = 100_000
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -110,11 +106,6 @@ def main() -> int:
     parser.add_argument("--max-records", type=int)
     parser.add_argument("--no-search", action="store_true")
     parser.add_argument(
-        "--state-only",
-        action="store_true",
-        help="issue Object State writes instead of the legacy Proposition/Memory capability",
-    )
-    parser.add_argument(
         "--belief-reconciliation",
         action="store_true",
         help="use the Object-belief reconciliation adapter for live State-only assimilation",
@@ -149,8 +140,6 @@ def main() -> int:
     args = parser.parse_args()
     if args.drop_local_database_on_success and args.database_url:
         parser.error("--drop-local-database-on-success cannot target --database-url")
-    if args.belief_reconciliation and not args.state_only:
-        parser.error("--belief-reconciliation requires --state-only")
     if args.belief_reconciliation and not args.authorize_live:
         parser.error("--belief-reconciliation currently requires --authorize-live")
 
@@ -172,20 +161,12 @@ def main() -> int:
         search_before_finalization=not args.no_search,
         provider_id=(
             (
-                (
-                    "codex-cli-companyyear-belief-reconciliation-live"
-                    if args.belief_reconciliation
-                    else "codex-cli-companyyear-state-only-live"
-                )
-                if args.state_only
-                else "codex-cli-companyyear-live"
+                "codex-cli-companyyear-belief-reconciliation-live"
+                if args.belief_reconciliation
+                else "codex-cli-companyyear-state-only-live"
             )
             if args.authorize_live
-            else (
-                "companyyear-state-only-provider-free-control"
-                if args.state_only
-                else "phase9-provider-free-corpus-control"
-            )
+            else ("companyyear-state-only-provider-free-control")
         ),
         model_version=args.model if args.authorize_live else "provider-free-evidence-only-v1",
         live_model_enabled=args.authorize_live,
@@ -283,7 +264,7 @@ def main() -> int:
     database_snapshot: DatabaseSnapshotReceipt | None = None
     stage = "database_migrations"
     receipt_path: Path | None = None
-    live_adapter: EvaluationOnlyModelAdapter | None = None
+    live_adapter: BudgetedModelAdapter | None = None
     provider_free_model: ProviderFreeCorpusModel | None = None
     if args.authorize_live:
         provider = CodexCliProvider(
@@ -298,7 +279,7 @@ def main() -> int:
             if args.belief_reconciliation
             else provider
         )
-        live_adapter = EvaluationOnlyModelAdapter(
+        live_adapter = BudgetedModelAdapter(
             live_model,
             physical_call_limit=args.physical_call_limit,
             prior_records=load_model_call_records(model_call_log_path),
@@ -329,8 +310,6 @@ def main() -> int:
             model=live_adapter or provider_free_model,
             normal_write_capabilities=(
                 frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
-                if args.state_only
-                else frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT})
             ),
         )
         state = executor.execute_runtime(
@@ -457,9 +436,7 @@ def main() -> int:
             "passed_state_checkpoint_scores": sum(item.passed for item in state_scores),
             "external_model_calls": receipt.external_model_calls,
             "live_llm_tests_run": receipt.live_llm_tests_run,
-            "normal_write_capabilities": (
-                ["search", "object_state"] if args.state_only else ["search", "memory_edit"]
-            ),
+            "normal_write_capabilities": (["search", "object_state"]),
             "model": config.model_version,
             "reasoning_effort": config.reasoning_effort,
             "physical_call_limit": config.physical_call_limit,

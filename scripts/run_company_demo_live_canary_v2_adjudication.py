@@ -9,8 +9,8 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
-from fyralis.app.companyyear_bundle import write_immutable_json
-from fyralis.evaluation.company_demo_live_canary_v2 import adjudicate_v2_live_receipt
+from fyralis_evaluation.company_demo_live_canary_v2 import adjudicate_v2_live_receipt
+from fyralis_evaluation.companyyear_bundle import write_immutable_json
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (

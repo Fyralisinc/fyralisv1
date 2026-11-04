@@ -1,0 +1,22 @@
+[
+  [
+    "olstev_c786eba31ec0c1c49a9abf1f45470831",
+    "olste_151ead6c45ff56e279a9236f5ac5597d",
+    "The deployment channel has repeatedly delivered release notices; broader delivery guarantees remain unestablished.",
+    {
+      "confidence": "medium",
+      "strength": "moderate"
+    },
+    null
+  ],
+  [
+    "olstev_6d1c9f8126f1578433300a878c5682f8",
+    "olste_151ead6c45ff56e279a9236f5ac5597d",
+    "The deployment channel has repeatedly delivered release notices; broader delivery guarantees remain unestablished.",
+    {
+      "confidence": "low",
+      "strength": "moderate"
+    },
+    "olstev_c786eba31ec0c1c49a9abf1f45470831"
+  ]
+]

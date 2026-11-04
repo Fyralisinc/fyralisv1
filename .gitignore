@@ -14,3 +14,7 @@ fyralis-company-trial/
 credentials.gpg
 .demo-runs/
 deploy/local/ingestion/.env
+.env.openai
+
+# Desktop metadata is not source.
+.DS_Store

@@ -1,0 +1,218 @@
+[
+  {
+    "record_id": "QC001",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "U03",
+        "start": 0,
+        "end": 10,
+        "text": "Mina Patel"
+      },
+      {
+        "key": "anchor",
+        "start": 43,
+        "end": 49,
+        "text": "Anchor"
+      }
+    ]
+  },
+  {
+    "record_id": "QC002",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "U05",
+        "start": 0,
+        "end": 10,
+        "text": "Priya Nair"
+      },
+      {
+        "key": "U07",
+        "start": 61,
+        "end": 72,
+        "text": "Luis Ortega"
+      },
+      {
+        "key": "anchor",
+        "start": 76,
+        "end": 82,
+        "text": "Anchor"
+      }
+    ]
+  },
+  {
+    "record_id": "QC003",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "U05",
+        "start": 0,
+        "end": 10,
+        "text": "Priya Nair"
+      },
+      {
+        "key": "U07",
+        "start": 84,
+        "end": 95,
+        "text": "Luis Ortega"
+      },
+      {
+        "key": "anchor",
+        "start": 99,
+        "end": 105,
+        "text": "Anchor"
+      }
+    ]
+  },
+  {
+    "record_id": "QC004",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "U05",
+        "start": 0,
+        "end": 10,
+        "text": "Priya Nair"
+      },
+      {
+        "key": "U07",
+        "start": 61,
+        "end": 72,
+        "text": "Luis Ortega"
+      },
+      {
+        "key": "anchor",
+        "start": 76,
+        "end": 82,
+        "text": "Anchor"
+      },
+      {
+        "key": "U05",
+        "start": 103,
+        "end": 113,
+        "text": "Priya Nair"
+      },
+      {
+        "key": "anchor",
+        "start": 148,
+        "end": 154,
+        "text": "Anchor"
+      }
+    ]
+  },
+  {
+    "record_id": "QC005",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "U05",
+        "start": 0,
+        "end": 10,
+        "text": "Priya Nair"
+      },
+      {
+        "key": "U07",
+        "start": 33,
+        "end": 44,
+        "text": "Luis Ortega"
+      },
+      {
+        "key": "relay",
+        "start": 48,
+        "end": 53,
+        "text": "Relay"
+      },
+      {
+        "key": "relay",
+        "start": 133,
+        "end": 138,
+        "text": "Relay"
+      },
+      {
+        "key": "anchor",
+        "start": 157,
+        "end": 163,
+        "text": "Anchor"
+      }
+    ]
+  },
+  {
+    "record_id": "QC006",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "U10",
+        "start": 0,
+        "end": 12,
+        "text": "Ilya Sokolov"
+      },
+      {
+        "key": "cedar",
+        "start": 21,
+        "end": 26,
+        "text": "Cedar"
+      },
+      {
+        "key": "harbor",
+        "start": 167,
+        "end": 173,
+        "text": "Harbor"
+      }
+    ]
+  },
+  {
+    "record_id": "QC007",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "quarry",
+        "start": 4,
+        "end": 10,
+        "text": "Quarry"
+      },
+      {
+        "key": "U12",
+        "start": 44,
+        "end": 52,
+        "text": "Sara Kim"
+      },
+      {
+        "key": "U12",
+        "start": 66,
+        "end": 74,
+        "text": "Sara Kim"
+      },
+      {
+        "key": "U06",
+        "start": 94,
+        "end": 105,
+        "text": "Evan Brooks"
+      },
+      {
+        "key": "U06",
+        "start": 119,
+        "end": 130,
+        "text": "Evan Brooks"
+      }
+    ]
+  },
+  {
+    "record_id": "QC008",
+    "author_key": "U01",
+    "bindings": [
+      {
+        "key": "anchor",
+        "start": 27,
+        "end": 33,
+        "text": "Anchor"
+      },
+      {
+        "key": "U05",
+        "start": 52,
+        "end": 62,
+        "text": "Priya Nair"
+      }
+    ]
+  }
+]

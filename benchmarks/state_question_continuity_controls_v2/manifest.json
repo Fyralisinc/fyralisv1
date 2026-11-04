@@ -1,0 +1,10 @@
+{
+  "version": "state-question-continuity-controls-v2",
+  "files": {
+    "README.md": "7a9d5f26659bb07cc71bbc9fdfc841f4e697c8778d97303b52d12be75b6d3abb",
+    "bindings.json": "c9f0d3203acd458b71465baa2b40c9caf340ba37488718f14570c277ee4330e3",
+    "expectations.json": "1a8cc7eed9e790647c2e42e059d7dcebf8ea15272c9d9c4b113eff9d4a6c7ceb",
+    "scenarios.json": "0cd18ff31f95e72382dc2147450c80fca08ffadbe9293c49cc4f943a7c3b4422",
+    "sources.json": "19f4ce74b82b8f2f47645a8fac14322aa10de320cf3482c95167c90a3ab84a6e"
+  }
+}

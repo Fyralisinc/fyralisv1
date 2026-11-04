@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.evaluation.long_horizon import (
+from fyralis.foundation import TenantId
+from fyralis_evaluation.corpus import CorpusPartition
+from fyralis_evaluation.long_horizon import (
     LongHorizonCompanySpec,
     LongHorizonCorpusManifest,
     LongHorizonMinimums,
@@ -20,17 +21,16 @@ from fyralis.evaluation.long_horizon import (
     validate_generated_long_horizon_company,
     validate_materialized_corpus,
 )
-from fyralis.evaluation.native_sources import (
+from fyralis_evaluation.native_sources import (
     NativeSchemaFidelity,
     NativeSourceRecord,
     native_payload_digest,
     native_source_profiles,
     normalize_native_record,
 )
-from fyralis.foundation import TenantId
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / "src" / "fyralis" / "evaluation" / "phase9_long_horizon_manifest_v3.json"
+MANIFEST = ROOT / "fyralis_evaluation" / "phase9_long_horizon_manifest_v3.json"
 MATERIALIZED = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
 
 

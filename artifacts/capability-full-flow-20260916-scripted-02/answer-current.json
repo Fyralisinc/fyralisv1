@@ -1,0 +1,3183 @@
+{
+  "answer": {
+    "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 21 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates. Search results were truncated by the configured Retrieval budget.",
+    "goal_history_complete": true,
+    "goal_history_version_ids": [
+      "goalv_2af31eeb2fcd98606ba1ca83660fa8d8"
+    ],
+    "goal_id": "goal:4eda202c1d79c1de310b50e807c4c064",
+    "goal_publication_sequence": 1,
+    "goal_version_id": "goalv_2af31eeb2fcd98606ba1ca83660fa8d8",
+    "question": "Which deployment channel can route release notices and is it currently usable?",
+    "question_run_id": "capability-advisory-current",
+    "rendered_text": "The channel has demonstrated delivery of release notices, but is currently unavailable while access is repaired. This does not establish inability to deliver. [Evidence ev_22d688b7fbc3a4805abccc2447b5a34f] [Evidence ev_2fe00157270481c2d5234d4336ee924e]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 21 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates. Search results were truncated by the configured Retrieval budget.",
+    "replayed": false,
+    "resolved_object_names": [
+      "slack:user:U1",
+      "launches"
+    ],
+    "searches": 1,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_22d688b7fbc3a4805abccc2447b5a34f",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_94f0e4962ef5f5e6a6d2b810"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "slack://T1/C1/1704067005.000000"
+          },
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_2fe00157270481c2d5234d4336ee924e",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_469c1ea65e84fbef7609e7b0"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "slack://T1/C1/1704067009.000000"
+          }
+        ],
+        "factual": true,
+        "text": "The channel has demonstrated delivery of release notices, but is currently unavailable while access is repaired. This does not establish inability to deliver."
+      }
+    ],
+    "semantic_calls": 2,
+    "snapshot": {
+      "access_policy_version": 1,
+      "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+      "binding_cutoff_sequence": 41,
+      "candidate_backend": null,
+      "candidate_backend_omission": null,
+      "compiler_version": "deterministic-query-v3",
+      "document_catalog_version": 0,
+      "document_entitlement_version": 0,
+      "evidence_cutoff_sequence": 21,
+      "frozen_at": "2026-09-16T17:45:00+05:45",
+      "fusion_version": "integer-rrf-v4",
+      "object_cutoff_version": 3,
+      "program_version": "retrieval-algebra-v3",
+      "scope_id": "capability-advisory-current",
+      "semantic_cutoff_version": 0
+    },
+    "tenant_id": "tenant-caf\u00e9"
+  },
+  "receipt": {
+    "answer_digest": "3a33f211d46ccc140b1f949a0b56730dfb00971323ad3bb2114825aca717866f",
+    "bootstrap": {
+      "budget": {
+        "max_characters": 20000,
+        "max_results": 10
+      },
+      "directly_affected_proposition_ids": [],
+      "mode": "answer",
+      "object_ids": [],
+      "previous_evidence_id": null,
+      "question": "Which deployment channel can route release notices and is it currently usable?\nSelected pursuit (orientation, not independent Evidence):\n{\"close_reason\": null, \"desired_state\": \"Ensure release notices reach responders promptly.\", \"goal_id\": \"goal:4eda202c1d79c1de310b50e807c4c064\", \"goal_version_id\": \"goalv_2af31eeb2fcd98606ba1ca83660fa8d8\", \"grounded_objects\": [\"slack:user:U1\"], \"owner\": \"slack:user:U1\", \"processing_warnings\": [], \"standing\": \"declared\", \"status\": \"active\", \"target_history_complete\": true, \"target_history_newest_first\": [{\"close_reason\": null, \"desired_state\": \"Ensure release notices reach responders promptly.\", \"effective_at\": null, \"operation\": \"add\", \"recorded_at\": \"2026-09-16T12:00:00+00:00\", \"status\": \"active\", \"version\": 1, \"version_id\": \"goalv_2af31eeb2fcd98606ba1ca83660fa8d8\"}]}\nVerify this intent against original authorized Evidence. Keep desired outcome distinct from forecasts, customer commitments and other owners' pursuits. Explain supported progress, obstacles and consequential unknowns. A revised target is not execution progress. An absence of retrieved evidence is not a failed requirement. A maintenance threshold met today does not establish achievement over its period. Compare authorized target history separately from State history and its original source pointers when explaining what changed. Report target revisions as changes in intent, never as execution progress; only independent evidence of work or outcomes establishes progress. History recording times are not event times. A bounded or incomplete target history cannot establish the original target or absence of intervening changes. Search original Evidence to verify historical comparisons and cite those sources, never these derived versions. A closed Goal describes an ended pursuit; do not silently treat it as current intent.",
+      "reconciliation_coverage": {
+        "complete": true,
+        "note": "No known unsettled semantic processing applies at question start.",
+        "pending_target_ids": [],
+        "scope_id": "qa-coverage-e3b0c44298fc1c149afbf4c8"
+      },
+      "reconciliation_instruction": null,
+      "scope_id": "capability-advisory-current",
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+        "binding_cutoff_sequence": 41,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 21,
+        "frozen_at": "2026-09-16T17:45:00+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 3,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "capability-advisory-current",
+        "semantic_cutoff_version": 0
+      },
+      "trigger_evidence_id": null,
+      "trigger_evidence_ids": []
+    },
+    "coverage": {
+      "complete": true,
+      "note": "No known unsettled semantic processing applies at question start.",
+      "pending_target_ids": [],
+      "scope_id": "qa-coverage-e3b0c44298fc1c149afbf4c8"
+    },
+    "goal_history": [
+      {
+        "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+        "close_reason": null,
+        "created_at": "2026-09-16T12:00:00Z",
+        "desired_state": "Ensure release notices reach responders promptly.",
+        "effect_digest": "3e9b8a034f4872d92edea27467a83223437f2f1518fe29f98d48ac76a3bbe7d5",
+        "effective_at": null,
+        "expected_version": 0,
+        "goal_id": "goal:4eda202c1d79c1de310b50e807c4c064",
+        "grounded_object_ids": [
+          "obj_49098836283836a673de3fe50baa8ef3"
+        ],
+        "inherit_prior_support": false,
+        "operation": "add",
+        "operation_evidence_ids": [
+          "ev_c97507dc94270b37dcde1cf307352cc9"
+        ],
+        "ordinal": 1,
+        "owner_object_id": "obj_49098836283836a673de3fe50baa8ef3",
+        "predecessor_version_id": null,
+        "publication_sequence": 1,
+        "reason": "Explicit authenticated human declaration.",
+        "semantic_run_id": "goal-declaration:ff24bc3000d7a3c17c500121eebac357",
+        "standing": "declared",
+        "status": "active",
+        "supporting_evidence_ids": [
+          "ev_c97507dc94270b37dcde1cf307352cc9"
+        ],
+        "tenant_id": "tenant-caf\u00e9",
+        "version": 1,
+        "version_id": "goalv_2af31eeb2fcd98606ba1ca83660fa8d8"
+      }
+    ],
+    "goal_names": {
+      "obj_49098836283836a673de3fe50baa8ef3": "slack:user:U1"
+    },
+    "goal_processing_warnings": [],
+    "inputs": {
+      "contexts": [
+        {
+          "budget_report": {
+            "consumed_characters": 6545,
+            "consumed_results": 10,
+            "lane_reports": [
+              {
+                "lane": "proposition",
+                "offered_results": 0,
+                "omitted_results": 0,
+                "selected_results": 0
+              },
+              {
+                "lane": "evidence",
+                "offered_results": 21,
+                "omitted_results": 11,
+                "selected_results": 10
+              }
+            ],
+            "mandatory_closure_results": 0,
+            "max_characters": 20000,
+            "max_results": 10,
+            "omitted_results": 11,
+            "truncated": true
+          },
+          "counterevidence_candidates": [],
+          "current_propositions": [],
+          "directly_affected_propositions": [],
+          "evidence_candidates": [
+            {
+              "kind": "evidence",
+              "token": "h_5a5e60e8b4aca9ad9be70f49"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_93a9e84f92d29cc03e1e8553"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_7b6233b79d75e3bc00ba2035"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_e4b970f168b8df3ffb5a693e"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_1ec92669faec6eb2e36f4c76"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_455f3a335e7a2599d8e83cfb"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_5751e81d16e71a1b2a478ee8"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_6f33d67d8c569de684d5c7ff"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_a035afa069eb7bddd1d6e5ce"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_94f0e4962ef5f5e6a6d2b810"
+            }
+          ],
+          "historical_predecessors": [],
+          "mode": "answer",
+          "resolved_objects": [
+            {
+              "aliases": [],
+              "canonical_name": "slack:user:U1",
+              "handle": {
+                "kind": "object",
+                "token": "h_9c5d08f3895687a5dbd6687a"
+              },
+              "kind": "person"
+            },
+            {
+              "aliases": [],
+              "canonical_name": "launches",
+              "handle": {
+                "kind": "object",
+                "token": "h_be8f3cd792fa348ae8443c86"
+              },
+              "kind": "other"
+            }
+          ],
+          "retrieval_coverage": {
+            "access_policy_version": 1,
+            "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+            "binding_cutoff_sequence": 41,
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "evidence_cutoff_sequence": 21,
+            "object_cutoff_version": 3,
+            "omissions": [
+              "deterministic result budget omitted lower-ranked candidates"
+            ],
+            "searched_sources": [
+              {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              }
+            ],
+            "semantic_cutoff_version": 0,
+            "truncated": true
+          },
+          "snapshot": {
+            "access_policy_version": 1,
+            "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+            "binding_cutoff_sequence": 41,
+            "candidate_backend": null,
+            "candidate_backend_omission": null,
+            "compiler_version": "deterministic-query-v3",
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "evidence_cutoff_sequence": 21,
+            "frozen_at": "2026-09-16T17:45:00+05:45",
+            "fusion_version": "integer-rrf-v4",
+            "object_cutoff_version": 3,
+            "program_version": "retrieval-algebra-v3",
+            "scope_id": "capability-advisory-current",
+            "semantic_cutoff_version": 0
+          },
+          "source_context": [
+            {
+              "authority_notes": "source-provided content captured by the expedited read-only trial lane",
+              "descriptor_version": 1,
+              "freshness_notes": "one sealed immutable trial snapshot; continuous freshness is not claimed",
+              "handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "semantic_role": "company communication",
+              "source_type": "slack"
+            }
+          ],
+          "tenant_id": "tenant-caf\u00e9",
+          "trigger": {
+            "evidence_handles": [],
+            "mode": "answer",
+            "previous_evidence_handle": null,
+            "question": "Which deployment channel can route release notices and is it currently usable?\nSelected pursuit (orientation, not independent Evidence):\n{\"close_reason\": null, \"desired_state\": \"Ensure release notices reach responders promptly.\", \"goal_id\": \"goal:4eda202c1d79c1de310b50e807c4c064\", \"goal_version_id\": \"goalv_2af31eeb2fcd98606ba1ca83660fa8d8\", \"grounded_objects\": [\"slack:user:U1\"], \"owner\": \"slack:user:U1\", \"processing_warnings\": [], \"standing\": \"declared\", \"status\": \"active\", \"target_history_complete\": true, \"target_history_newest_first\": [{\"close_reason\": null, \"desired_state\": \"Ensure release notices reach responders promptly.\", \"effective_at\": null, \"operation\": \"add\", \"recorded_at\": \"2026-09-16T12:00:00+00:00\", \"status\": \"active\", \"version\": 1, \"version_id\": \"goalv_2af31eeb2fcd98606ba1ca83660fa8d8\"}]}\nVerify this intent against original authorized Evidence. Keep desired outcome distinct from forecasts, customer commitments and other owners' pursuits. Explain supported progress, obstacles and consequential unknowns. A revised target is not execution progress. An absence of retrieved evidence is not a failed requirement. A maintenance threshold met today does not establish achievement over its period. Compare authorized target history separately from State history and its original source pointers when explaining what changed. Report target revisions as changes in intent, never as execution progress; only independent evidence of work or outcomes establishes progress. History recording times are not event times. A bounded or incomplete target history cannot establish the original target or absence of intervening changes. Search original Evidence to verify historical comparisons and cite those sources, never these derived versions. A closed Goal describes an ended pursuit; do not silently treat it as current intent.",
+            "reconciliation_instruction": null
+          },
+          "unsettled_reconciliation_coverage": {
+            "complete": true,
+            "note": "No known unsettled semantic processing applies at question start.",
+            "pending_target_handles": [],
+            "scope_id": "qa-coverage-e3b0c44298fc1c149afbf4c8"
+          },
+          "visible_evidence": [
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 5 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_94f0e4962ef5f5e6a6d2b810"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067005.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:05+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067005.000000:1704067005.000000",
+              "source_locator": "slack://T1/C1/1704067005.000000",
+              "source_updated_at": "2024-01-01T05:45:05+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 12: the prior deployment channel C1 delivered release 2 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a035afa069eb7bddd1d6e5ce"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067012.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:12+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067012.000000:1704067012.000000",
+              "source_locator": "slack://T1/C1/1704067012.000000",
+              "source_updated_at": "2024-01-01T05:45:12+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 13: the prior deployment channel C1 delivered release 3 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6f33d67d8c569de684d5c7ff"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067013.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:13+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067013.000000:1704067013.000000",
+              "source_locator": "slack://T1/C1/1704067013.000000",
+              "source_updated_at": "2024-01-01T05:45:13+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 0 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5751e81d16e71a1b2a478ee8"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067000.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:00+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067000.000000:1704067000.000000",
+              "source_locator": "slack://T1/C1/1704067000.000000",
+              "source_updated_at": "2024-01-01T05:45:00+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 2 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_455f3a335e7a2599d8e83cfb"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067002.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:02+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067002.000000:1704067002.000000",
+              "source_locator": "slack://T1/C1/1704067002.000000",
+              "source_updated_at": "2024-01-01T05:45:02+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 6 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1ec92669faec6eb2e36f4c76"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067006.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:06+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067006.000000:1704067006.000000",
+              "source_locator": "slack://T1/C1/1704067006.000000",
+              "source_updated_at": "2024-01-01T05:45:06+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 18: the prior deployment channel C1 delivered release 8 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e4b970f168b8df3ffb5a693e"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067018.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:18+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067018.000000:1704067018.000000",
+              "source_locator": "slack://T1/C1/1704067018.000000",
+              "source_updated_at": "2024-01-01T05:45:18+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 19: the prior deployment channel C1 delivered release 9 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7b6233b79d75e3bc00ba2035"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067019.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:19+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067019.000000:1704067019.000000",
+              "source_locator": "slack://T1/C1/1704067019.000000",
+              "source_updated_at": "2024-01-01T05:45:19+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 8 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_93a9e84f92d29cc03e1e8553"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067008.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:08+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067008.000000:1704067008.000000",
+              "source_locator": "slack://T1/C1/1704067008.000000",
+              "source_updated_at": "2024-01-01T05:45:08+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 17: the prior deployment channel C1 delivered release 7 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5a5e60e8b4aca9ad9be70f49"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067017.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:17+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067017.000000:1704067017.000000",
+              "source_locator": "slack://T1/C1/1704067017.000000",
+              "source_updated_at": "2024-01-01T05:45:17+05:45"
+            }
+          ],
+          "why_retrieved": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5a5e60e8b4aca9ad9be70f49"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 30000000000
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_93a9e84f92d29cc03e1e8553"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999999
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7b6233b79d75e3bc00ba2035"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999998
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e4b970f168b8df3ffb5a693e"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999997
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1ec92669faec6eb2e36f4c76"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999996
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_455f3a335e7a2599d8e83cfb"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999995
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5751e81d16e71a1b2a478ee8"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999994
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6f33d67d8c569de684d5c7ff"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999993
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a035afa069eb7bddd1d6e5ce"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999992
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_94f0e4962ef5f5e6a6d2b810"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999991
+            }
+          ]
+        },
+        {
+          "budget_report": {
+            "consumed_characters": 12816,
+            "consumed_results": 20,
+            "lane_reports": [
+              {
+                "lane": "proposition",
+                "offered_results": 0,
+                "omitted_results": 0,
+                "selected_results": 0
+              },
+              {
+                "lane": "evidence",
+                "offered_results": 21,
+                "omitted_results": 1,
+                "selected_results": 20
+              }
+            ],
+            "mandatory_closure_results": 0,
+            "max_characters": 20000,
+            "max_results": 20,
+            "omitted_results": 1,
+            "truncated": true
+          },
+          "counterevidence_candidates": [],
+          "current_propositions": [],
+          "directly_affected_propositions": [],
+          "evidence_candidates": [
+            {
+              "kind": "evidence",
+              "token": "h_93a9e84f92d29cc03e1e8553"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_469c1ea65e84fbef7609e7b0"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_1ec92669faec6eb2e36f4c76"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_5a5e60e8b4aca9ad9be70f49"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_455f3a335e7a2599d8e83cfb"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_5751e81d16e71a1b2a478ee8"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_7b6233b79d75e3bc00ba2035"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_94f0e4962ef5f5e6a6d2b810"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_e4b970f168b8df3ffb5a693e"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_b2810eb903ad4566fa634643"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_4813e58fca239a07ac74a03b"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_34e11b6f59a00664ab9f104d"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_42e56104f65f9426441e2dfb"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_6f33d67d8c569de684d5c7ff"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_a035afa069eb7bddd1d6e5ce"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_41da24d3595fd311fe8184cf"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_a6d5df98813763c811269c1f"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_3c82dcf19664e554cb611587"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_497df4711ce30f55c98e9131"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_ce1a744b0ac4fc3c6d540ba5"
+            }
+          ],
+          "historical_predecessors": [],
+          "mode": "answer",
+          "resolved_objects": [
+            {
+              "aliases": [],
+              "canonical_name": "slack:user:U1",
+              "handle": {
+                "kind": "object",
+                "token": "h_9c5d08f3895687a5dbd6687a"
+              },
+              "kind": "person"
+            },
+            {
+              "aliases": [],
+              "canonical_name": "launches",
+              "handle": {
+                "kind": "object",
+                "token": "h_be8f3cd792fa348ae8443c86"
+              },
+              "kind": "other"
+            }
+          ],
+          "retrieval_coverage": {
+            "access_policy_version": 1,
+            "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+            "binding_cutoff_sequence": 41,
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "evidence_cutoff_sequence": 21,
+            "object_cutoff_version": 3,
+            "omissions": [
+              "deterministic result budget omitted lower-ranked candidates"
+            ],
+            "searched_sources": [
+              {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              }
+            ],
+            "semantic_cutoff_version": 0,
+            "truncated": true
+          },
+          "snapshot": {
+            "access_policy_version": 1,
+            "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+            "binding_cutoff_sequence": 41,
+            "candidate_backend": null,
+            "candidate_backend_omission": null,
+            "compiler_version": "deterministic-query-v3",
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "evidence_cutoff_sequence": 21,
+            "frozen_at": "2026-09-16T17:45:00+05:45",
+            "fusion_version": "integer-rrf-v4",
+            "object_cutoff_version": 3,
+            "program_version": "retrieval-algebra-v3",
+            "scope_id": "capability-advisory-current",
+            "semantic_cutoff_version": 0
+          },
+          "source_context": [
+            {
+              "authority_notes": "source-provided content captured by the expedited read-only trial lane",
+              "descriptor_version": 1,
+              "freshness_notes": "one sealed immutable trial snapshot; continuous freshness is not claimed",
+              "handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "semantic_role": "company communication",
+              "source_type": "slack"
+            }
+          ],
+          "tenant_id": "tenant-caf\u00e9",
+          "trigger": {
+            "evidence_handles": [],
+            "mode": "answer",
+            "previous_evidence_handle": null,
+            "question": "Deployment channel C1 delivered release\nDeployment channel C1 unavailable",
+            "reconciliation_instruction": null
+          },
+          "unsettled_reconciliation_coverage": {
+            "complete": true,
+            "note": "No reconciliation scope applies to this retrieval.",
+            "pending_target_handles": [],
+            "scope_id": null
+          },
+          "visible_evidence": [
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 3 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_42e56104f65f9426441e2dfb"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067003.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:03+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067003.000000:1704067003.000000",
+              "source_locator": "slack://T1/C1/1704067003.000000",
+              "source_updated_at": "2024-01-01T05:45:03+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 14: the prior deployment channel C1 delivered release 4 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_ce1a744b0ac4fc3c6d540ba5"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067014.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:14+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067014.000000:1704067014.000000",
+              "source_locator": "slack://T1/C1/1704067014.000000",
+              "source_updated_at": "2024-01-01T05:45:14+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 15: the prior deployment channel C1 delivered release 5 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_497df4711ce30f55c98e9131"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067015.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:15+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067015.000000:1704067015.000000",
+              "source_locator": "slack://T1/C1/1704067015.000000",
+              "source_updated_at": "2024-01-01T05:45:15+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 11: the prior deployment channel C1 delivered release 1 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_3c82dcf19664e554cb611587"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067011.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:11+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067011.000000:1704067011.000000",
+              "source_locator": "slack://T1/C1/1704067011.000000",
+              "source_updated_at": "2024-01-01T05:45:11+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 16: the prior deployment channel C1 delivered release 6 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a6d5df98813763c811269c1f"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067016.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:16+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067016.000000:1704067016.000000",
+              "source_locator": "slack://T1/C1/1704067016.000000",
+              "source_updated_at": "2024-01-01T05:45:16+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 10: the prior deployment channel C1 delivered release 0 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_41da24d3595fd311fe8184cf"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067010.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:10+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067010.000000:1704067010.000000",
+              "source_locator": "slack://T1/C1/1704067010.000000",
+              "source_updated_at": "2024-01-01T05:45:10+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 7 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_34e11b6f59a00664ab9f104d"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067007.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:07+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067007.000000:1704067007.000000",
+              "source_locator": "slack://T1/C1/1704067007.000000",
+              "source_updated_at": "2024-01-01T05:45:07+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 4 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_4813e58fca239a07ac74a03b"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067004.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:04+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067004.000000:1704067004.000000",
+              "source_locator": "slack://T1/C1/1704067004.000000",
+              "source_updated_at": "2024-01-01T05:45:04+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 1 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_b2810eb903ad4566fa634643"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067001.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:01+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067001.000000:1704067001.000000",
+              "source_locator": "slack://T1/C1/1704067001.000000",
+              "source_updated_at": "2024-01-01T05:45:01+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 5 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_94f0e4962ef5f5e6a6d2b810"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067005.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:05+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067005.000000:1704067005.000000",
+              "source_locator": "slack://T1/C1/1704067005.000000",
+              "source_updated_at": "2024-01-01T05:45:05+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 12: the prior deployment channel C1 delivered release 2 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a035afa069eb7bddd1d6e5ce"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067012.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:12+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067012.000000:1704067012.000000",
+              "source_locator": "slack://T1/C1/1704067012.000000",
+              "source_updated_at": "2024-01-01T05:45:12+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 13: the prior deployment channel C1 delivered release 3 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6f33d67d8c569de684d5c7ff"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067013.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:13+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067013.000000:1704067013.000000",
+              "source_locator": "slack://T1/C1/1704067013.000000",
+              "source_updated_at": "2024-01-01T05:45:13+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 0 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5751e81d16e71a1b2a478ee8"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067000.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:00+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067000.000000:1704067000.000000",
+              "source_locator": "slack://T1/C1/1704067000.000000",
+              "source_updated_at": "2024-01-01T05:45:00+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 2 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_455f3a335e7a2599d8e83cfb"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067002.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:02+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067002.000000:1704067002.000000",
+              "source_locator": "slack://T1/C1/1704067002.000000",
+              "source_updated_at": "2024-01-01T05:45:02+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 is currently unavailable while access is repaired.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_469c1ea65e84fbef7609e7b0"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067009.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:09+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067009.000000:1704067009.000000",
+              "source_locator": "slack://T1/C1/1704067009.000000",
+              "source_updated_at": "2024-01-01T05:45:09+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 6 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1ec92669faec6eb2e36f4c76"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067006.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:06+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067006.000000:1704067006.000000",
+              "source_locator": "slack://T1/C1/1704067006.000000",
+              "source_updated_at": "2024-01-01T05:45:06+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 18: the prior deployment channel C1 delivered release 8 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e4b970f168b8df3ffb5a693e"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067018.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:18+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067018.000000:1704067018.000000",
+              "source_locator": "slack://T1/C1/1704067018.000000",
+              "source_updated_at": "2024-01-01T05:45:18+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 19: the prior deployment channel C1 delivered release 9 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7b6233b79d75e3bc00ba2035"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067019.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:19+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067019.000000:1704067019.000000",
+              "source_locator": "slack://T1/C1/1704067019.000000",
+              "source_updated_at": "2024-01-01T05:45:19+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Deployment channel C1 delivered release 8 notice to responders within one minute. The release has its own independently measured delivery outcome.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_93a9e84f92d29cc03e1e8553"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067008.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:08+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067008.000000:1704067008.000000",
+              "source_locator": "slack://T1/C1/1704067008.000000",
+              "source_updated_at": "2024-01-01T05:45:08+05:45"
+            },
+            {
+              "author_locator": "slack:user:U1",
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_9c5d08f3895687a5dbd6687a"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_be8f3cd792fa348ae8443c86"
+                }
+              ],
+              "content": "Slack channel: launches\nSlack actor: slack:user:U1\n\nIn this report, deployment channel C1 means the Slack channel launches with Slack channel ID C1. Delivery audit 17: the prior deployment channel C1 delivered release 7 notice claim is corrected. That timestamp measured queue acceptance, not arrival. Actual delivery was delayed by twenty minutes despite normal access. This is a correction of the earlier claimed outcome, not an access-repair incident.",
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5a5e60e8b4aca9ad9be70f49"
+              },
+              "heading_path": [],
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "recorded_at": "2026-09-16T17:45:00+05:45",
+              "references": [
+                {
+                  "end": 23,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_be8f3cd792fa348ae8443c86"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 15,
+                  "text": "launches"
+                },
+                {
+                  "end": 50,
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_9c5d08f3895687a5dbd6687a"
+                    }
+                  ],
+                  "resolution_kind": "resolved",
+                  "start": 37,
+                  "text": "slack:user:U1"
+                }
+              ],
+              "revision_key": "1704067017.000000",
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "signal_type": "slack.conversations.message.text",
+              "source_created_at": "2024-01-01T05:45:17+05:45",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_699c472a9c077d4f4694a956"
+              },
+              "source_item_key": "slack:C1:1704067017.000000:1704067017.000000",
+              "source_locator": "slack://T1/C1/1704067017.000000",
+              "source_updated_at": "2024-01-01T05:45:17+05:45"
+            }
+          ],
+          "why_retrieved": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_93a9e84f92d29cc03e1e8553"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 30000000000
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_469c1ea65e84fbef7609e7b0"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999999
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1ec92669faec6eb2e36f4c76"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999998
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5a5e60e8b4aca9ad9be70f49"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999997
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_455f3a335e7a2599d8e83cfb"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999996
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5751e81d16e71a1b2a478ee8"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999995
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7b6233b79d75e3bc00ba2035"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999994
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_94f0e4962ef5f5e6a6d2b810"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999993
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e4b970f168b8df3ffb5a693e"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999992
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_b2810eb903ad4566fa634643"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999991
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_4813e58fca239a07ac74a03b"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999990
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_34e11b6f59a00664ab9f104d"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999989
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_42e56104f65f9426441e2dfb"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999988
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6f33d67d8c569de684d5c7ff"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999987
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a035afa069eb7bddd1d6e5ce"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999986
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_41da24d3595fd311fe8184cf"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999985
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a6d5df98813763c811269c1f"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999984
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_3c82dcf19664e554cb611587"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999983
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_497df4711ce30f55c98e9131"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999982
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_ce1a744b0ac4fc3c6d540ba5"
+              },
+              "reasons": [
+                "lexical",
+                "fused"
+              ],
+              "score": 29999999981
+            }
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "ev_04f9bce5ca45e7ca9b510b60a9a45baa",
+        "ev_122680a539ecf984040fa6d0469ee2be",
+        "ev_22d688b7fbc3a4805abccc2447b5a34f",
+        "ev_248f7da08a44b8ac357e938fa985da11",
+        "ev_2f36f5113548d0be4b2ee2320232a59f",
+        "ev_2fe00157270481c2d5234d4336ee924e",
+        "ev_3eb40775c22cee262a04f528033fa40e",
+        "ev_419948bcc2be845158c9c46ddf65778f",
+        "ev_60f38c091b35a113ba19e0deaa9219ce",
+        "ev_71f1260ae9331283249d298011f61001",
+        "ev_77baf316efe8fcbc67393de6a48493c0",
+        "ev_9bc0523f6a596fb41427cba1c5d64b9b",
+        "ev_a10af0889e753d5f484bb9e508f66319",
+        "ev_b1600b21b6f5bbdc9f997e60eb2ea529",
+        "ev_b2e1ef270b7236ba7241e3a5718df842",
+        "ev_bca888e07476e28038b5b19cfc22181f",
+        "ev_be1c3b6bf06fedb45ab934dce3693eaf",
+        "ev_c524c86b7520d9b3338a8e5f0b1e2946",
+        "ev_f6c369fec0a2e5c1262911d3d7410bb3",
+        "ev_fb09dca2d2bb9b83ecde0f8f1b106cd7"
+      ],
+      "exposure": {
+        "current_binding_ids": [
+          "bind_070acb57d4e97dc2e03b0c20f7ad4618",
+          "bind_074d43fe3aaff4e6d0c528637b87115d",
+          "bind_0a22faa7640ca6a9ac3c33821070b89f",
+          "bind_0cba2e33c45f52434308333f24681857",
+          "bind_13792ae5c061785081dde0b864fec86e",
+          "bind_160aea4d2f44132224ceb6a997917628",
+          "bind_186d336013bcac02d9207a1e50416ba6",
+          "bind_23884ad5a1deca129144ffab8928bd41",
+          "bind_2bae697ce5fb710c129faad04f05033e",
+          "bind_32e2e4d4f1c0c20ff19a3897355c328e",
+          "bind_3b21fa8d234f07743875c050f7257d32",
+          "bind_5a3f16166f44479419b167b965dc0b68",
+          "bind_62bb330887998b2b1ca8de24437be954",
+          "bind_6999c643cea32d3805a330f65aec8515",
+          "bind_6b8650867938f812ea507e2181b7bd10",
+          "bind_7987ff92b3e7b84df06801cd26862575",
+          "bind_831a207003d5f7498df476918836262e",
+          "bind_859d6f5d6eb489782f4a67b2c525d881",
+          "bind_871ffb144d521aa9c257463e46b5acb3",
+          "bind_87a95e6b51941eaedc1c027296028f11",
+          "bind_908a50e82207788048a10f150a64a74b",
+          "bind_9fa35882c70de63892b4ab153e254631",
+          "bind_a8509103c3fcc3d005a635edbd8fb3ba",
+          "bind_adefaa6f6f1d04913796ea60300ac2e6",
+          "bind_b37070295c77198c10b7dfc7f6bed0e2",
+          "bind_b3c6d89f6f8a457d2b5dabd583079dda",
+          "bind_b7f5f04eea02c95fd3510de7c2378a62",
+          "bind_ca972d4cb999164e528655637df154b0",
+          "bind_cb9dbbf9af33ef6fbb1ddf002edaaf7d",
+          "bind_cd71243614b79cac578a2cd98a0000b1",
+          "bind_ce6cfcac371bccb44725a4ef998127f2",
+          "bind_cf5918ef4203e6fafb4da697c4992c54",
+          "bind_d095e243be4286e850c2aff51ca3f239",
+          "bind_d9d1185d6d52cfb40fbb0ac77807c333",
+          "bind_e11e89c5b2d1005aec1e9e4c14c603dc",
+          "bind_e5ecb25ab96336969472e8a702a30842",
+          "bind_e6c3d8177f4b7d154d191f5ce19e7b7b",
+          "bind_e6e05cc6ecb3a5dcb2cb8359c7f2e2f1",
+          "bind_e780d7030dee39ed70d7a64b68ec2a9a",
+          "bind_f3351a4a4d114ceeeb3ff99cea1296f7"
+        ],
+        "evidence": [
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_60f38c091b35a113ba19e0deaa9219ce",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1ec92669faec6eb2e36f4c76"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_122680a539ecf984040fa6d0469ee2be",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_34e11b6f59a00664ab9f104d"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_b1600b21b6f5bbdc9f997e60eb2ea529",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3c82dcf19664e554cb611587"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_f6c369fec0a2e5c1262911d3d7410bb3",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_41da24d3595fd311fe8184cf"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_248f7da08a44b8ac357e938fa985da11",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_42e56104f65f9426441e2dfb"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_fb09dca2d2bb9b83ecde0f8f1b106cd7",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_455f3a335e7a2599d8e83cfb"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_2fe00157270481c2d5234d4336ee924e",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_469c1ea65e84fbef7609e7b0"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_a10af0889e753d5f484bb9e508f66319",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4813e58fca239a07ac74a03b"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_419948bcc2be845158c9c46ddf65778f",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_497df4711ce30f55c98e9131"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_c524c86b7520d9b3338a8e5f0b1e2946",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5751e81d16e71a1b2a478ee8"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_bca888e07476e28038b5b19cfc22181f",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5a5e60e8b4aca9ad9be70f49"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_77baf316efe8fcbc67393de6a48493c0",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6f33d67d8c569de684d5c7ff"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_be1c3b6bf06fedb45ab934dce3693eaf",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_7b6233b79d75e3bc00ba2035"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_3eb40775c22cee262a04f528033fa40e",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_93a9e84f92d29cc03e1e8553"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_22d688b7fbc3a4805abccc2447b5a34f",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_94f0e4962ef5f5e6a6d2b810"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_04f9bce5ca45e7ca9b510b60a9a45baa",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a035afa069eb7bddd1d6e5ce"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_b2e1ef270b7236ba7241e3a5718df842",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a6d5df98813763c811269c1f"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_71f1260ae9331283249d298011f61001",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b2810eb903ad4566fa634643"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_2f36f5113548d0be4b2ee2320232a59f",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_ce1a744b0ac4fc3c6d540ba5"
+            }
+          },
+          {
+            "bound_object_ids": [
+              "obj_49098836283836a673de3fe50baa8ef3",
+              "obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "evidence_id": "ev_9bc0523f6a596fb41427cba1c5d64b9b",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_e4b970f168b8df3ffb5a693e"
+            }
+          }
+        ],
+        "objects": [
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_9c5d08f3895687a5dbd6687a"
+            },
+            "object_id": "obj_49098836283836a673de3fe50baa8ef3"
+          },
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_be8f3cd792fa348ae8443c86"
+            },
+            "object_id": "obj_613f683ff5ddb68e4dc04b460e2bee68"
+          }
+        ],
+        "propositions": [],
+        "snapshot": {
+          "access_policy_version": 1,
+          "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+          "binding_cutoff_sequence": 41,
+          "candidate_backend": null,
+          "candidate_backend_omission": null,
+          "compiler_version": "deterministic-query-v3",
+          "document_catalog_version": 0,
+          "document_entitlement_version": 0,
+          "evidence_cutoff_sequence": 21,
+          "frozen_at": "2026-09-16T17:45:00+05:45",
+          "fusion_version": "integer-rrf-v4",
+          "object_cutoff_version": 3,
+          "program_version": "retrieval-algebra-v3",
+          "scope_id": "capability-advisory-current",
+          "semantic_cutoff_version": 0
+        }
+      },
+      "inquiries": [],
+      "object_ids": [
+        "obj_49098836283836a673de3fe50baa8ef3",
+        "obj_613f683ff5ddb68e4dc04b460e2bee68"
+      ],
+      "state_entry_ids": [
+        "olstev_122882a0caf28447b46f3b85cfabfedc",
+        "olstev_16a252b63f689cf33740dc2a4f9c848c",
+        "olstev_1a3332ffa4304815363ccdc58d2a72b4",
+        "olstev_1c4b9303e70779947d14ced675da7e33",
+        "olstev_20a5748aa5ac8a719506e635f1cedc06",
+        "olstev_23a4fe19d583b87785b67a295b8b2e19",
+        "olstev_5f6d667d5d08d59997644e65492f6b58",
+        "olstev_5ffcde4817e5f9e053a0ce5d0331a397",
+        "olstev_62cc702c21fb7c25be78c0f4c79af912",
+        "olstev_6c5573c486f387de17b8bbcc20a9bb46",
+        "olstev_73faf6c6be324cc5bdc4fe3ae8c11480",
+        "olstev_745e8cd614a4207688aa461c6eb3a495",
+        "olstev_8557ea1bbf7628cd8cde8bc04ae8ae02",
+        "olstev_da5cf5d0d38a500313dc7330f2f7688b",
+        "olstev_e245f4394867b52fd63ba750d92ad9e7",
+        "olstev_e9ce656a555aa3cfe6f0d02a360ef9f2",
+        "olstev_f0361275126748adcfd00d60275e9561",
+        "olstev_f0750355bf132bd4fd8814c4f058d745",
+        "olstev_f6f42bdfb8d103770dd072851b4661d2",
+        "olstev_fe2cb72bd53e6190a797cccaa4df89f3",
+        "olstev_fe39df692b7802e274f88ed1cb2cd53b"
+      ],
+      "version": 1
+    },
+    "request": {
+      "config": {
+        "bootstrap_max_characters": 20000,
+        "investigation_focus_suppression_after_no_progress": 3,
+        "investigation_frontier_version": "investigation-frontier-v2",
+        "investigation_inactivity_window": 5000,
+        "max_actions_per_finalization": 16,
+        "max_activated_investigations_per_run": 3,
+        "max_basis_evidence_per_action": 8,
+        "max_evidence_references_per_finalization": 64,
+        "max_new_investigations_per_run": 2,
+        "max_open_investigations_per_tenant": 100,
+        "max_protocol_corrections": 1,
+        "max_questions_per_search": 4,
+        "max_search_rounds": 1,
+        "max_seed_evidence_per_investigation": 8,
+        "max_semantic_repairs": 1,
+        "model_version": "scripted-v1",
+        "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+        "protocol_version": "capability-calls-v38",
+        "provider_id": "scripted",
+        "retrieval_version": "deterministic-algebra-v2",
+        "search_max_characters": 20000,
+        "search_max_results": 20
+      },
+      "goal_id": "goal:4eda202c1d79c1de310b50e807c4c064",
+      "goal_publication_sequence": 1,
+      "principal": {
+        "compartments": [],
+        "policy_version": 1,
+        "principal_id": "source-trial-live-think",
+        "tenant_id": "tenant-caf\u00e9"
+      },
+      "question": "Which deployment channel can route release notices and is it currently usable?",
+      "question_run_id": "capability-advisory-current",
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+        "binding_cutoff_sequence": 41,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 21,
+        "frozen_at": "2026-09-16T17:45:00+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 3,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "capability-advisory-current",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "tenant-caf\u00e9"
+    },
+    "version": 1
+  }
+}

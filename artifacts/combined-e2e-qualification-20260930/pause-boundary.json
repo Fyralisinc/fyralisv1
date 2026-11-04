@@ -1,0 +1,11 @@
+{
+  "status": "paused_after_verified_batch",
+  "batch": 122,
+  "worker_pid": 18354,
+  "published_routes": 19,
+  "exact_route_publication": true,
+  "batch123_provider_calls": 0,
+  "batch123_preparation_directory_exists": false,
+  "user_requested_pause": true,
+  "unix_time": 1790803271.5941231
+}

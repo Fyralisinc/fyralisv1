@@ -1,0 +1,45 @@
+{
+  "status": "bounded_live_integration_pass",
+  "receipt": "live-20260911T192304Z/receipt.json",
+  "cases": {
+    "case-1": {
+      "completed": true,
+      "searches": 0,
+      "state_versions_added": 1,
+      "investigations_added": 0,
+      "replay_unchanged_and_call_free": true
+    },
+    "case-2": {
+      "completed": true,
+      "searches": 1,
+      "state_versions_added": 1,
+      "investigations_added": 0,
+      "replay_unchanged_and_call_free": true
+    },
+    "case-3": {
+      "completed": true,
+      "searches": 1,
+      "state_versions_added": 1,
+      "investigations_added": 0,
+      "replay_unchanged_and_call_free": true
+    },
+    "case-4": {
+      "completed": true,
+      "searches": 1,
+      "state_versions_added": 1,
+      "investigations_added": 1,
+      "replay_unchanged_and_call_free": true
+    },
+    "case-5": {
+      "completed": true,
+      "searches": 1,
+      "state_versions_added": 1,
+      "investigations_added": 0,
+      "replay_unchanged_and_call_free": true
+    }
+  },
+  "same_entry_correction": true,
+  "full_end_to_end": false,
+  "live_multiple_search_rounds": false,
+  "semantic_review": "report.md"
+}

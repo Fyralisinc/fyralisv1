@@ -1,0 +1,73 @@
+{
+  "acknowledged": false,
+  "batch": {
+    "batch_id": "c7055373f54d727d950ebd162e6abc0e",
+    "completed_at": null,
+    "created_at": "2026-08-30T17:45:00+05:45",
+    "current_attempt": {
+      "attempt_number": 1,
+      "error_code": "provider_call_failed",
+      "finished_at": "2026-08-30T17:45:00+05:45",
+      "outcome": {
+        "abstain": null,
+        "answer": null,
+        "answer_citations": [],
+        "answer_search_coverage": null,
+        "disposition": "failed_retryable",
+        "error_code": "provider_call_failed",
+        "investigation_receipt": null,
+        "memory_commit": null,
+        "mode": "assimilate",
+        "no_change": null,
+        "object_state_receipt": null,
+        "protocol_corrections": 0,
+        "rejected_noncanonical_calls": [],
+        "repairs": 1,
+        "replayed": true,
+        "searches": 0,
+        "semantic_calls": 2,
+        "semantic_repairs": 1,
+        "semantic_run_id": "assimilation-batch:8f7d15955706a80f285a98024366b7d1:1",
+        "tenant_id": "goal-source-pilot",
+        "trigger_accounting": []
+      },
+      "retrieval_snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "75751313f829b84140045de0b3ab721b5475828c0b1e39e88ee3a7cde4dd2997",
+        "binding_cutoff_sequence": 6,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 3,
+        "frozen_at": "2026-08-30T17:45:00+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 4,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "assimilation-batch:8f7d15955706a80f285a98024366b7d1:1",
+        "semantic_cutoff_version": 0
+      },
+      "semantic_run_id": "assimilation-batch:8f7d15955706a80f285a98024366b7d1:1",
+      "started_at": "2026-08-30T17:45:00+05:45",
+      "status": "retryable"
+    },
+    "last_error_code": "provider_call_failed",
+    "members": [
+      {
+        "event_id": "route_c294d7f93c67e1202e86f6ce3c8fc60e",
+        "evidence_id": "ev_d4c75de09ef452687634fa3996d17db1",
+        "ordinal": 1,
+        "routed_at": "2026-08-30T17:45:00+05:45"
+      }
+    ],
+    "policy_id": "shared-identity-batch-v1",
+    "status": "retryable",
+    "target_size": 1,
+    "tenant_id": "goal-source-pilot",
+    "terminal_outcome": null,
+    "updated_at": "2026-08-30T17:45:00+05:45",
+    "workflow_id": "assimilation-batch:c7055373f54d727d950ebd162e6abc0e"
+  },
+  "replayed": false
+}

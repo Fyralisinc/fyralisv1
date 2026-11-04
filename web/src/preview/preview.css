@@ -1,0 +1,78 @@
+#root {
+  display: flex;
+  flex-direction: column;
+}
+.synthetic-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 28px;
+  background: #e9ece2;
+  border-bottom: 1px solid #d6ddce;
+  color: #56634e;
+  font-size: 11px;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 100;
+}
+.synthetic-banner > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.synthetic-banner summary {
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.synthetic-controls {
+  position: absolute;
+  right: 12px;
+  top: 100%;
+  width: min(420px, calc(100vw - 24px));
+  max-height: 70vh;
+  overflow: auto;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-dialog);
+  border-radius: 0 0 12px 12px;
+}
+.synthetic-controls button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px;
+  margin-bottom: 6px;
+  border: 1px solid #e4d6b4;
+  border-radius: 6px;
+  background: white;
+}
+.synthetic-controls p {
+  line-height: 1.5;
+}
+.synthetic-product {
+  flex: 1;
+  min-height: 0;
+  /* Keep native fixed dialogs inside the product viewport below the audit bar. */
+  transform: translateZ(0);
+}
+.synthetic-product .follow-up-dialog,
+.synthetic-product .home-investigation {
+  max-height: 100%;
+}
+.synthetic-product .work-panel {
+  max-height: calc(100% - 24px);
+}
+@media (max-width: 600px) {
+  .synthetic-banner {
+    padding: 7px 12px;
+    align-items: start;
+    font-size: 11px;
+  }
+  .synthetic-banner > div {
+    display: grid;
+    gap: 2px;
+  }
+}

@@ -8,7 +8,7 @@ The core dependency order is:
 
 ```text
 foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop
-  -> workflows -> answering -> app
+  -> workflows -> answering -> execution -> app -> product
 ```
 
 An arrow means “may be imported by the component to its right.” A core component may

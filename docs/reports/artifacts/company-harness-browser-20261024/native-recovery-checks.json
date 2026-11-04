@@ -1,0 +1,72 @@
+{
+  "qualification": "Provider-free native boundaries; no browser500/observer-fault proof",
+  "cwd": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1",
+  "executions": [
+    {
+      "command": [
+        ".venv/bin/pytest",
+        "tests/execution/test_grounding.py::test_accepted_work_read_fault_preserves_admission_then_same_request_completes",
+        "tests/execution/test_http.py::test_internal_read_key_error_is_not_missing_and_corrected_read_allows_same_work_control",
+        "tests/execution/test_conversation_controls.py::test_internal_control_read_fault_surfaces_then_same_native_control_recovers",
+        "tests/execution/test_events.py::test_internal_read_fault_preserves_due_followup_and_worker_recovers_after_resolver_correction"
+      ],
+      "exit_code": 0,
+      "reported_stdout": "4 passed in 1.34s",
+      "provenance": "Agent executed tool session36802/chunk716710; no original filesystem stdout log."
+    },
+    {
+      "command": [
+        ".venv/bin/pytest",
+        "tests/execution/test_grounding.py::test_pre_submission_loss_and_restart_recover_exact_allowance_and_deadline",
+        "tests/execution/test_http.py",
+        "tests/execution/test_conversation_controls.py::test_current_cancel_native_replay_changed_instruction_and_access",
+        "tests/execution/test_conversation_controls.py::test_human_wait_reply_corrects_reference_then_completes_native_work",
+        "tests/execution/test_events.py::test_finite_followup_native_worker_late_report_new_request_and_completion",
+        "tests/execution/test_events.py::test_followup_duplicate_concurrent_restart_and_atomic_failure",
+        "tests/execution/test_events.py::test_followup_never_resumes_stopped_or_unresolved_work",
+        "tests/execution/test_work.py::test_native_wait_reply_restart_and_completion",
+        "tests/execution/test_work.py::test_saved_results_recheck_current_tool_and_native_resource_visibility"
+      ],
+      "exit_code": 0,
+      "reported_stdout": "15 passed in 2.07s",
+      "distinctness": "Includes the new HTTP case again; 14 distinct preexisting cases.",
+      "provenance": "Agent executed tool session82576/chunk248904; no original filesystem stdout log."
+    },
+    {
+      "command": [
+        "uv",
+        "run",
+        "--no-sync",
+        "pytest",
+        "-q",
+        "tests/capabilities/test_operations_http.py::test_incomplete_review_retry_preserves_run_and_allows_explicit_new_assessment",
+        "tests/capabilities/test_operations_service.py::test_canonical_review_gate_blocks_commit_then_corrected_assessment_can_commit",
+        "tests/capabilities/test_request_work.py"
+      ],
+      "exit_code": 0,
+      "executed_cases": 6,
+      "provenance": "Root tool session41508; observed six dots and [100%], exit0."
+    }
+  ],
+  "work_error_cases": {
+    "new": 4,
+    "distinct_preexisting": 14,
+    "executions": 19
+  },
+  "source_sha256": {
+    "src/fyralis/execution/service.py": "09a7564768cb8e1d00ea33cbfaa05ed160f3f467c0de0c12a4ef5a1a37497b77",
+    "src/fyralis/product/work.py": "bfe9193080346b92dda055ee8bced44c0c658f7e4624def9e5224b7b5b82c59f",
+    "src/fyralis/product/conversation.py": "996c4bdc92dc867f37b44d2e89696a1589868ee34ab1944a723031e3cb347b74",
+    "src/fyralis/execution/events.py": "c0193a7bc391c5791f7839a880ccdaec7762717f5955eba61f50a3b3fbc4efbf",
+    "src/fyralis/execution/worker.py": "45b97e4ba37148444c25ad4d265e0a787f74418202f1db5aa2fac30a2112b842",
+    "src/fyralis/execution/store.py": "d1b2ffcd8235fadf5fb9f1a61afa9063bc32386070ce141e2fd2f632c4bdb509",
+    "src/fyralis/app/capability_requests.py": "7443a7ca1a2242393e77d8399b66f7569c62257a06543f2cd86c3fee3fe9248a",
+    "src/fyralis/app/capability_inquiries.py": "fb04353ccba03769b7b2f13c7eb612ef7c25e48021ffd1b3a1fd19af3894108a",
+    "src/fyralis/app/capability_request_http.py": "5ff4b6de690feaca666633080a17b5bcb9474f193397b23b48a3a791f4224634"
+  },
+  "limits": [
+    "No paid model calls",
+    "Unexpected ASGI error propagation is tested; real HTTP500 UI rendering is not",
+    "Maintenance observe callback failure reviewed only"
+  ]
+}

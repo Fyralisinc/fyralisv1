@@ -2,6 +2,7 @@ import hashlib
 import json
 import uuid
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from datetime import timedelta
 from typing import Any, Literal, Protocol, overload
 
@@ -42,6 +43,7 @@ from fyralis.semantic_loop import (
 from fyralis.workflows.batch_store import PostgresAssimilationBatches
 from fyralis.workflows.batching import AssimilationBatchPolicy, FixedCountBatchPolicy
 from fyralis.workflows.errors import AssimilationEventConflict, AssimilationJobConflict
+from fyralis.workflows.outcomes import status_for_outcome
 from fyralis.workflows.types import (
     AssimilationAttempt,
     AssimilationBatch,
@@ -242,7 +244,7 @@ class PostgresAssimilationJobs:
         event_id: str,
         outcome: SemanticRunOutcome,
     ) -> AssimilationJob:
-        status = _status_for_outcome(outcome)
+        status = status_for_outcome(outcome)
         now = self._clock.now()
         terminal = status in {AssimilationStatus.COMPLETE, AssimilationStatus.FAILED}
         outcome_json = outcome.model_dump(mode="json")
@@ -453,11 +455,13 @@ class AssimilationWorker:
         lease_duration: timedelta = timedelta(minutes=5),
         max_attempts: int = 2,
         fault_injector: WorkflowFaultInjector | None = None,
+        ownership_scope: Callable[[str, str], AbstractContextManager[None]] | None = None,
     ) -> None:
         if lease_duration <= timedelta(0):
             raise ValueError("assimilation lease duration must be positive")
         if not 1 <= max_attempts <= 10:
             raise ValueError("assimilation max_attempts must be between 1 and 10")
+        self._ownership_scope = ownership_scope or (lambda tenant, owner: nullcontext())
         self._outbox = outbox
         self._bootstrapper = bootstrapper
         self._semantic_runner = semantic_runner
@@ -520,7 +524,10 @@ class AssimilationWorker:
             )
             if not events:
                 break
-            results.append(self._process(events[0], principal, claim_owner))
+            result = self._process(events[0], principal, claim_owner)
+            results.append(result)
+            if not result.acknowledged:
+                break
         return tuple(results)
 
     def _run_batched(
@@ -566,10 +573,43 @@ class AssimilationWorker:
                     )
                 if not events:
                     break
-                results.append(self._process_batch(events, principal, claim_owner))
+                with self._ownership_scope(str(tenant_id), claim_owner):
+                    result = self._process_batch(events, principal, claim_owner)
+                results.append(result)
+                if not result.acknowledged:
+                    break
             finally:
                 self._batches.release_tenant(tenant_id, claim_owner)
         return tuple(results)
+
+    def run_frozen_batch(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        worker_id: str,
+        event_ids: tuple[str, ...],
+    ) -> AssimilationBatchWorkResult:
+        """Claim exactly a preflighted batch before any provider call or State write."""
+        if principal.tenant_id != tenant_id or not worker_id.strip():
+            raise ValueError("frozen batch requires a matching Principal and worker")
+        if self._batches is None or not 1 <= len(event_ids) <= self._batch_policy.target_size:
+            raise ValueError("frozen batch exceeds the configured batch size")
+        owner = f"{worker_id}:{uuid.uuid4().hex}"
+        lease_until = self._clock.now() + self._lease_duration
+        if not self._batches.claim_tenant(tenant_id, owner, lease_until):
+            raise AssimilationEventConflict("tenant batch is leased by another worker")
+        try:
+            recovery = self._batches.recovery_event_ids(tenant_id)
+            if recovery and frozenset(recovery) != frozenset(event_ids):
+                raise AssimilationEventConflict("another frozen batch requires recovery first")
+            events = self._outbox.claim_outbox_events(tenant_id, event_ids, owner, lease_until)
+            if not events:
+                raise AssimilationEventConflict("frozen batch is unavailable or leased")
+            events = tuple(sorted(events, key=lambda item: (item.created_at, item.event_id)))
+            with self._ownership_scope(str(tenant_id), owner):
+                return self._process_batch(events, principal, owner)
+        finally:
+            self._batches.release_tenant(tenant_id, owner)
 
     def _process_batch(
         self,
@@ -698,6 +738,7 @@ class AssimilationWorker:
         else:
             batch = self._batches.record_outcome(batch.tenant_id, batch.batch_id, outcome)
         if batch.status == AssimilationStatus.RETRYABLE:
+            self._release_batch(events, worker_id)
             return AssimilationBatchWorkResult(
                 batch=batch,
                 acknowledged=False,
@@ -729,6 +770,7 @@ class AssimilationWorker:
                 attempt.semantic_run_id,
                 error_code,
             )
+            self._release_batch(events, worker_id)
             return AssimilationBatchWorkResult(
                 batch=batch,
                 acknowledged=False,
@@ -779,6 +821,17 @@ class AssimilationWorker:
         worker_id: str,
     ) -> None:
         self._outbox.acknowledge_outbox_batch(
+            events[0].tenant_id,
+            tuple(item.event_id for item in events),
+            worker_id,
+        )
+
+    def _release_batch(
+        self,
+        events: tuple[EvidenceRouteEvent, ...],
+        worker_id: str,
+    ) -> None:
+        self._outbox.release_outbox_batch(
             events[0].tenant_id,
             tuple(item.event_id for item in events),
             worker_id,
@@ -893,6 +946,11 @@ class AssimilationWorker:
         else:
             job = self._jobs.record_outcome(event.tenant_id, event.event_id, outcome)
         if job.status == AssimilationStatus.RETRYABLE:
+            self._outbox.release_outbox_batch(
+                event.tenant_id,
+                (event.event_id,),
+                worker_id,
+            )
             return AssimilationWorkResult(job=job, acknowledged=False, replayed=replayed)
         self._hit("after_job_terminal")
         self._outbox.acknowledge_outbox(event.tenant_id, event.event_id, worker_id)
@@ -916,6 +974,11 @@ class AssimilationWorker:
                 event.event_id,
                 attempt.semantic_run_id,
                 error_code,
+            )
+            self._outbox.release_outbox_batch(
+                event.tenant_id,
+                (event.event_id,),
+                worker_id,
             )
             return AssimilationWorkResult(
                 job=job,
@@ -1135,26 +1198,6 @@ def _require_running_attempt(job: AssimilationJob, semantic_run_id: RunId) -> No
         raise AssimilationJobConflict(
             "assimilation current attempt is not the expected running run"
         )
-
-
-def _status_for_outcome(outcome: SemanticRunOutcome) -> AssimilationStatus:
-    if outcome.mode != RunMode.ASSIMILATE:
-        raise AssimilationJobConflict("assimilation cannot record another Semantic mode")
-    if outcome.disposition == SemanticDisposition.FAILED_RETRYABLE:
-        return AssimilationStatus.RETRYABLE
-    if outcome.disposition in {
-        SemanticDisposition.COMPLETED_WITH_WRITES,
-        SemanticDisposition.COMPLETED_WITH_INVESTIGATIONS,
-        SemanticDisposition.COMPLETED_NO_CHANGE,
-        SemanticDisposition.ABSTAINED_NO_WRITE,
-    }:
-        return AssimilationStatus.COMPLETE
-    if outcome.disposition in {
-        SemanticDisposition.UNRESOLVED_NO_WRITE,
-        SemanticDisposition.FAILED_TERMINAL,
-    }:
-        return AssimilationStatus.FAILED
-    raise AssimilationJobConflict("assimilation received an impossible Semantic disposition")
 
 
 def _batch_accounting_complete(

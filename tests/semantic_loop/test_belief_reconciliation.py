@@ -82,7 +82,9 @@ def test_reconciliation_selected_turn_does_not_claim_inline_search_support() -> 
     model = ReconciliationSemanticModel(object(), UnexpectedFallback())  # type: ignore[arg-type]
     request = SemanticTurnRequest.model_construct(
         mode=RunMode.ASSIMILATE,
+        phase=SemanticPhase.FINALIZATION,
         capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+        repair_scope=None,
         required_state_review_entry_handles=(),
     )
 
@@ -91,7 +93,11 @@ def test_reconciliation_selected_turn_does_not_claim_inline_search_support() -> 
         SemanticModelPreflightError,
         match="reconciliation_inline_search_unsupported",
     ):
-        model.deliberate_with_search(request, lambda _: pytest.fail("must not Search"))
+        model.deliberate_with_search(
+            request,
+            lambda _: pytest.fail("must not Search"),
+            lambda: request,
+        )
 
 
 def _handle(kind: HandleKind, token: str) -> RunHandle:
@@ -194,8 +200,9 @@ def _request(
     )
 
 
-def test_compile_new_belief_to_add() -> None:
-    request = _request(with_belief=False)
+@pytest.mark.parametrize("scope", ["direct", "affected_existing"])
+def test_compile_new_belief_to_add(scope) -> None:
+    request = _request(with_belief=False, write_scope=scope)
     output = BeliefReconciliationOutput(
         objects=(
             ReconciledObject(
@@ -369,7 +376,7 @@ def test_compile_investigation_only_without_terminal_no_change_call() -> None:
     assert [call.tool for call in response.calls] == ["open_investigation"]
 
 
-def test_compile_requires_explicit_investigation_assessment_when_opening_is_allowed() -> None:
+def test_compile_does_not_require_investigation_assessment_when_opening_is_allowed() -> None:
     request = _request(with_belief=False).model_copy(
         update={
             "allowed_tools": (
@@ -380,11 +387,8 @@ def test_compile_requires_explicit_investigation_assessment_when_opening_is_allo
         }
     )
 
-    with pytest.raises(ValueError, match="requires an Investigation assessment"):
-        compile_reconciliation(
-            request,
-            BeliefReconciliationOutput(no_change_evidence_handles=(E2,)),
-        )
+    response = compile_reconciliation(request, BeliefReconciliationOutput())
+    assert [call.tool for call in response.calls] == ["no_change"]
 
 
 def test_compile_rejects_incoherent_open_and_none_assessments() -> None:
@@ -466,9 +470,7 @@ def test_compile_accepts_covered_existing_without_mutating_it() -> None:
         ),
     )
 
-    assert response.calls == (
-        NoChangeCall(reason="Trigger Evidence changes no current Object belief."),
-    )
+    assert response.calls == (NoChangeCall(reason="No cited State or Goal change was proposed."),)
 
 
 def test_compile_search_is_exclusive_and_bounded() -> None:
@@ -570,22 +572,13 @@ def test_compile_orders_state_opening_and_activated_decision_deterministically()
     ]
 
 
-@pytest.mark.parametrize(
-    ("output", "message"),
-    [
-        (BeliefReconciliationOutput(), "every trigger Evidence"),
-        (
-            BeliefReconciliationOutput(no_change_evidence_handles=(E1,)),
-            "only trigger Evidence",
-        ),
-    ],
-)
-def test_compile_rejects_incomplete_or_foreign_trigger_accounting(
-    output: BeliefReconciliationOutput,
-    message: str,
-) -> None:
-    with pytest.raises(ValueError, match=message):
-        compile_reconciliation(_request(), output)
+def test_compile_accepts_uncited_trigger_but_rejects_foreign_legacy_handle() -> None:
+    response = compile_reconciliation(_request(), BeliefReconciliationOutput())
+    assert [call.tool for call in response.calls] == ["no_change"]
+    with pytest.raises(ValueError, match="only trigger Evidence"):
+        compile_reconciliation(
+            _request(), BeliefReconciliationOutput(no_change_evidence_handles=(E1,))
+        )
 
 
 def test_compile_rejects_duplicate_new_topic() -> None:
@@ -784,6 +777,8 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
                     content="Alice moves Atlas to blocked.",
                     source_handle=SOURCE,
                     source_locator="jira://ATLAS-1/2",
+                    surface="Atlas project board",
+                    parent_item_id="parent-comment",
                     signal_type=SIGNAL_TYPE,
                     recorded_at=NOW,
                     source_updated_at=NOW,
@@ -840,6 +835,13 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
     assert request.objects[0].beliefs[0].belief == B1
     assert request.objects[0].beliefs[0].support_evidence_count == 8
     assert request.evidence[-1].source_item_key == "ATLAS-1"
+    assert request.evidence[-1].surface == "Atlas project board"
+    assert request.evidence[-1].parent_item_id == "parent-comment"
+    from fyralis.providers.codex_cli import _belief_reconciliation_payload
+
+    evidence_packet = _belief_reconciliation_payload(request)["evidence"]
+    assert evidence_packet[-1]["surface"] == "Atlas project board"
+    assert evidence_packet[-1]["parent_item_id"] == "parent-comment"
     assert request.trigger_evidence_handles == (E2,)
 
     class Reconciler:
@@ -1072,13 +1074,33 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
         def reconcile_beliefs(
             self, projected: BeliefReconciliationRequest
         ) -> BeliefReconciliationOutput:
-            assert projected.repair_issue_codes == ("invalid_object_state_update",)
-            assert projected.repair_invalid_tools == (SemanticToolName.UPDATE_OBJECT_STATE,)
-            return BeliefReconciliationOutput(
-                no_change_evidence_handles=projected.trigger_evidence_handles
-            )
+            raise AssertionError("semantic repair must not use the belief projection")
 
     repaired = ReconciliationSemanticModel(DropInvalidEffect(), fallback).deliberate(repair_turn)
 
-    assert repaired.calls == ()
-    assert not fallback.called
+    assert repaired.calls == (NoChangeCall(reason="Fallback control."),)
+    assert fallback.called
+
+
+def test_valid_operation_takes_precedence_over_redundant_no_change_label() -> None:
+    output = BeliefReconciliationOutput(
+        objects=(
+            ReconciledObject(
+                object=ATLAS,
+                remove=(
+                    RemovedBelief(
+                        belief=B1,
+                        disposition=ObjectLocalStateCloseDisposition.RESOLVED,
+                        reason="Atlas work completed.",
+                        basis_evidence_handles=(E2,),
+                    ),
+                ),
+            ),
+        ),
+        no_change_evidence_handles=(E2,),
+    )
+    response = compile_reconciliation(_request(), output)
+    assert len(response.calls) == 1
+    assert response.calls[0].close[0].entry == B1
+    # Accounting normalization must not erase a proposed operation or fabricate a no-change act.
+    assert not isinstance(response.calls[0], NoChangeCall)

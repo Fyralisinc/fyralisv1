@@ -1,0 +1,7 @@
+{
+  "check": "saved context projection only; no model, journal writes, or live assimilation",
+  "evidence_bodies": 15,
+  "state_entries": 47,
+  "related_entries": 38,
+  "required_reviews": 0
+}

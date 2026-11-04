@@ -89,23 +89,25 @@ def test_provider_projects_catalog_entry_without_detailed_metadata() -> None:
     }
 
 
-def test_provider_keeps_existing_detailed_entry_projection() -> None:
+def test_provider_omits_default_detailed_writable_markers() -> None:
     request = _request(
         presentation="detailed",
         required_review=True,
     )
 
-    payload = CodexCliProvider(CodexCliConfig()).render_payload(request)
+    provider = CodexCliProvider(CodexCliConfig())
+    payload = provider.render_payload(request)
 
     assert payload["object_local_states"][0]["entries"][0] == {
         "entry": "atlas-status",
-        "presentation": "detailed",
         "dimension": "deployment status",
         "statement": "Atlas is ready to deploy.",
-        "status": "writable_observed_state",
         "basis_quality_flags": ["governing"],
         "supporting_evidence_handles": ["e1"],
     }
+    prompt = provider.render_prompt(request)
+    assert "omitted presentation means `detailed`" in prompt
+    assert "omitted status means\n`writable_observed_state`" in prompt
 
 
 def test_required_review_rejects_catalog_entry() -> None:

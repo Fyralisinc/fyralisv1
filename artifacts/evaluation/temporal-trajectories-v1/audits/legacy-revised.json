@@ -1,0 +1,31 @@
+{
+  "version": "temporal-state-audit-v1",
+  "track": "legacy",
+  "policy": "revised",
+  "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-trajectories/artifacts/evaluation/practical-company-story-v1/live-recovery-revised-20260908T142916470646Z",
+  "method": "manual saved-State and source-trajectory assessment; not a token-count oracle",
+  "checkpoint_7_sha256": "93b393018ff7e4b2f136b9cb5614c5b00df33ab541422963f63762b124ad7224",
+  "checkpoint_8_sha256": "5cf11532335587362414adeddbc00930942fc72d5ad58d8b9cd1330131040153",
+  "legacy_ambiguity_repair": "pass",
+  "historical_retention": "pass",
+  "checks": {
+    "B7_BBBBBB_CCCCCC": "January 8 source boundaries now explicit",
+    "B8_DDDDDD_EEEEEE_FFFFFF": "incidental unqualified absence removed; January0 and assigned ownership preserved",
+    "AAAAAA": "exact olstev_ad70f56a5b142eeac46676053036b4f6 retained through B8, including 5-not3, reason, ownership and January8 cutoff",
+    "distinct_episodes": "January5/4/5 vs0/0/0; separate February0 for all6 projects",
+    "deployment": "Vendor recovered, acceptance tests passed, Orbit deployed February14; scope limited to this release",
+    "learning": "January association remains bounded to January; within-project January-to-February decrease retained without causal strengthening"
+  },
+  "workflow": "completed with documented runtime recovery assistance",
+  "inherited_physical_calls": 12,
+  "additional_physical_calls_after_recovery": 7,
+  "total_legacy_continuation_physical_calls": 19,
+  "total_legacy_continuation_embedding_calls": 50,
+  "final_replay_call_free": true,
+  "inherited_prefix_records": 121,
+  "new_normal_batches": 2,
+  "new_normal_records": 40,
+  "qa_records_answered": 13,
+  "qa_inherited_prefix_count": 9,
+  "independent_company_samples": 1
+}

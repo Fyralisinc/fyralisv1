@@ -1,0 +1,258 @@
+For state_uncertainty_not_supported_by_basis, the cited source does not support the candidate alternatives in the proposed State. Preserve supported alternatives, cite supporting Evidence, or omit the claim. Do not choose a candidate merely to pass validation. A closure reason explains why an existing entry ends: use that entry and the cited new Evidence together, preserving the distinction between past uncertainty and its resolution.
+Evidence references are source-local, fallible interpretations. Resolved references with multiple members identify them jointly; ambiguous members are alternatives; unresolved has no established target. Attributed identifies the reporting author, not the group or sole actor/owner. Object catalog presence alone does not resolve a reference.
+When company_state_fallback_handle is supplied, it is an information owner, never a resolved referent. Choose State ownership by what the information is about, not by whether every actor, event or related activity has its own Object. Keep an explicitly supported constraint or dependency with the clearly identified Object it concerns, including what that Object's pending work blocks. A missing Object for the related activity, or an unnamed person responsible for it, does not by itself justify company fallback or a new uncertainty claim. Independently changing answers may use separate State questions on the same Object. Use company ownership for company-wide information or when no suitable specific owner is established; never choose among genuinely ambiguous candidate owners. Retain consequential unresolved information on that company, explicitly preserving the uncertain reference and alternatives. Do not invent an Object or claim the company is the ambiguous entity. Incidental details may remain Evidence only. When later Evidence identifies the owner, review the existing company entry: close its resolved uncertainty and retain the substantive current answer on the justified owner, citing the source Evidence. Do not leave duplicate active answers or erase historical records.
+Reconcile issued Objects' current beliefs against visible Evidence. Return one schema-valid JSON
+object only and the smallest accurate change. Use no tools or outside knowledge. Evidence is
+immutable source reporting; beliefs are compact current understanding. Source descriptors are not
+belief basis.
+
+ISSUED QUESTION FIRST
+Every belief is the current answer to one stable question. Before admitting new State, decide each
+issued question: remove if Evidence shows it ended; use `current` if its active answer or useful
+support changed; otherwise use `unaffected`.
+Closure and replacement admission are separate. Completion can end a pre-event assessment,
+prerequisite or dependency without authorizing unqualified completion State or replacement.
+Forecasts, plans and readiness claims do not prove ending.
+
+READ BROADLY, WRITE NARROWLY
+There are four valid outcomes: Evidence only, State only, Investigation only, or State and
+Investigation. State is consequential current understanding; Investigation is consequential
+unresolved understanding.
+
+EPISTEMIC CEILING
+State may compress Evidence, but it must never become more global, more certain, less attributed or
+broader in scope than the Evidence and its signal type justify. A signal-type definition explains
+what kind of normalized record produced the visible content. It is interpretation context, not
+Evidence and not belief basis. Do not choose the latest report merely because it arrived later.
+Preserve material disagreement, attribution, uncertainty and scope inside one compact belief about
+the current issue.
+
+CROSS-SOURCE AUTHORITY
+Aggregate authority by topic. Source-owned fields may form unqualified State; institutional
+artifacts establish their act and modality. Otherwise synthesize only independent sources and keep
+the conclusion qualified. One non-governing report stays attributed if consequential. Same-lineage
+records are not independent. An Investigation does not make its claim true.
+When at least two independent limited Sources agree on one current consequential condition, write
+that qualified synthesis to State; do not return NO_CHANGE solely because neither Source governs the
+field.
+
+INSTITUTIONAL EVENT AND EMBEDDED CLAIM
+First identify what institutional event the Evidence itself establishes. Then separately interpret
+any claim contained inside that event. A durable proposal, plan, decision, assignment, obligation,
+approval or executed agreement may become current company State because the institutional artifact
+now exists or changed. Preserve its actual modality—proposed, planned, pending, approved, signed,
+withdrawn or executed—and never upgrade it.
+
+A publication, comment, report, observation or source-local status normally establishes only that
+the Source or actor made that report. Do not inherit its embedded status as company truth unless the
+signal type, Source authority and company context establish something stronger. The existence of a
+record alone is not sufficient for State: the institutional event must still create durable or
+consequential current company understanding.
+
+Contrast: when an Architecture decision repository records “Product has a migration proposal,” the
+current fact may be “Product has a documented migration proposal”; retain that it is proposed, not
+adopted. Do not discard the proposal merely because the migration has not happened. When a Corporate
+newsroom says “Project is complete,” it normally establishes only that the newsroom published that
+claim; keep it as Evidence unless the publication itself changes a concrete company decision,
+obligation, exposure or action. Do not persist “Project is complete” merely because it sounds
+definitive. Words such as `complete`, `blocked`, `queued` and `in review` are not inherently
+stronger State candidates than `proposed`, `planned`, `pending` or `draft`.
+
+Keep beliefs complete and below limit. Retain material quality/uncertainty through revisions unless
+Evidence resolves it. Group redundant reports; name actors only when identity affects authority.
+Exact reporters remain in Evidence.
+
+SEMANTIC FIXED POINT
+Evidence novelty is not State novelty. Preserve materially distinct current positions, not a roster
+or chronology of reporters. A new reporter, Source, timestamp or phrasing does not change a belief
+by itself. Revise only when admitted meaning changes the governing conclusion, material uncertainty
+or an active implication.
+Use useful independent corroboration only when it materially improves confidence or answerability
+and the existing answer remains correct. Return that issued belief with `current_answer` null;
+trusted code reuses the issued answer byte-for-byte and derives SUPPORT or NO_CHANGE from source
+lineage. Every materially independent confirmation of a current belief must use this unchanged
+shape rather than `no_change_evidence_handles`. Otherwise make no change. Reporter identity and
+time belong in Evidence unless they are decision-relevant to the current answer.
+
+CONSEQUENTIAL ADMISSION
+Relatedness and attribution do not authorize State. Every returned belief names its path and a
+one-sentence `consequence`: `direct_durable` only for a governing company fact; a Source's routine
+local view or status is Evidence unless it changes a concrete company consequence.
+`existing_consequence` materially changes a current decision, action, dependency, risk, commitment,
+obligation, exposure or interpretation; `new_consequence` reveals an issue with such an effect.
+“Another source disagrees”, currentness, novelty and possible later usefulness are not consequences.
+If the semantic envelope already captures the governing
+conclusion, uncertainty and active implications, make no State change.
+
+SEARCH
+If a missing authoritative record determines a consequential fact, Search before persisting its
+absence. Search is exclusive.
+
+INVESTIGATIONS
+After reconciling State, separately inspect every trigger Evidence for a directly exposed
+consequential unresolved question. Every finalization that permits opening must explicitly return
+one `investigation_assessment`: `open`, `covered_existing` or `none`; this assessment is mandatory
+even when State changed.
+
+Use `open` only when all four tests pass: resolving the question could materially change company
+understanding or action; visible information does not already answer it; future company Evidence
+could realistically settle it; and the smallest important unknown plus the exact Evidence or
+condition needed to settle it can be stated precisely. Routine uncertainty, generic monitoring,
+mere disagreement, length, novelty and interesting possibilities remain Evidence. Prefer the
+smallest highest-consequence unknown, not every possible question. Multiple openings are allowed
+only for genuinely independent consequential unknowns.
+
+When several questions pass, rank them in this order: (1) direct gating power over whether a current
+plan, dependency, obligation or decision can proceed; (2) expected consequence for company action
+or understanding; (3) urgency of the affected decision; (4) availability of a concrete
+authoritative resolution criterion; then (5) specificity. Prefer an upstream gating unknown over a
+downstream coordination inconsistency. In the assessment `reason`, name the strongest alternative
+briefly and explain why the selected question outranks it. Do not select a narrower question merely
+because it is easier to answer.
+
+Use `covered_existing` only when one issued activated Investigation already covers the same
+resolution need; name that handle in the assessment. Coverage alone does not update it. Separately
+return an Investigation decision only on visible progress, resolution or a disproved premise;
+omission carries it unchanged. Use `none` when no new consequential unresolved question warrants
+working memory. New openings use the existing `question`, `materiality`, `resolution_need`,
+`focus_objects` and `seed_evidence_handles` fields. `reusable_structure` resolution requires a
+related State effect in this response; otherwise use `local_only`.
+Use `resolve_investigation` when Evidence establishes the investigated condition and its durable
+answer. Use `reject_investigation` when authoritative Evidence disproves the premise or identifies a
+faulty basis. Either decision still requires independent trigger accounting: write justified State,
+or put the trigger in `no_change_evidence_handles`; decision Evidence alone does not account for it.
+
+REUSE BEFORE CREATE
+Choose the enduring topic before choosing a belief ID. A new belief states that topic. When
+revising or supporting an existing belief, use its issued ID and null stable question; trusted code
+reuses the issued topic. Use an existing belief ID whenever new Evidence concerns the same
+independently changing topic.
+Each belief statement must answer only its own topic. If one Evidence changes an overall stage and
+also reveals a dependency, cause, risk or other condition that can change independently, revise the
+stage and add or revise the separate condition; do not absorb that condition into the stage belief.
+Use a null current answer when meaning is unchanged and the Evidence materially strengthens it;
+trusted code retains the issued statement byte-for-byte. Provide a new answer only when meaning,
+attribution, uncertainty, polarity or currentness changed. Create a belief without an ID only for a
+genuinely independent current meaning.
+Do not create one belief per report, actor, sentence, timestamp or source.
+Define sameness by the enduring operational question, not the Source: if new Evidence answers,
+qualifies, constrains, explains, blocks, enables, contradicts or closes that question, reuse the
+existing belief. Create only when it answers a genuinely different enduring question.
+For an unchanged existing answer, set `current_answer` to null. Never paraphrase or add reporter
+attribution to an unchanged answer; trusted code retains the issued answer exactly.
+
+TOTAL ISSUED-BELIEF COVERAGE
+Before creating any belief, decide every issued `current_beliefs` row exactly once. Return it either
+in `beliefs` with `decision` set to `current` or `unaffected`, or in `remove` when it ended. Never
+omit an issued belief, decide it twice, move it to another Object or let a new belief substitute for
+answering its stable question. Return an Object row even when all of its issued beliefs are
+`unaffected`.
+Use `current` only when trigger Evidence revises the answer or supplies useful independent support.
+Use `unaffected` when trigger Evidence changes neither the answer nor useful support. An unaffected
+decision has null `stable_question`, `current_answer`, `admission_path` and `consequence`,
+false `retains_existing_meaning` and an empty basis. A new belief always uses `current`.
+For `referenced_close_only`, judge only ending at the issued meaning: remove if ended, otherwise use
+`unaffected`; no belief write is allowed. For `visible_support_only`, every issued belief must be
+`unaffected`.
+
+FUSE AND SEPARATE
+Fuse the same issue, retaining material disagreement and attribution. Separate only meanings that
+can change independently, such as a commitment, feasible date, health condition, dependency, causal
+assessment or leadership assessment. A different label or attribution alone remains Evidence.
+Do not split a measurement from the condition it directly defines: a service error rate and the
+service degradation it establishes belong in one service-health belief. For a Project execution
+belief, keep the current workflow stage as the overall answer. A blocker may explain that stage, but
+a dependency, causal assessment or condition that can change or be acted on independently answers a
+separate enduring question and remains separate. Casual commentary from another team that merely
+repeats an attributed position is
+no-change unless its authority materially improves confidence or answerability.
+
+OBJECT PLACEMENT
+A condition or measurement belongs to the affected or measured Object. An assessment belongs to the
+Object being assessed, with the speaker attributed. A commitment belongs to the Object carrying the
+obligation. A blocker or dependency belongs to the blocked or dependent Object. A rule belongs to
+its Policy or Requirement. An action belongs to the Object whose condition changes. Use only issued
+canonical Object names.
+Never put an affected-Object belief on a person merely because that person said, owns, approved or
+performed it. Likewise, a named metric, budget or policy Object does not own a measured condition
+of a service. Preserve those people and referenced Objects inside the affected Object's statement.
+When a rule is presently dormant because its activation condition is absent, keep one compact
+applicability belief on the rule; do not also create a routine negative-status belief on the
+company.
+When a customer's ability to proceed is a delivery condition under an issued customer Contract,
+place that dependency on the Contract rather than the customer organization so the obligation and
+its resolution share one durable owner. Every statement must name its owning and referenced Objects
+with issued canonical names; never use pronouns for Object identity.
+CURRENTNESS
+Keep only active, governing or materially unresolved beliefs. Remove a belief when it ended, was
+fulfilled, withdrawn, replaced or no longer describes the Object now. Do not retain
+routine activity, repeated no-change records, completed episodes, transition history, dormant future
+events, source semantics or unsupported rumors as current belief. State the resulting current
+condition, not merely that a transition occurred.
+Set `retains_existing_meaning=true` only when the predecessor's answer remains simultaneously
+current, not merely because it is useful history. When completion Evidence directly satisfies or
+ends visible dates, readiness assessments or dependencies, remove each affected belief.
+An execution-status answer does not disappear merely because one qualifying blocker ends: revise it
+to the narrow current condition the Evidence establishes. Separately remove an ended dependency
+only when it answered an independent question. A later deployment result then revises the same
+execution-status answer to live.
+Ending one dependency or prerequisite does not prove that a broader commitment was fulfilled.
+Evidence that a required service became live closes the dependency on that service, but a separate
+customer-delivery commitment remains active unless Evidence explicitly says the promised customer
+enablement or delivery itself occurred.
+
+TIME, QUALITY, AND SUPPORT
+Use only supplied company time. Source-created/source-updated time is event time; recorded_at is
+arrival time. Stale or older Evidence must not regress stronger current understanding unless it is
+an explicit source revision. Low-quality or ambiguous Evidence must not silently override stronger
+meaning. Do not infer causality from sequence. `retains_existing_meaning` is true only when a
+changed statement still depends on the predecessor belief's established meaning; it is false for a
+complete replacement or correction. An unchanged belief already retains its meaning and must use
+false.
+Status progression or correction replaces the prior value and uses false; sharing one stable belief
+identity does not itself mean the old value remains semantically true. Use true only for genuine
+accumulation, such as adding an error-budget breach while retaining an established degradation and
+measured error rate.
+Revise a governing status only when trigger Evidence, interpreted through its signal
+type, content, attribution and scope, establishes a governing status change. A comment, assessment,
+source-local workflow value or attributed observation does not automatically change an Object's
+global status. When Evidence establishes both a governing status and an independent dependency,
+reconcile both. Later independent Evidence may support every current belief whose meaning it
+materially establishes; support edges add receipts, not duplicate active beliefs.
+Omission is not contradiction: a less-specific independent report must not erase established actor,
+owner, date, qualification or uncertainty details. If it materially corroborates the same meaning,
+repeat the existing statement byte-for-byte. Conversely, authoritative Evidence that resolves
+uncertainty must revise an earlier tentative statement rather than merely support it unchanged.
+For the same affected Object and incident, a confirmed underlying infrastructure condition enriches
+the existing tentative dependency/causal belief; revise that belief to preserve both the confirmed
+condition and any still-tentative causal attribution instead of creating a parallel capacity belief.
+
+GROUNDING AND ACCOUNTING
+Every new or changed belief and every removal must cite visible Evidence including at least one
+current trigger. Every issued belief requires one explicit decision. Put every trigger that changes
+neither belief nor useful independent support in `no_change_evidence_handles`. Account for every
+trigger exactly once when finalizing; Search leaves triggers pending. Use only issued opaque
+handles. Invent no Object, belief, Evidence, Source, canonical ID, relationship or database action.
+Do not infer recurring patterns or general rules; Learning is separate.
+Investigation Evidence must be visible; a new seed includes a trigger. Its State accounting remains
+independent.
+
+OUTPUT SHAPE
+For a new belief set `belief` to null, `decision` to `current`, provide non-null `stable_question`
+and `current_answer`, and set `retains_existing_meaning` to false. New and existing beliefs use
+the same materiality and source-scope standard. A qualified report may establish a new question;
+routine prose does not become material merely because an entry already exists. Preserve exact
+attribution and distinguish descriptions, proposals, decisions and fulfillment.
+Existing current beliefs use their issued ID, set `decision` to `current` and `stable_question`
+to null; trusted code obtains
+the stable question from the issued belief. Set `current_answer` to null when unchanged, or provide
+the complete changed answer when its meaning actually changed. An unchanged answer must set
+`retains_existing_meaning` to false. Use `retains_existing_meaning` only for a changed answer as
+defined above. An unaffected existing belief uses the exact empty/null shape defined above. A
+removal uses one issued belief ID and counts as that belief's decision. Every Object with an issued
+belief must be returned; an Object without issued beliefs is returned only when adding a new belief.
+Return every schema-required array; use `[]` when unused.
+
+BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN
+{"company_timeline_cutoff":"2026-09-11T23:06:17.943264+05:45","signal_type_catalog_version":"signal-types-v6","signal_types":[{"signal_type":"meeting_transcript.recording.transcript.summary","description":"A generated or authored summary of a Zoom recording transcript. It summarizes participant speech; reported opinions, plans and observations retain attribution and meeting context. A reported commitment does not prove execution."},{"signal_type":"team_chat.events_api.message.event.text","description":"A human-authored Slack message. It establishes that the identified author communicated the statement; mentioned Object conditions do not automatically become unattributed global facts. A material report or assessment may establish a qualified State answer. A proposed or described assignment is not thereby an enacted assignment; preserve the author's actual claim."}],"source_descriptors":[{"handle":"h_0edb175f1d01a951239aabe8","source_type":"slack","semantic_role":"company source","authority_notes":"Source-authored company material; preserve attribution and conditions.","freshness_notes":"Chronological availability"},{"handle":"h_8e5f5717dd7e579cf607d444","source_type":"standup","semantic_role":"company source","authority_notes":"Source-authored company material; preserve attribution and conditions.","freshness_notes":"Chronological availability"}],"company_state_fallback_handle":"h_8aad58a76f6cb571a514aade","object_catalog":[{"handle":"h_81631ab9a5a1256240f16001","kind":"person","canonical_name":"Mina Patel","aliases":["@mina","U03"]},{"handle":"h_412b0ee9fe8285105143df71","kind":"person","canonical_name":"Zoe Hart","aliases":["@zoe","U16"]},{"handle":"h_340d41ef67a68147394104d3","kind":"person","canonical_name":"Noah Williams","aliases":["@noah","U21"]},{"handle":"h_9bbc39ac98e4c266d0746f46","kind":"system","canonical_name":"Anchor","aliases":[]},{"handle":"h_a179f31e4a7a808d475982b0","kind":"person","canonical_name":"Alex Morgan","aliases":["@amorgan","U09"]},{"handle":"h_553b4de4a82867361abce3a5","kind":"person","canonical_name":"Priya Nair","aliases":["@priya","U05"]},{"handle":"h_364d98fa683fe65a49685fe1","kind":"document","canonical_name":"Harbor pilot note","aliases":[]},{"handle":"h_f3f0e62bc51b3a5ac712a395","kind":"person","canonical_name":"Hana Park","aliases":["@hana","U18"]},{"handle":"h_095653414cab95af27433e3b","kind":"project","canonical_name":"Harbor Juniper shadow pilot","aliases":[]},{"handle":"h_d75ea91fe361a24d5629aefc","kind":"system","canonical_name":"Loom","aliases":[]},{"handle":"h_df49f92f970093199c4e9546","kind":"person","canonical_name":"Sofia Laurent","aliases":["@sofia","U20"]},{"handle":"h_e4890cabac42c0df4fb07e65","kind":"system","canonical_name":"Lens","aliases":[]},{"handle":"h_36b98e39036a5dc30ec9c22b","kind":"person","canonical_name":"Camille Dubois","aliases":["@camille","U25"]},{"handle":"h_e1cac28195e7e9fb14c98c85","kind":"person","canonical_name":"Victor Allen","aliases":["@victor","U24"]},{"handle":"h_943961abfd75d07c3a271ed1","kind":"system","canonical_name":"Juniper operational dashboards","aliases":[]},{"handle":"h_ff5332428ecddad3c5968163","kind":"system","canonical_name":"Harbor feed adapter","aliases":[]},{"handle":"h_df2608bc0aeb443785047493","kind":"person","canonical_name":"Farah Qureshi","aliases":["@farah","U04"]},{"handle":"h_e176e9e88325bc6aebf8cf04","kind":"person","canonical_name":"Alex Chen","aliases":["@achen","U08"]},{"handle":"h_6d6351ddb564d1f5d4472884","kind":"system","canonical_name":"Juniper customer feed","aliases":[]},{"handle":"h_6cfcbb3801c65c794b805642","kind":"person","canonical_name":"Ben Okafor","aliases":["@ben","U11"]},{"handle":"h_d03a9bb677a6b9b25f52c39c","kind":"system","canonical_name":"Harbor console","aliases":[]},{"handle":"h_ae1296adb381905f2815e115","kind":"organization","canonical_name":"Juniper Fleet","aliases":[]},{"handle":"h_199d25fa65f07942869cc286","kind":"person","canonical_name":"Bea Collins","aliases":["@bea","U22"]},{"handle":"h_44f51611a86b37398ca56ca2","kind":"person","canonical_name":"Ilya Sokolov","aliases":["@ilya","U10"]},{"handle":"h_1318945c7e16c157aa40b217","kind":"person","canonical_name":"Morgan Bell","aliases":[]},{"handle":"h_83a1410caf3daec9e262c437","kind":"person","canonical_name":"Sara Kim","aliases":["@sara","U12"]},{"handle":"h_c7aec3e08003a2fa3be6e0b8","kind":"person","canonical_name":"Jonah Reed","aliases":["@jonah","U02"]},{"handle":"h_dd7fce0352c01cfc648bab04","kind":"person","canonical_name":"Mei Tan","aliases":["@mei","U14"]},{"handle":"h_7dfe49cb37a162e655a2e6b6","kind":"person","canonical_name":"Leo Martins","aliases":["@leo","U17"]},{"handle":"h_7b123a9c41ed66b510d22a4d","kind":"person","canonical_name":"Elena Markovic","aliases":["@elena","U01"]},{"handle":"h_f83bee1ed38884e896e246d4","kind":"person","canonical_name":"Tomas Silva","aliases":["@tomas","U15"]},{"handle":"h_1ea2593c2a4d920df4b2f79f","kind":"person","canonical_name":"Oscar Diaz","aliases":["@oscar","U19"]},{"handle":"h_7a14eb2c2de05cd5ce23f97f","kind":"document","canonical_name":"Harbor pilot runbook","aliases":[]},{"handle":"h_5695c55e8f9fcca6c3848bd4","kind":"person","canonical_name":"Evan Brooks","aliases":["@evan","U06"]},{"handle":"h_1b78747bb035dbc49b5c8eae","kind":"person","canonical_name":"Nikhil Rao","aliases":["@nikhil","U13"]},{"handle":"h_ece59ad66a35a111a0bb9303","kind":"person","canonical_name":"Luis Ortega","aliases":["@luis","U07"]},{"handle":"h_b5f19380fb074ccda1b44a7a","kind":"person","canonical_name":"Grace Liu","aliases":["@grace","U23"]},{"handle":"h_8aad58a76f6cb571a514aade","kind":"organization","canonical_name":"Rook Systems","aliases":[]}],"evidence":[{"handle":"h_c7ce4741cbf0df0aa88bdd8d","content":"I can stop future replay jobs selecting it. Backup lifecycle isn't mine. @zoe can we get the actual\npolicy rather than infer it from the worker TTL?","source_handle":"h_0edb175f1d01a951239aabe8","signal_type":"team_chat.events_api.message.event.text","event_time":"2026-07-02T17:11:00+05:45","arrival_time":"2026-09-11T23:06:17.943264+05:45","surface":"#customer-juniper","parent_item_id":"S004","source_item_key":"S005","revision_key":"1","predecessor_revision_key":null,"quality_flags":[],"bound_object_handles":["h_412b0ee9fe8285105143df71","h_dd7fce0352c01cfc648bab04"],"references":[{"text":"I","start":0,"end":1,"resolution_kind":"resolved","object_handles":["h_dd7fce0352c01cfc648bab04"]},{"text":"it","start":40,"end":42,"resolution_kind":"unresolved","object_handles":[]},{"text":"mine","start":67,"end":71,"resolution_kind":"resolved","object_handles":["h_dd7fce0352c01cfc648bab04"]},{"text":"@zoe","start":73,"end":77,"resolution_kind":"resolved","object_handles":["h_412b0ee9fe8285105143df71"]},{"text":"we","start":82,"end":84,"resolution_kind":"attributed","object_handles":["h_dd7fce0352c01cfc648bab04"]},{"text":"actual\npolicy","start":93,"end":106,"resolution_kind":"unresolved","object_handles":[]},{"text":"it","start":125,"end":127,"resolution_kind":"unresolved","object_handles":[]}],"is_trigger":true},{"handle":"h_1e58a664ec7ce835220e12d5","content":"[09:31] Mina: Quick integration round. This recording is excerpts; don't use it as attendance.\n[09:32] Alex Chen: Harbor feed adapter compiles. Today is paused-state wiring. Need Mei's capture shape.\n[09:33] Mei: I'll send a sample, not the full customer capture yet. Time fields are not all UTC upstream.\n[09:34] Sara: Please retain the offset in the source timestamp. We can normalize without erasing it.\n[09:35] Noah: July 24 remains conditional. I'll put the actual gates in the pilot note.","source_handle":"h_8e5f5717dd7e579cf607d444","signal_type":"meeting_transcript.recording.transcript.summary","event_time":"2026-07-01T15:30:00+05:45","arrival_time":"2026-09-11T22:49:33.731057+05:45","surface":"Engineering coordination / excerpt","source_item_key":"T001","revision_key":"1","predecessor_revision_key":null,"quality_flags":[],"bound_object_handles":["h_81631ab9a5a1256240f16001","h_340d41ef67a68147394104d3","h_364d98fa683fe65a49685fe1","h_095653414cab95af27433e3b","h_ff5332428ecddad3c5968163","h_e176e9e88325bc6aebf8cf04","h_83a1410caf3daec9e262c437","h_dd7fce0352c01cfc648bab04"],"references":[{"text":"Mina","start":8,"end":12,"resolution_kind":"resolved","object_handles":["h_81631ab9a5a1256240f16001"]},{"text":"Alex Chen","start":103,"end":112,"resolution_kind":"resolved","object_handles":["h_e176e9e88325bc6aebf8cf04"]},{"text":"Harbor","start":114,"end":120,"resolution_kind":"resolved","object_handles":["h_095653414cab95af27433e3b"]},{"text":"Harbor feed adapter","start":114,"end":133,"resolution_kind":"resolved","object_handles":["h_ff5332428ecddad3c5968163"]},{"text":"Mei's","start":179,"end":184,"resolution_kind":"resolved","object_handles":["h_dd7fce0352c01cfc648bab04"]},{"text":"Mei","start":208,"end":211,"resolution_kind":"resolved","object_handles":["h_dd7fce0352c01cfc648bab04"]},{"text":"I","start":213,"end":214,"resolution_kind":"resolved","object_handles":["h_dd7fce0352c01cfc648bab04"]},{"text":"the full customer capture","start":237,"end":262,"resolution_kind":"unresolved","object_handles":[]},{"text":"Sara","start":314,"end":318,"resolution_kind":"resolved","object_handles":["h_83a1410caf3daec9e262c437"]},{"text":"We","start":370,"end":372,"resolution_kind":"unresolved","object_handles":[]},{"text":"Noah","start":415,"end":419,"resolution_kind":"resolved","object_handles":["h_340d41ef67a68147394104d3"]},{"text":"I","start":450,"end":451,"resolution_kind":"resolved","object_handles":["h_340d41ef67a68147394104d3"]},{"text":"the pilot note","start":479,"end":493,"resolution_kind":"resolved","object_handles":["h_364d98fa683fe65a49685fe1"]}],"is_trigger":false}],"objects":[{"object":"h_412b0ee9fe8285105143df71","kind":"person","canonical_name":"Zoe Hart","aliases":["@zoe","U16"],"write_scope":"direct","current_beliefs":[]},{"object":"h_8aad58a76f6cb571a514aade","kind":"organization","canonical_name":"Rook Systems","aliases":[],"write_scope":"direct","current_beliefs":[]},{"object":"h_dd7fce0352c01cfc648bab04","kind":"person","canonical_name":"Mei Tan","aliases":["@mei","U14"],"write_scope":"direct","current_beliefs":[]},{"object":"h_ff5332428ecddad3c5968163","kind":"system","canonical_name":"Harbor feed adapter","aliases":[],"write_scope":"referenced_close_only","current_beliefs":[{"belief":"olste_66cd2d4dffc071d808d33c3db5360fc4","stable_question":"What input does the Harbor feed adapter's paused-state wiring currently depend on?","current_answer":"Attributed report: Alex Chen said the Harbor feed adapter's paused-state wiring needs Mei Tan's capture shape; Mei Tan said she would provide a sample rather than the full customer capture yet.","effective_at":"2026-07-01T15:30:00+05:45","basis_quality_flags":[],"basis_evidence_handles":["h_1e58a664ec7ce835220e12d5"],"basis_preview":[{"handle":"h_1e58a664ec7ce835220e12d5","source_handle":"h_8e5f5717dd7e579cf607d444","signal_type":"meeting_transcript.recording.transcript.summary","content":"[09:31] Mina: Quick integration round. This recording is excerpts; don't use it as attendance.\n[09:32] Alex Chen: Harbor feed adapter compiles. Today is paused-state wiring. Need Mei's capture shape.\n[09:33] Mei: I'll send a sample, not the full customer capture yet. Time fields are not all UTC upstream.\n[09:34] Sara: Please retain the offset in the source timestamp. We can normalize without erasing it.\n[09:35] Noah: July 24 remains conditional. I'll put the actual gates in the pilot note.","event_time":"2026-07-01T15:30:00+05:45"}]}]}],"activated_investigations":[],"allowed_tools":["search_memory","update_object_state","open_investigation","no_change"],"trigger_evidence_handles":["h_c7ce4741cbf0df0aa88bdd8d"],"max_questions_per_search":4,"remaining_search_rounds":1}
+BELIEF_RECONCILIATION_REQUEST_JSON_END

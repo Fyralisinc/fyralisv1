@@ -1,0 +1,79 @@
+{
+  "provider_calls": 0,
+  "database_writes": 0,
+  "all_captured_tool_results_reproduced": true,
+  "tool_exchanges": [
+    {
+      "index": 0,
+      "operation": "stage",
+      "status": null,
+      "settled": false,
+      "pending_review_items": 21,
+      "rejection": null
+    },
+    {
+      "index": 1,
+      "operation": "stage",
+      "status": "rejected",
+      "settled": null,
+      "pending_review_items": 0,
+      "rejection": "A State draft already exists; change it through amend_state_changes"
+    },
+    {
+      "index": 2,
+      "operation": "stage",
+      "status": "rejected",
+      "settled": null,
+      "pending_review_items": 0,
+      "rejection": "A State draft already exists; change it through amend_state_changes"
+    },
+    {
+      "index": 3,
+      "operation": "amend",
+      "status": "rejected",
+      "settled": null,
+      "pending_review_items": 0,
+      "rejection": "acknowledgement must name a current review item; amendments changed it"
+    },
+    {
+      "index": 4,
+      "operation": "amend",
+      "status": null,
+      "settled": false,
+      "pending_review_items": 1,
+      "rejection": null
+    },
+    {
+      "index": 5,
+      "operation": "amend",
+      "status": "rejected",
+      "settled": null,
+      "pending_review_items": 0,
+      "rejection": "1 validation error for _QuestionReviews\nsource_reviews.2.candidates.0.disposition\n  Input should be 'state' or 'evidence_only' [type=literal_error, input_value='current', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+    },
+    {
+      "index": 6,
+      "operation": "amend",
+      "status": null,
+      "settled": false,
+      "pending_review_items": 8,
+      "rejection": null
+    },
+    {
+      "index": 7,
+      "operation": "amend",
+      "status": null,
+      "settled": true,
+      "pending_review_items": 0,
+      "rejection": null
+    }
+  ],
+  "original_final_parse_error": "provider referenced an unissued opaque handle",
+  "model_submitted_owner_correction": {
+    "from": "h_3e6a13d8be7dff6cb41f3d17",
+    "to": "h_3e6a13d8be79b78b09f32d17"
+  },
+  "counterfactual_corrected_owner_parse_passed": true,
+  "counterfactual_scope": "parser only; not a production repair or persisted update",
+  "original_databases_unchanged": true
+}

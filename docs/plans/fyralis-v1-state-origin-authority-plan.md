@@ -253,9 +253,7 @@ Use every establishing basis item, not merely one:
 for evidence in basis:
     signal_type = require_native_signal_type(evidence)
     if addition.origin not in signal_type_state_origins(signal_type):
-        raise GroundingAdmissionError(
-            "object_state_add_origin_not_authorized"
-        )
+        raise GroundingAdmissionError("object_state_add_origin_not_authorized")
 ```
 
 This prevents one allowed record from smuggling unauthorized routine reports into a new State

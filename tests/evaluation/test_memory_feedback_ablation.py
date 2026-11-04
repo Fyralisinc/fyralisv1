@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.memory_feedback import MemoryFeedbackArm, MemoryFeedbackArmObservation
+from fyralis_evaluation.memory_feedback import MemoryFeedbackArm, MemoryFeedbackArmObservation
 from scripts.run_memory_feedback_ablation import _live_metrics, main
 
 

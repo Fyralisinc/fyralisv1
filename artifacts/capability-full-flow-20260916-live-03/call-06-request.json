@@ -1,0 +1,131 @@
+{
+  "command": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "--color",
+    "never",
+    "--enable",
+    "code_mode",
+    "--enable",
+    "code_mode_only",
+    "--disable",
+    "shell_tool",
+    "--disable",
+    "unified_exec",
+    "--disable",
+    "apps",
+    "--disable",
+    "multi_agent",
+    "--config",
+    "approval_policy=\"never\"",
+    "--config",
+    "web_search=\"disabled\"",
+    "--config",
+    "shell_environment_policy.inherit=\"none\"",
+    "--model",
+    "gpt-5.6-sol",
+    "--config",
+    "model_reasoning_effort=\"medium\"",
+    "--cd",
+    "/var/folders/n4/tlz0jyj53vv1vqtmw_h_c0cm0000gn/T/fyralis-learning-discovery-codex-cli-te8s1p3g",
+    "--output-schema",
+    "/var/folders/n4/tlz0jyj53vv1vqtmw_h_c0cm0000gn/T/fyralis-learning-discovery-codex-cli-te8s1p3g/learning-discovery-response.schema.json",
+    "--output-last-message",
+    "/var/folders/n4/tlz0jyj53vv1vqtmw_h_c0cm0000gn/T/fyralis-learning-discovery-codex-cli-te8s1p3g/learning-discovery-response.json",
+    "-c",
+    "model_provider=\"fyralis_qualification\"",
+    "-c",
+    "model_providers.fyralis_qualification={name=\"OpenAI\", wire_api=\"responses\", requires_openai_auth=true, supports_websockets=false, request_max_retries=0, stream_max_retries=0}",
+    "-"
+  ],
+  "prompt": "Discover at most four useful questions about relationships, changes, constraints or\nrecurring patterns supported by the observed Object State. Start with concrete observations:\nidentify what connects them and what additional understanding their comparison could establish.\nUse hypothesis for this provisional question; its scope must fit the available cases. Do not\ninvent a population-wide frequency, superiority or causal comparison from a single event.\nPrefer a bounded relationship answerable from existing company history over a research question\nrequiring unperformed experiments. Do not merely summarize the frontier or assume a conclusion.\nRepeated contributions may support a scoped ability of an existing subject. Consider such a\ncapability hypothesis when useful; titles, endorsements and repeated reports of one event do not\nestablish repeated performance. Keep availability and permission distinct from the ability.\n\nFirst examine the issued active synthesized beliefs. If new State may materially weaken, narrow,\nretire, or revise one, emit that challenge before any novel hypothesis and set its exact\ntarget_entry_version_id. Next examine resumable_investigations: when the new State addresses its\nresolution need, resume that inquiry before inventing a new hypothesis. Topic overlap alone is\ninsufficient: explain in why_useful which missing observation the new State supplies or contradicts.\nIf the decisive gap is unchanged, leave the inquiry open without spending a seed on it.\nSet resume_investigation_id\nto its issued identity and retain its exact question and original focus population. Include new\nfrontier evidence for the resumption; the complete prior cases are fetched for hypothesis testing.\nA resolved inquiry may have been answered locally by Assimilation before Learning ran. Give that\ncompleted comparison scientific follow-through before novel hypotheses: test its original question\nagainst the complete cases and decide whether it establishes a bounded reusable conclusion. Its\nclosure reason is orientation, not evidence. Do not reopen a resolved inquiry or assume a local\nanswer automatically warrants a learned belief. For a resolved inquiry choose learned_belief\nor no_candidate; a distinct further uncertainty requires its own new discovery question.\nThen use remaining capacity for novel hypotheses with a null target and null resume identity.\nWithin that remaining capacity, consider at most ONE focused question about an issued\nsubject_candidates Object: a person, project, or organization whose customer relationship is\nestablished by the observed State. Organization kind alone does not establish a customer.\nChoose only when new_entry_version_ids contain a consequential change that could alter our\nunderstanding of that subject: responsibility, scope, a decision or assumption, an outcome,\nacceptance condition, or dependency. Already-reviewed observations and repeated mentions are not\nfresh triggers. Pending obligations remain unreviewed even after the intake checkpoint advances.\nUse the subject's grounded links across project-owned State, not only State it owns. Do not rank\nsubjects by mention count, visibility, or title. State the chosen subject naturally in hypothesis;\nin why_useful explain the particular new observation, the connection worth investigating, and\nwhat would confirm or weaken it. A role list, copied status, or unchanged gap is not enough.\nRevisit an earlier subject only when new observations could materially revise its understanding\nor resolve its recorded uncertainty. Do not manufacture a finding or repeat an existing question.\nUse the other available capacity for general company discovery; no subject or category quota\nmust be filled. Relationships, decisions and recurring patterns can connect subjects without\ninventing Objects for them. Subject metadata is orientation, not additional evidence; every seed\nstill cites issued frontier State and routes only through Objects grounded in those cited entries.\nDo not propose a copied operational status or source-stated rule as new Learning. Seek a material\ncomparison or relationship that adds understanding, and preserve all source qualifications,\nincluding whether a notification was public rather than whether it occurred.\n\nEach seed must reference one to twelve issued trigger State versions and only their issued Objects.\nThe hypothesis itself must state its bounded subject and proposed relationship naturally.\nExisting open Investigation questions suppress broader, narrower, or reworded duplicates.\nAn issued resumption is the explicit exception: revisit the same question as its requested\nfacts arrive.\nrequired_challenges and required_subjects are frozen fair work obligations. Evaluate each issued\nsubject opportunity and propose a concrete question only when the observations warrant it.\nDiscovery may honestly propose no question for sparse or immaterial observations; this is recorded\nas a reviewed opportunity, not a learned conclusion. Unselected work remains durably pending.\nExamine newer contrasting cases even during maintenance: same-question identity does not freeze\nits population against counterevidence. Distinguish interpretable results from successful results,\nand decide whether apparent exceptions fall outside the claim rather than forcing them to fit.\n\nFROZEN FRONTIER\n{\n  \"active_synthesized_entries\": [],\n  \"frontier_entries\": [\n    {\n      \"dimension\": \"What was the delivery outcome for the release 5 notice?\",\n      \"entry_id\": \"olste_2587319559835f999e52a21554d1d199\",\n      \"entry_version_id\": \"olstev_96c5602ce2f50bab2c0dbeeac62dd6e3\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 1,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 5 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 6 notice?\",\n      \"entry_id\": \"olste_ee64f2a97e3744b9314fd098003e9982\",\n      \"entry_version_id\": \"olstev_1dea204c5f0582ebbe815629cc527ca4\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 2,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 6 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 1 notice?\",\n      \"entry_id\": \"olste_f850783220263c0e45005cb5c5c8b421\",\n      \"entry_version_id\": \"olstev_2b9e07c58d381483ac877e6795d76f8d\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 3,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 1 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the reported availability of launches during the access-repair episode?\",\n      \"entry_id\": \"olste_ee0bd76f2477802a5ec247ac696bc34c\",\n      \"entry_version_id\": \"olstev_a66a67a649b1a34b6930c184b1c957ec\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 4,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: As of 2024-01-01T05:45:09+05:45, slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, was unavailable while access was being repaired.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 2 notice?\",\n      \"entry_id\": \"olste_dd664f970a06843e701304a5f18b13db\",\n      \"entry_version_id\": \"olstev_ab4af9087ab050d427d181ff7cb99da0\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 5,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 2 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 7 notice?\",\n      \"entry_id\": \"olste_e47cf7e8b8a71d2d6e9ff8e2308b4c86\",\n      \"entry_version_id\": \"olstev_a4161bdfb0c3a1ce16e91af86f133ea4\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 6,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 7 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 3 notice?\",\n      \"entry_id\": \"olste_97165967e8c9e15cb80fead95e089d0b\",\n      \"entry_version_id\": \"olstev_1cf479d85410b294f9d566f861671133\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 7,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 3 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 0 notice?\",\n      \"entry_id\": \"olste_5fd4785d2429c9b0f85f63ad49aa4a89\",\n      \"entry_version_id\": \"olstev_5bcf30c6a443a14cda01087c66608bb4\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 8,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 0 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 4 notice?\",\n      \"entry_id\": \"olste_c407665b170bc9bc12202385d0b0617a\",\n      \"entry_version_id\": \"olstev_6c4da5f432c9b5fe1ba7bee551a7d99c\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 9,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 4 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    },\n    {\n      \"dimension\": \"What was the delivery outcome for the release 8 notice?\",\n      \"entry_id\": \"olste_8fe7cc9d3258f9ac7ab3ad0d8017ba4f\",\n      \"entry_version_id\": \"olstev_279fcb3a1ff7475efd9bc9f076fef13e\",\n      \"grounded_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\",\n        \"obj_613f683ff5ddb68e4dc04b460e2bee68\"\n      ],\n      \"learning_sequence\": 10,\n      \"object_id\": \"obj_613f683ff5ddb68e4dc04b460e2bee68\",\n      \"object_name\": \"launches\",\n      \"statement\": \"Attributed report: slack:user:U1 reported that launches, identified in the report as deployment channel C1 with Slack channel ID C1, delivered the release 8 notice to responders within one minute; this was the release's independently measured delivery outcome.\"\n    }\n  ],\n  \"learning_run_id\": \"background-learning-df4ffd941287f6d4c48b4965c376fbde\",\n  \"new_entry_version_ids\": [\n    \"olstev_96c5602ce2f50bab2c0dbeeac62dd6e3\",\n    \"olstev_1dea204c5f0582ebbe815629cc527ca4\",\n    \"olstev_2b9e07c58d381483ac877e6795d76f8d\",\n    \"olstev_a66a67a649b1a34b6930c184b1c957ec\",\n    \"olstev_ab4af9087ab050d427d181ff7cb99da0\",\n    \"olstev_a4161bdfb0c3a1ce16e91af86f133ea4\",\n    \"olstev_1cf479d85410b294f9d566f861671133\",\n    \"olstev_5bcf30c6a443a14cda01087c66608bb4\",\n    \"olstev_6c4da5f432c9b5fe1ba7bee551a7d99c\",\n    \"olstev_279fcb3a1ff7475efd9bc9f076fef13e\"\n  ],\n  \"open_investigation_questions\": [],\n  \"pending_work_claims\": [\n    {\n      \"source_entry_version_ids\": [\n        \"olstev_96c5602ce2f50bab2c0dbeeac62dd6e3\",\n        \"olstev_1dea204c5f0582ebbe815629cc527ca4\",\n        \"olstev_2b9e07c58d381483ac877e6795d76f8d\",\n        \"olstev_a66a67a649b1a34b6930c184b1c957ec\",\n        \"olstev_ab4af9087ab050d427d181ff7cb99da0\",\n        \"olstev_a4161bdfb0c3a1ce16e91af86f133ea4\",\n        \"olstev_1cf479d85410b294f9d566f861671133\",\n        \"olstev_5bcf30c6a443a14cda01087c66608bb4\",\n        \"olstev_6c4da5f432c9b5fe1ba7bee551a7d99c\",\n        \"olstev_279fcb3a1ff7475efd9bc9f076fef13e\"\n      ],\n      \"subject_object_id\": \"obj_49098836283836a673de3fe50baa8ef3\",\n      \"target_entry_version_id\": null,\n      \"work_key\": \"subject:obj_49098836283836a673de3fe50baa8ef3\",\n      \"work_kind\": \"subject\"\n    }\n  ],\n  \"required_challenges\": [],\n  \"required_subjects\": [\n    {\n      \"focus_object_ids\": [\n        \"obj_49098836283836a673de3fe50baa8ef3\"\n      ],\n      \"hypothesis\": \"What, if anything, do the changed observations establish about this subject's responsibilities, decisions, dependencies or outcomes across projects? Seek a bounded connection, not a role list or personality claim.\",\n      \"ordinal\": 1,\n      \"resume_investigation_id\": null,\n      \"source_entry_version_ids\": [\n        \"olstev_1cf479d85410b294f9d566f861671133\",\n        \"olstev_1dea204c5f0582ebbe815629cc527ca4\",\n        \"olstev_279fcb3a1ff7475efd9bc9f076fef13e\",\n        \"olstev_2b9e07c58d381483ac877e6795d76f8d\",\n        \"olstev_5bcf30c6a443a14cda01087c66608bb4\",\n        \"olstev_6c4da5f432c9b5fe1ba7bee551a7d99c\",\n        \"olstev_96c5602ce2f50bab2c0dbeeac62dd6e3\",\n        \"olstev_a4161bdfb0c3a1ce16e91af86f133ea4\",\n        \"olstev_a66a67a649b1a34b6930c184b1c957ec\",\n        \"olstev_ab4af9087ab050d427d181ff7cb99da0\"\n      ],\n      \"target_entry_version_id\": null,\n      \"why_useful\": \"A durable pending opportunity reached its fair turn. A supported review without a new finding is valid; do not manufacture a conclusion.\"\n    }\n  ],\n  \"resumable_investigations\": [],\n  \"subject_candidates\": [\n    {\n      \"object_id\": \"obj_49098836283836a673de3fe50baa8ef3\",\n      \"object_kind\": \"person\",\n      \"object_name\": \"slack:user:U1\"\n    }\n  ]\n}",
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "seeds": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "focus_object_ids": {
+              "items": {
+                "enum": [
+                  "obj_49098836283836a673de3fe50baa8ef3",
+                  "obj_613f683ff5ddb68e4dc04b460e2bee68"
+                ],
+                "type": "string"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            "hypothesis": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "ordinal": {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "resume_investigation_id": {
+              "type": "null"
+            },
+            "source_entry_version_ids": {
+              "items": {
+                "enum": [
+                  "olstev_96c5602ce2f50bab2c0dbeeac62dd6e3",
+                  "olstev_1dea204c5f0582ebbe815629cc527ca4",
+                  "olstev_2b9e07c58d381483ac877e6795d76f8d",
+                  "olstev_a66a67a649b1a34b6930c184b1c957ec",
+                  "olstev_ab4af9087ab050d427d181ff7cb99da0",
+                  "olstev_a4161bdfb0c3a1ce16e91af86f133ea4",
+                  "olstev_1cf479d85410b294f9d566f861671133",
+                  "olstev_5bcf30c6a443a14cda01087c66608bb4",
+                  "olstev_6c4da5f432c9b5fe1ba7bee551a7d99c",
+                  "olstev_279fcb3a1ff7475efd9bc9f076fef13e"
+                ],
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
+            "target_entry_version_id": {
+              "type": "null"
+            },
+            "why_useful": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "resume_investigation_id",
+            "ordinal",
+            "hypothesis",
+            "why_useful",
+            "focus_object_ids",
+            "source_entry_version_ids",
+            "target_entry_version_id"
+          ],
+          "type": "object"
+        },
+        "maxItems": 4,
+        "type": "array"
+      }
+    },
+    "required": [
+      "seeds"
+    ],
+    "type": "object"
+  },
+  "timeout": 90
+}

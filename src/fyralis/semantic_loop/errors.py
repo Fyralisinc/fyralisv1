@@ -53,8 +53,22 @@ class ReferenceAdmissionError(SemanticAdmissionError):
         super().__init__(f"generated meaning contains unresolved references: {', '.join(spans)}")
 
 
+class StateLanguageAdmissionErrors(GroundingAdmissionError):
+    """Independent failures found after the language's basis and registry were available."""
+
+    def __init__(
+        self, errors: tuple[GroundingAdmissionError | ReferenceAdmissionError, ...]
+    ) -> None:
+        self.errors = errors
+        super().__init__("object_state_language_invalid", tuple(str(error) for error in errors))
+
+
 class SemanticRunError(FyralisError):
     pass
+
+
+class SemanticHostDefect(SemanticRunError):
+    """Trusted input is invalid; model retries cannot repair this failure."""
 
 
 class SemanticRunConflict(SemanticRunError):

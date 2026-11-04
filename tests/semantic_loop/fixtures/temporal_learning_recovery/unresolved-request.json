@@ -1,0 +1,451 @@
+{
+  "active_synthesized_entries": [],
+  "hypothesis": "Among Projects AAAAAA\u2013FFFFFF entering January final approval review on January 1, projects with rollback ownership assigned before entry will have shorter review durations and a higher probability of final approval than projects whose rollback ownership was unassigned at entry.",
+  "investigation": null,
+  "owner_candidates": [
+    {
+      "object_id": "obj_0fd0e5465351dec636729fef5f1204a4",
+      "object_kind": "project",
+      "object_name": "Project CCCCCC"
+    },
+    {
+      "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+      "object_kind": "project",
+      "object_name": "Project AAAAAA"
+    },
+    {
+      "object_id": "obj_89afe4a59ed560476389aabd955b4539",
+      "object_kind": "project",
+      "object_name": "Project DDDDDD"
+    },
+    {
+      "object_id": "obj_af260fd9950667b74f64e46137e8ac90",
+      "object_kind": "project",
+      "object_name": "Project BBBBBB"
+    },
+    {
+      "object_id": "obj_e19c65a18f6c59ed8fe9f0b79996001c",
+      "object_kind": "project",
+      "object_name": "Project EEEEEE"
+    },
+    {
+      "object_id": "obj_f601d1baa82ec6db06bdc8aef59308e1",
+      "object_kind": "project",
+      "object_name": "Project FFFFFF"
+    },
+    {
+      "object_id": "obj_4e49517ec13c7f04e5a1fb3e633c1ba2",
+      "object_kind": "organization",
+      "object_name": "CompanyYear changing-company-v2"
+    }
+  ],
+  "search_rounds": [
+    {
+      "ordinal": 1,
+      "questions": [
+        "For each of Projects AAAAAA\u2013FFFFFF, what observed State history records the eventual disposition of the January final approval review opened January 1\u2014final approval, rejection, withdrawal, or still pending\u2014and the date or duration of that disposition?",
+        "If any of those six reviews lacks a final disposition, what observed State history gives its status and elapsed duration at a common later as-of date?"
+      ],
+      "result_digest": "61cc56e74102fc52ac6ba8b970383697e1536776441c71b445667d94594a1b35",
+      "trajectories": [
+        {
+          "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+          "entries": [
+            {
+              "dimension": "January final approval review rollback ownership at entry",
+              "entry_version_id": "olstev_327afaef4f3b966fd8fc2737c8bf0f53",
+              "object_id": "obj_0fd0e5465351dec636729fef5f1204a4",
+              "source_lineage_ids": [
+                "ev_73ece0b8bb6b6fc30db2fe4ae0e396bb"
+              ],
+              "state_effect_digest": "a86fd2b682a885dc525d38472be38701d976f513a49977c24d7d03e4175ca902",
+              "state_version": 1,
+              "statement": "For Project CCCCCC's January final approval review opened January 1, rollback ownership was unassigned at entry."
+            },
+            {
+              "dimension": "January final approval review outcome and duration",
+              "entry_version_id": "olstev_3cb2c5144bbc0d405430352b16c1a41f",
+              "object_id": "obj_0fd0e5465351dec636729fef5f1204a4",
+              "source_lineage_ids": [
+                "ev_73ece0b8bb6b6fc30db2fe4ae0e396bb"
+              ],
+              "state_effect_digest": "a86fd2b682a885dc525d38472be38701d976f513a49977c24d7d03e4175ca902",
+              "state_version": 1,
+              "statement": "Project CCCCCC entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+            }
+          ],
+          "episode_id": "object:obj_0fd0e5465351dec636729fef5f1204a4",
+          "trajectory_id": "case:obj_0fd0e5465351dec636729fef5f1204a4"
+        },
+        {
+          "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+          "entries": [
+            {
+              "dimension": "January final approval review rollback ownership at entry",
+              "entry_version_id": "olstev_10cea17f0337b3d8b702a66edc0341a7",
+              "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+              "source_lineage_ids": [
+                "ev_ba0a07297da1bdaf0e3bb2b034122017"
+              ],
+              "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+              "state_version": 1,
+              "statement": "For Project AAAAAA's January final approval review opened January 1, rollback ownership was unassigned at entry."
+            },
+            {
+              "dimension": "January final approval review outcome and duration",
+              "entry_version_id": "olstev_242c7e3d50e9d7e56a810af0139614a3",
+              "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+              "source_lineage_ids": [
+                "ev_ba0a07297da1bdaf0e3bb2b034122017"
+              ],
+              "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+              "state_version": 1,
+              "statement": "Project AAAAAA entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+            },
+            {
+              "dimension": "January deployment target and conditions",
+              "entry_version_id": "olstev_dacb823d3314bee58f02edc80e2ddf9b",
+              "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+              "source_lineage_ids": [
+                "ev_1bfe61c1991ab64abd82f6c4fcbe316e"
+              ],
+              "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+              "state_version": 1,
+              "statement": "Attributed report: The approved delivery dependency record states that Project AAAAAA has a January 31 deployment target accepted by Customer Orbit, conditional on Vendor Lyra's gateway recovery and completed acceptance tests."
+            },
+            {
+              "dimension": "January deployment gateway dependency",
+              "entry_version_id": "olstev_ed85883a058834b2913ed7cffc44dc37",
+              "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+              "source_lineage_ids": [
+                "ev_1bfe61c1991ab64abd82f6c4fcbe316e"
+              ],
+              "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+              "state_version": 1,
+              "statement": "Attributed report: The approved delivery dependency record states that Project AAAAAA depends on Vendor Lyra's gateway for Customer Orbit's January 31 deployment."
+            }
+          ],
+          "episode_id": "object:obj_10a915730d4b0d56d35e07fce12920ca",
+          "trajectory_id": "case:obj_10a915730d4b0d56d35e07fce12920ca"
+        },
+        {
+          "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+          "entries": [
+            {
+              "dimension": "January final approval review outcome and duration",
+              "entry_version_id": "olstev_8a8395d58f31fdc4a112c65f42b6978b",
+              "object_id": "obj_89afe4a59ed560476389aabd955b4539",
+              "source_lineage_ids": [
+                "ev_bd29d1641824e3b3676159764f1dd1d9"
+              ],
+              "state_effect_digest": "f1a553cf95566c65efe3a17776dae57260b6cb2d9f59a935b5de68c6d1f3a0bc",
+              "state_version": 1,
+              "statement": "Project DDDDDD entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+            },
+            {
+              "dimension": "January final approval review rollback ownership at entry",
+              "entry_version_id": "olstev_a8b9ccca2e9180f1797cfb7dc97035e4",
+              "object_id": "obj_89afe4a59ed560476389aabd955b4539",
+              "source_lineage_ids": [
+                "ev_bd29d1641824e3b3676159764f1dd1d9"
+              ],
+              "state_effect_digest": "f1a553cf95566c65efe3a17776dae57260b6cb2d9f59a935b5de68c6d1f3a0bc",
+              "state_version": 1,
+              "statement": "For Project DDDDDD's January final approval review opened January 1, rollback ownership was assigned before entry."
+            }
+          ],
+          "episode_id": "object:obj_89afe4a59ed560476389aabd955b4539",
+          "trajectory_id": "case:obj_89afe4a59ed560476389aabd955b4539"
+        },
+        {
+          "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+          "entries": [
+            {
+              "dimension": "January final approval review rollback ownership at entry",
+              "entry_version_id": "olstev_d0d2d26cdb238f5a8ec0944afd6f7326",
+              "object_id": "obj_af260fd9950667b74f64e46137e8ac90",
+              "source_lineage_ids": [
+                "ev_0a676d909fa3406abad4232ee1a679ab"
+              ],
+              "state_effect_digest": "de42d028e4700233677c27048b50070b71823b0be022202815eb3a630fcc1a29",
+              "state_version": 1,
+              "statement": "For Project BBBBBB's January final approval review opened January 1, rollback ownership was unassigned at entry."
+            },
+            {
+              "dimension": "January final approval review outcome and duration",
+              "entry_version_id": "olstev_fc8a3e93edc69dd551f5c6df4dc161b5",
+              "object_id": "obj_af260fd9950667b74f64e46137e8ac90",
+              "source_lineage_ids": [
+                "ev_0a676d909fa3406abad4232ee1a679ab"
+              ],
+              "state_effect_digest": "de42d028e4700233677c27048b50070b71823b0be022202815eb3a630fcc1a29",
+              "state_version": 1,
+              "statement": "Project BBBBBB entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+            }
+          ],
+          "episode_id": "object:obj_af260fd9950667b74f64e46137e8ac90",
+          "trajectory_id": "case:obj_af260fd9950667b74f64e46137e8ac90"
+        },
+        {
+          "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+          "entries": [
+            {
+              "dimension": "January final approval review outcome and duration",
+              "entry_version_id": "olstev_41825da1dd5f8d0b955e0a93a889a218",
+              "object_id": "obj_e19c65a18f6c59ed8fe9f0b79996001c",
+              "source_lineage_ids": [
+                "ev_8a18520c87bdd5b667a5c04bfe4718a5"
+              ],
+              "state_effect_digest": "14b9e22bc2d6edc30ea527897c4ebff953c17edd4e6329c6891081969cb27116",
+              "state_version": 1,
+              "statement": "Project EEEEEE entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+            },
+            {
+              "dimension": "January final approval review rollback ownership at entry",
+              "entry_version_id": "olstev_952f885487873ece03debc362d547e16",
+              "object_id": "obj_e19c65a18f6c59ed8fe9f0b79996001c",
+              "source_lineage_ids": [
+                "ev_8a18520c87bdd5b667a5c04bfe4718a5"
+              ],
+              "state_effect_digest": "14b9e22bc2d6edc30ea527897c4ebff953c17edd4e6329c6891081969cb27116",
+              "state_version": 1,
+              "statement": "For Project EEEEEE's January final approval review opened January 1, rollback ownership was assigned before entry."
+            }
+          ],
+          "episode_id": "object:obj_e19c65a18f6c59ed8fe9f0b79996001c",
+          "trajectory_id": "case:obj_e19c65a18f6c59ed8fe9f0b79996001c"
+        },
+        {
+          "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+          "entries": [
+            {
+              "dimension": "January final approval review outcome and duration",
+              "entry_version_id": "olstev_18ce50fa907da2d473a0db37cbfe4c5d",
+              "object_id": "obj_f601d1baa82ec6db06bdc8aef59308e1",
+              "source_lineage_ids": [
+                "ev_6c8f2423a807f0e566b9320691072a57"
+              ],
+              "state_effect_digest": "c7f31b4c18cfa67d9bc82789752e12839666c8e684c36ee7a3ac729a7160a521",
+              "state_version": 1,
+              "statement": "Project FFFFFF entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+            },
+            {
+              "dimension": "January final approval review rollback ownership at entry",
+              "entry_version_id": "olstev_53edf50b83752eae359ca1dd14bd373e",
+              "object_id": "obj_f601d1baa82ec6db06bdc8aef59308e1",
+              "source_lineage_ids": [
+                "ev_6c8f2423a807f0e566b9320691072a57"
+              ],
+              "state_effect_digest": "c7f31b4c18cfa67d9bc82789752e12839666c8e684c36ee7a3ac729a7160a521",
+              "state_version": 1,
+              "statement": "For Project FFFFFF's January final approval review opened January 1, rollback ownership was assigned before entry."
+            }
+          ],
+          "episode_id": "object:obj_f601d1baa82ec6db06bdc8aef59308e1",
+          "trajectory_id": "case:obj_f601d1baa82ec6db06bdc8aef59308e1"
+        }
+      ]
+    }
+  ],
+  "seed_id": "companyyear-scientific-live-revised-20260908T14-00000020:seed:1:60859960ac20",
+  "target_entry_version_id": null,
+  "trajectories": [
+    {
+      "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+      "entries": [
+        {
+          "dimension": "January final approval review rollback ownership at entry",
+          "entry_version_id": "olstev_327afaef4f3b966fd8fc2737c8bf0f53",
+          "object_id": "obj_0fd0e5465351dec636729fef5f1204a4",
+          "source_lineage_ids": [
+            "ev_73ece0b8bb6b6fc30db2fe4ae0e396bb"
+          ],
+          "state_effect_digest": "a86fd2b682a885dc525d38472be38701d976f513a49977c24d7d03e4175ca902",
+          "state_version": 1,
+          "statement": "For Project CCCCCC's January final approval review opened January 1, rollback ownership was unassigned at entry."
+        },
+        {
+          "dimension": "January final approval review outcome and duration",
+          "entry_version_id": "olstev_3cb2c5144bbc0d405430352b16c1a41f",
+          "object_id": "obj_0fd0e5465351dec636729fef5f1204a4",
+          "source_lineage_ids": [
+            "ev_73ece0b8bb6b6fc30db2fe4ae0e396bb"
+          ],
+          "state_effect_digest": "a86fd2b682a885dc525d38472be38701d976f513a49977c24d7d03e4175ca902",
+          "state_version": 1,
+          "statement": "Project CCCCCC entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+        }
+      ],
+      "episode_id": "object:obj_0fd0e5465351dec636729fef5f1204a4",
+      "trajectory_id": "case:obj_0fd0e5465351dec636729fef5f1204a4"
+    },
+    {
+      "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+      "entries": [
+        {
+          "dimension": "January final approval review rollback ownership at entry",
+          "entry_version_id": "olstev_10cea17f0337b3d8b702a66edc0341a7",
+          "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+          "source_lineage_ids": [
+            "ev_ba0a07297da1bdaf0e3bb2b034122017"
+          ],
+          "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+          "state_version": 1,
+          "statement": "For Project AAAAAA's January final approval review opened January 1, rollback ownership was unassigned at entry."
+        },
+        {
+          "dimension": "January final approval review outcome and duration",
+          "entry_version_id": "olstev_242c7e3d50e9d7e56a810af0139614a3",
+          "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+          "source_lineage_ids": [
+            "ev_ba0a07297da1bdaf0e3bb2b034122017"
+          ],
+          "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+          "state_version": 1,
+          "statement": "Project AAAAAA entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+        },
+        {
+          "dimension": "January deployment target and conditions",
+          "entry_version_id": "olstev_dacb823d3314bee58f02edc80e2ddf9b",
+          "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+          "source_lineage_ids": [
+            "ev_1bfe61c1991ab64abd82f6c4fcbe316e"
+          ],
+          "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+          "state_version": 1,
+          "statement": "Attributed report: The approved delivery dependency record states that Project AAAAAA has a January 31 deployment target accepted by Customer Orbit, conditional on Vendor Lyra's gateway recovery and completed acceptance tests."
+        },
+        {
+          "dimension": "January deployment gateway dependency",
+          "entry_version_id": "olstev_ed85883a058834b2913ed7cffc44dc37",
+          "object_id": "obj_10a915730d4b0d56d35e07fce12920ca",
+          "source_lineage_ids": [
+            "ev_1bfe61c1991ab64abd82f6c4fcbe316e"
+          ],
+          "state_effect_digest": "c11821de73e64555fec7e9019c9a9918eeef30917d4752fab49b0ad95aab8678",
+          "state_version": 1,
+          "statement": "Attributed report: The approved delivery dependency record states that Project AAAAAA depends on Vendor Lyra's gateway for Customer Orbit's January 31 deployment."
+        }
+      ],
+      "episode_id": "object:obj_10a915730d4b0d56d35e07fce12920ca",
+      "trajectory_id": "case:obj_10a915730d4b0d56d35e07fce12920ca"
+    },
+    {
+      "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+      "entries": [
+        {
+          "dimension": "January final approval review outcome and duration",
+          "entry_version_id": "olstev_8a8395d58f31fdc4a112c65f42b6978b",
+          "object_id": "obj_89afe4a59ed560476389aabd955b4539",
+          "source_lineage_ids": [
+            "ev_bd29d1641824e3b3676159764f1dd1d9"
+          ],
+          "state_effect_digest": "f1a553cf95566c65efe3a17776dae57260b6cb2d9f59a935b5de68c6d1f3a0bc",
+          "state_version": 1,
+          "statement": "Project DDDDDD entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review rollback ownership at entry",
+          "entry_version_id": "olstev_a8b9ccca2e9180f1797cfb7dc97035e4",
+          "object_id": "obj_89afe4a59ed560476389aabd955b4539",
+          "source_lineage_ids": [
+            "ev_bd29d1641824e3b3676159764f1dd1d9"
+          ],
+          "state_effect_digest": "f1a553cf95566c65efe3a17776dae57260b6cb2d9f59a935b5de68c6d1f3a0bc",
+          "state_version": 1,
+          "statement": "For Project DDDDDD's January final approval review opened January 1, rollback ownership was assigned before entry."
+        }
+      ],
+      "episode_id": "object:obj_89afe4a59ed560476389aabd955b4539",
+      "trajectory_id": "case:obj_89afe4a59ed560476389aabd955b4539"
+    },
+    {
+      "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+      "entries": [
+        {
+          "dimension": "January final approval review rollback ownership at entry",
+          "entry_version_id": "olstev_d0d2d26cdb238f5a8ec0944afd6f7326",
+          "object_id": "obj_af260fd9950667b74f64e46137e8ac90",
+          "source_lineage_ids": [
+            "ev_0a676d909fa3406abad4232ee1a679ab"
+          ],
+          "state_effect_digest": "de42d028e4700233677c27048b50070b71823b0be022202815eb3a630fcc1a29",
+          "state_version": 1,
+          "statement": "For Project BBBBBB's January final approval review opened January 1, rollback ownership was unassigned at entry."
+        },
+        {
+          "dimension": "January final approval review outcome and duration",
+          "entry_version_id": "olstev_fc8a3e93edc69dd551f5c6df4dc161b5",
+          "object_id": "obj_af260fd9950667b74f64e46137e8ac90",
+          "source_lineage_ids": [
+            "ev_0a676d909fa3406abad4232ee1a679ab"
+          ],
+          "state_effect_digest": "de42d028e4700233677c27048b50070b71823b0be022202815eb3a630fcc1a29",
+          "state_version": 1,
+          "statement": "Project BBBBBB entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+        }
+      ],
+      "episode_id": "object:obj_af260fd9950667b74f64e46137e8ac90",
+      "trajectory_id": "case:obj_af260fd9950667b74f64e46137e8ac90"
+    },
+    {
+      "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+      "entries": [
+        {
+          "dimension": "January final approval review outcome and duration",
+          "entry_version_id": "olstev_41825da1dd5f8d0b955e0a93a889a218",
+          "object_id": "obj_e19c65a18f6c59ed8fe9f0b79996001c",
+          "source_lineage_ids": [
+            "ev_8a18520c87bdd5b667a5c04bfe4718a5"
+          ],
+          "state_effect_digest": "14b9e22bc2d6edc30ea527897c4ebff953c17edd4e6329c6891081969cb27116",
+          "state_version": 1,
+          "statement": "Project EEEEEE entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review rollback ownership at entry",
+          "entry_version_id": "olstev_952f885487873ece03debc362d547e16",
+          "object_id": "obj_e19c65a18f6c59ed8fe9f0b79996001c",
+          "source_lineage_ids": [
+            "ev_8a18520c87bdd5b667a5c04bfe4718a5"
+          ],
+          "state_effect_digest": "14b9e22bc2d6edc30ea527897c4ebff953c17edd4e6329c6891081969cb27116",
+          "state_version": 1,
+          "statement": "For Project EEEEEE's January final approval review opened January 1, rollback ownership was assigned before entry."
+        }
+      ],
+      "episode_id": "object:obj_e19c65a18f6c59ed8fe9f0b79996001c",
+      "trajectory_id": "case:obj_e19c65a18f6c59ed8fe9f0b79996001c"
+    },
+    {
+      "access_scope_digest": "e809c793c01772e785bacd71bc87a8b8751c57d765eb1c01015cc381c7006e17",
+      "entries": [
+        {
+          "dimension": "January final approval review outcome and duration",
+          "entry_version_id": "olstev_18ce50fa907da2d473a0db37cbfe4c5d",
+          "object_id": "obj_f601d1baa82ec6db06bdc8aef59308e1",
+          "source_lineage_ids": [
+            "ev_6c8f2423a807f0e566b9320691072a57"
+          ],
+          "state_effect_digest": "c7f31b4c18cfa67d9bc82789752e12839666c8e684c36ee7a3ac729a7160a521",
+          "state_version": 1,
+          "statement": "Project FFFFFF entered its January final approval review on January 1; as of the January 1 review-register record, approval was pending and duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review rollback ownership at entry",
+          "entry_version_id": "olstev_53edf50b83752eae359ca1dd14bd373e",
+          "object_id": "obj_f601d1baa82ec6db06bdc8aef59308e1",
+          "source_lineage_ids": [
+            "ev_6c8f2423a807f0e566b9320691072a57"
+          ],
+          "state_effect_digest": "c7f31b4c18cfa67d9bc82789752e12839666c8e684c36ee7a3ac729a7160a521",
+          "state_version": 1,
+          "statement": "For Project FFFFFF's January final approval review opened January 1, rollback ownership was assigned before entry."
+        }
+      ],
+      "episode_id": "object:obj_f601d1baa82ec6db06bdc8aef59308e1",
+      "trajectory_id": "case:obj_f601d1baa82ec6db06bdc8aef59308e1"
+    }
+  ],
+  "why_useful": "The six-project cohort contains a balanced exposure contrast\u2014three reviews entered with rollback ownership assigned and three without\u2014but outcomes and durations remain unknown. Comparing the eventual results would test whether pre-entry operational accountability predicts faster and more successful approval, which could inform review-readiness practices."
+}

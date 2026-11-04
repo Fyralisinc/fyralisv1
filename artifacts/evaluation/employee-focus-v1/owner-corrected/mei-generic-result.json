@@ -1,0 +1,88 @@
+{
+  "assessment": {
+    "claim_change": "new",
+    "comparison_unit": "A distinct customer-facing acceptance decision for a bounded project scope or deliverable artifact, evaluated from the last documented pre-acceptance condition through customer or designated-reviewer acknowledgment. This yields three occurrences: Harbor\u2019s Juniper Fleet shadow-pilot outcome, Relay\u2019s REL-17 pagination fix, and Relay\u2019s separate REL-24 compatibility fix.",
+    "cases": [
+      {
+        "scope": "Harbor\u2013Juniper Fleet shadow-pilot acceptance, August 25\u201328: the review and final acceptance are one occurrence viewed before and after acknowledgment of the exact limitations.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_e7ab3560d13a6b73794144ae2141cacd",
+            "quote": "Rhea requested that the JF-9 exception appear directly in the weekly recap and that the exact limitation list be included in the email before Juniper Fleet calls the agreed pilot accepted."
+          },
+          {
+            "entry_version_id": "olstev_aaf802722a410aed0138d1467e45d43a",
+            "quote": "Harbor's August 25 customer review was completed, but Juniper Fleet initially withheld acceptance pending acknowledgment by its operations lead of the exact limitation list."
+          },
+          {
+            "entry_version_id": "olstev_aaf802722a410aed0138d1467e45d43a",
+            "quote": "On August 28, Grace Liu reported that Morgan Bell and Juniper Fleet's operations lead accepted the agreed Harbor shadow-pilot scope: the mirrored feed remains enabled with fixed scheduling, the JF-9 exception is acknowledged, and the unresolved backup-deletion question remains visibly open and acknowledged."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      },
+      {
+        "scope": "Relay REL-17 pagination validation with Tidal Instruments: the initial wrong-version attempt, pinned-artifact validation, release, and customer confirmation form one occurrence.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_e26f6d25411deab6e45708996820519a",
+            "quote": "Grace Liu reported that Tidal Instruments' initial validation attempt for Relay's pagination fix imported SDK version 0.8.2 and therefore did not test the patch."
+          },
+          {
+            "entry_version_id": "olstev_e26f6d25411deab6e45708996820519a",
+            "quote": "On July 16, Grace Liu reported that Tidal Instruments' pinned example exercised the pagination patch and passed; Tidal Instruments requested that the warning text mention virtual environments."
+          },
+          {
+            "entry_version_id": "olstev_e26f6d25411deab6e45708996820519a",
+            "quote": "On August 10, Alex Morgan reported that Tidal Instruments confirmed pagination worked in its notebook with version 0.8.3."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      },
+      {
+        "scope": "Relay REL-24 client-header compatibility validation with Tidal Instruments through August 27: a separate issue and deliverable from REL-17, observed while a candidate existed but customer confirmation was absent.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_6c0bb0706c44270c767ddafade2fc766",
+            "quote": "On August 27, Alex Morgan reported that REL-24 remained open pending the relevant check; Grace Liu reported that a patch candidate existed but Tidal Instruments had not yet confirmed the compatibility fix."
+          },
+          {
+            "entry_version_id": "olstev_6c0bb0706c44270c767ddafade2fc766",
+            "quote": "REL-24 remains separate from the closed REL-17 pagination issue, whose fix Tidal Instruments continued to report as satisfactory."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      }
+    ],
+    "case_separation": "Harbor and Relay involve different projects, customers, bounded outcomes, and acceptance sequences. REL-17 and REL-24 are distinct Relay occurrences because State explicitly identifies them as separate issues and artifacts, although they share Tidal Instruments, Relay personnel, and organizational process, so they are not independent customer samples. Harbor and Relay histories are context-truncated, and the observations cover only two customer relationships and three decisions; they support a bounded descriptive relationship, not comparative frequency, causality, or a company-wide universal rule.",
+    "contribution": "additional_understanding",
+    "contribution_explanation": "State already records each outcome separately, but the cross-case comparison adds that completed review or artifact availability did not coincide with customer-facing acceptance, whereas acknowledgment or confirmation of the bounded scope or tested artifact did. The conclusion remains limited to these three observed decisions.",
+    "related_entry_version_ids": [
+      "olstev_e7ab3560d13a6b73794144ae2141cacd",
+      "olstev_aaf802722a410aed0138d1467e45d43a",
+      "olstev_e26f6d25411deab6e45708996820519a",
+      "olstev_6c0bb0706c44270c767ddafade2fc766"
+    ],
+    "owner_object_id": "obj_e3e51b6cf53051167b936aaeaaf83005",
+    "owner_reason": "The conclusion compares customer-facing acceptance behavior across two Rook Systems projects rather than describing either project alone, so the issued company object is the appropriate owner; shared individual participants are incidental."
+  },
+  "decision": "learned_belief",
+  "reason": "Three actual acceptance-decision occurrences are recoverable. Harbor and Relay REL-17 provide distinct grounding cases with explicit bounded-scope or artifact acknowledgment, while Harbor\u2019s completed-but-withheld review and REL-24\u2019s unconfirmed candidate provide real opportunities to falsify the relationship and instead remain consistent with it. No contrary observation is present.",
+  "search_questions": [],
+  "grounding_trajectory_ids": [],
+  "falsification_trajectory_ids": [],
+  "counterexample_trajectory_ids": [],
+  "proposal": {
+    "text": "Across the three observed Rook Systems customer-validation decisions\u2014Harbor\u2019s Juniper Fleet shadow-pilot scope, Relay REL-17 pagination, and Relay REL-24 compatibility\u2014the record distinguishes customer-facing acceptance from internal readiness: acceptance or confirmed completion followed acknowledgment of the exact bounded scope or tested artifact, while Harbor\u2019s completed positive review and Relay REL-24\u2019s available patch candidate remained pending without the corresponding customer acknowledgment. This describes only these decisions and does not establish a universal policy or causal rule.",
+    "dimension": "What distinguishes recorded customer-facing acceptance from internal readiness in the observed Harbor and Relay validation decisions?",
+    "resolution_test": null,
+    "target_entry_version_id": null,
+    "retire": false
+  }
+}

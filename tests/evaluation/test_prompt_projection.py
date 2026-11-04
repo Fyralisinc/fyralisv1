@@ -2,7 +2,6 @@ import hashlib
 import json
 from datetime import UTC, datetime
 
-from fyralis.app.companyyear import CorpusExecutionConfig
 from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import (
@@ -26,6 +25,7 @@ from fyralis.semantic_loop import (
     SemanticTurnRequest,
 )
 from fyralis.semantic_loop.prompts import trusted_instructions
+from fyralis_evaluation.companyyear import CorpusExecutionConfig
 
 
 def test_companyyear_sized_provider_projection_is_closed_deterministic_and_bounded() -> None:
@@ -62,12 +62,12 @@ def test_companyyear_sized_provider_projection_is_closed_deterministic_and_bound
         for item in catalog["propositions"]
     )
     assert context["visible_evidence_handles"] == [f"evidence-{index}" for index in range(20)]
-    assert first_payload["model_evidence_handles"] == [f"evidence-{index}" for index in range(20)]
-    assert first_payload["mutable_proposition_handles"] == []
+    assert "model_evidence_handles" not in first_payload
+    assert "mutable_proposition_handles" not in first_payload
     assert first_payload["corroboration_proposition_handles"] == [
         f"proposition-{index}" for index in range(10)
     ]
-    assert all("historical_states" not in item for item in first_payload["object_local_states"])
+    assert "object_local_states" not in first_payload
     first_evidence = next(item for item in catalog["evidence"] if item["handle"] == "evidence-0")
     assert first_evidence["source_created_at"] == "2026-08-13T00:00:00Z"
     assert first_evidence["author_locator"] == "synthetic:user-0"

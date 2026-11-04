@@ -17,8 +17,6 @@ from typing import Any
 import psycopg
 from psycopg import Connection, sql
 
-from fyralis.app.companyyear_bundle import dump_postgres_database
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter
 from fyralis.evidence import (
     EvidenceCandidate,
     EvidenceKind,
@@ -43,7 +41,12 @@ from fyralis.objects import (
     ObjectRegistry,
     RegisterObjectRequest,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     InvestigateCall,
@@ -65,6 +68,7 @@ from fyralis.semantic_loop import (
     UpdateObjectStateCall,
 )
 from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
+from fyralis_evaluation.companyyear_bundle import dump_postgres_database
 from scripts.migrate import apply_migrations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,7 +157,7 @@ class _ScriptedInvalidThenRepair:
         self,
         initial: SemanticTurnResponse,
         corrected: SemanticTurnResponse,
-        live: EvaluationOnlyModelAdapter | None,
+        live: BudgetedModelAdapter | None,
     ) -> None:
         self._initial = initial
         self._corrected = corrected
@@ -202,7 +206,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     run_dir.mkdir(parents=True, exist_ok=False)
     database, database_url = _create_database()
     adapter = (
-        EvaluationOnlyModelAdapter(
+        BudgetedModelAdapter(
             CodexCliProvider(
                 CodexCliConfig(
                     model=args.model,
@@ -280,7 +284,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _run_case(
     connect: Callable[[], Connection[Any]],
     case: CaseDefinition,
-    live: EvaluationOnlyModelAdapter | None,
+    live: BudgetedModelAdapter | None,
 ) -> dict[str, object]:
     instant = datetime(2026, 8, 28, 20, 0, tzinfo=UTC)
     clock = FrozenClock(instant)
@@ -363,7 +367,6 @@ def _run_case(
         object=project_handle,
         add=(
             StateEntryAdd(
-
                 dimension=case.dimension,
                 statement=case.state_statement,
                 basis_evidence_handles=(evidence_handle,),
@@ -511,7 +514,7 @@ def _run_case(
     }
 
 
-def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
+def _call_record(record: ModelCallRecord) -> dict[str, object]:
     return {
         "ordinal": record.ordinal,
         "semantic_phase": record.semantic_phase,

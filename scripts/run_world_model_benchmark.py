@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from fyralis.evaluation.world_model_benchmark import (
+from fyralis_evaluation.world_model_benchmark import (
     BenchmarkSubmission,
     WorldModelBenchmark,
     gold_submission,

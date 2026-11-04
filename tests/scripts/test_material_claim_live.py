@@ -126,7 +126,8 @@ def test_freeze_drift_stops_qualification(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_failed_cold_arm_stops_without_live_calls_and_preserves_pending_semantic_review(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     arms: list[str] = []
 
@@ -138,9 +139,13 @@ def test_failed_cold_arm_stops_without_live_calls_and_preserves_pending_semantic
     monkeypatch.setattr(base, "_runtime_manifest", lambda: {"git_dirty": False})
     monkeypatch.setattr(base, "_create_database", lambda: ("scripted-database", "unused"))
     monkeypatch.setattr(assay, "_execute_arm", execute)
-    monkeypatch.setattr(assay, "dump_postgres_database", lambda *args: SimpleNamespace(
-        model_dump=lambda **kwargs: {"scripted": True},
-    ))
+    monkeypatch.setattr(
+        assay,
+        "dump_postgres_database",
+        lambda *args: SimpleNamespace(
+            model_dump=lambda **kwargs: {"scripted": True},
+        ),
+    )
 
     def no_provider(*args: Any, **kwargs: Any) -> Any:
         raise AssertionError("provider execution is forbidden in this test")
@@ -175,28 +180,43 @@ def test_incomplete_interpretation_is_not_misreported_as_semantic_pass(
         for question in json.loads(assay.REVIEW_SPEC.read_text())["questions"]:
             assert question["question"] not in rendered
         assert len(turn.context.trigger.evidence_handles) == 20
-        evidence = next(item for item in turn.context.visible_evidence
-                        if item.content == by_id["r01"]["content"])
-        target = next(obj for obj in turn.context.resolved_objects
-                      if obj.canonical_name == "Project Alder")
+        evidence = next(
+            item
+            for item in turn.context.visible_evidence
+            if item.content == by_id["r01"]["content"]
+        )
+        target = next(
+            obj for obj in turn.context.resolved_objects if obj.canonical_name == "Project Alder"
+        )
         # Deliberately retain only the project condition; omit its visible operator.
-        calls = [base.UpdateObjectStateCall(
-            object=target.handle,
-            add=(base.StateEntryAdd(
-                dimension="migration acceptance dependency",
-                statement="The operations page reports that Project Alder's customer migration "
-                "awaits completion of acceptance review.",
-                epistemic_form=assay.StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-                basis_evidence_handles=(evidence.handle,),
-            ),),
-        )]
+        calls = [
+            base.UpdateObjectStateCall(
+                object=target.handle,
+                add=(
+                    base.StateEntryAdd(
+                        dimension="migration acceptance dependency",
+                        statement="The operations page reports that Project Alder's "
+                        "customer migration "
+                        "awaits completion of acceptance review.",
+                        epistemic_form=assay.StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                        basis_evidence_handles=(evidence.handle,),
+                    ),
+                ),
+            )
+        ]
         for state in turn.object_local_states:
-            calls.append(base.UpdateObjectStateCall(
-                object=state.object_handle,
-                keep=tuple(StateEntryKeep(
-                    entry=entry.entry, reason="Scripted unchanged disposition for harness proof.",
-                ) for entry in state.entries),
-            ))
+            calls.append(
+                base.UpdateObjectStateCall(
+                    object=state.object_handle,
+                    keep=tuple(
+                        StateEntryKeep(
+                            entry=entry.entry,
+                            reason="Scripted unchanged disposition for harness proof.",
+                        )
+                        for entry in state.entries
+                    ),
+                )
+            )
         return base.SemanticTurnResponse(calls=tuple(calls))
 
     adapter = SimpleNamespace(deliberate=deliberate, records=records)
@@ -235,80 +255,141 @@ def test_runtime_accepts_scoped_authority_multi_claim_ownership_and_temporal_cha
         objects = {obj.canonical_name: obj.handle for obj in turn.context.resolved_objects}
         states = {state.object_handle: state for state in turn.object_local_states}
         evidence = {
-            key: next(item.handle for item in turn.context.visible_evidence
-                      if item.content == case["content"])
+            key: next(
+                item.handle
+                for item in turn.context.visible_evidence
+                if item.content == case["content"]
+            )
             for key, case in by_id.items()
         }
         adds: dict[str, list[Any]] = {}
 
-        def add(owner: str, dimension: str, statement: str, record: str,
-                form: Any = assay.StateEntryEpistemicForm.ATTRIBUTED_REPORT) -> None:
-            adds.setdefault(owner, []).append(base.StateEntryAdd(
-                dimension=dimension, statement=statement, epistemic_form=form,
-                basis_evidence_handles=(evidence[record],),
-            ))
+        def add(
+            owner: str,
+            dimension: str,
+            statement: str,
+            record: str,
+            form: Any = assay.StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+        ) -> None:
+            adds.setdefault(owner, []).append(
+                base.StateEntryAdd(
+                    dimension=dimension,
+                    statement=statement,
+                    epistemic_form=form,
+                    basis_evidence_handles=(evidence[record],),
+                )
+            )
 
         for record, project in (("r01", "Project Alder"), ("r02", "Project Birch")):
-            add("Vendor Rowan", f"acceptance review operator for {project}",
+            add(
+                "Vendor Rowan",
+                f"acceptance review operator for {project}",
                 f"Operations reports that Vendor Rowan conducts {project}'s acceptance review.",
-                record)
-            add(project, "customer migration acceptance dependency",
+                record,
+            )
+            add(
+                project,
+                "customer migration acceptance dependency",
                 f"Operations reports that {project}'s customer migration awaits acceptance review.",
-                record)
-        add("Project Cedar", "customer import availability",
+                record,
+            )
+        add(
+            "Project Cedar",
+            "customer import availability",
             "The delivery document reports that Project Cedar's customer imports are suspended "
-            "because Vendor Juniper's transfer endpoint is unavailable.", "r03")
-        add("Flag Lark", "production enablement", "Flag Lark is enabled in production.", "r05",
-            assay.StateEntryEpistemicForm.GOVERNING_FACT)
-        add("Project Fir", "request authentication design",
+            "because Vendor Juniper's transfer endpoint is unavailable.",
+            "r03",
+        )
+        add(
+            "Flag Lark",
+            "production enablement",
+            "Flag Lark is enabled in production.",
+            "r05",
+            assay.StateEntryEpistemicForm.GOVERNING_FACT,
+        )
+        add(
+            "Project Fir",
+            "request authentication design",
             "The change description reports that Project Fir will use signed requests between "
-            "ingestion and storage.", "r05")
-        add("Project Oak", "current recovery owner",
+            "ingestion and storage.",
+            "r05",
+        )
+        add(
+            "Project Oak",
+            "current recovery owner",
             "Operations reports that Morgan was assigned as Project Oak's recovery owner "
-            "on August 3.", "r11")
+            "on August 3.",
+            "r11",
+        )
         calls = []
         for owner, entries in adds.items():
             target = objects[owner]
             keep = ()
             if target in states:
-                keep = tuple(StateEntryKeep(
-                    entry=entry.entry,
-                    reason="The August 3 assignment does not change the August 1 entry condition.",
-                ) for entry in states[target].entries)
+                keep = tuple(
+                    StateEntryKeep(
+                        entry=entry.entry,
+                        reason="The August 3 assignment does not change the August 1 "
+                        "entry condition.",
+                    )
+                    for entry in states[target].entries
+                )
             calls.append(base.UpdateObjectStateCall(object=target, add=tuple(entries), keep=keep))
         for owner, record, statement in (
-            ("Project Pine", "r12", "Operations corrects the earlier report: Morgan was already "
-             "Project Pine's recovery owner at Project Pine's August 1 review entry."),
-            ("Project Spruce", "r13", "Operations reports that Morgan is Project Spruce's current "
-             "recovery owner following the August 3 replacement of Avery."),
+            (
+                "Project Pine",
+                "r12",
+                "Operations corrects the earlier report: Morgan was already "
+                "Project Pine's recovery owner at Project Pine's August 1 review entry.",
+            ),
+            (
+                "Project Spruce",
+                "r13",
+                "Operations reports that Morgan is Project Spruce's current "
+                "recovery owner following the August 3 replacement of Avery.",
+            ),
         ):
             target = objects[owner]
             entry = states[target].entries[0]
-            calls.append(base.UpdateObjectStateCall(object=target, revise=(StateEntryRevision(
-                entry=entry.entry, statement=statement,
-                support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
-                epistemic_form=assay.StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-                basis_evidence_handles=(evidence[record],),
-            ),)))
+            calls.append(
+                base.UpdateObjectStateCall(
+                    object=target,
+                    revise=(
+                        StateEntryRevision(
+                            entry=entry.entry,
+                            statement=statement,
+                            support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
+                            epistemic_form=assay.StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                            basis_evidence_handles=(evidence[record],),
+                        ),
+                    ),
+                )
+            )
         return base.SemanticTurnResponse(calls=tuple(calls))
 
     result = assay._execute_arm(
-        postgres_database_url, SimpleNamespace(deliberate=deliberate, records=records),
-        fixture, "warm", tmp_path,
+        postgres_database_url,
+        SimpleNamespace(deliberate=deliberate, records=records),
+        fixture,
+        "warm",
+        tmp_path,
     )
     assert result["operational_pass"], result["outcome"]
     assert result["physical_calls"] == 1
     assert result["semantic_pass"] is None
     active = result["after"]["active_entries"]
-    by_owner = {name: [row for row in active if row["object_name"] == name]
-                for name in {row["object_name"] for row in active}}
+    by_owner = {
+        name: [row for row in active if row["object_name"] == name]
+        for name in {row["object_name"] for row in active}
+    }
     assert len(by_owner["Vendor Rowan"]) == 2
     assert by_owner["Project Cedar"][0]["statement"].startswith("Attributed report: ")
     assert by_owner["Project Fir"][0]["statement"].startswith("Attributed report: ")
     assert by_owner["Flag Lark"][0]["statement"] == "Flag Lark is enabled in production."
     # Same source item can ground two predicates at different warranted strengths.
-    assert by_owner["Project Fir"][0]["basis_evidence_ids"] == (
-        by_owner["Flag Lark"][0]["basis_evidence_ids"]
+    assert (
+        by_owner["Project Fir"][0]["basis_evidence_ids"]
+        == (by_owner["Flag Lark"][0]["basis_evidence_ids"])
     )
     before = result["before"]["active_entries"]
     oak_seed = next(row for row in before if row["object_name"] == "Project Oak")

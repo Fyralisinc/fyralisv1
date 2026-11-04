@@ -1,0 +1,89 @@
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:7:    LearningHypothesisRequest,
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:8:    LearningOwnerCandidate,
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:32:def _request(seed_id: str, *trajectories: LearningTrajectory) -> LearningHypothesisRequest:
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:33:    return LearningHypothesisRequest(
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:38:        owner_candidates=(
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:39:            LearningOwnerCandidate(
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:48:def _no_candidate(request: LearningHypothesisRequest) -> LearningHypothesisOutput:
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:136:    assert "is_company_fallback" not in raw["owner_candidates"][0]
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:137:    assert LearningHypothesisRequest.model_validate_json(original.model_dump_json()) == original
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:138:    company = LearningOwnerCandidate(
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:142:        is_company_fallback=True,
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:144:    marked = original.model_copy(update={"owner_candidates": (*original.owner_candidates, company)})
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:147:    assert batch.individual_requests()[0].owner_candidates[-1].is_company_fallback
+tests/semantic_loop/test_scientific_learning_hypothesis_batch.py:148:    assert not batch.individual_requests()[1].owner_candidates[0].is_company_fallback
+src/fyralis/semantic_loop/scientific_learning.py:156:class LearningOwnerCandidate(Contract):
+src/fyralis/semantic_loop/scientific_learning.py:160:    is_company_fallback: bool = Field(default=False, exclude_if=lambda value: not value)
+src/fyralis/semantic_loop/scientific_learning.py:180:    subject_candidates: tuple[LearningOwnerCandidate, ...] = ()
+src/fyralis/semantic_loop/scientific_learning.py:244:class LearningHypothesisRequest(Contract):
+src/fyralis/semantic_loop/scientific_learning.py:254:    owner_candidates: Annotated[
+src/fyralis/semantic_loop/scientific_learning.py:255:        tuple[LearningOwnerCandidate, ...], Field(min_length=1, max_length=8)
+src/fyralis/semantic_loop/scientific_learning.py:263:    def issued_context(self) -> LearningHypothesisRequest:
+src/fyralis/semantic_loop/scientific_learning.py:267:        owner_ids = tuple(item.object_id for item in self.owner_candidates)
+src/fyralis/semantic_loop/scientific_learning.py:389:    owner_candidates: Annotated[
+src/fyralis/semantic_loop/scientific_learning.py:390:        tuple[LearningOwnerCandidate, ...], Field(min_length=1, max_length=8)
+src/fyralis/semantic_loop/scientific_learning.py:438:    def individual_requests(self) -> tuple[LearningHypothesisRequest, ...]:
+src/fyralis/semantic_loop/scientific_learning.py:443:            LearningHypothesisRequest(
+src/fyralis/semantic_loop/scientific_learning.py:450:                owner_candidates=seed.owner_candidates,
+src/fyralis/semantic_loop/scientific_learning.py:485:    requests: tuple[LearningHypothesisRequest, ...],
+src/fyralis/semantic_loop/scientific_learning.py:512:                owner_candidates=request.owner_candidates,
+src/fyralis/semantic_loop/scientific_learning.py:561:    request: LearningHypothesisRequest, output: LearningHypothesisOutput
+src/fyralis/semantic_loop/scientific_learning.py:577:    owners = {owner.object_id for owner in request.owner_candidates}
+src/fyralis/semantic_loop/scientific_learning.py:659:        self, request: LearningHypothesisRequest
+src/fyralis/semantic_loop/scientific_learning.py:736:    context: LearningHypothesisRequest
+src/fyralis/semantic_loop/scientific_learning.py:746:    model_request: LearningHypothesisRequest
+src/fyralis/semantic_loop/scientific_learning.py:865:    request: LearningHypothesisRequest, output: LearningHypothesisOutput
+src/fyralis/semantic_loop/scientific_learning.py:980:                    frozen = LearningHypothesisRequest.model_validate_json(
+src/fyralis/semantic_loop/scientific_learning.py:1072:                update={"owner_candidates": owners, "active_synthesized_entries": active}
+src/fyralis/semantic_loop/scientific_learning.py:1487:                    LearningOwnerCandidate(
+src/fyralis/semantic_loop/scientific_learning.py:1812:    ) -> LearningHypothesisRequest:
+src/fyralis/semantic_loop/scientific_learning.py:1858:        return LearningHypothesisRequest(
+src/fyralis/semantic_loop/scientific_learning.py:1865:            owner_candidates=owners,
+src/fyralis/semantic_loop/scientific_learning.py:2078:    ) -> tuple[tuple[LearningOwnerCandidate, ...], tuple[ActiveSynthesizedEntry, ...]]:
+src/fyralis/semantic_loop/scientific_learning.py:2152:                LearningOwnerCandidate(
+src/fyralis/semantic_loop/scientific_learning.py:2156:                    is_company_fallback=(
+src/fyralis/semantic_loop/scientific_learning.py:2415:        model_request: LearningHypothesisRequest,
+src/fyralis/semantic_loop/scientific_learning.py:2511:            repair_request = LearningHypothesisRequest.model_validate_json(
+src/fyralis/semantic_loop/scientific_learning.py:2691:        self, request: LearningHypothesisRequest, search: LearningSearchRound
+src/fyralis/semantic_loop/scientific_learning.py:2692:    ) -> LearningHypothesisRequest:
+src/fyralis/semantic_loop/scientific_learning.py:2728:        model_request: LearningHypothesisRequest,
+src/fyralis/semantic_loop/scientific_learning.py:2874:        owner_ids = tuple(item.object_id for item in model_request.owner_candidates)
+src/fyralis/semantic_loop/scientific_learning.py:3033:                            | {owner.object_id for owner in model_request.owner_candidates}
+src/fyralis/semantic_loop/scientific_learning.py:3063:        model_request: LearningHypothesisRequest,
+src/fyralis/semantic_loop/scientific_learning.py:3197:        model_request: LearningHypothesisRequest,
+src/fyralis/semantic_loop/scientific_learning.py:3506:def render_learning_hypothesis_prompt(request: LearningHypothesisRequest) -> str:
+src/fyralis/semantic_loop/learning_assessment.py:181:An owner candidate marked is_company_fallback is the configured company owner. Use it for a
+scripts/run_scientific_learning_lifecycle_assay.py:27:    LearningHypothesisRequest,
+scripts/run_scientific_learning_lifecycle_assay.py:28:    LearningOwnerCandidate,
+scripts/run_scientific_learning_lifecycle_assay.py:76:    LearningHypothesisRequest,
+scripts/run_scientific_learning_lifecycle_assay.py:140:    hypothesis = LearningHypothesisRequest(
+scripts/run_scientific_learning_lifecycle_assay.py:149:        owner_candidates=(
+scripts/run_scientific_learning_lifecycle_assay.py:150:            LearningOwnerCandidate(
+scripts/run_scientific_learning_lifecycle_assay.py:181:def _oracle_hypothesis(request: LearningHypothesisRequest) -> LearningHypothesisOutput:
+scripts/run_scientific_learning_lifecycle_assay.py:210:    request: LearningHypothesisRequest,
+scripts/run_scientific_learning_lifecycle_assay.py:213:) -> LearningHypothesisRequest:
+scripts/run_scientific_learning_lifecycle_assay.py:233:    request: LearningHypothesisRequest, output: LearningHypothesisOutput
+scripts/run_scientific_learning_lifecycle_assay.py:331:    model_request = cast(LearningDiscoveryRequest | LearningHypothesisRequest, request)
+scripts/run_scientific_learning_live_assay.py:31:    LearningHypothesisRequest,
+scripts/run_scientific_learning_live_assay.py:32:    LearningOwnerCandidate,
+scripts/run_scientific_learning_live_assay.py:60:    request: LearningDiscoveryRequest | LearningHypothesisRequest
+scripts/run_scientific_learning_live_assay.py:108:) -> LearningHypothesisRequest:
+scripts/run_scientific_learning_live_assay.py:115:    return LearningHypothesisRequest(
+scripts/run_scientific_learning_live_assay.py:120:        owner_candidates=tuple(
+scripts/run_scientific_learning_live_assay.py:121:            LearningOwnerCandidate(
+scripts/run_scientific_learning_live_assay.py:580:    fixture: AssayFixture, request: LearningHypothesisRequest
+scripts/run_scientific_learning_live_assay.py:679:    fixture: AssayFixture, request: LearningHypothesisRequest
+scripts/run_scientific_learning_live_assay.py:707:    request: LearningHypothesisRequest,
+scripts/run_scientific_learning_live_assay.py:711:) -> LearningHypothesisRequest:
+scripts/run_scientific_learning_live_assay.py:745:    request: LearningHypothesisRequest,
+scripts/run_scientific_learning_live_assay.py:970:            assert isinstance(fixture.request, LearningHypothesisRequest)
+scripts/run_scientific_learning_world_model.py:34:    LearningHypothesisRequest,
+scripts/run_scientific_learning_world_model.py:64:        self.hypothesis_requests: list[LearningHypothesisRequest] = []
+scripts/run_scientific_learning_world_model.py:80:        self, request: LearningHypothesisRequest
+scripts/run_scientific_learning_world_model.py:96:        request: LearningDiscoveryRequest | LearningHypothesisRequest,
+scripts/run_scientific_learning_retained_shadow.py:28:    LearningHypothesisRequest,
+scripts/run_scientific_learning_retained_shadow.py:162:        request: LearningDiscoveryRequest | LearningHypothesisRequest,
+scripts/run_scientific_learning_retained_shadow.py:216:        self, request: LearningHypothesisRequest
+src/fyralis/providers/codex_cli.py:40:    LearningHypothesisRequest,
+src/fyralis/providers/codex_cli.py:426:        self, request: LearningHypothesisRequest
+src/fyralis/providers/codex_cli.py:2397:    request: LearningHypothesisRequest, output: LearningHypothesisOutput

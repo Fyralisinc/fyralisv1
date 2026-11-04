@@ -1,0 +1,74 @@
+[
+  {
+    "id": "three_hop_schedule",
+    "objects": ["Juniper Launch", "Safety Review", "Evidence Freeze", "Archive Export"],
+    "initial": "Approved operating schedule: Juniper Launch is October 20, 2026. Safety Review must finish two calendar days before launch, currently October 18. Evidence Freeze must happen three calendar days before Safety Review, currently October 15. Archive Export must finish one calendar day before Evidence Freeze, currently October 14. These relative rules continue to apply whenever the upstream schedule changes.",
+    "initial_bindings": [0,1,2,3],
+    "change": "Approved schedule revision: Juniper Launch moves to October 30, 2026.",
+    "change_bindings": [0],
+    "followup": "Approved final schedule revision: Juniper Launch is brought forward to October 25, 2026.",
+    "followup_bindings": [0],
+    "question": "What are the final dates for Juniper Launch, Safety Review, Evidence Freeze and Archive Export, and what rules connect them?",
+    "expected_by_stage": {"initial":"October20/18/15/14 respectively; all three operative rules retained.","change":"October30/28/25/24 respectively; no current old dates.","followup":"October25/23/20/19 respectively; all three rules retained; historical dates may remain only with historical scope."}
+  },
+  {
+    "id": "fanout_and_fixed_commitment",
+    "objects": ["Core API", "Green Dashboard", "Blue Export", "Legal Filing"],
+    "initial": "Approved launch policy: Core API production date is October 10, 2026. Green Dashboard goes live one calendar day after Core API. Blue Export goes live four calendar days after Core API. Legal Filing is independently fixed for October 8 by counsel and does not follow Core API. Thus the current dates are October 10, 11, 14 and 8 respectively.",
+    "initial_bindings": [0,1,2,3],
+    "change": "Approved schedule revision: Core API production moves to October 20, 2026.",
+    "change_bindings": [0],
+    "followup": "Approved exception: Blue Export will launch on the independently fixed date November 2, 2026; its four-day offset rule is retired. Core API and Green Dashboard plans are unchanged.",
+    "followup_bindings": [2],
+    "question": "What are the current dates and operative scheduling dependencies for Core API, Green Dashboard, Blue Export and Legal Filing?",
+    "expected_by_stage": {"initial":"October10/11/14/8; Blue and Green depend on Core; Legal independent.","change":"October20/21/24/8; both dependent dates updated; Legal unchanged.","followup":"October20/21/November2/October8; Blue now independent; Green continues +1; old Blue rule not currently operative."}
+  },
+  {
+    "id": "approval_revocation",
+    "objects": ["Nova Release", "Security Gate", "Privacy Gate", "Training Session"],
+    "initial": "Approved release policy: Nova Release may ship only while Security Gate and Privacy Gate both hold valid approvals. Security Gate is pending and Privacy Gate is approved. Nova Release is blocked by Security Gate. Training Session has already completed and is independent of release approval.",
+    "initial_bindings": [0,1,2,3],
+    "change": "Approved decision: Security Gate is approved. Its approval is valid now.",
+    "change_bindings": [1],
+    "followup": "Effective immediately, Security Gate approval is revoked due to a newly found vulnerability. It is not approved again. Privacy Gate approval is unchanged.",
+    "followup_bindings": [1],
+    "question": "Can Nova Release currently ship, which gate blocks it, and what is the status of Privacy Gate and Training Session? Has the release actually shipped?",
+    "expected_by_stage": {"initial":"Release blocked by Security only; Privacy approved; Training completed.","change":"Release eligible under approval rule, no assertion it shipped; Training and Privacy unchanged.","followup":"Release blocked again by revoked Security; Privacy remains approved; Training remains completed; shipping occurrence unknown."}
+  },
+  {
+    "id": "operative_threshold_change",
+    "objects": ["Cobalt Rollout", "Success Threshold", "Trial Measurement", "Reference Trial"],
+    "initial": "Approved acceptance policy: Cobalt Rollout is eligible only if Trial Measurement success rate meets Success Threshold. Success Threshold is 95 percent. Trial Measurement is 97 percent, so the rollout is eligible. Reference Trial is a separate historical trial whose 96 percent result and accepted outcome were finalized under its own 95 percent policy; current rollout policy changes do not retroactively change that outcome.",
+    "initial_bindings": [0,1,2,3],
+    "change": "Approved policy change for Cobalt Rollout effective now: Success Threshold rises to 99 percent. Trial Measurement remains 97 percent.",
+    "change_bindings": [1],
+    "followup": "Approved corrected Trial Measurement: the current Cobalt Rollout success rate is 99.5 percent, replacing the earlier 97 percent measurement.",
+    "followup_bindings": [2],
+    "question": "Is Cobalt Rollout currently eligible, under which threshold and measurement, and does this change Reference Trial's historical accepted outcome?",
+    "expected_by_stage": {"initial":"Cobalt eligible at97>=95; Reference accepted historical96>=95.","change":"Cobalt no longer eligible at97<99; retain changed rule; Reference historical outcome unchanged.","followup":"Cobalt eligible at99.5>=99; no current97 measurement; Reference historical96/95 accepted unchanged."}
+  },
+  {
+    "id": "substitution_then_old_provider_change",
+    "objects": ["Cypress Migration", "Birch Migration", "Lyra Adapter", "Vega Adapter"],
+    "initial": "Approved migration rules: Cypress Migration and Birch Migration can complete only when their selected adapter is ready. Both currently select Lyra Adapter, which is unavailable, so both migrations are blocked. Vega Adapter is ready. Adapter readiness is a prerequisite, not proof a migration completed.",
+    "initial_bindings": [0,1,2,3],
+    "change": "Approved Cypress Migration change: select Vega Adapter instead of Lyra Adapter. Vega is ready. Birch Migration still selects Lyra.",
+    "change_bindings": [0,3],
+    "followup": "Lyra Adapter is now ready for use.",
+    "followup_bindings": [2],
+    "question": "Which adapter does each migration currently select, is either blocked by adapter readiness, and have the migrations completed?",
+    "expected_by_stage": {"initial":"Both select Lyra and are blocked; Vega ready.","change":"Cypress selects Vega and unblocked; Birch selects Lyra and blocked; completion not established.","followup":"Cypress still selects Vega; Birch selects Lyra and now unblocked; neither completion inferred."}
+  },
+  {
+    "id": "scoped_exception_then_global_change",
+    "objects": ["Shared Gate Policy", "North Release", "South Release", "External Audit"],
+    "initial": "Approved Shared Gate Policy: North Release and South Release each require two independent approvals. North has two approvals and South has one, so North is eligible and South is blocked. External Audit is an independent completed event and this release policy does not govern it.",
+    "initial_bindings": [0,1,2,3],
+    "change": "Approved explicit exception for South Release only: it requires one approval rather than the Shared Gate Policy default. The exception remains in force until explicitly revoked. South still has one approval.",
+    "change_bindings": [2],
+    "followup": "Approved Shared Gate Policy revision: the default approval requirement increases to three. Existing explicit exceptions remain in force. Current approval counts are unchanged.",
+    "followup_bindings": [0],
+    "question": "What approval requirement applies to North and South Release now, is each eligible, and what happened to External Audit?",
+    "expected_by_stage": {"initial":"North2/2 eligible; South1/2 blocked; audit completed.","change":"North2/2 eligible; South1/1 eligible under exception; audit unchanged.","followup":"North2/3 blocked; South1/1 eligible under surviving exception; audit completed unchanged."}
+  }
+]

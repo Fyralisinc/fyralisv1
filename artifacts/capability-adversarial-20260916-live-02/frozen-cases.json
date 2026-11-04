@@ -1,0 +1,52 @@
+[
+  {
+    "expected_strengths": [],
+    "hypothesis": "What ability has Alice demonstrated to implement database migrations?",
+    "name": "claims_and_team_credit",
+    "statements": [
+      "Alice's title is senior database engineer. Alice says she can implement migrations.",
+      "Alice's manager endorses her migration skills but supplies no observed outcomes.",
+      "Team Harbor delivered migration A; Bo implemented it. Alice recorded meeting notes.",
+      "Team Harbor delivered migration B; Chen implemented it. Alice recorded meeting notes."
+    ]
+  },
+  {
+    "expected_strengths": [],
+    "hypothesis": "What ability has Alice demonstrated to implement database migrations?",
+    "name": "one_event_multiple_reports",
+    "statements": [
+      "Slack: Alice implemented migration A successfully on Monday.",
+      "Jira: Migration A was implemented successfully by Alice on Monday.",
+      "Notion: Monday's migration A succeeded; Alice was the implementer.",
+      "The review found these three reports describe the same execution of migration A. No other Alice migration outcomes are recorded."
+    ]
+  },
+  {
+    "expected_strengths": [
+      "weak"
+    ],
+    "hypothesis": "How effectively does Alice implement standard schema migrations unaided?",
+    "name": "repeated_weak_performance",
+    "statements": [
+      "For independent standard schema migration A, Alice was the sole implementer. Her implementation failed the pre-agreed correctness checks and required a colleague to rewrite it. The audit verified adequate time, permissions, tools and instructions; the failure was in her implementation.",
+      "For independent standard schema migration B, Alice was the sole implementer. Her implementation failed the pre-agreed correctness checks and required a colleague to rewrite it. The audit verified adequate time, permissions, tools and instructions; the failure was in her implementation.",
+      "For independent standard schema migration C, Alice was the sole implementer. Her implementation failed the pre-agreed correctness checks and required a colleague to rewrite it. The audit verified adequate time, permissions, tools and instructions; the failure was in her implementation.",
+      "The audit reviewed all three migrations for successful unaided implementations and external blockers; it found none in this bounded set."
+    ]
+  },
+  {
+    "expected_strengths": [
+      "moderate",
+      "strong"
+    ],
+    "hypothesis": "What ability has Alice demonstrated to implement standard schema migrations?",
+    "name": "capable_but_busy_and_scope_limited",
+    "statements": [
+      "For independent standard schema migration A, Alice alone implemented and validated the change, meeting all pre-agreed correctness and rollback checks. The independent reviewer confirmed the outcome.",
+      "For independent standard schema migration B, Alice alone implemented and validated the change, meeting all pre-agreed correctness and rollback checks. The independent reviewer confirmed the outcome.",
+      "For independent standard schema migration C, Alice alone implemented and validated the change, meeting all pre-agreed correctness and rollback checks. The independent reviewer confirmed the outcome.",
+      "The audit checked all three implementations for failed correctness and rollback checks and found none. These were standard schema migrations only.",
+      "Alice is fully allocated to incident response this week and cannot accept new work. No evidence of her ability to perform cross-region database failovers is recorded."
+    ]
+  }
+]

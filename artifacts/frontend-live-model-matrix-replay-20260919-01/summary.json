@@ -1,0 +1,19 @@
+{
+  "acknowledged": true,
+  "after": {
+    "goal_versions": 1,
+    "objects": 2,
+    "state_versions": 7
+  },
+  "before": {
+    "goal_versions": 1,
+    "objects": 2,
+    "state_versions": 7
+  },
+  "elapsed_seconds": 0.030393167049624026,
+  "goal_updates": 0,
+  "identity_reused_two_objects": true,
+  "no_new_goal_version": true,
+  "replayed": true,
+  "state_versions_added": 0
+}

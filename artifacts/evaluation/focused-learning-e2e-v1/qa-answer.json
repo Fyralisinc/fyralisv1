@@ -1,0 +1,690 @@
+{
+  "tenant_id": "live-0dbec93b9e9c",
+  "question_run_id": "focused-learning-e2e-ownership-qa",
+  "question": "What can we conclude about project ownership from the August changes in Harbor and Quarry, and what remains uncertain?",
+  "segments": [
+    {
+      "text": "Across the observed late-August changes, bounded execution did not itself confer enduring project ownership. Harbor engineering ownership returned to Alex Chen only through an explicit handback, while Luis Ortega remained a runtime contributor. In Quarry, Mei Tan\u2019s completed QRY-32 implementation did not make her owner of the whole project; broader design and delivery accountability remained with Evan Brooks. What remains uncertain is whether this pattern applies beyond these two transitions\u2014it does not establish a company-wide ownership rule.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_f44a64384970acacd2734cc2"
+          },
+          "evidence_id": "ev_036c94f562480bc1ee32de2598d487f6",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_a4fc3c0289f5cf2ca9aa2643"
+          },
+          "evidence_id": "ev_1014906586c7dd456eae9b7be6559c38",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_18962d6b6dbc0b693d243c9d"
+          },
+          "evidence_id": "ev_155e220a29770a67e30465a621c77087",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_d23a78943845c570f95b07bd"
+          },
+          "evidence_id": "ev_198e9cfe94d4fa91cdcbca7f99190a92",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_3ba31ea756d8682d3d855f8b"
+          },
+          "evidence_id": "ev_1d8512379c4aae9504e992a873998414",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_516a8108e700ef887c29df0e"
+          },
+          "evidence_id": "ev_1d98499fa29aeee204771b73a0d00771",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_3ad9a386d242307c21dd52ef"
+          },
+          "evidence_id": "ev_227a54e6385c8af650864efea33a2bd2",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_f74aa1e25b05f448cbb8cf51"
+          },
+          "evidence_id": "ev_22b879f5093b07fda31cac57c7117de2",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_5ec7e20811d46ee1b6c88893"
+          },
+          "evidence_id": "ev_2d282445cc32da82ba7d4d4e9a8ebd2d",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_76f60df503f3b582f2a3c65d"
+          },
+          "evidence_id": "ev_346ed4cddf1ea28a39d44147a89a0dd4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_60ec521d17da2901b2a64a76"
+          },
+          "evidence_id": "ev_34ac622e946f94583a2846ce6cd26045",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_ff4495e3e485e58c7430e030"
+          },
+          "evidence_id": "ev_370b40b51fadfaf93fe1dacaaf843a78",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_0f2f8d38e411766a6d5eb6a6"
+          },
+          "evidence_id": "ev_3a9a580392e40025a781c961175bfcbe",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_3acc777adf65b10871f326a8"
+          },
+          "evidence_id": "ev_44cc7f7d12ce255bab3fcb165f2bcbf4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_bf43f7e15524d28eddb39d9b"
+          },
+          "evidence_id": "ev_4a42cc51f5daf870dc64b2468aeed462",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_25b5cd0a6406bbc4c5ab10e2"
+          },
+          "evidence_id": "ev_50ca35ecd69dc3d7cce5caeabc514bf6",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_d7b57347df6115550568c667"
+          },
+          "evidence_id": "ev_6f639cc4c24bcac71d4b00185c315b9c",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_978aa16674862c20ae3dbe60"
+          },
+          "evidence_id": "ev_72cfe1e9843f85b255d782b536ec3eec",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_0b08881343bc32e6cfe2174b"
+          },
+          "evidence_id": "ev_736443d4a697f7a8cb2af102051dc8a4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_6cfbded253eda6c82475412f"
+          },
+          "evidence_id": "ev_81a0c15305e22c6647beb94a6378ed83",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_d5fe8e6a0d10a9cc27fc9f61"
+          },
+          "evidence_id": "ev_8b0bfacf58fb47695df88aae308f0c59",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_149fed9fc0791f37294e3904"
+          },
+          "evidence_id": "ev_8c3f6decf8ab207d11d477a76a230a58",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_73f3f046dcd3851e5e545688"
+          },
+          "evidence_id": "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_1c4fa234de05520972b3df44"
+          },
+          "evidence_id": "ev_901d7c940a8fe04cd91f3b2c7026c4c4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_53b0f9b4b04a2bc4eec5258e"
+          },
+          "evidence_id": "ev_984c77af5d2d4054f0b9d363a139d28c",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_b8066abc39fdb2b26be4f625"
+          },
+          "evidence_id": "ev_a363fad1102b06c4b962bdfe001d766c",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_6323c9e2e28d77902f575be9"
+          },
+          "evidence_id": "ev_a64c55634dd558aa26bb46fe2e52761d",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_2c73892110d9a377f9c3bf23"
+          },
+          "evidence_id": "ev_ad1c306113b19ad99c17f585236c52b4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_93368e273d663e0be574af65"
+          },
+          "evidence_id": "ev_aecc0ee1ece3e79bde8a259ff9fd3e9e",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_84e15bd427e8b27a91c82d4e"
+          },
+          "evidence_id": "ev_b4c10d4c66557af812b059efc902f458",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_60281d14a9411e49c681b080"
+          },
+          "evidence_id": "ev_b5b42cc2d7885fcfedec028a05495c95",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_9a22fc7d4a48c8adbecdbc15"
+          },
+          "evidence_id": "ev_c91b701c701fe7d8018fd4dfb9bb4f04",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_5b8feac51ca53001b18d01bd"
+          },
+          "evidence_id": "ev_cc864c0f33266f5af6b7be86b7fd165e",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_91e8a77ee0197f56e8edfa13"
+          },
+          "evidence_id": "ev_d784ec8c50c7b8c0a93f3afbaa28dab7",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_98d117748585d1d6cdfa9026"
+          },
+          "evidence_id": "ev_dd0bca96f5f08ce57c808f836f6b52e4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_56bfd4dcd37bee90734ec82d"
+          },
+          "evidence_id": "ev_e033b53e8da6805c4f64b520b166503d",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_f55264cf2f031213bb30c457"
+          },
+          "evidence_id": "ev_e1640c7b6e9e534dc4d74b9d2959ea81",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_8dc2316fbba9064472593a5a"
+          },
+          "evidence_id": "ev_eaeb01130c5ad1181418c1a2f7d34bc3",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_65f9f07cc861006f20c6afdc"
+          },
+          "evidence_id": "ev_ecf79f96a74e1d5ddb2d21b40fd9b638",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_73259cd5251c34edf3cafc3e"
+          },
+          "evidence_id": "ev_efd67f645de952778999f0361d43d2a3",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_0a27045304690a9659c20b82"
+          },
+          "evidence_id": "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    }
+  ],
+  "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+  "rendered_text": "Across the observed late-August changes, bounded execution did not itself confer enduring project ownership. Harbor engineering ownership returned to Alex Chen only through an explicit handback, while Luis Ortega remained a runtime contributor. In Quarry, Mei Tan\u2019s completed QRY-32 implementation did not make her owner of the whole project; broader design and delivery accountability remained with Evan Brooks. What remains uncertain is whether this pattern applies beyond these two transitions\u2014it does not establish a company-wide ownership rule. [Evidence ev_036c94f562480bc1ee32de2598d487f6] [Evidence ev_1014906586c7dd456eae9b7be6559c38] [Evidence ev_155e220a29770a67e30465a621c77087] [Evidence ev_198e9cfe94d4fa91cdcbca7f99190a92] [Evidence ev_1d8512379c4aae9504e992a873998414] [Evidence ev_1d98499fa29aeee204771b73a0d00771] [Evidence ev_227a54e6385c8af650864efea33a2bd2] [Evidence ev_22b879f5093b07fda31cac57c7117de2] [Evidence ev_2d282445cc32da82ba7d4d4e9a8ebd2d] [Evidence ev_346ed4cddf1ea28a39d44147a89a0dd4] [Evidence ev_34ac622e946f94583a2846ce6cd26045] [Evidence ev_370b40b51fadfaf93fe1dacaaf843a78] [Evidence ev_3a9a580392e40025a781c961175bfcbe] [Evidence ev_44cc7f7d12ce255bab3fcb165f2bcbf4] [Evidence ev_4a42cc51f5daf870dc64b2468aeed462] [Evidence ev_50ca35ecd69dc3d7cce5caeabc514bf6] [Evidence ev_6f639cc4c24bcac71d4b00185c315b9c] [Evidence ev_72cfe1e9843f85b255d782b536ec3eec] [Evidence ev_736443d4a697f7a8cb2af102051dc8a4] [Evidence ev_81a0c15305e22c6647beb94a6378ed83] [Evidence ev_8b0bfacf58fb47695df88aae308f0c59] [Evidence ev_8c3f6decf8ab207d11d477a76a230a58] [Evidence ev_8e2baa2e4ce34cc5dde9872c68cac7f4] [Evidence ev_901d7c940a8fe04cd91f3b2c7026c4c4] [Evidence ev_984c77af5d2d4054f0b9d363a139d28c] [Evidence ev_a363fad1102b06c4b962bdfe001d766c] [Evidence ev_a64c55634dd558aa26bb46fe2e52761d] [Evidence ev_ad1c306113b19ad99c17f585236c52b4] [Evidence ev_aecc0ee1ece3e79bde8a259ff9fd3e9e] [Evidence ev_b4c10d4c66557af812b059efc902f458] [Evidence ev_b5b42cc2d7885fcfedec028a05495c95] [Evidence ev_c91b701c701fe7d8018fd4dfb9bb4f04] [Evidence ev_cc864c0f33266f5af6b7be86b7fd165e] [Evidence ev_d784ec8c50c7b8c0a93f3afbaa28dab7] [Evidence ev_dd0bca96f5f08ce57c808f836f6b52e4] [Evidence ev_e033b53e8da6805c4f64b520b166503d] [Evidence ev_e1640c7b6e9e534dc4d74b9d2959ea81] [Evidence ev_eaeb01130c5ad1181418c1a2f7d34bc3] [Evidence ev_ecf79f96a74e1d5ddb2d21b40fd9b638] [Evidence ev_efd67f645de952778999f0361d43d2a3] [Evidence ev_fbe6da82d202542bdc4bf22ea3e5b7d9]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+  "snapshot": {
+    "scope_id": "focused-learning-e2e-ownership-qa",
+    "frozen_at": "2026-09-10T06:52:38.205822+05:45",
+    "evidence_cutoff_sequence": 238,
+    "semantic_cutoff_version": 0,
+    "object_cutoff_version": 1102,
+    "binding_cutoff_sequence": 996,
+    "document_catalog_version": 0,
+    "document_entitlement_version": 0,
+    "access_policy_version": 1,
+    "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+    "compiler_version": "deterministic-query-v3",
+    "program_version": "retrieval-algebra-v3",
+    "fusion_version": "integer-rrf-v4",
+    "candidate_backend": null,
+    "candidate_backend_omission": null
+  },
+  "resolved_object_names": [
+    "Epoch fence review \u2014 working notes, July 20",
+    "Jonah Reed",
+    "Hana Park",
+    "Farah Qureshi",
+    "Alex Morgan",
+    "Relay",
+    "Lens",
+    "Quarry",
+    "Zoe Hart",
+    "Oscar Diaz",
+    "Tomas Silva",
+    "Sara Kim",
+    "Bea Collins",
+    "Leo Martins",
+    "Priya Nair",
+    "Ilya Sokolov",
+    "Morgan Bell",
+    "Harbor coverage, August 10\u201321",
+    "Harbor",
+    "Loom",
+    "Noah Williams",
+    "July allocation",
+    "Juniper pilot outcome, August 28",
+    "Juniper data questions \u2014 still open",
+    "Evan Brooks",
+    "Mina Patel",
+    "Rook Systems",
+    "Juniper Fleet",
+    "Luis Ortega",
+    "Nikhil Rao",
+    "Grace Liu",
+    "Sofia Laurent",
+    "Anchor",
+    "Switching policy review",
+    "Ben Okafor",
+    "Mei Tan",
+    "Cedar",
+    "Alex Chen"
+  ],
+  "semantic_calls": 1,
+  "searches": 0,
+  "replayed": false
+}

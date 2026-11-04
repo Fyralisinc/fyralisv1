@@ -4,7 +4,7 @@ from typing import NoReturn
 
 import pytest
 
-from fyralis.app.companyyear import CorpusExecutionError
+from fyralis_evaluation.companyyear import CorpusExecutionError
 from scripts import run_companyyear_corpus
 
 
@@ -15,9 +15,8 @@ def test_companyyear_live_prompt_limit_is_explicit() -> None:
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [
-        (["--belief-reconciliation"], "requires --state-only"),
         (
-            ["--belief-reconciliation", "--state-only"],
+            ["--belief-reconciliation"],
             "currently requires --authorize-live",
         ),
     ],

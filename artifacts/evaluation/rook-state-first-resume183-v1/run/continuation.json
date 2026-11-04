@@ -1,0 +1,74 @@
+{
+  "caps": "144 model /410 embedding remaining; independent Learning114 model /235 embedding. Current tested State-first runtime explicitly replaces prior fingerprint.",
+  "checkpointed_records": 183,
+  "exact_members": [
+    {
+      "batch_id": "35ee51ee073744ff898781196b8f8959",
+      "event_digest": "d9a88a8a0a8ceb859f256a3ebb4dac81867dfb0b9dfb2f0f0bdb6c04fd60dde8",
+      "event_id": "route_ef3a00e4098a7f3fd78c69e7460fb806",
+      "evidence_id": "ev_d784ec8c50c7b8c0a93f3afbaa28dab7",
+      "ordinal": 1,
+      "routed_at": "2026-08-17 15:30:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "35ee51ee073744ff898781196b8f8959",
+      "event_digest": "ff5e9fb70fa14cd00cf1bdc8ed683ef80efb1e3c8dcbea09adafad07a499bbcc",
+      "event_id": "route_f4ce33035b6952fc1a498641d2704a0a",
+      "evidence_id": "ev_4a42cc51f5daf870dc64b2468aeed462",
+      "ordinal": 2,
+      "routed_at": "2026-08-17 17:20:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "35ee51ee073744ff898781196b8f8959",
+      "event_digest": "561dcb37f8e27e21c1a8cea98444e859954ae0420d475f213b697792dbdc336b",
+      "event_id": "route_36e8abfdc5e56fcd59a25fe2ea87281b",
+      "evidence_id": "ev_34ac622e946f94583a2846ce6cd26045",
+      "ordinal": 3,
+      "routed_at": "2026-08-17 17:45:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "35ee51ee073744ff898781196b8f8959",
+      "event_digest": "47f139f1773d3cca282169d3e781a3d5c783ccf267e1d1f03cc19d5e85b02d6a",
+      "event_id": "route_dad1cdee481c6879ee37aa0162c9ec5a",
+      "evidence_id": "ev_495a8a2ab19e02c785cdf0937196c4ab",
+      "ordinal": 4,
+      "routed_at": "2026-08-17 20:10:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    {
+      "batch_id": "35ee51ee073744ff898781196b8f8959",
+      "event_digest": "2f7deeb923fcd226f4519a51d36790b9669f170311d98505ff95c186ea4c5de9",
+      "event_id": "route_dee3d23a570214687a1c2437273d33d3",
+      "evidence_id": "ev_76dc9fbbb9ac45467192e07f99e4e96b",
+      "ordinal": 5,
+      "routed_at": "2026-08-18 15:30:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    }
+  ],
+  "parent_database": "fyralis_rook_main167_d8308960d8",
+  "parent_run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/rook-main-resume167-v1/run",
+  "policy": "User-authorized State-first continuation in a preserved database clone. Only the five pending deliveries and failed batch config are refreshed; original attempts and all completed batches preserved.",
+  "reopened_batch": {
+    "batch_id": "35ee51ee073744ff898781196b8f8959",
+    "completed_at": null,
+    "config_digest": "cfd923c1277157453ce6e3d8fb1962fbdf0273c47e3e05adef669bf2800a3a51",
+    "created_at": "2026-08-18 15:30:00+05:45",
+    "current_attempt": 1,
+    "last_error_code": "object_state_basis_unavailable",
+    "member_digest": "39441f8a2f322b2245027943a0746af6042e04d9b8fae45ff44b2cbe29a23ec4",
+    "policy_id": "fixed-count-v1:20",
+    "principal_digest": "41c2273b5c26db773558aaa8ac8200e284d163728821f6f477887293c2f96ca5",
+    "semantic_run_id": "assimilation-batch:706516ccacc9463e819f936f4145654e:1",
+    "status": "retryable",
+    "target_size": 20,
+    "tenant_id": "live-0dbec93b9e9c",
+    "terminal_outcome": null,
+    "updated_at": "2026-08-18 15:30:00+05:45",
+    "workflow_id": "assimilation-batch:35ee51ee073744ff898781196b8f8959"
+  },
+  "semantic_repairs": 4,
+  "stored_evidence": 188
+}

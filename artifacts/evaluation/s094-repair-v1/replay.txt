@@ -1,0 +1,2 @@
+Original S094 two-revision State call admitted read-only: 1 Object effect
+No provider calls or database writes; original snapshot and security principal retained.

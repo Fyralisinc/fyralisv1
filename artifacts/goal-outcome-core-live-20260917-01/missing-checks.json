@@ -1,0 +1,54 @@
+{
+  "result": {
+    "concurrent_changes": "Pricing and customer mix must be checked as potential confounders; the available review provides no measurements with which to separate their effects.",
+    "disposition": "continue_observing",
+    "disposition_reason": "Relevant evidence may still be obtained by verifying rollout, collecting deployment-duration measurements, and observing the specified next 20 completed qualified opportunities under the same qualification policy while checking pricing and customer mix.",
+    "execution_basis": [
+      {
+        "kind": "evidence",
+        "token": "h_f8efe7237415ae0f0e56972a"
+      },
+      {
+        "kind": "evidence",
+        "token": "h_b34a02b2213a64dd4e7698e7"
+      }
+    ],
+    "execution_outcome": "unknown",
+    "execution_summary": "The workflow was approved and ready, but available records do not establish whether rollout occurred.",
+    "immediate_effect": {
+      "basis_evidence": [
+        {
+          "kind": "evidence",
+          "token": "h_f8efe7237415ae0f0e56972a"
+        },
+        {
+          "kind": "evidence",
+          "token": "h_b34a02b2213a64dd4e7698e7"
+        }
+      ],
+      "status": "inconclusive",
+      "summary": "No deployment measurements establish whether deployment time fell below 7 days."
+    },
+    "observation_sufficiency": "Insufficient: execution is unverified, deployment measurements are absent, subsequent qualified-opportunity outcomes were not collected, and completion of the specified 20-opportunity observation window cannot be verified.",
+    "parent_effect": {
+      "basis_evidence": [
+        {
+          "kind": "evidence",
+          "token": "h_f5be49a079eeda2be9e18ffa"
+        },
+        {
+          "kind": "evidence",
+          "token": "h_f8efe7237415ae0f0e56972a"
+        },
+        {
+          "kind": "evidence",
+          "token": "h_b34a02b2213a64dd4e7698e7"
+        }
+      ],
+      "status": "inconclusive",
+      "summary": "No outcomes were collected for the next 20 completed qualified opportunities, so improvement above the 18% baseline cannot be assessed and the proposed mechanism remains untested."
+    }
+  },
+  "semantic_review": "pending",
+  "type_checks": "passed"
+}

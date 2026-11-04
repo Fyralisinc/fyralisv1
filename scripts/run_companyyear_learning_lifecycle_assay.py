@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify automatic CompanyYear Learning over two durable three-record drains."""
+"""Qualify explicitly requested Learning lifecycle checkpoints over two three-record drains."""
 
 from __future__ import annotations
 
@@ -18,8 +18,7 @@ from typing import cast
 import psycopg
 from psycopg import Connection, sql
 
-from fyralis.app.companyyear import CompanyYearCorpusExecutor, CorpusExecutionConfig
-from fyralis.app.companyyear_bundle import iter_execution_events
+from fyralis.foundation import ObjectId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
     LearningDiscoveryOutput,
@@ -30,8 +29,14 @@ from fyralis.semantic_loop import (
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
 )
+from fyralis_evaluation.companyyear import (
+    CompanyYearCorpusExecutor,
+    CorpusExecutionConfig,
+    _worker_principal_from_state,
+)
+from fyralis_evaluation.companyyear_bundle import CorpusExecutionJournal, iter_execution_events
 from scripts.migrate import apply_migrations
-from tests.app.test_companyyear_learning_lifecycle import (
+from tests.support.evaluation_companyyear_learning_lifecycle import (
     AutomaticLifecycleModel,
     _automatic_lifecycle_corpus,
 )
@@ -102,9 +107,7 @@ class RecordingLifecycleModel:
                     "error_message": str(error),
                     "failure_category": getattr(error, "failure_category", None),
                     "diagnostic_response": (
-                        getattr(error, "diagnostic_response_bytes", b"").decode(
-                            errors="replace"
-                        )
+                        getattr(error, "diagnostic_response_bytes", b"").decode(errors="replace")
                         if getattr(error, "diagnostic_response_bytes", None)
                         else None
                     ),
@@ -125,7 +128,7 @@ def _runtime_manifest() -> dict[str, object]:
     names = (
         "scripts/run_companyyear_learning_lifecycle_assay.py",
         "tests/app/test_companyyear_learning_lifecycle.py",
-        "src/fyralis/app/companyyear.py",
+        "fyralis_evaluation/companyyear.py",
         "src/fyralis/providers/codex_cli.py",
         "src/fyralis/semantic_loop/scientific_learning.py",
     )
@@ -157,12 +160,33 @@ def _execute(
         "execution_id": "automatic-companyyear-lifecycle-proof",
         "journal_path": journal_path,
     }
+
+    def checkpoint(state):
+        with connect() as connection:
+            owner = connection.execute(
+                "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                "AND object_kind='organization'",
+                (str(state.tenant_id),),
+            ).fetchone()
+        assert owner is not None
+        executor.run_learning_checkpoint(
+            state,
+            _worker_principal_from_state(state),
+            CorpusExecutionJournal(journal_path, state.execution_id),
+            fallback_owner_object_id=ObjectId(str(owner[0])),
+            through_ordinal=state.next_ordinal - 1,
+        )
+
+    first = executor.execute_runtime(root, corpus, company, (), max_records=3, **execution)
+    checkpoint(first)
     completed = executor.execute_runtime(root, corpus, company, (), **execution)
+    checkpoint(completed)
     requests_before_replay = (
         len(model.discovery_requests),
         len(model.hypothesis_requests),
     )
     replayed = executor.execute_runtime(root, corpus, company, (), **execution)
+    checkpoint(replayed)
     replay_zero_calls = requests_before_replay == (
         len(model.discovery_requests),
         len(model.hypothesis_requests),
@@ -392,11 +416,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     created_at = datetime.now(UTC)
     run_dir = ARTIFACT_ROOT / "runs" / created_at.strftime("%Y%m%dT%H%M%S%fZ")
     run_dir.mkdir(parents=True, exist_ok=False)
-    passed = bool(
-        failure is None
-        and summary is not None
-        and summary.get("passed") is True
-    )
+    passed = bool(failure is None and summary is not None and summary.get("passed") is True)
     receipt = {
         "schema_version": 1,
         "kind": "companyyear-learning-lifecycle-live-receipt",
@@ -420,9 +440,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         "passed": passed,
     }
     receipt_path = run_dir / "receipt.json"
-    receipt_path.write_text(
-        json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         json.dumps(
             {

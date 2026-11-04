@@ -13,12 +13,11 @@ from fyralis.evidence import EvidenceRouteEvent, SemanticRoute
 from fyralis.foundation import Clock, EvidenceId, PrincipalContext, RunId, SystemClock, TenantId
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop import (
-    RunMode,
-    SemanticDisposition,
     SemanticExecutionConfig,
     SemanticRunOutcome,
 )
 from fyralis.workflows.errors import AssimilationEventConflict, AssimilationJobConflict
+from fyralis.workflows.outcomes import status_for_outcome
 from fyralis.workflows.types import (
     AssimilationAttempt,
     AssimilationBatch,
@@ -178,6 +177,46 @@ class PostgresAssimilationBatches:
                     )
             return _load_batch(cursor, tenant_id, batch_id)
 
+    def continue_interrupted(self, tenant_id: TenantId, batch_id: str) -> None:
+        """Resume only an unfinished semantic session; archive its interrupted attempt.
+
+        A terminal semantic outcome is never reset, even if it is retryable. It
+        requires a new reviewed attempt instead of reusing the old frozen session.
+        """
+        with self._connect() as connection, connection.transaction():
+            row = connection.execute(
+                "SELECT b.status,a.outcome FROM workflow_assimilation.batches b "
+                "JOIN workflow_assimilation.batch_attempts a ON a.tenant_id=b.tenant_id "
+                "AND a.batch_id=b.batch_id AND a.attempt_number=b.current_attempt "
+                "WHERE b.tenant_id=%s AND b.batch_id=%s FOR UPDATE OF b,a",
+                (str(tenant_id), batch_id),
+            ).fetchone()
+            if row is None or row[0] != "retryable":
+                return
+            if row[1] is not None:
+                raise AssimilationJobConflict("terminal semantic attempt requires reassessment")
+            connection.execute(
+                "INSERT INTO workflow_assimilation.batch_interruptions "
+                "(tenant_id,batch_id,attempt_number,attempt_record) "
+                "SELECT a.tenant_id,a.batch_id,a.attempt_number,to_jsonb(a) "
+                "FROM workflow_assimilation.batch_attempts a "
+                "JOIN workflow_assimilation.batches b USING(tenant_id,batch_id) "
+                "WHERE b.tenant_id=%s AND b.batch_id=%s AND a.attempt_number=b.current_attempt",
+                (str(tenant_id), batch_id),
+            )
+            connection.execute(
+                "UPDATE workflow_assimilation.batch_attempts a SET status='running', "
+                "error_code=NULL,finished_at=NULL FROM workflow_assimilation.batches b "
+                "WHERE a.tenant_id=b.tenant_id AND a.batch_id=b.batch_id "
+                "AND a.attempt_number=b.current_attempt AND b.tenant_id=%s AND b.batch_id=%s",
+                (str(tenant_id), batch_id),
+            )
+            connection.execute(
+                "UPDATE workflow_assimilation.batches SET status='running',last_error_code=NULL "
+                "WHERE tenant_id=%s AND batch_id=%s",
+                (str(tenant_id), batch_id),
+            )
+
     def claim_tenant(
         self,
         tenant_id: TenantId,
@@ -275,7 +314,7 @@ class PostgresAssimilationBatches:
     def record_outcome(
         self, tenant_id: TenantId, batch_id: str, outcome: SemanticRunOutcome
     ) -> AssimilationBatch:
-        status = _status_for_outcome(outcome)
+        status = status_for_outcome(outcome)
         return self._settle(
             tenant_id,
             batch_id,
@@ -652,23 +691,3 @@ def _require_running(batch: AssimilationBatch, semantic_run_id: RunId) -> None:
         or batch.current_attempt.semantic_run_id != semantic_run_id
     ):
         raise AssimilationJobConflict("assimilation batch attempt is not the expected running run")
-
-
-def _status_for_outcome(outcome: SemanticRunOutcome) -> AssimilationStatus:
-    if outcome.mode != RunMode.ASSIMILATE:
-        raise AssimilationJobConflict("assimilation cannot record another Semantic mode")
-    if outcome.disposition == SemanticDisposition.FAILED_RETRYABLE:
-        return AssimilationStatus.RETRYABLE
-    if outcome.disposition in {
-        SemanticDisposition.COMPLETED_WITH_WRITES,
-        SemanticDisposition.COMPLETED_WITH_INVESTIGATIONS,
-        SemanticDisposition.COMPLETED_NO_CHANGE,
-        SemanticDisposition.ABSTAINED_NO_WRITE,
-    }:
-        return AssimilationStatus.COMPLETE
-    if outcome.disposition in {
-        SemanticDisposition.UNRESOLVED_NO_WRITE,
-        SemanticDisposition.FAILED_TERMINAL,
-    }:
-        return AssimilationStatus.FAILED
-    raise AssimilationJobConflict("assimilation received an impossible Semantic disposition")

@@ -8,7 +8,6 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from fyralis.evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
 from fyralis.evidence import (
     EvidenceCandidate,
     EvidenceKind,
@@ -36,6 +35,7 @@ from fyralis.semantic_loop import (
     RememberCall,
     TrustedAdmission,
 )
+from fyralis_evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
 from scripts.migrate import apply_migrations
 
 ROOT = Path(__file__).resolve().parents[1]

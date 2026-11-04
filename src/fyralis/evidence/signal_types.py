@@ -10,15 +10,13 @@ from typing import Annotated
 
 from pydantic import Field, model_validator
 
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, SourceInstanceId
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 _CATALOG_RESOURCE = "signal_types.md"
 _VERSION = re.compile(r"^Catalog-Version: `([a-z0-9][a-z0-9._-]*)`$")
 _HEADING = re.compile(r"^## `([a-z0-9][a-z0-9._-]*)`$")
-_EPISTEMIC_CEILING = re.compile(
-    r"^Epistemic-Ceiling: `(attributed_report|governing_fact)`$"
-)
+_EPISTEMIC_CEILING = re.compile(r"^Epistemic-Ceiling: `(attributed_report|governing_fact)`$")
 _KEY = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
 
@@ -33,13 +31,10 @@ class SignalTypeEpistemicCeiling(StrEnum):
     GOVERNING_FACT = "governing_fact"
 
 
-
 class SignalTypeDefinition(Contract):
     signal_type: NonEmpty
     description: Annotated[str, Field(min_length=1, max_length=1_000)]
-    epistemic_ceiling: SignalTypeEpistemicCeiling = (
-        SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
-    )
+    epistemic_ceiling: SignalTypeEpistemicCeiling = SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
 
     @model_validator(mode="after")
     def valid_key(self) -> SignalTypeDefinition:
@@ -59,6 +54,26 @@ class SignalTypeCatalog(Contract):
         if len(keys) != len(set(keys)):
             raise ValueError("signal-type catalog keys must be unique")
         return self
+
+
+_BUILTIN_SIGNAL_TYPES = {
+    "fyralis:human-company-demonstrations:v1": "human_demonstration.event.content",
+    "fyralis:human-feedback:v1": "human_feedback.event.content",
+    "fyralis:human-goal-declarations:v1": "human_goal_declaration.event.content",
+    "fyralis:human-goal-clarifications:v1": "human_goal_clarification.event.content",
+    "fyralis:human-capability-clarifications:v1": "human_capability_clarification.event.content",
+    "fyralis:human-capability-operations:v1": "human_capability_operation.event.content",
+}
+
+
+def resolve_native_signal_type(
+    source_instance_id: SourceInstanceId, attributes: tuple[tuple[str, str], ...]
+) -> str | None:
+    """Project built-in v1 canonical formats without changing immutable Evidence payloads."""
+    values = tuple(value for key, value in attributes if key == "native_signal_type")
+    if len(values) > 1:
+        raise ValueError("Evidence has duplicate native signal types")
+    return values[0] if values else _BUILTIN_SIGNAL_TYPES.get(str(source_instance_id))
 
 
 def native_signal_type_key(source_key: str, object_type: str, content_path: str) -> str:
@@ -98,7 +113,6 @@ def signal_type_epistemic_ceiling(signal_type: str) -> SignalTypeEpistemicCeilin
         raise SignalTypeCatalogError(f"unknown signal type {signal_type!r}") from None
 
 
-
 def signal_type_definitions(signal_types: Iterable[str]) -> tuple[SignalTypeDefinition, ...]:
     keys = tuple(sorted(set(signal_types)))
     by_key = {item.signal_type: item for item in signal_type_catalog().definitions}
@@ -120,7 +134,6 @@ def _parse_catalog(raw: bytes) -> SignalTypeCatalog:
     active_ceiling = SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
     active_ceiling_declared = False
 
-
     def finish_definition() -> None:
         nonlocal active_key, active_lines, active_ceiling, active_ceiling_declared
 
@@ -134,14 +147,12 @@ def _parse_catalog(raw: bytes) -> SignalTypeCatalog:
                 signal_type=active_key,
                 description=description,
                 epistemic_ceiling=active_ceiling,
-
             )
         )
         active_key = None
         active_lines = []
         active_ceiling = SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
         active_ceiling_declared = False
-
 
     for line in text.splitlines():
         if match := _VERSION.fullmatch(line):

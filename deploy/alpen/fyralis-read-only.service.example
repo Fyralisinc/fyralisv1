@@ -1,0 +1,25 @@
+# Initial single-operator, model-disabled host. Not the complete team pilot.
+[Unit]
+Description=Fyralis Alpen read-only host
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=fyralis
+Group=fyralis
+WorkingDirectory=/opt/fyralis/current
+Environment=PYTHONPATH=/opt/fyralis/current/src:/opt/fyralis/current
+EnvironmentFile=/etc/fyralis/alpen.env
+ExecStart=/opt/fyralis/current/.venv/bin/python scripts/serve_company_preview.py --database ${FYRALIS_DATABASE} --tenant ${FYRALIS_TENANT} --principal ${FYRALIS_PRINCIPAL} --company Alpen --static-root /opt/fyralis/current/web/dist --token-file /etc/fyralis/alpen-operator.token --port 8080 --origin https://alpen.fyralis.xyz
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/fyralis
+
+[Install]
+WantedBy=multi-user.target

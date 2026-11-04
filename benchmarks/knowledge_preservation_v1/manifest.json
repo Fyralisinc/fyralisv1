@@ -1,0 +1,117 @@
+{
+  "schema_version": 2,
+  "generator_version": "knowledge-preservation-v1",
+  "manifest_digest": "7a1d9fd95b8063b01831dd7fcca090e00c7005cc411844162c7a758e595071bf",
+  "runtime_namespace": "runtime",
+  "oracle_namespace": "oracle",
+  "native_profiles": {
+    "path": "runtime/native_profiles.jsonl.gz",
+    "record_count": 5,
+    "sha256": "289d69cb3900cf9583b95f59c055d356a558dd1680b07a94ac02532ae73d1b94",
+    "uncompressed_sha256": "0a68dc9ed9367e66788ed9790fa9afc143f1bf843d1e75df42f9c661638a9d88",
+    "compressed_bytes": 924
+  },
+  "source_channel_count": 5,
+  "companies": [
+    {
+      "company": {
+        "partition": "open",
+        "seed": 1,
+        "company_id": "knowledge-preservation-v1",
+        "company_name": "Northstar Knowledge"
+      },
+      "metrics": {
+        "company_id": "knowledge-preservation-v1",
+        "partition": "open",
+        "signal_count": 82,
+        "native_record_count": 82,
+        "native_profile_count": 5,
+        "source_channel_count": 5,
+        "entity_count": 13,
+        "narrative_arc_count": 1,
+        "semantic_event_count": 50,
+        "checkpoint_count": 4,
+        "question_count": 4,
+        "duplicate_count": 0,
+        "revision_count": 2,
+        "delayed_count": 0,
+        "restricted_count": 4,
+        "active_author_count": 1,
+        "cross_source_arc_count": 1,
+        "perspective_conflict_count": 0,
+        "extreme_delay_count": 1,
+        "access_compartment_count": 1,
+        "longest_arc_days": 21,
+        "time_span_days": 21,
+        "long_document_count": 1,
+        "notion_long_document_count": 0,
+        "google_docs_long_document_count": 0,
+        "minimum_long_document_characters": 13435,
+        "total_long_document_characters": 13435,
+        "role_counts": {
+          "story_primary": 48,
+          "routine": 32,
+          "revision": 2
+        },
+        "source_counts": {
+          "wiki": 58,
+          "monitoring": 24
+        },
+        "compartment_counts": {
+          "leadership": 4
+        },
+        "signal_digest": "c7864886c2588233e5d21cb06204d957dff6dedc40a28e08a422c1ee4718cd3b",
+        "native_record_digest": "635a8283ec6a0588bde9aa01680c328fdaefbc143c2ba1e9376a6c1471f0190a",
+        "oracle_digest": "f73f9e09cee6e302527bdefe6a558f9502f86ed19909e6bd66f449e4db9028fb",
+        "checkpoint_digest": "15ac6b6ec73411ef8af77bb06a5dcf493656e54116301c9adf68a3b7b96fd0dd"
+      },
+      "sources": {
+        "path": "runtime/sources.jsonl.gz",
+        "record_count": 5,
+        "sha256": "280ca82b4fcd2dd63aaf66ae447f160798e30060df273796d6f33b7e72abbf77",
+        "uncompressed_sha256": "6ef2579e1be585d8937a902aae3f2f62026ec5d972770eba668eb3425078d5b9",
+        "compressed_bytes": 409
+      },
+      "entities": {
+        "path": "runtime/entities.jsonl.gz",
+        "record_count": 13,
+        "sha256": "4901e3f60fb6b7849bbb8e9e3d86a58edea15f844014639b74e90ed269779160",
+        "uncompressed_sha256": "ee421d1d79dfa1953eea07dab83ce83d669788bd47c68bd6538a81f0e5c4ea91",
+        "compressed_bytes": 314
+      },
+      "native_records": {
+        "path": "runtime/native_records.jsonl.gz",
+        "record_count": 82,
+        "sha256": "9512ddc0d30c96842e6a5e67df9a66d8b6652b2b43308c4b9fc80742e0d0b827",
+        "uncompressed_sha256": "635a8283ec6a0588bde9aa01680c328fdaefbc143c2ba1e9376a6c1471f0190a",
+        "compressed_bytes": 18013
+      },
+      "signals": {
+        "path": "runtime/signals.jsonl.gz",
+        "record_count": 82,
+        "sha256": "559fef7532e5ff1838ca28e00ac24fcb759eb306ad995a3f21ed91e243e5fd07",
+        "uncompressed_sha256": "c7864886c2588233e5d21cb06204d957dff6dedc40a28e08a422c1ee4718cd3b",
+        "compressed_bytes": 6748
+      },
+      "oracle": {
+        "path": "oracle/expectations.jsonl.gz",
+        "record_count": 1,
+        "sha256": "71ac4aa30d5ad75f53777f0a4e6dcdcde1130505f467ca5fffc23b0aaea28e77",
+        "uncompressed_sha256": "f73f9e09cee6e302527bdefe6a558f9502f86ed19909e6bd66f449e4db9028fb",
+        "compressed_bytes": 4686
+      },
+      "checkpoints": {
+        "path": "oracle/questions.jsonl.gz",
+        "record_count": 4,
+        "sha256": "6a8a76b2ef2ccf0badbc784192a3092d01c62cee25ad1b33e1913b7ad5729155",
+        "uncompressed_sha256": "15ac6b6ec73411ef8af77bb06a5dcf493656e54116301c9adf68a3b7b96fd0dd",
+        "compressed_bytes": 418
+      }
+    }
+  ],
+  "total_signals": 82,
+  "total_native_records": 82,
+  "total_semantic_events": 50,
+  "total_questions": 4,
+  "corpus_digest": "7a1d9fd95b8063b01831dd7fcca090e00c7005cc411844162c7a758e595071bf"
+}

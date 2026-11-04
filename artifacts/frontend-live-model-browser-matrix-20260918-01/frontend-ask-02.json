@@ -1,0 +1,50 @@
+{
+  "request": {
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "question": "How did Engineering's forecast and Sales' customer promise change between September 16 and October 2?"
+  },
+  "response": {
+    "answer": "Between September 16 and October 2, Engineering moved Project Atlas\u2019s launch forecast five days earlier, from October 15 to October 10, after the repeat rollback drill passed checkpoint fencing. Sales moved the customer promise twelve days later, from September 30 to October 12 through renegotiation. These remained distinct from Rook Systems\u2019 declared September 30 launch goal, which the October 2 update did not revise. [Evidence ev_82df1b39ab0abe53459d49b224769492] [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0.",
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "replayed": false,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_05fa15ccc58d660ee46d741b"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          },
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_203fd6bcf33257166667400a"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "Between September 16 and October 2, Engineering moved Project Atlas\u2019s launch forecast five days earlier, from October 15 to October 10, after the repeat rollback drill passed checkpoint fencing. Sales moved the customer promise twelve days later, from September 30 to October 12 through renegotiation. These remained distinct from Rook Systems\u2019 declared September 30 launch goal, which the October 2 update did not revise."
+      }
+    ]
+  },
+  "status": 200
+}

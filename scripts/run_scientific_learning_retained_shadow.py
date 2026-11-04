@@ -90,7 +90,9 @@ def _runtime_manifest() -> dict[str, object]:
         "migrations/semantic_runs/023_scientific_learning_v10.sql",
         "migrations/semantic_runs/024_scientific_learning_v11.sql",
         "migrations/semantic_runs/025_investigation_question_capacity.sql",
-        "migrations/semantic_runs/026_inline_search_replay.sql",
+        "migrations/retrieval/003_state_discovery.sql",
+        "src/fyralis/semantic_loop/state_discovery.py",
+        "src/fyralis/providers/openai_embeddings.py",
     )
     return {
         "commit": _git("rev-parse", "HEAD"),

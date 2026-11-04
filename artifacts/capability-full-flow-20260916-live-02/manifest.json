@@ -1,0 +1,15 @@
+{
+  "boundary": "Synthetic sources in one frozen capture, processed in two stages.",
+  "database": "fyralis_capability_39f4d71fd67c",
+  "head": "b0f8a4520369604ab02393e547351a962a83788e",
+  "live": true,
+  "max_invocations": 24,
+  "preserved": true,
+  "reported_input_token_threshold": 200000,
+  "script_sha256": "ef3ba821ce285716b06f87d9f4a6dc059a2af293f13e1e324085910d81ece57d",
+  "timeout_seconds": 90,
+  "transport_config": [
+    "model_provider=\"fyralis_qualification\"",
+    "model_providers.fyralis_qualification={name=\"OpenAI\", wire_api=\"responses\", requires_openai_auth=true, supports_websockets=false, request_max_retries=0, stream_max_retries=0}"
+  ]
+}

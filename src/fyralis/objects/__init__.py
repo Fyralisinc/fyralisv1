@@ -7,6 +7,24 @@ from fyralis.objects.api import (
     ObjectResolver,
     ObjectWriter,
 )
+from fyralis.objects.discovery import (
+    IDENTITY_PROMPT,
+    IdentityAnchoringIssue,
+    IdentityCandidate,
+    IdentityContext,
+    IdentityMention,
+    IdentityModel,
+    IdentityModelOutput,
+    IdentityModelProposal,
+    IdentityOutput,
+    IdentityPriorBinding,
+    IdentityProposal,
+    IdentitySource,
+    IdentitySupport,
+    IdentityValidationError,
+    anchor_identity_output,
+    validate_identity_output,
+)
 from fyralis.objects.errors import (
     BindingConflict,
     EvidenceMentionMismatch,
@@ -18,6 +36,14 @@ from fyralis.objects.errors import (
     ObjectOutboxClaimConflict,
     ObjectRegistryError,
     ObjectSourceIdentityConflict,
+)
+from fyralis.objects.identity_review import IdentityReviewPopulation, IdentityReviewReader
+from fyralis.objects.identity_service import (
+    DirectoryIdentity,
+    IdentityCheckpoint,
+    IdentityResult,
+    IdentityService,
+    PreparedIdentity,
 )
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import ObjectFaultInjector, ObjectRegistry
@@ -32,6 +58,8 @@ from fyralis.objects.types import (
     BindEvidenceRequest,
     BindingDisposition,
     BindingMutationResult,
+    ContextualBindEvidenceRequest,
+    CorrectIdentityRequest,
     EvidenceObjectBinding,
     GroundingResult,
     Mention,
@@ -55,12 +83,16 @@ from fyralis.objects.types import (
 )
 
 __all__ = [
+    "IDENTITY_PROMPT",
     "AddAliasRequest",
     "AddSourceReferenceRequest",
     "BindEvidenceRequest",
     "BindingConflict",
     "BindingDisposition",
     "BindingMutationResult",
+    "ContextualBindEvidenceRequest",
+    "CorrectIdentityRequest",
+    "DirectoryIdentity",
     "EvidenceMentionMismatch",
     "EvidenceNotAccessible",
     "EvidenceObjectBinder",
@@ -68,6 +100,24 @@ __all__ = [
     "GroundingCandidate",
     "GroundingMatch",
     "GroundingResult",
+    "IdentityAnchoringIssue",
+    "IdentityCandidate",
+    "IdentityCheckpoint",
+    "IdentityContext",
+    "IdentityMention",
+    "IdentityModel",
+    "IdentityModelOutput",
+    "IdentityModelProposal",
+    "IdentityOutput",
+    "IdentityPriorBinding",
+    "IdentityProposal",
+    "IdentityResult",
+    "IdentityReviewPopulation",
+    "IdentityReviewReader",
+    "IdentityService",
+    "IdentitySource",
+    "IdentitySupport",
+    "IdentityValidationError",
     "Mention",
     "MergeMutationResult",
     "MergeObjectsRequest",
@@ -97,10 +147,22 @@ __all__ = [
     "ObjectSourceIdentityConflict",
     "ObjectSourceReference",
     "ObjectWriter",
+    "PreparedIdentity",
     "RegisterObjectRequest",
     "Resolution",
     "ResolutionKind",
     "SourceReferenceInput",
     "exact_grounding_matches",
+    "anchor_identity_output",
+    "is_grammatical_reference",
     "normalize_alias",
+    "source_spans",
+    "validate_identity_output",
 ]
+
+from fyralis.objects.discovery import (
+    source_spans,
+)
+from fyralis.objects.resolution import (
+    is_grammatical_reference,
+)

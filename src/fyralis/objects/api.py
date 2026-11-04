@@ -23,6 +23,10 @@ from fyralis.objects.types import (
 
 
 class ObjectReader(Protocol):
+    def visible_ids(
+        self, tenant_id: TenantId, object_ids: tuple[ObjectId, ...], principal: PrincipalContext
+    ) -> frozenset[ObjectId]: ...
+
     def get(
         self, tenant_id: TenantId, object_id: ObjectId, principal: PrincipalContext
     ) -> Object | None: ...
@@ -56,8 +60,15 @@ class ObjectResolver(Protocol):
 
 
 class ObjectGrounder(Protocol):
+    def object_registry_version(self, tenant_id: TenantId) -> int: ...
+
     def ground(
-        self, tenant_id: TenantId, meaning: str, candidate_handles: tuple[RunHandle, ...]
+        self,
+        tenant_id: TenantId,
+        meaning: str,
+        candidate_handles: tuple[RunHandle, ...],
+        *,
+        principal: PrincipalContext | None = None,
     ) -> GroundingResult: ...
 
 

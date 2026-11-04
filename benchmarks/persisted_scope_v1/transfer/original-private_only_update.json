@@ -1,0 +1,318 @@
+{
+  "request": {
+    "mode": "assimilate",
+    "phase": "investigation",
+    "capabilities": [
+      "object_state"
+    ],
+    "instructions": "Filled by frozen policy arm",
+    "context": {
+      "tenant_id": "scope-transfer-9",
+      "mode": "assimilation",
+      "snapshot": {
+        "scope_id": "scope-private_only_update",
+        "frozen_at": "2026-09-08T01:46:09.178297+05:45",
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 1,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "6668853165c4199641c87856021571827374ab7b2a35e58e79de2e1af51c510a",
+        "compiler_version": "deterministic-query-v3",
+        "program_version": "retrieval-algebra-v3",
+        "fusion_version": "integer-rrf-v4",
+        "candidate_backend": null,
+        "candidate_backend_omission": null
+      },
+      "trigger": {
+        "mode": "assimilation",
+        "evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_57803b82e7872814cf624442"
+          }
+        ],
+        "previous_evidence_handle": null,
+        "question": null,
+        "reconciliation_instruction": null
+      },
+      "resolved_objects": [
+        {
+          "handle": {
+            "kind": "object",
+            "token": "h_1a08760a2657c24c5e3ebf27"
+          },
+          "kind": "project",
+          "canonical_name": "Sable Notice",
+          "aliases": []
+        }
+      ],
+      "source_context": [
+        {
+          "handle": {
+            "kind": "source_instance",
+            "token": "h_620e6cb453ce7407c5b86824"
+          },
+          "source_type": "synthetic",
+          "semantic_role": "operational record",
+          "authority_notes": "authoritative for its own fields",
+          "freshness_notes": "frozen retrieval fixture",
+          "descriptor_version": 1
+        }
+      ],
+      "current_propositions": [],
+      "historical_predecessors": [],
+      "directly_affected_propositions": [],
+      "counterevidence_candidates": [
+        {
+          "kind": "evidence",
+          "token": "h_60151d75e25494e0e2b36a9c"
+        }
+      ],
+      "visible_evidence": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_60151d75e25494e0e2b36a9c"
+          },
+          "content": "As of June 2 the Sable Notice publication register contained no public release, and the customer had not been notified.",
+          "source_handle": {
+            "kind": "source_instance",
+            "token": "h_620e6cb453ce7407c5b86824"
+          },
+          "source_locator": "synthetic://approved-records/old/r1",
+          "signal_type": "architecture_decisions.adr.decision",
+          "recorded_at": "2026-09-08T01:46:09.139114+05:45",
+          "source_created_at": null,
+          "source_updated_at": null,
+          "author_locator": "synthetic:user",
+          "source_item_key": "old",
+          "revision_key": "r1",
+          "predecessor_revision_key": null,
+          "quality_flags": [],
+          "bound_object_handles": [
+            {
+              "kind": "object",
+              "token": "h_1a08760a2657c24c5e3ebf27"
+            }
+          ],
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": []
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_57803b82e7872814cf624442"
+          },
+          "content": "Sable Notice was sent privately to the customer on June 5. This delivery record does not establish public publication.",
+          "source_handle": {
+            "kind": "source_instance",
+            "token": "h_620e6cb453ce7407c5b86824"
+          },
+          "source_locator": "synthetic://approved-records/new/r1",
+          "signal_type": "architecture_decisions.adr.decision",
+          "recorded_at": "2026-09-08T01:46:09.158824+05:45",
+          "source_created_at": null,
+          "source_updated_at": null,
+          "author_locator": "synthetic:user",
+          "source_item_key": "new",
+          "revision_key": "r1",
+          "predecessor_revision_key": null,
+          "quality_flags": [],
+          "bound_object_handles": [
+            {
+              "kind": "object",
+              "token": "h_1a08760a2657c24c5e3ebf27"
+            }
+          ],
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": []
+        }
+      ],
+      "unsettled_reconciliation_coverage": {
+        "scope_id": null,
+        "pending_target_handles": [],
+        "complete": true,
+        "note": "No reconciliation scope applies to this retrieval."
+      },
+      "retrieval_coverage": {
+        "searched_sources": [
+          {
+            "kind": "source_instance",
+            "token": "h_620e6cb453ce7407c5b86824"
+          }
+        ],
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 1,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "6668853165c4199641c87856021571827374ab7b2a35e58e79de2e1af51c510a",
+        "omissions": [],
+        "truncated": false
+      },
+      "budget_report": {
+        "max_results": 10,
+        "max_characters": 20000,
+        "consumed_results": 1,
+        "consumed_characters": 409,
+        "omitted_results": 0,
+        "mandatory_closure_results": 0,
+        "lane_reports": [
+          {
+            "lane": "proposition",
+            "offered_results": 0,
+            "selected_results": 0,
+            "omitted_results": 0
+          },
+          {
+            "lane": "evidence",
+            "offered_results": 1,
+            "selected_results": 1,
+            "omitted_results": 0
+          }
+        ],
+        "truncated": false
+      },
+      "why_retrieved": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_60151d75e25494e0e2b36a9c"
+          },
+          "reasons": [
+            "lexical",
+            "source_local",
+            "recent_evidence",
+            "counterevidence_candidate"
+          ],
+          "score": 30000000000
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_57803b82e7872814cf624442"
+          },
+          "reasons": [
+            "trigger"
+          ],
+          "score": 200
+        }
+      ],
+      "evidence_candidates": []
+    },
+    "model_evidence_handles": [
+      {
+        "kind": "evidence",
+        "token": "h_57803b82e7872814cf624442"
+      },
+      {
+        "kind": "evidence",
+        "token": "h_60151d75e25494e0e2b36a9c"
+      }
+    ],
+    "signal_type_catalog_version": null,
+    "signal_types": [],
+    "prior_searches": [],
+    "search_results": [],
+    "mutable_proposition_handles": [],
+    "corroboration_proposition_handles": [],
+    "activated_investigations": [],
+    "question_uncertainties": [],
+    "allowed_tools": [
+      "update_object_state",
+      "abstain"
+    ],
+    "protocol_issues": [],
+    "repair_scope": null,
+    "object_dossiers": [],
+    "unresolved_evidence_handles": [],
+    "object_local_states": [
+      {
+        "object_handle": {
+          "kind": "object",
+          "token": "h_1a08760a2657c24c5e3ebf27"
+        },
+        "write_scope": "direct",
+        "entries": [
+          {
+            "entry": {
+              "token": "scope-9-0"
+            },
+            "presentation": "detailed",
+            "dimension": "Public report snapshot",
+            "lifecycle": "continuous",
+            "statement": "As of June 2, the Sable Notice publication register contained no public release.",
+            "entry_version_id": "scope-9-0-v1",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "effective_at": null,
+            "basis_quality_flags": [],
+            "support_evidence_count": 1,
+            "supporting_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_60151d75e25494e0e2b36a9c"
+              }
+            ],
+            "corroborating_evidence_handles": []
+          },
+          {
+            "entry": {
+              "token": "scope-9-1"
+            },
+            "presentation": "detailed",
+            "dimension": "Customer notification",
+            "lifecycle": "continuous",
+            "statement": "Sable Notice had not yet been sent to the customer.",
+            "entry_version_id": "scope-9-1-v1",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "effective_at": null,
+            "basis_quality_flags": [],
+            "support_evidence_count": 1,
+            "supporting_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_60151d75e25494e0e2b36a9c"
+              }
+            ],
+            "corroborating_evidence_handles": []
+          }
+        ],
+        "legacy_orientation": null,
+        "historical_states": []
+      }
+    ],
+    "object_state_target_handles": [
+      {
+        "kind": "object",
+        "token": "h_1a08760a2657c24c5e3ebf27"
+      }
+    ],
+    "required_state_review_entry_handles": [
+      {
+        "token": "scope-9-0"
+      },
+      {
+        "token": "scope-9-1"
+      }
+    ],
+    "max_questions_per_search": 4,
+    "remaining_search_rounds": 0
+  }
+}

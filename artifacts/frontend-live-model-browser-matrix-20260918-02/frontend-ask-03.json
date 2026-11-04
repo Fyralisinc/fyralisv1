@@ -1,0 +1,92 @@
+{
+  "request": {
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "question": "Has Atlas launched or received an exception, and did completed Legal approval authorize launch?"
+  },
+  "response": {
+    "answer": "As of October 2, 2026, Project Atlas had not launched, and no launch exception had been approved. Legal approval remained complete, but it did not itself authorize launch or waive the rollback-readiness requirement. [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nThe original CEO-approved evidence established a September 30 launch goal and explicitly separated that goal from Engineering\u2019s forecast, the customer promise, and actual launch authorization. The October 2 update said the goal had not been revised, so it remained the declared intent\u2014not evidence of execution progress. [Evidence ev_82df1b39ab0abe53459d49b224769492] [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nThe supported progress was that the repeat rollback drill completed on October 2 and checkpoint fencing passed. Engineering then forecast an October 10 launch, but a forecast is not a launch or authorization. [Evidence ev_e11dd68ac40b8631d1d7bf5ecb13a632]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0.",
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "replayed": false,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1159e786c0c530433fba3b1c"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "As of October 2, 2026, Project Atlas had not launched, and no launch exception had been approved. Legal approval remained complete, but it did not itself authorize launch or waive the rollback-readiness requirement."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_42aed2b24e8d526cd023bdfe"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          },
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1159e786c0c530433fba3b1c"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "The original CEO-approved evidence established a September 30 launch goal and explicitly separated that goal from Engineering\u2019s forecast, the customer promise, and actual launch authorization. The October 2 update said the goal had not been revised, so it remained the declared intent\u2014not evidence of execution progress."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_e11dd68ac40b8631d1d7bf5ecb13a632",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1159e786c0c530433fba3b1c"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/updates/atlas-october-2"
+          }
+        ],
+        "factual": true,
+        "text": "The supported progress was that the repeat rollback drill completed on October 2 and checkpoint fencing passed. Engineering then forecast an October 10 launch, but a forecast is not a launch or authorization."
+      }
+    ]
+  },
+  "status": 200
+}

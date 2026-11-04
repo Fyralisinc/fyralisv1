@@ -1,0 +1,74 @@
+..........FFFF.......................F.................................. [ 30%]
+.......F......F......................................................... [ 61%]
+........................................................................ [ 92%]
+....F.............                                                       [100%]
+=================================== FAILURES ===================================
+_ test_large_state_is_persisted_and_read_then_repair_is_actionable[False-False] _
+tests/semantic_loop/test_state_capacity_repair.py:185: in test_large_state_is_persisted_and_read_then_repair_is_actionable
+    assert not model.errors, model.errors
+E   AssertionError: ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E   assert not ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E    +  where ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")'] = <test_state_capacity_repair.test_large_state_is_persisted_and_read_then_repair_is_actionable.<locals>.Model object at 0x10953d130>.errors
+_ test_large_state_is_persisted_and_read_then_repair_is_actionable[False-True] _
+tests/semantic_loop/test_state_capacity_repair.py:185: in test_large_state_is_persisted_and_read_then_repair_is_actionable
+    assert not model.errors, model.errors
+E   AssertionError: ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E   assert not ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E    +  where ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")'] = <test_state_capacity_repair.test_large_state_is_persisted_and_read_then_repair_is_actionable.<locals>.Model object at 0x1094833b0>.errors
+_ test_large_state_is_persisted_and_read_then_repair_is_actionable[True-False] _
+tests/semantic_loop/test_state_capacity_repair.py:185: in test_large_state_is_persisted_and_read_then_repair_is_actionable
+    assert not model.errors, model.errors
+E   AssertionError: ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E   assert not ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E    +  where ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")'] = <test_state_capacity_repair.test_large_state_is_persisted_and_read_then_repair_is_actionable.<locals>.Model object at 0x1094833b0>.errors
+_ test_large_state_is_persisted_and_read_then_repair_is_actionable[True-True] __
+tests/semantic_loop/test_state_capacity_repair.py:185: in test_large_state_is_persisted_and_read_then_repair_is_actionable
+    assert not model.errors, model.errors
+E   AssertionError: ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E   assert not ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")']
+E    +  where ['AssertionError("assert \'call_1:invalid_object_state_update[\' in \'object_state_review_incomplete\'")'] = <test_state_capacity_repair.test_large_state_is_persisted_and_read_then_repair_is_actionable.<locals>.Model object at 0x1094833b0>.errors
+_ test_object_states_preserve_context_evolve_relationships_and_avoid_routine_churn _
+tests/semantic_loop/test_runtime_loop.py:1094: in test_object_states_preserve_context_evolve_relationships_and_avoid_routine_churn
+    assert routine_outcome.disposition == SemanticDisposition.COMPLETED_NO_CHANGE
+E   AssertionError: assert <SemanticDisp...ved_no_write'> == <SemanticDisp...ed_no_change'>
+E     
+E     - completed_no_change
+E     + unresolved_no_write
+____ test_runtime_supports_unchanged_state_without_creating_a_state_version ____
+tests/semantic_loop/test_runtime_loop.py:4425: in test_runtime_supports_unchanged_state_without_creating_a_state_version
+    assert second_outcome.object_state_receipt is not None
+E   AssertionError: assert None is not None
+E    +  where None = SemanticRunOutcome(tenant_id='tenant-a', semantic_run_id='runtime-support-second', mode=<RunMode.ASSIMILATE: 'assimila...overage=None, error_code='provider_call_failed', trigger_accounting=(), rejected_noncanonical_calls=(), replayed=False).object_state_receipt
+_ test_state_extension_repair_can_only_change_support_mode_or_reject[reject-completed_no_change-None] _
+tests/semantic_loop/test_runtime_loop.py:5384: in test_state_extension_repair_can_only_change_support_mode_or_reject
+    assert outcome.disposition == expected_disposition
+E   AssertionError: assert <SemanticDisp...led_terminal'> == <SemanticDisp...ed_no_change'>
+E     
+E     - completed_no_change
+E     + failed_terminal
+_______ test_real_ingestion_five_batches_then_learning_and_pending_tail ________
+tests/app/test_background_learning.py:213: in test_real_ingestion_five_batches_then_learning_and_pending_tail
+    corpus, company = _automatic_lifecycle_corpus(tmp_path, revise_sources=False)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/app/test_companyyear_learning_lifecycle.py:254: in _automatic_lifecycle_corpus
+    base = _corpus()
+           ^^^^^^^^^
+tests/evaluation/test_corpus_executor.py:93: in _corpus
+    (CORPUS_DIR / "manifest.json").read_text(encoding="utf-8")
+../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/phase9-long-horizon-v3/manifest.json'
+=========================== short test summary info ============================
+FAILED tests/semantic_loop/test_state_capacity_repair.py::test_large_state_is_persisted_and_read_then_repair_is_actionable[False-False]
+FAILED tests/semantic_loop/test_state_capacity_repair.py::test_large_state_is_persisted_and_read_then_repair_is_actionable[False-True]
+FAILED tests/semantic_loop/test_state_capacity_repair.py::test_large_state_is_persisted_and_read_then_repair_is_actionable[True-False]
+FAILED tests/semantic_loop/test_state_capacity_repair.py::test_large_state_is_persisted_and_read_then_repair_is_actionable[True-True]
+FAILED tests/semantic_loop/test_runtime_loop.py::test_object_states_preserve_context_evolve_relationships_and_avoid_routine_churn
+FAILED tests/semantic_loop/test_runtime_loop.py::test_runtime_supports_unchanged_state_without_creating_a_state_version
+FAILED tests/semantic_loop/test_runtime_loop.py::test_state_extension_repair_can_only_change_support_mode_or_reject[reject-completed_no_change-None]
+FAILED tests/app/test_background_learning.py::test_real_ingestion_five_batches_then_learning_and_pending_tail
+8 failed, 226 passed in 96.46s (0:01:36)

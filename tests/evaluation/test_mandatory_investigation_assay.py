@@ -77,7 +77,6 @@ def test_v2_accepts_valid_negative_state_without_opening() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic="production acceptance outcome",
                         lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                         statement="Atlas passed the required production test.",

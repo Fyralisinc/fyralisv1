@@ -1,0 +1,730 @@
+{
+  "signal_type_catalog_version": "signal-types-v6",
+  "signal_types": [
+    {
+      "signal_type": "issue_tracker.issue.fields.description",
+      "description": "The human-authored description of a Jira issue. It establishes what the issue description reports, not an unseen structured field transition or an automatic global Project status."
+    }
+  ],
+  "sources": [
+    {
+      "handle": {
+        "kind": "source_instance",
+        "token": "h_6846cb06187bc43102a02f6c"
+      },
+      "source_type": "jira",
+      "semantic_role": "company source",
+      "authority_notes": "Source-authored company material; preserve attribution and conditions.",
+      "freshness_notes": "Chronological availability"
+    }
+  ],
+  "evidence": [
+    {
+      "surface": "REL-17 / cursor after empty page",
+      "handle": {
+        "kind": "evidence",
+        "token": "h_9fe24cf6b17ead24c7194385"
+      },
+      "content": "Issue REL-17 — Cursor advances after empty page when has_more is true\nAssignee: Alex Morgan. Status: In Progress. Customer: Tidal Instruments.\nRepro attached from their notebook. Patch must preserve the empty-page case in the example. This is\nan SDK iterator issue, not a streaming engine data-loss report. Bea to review example wording.",
+      "source_handle": {
+        "kind": "source_instance",
+        "token": "h_6846cb06187bc43102a02f6c"
+      },
+      "signal_type": "issue_tracker.issue.fields.description",
+      "recorded_at": "2026-09-11T23:03:06.355110+05:45",
+      "source_created_at": "2026-07-02T16:05:00+05:45",
+      "source_updated_at": "2026-07-02T16:05:00+05:45",
+      "source_item_key": "J002",
+      "revision_key": "1",
+      "predecessor_revision_key": null,
+      "quality_flags": [],
+      "author_object_handle": {
+        "kind": "object",
+        "token": "h_f1aa30f395a692042771cf7d"
+      },
+      "bound_object_handles": [
+        {
+          "kind": "object",
+          "token": "h_ad3955b51eca7f855e60a9b8"
+        },
+        {
+          "kind": "object",
+          "token": "h_f1aa30f395a692042771cf7d"
+        },
+        {
+          "kind": "object",
+          "token": "h_913bf2cf8b4b9c23a6cdefb3"
+        },
+        {
+          "kind": "object",
+          "token": "h_1b00347a5438b119aff6db8c"
+        },
+        {
+          "kind": "object",
+          "token": "h_d090f3b11828fb307166decb"
+        }
+      ],
+      "references": [
+        {
+          "text": "Issue REL-17 — Cursor advances after empty page when has_more is true",
+          "start": 0,
+          "end": 69,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_ad3955b51eca7f855e60a9b8"
+            }
+          ]
+        },
+        {
+          "text": "Alex Morgan",
+          "start": 80,
+          "end": 91,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_f1aa30f395a692042771cf7d"
+            }
+          ]
+        },
+        {
+          "text": "Tidal Instruments",
+          "start": 124,
+          "end": 141,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_1b00347a5438b119aff6db8c"
+            }
+          ]
+        },
+        {
+          "text": "their",
+          "start": 163,
+          "end": 168,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_1b00347a5438b119aff6db8c"
+            }
+          ]
+        },
+        {
+          "text": "notebook",
+          "start": 169,
+          "end": 177,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "the example",
+          "start": 222,
+          "end": 233,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_913bf2cf8b4b9c23a6cdefb3"
+            }
+          ]
+        },
+        {
+          "text": "This",
+          "start": 235,
+          "end": 239,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_ad3955b51eca7f855e60a9b8"
+            }
+          ]
+        },
+        {
+          "text": "SDK iterator",
+          "start": 246,
+          "end": 258,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "streaming engine",
+          "start": 272,
+          "end": 288,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "Bea",
+          "start": 307,
+          "end": 310,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_d090f3b11828fb307166decb"
+            }
+          ]
+        },
+        {
+          "text": "example",
+          "start": 321,
+          "end": 328,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_913bf2cf8b4b9c23a6cdefb3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "trigger_evidence_handles": [
+    {
+      "kind": "evidence",
+      "token": "h_9fe24cf6b17ead24c7194385"
+    }
+  ],
+  "object_catalog": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_42d28d7fcfa88db01410df9d"
+      },
+      "kind": "person",
+      "canonical_name": "Mina Patel",
+      "aliases": [
+        "@mina",
+        "U03"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ad3955b51eca7f855e60a9b8"
+      },
+      "kind": "document",
+      "canonical_name": "REL-17 — Cursor advances after empty page when has_more is true",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_472ac41da5f6b19b8c8ab5ac"
+      },
+      "kind": "person",
+      "canonical_name": "Zoe Hart",
+      "aliases": [
+        "@zoe",
+        "U16"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d8877b4668eaa287fabfb623"
+      },
+      "kind": "person",
+      "canonical_name": "Noah Williams",
+      "aliases": [
+        "@noah",
+        "U21"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b77fea6d83d1d29ec28d8e41"
+      },
+      "kind": "system",
+      "canonical_name": "Anchor",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f1aa30f395a692042771cf7d"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Morgan",
+      "aliases": [
+        "@amorgan",
+        "U09"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d97e75af5819075a6b361d01"
+      },
+      "kind": "person",
+      "canonical_name": "Priya Nair",
+      "aliases": [
+        "@priya",
+        "U05"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_913bf2cf8b4b9c23a6cdefb3"
+      },
+      "kind": "document",
+      "canonical_name": "SDK empty-page documentation example",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_6234bc47c941730801e65407"
+      },
+      "kind": "document",
+      "canonical_name": "Harbor pilot note",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_924bf91b253699a9958c956b"
+      },
+      "kind": "person",
+      "canonical_name": "Hana Park",
+      "aliases": [
+        "@hana",
+        "U18"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_54299d61f3bbfcecdafe3593"
+      },
+      "kind": "project",
+      "canonical_name": "Harbor Juniper shadow pilot",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_de6026a1870748130f3ace9a"
+      },
+      "kind": "system",
+      "canonical_name": "Loom",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_55e8d52b60deed280bbddb30"
+      },
+      "kind": "person",
+      "canonical_name": "Sofia Laurent",
+      "aliases": [
+        "@sofia",
+        "U20"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_1544ad7e9e8bcf1237beb6e4"
+      },
+      "kind": "system",
+      "canonical_name": "Lens",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_2d8856f3a212451713a8a065"
+      },
+      "kind": "person",
+      "canonical_name": "Camille Dubois",
+      "aliases": [
+        "@camille",
+        "U25"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ef2eecb3d8ee7226647738fc"
+      },
+      "kind": "person",
+      "canonical_name": "Victor Allen",
+      "aliases": [
+        "@victor",
+        "U24"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_cc35fa7dfa726a1b14531df2"
+      },
+      "kind": "system",
+      "canonical_name": "Juniper operational dashboards",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f5760f265ccdb22f83bac1e1"
+      },
+      "kind": "system",
+      "canonical_name": "Harbor feed adapter",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_aeaf0f2f9c0d88008480b205"
+      },
+      "kind": "person",
+      "canonical_name": "Farah Qureshi",
+      "aliases": [
+        "@farah",
+        "U04"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d67fbe05025ab53f7ce756de"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Chen",
+      "aliases": [
+        "@achen",
+        "U08"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_e2e520e06fd8cc8dbe66e0ac"
+      },
+      "kind": "system",
+      "canonical_name": "Juniper customer feed",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_1b00347a5438b119aff6db8c"
+      },
+      "kind": "organization",
+      "canonical_name": "Tidal Instruments",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_dc489265ae6c390006e3d01f"
+      },
+      "kind": "person",
+      "canonical_name": "Ben Okafor",
+      "aliases": [
+        "@ben",
+        "U11"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_3fe7bc171234f353cceedec8"
+      },
+      "kind": "system",
+      "canonical_name": "Harbor console",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ec48cf9e6c2cc65a4be90ee7"
+      },
+      "kind": "organization",
+      "canonical_name": "Juniper Fleet",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d090f3b11828fb307166decb"
+      },
+      "kind": "person",
+      "canonical_name": "Bea Collins",
+      "aliases": [
+        "@bea",
+        "U22"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_c97879921ac14a0bb764ab2e"
+      },
+      "kind": "person",
+      "canonical_name": "Ilya Sokolov",
+      "aliases": [
+        "@ilya",
+        "U10"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_19db62069a5ba381d8a78171"
+      },
+      "kind": "person",
+      "canonical_name": "Morgan Bell",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_4dfe90867bd163729eb749a6"
+      },
+      "kind": "person",
+      "canonical_name": "Sara Kim",
+      "aliases": [
+        "@sara",
+        "U12"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_a7f2be542072a94c3ef5d033"
+      },
+      "kind": "person",
+      "canonical_name": "Jonah Reed",
+      "aliases": [
+        "@jonah",
+        "U02"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_eec05ec685276e3b21eac5e8"
+      },
+      "kind": "person",
+      "canonical_name": "Mei Tan",
+      "aliases": [
+        "@mei",
+        "U14"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_3dbb0e70a398a6c7bdbbdc82"
+      },
+      "kind": "person",
+      "canonical_name": "Leo Martins",
+      "aliases": [
+        "@leo",
+        "U17"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_292aef5a7e4a2ab19bb9b1bf"
+      },
+      "kind": "person",
+      "canonical_name": "Elena Markovic",
+      "aliases": [
+        "@elena",
+        "U01"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_0c637bee241e4d3fc74d28d5"
+      },
+      "kind": "person",
+      "canonical_name": "Tomas Silva",
+      "aliases": [
+        "@tomas",
+        "U15"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_7ff295fc966356a8a0ff52b8"
+      },
+      "kind": "person",
+      "canonical_name": "Oscar Diaz",
+      "aliases": [
+        "@oscar",
+        "U19"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_3417128634d48890fb81230d"
+      },
+      "kind": "document",
+      "canonical_name": "Harbor pilot runbook",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_74ffc0af0c0659cac6d0a5fd"
+      },
+      "kind": "person",
+      "canonical_name": "Evan Brooks",
+      "aliases": [
+        "@evan",
+        "U06"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_430bcd2de72ebc2ca9e0953f"
+      },
+      "kind": "person",
+      "canonical_name": "Nikhil Rao",
+      "aliases": [
+        "@nikhil",
+        "U13"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_13fbe971f59f04a7cfad14c8"
+      },
+      "kind": "person",
+      "canonical_name": "Luis Ortega",
+      "aliases": [
+        "@luis",
+        "U07"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_e51df87158f2cebf35801354"
+      },
+      "kind": "person",
+      "canonical_name": "Grace Liu",
+      "aliases": [
+        "@grace",
+        "U23"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_644df26aeaa2bf0ce6860374"
+      },
+      "kind": "organization",
+      "canonical_name": "Rook Systems",
+      "aliases": []
+    }
+  ],
+  "objects": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ad3955b51eca7f855e60a9b8"
+      },
+      "kind": "document",
+      "canonical_name": "REL-17 — Cursor advances after empty page when has_more is true",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f1aa30f395a692042771cf7d"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Morgan",
+      "aliases": [
+        "@amorgan",
+        "U09"
+      ],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_913bf2cf8b4b9c23a6cdefb3"
+      },
+      "kind": "document",
+      "canonical_name": "SDK empty-page documentation example",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_1b00347a5438b119aff6db8c"
+      },
+      "kind": "organization",
+      "canonical_name": "Tidal Instruments",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d090f3b11828fb307166decb"
+      },
+      "kind": "person",
+      "canonical_name": "Bea Collins",
+      "aliases": [
+        "@bea",
+        "U22"
+      ],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_644df26aeaa2bf0ce6860374"
+      },
+      "kind": "organization",
+      "canonical_name": "Rook Systems",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    }
+  ],
+  "company_timeline_cutoff": "2026-09-11T23:03:06.355110+05:45",
+  "company_state_fallback_handle": {
+    "kind": "object",
+    "token": "h_644df26aeaa2bf0ce6860374"
+  },
+  "stable_questions": [],
+  "activated_investigations": [],
+  "allowed_tools": [
+    "search_memory",
+    "update_object_state",
+    "open_investigation",
+    "no_change"
+  ],
+  "max_questions_per_search": 4,
+  "remaining_search_rounds": 1,
+  "protocol_issue_codes": []
+}

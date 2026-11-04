@@ -1,0 +1,119 @@
+{
+  "worker_status": "completed",
+  "qualifying_batch_count": 26,
+  "rewound_qualifying_batch_count": 20,
+  "observed_through_sequence": 198,
+  "fresh_visible_entries": 30,
+  "carryover_entries": 16,
+  "subject_candidates": 27,
+  "seed_outcomes": [
+    {
+      "disposition": "learned_belief",
+      "search_count": 0,
+      "published": true
+    },
+    {
+      "disposition": "no_candidate",
+      "search_count": 0,
+      "published": false
+    },
+    {
+      "disposition": "learned_belief",
+      "search_count": 0,
+      "published": true
+    },
+    {
+      "disposition": "learned_belief",
+      "search_count": 0,
+      "published": true
+    }
+  ],
+  "published_entries": 3,
+  "learning_search_count": 0,
+  "qa": {
+    "calls": 1,
+    "searches": 0,
+    "cited_evidence": 41,
+    "used_learned_entry": "olstev_10844af6b7ccc8229cea75bd24a12019",
+    "replay": {
+      "no_additional_calls": true,
+      "journals_unchanged": true,
+      "same_answer": true,
+      "replayed": true
+    }
+  },
+  "baseline_qa": {
+    "calls": 1,
+    "searches": 0,
+    "cited_evidence": 9,
+    "replay": {
+      "no_additional_calls": true,
+      "journals_unchanged": true,
+      "same_answer": true,
+      "replayed": true
+    }
+  },
+  "original_database_fingerprints_unchanged": true,
+  "observed_state_identity": {
+    "source": {
+      "count": 198,
+      "sha256": "a7b6e5066a41d1f6338cc9cf29137b63811913c4ff185600f46c54cbc0c5656d"
+    },
+    "candidate": {
+      "count": 198,
+      "sha256": "a7b6e5066a41d1f6338cc9cf29137b63811913c4ff185600f46c54cbc0c5656d"
+    },
+    "control": {
+      "count": 198,
+      "sha256": "a7b6e5066a41d1f6338cc9cf29137b63811913c4ff185600f46c54cbc0c5656d"
+    }
+  },
+  "physical_calls": 7,
+  "calls": [
+    {
+      "arm": "focused-learning-e2e-v1",
+      "call_id": "7f0ffed0-72dd-4406-aee1-af0616170779",
+      "seconds": 135.565
+    },
+    {
+      "arm": "focused-learning-e2e-v1",
+      "call_id": "06ccff04-7e8e-471a-b9fb-69a7eda5bf32",
+      "seconds": 65.888
+    },
+    {
+      "arm": "focused-learning-e2e-v1",
+      "call_id": "45a6ad16-1f38-497f-813b-f050df1a5c15",
+      "seconds": 65.672
+    },
+    {
+      "arm": "focused-learning-e2e-v1",
+      "call_id": "5a039262-8743-436f-a346-7c708cd3218d",
+      "seconds": 59.589
+    },
+    {
+      "arm": "focused-learning-e2e-v1",
+      "call_id": "2e125287-1536-4dcf-bdae-d27578effe7f",
+      "seconds": 78.891
+    },
+    {
+      "arm": "focused-learning-e2e-v1",
+      "call_id": "9c2896fa-60f4-46e8-82e7-6e0ae5edd460",
+      "seconds": 44.792
+    },
+    {
+      "arm": "baseline",
+      "call_id": "dbca9e83-e889-471b-aeff-b80b1095c4b3",
+      "seconds": 49.47
+    }
+  ],
+  "gates": {
+    "mixed_candidate_selection": "pass",
+    "real_learning_publication": "pass",
+    "learned_state_used_by_qa": "pass",
+    "replay": "pass",
+    "search_discovered_material_used": "not_exercised",
+    "all_selected_supported_conclusions_retained": "fail_owner_choice"
+  },
+  "merge": "withheld",
+  "quality_conclusion": "Bounded descriptive synthesis, not demonstrated deep causal insight. Baseline also answers correctly; candidate is more synthetic but loses date and role detail. No established quality gain."
+}

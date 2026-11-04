@@ -1,0 +1,8 @@
+{
+  "pytest_command": "PYTHONPATH=src:. uv run pytest tests/semantic_loop/test_capability_adversarial.py -q --tb=short",
+  "result": "5 passed",
+  "request_dry_run": "4 request contracts validated; no model calls",
+  "ruff_check": "passed on the two added Python files",
+  "ruff_format_check": "2 files already formatted",
+  "full_suite_run": false
+}

@@ -1,0 +1,62 @@
+{
+  "assessment": {
+    "claim_change": "new",
+    "comparison_unit": "A completed time-bounded project-role transition, assessed by whether ordinary delivery ownership was retained or explicitly restored when the assignment ended and whether the temporary assignee continued only in a narrower specialist role.",
+    "cases": [
+      {
+        "scope": "Anchor diagnosis-loan transition ending August 7: Priya Nair's bounded Loom/Anchor cancellation-boundary assignment ended while Evan Brooks remained Anchor delivery owner and Priya returned to technical review and context support.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_a76a70974287a0c542d2b77d43b4160f",
+            "quote": "Evan Brooks is Anchor delivery owner and owns delivery and acceptance coordination."
+          },
+          {
+            "entry_version_id": "olstev_a76a70974287a0c542d2b77d43b4160f",
+            "quote": "On August 7, Priya Nair reported that the temporary diagnosis loan was ending and that Priya Nair would return to systems design and review, remain available for context, and should not be assigned Evan Brooks's Anchor release tasks."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      },
+      {
+        "scope": "Harbor leave-coverage transition ending August 26: Luis Ortega's acting engineering ownership for Alex Chen's leave was explicitly handed back, after which Alex resumed ownership and Luis continued as a runtime contributor.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+            "quote": "Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave; Noah Williams remained product owner."
+          },
+          {
+            "entry_version_id": "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+            "quote": "On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership; Luis Ortega remained a runtime contributor, while Noah Williams's product role and Grace Liu's customer-coordination role remained unchanged."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      }
+    ],
+    "case_separation": "These are two distinct transitions with different projects, ordinary owners, temporary assignees, periods, and ending events: Priya Nair's Anchor diagnosis loan ending August 7 and Luis Ortega's Harbor leave coverage ending by explicit handback August 26. Luis participated in the Anchor investigation, so participant overlap limits independence, and both cases come from the same organizational setting; the result is therefore a bounded two-case description, not a frequency, causal, or company-wide claim. Each case tests both required elements: it would be contrary if ordinary delivery ownership were not retained or restored, or if the temporary assignee did not continue in a narrower specialist role.",
+    "contribution": "additional_understanding",
+    "contribution_explanation": "Observed State separately records each ownership transition. Comparing them adds the bounded relationship that both documented endings preserved or restored ordinary delivery accountability while retaining specialist participation; it does not infer a general policy or causal rule.",
+    "related_entry_version_ids": [
+      "olstev_a76a70974287a0c542d2b77d43b4160f",
+      "olstev_35d6a2a2018c529e5ab956d176fbc65e"
+    ],
+    "owner_object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+    "owner_reason": "The conclusion centers on Luis Ortega's Harbor handback and characterizes it through comparison with Priya Nair's Anchor transition. Luis is therefore the appropriate issued owner; neither project alone owns the cross-project comparison, and no company owner was issued."
+  },
+  "decision": "learned_belief",
+  "reason": "Two distinct completed role transitions support the bounded comparison, with no observed counterexample among those cases. The finding is descriptive only and does not establish a general organizational rule.",
+  "search_questions": [],
+  "grounding_trajectory_ids": [],
+  "falsification_trajectory_ids": [],
+  "counterexample_trajectory_ids": [],
+  "proposal": {
+    "text": "Luis Ortega's Harbor handback matched the documented Anchor diagnosis-loan transition in a bounded respect: in both completed time-bounded assignments, ordinary project delivery ownership was retained or explicitly restored while the temporary assignee continued in a narrower technical-contributor or reviewer role.",
+    "dimension": "How did Luis Ortega's completed Harbor ownership handback compare with the documented ending of Priya Nair's Anchor diagnosis loan?",
+    "resolution_test": null,
+    "target_entry_version_id": null,
+    "retire": false
+  }
+}

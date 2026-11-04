@@ -1,0 +1,64 @@
+{
+  "learning_run_id": "sparse-repetition",
+  "frontier_entries": [
+    {
+      "learning_sequence": 1,
+      "entry_id": "fixture-S001",
+      "entry_version_id": "fixture-v1-S001",
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "dimension": "Recorded observation S001",
+      "statement": "Review register: Project AAAAAA entered January final approval review on January 1 with rollback owner unassigned. Approval is still pending; duration is not yet known.",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ]
+    },
+    {
+      "learning_sequence": 21,
+      "entry_id": "fixture-S021",
+      "entry_version_id": "fixture-v1-S021",
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "dimension": "Recorded observation S021",
+      "statement": "Review outcome: Project AAAAAA January final approval duration was 3 days. Approval was granted. This is the January 1 review episode; no later episode has been measured.",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ]
+    },
+    {
+      "learning_sequence": 41,
+      "entry_id": "fixture-S041",
+      "entry_version_id": "fixture-v1-S041",
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "dimension": "Recorded observation S041",
+      "statement": "January review audit: Project AAAAAA had no rollback owner at entry and a measured approval duration of 3 days. This audit corroborates the same January episode, not a new independent review.",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ]
+    }
+  ],
+  "open_investigation_questions": [
+    "Does assigning a rollback owner at review entry shorten approval time compared with leaving the owner unassigned?"
+  ],
+  "resumable_investigations": [
+    {
+      "investigation_id": "fixture-open-comparison",
+      "status": "open",
+      "closure_reason": null,
+      "question": "Does assigning a rollback owner at review entry shorten approval time compared with leaving the owner unassigned?",
+      "resolution_need": "Independent completed assigned-owner and unassigned-owner reviews; repeated reports of the same review do not supply a comparison.",
+      "working_state": null,
+      "next_needed": null,
+      "focus_object_ids": [
+        "project-aaaaaa"
+      ],
+      "target_entry_version_id": null
+    }
+  ],
+  "active_synthesized_entries": [],
+  "required_challenges": []
+}

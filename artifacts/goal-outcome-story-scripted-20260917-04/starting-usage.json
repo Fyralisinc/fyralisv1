@@ -1,0 +1,12 @@
+{
+  "cached_input_tokens": null,
+  "input_tokens": null,
+  "mcp_response_bytes": 0,
+  "output_bytes": 0,
+  "output_tokens": null,
+  "physical_calls": 0,
+  "prompt_bytes": 0,
+  "reasoning_output_tokens": null,
+  "reported_turns": 0,
+  "response_schema_bytes": 0
+}

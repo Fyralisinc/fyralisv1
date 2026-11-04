@@ -1,0 +1,891 @@
+{
+  "question": "Across Mei Tan\u2019s Lens/Harbor capture work, Loom\u2019s JF-9 replay, and Quarry\u2019s QRY-32 delivery, explicit capture provenance is associated with conclusions being bounded to the tested input and scope: source gaps are separated from processing lag, workload skew is not treated as an established latency cause, and a passing acceptance run is not generalized beyond the idle-buffer release.",
+  "focus_object_ids": [
+    "obj_3a664cac897ef28180c1a23c563204fb",
+    "obj_4276928746a977687908820540cadb3b",
+    "obj_a63b7499a21c0afca0c7046da77d35f9",
+    "obj_a928b01b1d5f6d25169de3887b55d3c0",
+    "obj_e4100e3f192bcbc39d160ef2bc99917d",
+    "obj_f343a632dd669456ef00430f7aa0a9b7"
+  ],
+  "result": {
+    "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+    "selection_truncated": true,
+    "targets": [
+      {
+        "object_id": "obj_4276928746a977687908820540cadb3b",
+        "object_version": 978,
+        "object_kind": "project",
+        "canonical_name": "Quarry",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_4276928746a977687908820540cadb3b",
+          "object_version": 978,
+          "state_version": 10,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Mei Tan accepted responsibility for Quarry's bounded QRY-32 idle-readback-buffer implementation, while Evan Brooks remained the design and storage-change reviewer; Mei Tan explicitly said the assignment did not cover Quarry's full cold-tier roadmap. On July 28, Mei Tan and Nikhil Rao reported that the first requested acceptance run passed with the capture and tier pinned and Nikhil Rao already agreed as receiver. The issue moved from Review to Done with Mei Tan still assigned, and Evan Brooks had reviewed the storage design. By August 24, Evan Brooks reported that QRY-32 had shipped and remained shipped; the completed scope remained the idle-buffer release rather than all Quarry performance work.\nAttributed report: Evan Brooks reported that Quarry's QRY-38 bounded cold-tier quota trial was ready with the capture, tier, client version, reset behavior, and Nikhil Rao as an agreed receiving reviewer before handoff. The Jira issue entered Review with Evan Brooks assigned, and Nikhil Rao reported that retaining the quota was part of the trial's evaluation scope because removing it would answer a different question. On August 17, Nikhil Rao reported that QRY-38 failed after 19 minutes because the object-store quota was exhausted even though the input manifest and receiver were present. The issue moved from Review to Blocked with Evan Brooks still assigned. Evan Brooks called for a bounded retry budget rather than a new manifest. On August 24, Evan Brooks reported that the retry estimate was taking longer because billing rounds requests differently from Evan Brooks's local counter and that the cap must be expressed in the same units before Mina Patel can approve the trial; approval remained pending.",
+          "supporting_evidence_ids": [
+            "ev_984c77af5d2d4054f0b9d363a139d28c"
+          ],
+          "active_entry_version_ids": [
+            "olstev_0c933236c73250357120a2f32e631078",
+            "olstev_70a76774f29313c15b60250ba6669818",
+            "olstev_8d29ca423ee9311b33eb0579987f92b0",
+            "olstev_cd2869c3cf953dd829b3dcb8e8f28b86"
+          ],
+          "active_entry_set_digest": "42860e0087b528e00836fa7c6bbe016e46a7e0513ed5b52d63c7342beecb9954",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_345e4aa2507a15ac3a60259a48c3c448"
+              },
+              "entry_id": "olste_345e4aa2507a15ac3a60259a48c3c448",
+              "entry_version": 3,
+              "entry_version_id": "olstev_70a76774f29313c15b60250ba6669818",
+              "dimension": "Who owns and reviews Quarry's QRY-32 idle-buffer work?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Mei Tan accepted responsibility for Quarry's bounded QRY-32 idle-readback-buffer implementation, while Evan Brooks remained the design and storage-change reviewer; Mei Tan explicitly said the assignment did not cover Quarry's full cold-tier roadmap. On July 28, Mei Tan and Nikhil Rao reported that the first requested acceptance run passed with the capture and tier pinned and Nikhil Rao already agreed as receiver. The issue moved from Review to Done with Mei Tan still assigned, and Evan Brooks had reviewed the storage design. By August 24, Evan Brooks reported that QRY-32 had shipped and remained shipped; the completed scope remained the idle-buffer release rather than all Quarry performance work.",
+              "basis_evidence_ids": [
+                "ev_984c77af5d2d4054f0b9d363a139d28c"
+              ],
+              "grounded_object_ids": [
+                "obj_4276928746a977687908820540cadb3b",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+                "obj_f343a632dd669456ef00430f7aa0a9b7"
+              ],
+              "support_evidence_ids": [
+                "ev_1d8512379c4aae9504e992a873998414",
+                "ev_50ca35ecd69dc3d7cce5caeabc514bf6",
+                "ev_6a3785f842118927b152668e254c502b",
+                "ev_764877607f5606a7b66ffda1f2dcf72a",
+                "ev_8c3f6decf8ab207d11d477a76a230a58",
+                "ev_984c77af5d2d4054f0b9d363a139d28c",
+                "ev_f03c72a56e89da28f182394881ab2784"
+              ],
+              "support_grounded_object_ids": [
+                "obj_4276928746a977687908820540cadb3b",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+                "obj_f343a632dd669456ef00430f7aa0a9b7"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_75f2e8f65ebbfd2abfa7d0a684eca7f7",
+              "entry_version_digest": "42c62ad1a5597514e63ace742ff6d9d78b314fc2fdaebe8b8fa10d48d4b9d914",
+              "created_at": "2026-08-24T21:50:00+05:45",
+              "effective_at": "2026-08-24T21:50:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_08df8157a029b82816faea1a53719737"
+              },
+              "entry_id": "olste_08df8157a029b82816faea1a53719737",
+              "entry_version": 3,
+              "entry_version_id": "olstev_cd2869c3cf953dd829b3dcb8e8f28b86",
+              "dimension": "What is the status and evaluation scope of Quarry's QRY-38 cold-tier quota trial?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Evan Brooks reported that Quarry's QRY-38 bounded cold-tier quota trial was ready with the capture, tier, client version, reset behavior, and Nikhil Rao as an agreed receiving reviewer before handoff. The Jira issue entered Review with Evan Brooks assigned, and Nikhil Rao reported that retaining the quota was part of the trial's evaluation scope because removing it would answer a different question. On August 17, Nikhil Rao reported that QRY-38 failed after 19 minutes because the object-store quota was exhausted even though the input manifest and receiver were present. The issue moved from Review to Blocked with Evan Brooks still assigned. Evan Brooks called for a bounded retry budget rather than a new manifest. On August 24, Evan Brooks reported that the retry estimate was taking longer because billing rounds requests differently from Evan Brooks's local counter and that the cap must be expressed in the same units before Mina Patel can approve the trial; approval remained pending.",
+              "basis_evidence_ids": [
+                "ev_984c77af5d2d4054f0b9d363a139d28c"
+              ],
+              "grounded_object_ids": [
+                "obj_4276928746a977687908820540cadb3b",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_d612828aac70aa0b02de523bb5527955",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1"
+              ],
+              "support_evidence_ids": [
+                "ev_34ac622e946f94583a2846ce6cd26045",
+                "ev_4a42cc51f5daf870dc64b2468aeed462",
+                "ev_6f639cc4c24bcac71d4b00185c315b9c",
+                "ev_984c77af5d2d4054f0b9d363a139d28c",
+                "ev_a64c55634dd558aa26bb46fe2e52761d",
+                "ev_b5b42cc2d7885fcfedec028a05495c95",
+                "ev_d784ec8c50c7b8c0a93f3afbaa28dab7"
+              ],
+              "support_grounded_object_ids": [
+                "obj_4276928746a977687908820540cadb3b",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_d612828aac70aa0b02de523bb5527955",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_b54a4b505df9220fe7104bfa374e36bb",
+              "entry_version_digest": "6a762b3d067c0cd4b5e276896e6969d32a1334c0c132bbb4c80077fa0339bb02",
+              "created_at": "2026-08-24T21:50:00+05:45",
+              "effective_at": "2026-08-24T21:50:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "9e79fbf654fafacea8f1223365c5a7e9c973756b077a4aee56bad561ccdb337d",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_22b879f5093b07fda31cac57c7117de2",
+              "ev_736443d4a697f7a8cb2af102051dc8a4",
+              "ev_ad73e0fa1e9467d42e36b40a59f0c05e",
+              "ev_aecc0ee1ece3e79bde8a259ff9fd3e9e",
+              "ev_984c77af5d2d4054f0b9d363a139d28c"
+            ],
+            "trigger_evidence_ids": [
+              "ev_22b879f5093b07fda31cac57c7117de2",
+              "ev_736443d4a697f7a8cb2af102051dc8a4",
+              "ev_ad73e0fa1e9467d42e36b40a59f0c05e",
+              "ev_aecc0ee1ece3e79bde8a259ff9fd3e9e",
+              "ev_984c77af5d2d4054f0b9d363a139d28c"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [],
+            "visible_propositions": [],
+            "investigation_context_digest": "6cccc494f19e5dc04735a2952a82ca7bd2f962330d4f19b02cfdb58cc8b303bf",
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 5,
+                "effect_digest": "e0e60c32ac58718e024ee111531604534c44b6243f25227aac8c6c0a38387a52"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 6,
+                "effect_digest": "2435896255383c10abcdef8f53563d75fe873c8175933957050d8f6912875321"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 7,
+                "effect_digest": "fbc5db8587acdf68028fb480fafced72641e1aefe842a23497277c7511fb8add"
+              },
+              {
+                "object_id": "obj_4276928746a977687908820540cadb3b",
+                "state_version": 5,
+                "effect_digest": "5d9661807021ce7beecb47c53a5d76516a14de777762e88d41e6f271d9842d73"
+              },
+              {
+                "object_id": "obj_4276928746a977687908820540cadb3b",
+                "state_version": 6,
+                "effect_digest": "205cf77e7600c9758b6e3b081ba2115722361c78dcc516a257631a98c764947b"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "636c5eb0f4c20461fe5933a9840979634fad50a125276b76e152756a3e3effee",
+          "effect_digest": "7ecc75f401e62f04d76348c1d752d79650f6acd7ea0a0b8d9cd233cbde54ca50",
+          "created_at": "2026-08-24T21:50:00+05:45"
+        }
+      },
+      {
+        "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "object_version": 919,
+        "object_kind": "project",
+        "canonical_name": "Loom",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+          "object_version": 919,
+          "state_version": 9,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Loom's JF-9 Juniper Fleet skew replay used a realistic capture with 92% traffic for one facility key. Nikhil Rao reported p99 latency of 310 ms with fixed scheduling and 740 ms with adaptive scheduling on the same capture and timer; both exceeded Harbor's original 250-ms planning target, and the run was not a production measurement. The stale callback surviving cancellation explains the reproduced Anchor duplicate-replay case, and its fence patch was merged, but Priya Nair and Luis Ortega explicitly reported that this does not establish why every high-tail Loom run is slow. Nikhil Rao's aligned observations also did not isolate switching as the whole cause. On August 12, Ben Okafor reported that hysteresis reduced switches on balanced replay but JF-9 remained worse than fixed scheduling and that no Loom enablement was requested for Juniper Fleet. On August 19, Farah Qureshi characterized Ben Okafor's latest plot as useful evidence for continuing research rather than an enablement decision, reiterated that fixed scheduling remained selected for Juniper Fleet, and said the customer-tail behavior still needed to be understood. The realistic-skew tail mechanism and the relationship between migration timing, switching cost, and p99 latency therefore remain unresolved.\nAttributed report: Farah Qureshi paused the Experiment 12 speedup claim while Sara Kim corrected the measurement but explicitly did not cancel Loom; Farah Qureshi said Ben Okafor would continue the hysteresis experiment and Luis Ortega should keep the fixed baseline runnable alongside it. Ben Okafor's revised Experiment 12: adaptive operator choice log says Loom experimentation should continue with customer-skew testing, switches during epoch changes, and a fixed-scheduling baseline using the same capture manifest. Farah Qureshi's switching-policy review further directs the comparison to keep switching count, state-transfer time, and tail latency together and permits the next experiment to end with a negative result.",
+          "supporting_evidence_ids": [
+            "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+            "ev_8e4029cac008d257d5e9191528cbfab3"
+          ],
+          "active_entry_version_ids": [
+            "olstev_33e4f11d8e1149c571370c31de32a011",
+            "olstev_47d798d6c0ec2e05c8e344e8a7921bf0",
+            "olstev_d5bb8110abe82ed9d0e253cf4a438416"
+          ],
+          "active_entry_set_digest": "7db51bbe3d6d728359088e268597a8c58b99c9906a55b8558c78cce8462962df",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_b58e399d2ae937102e8605edb085b454"
+              },
+              "entry_id": "olste_b58e399d2ae937102e8605edb085b454",
+              "entry_version": 6,
+              "entry_version_id": "olstev_47d798d6c0ec2e05c8e344e8a7921bf0",
+              "dimension": "What did Loom's JF-9 Juniper Fleet skew replay report, and what remains unresolved?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Loom's JF-9 Juniper Fleet skew replay used a realistic capture with 92% traffic for one facility key. Nikhil Rao reported p99 latency of 310 ms with fixed scheduling and 740 ms with adaptive scheduling on the same capture and timer; both exceeded Harbor's original 250-ms planning target, and the run was not a production measurement. The stale callback surviving cancellation explains the reproduced Anchor duplicate-replay case, and its fence patch was merged, but Priya Nair and Luis Ortega explicitly reported that this does not establish why every high-tail Loom run is slow. Nikhil Rao's aligned observations also did not isolate switching as the whole cause. On August 12, Ben Okafor reported that hysteresis reduced switches on balanced replay but JF-9 remained worse than fixed scheduling and that no Loom enablement was requested for Juniper Fleet. On August 19, Farah Qureshi characterized Ben Okafor's latest plot as useful evidence for continuing research rather than an enablement decision, reiterated that fixed scheduling remained selected for Juniper Fleet, and said the customer-tail behavior still needed to be understood. The realistic-skew tail mechanism and the relationship between migration timing, switching cost, and p99 latency therefore remain unresolved.",
+              "basis_evidence_ids": [
+                "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+                "ev_8e4029cac008d257d5e9191528cbfab3"
+              ],
+              "grounded_object_ids": [
+                "obj_27dace57f021bd681fa7d8fd35199f95",
+                "obj_83c8632d2f2a75c1336a05204ede8c8f",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e",
+                "obj_f0a86944693e1f5f62bbf474f80210bd"
+              ],
+              "support_evidence_ids": [
+                "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+                "ev_2b6ce8e2d8047174a4e8b1cad2415bb5",
+                "ev_4bc5cf66aed498d4b16f559e35ab2405",
+                "ev_572a93752a1491f5eccb287656c6a7e5",
+                "ev_5f96b68ad56e03e81c3fc96437bbb95c",
+                "ev_832cda30958ed47c1f19b68a0729afa7",
+                "ev_8d1762a19fa5d5de4f8fc2f7a99fdd99",
+                "ev_8e4029cac008d257d5e9191528cbfab3",
+                "ev_98d348931abf5f97ccd1f756d60eae12",
+                "ev_a1d71d028496c795cbbdcdc3a4b6ce32",
+                "ev_a64c55634dd558aa26bb46fe2e52761d",
+                "ev_b4216c6413dced4b8655a0ce8267ae8d",
+                "ev_c01a76592dd1a0ca302c54015d3031af",
+                "ev_e488dc5cd967a2fc3347c5c062402a4e",
+                "ev_e88626c1fe760d3c20ac0b73441b9b5c",
+                "ev_fc2e78103ffca58aa2029a4176c932a4"
+              ],
+              "support_grounded_object_ids": [
+                "obj_101c0c0a4cd4423468fcd745f0d2a9f6",
+                "obj_27dace57f021bd681fa7d8fd35199f95",
+                "obj_83c8632d2f2a75c1336a05204ede8c8f",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e",
+                "obj_f0a86944693e1f5f62bbf474f80210bd",
+                "obj_f343a632dd669456ef00430f7aa0a9b7"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_05f08554da6d4fd35808c93e4569bce0",
+              "entry_version_digest": "12aea1b3babc4605fc8fda618b9b18771a26a54fd29ccc41b51bf1decbe5a413",
+              "created_at": "2026-08-19T20:55:00+05:45",
+              "effective_at": "2026-08-19T20:55:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_943ecd5b6ee4c6d1095c33bb9373665a"
+              },
+              "entry_id": "olste_943ecd5b6ee4c6d1095c33bb9373665a",
+              "entry_version": 3,
+              "entry_version_id": "olstev_33e4f11d8e1149c571370c31de32a011",
+              "dimension": "What Loom work continues after the Experiment 12 speedup claim was paused?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Farah Qureshi paused the Experiment 12 speedup claim while Sara Kim corrected the measurement but explicitly did not cancel Loom; Farah Qureshi said Ben Okafor would continue the hysteresis experiment and Luis Ortega should keep the fixed baseline runnable alongside it. Ben Okafor's revised Experiment 12: adaptive operator choice log says Loom experimentation should continue with customer-skew testing, switches during epoch changes, and a fixed-scheduling baseline using the same capture manifest. Farah Qureshi's switching-policy review further directs the comparison to keep switching count, state-transfer time, and tail latency together and permits the next experiment to end with a negative result.",
+              "basis_evidence_ids": [
+                "ev_4bb4373fffa9360bc3fd49fe25bc70aa",
+                "ev_50d9a8c90d1e48e732231830143b6ada",
+                "ev_e2cfbbb3cdf7d2b632d647a965cfc0e6",
+                "ev_8d1762a19fa5d5de4f8fc2f7a99fdd99"
+              ],
+              "grounded_object_ids": [
+                "obj_27dace57f021bd681fa7d8fd35199f95",
+                "obj_29faf6765d5e317940a97c522673610f",
+                "obj_74b20ef1099796d18aec1e03f9c96627",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_f0a86944693e1f5f62bbf474f80210bd"
+              ],
+              "support_evidence_ids": [
+                "ev_4bb4373fffa9360bc3fd49fe25bc70aa",
+                "ev_50d9a8c90d1e48e732231830143b6ada",
+                "ev_8d1762a19fa5d5de4f8fc2f7a99fdd99",
+                "ev_e2cfbbb3cdf7d2b632d647a965cfc0e6"
+              ],
+              "support_grounded_object_ids": [
+                "obj_27dace57f021bd681fa7d8fd35199f95",
+                "obj_29faf6765d5e317940a97c522673610f",
+                "obj_74b20ef1099796d18aec1e03f9c96627",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_f0a86944693e1f5f62bbf474f80210bd"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_45ad3d2effcc5d61230c361dce525d6c",
+              "entry_version_digest": "5d7c852f5d947661a783a1032485608da578ae44f44a8bc1fe0379aabeabb835",
+              "created_at": "2026-07-15T22:55:00+05:45",
+              "effective_at": "2026-07-15T22:15:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "981b62cf99617623c7dfaaf679f1c59f5dc4c5a3492fa3003209fe3592af86b2",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+              "ev_549018d32f0dff0a283b48a26d02d18d",
+              "ev_d8480ff29f2156c5d4e6a07a49890a04",
+              "ev_44cc7f7d12ce255bab3fcb165f2bcbf4",
+              "ev_8e4029cac008d257d5e9191528cbfab3",
+              "ev_901d7c940a8fe04cd91f3b2c7026c4c4",
+              "ev_76dc9fbbb9ac45467192e07f99e4e96b"
+            ],
+            "trigger_evidence_ids": [
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+              "ev_549018d32f0dff0a283b48a26d02d18d",
+              "ev_d8480ff29f2156c5d4e6a07a49890a04",
+              "ev_44cc7f7d12ce255bab3fcb165f2bcbf4",
+              "ev_8e4029cac008d257d5e9191528cbfab3"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [
+              "ev_901d7c940a8fe04cd91f3b2c7026c4c4",
+              "ev_76dc9fbbb9ac45467192e07f99e4e96b"
+            ],
+            "visible_propositions": [],
+            "investigation_context_digest": "dcc11fddc76df814f6f03ac8396b5dc9abfb2402affe2dfb72e28a12dc29f0c5",
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "state_version": 4,
+                "effect_digest": "b4403d139a2a974b501adb922b4b23449de4f97812c04b1a51de38026e1a6b4b"
+              },
+              {
+                "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "state_version": 5,
+                "effect_digest": "c9c3a9ef4644566dc310aacce143c0356a6c41399915374c3e25ced364c9f394"
+              },
+              {
+                "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "state_version": 6,
+                "effect_digest": "c5ce7d4693f20415d786f9976d5ec4f983a4ff1e77826b6aa487ce53598b00e3"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "3f15f7eb51c9a905d56ea7348d7ea611d203052c3d56cb0fd1456b7f2d198e90",
+          "effect_digest": "1f82a4821d17d0e509fdc6e3cced8aafa8e19914da32173b1ea1c39d46b4f220",
+          "created_at": "2026-08-19T20:55:00+05:45"
+        }
+      },
+      {
+        "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "object_version": 1076,
+        "object_kind": "project",
+        "canonical_name": "Harbor",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "object_version": 1076,
+          "state_version": 24,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Harbor's JF-9 query remained above the original 250-ms target with Loom disabled, so the revised scope proposed keeping JF-9 visible but outside the latency gate rather than silently removing it. The first requested fixed-scheduling acceptance run on pinned manifest jf-20260731-b passed for the agreed non-JF-9 set with p99 latency of 228 ms and freshness of 1.4 seconds. Morgan Bell subsequently accepted the written exclusion and limited scope\u2014single-region, fixed-scheduling, read-only shadow\u2014and agreed that the mirror could be enabled; the feed was enabled at 11:12 UTC on August 7.\nAttributed report: The Harbor working agreement, Alex Chen, the HBR-12 issue, and the July allocation report that Noah Williams owns Harbor product scope, scope questions, and acceptance wording.",
+          "supporting_evidence_ids": [
+            "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+            "ev_3cc9054d8ffbfbc173bd1e70a597f4c9",
+            "ev_a6b9f69451810a119e32fd0e6f7fdc6c",
+            "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+            "ev_17cfbd302ebc6e45c4b714116ae5658b"
+          ],
+          "active_entry_version_ids": [
+            "olstev_23c928f26df0b7b8d2690794e1aa162c",
+            "olstev_30535c4dbf92478aba97e22f3d003634",
+            "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+            "olstev_40b929098eab18e16081b0d78209ee5c",
+            "olstev_48e6a99772f1fcf346df928b3b87954e",
+            "olstev_63b2b09571169649ac79af5f581c857f",
+            "olstev_89c081aa6d1770f2801b2d69eb8f134c",
+            "olstev_8ab428d808d26d40dc7953db5c9c2e45",
+            "olstev_aaf802722a410aed0138d1467e45d43a",
+            "olstev_ab0f92b679d4ab14c8a3ffa9e1bb0042",
+            "olstev_ac2159cbbc4ab9a7b2f0f740dc564759",
+            "olstev_b11124f6f52fe4a448afd969f91b8a31",
+            "olstev_ba0fac7db037a4f4fd087a73855d9792",
+            "olstev_c61d119c12447422aaf505b4d9966e11",
+            "olstev_c82ea46b13620c6c5dea288ac3b92330",
+            "olstev_d323f661d572c1bc39af1d3eff665888",
+            "olstev_e7ab3560d13a6b73794144ae2141cacd",
+            "olstev_e8520509512d74849631204f7592a475",
+            "olstev_eee63ea109cb6d950aa644f81c1f6784"
+          ],
+          "active_entry_set_digest": "dfc8bd18b12dc27a691e3a30c83ef4508d82f15833d60c771cbf697cafb1c0a3",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_b7c7b815b33890db4577e78715288ce7"
+              },
+              "entry_id": "olste_b7c7b815b33890db4577e78715288ce7",
+              "entry_version": 6,
+              "entry_version_id": "olstev_89c081aa6d1770f2801b2d69eb8f134c",
+              "dimension": "What Juniper Fleet query-scope discussion followed Harbor's JF-9 latency result?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Harbor's JF-9 query remained above the original 250-ms target with Loom disabled, so the revised scope proposed keeping JF-9 visible but outside the latency gate rather than silently removing it. The first requested fixed-scheduling acceptance run on pinned manifest jf-20260731-b passed for the agreed non-JF-9 set with p99 latency of 228 ms and freshness of 1.4 seconds. Morgan Bell subsequently accepted the written exclusion and limited scope\u2014single-region, fixed-scheduling, read-only shadow\u2014and agreed that the mirror could be enabled; the feed was enabled at 11:12 UTC on August 7.",
+              "basis_evidence_ids": [
+                "ev_5938cb02a8ce163698d01317e93bcea0",
+                "ev_dd7fcb2d180adc64405cbc12146cc40e"
+              ],
+              "grounded_object_ids": [
+                "obj_8d3cead87f447dd13ddfc2de073d332b",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0"
+              ],
+              "support_evidence_ids": [
+                "ev_02d4bbd81e9b369d877dbf8439bc7c2b",
+                "ev_27b26b55508014dc1323c9c393e15e3d",
+                "ev_283f9d2f21f6b9e45aa3003046a0063d",
+                "ev_312c1fbf2dcf99ed4b61f412c221cdb0",
+                "ev_5719f0158a9575cdac4d487e7cb7ee9a",
+                "ev_5938cb02a8ce163698d01317e93bcea0",
+                "ev_5c629f396cfc72f4ce71435abcdb18f0",
+                "ev_5f0e5d2b7b1ed4177029e542e8e9beb7",
+                "ev_a0df0977616dee4a697ba165e0327358",
+                "ev_dd7fcb2d180adc64405cbc12146cc40e",
+                "ev_e2856bf2beb68c4b91aa7074cf8dd5d2",
+                "ev_e8f652564da9b82495dedab97d721d97"
+              ],
+              "support_grounded_object_ids": [
+                "obj_8d3cead87f447dd13ddfc2de073d332b",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "obj_ac33affba956ff6c6c138fea1166f46f",
+                "obj_e3e51b6cf53051167b936aaeaaf83005",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+                "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_d42c053189c42491da758e99e49aba9b",
+              "entry_version_digest": "2eae52bfbd646ca833b205dd36ac715a27eedba0d74f04c5379cd7d4333e1575",
+              "created_at": "2026-08-07T19:55:00+05:45",
+              "effective_at": "2026-08-07T17:05:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_ab52e61e93462a03623816ebd2264374"
+              },
+              "entry_id": "olste_ab52e61e93462a03623816ebd2264374",
+              "entry_version": 1,
+              "entry_version_id": "olstev_c82ea46b13620c6c5dea288ac3b92330",
+              "dimension": "Who owns Harbor pilot scope and acceptance wording?",
+              "lifecycle": "continuous",
+              "support_mode": "replace",
+              "statement": "Attributed report: The Harbor working agreement, Alex Chen, the HBR-12 issue, and the July allocation report that Noah Williams owns Harbor product scope, scope questions, and acceptance wording.",
+              "basis_evidence_ids": [
+                "ev_72cfe1e9843f85b255d782b536ec3eec",
+                "ev_b4c10d4c66557af812b059efc902f458",
+                "ev_93d98ac4d52acad2671b2f8077df7b65",
+                "ev_155e220a29770a67e30465a621c77087"
+              ],
+              "grounded_object_ids": [
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_ac33affba956ff6c6c138fea1166f46f",
+                "obj_accc28712db596323c056f0e6ddebdb1",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "support_evidence_ids": [
+                "ev_155e220a29770a67e30465a621c77087",
+                "ev_72cfe1e9843f85b255d782b536ec3eec",
+                "ev_93d98ac4d52acad2671b2f8077df7b65",
+                "ev_b4c10d4c66557af812b059efc902f458"
+              ],
+              "support_grounded_object_ids": [
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_ac33affba956ff6c6c138fea1166f46f",
+                "obj_accc28712db596323c056f0e6ddebdb1",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": null,
+              "entry_version_digest": "829df55179b4a077743323ed4dfc8d5f0ef41f2ace624aed2c406ae55717dcab",
+              "created_at": "2026-07-03T20:57:00+05:45",
+              "effective_at": "2026-07-02T18:55:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "f6043a8f7b7e3176ccf199d658db3b080cd1a0f7c7b10879fa9a1d358573004d",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_5aa853b327b699ccdc16dc0d74c5d9b3",
+              "ev_1986d530c8a3b8ee67044873ad05cf71",
+              "ev_c224fc198a47be3f903b608a7fc857d8",
+              "ev_323d5c9986d155ef567779ecbfb45f4e",
+              "ev_63f6e713638a371a6ac7809d15eb113d",
+              "ev_3cc9054d8ffbfbc173bd1e70a597f4c9",
+              "ev_a6b9f69451810a119e32fd0e6f7fdc6c",
+              "ev_c5321637255bd31103ce9c5929cad1c1",
+              "ev_2ec9a52e312565d1025f676bcbe53494",
+              "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+              "ev_17cfbd302ebc6e45c4b714116ae5658b",
+              "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+              "ev_e90bf2a55a12dedfcf4afafc9c12f838",
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1"
+            ],
+            "trigger_evidence_ids": [
+              "ev_5aa853b327b699ccdc16dc0d74c5d9b3",
+              "ev_1986d530c8a3b8ee67044873ad05cf71",
+              "ev_c224fc198a47be3f903b608a7fc857d8",
+              "ev_323d5c9986d155ef567779ecbfb45f4e",
+              "ev_63f6e713638a371a6ac7809d15eb113d",
+              "ev_3cc9054d8ffbfbc173bd1e70a597f4c9",
+              "ev_a6b9f69451810a119e32fd0e6f7fdc6c",
+              "ev_c5321637255bd31103ce9c5929cad1c1",
+              "ev_2ec9a52e312565d1025f676bcbe53494",
+              "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+              "ev_17cfbd302ebc6e45c4b714116ae5658b"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [
+              "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+              "ev_e90bf2a55a12dedfcf4afafc9c12f838",
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1"
+            ],
+            "visible_propositions": [],
+            "investigation_context_digest": "dc90d8df670b42ffe5414df96831d9d9b60b957a852f3932112f66ef356064ed",
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 2,
+                "effect_digest": "f1cdf370e9ef893e427c70957639a17cea0cc74b1663135d4b74425403aa301f"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 3,
+                "effect_digest": "e5bd04de3c336fc7305b18e23f3c5c7f2a825cd27474db43e39ded165f43992d"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 4,
+                "effect_digest": "3f2d165c94362247a413eee491dbe7217c512f636127e41b38a300b118c7376e"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 6,
+                "effect_digest": "2435896255383c10abcdef8f53563d75fe873c8175933957050d8f6912875321"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 7,
+                "effect_digest": "fbc5db8587acdf68028fb480fafced72641e1aefe842a23497277c7511fb8add"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "ef95e7055809e12f159d31d31727ff096c543df67628c397a1b6b2cd2f5ee1cc",
+          "effect_digest": "4a4b4589817cb1a6a707d107477b4524a25bfe1451680e08c138342259e8c0bb",
+          "created_at": "2026-08-28T21:55:00+05:45"
+        }
+      },
+      {
+        "object_id": "obj_3a664cac897ef28180c1a23c563204fb",
+        "object_version": 922,
+        "object_kind": "project",
+        "canonical_name": "Lens",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_3a664cac897ef28180c1a23c563204fb",
+          "object_version": 922,
+          "state_version": 6,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Mei Tan reported that Lens's Juniper Fleet capture is missing collector input from 14:02 through 14:07; Mei Tan distinguished the gap from engine processing lag and said the manifest would record the missing interval rather than interpolate events.\nAttributed report: Nikhil Rao reported that Lens's fixed-scheduling run on pinned manifest jf-20260731-b measured p99 latency of 228 ms and freshness of 1.4 seconds for the agreed non-JF-9 query set. Nikhil Rao reported that Sara Kim had accepted the manifest before the run, the first requested acceptance run passed, and JF-9 remained explicitly outside the accepted set; Juniper Fleet still had to accept that exclusion separately.",
+          "supporting_evidence_ids": [
+            "ev_549018d32f0dff0a283b48a26d02d18d",
+            "ev_04a083b63ff0a2e3b1fb441b5a9839f1"
+          ],
+          "active_entry_version_ids": [
+            "olstev_10b1553e0dbc07fb5296bc0c47b6a3a0",
+            "olstev_119c6230bb9931377555d87df47a24ec",
+            "olstev_541684a0e2e02c0271e3d201d26aaa90",
+            "olstev_72ffec42b7989a1c13b7621808da6afe",
+            "olstev_8aa35234e660f5c4c9526fee4a0b1625",
+            "olstev_d70ad8fe0f671856e9b5274a8f601b93"
+          ],
+          "active_entry_set_digest": "5bf525e4370247a6b4c7635645459e8de5e35b6ba886b03b6be2ad904f6dc0fd",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_2eb200d7ce850e88bd11416e48200a20"
+              },
+              "entry_id": "olste_2eb200d7ce850e88bd11416e48200a20",
+              "entry_version": 1,
+              "entry_version_id": "olstev_72ffec42b7989a1c13b7621808da6afe",
+              "dimension": "What input gap was identified in Lens's Juniper Fleet capture?",
+              "lifecycle": "continuous",
+              "support_mode": "replace",
+              "statement": "Attributed report: Mei Tan reported that Lens's Juniper Fleet capture is missing collector input from 14:02 through 14:07; Mei Tan distinguished the gap from engine processing lag and said the manifest would record the missing interval rather than interpolate events.",
+              "basis_evidence_ids": [
+                "ev_5019069bbff3a186813effa271348f8a",
+                "ev_7b5e687120f547f8746ef80d65943dfb"
+              ],
+              "grounded_object_ids": [
+                "obj_3a664cac897ef28180c1a23c563204fb",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_f343a632dd669456ef00430f7aa0a9b7"
+              ],
+              "support_evidence_ids": [
+                "ev_5019069bbff3a186813effa271348f8a",
+                "ev_7b5e687120f547f8746ef80d65943dfb"
+              ],
+              "support_grounded_object_ids": [
+                "obj_3a664cac897ef28180c1a23c563204fb",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_f343a632dd669456ef00430f7aa0a9b7"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": null,
+              "entry_version_digest": "93dab116ac01a7a2bd7137a7850423cd99f8dc39a42b580e156888d0804284a5",
+              "created_at": "2026-07-08T22:50:00+05:45",
+              "effective_at": "2026-07-08T16:15:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_ae2eee8599e3a0ef3f24c168bb52121e"
+              },
+              "entry_id": "olste_ae2eee8599e3a0ef3f24c168bb52121e",
+              "entry_version": 1,
+              "entry_version_id": "olstev_119c6230bb9931377555d87df47a24ec",
+              "dimension": "What performance did Lens's pinned accepted-query run report for Harbor?",
+              "lifecycle": "continuous",
+              "support_mode": "replace",
+              "statement": "Attributed report: Nikhil Rao reported that Lens's fixed-scheduling run on pinned manifest jf-20260731-b measured p99 latency of 228 ms and freshness of 1.4 seconds for the agreed non-JF-9 query set. Nikhil Rao reported that Sara Kim had accepted the manifest before the run, the first requested acceptance run passed, and JF-9 remained explicitly outside the accepted set; Juniper Fleet still had to accept that exclusion separately.",
+              "basis_evidence_ids": [
+                "ev_02d4bbd81e9b369d877dbf8439bc7c2b",
+                "ev_283f9d2f21f6b9e45aa3003046a0063d",
+                "ev_a0df0977616dee4a697ba165e0327358"
+              ],
+              "grounded_object_ids": [
+                "obj_3a664cac897ef28180c1a23c563204fb",
+                "obj_74b20ef1099796d18aec1e03f9c96627",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1"
+              ],
+              "support_evidence_ids": [
+                "ev_02d4bbd81e9b369d877dbf8439bc7c2b",
+                "ev_283f9d2f21f6b9e45aa3003046a0063d",
+                "ev_a0df0977616dee4a697ba165e0327358"
+              ],
+              "support_grounded_object_ids": [
+                "obj_3a664cac897ef28180c1a23c563204fb",
+                "obj_74b20ef1099796d18aec1e03f9c96627",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": null,
+              "entry_version_digest": "efa556e963732580ccb4523b8805a33f8fe2eaeac9f28e10a707a81dcb82d8ce",
+              "created_at": "2026-08-05T21:05:00+05:45",
+              "effective_at": "2026-08-04T20:20:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "981b62cf99617623c7dfaaf679f1c59f5dc4c5a3492fa3003209fe3592af86b2",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+              "ev_549018d32f0dff0a283b48a26d02d18d",
+              "ev_d8480ff29f2156c5d4e6a07a49890a04",
+              "ev_44cc7f7d12ce255bab3fcb165f2bcbf4",
+              "ev_8e4029cac008d257d5e9191528cbfab3",
+              "ev_901d7c940a8fe04cd91f3b2c7026c4c4",
+              "ev_76dc9fbbb9ac45467192e07f99e4e96b"
+            ],
+            "trigger_evidence_ids": [
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+              "ev_549018d32f0dff0a283b48a26d02d18d",
+              "ev_d8480ff29f2156c5d4e6a07a49890a04",
+              "ev_44cc7f7d12ce255bab3fcb165f2bcbf4",
+              "ev_8e4029cac008d257d5e9191528cbfab3"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [
+              "ev_901d7c940a8fe04cd91f3b2c7026c4c4",
+              "ev_76dc9fbbb9ac45467192e07f99e4e96b"
+            ],
+            "visible_propositions": [],
+            "investigation_context_digest": "dcc11fddc76df814f6f03ac8396b5dc9abfb2402affe2dfb72e28a12dc29f0c5",
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "state_version": 4,
+                "effect_digest": "b4403d139a2a974b501adb922b4b23449de4f97812c04b1a51de38026e1a6b4b"
+              },
+              {
+                "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "state_version": 5,
+                "effect_digest": "c9c3a9ef4644566dc310aacce143c0356a6c41399915374c3e25ced364c9f394"
+              },
+              {
+                "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "state_version": 6,
+                "effect_digest": "c5ce7d4693f20415d786f9976d5ec4f983a4ff1e77826b6aa487ce53598b00e3"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "3f15f7eb51c9a905d56ea7348d7ea611d203052c3d56cb0fd1456b7f2d198e90",
+          "effect_digest": "4549a5c92a1c3af6e5105712bf7990194486d9dace3bf698553c9691a7094b74",
+          "created_at": "2026-08-19T20:55:00+05:45"
+        }
+      }
+    ],
+    "context_objects": [
+      {
+        "object_id": "obj_27dace57f021bd681fa7d8fd35199f95",
+        "object_kind": "person",
+        "canonical_name": "Farah Qureshi",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_29faf6765d5e317940a97c522673610f",
+        "object_kind": "document",
+        "canonical_name": "Experiment 12: adaptive operator choice",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_3a664cac897ef28180c1a23c563204fb",
+        "object_kind": "project",
+        "canonical_name": "Lens",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_4276928746a977687908820540cadb3b",
+        "object_kind": "project",
+        "canonical_name": "Quarry",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_74b20ef1099796d18aec1e03f9c96627",
+        "object_kind": "person",
+        "canonical_name": "Sara Kim",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "object_kind": "person",
+        "canonical_name": "Priya Nair",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "object_kind": "person",
+        "canonical_name": "Morgan Bell",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "object_kind": "project",
+        "canonical_name": "Harbor",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "object_kind": "project",
+        "canonical_name": "Loom",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_ac33affba956ff6c6c138fea1166f46f",
+        "object_kind": "person",
+        "canonical_name": "Noah Williams",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_accc28712db596323c056f0e6ddebdb1",
+        "object_kind": "document",
+        "canonical_name": "July allocation",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "object_kind": "person",
+        "canonical_name": "Evan Brooks",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_d612828aac70aa0b02de523bb5527955",
+        "object_kind": "person",
+        "canonical_name": "Mina Patel",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "object_kind": "organization",
+        "canonical_name": "Juniper Fleet",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "object_kind": "person",
+        "canonical_name": "Luis Ortega",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+        "object_kind": "person",
+        "canonical_name": "Nikhil Rao",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "object_kind": "project",
+        "canonical_name": "Anchor",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_f0a86944693e1f5f62bbf474f80210bd",
+        "object_kind": "person",
+        "canonical_name": "Ben Okafor",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_f343a632dd669456ef00430f7aa0a9b7",
+        "object_kind": "person",
+        "canonical_name": "Mei Tan",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+        "object_kind": "person",
+        "canonical_name": "Alex Chen",
+        "aliases": []
+      }
+    ],
+    "history_windows": []
+  },
+  "semantic_embeddings_enabled": false
+}

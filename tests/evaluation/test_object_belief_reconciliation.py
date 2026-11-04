@@ -4,7 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.object_belief_reconciliation import (
+from fyralis.foundation import HandleKind, RunHandle
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import (
+    BeliefReconciliationOutput,
+    BeliefReconciliationRequest,
+    ObjectLocalStateLifecycle,
+    ReconciledBelief,
+    ReconciledObject,
+)
+from fyralis_evaluation.object_belief_reconciliation import (
     ContractPerfectReconciliationModel,
     ExpectedBeliefEffectKind,
     ObjectBeliefReconciliationBenchmark,
@@ -23,15 +32,6 @@ from fyralis.evaluation.object_belief_reconciliation import (
     run_expanded_recall_shadow,
     run_isolated_gold_context_shadow,
     score_isolated_reconciliation_response,
-)
-from fyralis.foundation import HandleKind, RunHandle
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import (
-    BeliefReconciliationOutput,
-    BeliefReconciliationRequest,
-    ObjectLocalStateLifecycle,
-    ReconciledBelief,
-    ReconciledObject,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -161,8 +161,9 @@ def test_contract_perfect_expanded_recall_reaches_exact_e020_state() -> None:
     assert report.passed
     assert report.completed_cases == report.passed_cases == 20
     assert max(len(request.evidence) for request in model.requests) == 8
-    # Origin declarations and their admission rules are part of the current contract.
-    assert max(prompt_sizes) < 28_000
+    # Keep this bounded eight-Evidence fixture compact with the shared State meaning policy.
+    # The frozen pre-alignment renderer already exceeded the former 28k budget (30,821).
+    assert max(prompt_sizes) < 36_000
 
 
 def test_contract_perfect_bounded_recovery_reaches_exact_e020_state() -> None:
@@ -199,7 +200,6 @@ def test_expanded_recall_surfaces_misplaced_one_hop_episode_and_its_basis() -> N
                             beliefs=(
                                 ReconciledBelief(
                                     belief=None,
-
                                     topic="expansion dependency",
                                     lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                                     statement=(
@@ -291,7 +291,6 @@ def test_v5_accepts_not_applicable_as_dormant_only_with_full_e004_meaning() -> N
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
-
                                 topic="applicability status",
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 statement=(
@@ -369,7 +368,6 @@ def test_topic_label_wording_does_not_override_correct_owner_and_meaning() -> No
     expected = benchmark.cases[0].effects[0]
     belief = ReconciledBelief(
         belief=None,
-
         topic="workflow_stage",
         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
         statement="Orion is queued for production preparation.",

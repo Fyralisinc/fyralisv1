@@ -1,0 +1,7 @@
+{
+  "resume_from": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/artifacts/goal-outcome-story-live-20260917-16",
+  "republish_observation": false,
+  "boundary": "new final-assessment command after budget-blocked terminal attempt; no database edits",
+  "max_calls": 32,
+  "input_token_threshold": 1000000
+}

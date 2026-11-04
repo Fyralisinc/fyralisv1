@@ -1,0 +1,107 @@
+{
+  "acceptance": null,
+  "answer": {
+    "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 1 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; semantic_or_event_time_not_hard_filtered.",
+    "goal_history_complete": true,
+    "goal_history_version_ids": [
+      "goalv_5a90da1c8b321aeb9c87b0fcbefc5cb5"
+    ],
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "goal_next": {
+      "recommendation": {
+        "basis_evidence": [
+          {
+            "kind": "evidence",
+            "token": "h_56a97b6f024a071bd25847b0"
+          }
+        ],
+        "capability_entry_version_ids": [],
+        "constraints": "Use the approved workflow and existing ready access. Do not treat rollout as completed until operational records establish it, and do not attribute conversion improvement to the workflow without the planned cohort comparison.",
+        "existing_work_state_version_id": "olstev_0916a7213101e936438addb9d1afc077",
+        "expectation": {
+          "evaluation_horizon": "After the next 20 qualified opportunities finish.",
+          "observation_basis": "After the next 20 qualified opportunities finish under the same qualification policy, compare conversion with the 18 percent baseline while checking pricing and customer mix.",
+          "parent_effect": "If the workflow reduces deployment friction, it may contribute to improving Project Atlas enterprise conversion above the measured 18 percent baseline."
+        },
+        "intended_effect": "Reduce Project Atlas deployment time from 24 days to below 7 days.",
+        "rationale": "The sponsor selected this rollout as the next concrete move, and Operations has approved, tested, and authorized the workflow, with access ready and stated availability. No completion is recorded, while the later outcome inquiries depend on execution and subsequent observations.",
+        "state_entry_version_ids": [
+          "olstev_9a3cec4a17a997a0aceaeb8349a81266",
+          "olstev_0916a7213101e936438addb9d1afc077",
+          "olstev_1384b849484568eef4e863984d99087e",
+          "olstev_9b0d87ff177d746a01e970c892f3e177",
+          "olstev_94a3b4d4bfcd880d05573bebc81a7dfa"
+        ],
+        "statement": "Carry out the already selected Operations rollout of Project Atlas\u2019s approved self-service deployment workflow when Operations becomes available tomorrow.",
+        "subject_handles": [
+          {
+            "kind": "object",
+            "token": "h_38de33bb80c55382c27c928a"
+          }
+        ],
+        "type": "action"
+      },
+      "status": "ready"
+    },
+    "goal_publication_sequence": 1,
+    "goal_version_id": "goalv_5a90da1c8b321aeb9c87b0fcbefc5cb5",
+    "question": "As of 2026-07-16T12:00:00+00:00, what is the single next useful commitment for this Goal, given its current Gap? Consider relevant existing work, inquiries and Goals before proposing anything new. Find grounded capability, availability, access and authority relevant to that step. Return a Question, an Action recommendation or a Goal proposal with a cited rationale.",
+    "question_run_id": "goal-next:27d0ff7dac61908d76449a46bc68a998",
+    "rendered_text": "The single next useful commitment is to carry out the sponsor-selected Operations rollout of Project Atlas\u2019s approved and tested self-service deployment workflow when Operations becomes available tomorrow. The route is authorized, access-ready, and operationally available; the immediate target is to reduce deployment time from 24 days to below 7 days. No rollout completion is recorded, so this recommendation advances the existing selected work rather than assuming execution. Deployment friction remains only a possible cause of the 18% conversion result, so conversion benefit should be evaluated after the next 20 qualified opportunities under the same qualification policy, with pricing and customer mix checked. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 1 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; semantic_or_event_time_not_hard_filtered.",
+    "replayed": false,
+    "resolved_object_names": [],
+    "searches": 1,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_56a97b6f024a071bd25847b0"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "The single next useful commitment is to carry out the sponsor-selected Operations rollout of Project Atlas\u2019s approved and tested self-service deployment workflow when Operations becomes available tomorrow. The route is authorized, access-ready, and operationally available; the immediate target is to reduce deployment time from 24 days to below 7 days. No rollout completion is recorded, so this recommendation advances the existing selected work rather than assuming execution. Deployment friction remains only a possible cause of the 18% conversion result, so conversion benefit should be evaluated after the next 20 qualified opportunities under the same qualification policy, with pricing and customer mix checked."
+      }
+    ],
+    "semantic_calls": 2,
+    "snapshot": {
+      "access_policy_version": 1,
+      "access_scope_digest": "75751313f829b84140045de0b3ab721b5475828c0b1e39e88ee3a7cde4dd2997",
+      "binding_cutoff_sequence": 2,
+      "candidate_backend": null,
+      "candidate_backend_omission": null,
+      "compiler_version": "deterministic-query-v3",
+      "document_catalog_version": 0,
+      "document_entitlement_version": 0,
+      "evidence_cutoff_sequence": 1,
+      "frozen_at": "2026-07-16T17:45:00+05:45",
+      "fusion_version": "integer-rrf-v4",
+      "object_cutoff_version": 3,
+      "program_version": "retrieval-algebra-v3",
+      "scope_id": "goal-next:27d0ff7dac61908d76449a46bc68a998",
+      "semantic_cutoff_version": 0
+    },
+    "tenant_id": "goal-source-pilot"
+  },
+  "failure_code": null,
+  "followup_pending": false,
+  "freshness": "current",
+  "gap_assessment_id": "gga_4df9e63738cf4298eabd5f1bc402ee2345bb706c",
+  "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+  "goal_version_id": "goalv_5a90da1c8b321aeb9c87b0fcbefc5cb5",
+  "proposal_digest": "8a2eccce93e9a51b22da583a4354da520a4bc8a83866d4ac207ec7681d945d7d",
+  "replayed": false,
+  "run_id": "goal-next:27d0ff7dac61908d76449a46bc68a998",
+  "status": "completed"
+}

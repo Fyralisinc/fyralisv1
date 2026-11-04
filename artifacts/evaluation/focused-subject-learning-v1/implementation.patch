@@ -1,0 +1,122 @@
+--- a/src/fyralis/semantic_loop/scientific_learning.py
++++ b/src/fyralis/semantic_loop/scientific_learning.py
+@@ -87,8 +87,8 @@
+ NonEmpty = Annotated[str, Field(min_length=1)]
+ ConnectionFactory = Callable[[], Connection[Any]]
+ SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v18"] = "scientific-learning-v18"
+-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v22"] = (
+-    "scientific-learning-prompt-v22"
++SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v24"] = (
++    "scientific-learning-prompt-v24"
+ )
+ _MAX_FRONTIER_CARRYOVER = 16
+ 
+@@ -151,6 +151,12 @@
+     next_needed: str | None = None
+     focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
+     target_entry_version_id: NonEmpty | None = None
++
++
++class LearningOwnerCandidate(Contract):
++    object_id: ObjectId
++    object_name: NonEmpty
++    object_kind: NonEmpty
+ 
+ 
+ class LearningDiscoveryRequest(Contract):
+@@ -168,6 +174,9 @@
+ 
+     # Runtime-issued maintenance; Discovery cannot omit these exact dependent claims.
+     required_challenges: tuple[LearningSeedProposal, ...] = ()
++    # Optional orientation for novel subject selection, not new source/owner authority.
++    new_entry_version_ids: tuple[NonEmpty, ...] = ()
++    subject_candidates: tuple[LearningOwnerCandidate, ...] = ()
+ 
+     @field_validator("open_investigation_questions", mode="before")
+     @classmethod
+@@ -185,6 +194,19 @@
+             sorted(set(self.open_investigation_questions))
+         ):
+             raise ValueError("Learning open Investigation questions must be unique and ordered")
++        issued = {entry.entry_version_id: entry for entry in self.frontier_entries}
++        if len(set(self.new_entry_version_ids)) != len(self.new_entry_version_ids) or not set(
++            self.new_entry_version_ids
++        ) <= issued.keys():
++            raise ValueError("Learning new State must be uniquely issued in the frontier")
++        fresh_objects = {
++            object_id
++            for entry_id in self.new_entry_version_ids
++            for object_id in (issued[entry_id].object_id, *issued[entry_id].grounded_object_ids)
++        }
++        candidate_ids = [candidate.object_id for candidate in self.subject_candidates]
++        if len(set(candidate_ids)) != len(candidate_ids) or not set(candidate_ids) <= fresh_objects:
++            raise ValueError("Learning subjects must be unique Objects linked to new State")
+         return self
+ 
+ 
+@@ -209,12 +231,6 @@
+         if any(item is not None for item in targeted[first_novel:]):
+             raise ValueError("Learning belief challenges must precede novel hypotheses")
+         return self
+-
+-
+-class LearningOwnerCandidate(Contract):
+-    object_id: ObjectId
+-    object_name: NonEmpty
+-    object_kind: NonEmpty
+ 
+ 
+ class LearningSearchRound(Contract):
+@@ -1437,6 +1453,13 @@
+                         target_entry_version_id=target["entry_version_id"],
+                     )
+                 )
++            subject_rows = cursor.execute(
++                """SELECT object_id, canonical_name, object_kind FROM objects.objects
++                   WHERE tenant_id=%s AND object_id=ANY(%s)
++                     AND object_kind IN ('person','project','organization')
++                   ORDER BY object_id""",
++                (str(request.tenant_id), sorted(new_objects)),
++            ).fetchall()
+             model_request = LearningDiscoveryRequest(
+                 learning_run_id=request.learning_run_id,
+                 frontier_entries=tuple(
+@@ -1458,6 +1481,15 @@
+                 resumable_investigations=resumable,
+                 active_synthesized_entries=active_synthesized_entries,
+                 required_challenges=tuple(required_challenges),
++                new_entry_version_ids=tuple(row["entry_version_id"] for row in chosen_new),
++                subject_candidates=tuple(
++                    LearningOwnerCandidate(
++                        object_id=ObjectId(row["object_id"]),
++                        object_name=row["canonical_name"],
++                        object_kind=row["object_kind"],
++                    )
++                    for row in subject_rows
++                ),
+             )
+             row = self._insert_frontier_batch(
+                 cursor,
+@@ -3399,6 +3431,22 @@
+ answer automatically warrants a learned belief. For a resolved inquiry choose learned_belief
+ or no_candidate; a distinct further uncertainty requires its own new discovery question.
+ Then use remaining capacity for novel hypotheses with a null target and null resume identity.
++Within that remaining capacity, consider at most ONE focused question about an issued
++subject_candidates Object: a person, project, or organization whose customer relationship is
++established by the observed State. Organization kind alone does not establish a customer.
++Choose only when new_entry_version_ids contain a consequential change that could alter our
++understanding of that subject: responsibility, scope, a decision or assumption, an outcome,
++acceptance condition, or dependency. Carryover and a repeated mention are not fresh triggers.
++Use the subject's grounded links across project-owned State, not only State it owns. Do not rank
++subjects by mention count, visibility, or title. State the chosen subject naturally in hypothesis;
++in why_useful explain the particular new observation, the connection worth investigating, and
++what would confirm or weaken it. A role list, copied status, or unchanged gap is not enough.
++Revisit an earlier subject only when new observations could materially revise its understanding
++or resolve its recorded uncertainty. Do not manufacture a finding or repeat an existing question.
++Use the other available capacity for general company discovery; no subject or category quota
++must be filled. Relationships, decisions and recurring patterns can connect subjects without
++inventing Objects for them. Subject metadata is orientation, not additional evidence; every seed
++still cites issued frontier State and routes only through Objects grounded in those cited entries.
+ Do not propose a copied operational status or source-stated rule as new Learning. Seek a material
+ comparison or relationship that adds understanding, and preserve all source qualifications,
+ including whether a notification was public rather than whether it occurred.

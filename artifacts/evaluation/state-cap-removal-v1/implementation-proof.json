@@ -1,0 +1,45 @@
+{
+  "created_at": "2026-09-09T20:51:53.617238+00:00",
+  "branch": "codex/rook-demo-known-identities",
+  "base_commit": "dc6226aaa27922c9ac344cc3f06c605de6f71804",
+  "tests": {
+    "passed": 214,
+    "log": "tests-final.log"
+  },
+  "checks": [
+    "ruff",
+    "mypy-six-changed-modules",
+    "architecture",
+    "public-contract-snapshot",
+    "git-diff-check"
+  ],
+  "provider_calls": 0,
+  "live_run": "stopped at checkpoint 167; no restart",
+  "source_sha256": {
+    "src/fyralis/semantic_loop/citations.py": "d504e592ef2afcd21126afb35b06caff182bf31c384f8dc045fef24aad852b84",
+    "src/fyralis/semantic_loop/state_history.py": "559d4e413dcbc4c975bb4df5da695ba3993d604053b75d22faf201fdebbb65f4",
+    "src/fyralis/semantic_loop/learning_reference_repair.py": "46dcb71af398733c630f93548de92dfab4d28bbb9373ee50587dd745bb539656",
+    "src/fyralis/semantic_loop/learning_assessment.py": "277a423bca68f2b1c5f72cf9f43f68e3ce5390148a152db62da1d01b3cdd91d0",
+    "src/fyralis/semantic_loop/belief_reconciliation.py": "94a48eac9cda9d81587b828079877190eaea4f07fb9513313d95f621a7d576be",
+    "src/fyralis/semantic_loop/journal.py": "79118cd8b30edccf054f94c1f62cc7018cebb0383c6691348cf3edd55daec2b5",
+    "src/fyralis/semantic_loop/state_discovery.py": "6da95d5c7aca5411761ddd2163317ff60b94b0027fa937fed602d91857252f25",
+    "src/fyralis/semantic_loop/scientific_learning.py": "d249b7f970438834eaffd0c481126c5302f9c198f36369da4f22473f8521642b",
+    "src/fyralis/semantic_loop/tools.py": "398c696b5c97059911f126d0a773abdaffd4f9a104414d465c476092c85f5849",
+    "src/fyralis/semantic_loop/__init__.py": "c80ff22986722e973f143224971ad8a76403ac3322d836694c384cc391c863b1",
+    "src/fyralis/semantic_loop/state_entry_routing.py": "8c92e6bfebed6b6f5d3f1b7aa615595b047e931c93a426b47cb3b800b7dab669",
+    "src/fyralis/semantic_loop/types.py": "503236e0abe73b61a2ec60c28ac2c9036da3721db78f6a9e79d2737f83e94508",
+    "src/fyralis/semantic_loop/runtime.py": "8480b1ea696d71d2c7cd1e3780aa7855ae18fdc95fc6571cd645d5b3895a31d4",
+    "src/fyralis/semantic_loop/prompts.py": "7300600b96efbcbb845b2e42f6b01bc330aa132ec4585828e65f564d15c7513f",
+    "src/fyralis/semantic_loop/payload.py": "244e4e3be72ba64f515c9895d7d4c44fa382e312b31d7aa899d64c567eb21e9d",
+    "src/fyralis/semantic_loop/object_states.py": "733dc44730e336f29b7d528d2fb96c3be60287353cf747a1574ab964db367328",
+    "src/fyralis/semantic_loop/api.py": "048aa1f876f0b1be2e96cf0ee466c2c0e94c800a7ab52764e82af92aafc091db",
+    "src/fyralis/semantic_loop/postgres.py": "ea08c78243e38279c95c58705952e4574ae3c14c6a977ef121578b3938ee6d59",
+    "src/fyralis/semantic_loop/learning_inquiry_repair.py": "eff363ab868abe81e98fc9cf7081b30bfdb45d9ccffed972425f65b99f70e30d",
+    "src/fyralis/semantic_loop/admission.py": "1f9adeae480ad6f31b1bb1ace974dccd307fdafa552ea167fed5f9a869070177",
+    "src/fyralis/semantic_loop/errors.py": "07d193db0c87d7bca2371b89ec2f4718b178fc7eb27789d8ec4282eff7ee3eb7",
+    "src/fyralis/semantic_loop/learning.py": "953e6a7fc998162a036362bc0b0fa2cf9d1f5ed151d9a136574b5035f49d2c08",
+    "src/fyralis/semantic_loop/investigations.py": "4bd4b8ea4ef61c93373895bab3a66aeee5cdd7821eec1d176a97a2b5aae42509",
+    "tests/semantic_loop/test_state_capacity_repair.py": "acb7d9a4df08cd1bd1222c310f81de050eba0c479721dbec938fc938a5772201",
+    "architecture/public_api_snapshot.json": "f7212913b9d94359d6bbfd9b3bf382d352c7a80f870233997342178687af2628"
+  }
+}

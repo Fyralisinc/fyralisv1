@@ -1,3 +1,4 @@
+import os
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -6,6 +7,7 @@ from datetime import UTC, datetime
 import psycopg
 import pytest
 from psycopg import Connection, sql
+from psycopg.conninfo import make_conninfo
 
 from fyralis.foundation import (
     AccessLabel,
@@ -16,6 +18,31 @@ from fyralis.foundation import (
     TenantId,
 )
 from scripts.migrate import apply_migrations
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--historical", action="store_true", help="collect retained evaluation tooling"
+    )
+    parser.addoption(
+        "--allow-missing-postgres",
+        action="store_true",
+        help="developer-only: skip DB checks when PostgreSQL is unavailable",
+    )
+
+
+def pytest_ignore_collect(collection_path, config):
+    return (
+        not config.getoption("--historical")
+        and collection_path.name in {"evaluation", "historical", "scripts"}
+        and collection_path.parent.name == "tests"
+    )
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if "postgres_database_url" in item.fixturenames:
+            item.add_marker(pytest.mark.postgres)
 
 
 @pytest.fixture
@@ -56,35 +83,50 @@ def object_id() -> ObjectId:
 
 
 @pytest.fixture
-def postgres_database_url() -> Iterator[str]:
+def postgres_database_url(request) -> Iterator[str]:
     database = f"fyralis_test_{uuid.uuid4().hex[:12]}"
+    admin_dsn = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
     try:
-        admin = psycopg.connect("postgresql:///postgres", autocommit=True)
+        admin = psycopg.connect(admin_dsn, autocommit=True)
     except psycopg.OperationalError:
-        pytest.skip("local PostgreSQL is not available")
+        if request.config.getoption("--allow-missing-postgres"):
+            pytest.skip("PostgreSQL unavailable; explicitly allowed by developer")
+        pytest.fail("PostgreSQL is required; configure FYRALIS_TEST_ADMIN_DSN", pytrace=False)
     with admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
-    url = f"postgresql:///{database}"
+        owned_oid = admin.execute(
+            "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+        ).fetchone()[0]
+    url = make_conninfo(admin_dsn, dbname=database)
     try:
         with psycopg.connect(url) as connection:
             apply_migrations(connection)
         yield url
     finally:
-        with psycopg.connect("postgresql:///postgres", autocommit=True) as cleanup:
-            for attempt in range(200):
-                try:
-                    cleanup.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
-                except psycopg.errors.ObjectInUse:
-                    if attempt == 199:
-                        cleanup.execute(
-                            sql.SQL("DROP DATABASE {} WITH (FORCE)").format(
-                                sql.Identifier(database)
-                            )
-                        )
-                        break
-                    time.sleep(0.01)
-                else:
+        with psycopg.connect(admin_dsn, autocommit=True) as cleanup:
+            current = cleanup.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone()
+            if current != (owned_oid,):
+                raise RuntimeError(
+                    "Owned test database identity changed; preserve it for inspection"
+                )
+            for _ in range(40):
+                clients = cleanup.execute(
+                    "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (owned_oid,)
+                ).fetchone()[0]
+                if not clients:
                     break
+                time.sleep(0.05)
+            if clients:
+                raise RuntimeError(f"Owned test database {database}/{owned_oid} still has clients")
+            cleanup.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
+            assert (
+                cleanup.execute(
+                    "SELECT 1 FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone()
+                is None
+            )
 
 
 @pytest.fixture

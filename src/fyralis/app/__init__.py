@@ -1,29 +1,262 @@
-from typing import TYPE_CHECKING
+from fyralis.app.authority_binding_http import AuthorityBindingHttpApp
+from fyralis.app.authority_bindings import (
+    AuthorityBindingAuthorizer,
+    AuthorityBindingDenied,
+    AuthorityBindingService,
+    AuthorityBindingWriteRequest,
+)
+from fyralis.app.capability_inquiries import (
+    CapabilityAnswerReceipt,
+    CapabilityHumanAnswer,
+    CapabilityInquiryReview,
+    CapabilityInquiryService,
+    CapabilityIssuedQuestion,
+)
+from fyralis.app.capability_request_http import CapabilityRequestHttpApp
+from fyralis.app.capability_requests import (
+    CapabilityOperationGrant,
+    CapabilityReplyCommand,
+    CapabilityRequestReceipt,
+    CapabilityRequestService,
+    CapabilityReviewCommand,
+)
+from fyralis.app.compose import (
+    RuntimeApplication,
+    compose_runtime,
+)
+from fyralis.app.decision_http import DecisionHttpApp
+from fyralis.app.decisions import (
+    DecisionAuthorizer,
+    DecisionCommitRequest,
+    DecisionDenied,
+    DecisionService,
+    DecisionWriteRequest,
+    WaitingOnUserQueue,
+)
+from fyralis.app.delegation_http import DelegationHttpApp
+from fyralis.app.delegations import (
+    DelegationAuthorizer,
+    DelegationDenied,
+    DelegationList,
+    DelegationProposalRequest,
+    DelegationService,
+    DelegationTransitionRequest,
+)
+from fyralis.app.goal_briefs import GoalBriefRefreshRequest, GoalBriefRefreshResult
+from fyralis.app.goal_clarifications import (
+    GoalClarificationConflict,
+    GoalClarificationDenied,
+    GoalClarificationReceipt,
+    GoalClarificationService,
+    HumanGoalClarificationRequest,
+)
+from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
+from fyralis.app.goal_declarations import (
+    CreateGoalRequest,
+    GoalDeclarationAuthorizer,
+    GoalDeclarationConflict,
+    GoalDeclarationDenied,
+    GoalDeclarationGrant,
+    GoalDeclarationReceipt,
+    GoalDeclarationService,
+    ReviseGoalRequest,
+)
+from fyralis.app.goal_gap_http import GoalGapHttpApp
+from fyralis.app.goal_gap_inquiries import GapInquiryAdmission, GapSupportingQuestion
+from fyralis.app.goal_gap_worker import (
+    GoalGapChangeRouter,
+    GoalGapWorker,
+    GoalGapWorkerAuthorizer,
+    GoalGapWorkerDenied,
+    GoalGapWorkerResult,
+)
+from fyralis.app.goal_gaps import (
+    GoalGapAuthorizer,
+    GoalGapBriefRead,
+    GoalGapConditionRead,
+    GoalGapDenied,
+    GoalGapHistory,
+    GoalGapRead,
+    GoalGapRefreshRequest,
+    GoalGapService,
+    GoalGapStatus,
+    GoalGapUnavailable,
+    GoalWithGap,
+)
+from fyralis.app.goal_graph import (
+    GoalGraphAuthorizer,
+    GoalGraphDenied,
+    GoalGraphService,
+    GoalRelationWriteRequest,
+    GoalRouteWriteRequest,
+)
+from fyralis.app.goal_graph_http import GoalGraphHttpApp
+from fyralis.app.goal_host import GoalApiHttpApp, GoalHostPolicy
+from fyralis.app.goal_next import GoalNextService
+from fyralis.app.goal_outcomes import (
+    GoalOutcomeService,
+)
+from fyralis.app.identity_ingestion import IdentityIngestionResult, SourceIdentityIngestor
+from fyralis.app.review_observer import ReviewEvidenceObserver, ReviewSource
+from fyralis.app.scenario_http import ScenarioHttpApp
+from fyralis.app.scenarios import (
+    ScenarioAuthorizer,
+    ScenarioComparisonView,
+    ScenarioDenied,
+    ScenarioGoalImpact,
+    ScenarioService,
+    ScenarioTransitionRequest,
+    ScenarioWriteRequest,
+)
+from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
-if TYPE_CHECKING:
-    from fyralis.app.compose import (
-        Phase0Application,
-        RuntimeApplication,
-        compose_phase0,
-        compose_runtime,
-    )
+__all__ = [
+    "AuthorityBindingAuthorizer",
+    "AuthorityBindingDenied",
+    "AuthorityBindingHttpApp",
+    "AuthorityBindingService",
+    "AuthorityBindingWriteRequest",
+    "CapabilityAnswerReceipt",
+    "CapabilityExecutionBinding",
+    "CapabilityExecutionService",
+    "CapabilityHumanAnswer",
+    "CapabilityInquiryReview",
+    "CapabilityInquiryService",
+    "CapabilityIssuedQuestion",
+    "CapabilityOperationGrant",
+    "CapabilityReplyCommand",
+    "CapabilityRequestHttpApp",
+    "CapabilityRequestReceipt",
+    "CapabilityRequestService",
+    "CapabilityReviewCommand",
+    "CreateGoalRequest",
+    "DecisionAuthorizer",
+    "DecisionCommitRequest",
+    "DecisionDenied",
+    "DecisionHttpApp",
+    "DecisionService",
+    "DecisionWriteRequest",
+    "DelegationAuthorizer",
+    "DelegationDenied",
+    "DelegationHttpApp",
+    "DelegationList",
+    "DelegationProposalRequest",
+    "DelegationService",
+    "DelegationTransitionRequest",
+    "DemoArtifact",
+    "DemoStep",
+    "DemonstrationImport",
+    "DemonstrationService",
+    "GapInquiryAdmission",
+    "GapSupportingQuestion",
+    "GoalApiHttpApp",
+    "GoalBriefRefreshRequest",
+    "GoalBriefRefreshResult",
+    "GoalClarificationConflict",
+    "GoalClarificationDenied",
+    "GoalClarificationReceipt",
+    "GoalClarificationService",
+    "GoalDeclarationAuthorizer",
+    "GoalDeclarationConflict",
+    "GoalDeclarationDenied",
+    "GoalDeclarationGrant",
+    "GoalDeclarationHttpApp",
+    "GoalDeclarationReceipt",
+    "GoalDeclarationService",
+    "GoalGapAuthorizer",
+    "GoalGapBriefRead",
+    "GoalGapChangeRouter",
+    "GoalGapConditionRead",
+    "GoalGapDenied",
+    "GoalGapHistory",
+    "GoalGapHttpApp",
+    "GoalGapRead",
+    "GoalGapRefreshRequest",
+    "GoalGapService",
+    "GoalGapStatus",
+    "GoalGapUnavailable",
+    "GoalGapWorker",
+    "GoalGapWorkerAuthorizer",
+    "GoalGapWorkerDenied",
+    "GoalGapWorkerResult",
+    "GoalGraphAuthorizer",
+    "GoalGraphDenied",
+    "GoalGraphHttpApp",
+    "GoalGraphService",
+    "GoalHostPolicy",
+    "GoalNextService",
+    "GoalOutcomeService",
+    "GoalRelationWriteRequest",
+    "GoalRouteWriteRequest",
+    "GoalWithGap",
+    "HumanGoalClarificationRequest",
+    "IdentityIngestionResult",
+    "ReviewEvidenceObserver",
+    "ReviewSource",
+    "ReviseGoalRequest",
+    "RuntimeApplication",
+    "ScenarioAuthorizer",
+    "ScenarioComparisonView",
+    "ScenarioDenied",
+    "ScenarioGoalImpact",
+    "ScenarioHttpApp",
+    "ScenarioService",
+    "ScenarioTransitionRequest",
+    "ScenarioWriteRequest",
+    "SharedIdentityBatchRunner",
+    "SourceIdentityIngestor",
+    "StepTool",
+    "WaitingOnUserQueue",
+    "compose_runtime",
+]
 
-__all__ = ["Phase0Application", "RuntimeApplication", "compose_phase0", "compose_runtime"]
+from fyralis.app.capability_execution import (
+    CapabilityExecutionBinding,
+    CapabilityExecutionService,
+    StepTool,
+)
+from fyralis.app.company_work_installation import CompanyWorkInstallation
+from fyralis.app.condition_observer import (
+    ConditionEvidenceObserver,
+    ConditionProbe,
+    ConditionReading,
+    ConditionSource,
+)
+from fyralis.app.demonstrations import (
+    DemoArtifact,
+    DemonstrationBasis,
+    DemonstrationImport,
+    DemonstrationService,
+    DemoStep,
+    TeachingCapture,
+    TeachingStep,
+)
+from fyralis.app.improvement import (
+    AdoptionFact,
+    EvaluationManifest,
+    EvaluationSources,
+    ImprovementResult,
+    ImprovementService,
+    NativeMeasurement,
+    ProgramVersion,
+)
+from fyralis.app.work_artifacts import WorkArtifactService
 
-
-def __getattr__(name: str) -> object:
-    if name not in __all__:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    from fyralis.app.compose import (
-        Phase0Application,
-        RuntimeApplication,
-        compose_phase0,
-        compose_runtime,
-    )
-
-    return {
-        "Phase0Application": Phase0Application,
-        "RuntimeApplication": RuntimeApplication,
-        "compose_phase0": compose_phase0,
-        "compose_runtime": compose_runtime,
-    }[name]
+__all__ += [
+    "AdoptionFact",
+    "CompanyWorkInstallation",
+    "ConditionEvidenceObserver",
+    "ConditionProbe",
+    "ConditionReading",
+    "ConditionSource",
+    "DemonstrationBasis",
+    "EvaluationManifest",
+    "EvaluationSources",
+    "ImprovementResult",
+    "ImprovementService",
+    "NativeMeasurement",
+    "ProgramVersion",
+    "TeachingCapture",
+    "TeachingStep",
+    "WorkArtifactService",
+]

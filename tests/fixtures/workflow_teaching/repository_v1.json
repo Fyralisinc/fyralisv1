@@ -1,0 +1,507 @@
+{
+  "kind": "draft",
+  "draft": {
+    "format_version": 1,
+    "draft_id": "native:g0b-repository-draft",
+    "digest": "9997dd43cb5fa7108427bc182797d81750ac77bc39b3c908a52290bc5ccef00e",
+    "name": "Reviewable local repository source packet",
+    "provider_object_id": "obj_47990a7e32a26623ebf52441c846e049",
+    "base_method": null,
+    "outcome": {
+      "description": "Produce a local source packet from a fresh owned checkout after fixed syntax and Git whitespace checks pass, then read back the packet's exact native artifact for review.",
+      "outputs": [
+        "Saved repository packet",
+        "Native artifact reference returned by readback"
+      ]
+    },
+    "context": {
+      "applicability": [
+        "A bounded local repository case with a disclosed workspace, branch and packet output name."
+      ],
+      "exclusions": [
+        "Source code execution, network access, external APIs, publication and scheduling."
+      ],
+      "required_roles": [
+        "Human reviewer for the packet and readback artifact."
+      ],
+      "unknowns": [
+        "The installed trusted profiles verify repository checks; no supplied profile independently verifies packet contents or compares the readback with the saved artifact. A human reviews the returned native reference."
+      ],
+      "sources": [
+        {
+          "reference": "request instruction",
+          "kind": "instruction",
+          "revision": null,
+          "passage": "Prepare a reviewable local source packet using a fresh owned checkout. Require passing Python AST/JSON syntax and Git whitespace checks, save the packet, then read back its exact native artifact. No source code execution, network, APIs, publication or scheduling."
+        },
+        {
+          "reference": "native:repository-case-disclosure",
+          "kind": "example",
+          "revision": "1",
+          "passage": "Host-issued local resource and case metadata; no saved recipe."
+        }
+      ]
+    },
+    "method": {
+      "steps": [
+        {
+          "key": "checkout",
+          "action": "Create a fresh isolated owned checkout on the proposed branch.",
+          "role": "operator",
+          "inputs": [
+            "workspace",
+            "branch"
+          ],
+          "outputs": [
+            "Owned checkout state"
+          ],
+          "tools": [
+            {
+              "tool_id": "repository.checkout",
+              "version": 1
+            }
+          ],
+          "depends_on": []
+        },
+        {
+          "key": "check",
+          "action": "Run the installed fixed Python AST, JSON decode and Git whitespace checks on the owned checkout; require both trusted predicates to pass before saving.",
+          "role": "operator",
+          "inputs": [
+            "Owned checkout ID"
+          ],
+          "outputs": [
+            "Repository check result"
+          ],
+          "tools": [
+            {
+              "tool_id": "repository.check",
+              "version": 1
+            }
+          ],
+          "depends_on": [
+            "checkout"
+          ]
+        },
+        {
+          "key": "packet",
+          "action": "Save the repository packet for the exact checkout state returned by the passing check.",
+          "role": "operator",
+          "inputs": [
+            "Checked checkout ID",
+            "output"
+          ],
+          "outputs": [
+            "Saved packet artifact reference"
+          ],
+          "tools": [
+            {
+              "tool_id": "repository.packet",
+              "version": 1
+            }
+          ],
+          "depends_on": [
+            "check"
+          ]
+        },
+        {
+          "key": "readback",
+          "action": "Read back the saved packet artifact at its returned logical revision for human review.",
+          "role": "operator",
+          "inputs": [
+            "Saved packet artifact ID, resource ID and logical revision"
+          ],
+          "outputs": [
+            "Native readback artifact reference"
+          ],
+          "tools": [
+            {
+              "tool_id": "artifact.head",
+              "version": 1
+            }
+          ],
+          "depends_on": [
+            "packet"
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "key": "workspace_binding",
+          "description": "Use the selected workspace's native resource ID.",
+          "enforcement": "argument",
+          "target": "checkout:/resource_id",
+          "explanation": "The workspace reference slot supplies the native resource ID for the checkout; the same slot is bound to check and packet."
+        },
+        {
+          "key": "branch_binding",
+          "description": "Use the proposed owned branch.",
+          "enforcement": "argument",
+          "target": "checkout:/branch",
+          "explanation": "The branch is a case slot checked by the checkout tool schema."
+        },
+        {
+          "key": "owned_checkout_transfer",
+          "description": "Check the checkout created in this trial.",
+          "enforcement": "handoff",
+          "target": "checkout->check:/checkout_id",
+          "explanation": "The native checkout ID is transferred directly to the fixed check."
+        },
+        {
+          "key": "syntax_pass",
+          "description": "Require Python AST and JSON syntax checks to pass.",
+          "enforcement": "check",
+          "target": "syntax",
+          "explanation": "The installed syntax_valid profile requires true on the checked checkout."
+        },
+        {
+          "key": "diff_pass",
+          "description": "Require the Git whitespace diff check to pass.",
+          "enforcement": "check",
+          "target": "diff",
+          "explanation": "The installed diff_valid profile requires true on the checked checkout."
+        },
+        {
+          "key": "checked_packet_transfer",
+          "description": "Save a packet for the checkout returned by the passing check.",
+          "enforcement": "handoff",
+          "target": "check->packet:/checkout_id",
+          "explanation": "The checked state's native checkout ID is transferred to packet creation after both checks pass."
+        },
+        {
+          "key": "output_binding",
+          "description": "Use the proposed packet output name.",
+          "enforcement": "argument",
+          "target": "packet:/output_id",
+          "explanation": "The output name remains a case slot."
+        },
+        {
+          "key": "readback_id_transfer",
+          "description": "Read back the saved artifact ID.",
+          "enforcement": "handoff",
+          "target": "packet->readback:/artifact_id",
+          "explanation": "The artifact ID comes from the packet tool's first returned native artifact reference."
+        },
+        {
+          "key": "readback_revision_transfer",
+          "description": "Read back the saved logical revision.",
+          "enforcement": "handoff",
+          "target": "packet->readback:/revision",
+          "explanation": "The revision comes from that same returned native artifact reference."
+        },
+        {
+          "key": "readback_resource_transfer",
+          "description": "Read back from the saved artifact's resource.",
+          "enforcement": "handoff",
+          "target": "packet->readback:/resource_id",
+          "explanation": "The resource ID comes from that same returned native artifact reference."
+        }
+      ]
+    },
+    "checks": {
+      "coverage": [
+        {
+          "rule_key": "workspace_binding",
+          "check_key": "syntax",
+          "profile_id": "repository-syntax_valid-v1"
+        },
+        {
+          "rule_key": "branch_binding",
+          "check_key": "syntax",
+          "profile_id": "repository-syntax_valid-v1"
+        },
+        {
+          "rule_key": "owned_checkout_transfer",
+          "check_key": "syntax",
+          "profile_id": "repository-syntax_valid-v1"
+        },
+        {
+          "rule_key": "syntax_pass",
+          "check_key": "syntax",
+          "profile_id": "repository-syntax_valid-v1"
+        },
+        {
+          "rule_key": "diff_pass",
+          "check_key": "diff",
+          "profile_id": "repository-diff_valid-v1"
+        },
+        {
+          "rule_key": "checked_packet_transfer",
+          "check_key": "diff",
+          "profile_id": "repository-diff_valid-v1"
+        },
+        {
+          "rule_key": "output_binding",
+          "check_key": "diff",
+          "profile_id": "repository-diff_valid-v1"
+        },
+        {
+          "rule_key": "readback_id_transfer",
+          "check_key": "diff",
+          "profile_id": "repository-diff_valid-v1"
+        },
+        {
+          "rule_key": "readback_revision_transfer",
+          "check_key": "diff",
+          "profile_id": "repository-diff_valid-v1"
+        },
+        {
+          "rule_key": "readback_resource_transfer",
+          "check_key": "diff",
+          "profile_id": "repository-diff_valid-v1"
+        }
+      ]
+    },
+    "limits": {
+      "scope": "One bounded local checkout, check, packet save and exact native artifact readback for review.",
+      "effects": [
+        "read",
+        "write"
+      ],
+      "stop_conditions": [
+        "Stop if the owned checkout cannot be created or either trusted repository predicate is not true.",
+        "Stop if packet creation or native artifact readback fails.",
+        "Stop after returning the readback reference for human review."
+      ],
+      "escalations": [
+        "A human reviewer decides whether the returned packet and native readback artifact meet the requested result; this proposal grants no publication or continuation."
+      ]
+    },
+    "preparation": {
+      "slots": [
+        {
+          "key": "workspace",
+          "type": "reference",
+          "required": true,
+          "reference_kind": "workspace",
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        },
+        {
+          "key": "branch",
+          "type": "string",
+          "required": true,
+          "reference_kind": null,
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        },
+        {
+          "key": "output",
+          "type": "string",
+          "required": true,
+          "reference_kind": null,
+          "many": false,
+          "max_items": 64,
+          "max_length": 4000,
+          "minimum": null,
+          "maximum": null
+        }
+      ],
+      "resources": [
+        {
+          "slot": "workspace",
+          "field": "native_id",
+          "role": "input"
+        }
+      ],
+      "checks": [
+        {
+          "key": "syntax",
+          "description": "The fixed Python AST and JSON checks pass on the exact owned checkout.",
+          "tool": {
+            "tool_id": "repository.check",
+            "version": 1
+          },
+          "pointer": "/syntax_valid",
+          "expected": {
+            "kind": "literal",
+            "value": true
+          },
+          "resources": [
+            {
+              "slot": "workspace",
+              "field": "native_id",
+              "role": "input"
+            }
+          ],
+          "dependencies": []
+        },
+        {
+          "key": "diff",
+          "description": "The fixed Git whitespace diff check passes on the exact owned checkout.",
+          "tool": {
+            "tool_id": "repository.check",
+            "version": 1
+          },
+          "pointer": "/diff_valid",
+          "expected": {
+            "kind": "literal",
+            "value": true
+          },
+          "resources": [
+            {
+              "slot": "workspace",
+              "field": "native_id",
+              "role": "input"
+            }
+          ],
+          "dependencies": []
+        }
+      ],
+      "handoffs": [
+        {
+          "source_step": "checkout",
+          "target_step": "check",
+          "source_tool": {
+            "tool_id": "repository.checkout",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "repository.check",
+            "version": 1
+          },
+          "output_pointer": "/checkout_id",
+          "argument_pointer": "/checkout_id"
+        },
+        {
+          "source_step": "check",
+          "target_step": "packet",
+          "source_tool": {
+            "tool_id": "repository.check",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "repository.packet",
+            "version": 1
+          },
+          "output_pointer": "/state/checkout_id",
+          "argument_pointer": "/checkout_id"
+        },
+        {
+          "source_step": "packet",
+          "target_step": "readback",
+          "source_tool": {
+            "tool_id": "repository.packet",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0/artifact_id",
+          "argument_pointer": "/artifact_id"
+        },
+        {
+          "source_step": "packet",
+          "target_step": "readback",
+          "source_tool": {
+            "tool_id": "repository.packet",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0/logical_revision",
+          "argument_pointer": "/revision"
+        },
+        {
+          "source_step": "packet",
+          "target_step": "readback",
+          "source_tool": {
+            "tool_id": "repository.packet",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0/resource_id",
+          "argument_pointer": "/resource_id"
+        }
+      ],
+      "slot_arguments": [
+        {
+          "target_step": "checkout",
+          "target_tool": {
+            "tool_id": "repository.checkout",
+            "version": 1
+          },
+          "argument_pointer": "/resource_id",
+          "source": {
+            "kind": "slot",
+            "slot": "workspace",
+            "field": "native_id"
+          }
+        },
+        {
+          "target_step": "checkout",
+          "target_tool": {
+            "tool_id": "repository.checkout",
+            "version": 1
+          },
+          "argument_pointer": "/branch",
+          "source": {
+            "kind": "slot",
+            "slot": "branch",
+            "field": "value"
+          }
+        },
+        {
+          "target_step": "check",
+          "target_tool": {
+            "tool_id": "repository.check",
+            "version": 1
+          },
+          "argument_pointer": "/resource_id",
+          "source": {
+            "kind": "slot",
+            "slot": "workspace",
+            "field": "native_id"
+          }
+        },
+        {
+          "target_step": "packet",
+          "target_tool": {
+            "tool_id": "repository.packet",
+            "version": 1
+          },
+          "argument_pointer": "/resource_id",
+          "source": {
+            "kind": "slot",
+            "slot": "workspace",
+            "field": "native_id"
+          }
+        },
+        {
+          "target_step": "packet",
+          "target_tool": {
+            "tool_id": "repository.packet",
+            "version": 1
+          },
+          "argument_pointer": "/output_id",
+          "source": {
+            "kind": "slot",
+            "slot": "output",
+            "field": "value"
+          }
+        }
+      ],
+      "maintenance": null
+    },
+    "question": null
+  },
+  "question": null,
+  "explanation": "Proposes a bounded local trial using only installed tool versions. The two trusted repository predicates gate packet creation; the packet tool's native artifact fields feed the exact readback. No method was run or saved. The supplied profiles do not independently validate packet contents or readback equality, so those remain for human review.",
+  "values": {
+    "workspace": "company-files",
+    "branch": "fyralis/g0b-repository",
+    "output": "g0b-repository-packet.json"
+  }
+}

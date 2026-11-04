@@ -1,0 +1,66 @@
+diff --git a/src/fyralis/semantic_loop/investigations.py b/src/fyralis/semantic_loop/investigations.py
+index 13d4f16a..7d640898 100644
+--- a/src/fyralis/semantic_loop/investigations.py
++++ b/src/fyralis/semantic_loop/investigations.py
+@@ -260,6 +260,7 @@ class InvestigationStore(Protocol):
+         *,
+         evidence_cutoff_sequence: int,
+         snapshot: RetrievalSnapshot,
++        historical: bool = False,
+     ) -> None: ...
+ 
+     def search_open(
+@@ -736,7 +737,31 @@ class PostgresInvestigationStore:
+         *,
+         evidence_cutoff_sequence: int,
+         snapshot: RetrievalSnapshot,
++        historical: bool = False,
+     ) -> None:
++        if principal.tenant_id != tenant_id:
++            raise InvestigationStoreConflict("investigation Principal and tenant must match")
++        if historical:
++            # Receipts are frozen trusted inputs. Later resolution must not erase their history.
++            with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
++                for receipt in receipts:
++                    cursor.execute(
++                        "SELECT access_compartments, state_access_compartments "
++                        "FROM semantic_runs.investigations "
++                        "WHERE tenant_id=%s AND investigation_id=%s",
++                        (str(tenant_id), receipt.investigation_id),
++                    )
++                    row = cursor.fetchone()
++                    if (
++                        row is None
++                        or not set((*row["access_compartments"], *row["state_access_compartments"]))
++                        <= principal.compartments
++                        or not _support_visible(
++                            cursor, tenant_id, principal, receipt.evidence_ids, snapshot
++                        )
++                    ):
++                        raise InvestigationStoreConflict("historical inquiry input is inaccessible")
++            return
+         for receipt in receipts:
+             current = self.read_for_question(
+                 tenant_id,
+diff --git a/src/fyralis/semantic_loop/runtime.py b/src/fyralis/semantic_loop/runtime.py
+index 61796a9f..482b5b24 100644
+--- a/src/fyralis/semantic_loop/runtime.py
++++ b/src/fyralis/semantic_loop/runtime.py
+@@ -2505,6 +2505,7 @@ class SemanticLoop:
+                 inputs.inquiries,
+                 evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+                 snapshot=request.context.snapshot,
++                historical=historical,
+             )
+ 
+     def _reauthorize_investigation_context(
+@@ -4272,7 +4273,8 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
+     allowed_tools = tuple(
+         tool
+         for tool in turn.allowed_tools
+-        if (tool != SemanticToolName.UPDATE_OBJECT_STATE or target_handles)
++        if tool not in {SemanticToolName.UPDATE_GOAL, SemanticToolName.LOOKUP_GOALS}
++        and (tool != SemanticToolName.UPDATE_OBJECT_STATE or target_handles)
+         and (
+             tool
+             not in {

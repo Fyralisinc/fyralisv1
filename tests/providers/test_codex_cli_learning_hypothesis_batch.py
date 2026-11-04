@@ -24,6 +24,7 @@ from fyralis.semantic_loop.scientific_learning import (
     render_learning_hypothesis_batch_prompt,
     render_learning_hypothesis_prompt,
 )
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
 
 
 def _trajectory(trajectory_id: str, object_id: str, statement: str) -> LearningTrajectory:
@@ -65,8 +66,14 @@ def _request(
 
 
 def _no_candidate(request: LearningHypothesisRequest, reason: str) -> LearningHypothesisOutput:
-    return LearningHypothesisOutput(
+    return fixture_output(
+        request,
         decision="no_candidate",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {entry.entry_version_id for case in request.trajectories for entry in case.entries}
+            )
+        ),
         grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories),
         reason=reason,
     )
@@ -113,12 +120,9 @@ def test_codex_cli_batches_two_hypotheses_in_one_strict_structured_invocation() 
         assert results["maxItems"] == 4
         result_schema = results["items"]["properties"]
         assert result_schema["seed_id"] == {"type": "string", "minLength": 1}
-        grounding = result_schema["output"]["properties"]["grounding_trajectory_ids"]
-        assert grounding["maxItems"] == 12
-        assert grounding["items"] == {
-            "type": "string",
-            "minLength": 1,
-        }
+        assessment = result_schema["output"]["properties"]["assessment"]["anyOf"][0]
+        assert "maxItems" not in assessment["properties"]["cases"]
+        assert "grounding_trajectory_ids" not in result_schema["output"]["properties"]
         response_path = Path(command[command.index("--output-last-message") + 1])
         response_path.write_text(expected.model_dump_json(), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -151,8 +155,14 @@ def _reference_request(ordinal: int) -> LearningHypothesisRequest:
 
 
 def _learned_output(request: LearningHypothesisRequest) -> dict[str, Any]:
-    return LearningHypothesisOutput(
+    return fixture_output(
+        request,
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {entry.entry_version_id for case in request.trajectories for entry in case.entries}
+            )
+        ),
         grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories),
         falsification_trajectory_ids=(request.trajectories[-1].trajectory_id,),
         proposal=LearningProposal(
@@ -166,24 +176,30 @@ def _learned_output(request: LearningHypothesisRequest) -> dict[str, Any]:
 
 @pytest.mark.parametrize("batched", [False, True])
 @pytest.mark.parametrize(
-    "fault", ["none", "trajectory", "missing", "duplicate", "target"]
+    "fault",
+    ["none", "trajectory", "missing", "duplicate", "target", "basis_foreign", "basis_missing"],
 )
-def test_static_schema_validates_issued_and_complete_references(
+def test_provider_validates_issued_and_complete_references(
     batched: bool,
     fault: str,
 ) -> None:
     first, second = _reference_request(1), _reference_request(2)
     payload = _learned_output(first)
-    if fault == "trajectory":
-        payload["grounding_trajectory_ids"][0] = second.trajectories[0].trajectory_id
-    elif fault == "missing":
-        payload["grounding_trajectory_ids"].pop()
-    elif fault == "duplicate":
-        payload["grounding_trajectory_ids"][1] = payload["grounding_trajectory_ids"][0]
-    elif fault == "target":
-        payload["proposal"]["target_entry_version_id"] = (
-            second.active_synthesized_entries[0].entry_version_id
+    if fault in {"basis_foreign", "trajectory"}:
+        payload["assessment"]["cases"][0]["observations"][0]["entry_version_id"] = (
+            second.trajectories[0].entries[0].entry_version_id
         )
+    elif fault == "basis_missing":
+        payload.pop("assessment")
+    elif fault == "missing":
+        payload["assessment"]["cases"][0]["observations"] = []
+    elif fault == "duplicate":
+        ref = payload["assessment"]["cases"][0]["observations"][0]
+        payload["assessment"]["cases"][0]["observations"].append(ref)
+    elif fault == "target":
+        payload["proposal"]["target_entry_version_id"] = second.active_synthesized_entries[
+            0
+        ].entry_version_id
     response = (
         {
             "results": [
@@ -250,9 +266,9 @@ def test_provider_accepts_omitted_issued_target_for_trusted_inheritance(
 
     provider = CodexCliProvider(CodexCliConfig(), runner=runner)
     output = (
-        provider.test_learning_hypotheses(
-            batch_learning_hypothesis_requests((first, second))
-        ).results[0].output
+        provider.test_learning_hypotheses(batch_learning_hypothesis_requests((first, second)))
+        .results[0]
+        .output
         if batched
         else provider.test_learning_hypothesis(first)
     )
@@ -262,7 +278,7 @@ def test_provider_accepts_omitted_issued_target_for_trusted_inheritance(
 
 
 @pytest.mark.parametrize("fault", ["missing", "extra", "duplicate", "reordered", "unknown"])
-def test_static_schema_retains_exact_seed_accounting(fault: str) -> None:
+def test_provider_retains_exact_seed_accounting(fault: str) -> None:
     requests = (_reference_request(1), _reference_request(2))
     results = [{"seed_id": item.seed_id, "output": _learned_output(item)} for item in requests]
     if fault == "missing":
@@ -290,8 +306,9 @@ def test_static_schema_retains_exact_seed_accounting(fault: str) -> None:
     assert caught.value.diagnostic_response_bytes == raw
 
 
-def test_schema_bytes_are_static_across_ids_counts_and_search_rounds() -> None:
+def test_assessment_schema_is_stable_and_authority_remains_request_relative() -> None:
     schemas: dict[bool, list[bytes]] = {False: [], True: []}
+    shapes: dict[bool, list[str]] = {False: [], True: []}
     requests = tuple(_reference_request(i) for i in range(1, 5))
     for batched in (False, True):
         for count in (1, 2, 4):
@@ -338,7 +355,12 @@ def test_schema_bytes_are_static_across_ids_counts_and_search_rounds() -> None:
             expected_prompt = (
                 render_learning_hypothesis_batch_prompt(batch)
                 if batched
-                else render_learning_hypothesis_prompt(selected[-1])
+                else render_learning_hypothesis_prompt(
+                    selected[-1],
+                    exploratory=not selected[-1].search_rounds
+                    and selected[-1].target_entry_version_id is None
+                    and selected[-1].repair is None,
+                )
             )
             raw = (
                 response.model_dump_json()
@@ -366,12 +388,21 @@ def test_schema_bytes_are_static_across_ids_counts_and_search_rounds() -> None:
                 provider.test_learning_hypotheses(batch)
             else:
                 provider.test_learning_hypothesis(selected[-1])
+            schema = json.loads(schemas[batched][-1])
+            output = (
+                schema["properties"]["results"]["items"]["properties"]["output"]
+                if batched
+                else schema
+            )
+            assert "assessment" in output["properties"]
+            assert "grounding_trajectory_ids" not in output["properties"]
+            shapes[batched].append(json.dumps(schema, sort_keys=True))
+        assert len(set(shapes[batched])) == 1
         assert len(set(schemas[batched])) == 1
         for request in requests:
             for identifier in (
                 request.seed_id,
                 str(request.owner_candidates[0].object_id),
-                request.trajectories[0].trajectory_id,
                 request.active_synthesized_entries[0].entry_version_id,
             ):
                 assert identifier.encode() not in schemas[batched][0]

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fyralis.evaluation.scenarios import (
+from fyralis_evaluation.scenarios import (
     DurableFactObservation,
     ExpectedEffect,
     OpenScenarioSuite,

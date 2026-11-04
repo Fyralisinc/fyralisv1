@@ -5,7 +5,7 @@ from types import ModuleType
 
 from pytest import MonkeyPatch
 
-from fyralis.evaluation import (
+from fyralis_evaluation import (
     CorpusPartition,
     LongHorizonMaterializedCorpus,
     LongHorizonSignal,
@@ -20,9 +20,7 @@ from scripts import run_multisource_automatic_learning_scale_1000 as scale
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS_ROOT = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
-REQUIRED_SOURCE_KEYS = frozenset(
-    {"issue_tracker", "executive_email", "wiki", "document_drive"}
-)
+REQUIRED_SOURCE_KEYS = frozenset({"issue_tracker", "executive_email", "wiki", "document_drive"})
 SLACK_SOURCE_KEYS = frozenset({"team_chat", "incident_chat"})
 
 

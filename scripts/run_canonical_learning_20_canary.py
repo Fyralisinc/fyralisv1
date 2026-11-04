@@ -7,8 +7,8 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation.native_sources import emit_native_record
 from fyralis.semantic_loop import SemanticTurnRequest, SemanticTurnResponse, UpdateObjectStateCall
+from fyralis_evaluation.native_sources import emit_native_record
 from scripts import run_full_system_e2e_100 as full
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,9 +64,7 @@ def _materialize_runtime_slice(
             if signal.role.value == "revision":
                 revisions.append((native, signal))
                 continue
-            projects = tuple(
-                item for item in signal.entity_ids if item.startswith("project-")
-            )
+            projects = tuple(item for item in signal.entity_ids if item.startswith("project-"))
             vendors = tuple(item for item in signal.entity_ids if item.startswith("vendor-"))
             if (
                 signal.role.value == "long_document"
@@ -89,12 +87,14 @@ def _materialize_runtime_slice(
         (
             tuple(items[:3])
             for _, items in sorted(relational_by_vendor.items())
-            if len({
-                entity_id
-                for _, signal in items[:3]
-                for entity_id in signal.entity_ids
-                if entity_id.startswith("project-")
-            })
+            if len(
+                {
+                    entity_id
+                    for _, signal in items[:3]
+                    for entity_id in signal.entity_ids
+                    if entity_id.startswith("project-")
+                }
+            )
             == 3
         ),
         None,
@@ -115,9 +115,7 @@ def _materialize_runtime_slice(
         for pair in routines
         if pair[1].required_compartments and full._PROJECT_STATUS.search(pair[1].content)
     )
-    predecessor = next(
-        pair for pair in routines if pair[1].signal_id in revision_by_predecessor
-    )
+    predecessor = next(pair for pair in routines if pair[1].signal_id in revision_by_predecessor)
     selected_routines: dict[str, tuple[Any, Any]] = {
         pair[1].signal_id: pair for pair in (accessible, restricted, predecessor)
     }
@@ -157,9 +155,7 @@ def _materialize_runtime_slice(
         signal.model_copy(update={"ordinal": ordinal})
         for ordinal, (_, signal) in enumerate(initial_pairs, start=1)
     )
-    selected_native = {
-        signal.signal_id: native for native, signal in initial_pairs
-    }
+    selected_native = {signal.signal_id: native for native, signal in initial_pairs}
     normalized_native = tuple(selected_native[signal.signal_id] for signal in normalized_initial)
     selected_ids = {signal.signal_id for signal in normalized_initial}
     revision_native, revision = next(

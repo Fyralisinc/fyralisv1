@@ -523,7 +523,8 @@ def test_exposure_gives_an_ambiguous_person_binding_no_object_authority(
         ),
     )
 
-    assert context.resolved_objects == ()
+    assert len(context.resolved_objects) == 2
+    assert context.visible_evidence[0].references[0].resolution_kind == "ambiguous"
     exposure = retrieval.expose(tenant, viewer, context)
     assert exposure.current_binding_ids == (binding.binding_id,)
     assert exposure.evidence[0].bound_object_ids == ()
@@ -1404,3 +1405,70 @@ def test_semantic_search_records_when_selected_evidence_hits_character_bound(
         result.information_needs[0].coverage.omissions
     )
     assert result.information_needs[0].coverage.truncated is True
+
+
+@pytest.mark.parametrize(
+    "question",
+    (
+        "Compare Project Alder and Birch approval durations.",
+        "Compare Project Alder and Project Birch approval durations.",
+        "Compare Projects Alder and Birch approval durations.",
+    ),
+)
+def test_name_matches_do_not_exclude_other_comparison_records(
+    retrieval: PostgresRetrieval,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+    question: str,
+) -> None:
+    public = principal(tenant)
+    alder = register_object(object_registry, tenant, "Project Alder", "scope-alder")
+    birch = register_object(object_registry, tenant, "Project Birch", "scope-birch")
+    rows = []
+    for name, obj in (("Alder", alder), ("Birch", birch)):
+        item = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="reviews",
+            item=name,
+            content=f"Project {name} approval durations were 4 days.",
+        )
+        bind_objects(object_registry, item, (obj,), public)
+        rows.append(item)
+    private = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="reviews-private",
+        item="hidden",
+        content="Project Birch approval durations were 99 days.",
+        compartments=frozenset({"legal"}),
+    )
+    bind_objects(object_registry, private, (birch,), principal(tenant, "legal"))
+    context = retrieval.bootstrap(
+        tenant,
+        public,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=RunId("comparison-scope"),
+            question="Project Alder",
+        ),
+    )
+    request = SearchRequest(
+        questions=(question,),
+        snapshot=context.snapshot,
+        anchors=anchors_from_contexts(context),
+        budget=RetrievalBudget(max_results=20, max_characters=20000),
+    )
+    result = retrieval.search(tenant, public, request)
+    assert {e.content for e in result.results.visible_evidence} == {
+        e.candidate.content for e in rows
+    }
+    alder_handle = next(
+        obj.handle for obj in context.resolved_objects if obj.canonical_name == "Project Alder"
+    )
+    scoped = retrieval.search(
+        tenant, public, request.model_copy(update={"hard_object_handles": (alder_handle,)})
+    )
+    assert {e.content for e in scoped.results.visible_evidence} == {rows[0].candidate.content}
+    assert retrieval.search(tenant, public, request) == result

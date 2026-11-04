@@ -1,0 +1,37 @@
+[
+  {
+    "content": "# Allocation update \u2014 changes already effective July 16\nEvan is Anchor delivery owner. Priya is temporarily investigating the Loom/Anchor cancellation\nboundary through August 7; she is an expert reviewer on Anchor, not its current delivery owner.\nFarah still owns Loom research direction. Mei accepted Quarry's QRY-32 task; Evan retains Quarry\ndesign/review responsibility. The old July 2 page remained stale while we worked in the thread.\nOther allocations unchanged. Alex Chen's planned leave remains August 10\u201321; coverage is not yet\nassigned on this page. Please link the explicit handoff thread instead of guessing from commits.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Engineering / July allocation"
+      ],
+      [
+        "predecessor_record_id",
+        "N003"
+      ]
+    ],
+    "evidence_id": "ev_b3fcc838b30b2e4b867fee8f24962c05",
+    "recorded_at": "2026-07-28T16:45:00+05:45",
+    "revision_key": "2",
+    "evidence_kind": "document",
+    "author_locator": "U03",
+    "revision_order": 2,
+    "source_locator": "https://rook.example/notion/july-allocation",
+    "source_item_key": "july-allocation",
+    "evidence_sequence": 118,
+    "source_created_at": "2026-07-02T18:55:00+05:45",
+    "source_updated_at": "2026-07-28T16:45:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "4bcddafc7193eba6922ad8c2b16f640b65142502371240d19d9cfcbcf5d18789",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  }
+]

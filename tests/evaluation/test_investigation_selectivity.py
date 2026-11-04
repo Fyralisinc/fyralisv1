@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.investigation_selectivity import (
+from fyralis_evaluation.investigation_selectivity import (
     ActivationObservation,
     DiscoveryObservation,
     ExpectedSemanticDisposition,
@@ -15,7 +15,7 @@ from fyralis.evaluation.investigation_selectivity import (
 from scripts.run_investigation_selectivity_assay import main
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / "src/fyralis/evaluation/investigation_selectivity_cases.json"
+MANIFEST = ROOT / "fyralis_evaluation/investigation_selectivity_cases.json"
 
 
 def test_selectivity_score_is_order_independent_and_keeps_metric_families_separate() -> None:

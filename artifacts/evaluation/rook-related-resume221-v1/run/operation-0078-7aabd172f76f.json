@@ -1,0 +1,364 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "41ff91e319d61cafcef44524d15988b1fe8422efbb19c599ba067bcf6d84444e",
+    "corpus_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 26,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 42
+    },
+    "database_identity": "3aca26caf2d2fcf703b42dfc4fc2cbace2175b9e86137d37f916a7e55c9767b3",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 239,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-31T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-31T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-31T23:59:59Z",
+      "principal_compartments": [],
+      "question": "What caused all of the Juniper latency tail problem?",
+      "question_id": "Q046",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "What caused all of the Juniper latency tail problem?",
+      "question_run_id": "live-0dbec93b9e9c-Q046",
+      "rendered_text": "No single cause has been established for all of the Juniper latency tail. The JF-9 replay was a realistic, highly skewed workload\u201492% of traffic targeted one facility key\u2014and measured p99 latency was 310 ms with fixed scheduling versus 740 ms with adaptive scheduling, both above the original 250-ms target. However, aligned observations showed that tail latency sometimes began before switching, so switching or migration cost cannot explain the whole problem. A cancellation callback surviving an epoch change explained a separate reproduced duplicate-replay defect, but investigators explicitly said it did not explain every high-tail Loom run. Hysteresis reduced switching on balanced replay, yet JF-9 remained worse than fixed scheduling. Thus the realistic-skew tail mechanism\u2014and the respective contributions of expensive hot-key work, switching, state migration, and handoff timing\u2014remains unresolved. [Evidence ev_04a083b63ff0a2e3b1fb441b5a9839f1] [Evidence ev_2b6ce8e2d8047174a4e8b1cad2415bb5] [Evidence ev_4bc5cf66aed498d4b16f559e35ab2405] [Evidence ev_572a93752a1491f5eccb287656c6a7e5] [Evidence ev_5f96b68ad56e03e81c3fc96437bbb95c] [Evidence ev_832cda30958ed47c1f19b68a0729afa7] [Evidence ev_8d1762a19fa5d5de4f8fc2f7a99fdd99] [Evidence ev_8e4029cac008d257d5e9191528cbfab3] [Evidence ev_98d348931abf5f97ccd1f756d60eae12] [Evidence ev_a1d71d028496c795cbbdcdc3a4b6ce32] [Evidence ev_a64c55634dd558aa26bb46fe2e52761d] [Evidence ev_b4216c6413dced4b8655a0ce8267ae8d] [Evidence ev_c01a76592dd1a0ca302c54015d3031af] [Evidence ev_e488dc5cd967a2fc3347c5c062402a4e] [Evidence ev_e88626c1fe760d3c20ac0b73441b9b5c] [Evidence ev_fc2e78103ffca58aa2029a4176c932a4]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Jonah Reed",
+        "Hana Park",
+        "Farah Qureshi",
+        "Harbor: Juniper shadow pilot, working agreement",
+        "Lens",
+        "Quarry",
+        "Zoe Hart",
+        "Oscar Diaz",
+        "Tomas Silva",
+        "Priya Nair",
+        "Ilya Sokolov",
+        "Morgan Bell",
+        "Juniper review \u2014 selected notes",
+        "Harbor",
+        "Loom",
+        "Rhea",
+        "Noah Williams",
+        "Juniper pilot outcome, August 28",
+        "Juniper data questions \u2014 still open",
+        "Evan Brooks",
+        "Mina Patel",
+        "Rook Systems",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Nikhil Rao",
+        "Grace Liu",
+        "Anchor",
+        "Switching policy review",
+        "Ben Okafor",
+        "Mei Tan",
+        "Cedar",
+        "Alex Chen"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_04a083b63ff0a2e3b1fb441b5a9839f1",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_0ffcd3e1c8bb03049373666f"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_2b6ce8e2d8047174a4e8b1cad2415bb5",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_155b85c84e553032c31f1e2d"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_4bc5cf66aed498d4b16f559e35ab2405",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_d0192418907734cedae465b2"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_572a93752a1491f5eccb287656c6a7e5",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_007e365e138273f3f2db520c"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_5f96b68ad56e03e81c3fc96437bbb95c",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f237d886d9f2a20372ce9686"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_832cda30958ed47c1f19b68a0729afa7",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_8ec4bbf4534a8013eb3ce6e1"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_8d1762a19fa5d5de4f8fc2f7a99fdd99",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_b5ac70908d11769381d2386c"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_8e4029cac008d257d5e9191528cbfab3",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1b8ae44bf52a651b6e244e6e"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_98d348931abf5f97ccd1f756d60eae12",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_42c2c39c88b2c080e48e0111"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_a1d71d028496c795cbbdcdc3a4b6ce32",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e553f7eb2a8742d884a17ad0"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_a64c55634dd558aa26bb46fe2e52761d",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_8dff0661c180aefb71f8b702"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_b4216c6413dced4b8655a0ce8267ae8d",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_8dae4ea115d0f67bf04592da"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_c01a76592dd1a0ca302c54015d3031af",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_8085b242523c2310e93f7247"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_e488dc5cd967a2fc3347c5c062402a4e",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_b02b1ff5bc31cbe1bc7b2c5c"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_e88626c1fe760d3c20ac0b73441b9b5c",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_71e8d4dab1d4c2e67642a1a6"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_fc2e78103ffca58aa2029a4176c932a4",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_73cf74cf7f3e6d0010dc49e4"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "No single cause has been established for all of the Juniper latency tail. The JF-9 replay was a realistic, highly skewed workload\u201492% of traffic targeted one facility key\u2014and measured p99 latency was 310 ms with fixed scheduling versus 740 ms with adaptive scheduling, both above the original 250-ms target. However, aligned observations showed that tail latency sometimes began before switching, so switching or migration cost cannot explain the whole problem. A cancellation callback surviving an epoch change explained a separate reproduced duplicate-replay defect, but investigators explicitly said it did not explain every high-tail Loom run. Hysteresis reduced switching on balanced replay, yet JF-9 remained worse than fixed scheduling. Thus the realistic-skew tail mechanism\u2014and the respective contributions of expensive hot-key work, switching, state migration, and handoff timing\u2014remains unresolved."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "b77a3388475ce8dcaa38c6e93b2aa3abc6359647cbb4d48ccd8595f22c566717",
+        "binding_cutoff_sequence": 996,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 238,
+        "frozen_at": "2026-09-01T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 1102,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q046",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

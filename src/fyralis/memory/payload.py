@@ -3,7 +3,7 @@ import json
 import unicodedata
 from typing import Any
 
-from fyralis.memory.edits import MemoryEdit, MemoryEditBatch
+from fyralis.memory.edits import MemoryEdit, MemoryEditBatch, canonical_edit_value
 from fyralis.memory.types import MemoryRunContext
 
 
@@ -47,22 +47,6 @@ def exact_semantic_key(tenant_id: str, meaning: str, object_ids: tuple[str, ...]
         "objects": sorted(object_ids),
     }
     return _digest(value)
-
-
-def canonical_edit_value(edit: MemoryEdit) -> dict[str, object]:
-    value = edit.model_dump(mode="json")
-    for field in (
-        "object_ids",
-        "basis_evidence_ids",
-        "corroborating_evidence_ids",
-        "reason_evidence_ids",
-    ):
-        if field in value:
-            raw = value[field]
-            if not isinstance(raw, list):
-                raise TypeError(f"{field} must serialize as a list")
-            value[field] = sorted(raw)
-    return value
 
 
 def _digest(value: Any) -> str:

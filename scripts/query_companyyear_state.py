@@ -18,13 +18,15 @@ from typing import Any
 import psycopg
 from psycopg import Connection
 
-from fyralis.app.companyyear import (
+from fyralis.foundation import RunId
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
+from fyralis_evaluation.companyyear import (
     CompanyYearCorpusExecutor,
     CorpusExecutionConfig,
     CorpusExecutionState,
     MutableCorpusClock,
 )
-from fyralis.app.companyyear_bundle import (
+from fyralis_evaluation.companyyear_bundle import (
     CompanyYearRunManifest,
     CorpusExecutionJournal,
     SavedCompanyQuestionReceipt,
@@ -35,9 +37,6 @@ from fyralis.app.companyyear_bundle import (
     write_atomic_json,
     write_immutable_json,
 )
-from fyralis.evaluation import EvaluationOnlyModelAdapter
-from fyralis.foundation import RunId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
 
 QUERY_RENDERED_PROMPT_CHARACTER_LIMIT = 100_000
 
@@ -118,7 +117,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         return psycopg.connect(database_url)
 
     query_config = config
-    model_adapter: EvaluationOnlyModelAdapter | None = None
+    model_adapter: BudgetedModelAdapter | None = None
     model_call_log: Path | None = None
     if args.authorize_live:
         query_config = config.model_copy(
@@ -136,7 +135,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%S%fZ')}-"
             f"{str(question_run_id)[-12:]}.jsonl"
         )
-        model_adapter = EvaluationOnlyModelAdapter(
+        model_adapter = BudgetedModelAdapter(
             CodexCliProvider(
                 CodexCliConfig(
                     model=model_name,

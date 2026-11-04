@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation.investigation_selectivity import (
+from fyralis_evaluation.investigation_selectivity import (
     ActivationObservation,
     DiscoveryObservation,
     MemoryObservation,
@@ -24,7 +24,7 @@ DEFAULT_RUN = (
     ROOT / "artifacts/evaluation/companyyear-executions" / "open-live-frontier-v9-cap1000-20260813"
 )
 DEFAULT_CORPUS = ROOT / "artifacts/evaluation/phase9-long-horizon-v3"
-DEFAULT_MANIFEST = ROOT / "src/fyralis/evaluation/investigation_selectivity_cases.json"
+DEFAULT_MANIFEST = ROOT / "fyralis_evaluation/investigation_selectivity_cases.json"
 DEFAULT_OUTPUT = ROOT / "artifacts/evaluation/investigation-selectivity-v9-baseline-v1.json"
 
 

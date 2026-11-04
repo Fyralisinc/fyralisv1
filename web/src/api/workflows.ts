@@ -1,0 +1,147 @@
+import { request } from "./client";
+import type { ArtifactRef } from "./work";
+import type { WorkFrame } from "../model";
+
+type ToolRef = { tool_id: string; version: number };
+export type CapabilityBindingRef = {
+  capability_id: string;
+  capability_version: number;
+  binding_version: number;
+};
+export type WorkflowSource = {
+  reference: string;
+  kind:
+    "instruction" | "reported_practice" | "example" | "hypothesis" | "unknown";
+  revision?: string | null;
+  passage?: string | null;
+};
+export type WorkflowDraft = {
+  format_version: 1;
+  draft_id: string;
+  digest: string;
+  name: string;
+  provider_object_id: string;
+  base_method?: CapabilityBindingRef | null;
+  outcome: { description: string; outputs: string[] };
+  context: {
+    applicability: string[];
+    exclusions: string[];
+    required_roles: string[];
+    unknowns: string[];
+    sources: WorkflowSource[];
+  };
+  method: {
+    steps: {
+      key: string;
+      action: string;
+      role: string;
+      inputs: string[];
+      outputs: string[];
+      tools: ToolRef[];
+      depends_on: string[];
+    }[];
+    rules: {
+      key: string;
+      description: string;
+      enforcement:
+        "argument" | "handoff" | "check" | "human_decision" | "unsupported";
+      target: string;
+      explanation: string;
+    }[];
+  };
+  checks: {
+    coverage: { rule_key: string; check_key: string; profile_id: string }[];
+  };
+  limits: {
+    scope: string;
+    effects: ("read" | "write")[];
+    stop_conditions: string[];
+    escalations: string[];
+  };
+  preparation: {
+    slots: { key: string; type: string; required: boolean; many?: boolean }[];
+    checks: { key: string; description: string }[];
+  };
+  question?: string | null;
+};
+export type WorkflowReviewProjection = {
+  draft_id: string;
+  draft_digest: string;
+  name: string;
+  outcome: string;
+  actions: string[];
+  boundary: string;
+  question?: string | null;
+  sources: WorkflowSource[];
+};
+export type WorkflowPhase =
+  | "drafting"
+  | "needs_input"
+  | "review"
+  | "trial"
+  | "verification"
+  | "save_review"
+  | "promotion"
+  | "reusable"
+  | "blocked"
+  | "cancelled";
+export type WorkflowProjection = {
+  format_version: 1;
+  authoring_id: string;
+  revision: number;
+  phase: WorkflowPhase;
+  instruction: string;
+  draft?: WorkflowDraft | null;
+  review?: WorkflowReviewProjection | null;
+  review_digest?: string | null;
+  question?: string | null;
+  message?: string | null;
+  feedback: {
+    path: string;
+    code: string;
+    message: string;
+    correction: string;
+  }[];
+  values: Record<string, unknown>;
+  trial_work_id?: string | null;
+  trial_work?: WorkFrame | null;
+  method?: CapabilityBindingRef | null;
+  can_author: boolean;
+  can_continue?: boolean;
+  selection_only?: boolean;
+  can_promote: boolean;
+  pending_control?: boolean;
+  sources: WorkflowSource[];
+};
+export type WorkflowOperation =
+  | "advance"
+  | "answer"
+  | "revise_case"
+  | "revise_method"
+  | "approve_trial"
+  | "save_method"
+  | "cancel";
+export type WorkflowCommand = {
+  command_id: string;
+  expected_revision: number;
+  operation: WorkflowOperation;
+  target_digest?: string;
+  payload: {
+    message?: string;
+    artifacts?: ArtifactRef[];
+    values?: Record<string, unknown>;
+    scope?: string;
+    trial_work_id?: string;
+  };
+};
+
+const path = (id: string) => `/workflows/authoring/${encodeURIComponent(id)}`;
+export const workflowsApi = {
+  read: (id: string) => request<{ workflow: WorkflowProjection }>(path(id)),
+  command: (id: string, command: WorkflowCommand) =>
+    request<{ workflow: WorkflowProjection }>(`${path(id)}/commands`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(command),
+    }),
+};

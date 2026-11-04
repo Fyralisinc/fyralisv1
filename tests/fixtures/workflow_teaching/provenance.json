@@ -1,0 +1,9 @@
+{
+  "meaning": "Versioned authored app fixtures preserved from five-contact G0 actual-model proposal qualification. App use is scripted mechanics, not new semantic inference. Native draft/company/source IDs are substituted from each production authoring request; business rules are preserved.",
+  "source_run": "/tmp/fyralis-workflow-teaching-20261026-01/g0b",
+  "fixtures": [
+    "supplier_initial_v1.json",
+    "supplier_corrected_v1.json",
+    "repository_v1.json"
+  ]
+}

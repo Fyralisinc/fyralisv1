@@ -17,8 +17,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.semantic_loop import (
     RunCapability,
     SemanticPhase,
@@ -378,7 +382,8 @@ _RUNTIME_FILES = (
     "scripts/run_state_history_oracle_projection.py",
     "scripts/run_state_history_synthesis_routing_assay.py",
     "scripts/run_state_history_synthesis_routing_reliability_assay.py",
-    "src/fyralis/evaluation/model_adapter.py",
+    "src/fyralis/providers/model_budget.py",
+    "src/fyralis/foundation/usage.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/semantic_loop/prompts.py",
     "src/fyralis/semantic_loop/tools.py",
@@ -614,7 +619,7 @@ def build_provider_free_receipt() -> dict[str, object]:
     }
 
 
-def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
+def _call_record(record: ModelCallRecord) -> dict[str, object]:
     return {
         "ordinal": record.ordinal,
         "semantic_phase": record.semantic_phase,
@@ -676,7 +681,7 @@ def _run_live(args: argparse.Namespace) -> int:
     manifest = _runtime_manifest()
     if manifest["git_dirty"]:
         raise RuntimeError("live reliability assay requires committed, clean runtime bytes")
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         CodexCliProvider(
             CodexCliConfig(
                 model=args.model,

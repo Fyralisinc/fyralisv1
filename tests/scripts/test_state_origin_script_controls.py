@@ -44,11 +44,15 @@ def _request(content: str, signal_type: str, *, existing: bool = False) -> Seman
         () if signal_type == "unknown.record.body" else signal_type_definitions((signal_type,))
     )
     states = (
-        SimpleNamespace(
-            object_handle=PROJECT,
-            entries=(SimpleNamespace(entry=ENTRY, dimension=chronological.STATUS_DIMENSION),),
-        ),
-    ) if existing else ()
+        (
+            SimpleNamespace(
+                object_handle=PROJECT,
+                entries=(SimpleNamespace(entry=ENTRY, dimension=chronological.STATUS_DIMENSION),),
+            ),
+        )
+        if existing
+        else ()
+    )
     return cast(
         SemanticTurnRequest,
         SimpleNamespace(
@@ -63,7 +67,6 @@ def _request(content: str, signal_type: str, *, existing: bool = False) -> Seman
                     signal_type=item.signal_type,
                     description=item.description,
                     epistemic_ceiling=item.epistemic_ceiling.value,
-
                 )
                 for item in definitions
             ),
@@ -108,7 +111,10 @@ def _model(model_type: type[Any], monkeypatch: MonkeyPatch) -> Any:
     ),
 )
 def test_authoritative_prose_does_not_grant_origin_permission(
-    model_type: type[Any], content: str, signal_type: str, monkeypatch: MonkeyPatch,
+    model_type: type[Any],
+    content: str,
+    signal_type: str,
+    monkeypatch: MonkeyPatch,
 ) -> None:
     response = _model(model_type, monkeypatch).deliberate(_request(content, signal_type))
 
@@ -154,7 +160,9 @@ def test_relational_control_preserves_an_explicitly_approved_assignment(
     ),
 )
 def test_episode_controls_accept_native_fact_projection(
-    model_type: type[Any], content: str, monkeypatch: MonkeyPatch,
+    model_type: type[Any],
+    content: str,
+    monkeypatch: MonkeyPatch,
 ) -> None:
     response = _model(model_type, monkeypatch).deliberate(
         _request(content, "monitoring.event.text")

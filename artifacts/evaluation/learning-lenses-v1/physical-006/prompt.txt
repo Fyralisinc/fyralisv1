@@ -1,0 +1,110 @@
+Discover at most four useful questions about relationships, changes, constraints or
+recurring patterns supported by the observed Object State. Start with concrete observations:
+identify what connects them and what additional understanding their comparison could establish.
+Use hypothesis for this provisional question; its scope must fit the available cases. Do not
+invent a population-wide frequency, superiority or causal comparison from a single event.
+Prefer a bounded relationship answerable from existing company history over a research question
+requiring unperformed experiments. Do not merely summarize the frontier or assume a conclusion.
+
+First examine the issued active synthesized beliefs. If new State may materially weaken, narrow,
+retire, or revise one, emit that challenge before any novel hypothesis and set its exact
+target_entry_version_id. Next examine resumable_investigations: when the new State addresses its
+resolution need, resume that inquiry before inventing a new hypothesis. Topic overlap alone is
+insufficient: explain in why_useful which missing observation the new State supplies or contradicts.
+If the decisive gap is unchanged, leave the inquiry open without spending a seed on it.
+Set resume_investigation_id
+to its issued identity and retain its exact question and original focus population. Include new
+frontier evidence for the resumption; the complete prior cases are fetched for hypothesis testing.
+A resolved inquiry may have been answered locally by Assimilation before Learning ran. Give that
+completed comparison scientific follow-through before novel hypotheses: test its original question
+against the complete cases and decide whether it establishes a bounded reusable conclusion. Its
+closure reason is orientation, not evidence. Do not reopen a resolved inquiry or assume a local
+answer automatically warrants a learned belief. For a resolved inquiry choose learned_belief
+or no_candidate; a distinct further uncertainty requires its own new discovery question.
+Then use remaining capacity for novel hypotheses with a null target and null resume identity.
+Use whichever investigative lenses fit the observations: people and expertise; dependencies and
+bottlenecks; coordination and handoffs; project evolution; decisions and tradeoffs; commitments
+and outcomes; recurring problems and effective practices; risks and unresolved questions;
+cross-project connections; conflicting understanding. These are optional directions of attention,
+not a checklist. Other consequential connections are welcome. Do not generate one question per
+lens or force a finding. Prefer questions whose answers explain a connection that no individual
+State entry already expresses. In why_useful, identify the concrete observations being connected
+and the uncertainty or decision the answer could clarify. Consider quieter work when relevant
+observations are present; visibility alone establishes neither expertise nor a bottleneck.
+Do not propose a copied operational status or source-stated rule as new Learning. Seek a material
+comparison or relationship that adds understanding, and preserve all source qualifications,
+including whether a notification was public rather than whether it occurred.
+
+Each seed must reference one to twelve issued trigger State versions and only their issued Objects.
+The hypothesis itself must state its bounded subject and proposed relationship naturally.
+Existing open Investigation questions suppress broader, narrower, or reworded duplicates.
+An issued resumption is the explicit exception: revisit the same question as its requested
+facts arrive.
+You do not need to
+account for unselected frontier entries; trusted code carries a bounded subset forward once.
+
+FROZEN FRONTIER
+{
+  "active_synthesized_entries": [],
+  "frontier_entries": [
+    {
+      "dimension": "Recorded observation S001",
+      "entry_id": "fixture-S001",
+      "entry_version_id": "fixture-v1-S001",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 1,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Review register: Project AAAAAA entered January final approval review on January 1 with rollback owner unassigned. Approval is still pending; duration is not yet known."
+    },
+    {
+      "dimension": "Recorded observation S021",
+      "entry_id": "fixture-S021",
+      "entry_version_id": "fixture-v1-S021",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 21,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Review outcome: Project AAAAAA January final approval duration was 3 days. Approval was granted. This is the January 1 review episode; no later episode has been measured."
+    },
+    {
+      "dimension": "Recorded observation S041",
+      "entry_id": "fixture-S041",
+      "entry_version_id": "fixture-v1-S041",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 41,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "January review audit: Project AAAAAA had no rollback owner at entry and a measured approval duration of 3 days. This audit corroborates the same January episode, not a new independent review."
+    }
+  ],
+  "learning_run_id": "sparse-repetition",
+  "open_investigation_questions": [
+    "Does assigning a rollback owner at review entry shorten approval time compared with leaving the owner unassigned?"
+  ],
+  "required_challenges": [],
+  "resumable_investigations": [
+    {
+      "closure_reason": null,
+      "focus_object_ids": [
+        "project-aaaaaa"
+      ],
+      "investigation_id": "fixture-open-comparison",
+      "next_needed": null,
+      "question": "Does assigning a rollback owner at review entry shorten approval time compared with leaving the owner unassigned?",
+      "resolution_need": "Independent completed assigned-owner and unassigned-owner reviews; repeated reports of the same review do not supply a comparison.",
+      "status": "open",
+      "target_entry_version_id": null,
+      "working_state": null
+    }
+  ]
+}

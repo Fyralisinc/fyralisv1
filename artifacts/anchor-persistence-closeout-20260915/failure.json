@@ -1,0 +1,5 @@
+{
+  "type": "AssertionError",
+  "message": "",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-unified-identity/artifacts/anchor-persistence-closeout-20260915/replay.py\", line 122, in main\n    assert set(old['basis_evidence_ids']) <= set(new['basis_evidence_ids'])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+}

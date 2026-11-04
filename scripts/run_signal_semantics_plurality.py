@@ -13,20 +13,21 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation.consequential_reconciliation import (
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis_evaluation.consequential_reconciliation import (
     SCORER_VERSION as CONSEQUENTIAL_SCORER_VERSION,
 )
-from fyralis.evaluation.consequential_reconciliation import (
+from fyralis_evaluation.consequential_reconciliation import (
     SCORER_VERSION_V2 as CONSEQUENTIAL_SCORER_VERSION_V2,
 )
-from fyralis.evaluation.consequential_reconciliation import (
+from fyralis_evaluation.consequential_reconciliation import (
     ConsequentialReconciliationBenchmark,
     consequential_request,
     contract_perfect_consequential_output,
     score_consequential_output,
     score_consequential_output_v2,
 )
-from fyralis.evaluation.signal_semantics_plurality import (
+from fyralis_evaluation.signal_semantics_plurality import (
     PLURALITY_SCORER_V2,
     PLURALITY_SCORER_V3,
     PLURALITY_SCORER_V4,
@@ -37,7 +38,6 @@ from fyralis.evaluation.signal_semantics_plurality import (
     score_plurality_output_v3,
     score_plurality_output_v4,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK = ROOT / "benchmarks" / "signal_semantics_plurality_v1"

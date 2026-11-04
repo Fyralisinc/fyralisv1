@@ -1,0 +1,9 @@
+{
+  "scripts/qualify_capability_learning.py": "0fa341467c2e1b392443de3f130d87e706cdac532d03ea7ed0a42eec89feec07",
+  "tests/semantic_loop/test_capability_adversarial.py": "373684ee911bee0a7a7319ec8fa2b1776811498a368b7a319d35b776e1817a52",
+  "src/fyralis/semantic_loop/scientific_learning.py": "12ec00a33fd670e9b4e9cec3edcaa275d5269aaa2d361b1f871d83f6c317614a",
+  "src/fyralis/semantic_loop/learning_assessment.py": "9341602e8519a93d8b40922bb7b72086654e82982e6662b0e435633007b7ddef",
+  "src/fyralis/providers/codex_cli.py": "3b0148705c87df6af5eb9419186c91f3387c1baead2d12560a70f00ea495f72e",
+  "src/fyralis/providers/codex_transport.py": "5ee6ea12781c03f5441e32b716101793a8773ccd33a157737503eb028a68c34a",
+  "src/fyralis/providers/conversation_usage.py": "2567c2b2507b4d07e1b05ef7925afac18df31202d3069639df7e6d86e206777f"
+}

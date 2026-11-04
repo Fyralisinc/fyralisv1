@@ -37,25 +37,44 @@ def test_grounding_treats_a_local_pronoun_as_grammar_not_a_new_identity() -> Non
 
 def test_grounding_rejects_a_reference_without_a_prior_local_name() -> None:
     matches = exact_grounding_matches(
-        "It is blocked. Atlas needs review.",
+        "She is blocked. Atlas needs review.",
         (GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),),
     )
 
     assert tuple((item.text, item.object_ids) for item in matches) == (
-        ("It", ()),
+        ("She", ()),
         ("Atlas", (ObjectId("atlas"),)),
     )
+
+
+def test_a_named_project_does_not_close_a_person_pronoun():
+    matches = exact_grounding_matches(
+        "Atlas exists; she approved it.",
+        (GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),),
+    )
+    assert [m.text for m in matches if not m.object_ids] == ["she"]
+
+
+def test_a_local_person_pronoun_grants_no_additional_identity():
+    matches = exact_grounding_matches(
+        "Maya Chen says she reviewed Atlas.",
+        (
+            GroundingCandidate(object_id=ObjectId("maya"), names=("Maya Chen",), is_person=True),
+            GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),
+        ),
+    )
+    assert [m.text for m in matches] == ["Maya Chen", "Atlas"]
 
 
 def test_grounding_does_not_carry_object_identity_across_a_sentence_boundary() -> None:
     matches = exact_grounding_matches(
-        "Atlas is blocked. Its owner needs review.",
+        "Atlas is blocked. Their owner needs review.",
         (GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),),
     )
 
     assert tuple((item.text, item.object_ids) for item in matches) == (
         ("Atlas", (ObjectId("atlas"),)),
-        ("Its", ()),
+        ("Their", ()),
     )
 
 

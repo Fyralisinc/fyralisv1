@@ -1,0 +1,746 @@
+{
+  "basis": "controlled model decisions, localhost Slack, native PostgreSQL/Evidence",
+  "confirmed_provider_writes": [
+    [
+      "/api/conversations.open",
+      {
+        "return_im": true,
+        "users": "UROHAN"
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "D123",
+        "link_names": false,
+        "parse": "none",
+        "text": "Please send the F-77 R3 regression execution report.",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "D123",
+        "link_names": false,
+        "parse": "none",
+        "text": "This report executed R2. F-77 currently requires the R3 regression run.",
+        "thread_ts": "1780000000.000001",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/conversations.open",
+      {
+        "return_im": true,
+        "users": "UOTHER"
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "DOTHER",
+        "link_names": false,
+        "parse": "none",
+        "text": "Review F-77 R3 packet ev_1954bfc4f1046619a6c4bce108a47482",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "DOTHER",
+        "link_names": false,
+        "parse": "none",
+        "text": "security_adequacy: not_assessed. Exact R3 packet: ev_1954bfc4f1046619a6c4bce108a47482",
+        "thread_ts": "1780000000.000005",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "D123",
+        "link_names": false,
+        "parse": "none",
+        "text": "F-77 advanced to R4. Please provide its executed regression report.",
+        "thread_ts": "1780000000.000001",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ],
+    [
+      "/api/chat.postMessage",
+      {
+        "channel": "DOTHER",
+        "link_names": false,
+        "parse": "none",
+        "text": "Review F-77 R4 replacement packet ev_326448e2bed9beb3b5f306679350c9da",
+        "thread_ts": "1780000000.000005",
+        "unfurl_links": false,
+        "unfurl_media": false
+      }
+    ]
+  ],
+  "final": {
+    "condition": {
+      "condition": "ready",
+      "observations": [
+        {
+          "acceptance_source_id": "ev_4594e1f57da5513a4f8f1c24b644721f",
+          "acceptance_status": "satisfied",
+          "accepted_revision": "R4",
+          "access": {
+            "required_compartments": [
+              "security"
+            ],
+            "tenant_id": "alpen"
+          },
+          "complete": true,
+          "cursor": 9,
+          "executed_revision": "R4",
+          "finding_id": "F-77",
+          "fix_revision": "R4",
+          "observed_at": "2026-10-23T05:45:00+05:45",
+          "readiness_status": "satisfied",
+          "repository": "controlled/alpen-node",
+          "test_artifact_id": "ci:R4",
+          "verification_digest": "a366951a800e46e1675e82a8c9a9715eaa6dd18909c67971ed186fa1e04fb10e"
+        }
+      ],
+      "reasons": [],
+      "repair_findings": []
+    },
+    "model_calls": 32,
+    "plan_versions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "status": "cancelled",
+    "tool_calls": 14
+  },
+  "not_qualified": [
+    "authentic Alpen participants",
+    "independent live model decisions",
+    "provider freshness",
+    "elapsed 48-hour operation",
+    "security adequacy",
+    "demonstration learning in this workflow",
+    "CI execution in this workflow"
+  ],
+  "request": {
+    "admission_id": "admission:9d9cfd121d5145c38b42adf5c3594599",
+    "capability_id": null,
+    "capability_version": null,
+    "checks": [
+      {
+        "depends_on_resource_ids": [
+          "F-77"
+        ],
+        "description": "Current packet accepted by the installed actual reviewer",
+        "equals_json": "\"satisfied\"",
+        "key": "actual-review",
+        "pointer": "/acceptance",
+        "resource_ids": [
+          "F-77"
+        ],
+        "tool": {
+          "tool_id": "alpen.review.verify",
+          "version": 1
+        }
+      }
+    ],
+    "command_id": "complete-alpen",
+    "deadline": "2026-10-25T00:00:00Z",
+    "execution_binding_version": null,
+    "goal_id": null,
+    "goal_next_run_id": null,
+    "goal_version": null,
+    "instruction_digest": "ce4d70b6762ba7957e910b3cd8ea27d6aa18ab84329d8f36353f3a79bb0994ab",
+    "maintenance": {
+      "desired": "review_accepted",
+      "ends_at": "2026-10-25T00:00:00Z",
+      "finding_ids": [
+        "F-77"
+      ],
+      "fresh_for_seconds": 3600,
+      "max_repairs": 12,
+      "release": "controlled-audit"
+    },
+    "max_model_calls": 48,
+    "max_tool_calls": 80,
+    "outcome": "Get F-77 ready with Rohan on Slack and maintain auditor acceptance for 48 hours.",
+    "resource_ids": [
+      "F-77",
+      "UOTHER",
+      "UROHAN",
+      "packet-workspace"
+    ],
+    "tools": [
+      {
+        "tool_id": "slack.people.search",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.channels.search",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.open",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.post",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.history.read",
+        "version": 1
+      },
+      {
+        "tool_id": "slack.dm.thread.read",
+        "version": 1
+      },
+      {
+        "tool_id": "artifact.read",
+        "version": 1
+      },
+      {
+        "tool_id": "artifact.write",
+        "version": 1
+      },
+      {
+        "tool_id": "repository.inspect",
+        "version": 1
+      },
+      {
+        "tool_id": "repository.diff",
+        "version": 1
+      },
+      {
+        "tool_id": "alpen.review.verify",
+        "version": 1
+      },
+      {
+        "tool_id": "alpen.review.source.read",
+        "version": 1
+      }
+    ]
+  },
+  "source_heads": {
+    "condition": {
+      "author": "controlled:provider-capture",
+      "digest": "ae30351d332b5b43bebc74002f29cfacdfeda25ca2bdc2905fcce551cbfe4ea8",
+      "evidence_id": "ev_fec0617d4cd0fe3daff9db0edff8b94a"
+    },
+    "directory": {
+      "author": "controlled:provider-capture",
+      "digest": "93484268fc1b46bffd0ef4a10152eaf05c0ea36fc2f1d185f8e2ef47c68f5340",
+      "evidence_id": "ev_bb1791b43ea8b12921847ffef437514e"
+    },
+    "event:current-report": {
+      "author": "slack:user:UROHAN",
+      "digest": "29ef4701f9d15c21a626e82c4c36fce49776fb1463f095b7a07762949db75d2c",
+      "evidence_id": "ev_1a073de254324a3fcf4d18c84dd04222"
+    },
+    "event:current-report-r4": {
+      "author": "slack:user:UROHAN",
+      "digest": "4817706941e62edac6d0aa9d805bc3a63d2f752554d6de1ba2539a7b88c436a5",
+      "evidence_id": "ev_5ea28128a94dc0f3f3c84770bd5134d5"
+    },
+    "event:old-report": {
+      "author": "slack:user:UROHAN",
+      "digest": "eba22bed7eee66323b5d999e9117dd1f975ef6caa7c7c5f6680374da2c07f921",
+      "evidence_id": "ev_2aa8b50e25e38dfb6d24ebb49c535e54"
+    },
+    "event:review-accepted-r3": {
+      "author": "slack:user:UOTHER",
+      "digest": "add56ea5709dcb6d161be702cb726eff0710048775587e92e51f6932a333755a",
+      "evidence_id": "ev_233ff9e300195f922e1a7661344f52bd"
+    },
+    "event:review-accepted-r4": {
+      "author": "slack:user:UOTHER",
+      "digest": "95f62ff165d8d612b9be00e2d696910a38d627b21688871dd838e75c6a459fbe",
+      "evidence_id": "ev_c64c18569711dd209f0fa91425a7e9fb"
+    },
+    "event:review-clarification-r3": {
+      "author": "slack:user:UOTHER",
+      "digest": "b5f3c8a2c50ce4a255459b46c91256a7090d154ec0c3c9d87afbdd50bc3cc100",
+      "evidence_id": "ev_b89a6e53b98a4d0f2c68eaf1eaafe8d4"
+    },
+    "finding": {
+      "author": "controlled:provider-capture",
+      "digest": "ebefe4c3ae7a33c485eaa2789609a1fcc1583cf7a4764febee56a955e2d8d23a",
+      "evidence_id": "ev_ae2167fb2d1bdf65ba485a971f958ed5"
+    },
+    "packet": {
+      "author": "controlled:provider-capture",
+      "digest": "801b2afc5509b3301d865a5c6e027cbf687fece5e18c45b1a61158fdd6bae440",
+      "evidence_id": "ev_326448e2bed9beb3b5f306679350c9da"
+    },
+    "review": {
+      "author": "slack:user:UOTHER",
+      "digest": "367d440439880f06296e57e5227e3e3c9dbef7ba7c0d0e6d542e280ab461eb26",
+      "evidence_id": "ev_4594e1f57da5513a4f8f1c24b644721f"
+    },
+    "test": {
+      "author": "controlled:provider-capture",
+      "digest": "2cc52448e57001d4839a5ee4551725101ec42dad6836cf0d7741368efc965b36",
+      "evidence_id": "ev_bfd4a2fa46a164bce4d8c2610bb556b6"
+    }
+  },
+  "steps": [
+    {
+      "invalidated_commands": [],
+      "model_calls": 1,
+      "plans": 1,
+      "status": "running",
+      "tool_calls": 0,
+      "version": 6
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 2,
+      "plans": 1,
+      "status": "running",
+      "tool_calls": 1,
+      "version": 11
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 3,
+      "plans": 1,
+      "status": "running",
+      "tool_calls": 2,
+      "version": 16
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 4,
+      "plans": 1,
+      "status": "running",
+      "tool_calls": 3,
+      "version": 21
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 5,
+      "plans": 1,
+      "status": "waiting",
+      "tool_calls": 3,
+      "version": 25
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 6,
+      "plans": 2,
+      "status": "running",
+      "tool_calls": 3,
+      "version": 30
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 7,
+      "plans": 2,
+      "status": "running",
+      "tool_calls": 4,
+      "version": 35
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 8,
+      "plans": 2,
+      "status": "running",
+      "tool_calls": 5,
+      "version": 40
+    },
+    {
+      "invalidated_commands": [],
+      "model_calls": 9,
+      "plans": 2,
+      "status": "waiting",
+      "tool_calls": 5,
+      "version": 44
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 10,
+      "plans": 3,
+      "status": "running",
+      "tool_calls": 5,
+      "version": 50
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 11,
+      "plans": 3,
+      "status": "queued",
+      "tool_calls": 6,
+      "version": 56
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 12,
+      "plans": 4,
+      "status": "running",
+      "tool_calls": 6,
+      "version": 60
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 13,
+      "plans": 4,
+      "status": "running",
+      "tool_calls": 7,
+      "version": 65
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 14,
+      "plans": 4,
+      "status": "running",
+      "tool_calls": 8,
+      "version": 70
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 15,
+      "plans": 4,
+      "status": "waiting",
+      "tool_calls": 8,
+      "version": 74
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 16,
+      "plans": 5,
+      "status": "running",
+      "tool_calls": 8,
+      "version": 80
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 17,
+      "plans": 5,
+      "status": "running",
+      "tool_calls": 9,
+      "version": 85
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 18,
+      "plans": 5,
+      "status": "waiting",
+      "tool_calls": 9,
+      "version": 89
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 19,
+      "plans": 6,
+      "status": "running",
+      "tool_calls": 9,
+      "version": 95
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 20,
+      "plans": 6,
+      "status": "running",
+      "tool_calls": 10,
+      "version": 100
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80"
+      ],
+      "model_calls": 21,
+      "plans": 6,
+      "status": "waiting",
+      "tool_calls": 10,
+      "version": 104
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 22,
+      "plans": 7,
+      "status": "running",
+      "tool_calls": 10,
+      "version": 109
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 23,
+      "plans": 7,
+      "status": "running",
+      "tool_calls": 11,
+      "version": 114
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 24,
+      "plans": 7,
+      "status": "waiting",
+      "tool_calls": 11,
+      "version": 118
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 25,
+      "plans": 8,
+      "status": "running",
+      "tool_calls": 11,
+      "version": 124
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 26,
+      "plans": 8,
+      "status": "queued",
+      "tool_calls": 12,
+      "version": 130
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 27,
+      "plans": 9,
+      "status": "running",
+      "tool_calls": 12,
+      "version": 134
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 28,
+      "plans": 9,
+      "status": "running",
+      "tool_calls": 13,
+      "version": 139
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 29,
+      "plans": 9,
+      "status": "waiting",
+      "tool_calls": 13,
+      "version": 143
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 30,
+      "plans": 10,
+      "status": "running",
+      "tool_calls": 13,
+      "version": 149
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 31,
+      "plans": 10,
+      "status": "running",
+      "tool_calls": 14,
+      "version": 154
+    },
+    {
+      "invalidated_commands": [
+        "work:12c8b03b883d86ebbc84:14a60637758cb026afd2fe447f3648a07965072eeefaa9ee57734959bce8ae2b",
+        "work:12c8b03b883d86ebbc84:227c86343ca2d051764b7935b708eb7c95ab7437db1ab9564fd4bcf793e54f80",
+        "work:12c8b03b883d86ebbc84:08f38c9288629d6972ecb5516adaef8b24d512baf3da446bbe30440db0dfd808"
+      ],
+      "model_calls": 32,
+      "plans": 10,
+      "status": "waiting",
+      "tool_calls": 14,
+      "version": 158
+    }
+  ],
+  "verification": {
+    "acceptance": "satisfied",
+    "acceptance_source_id": "ev_4594e1f57da5513a4f8f1c24b644721f",
+    "accepted_revision": "R4",
+    "access": {
+      "required_compartments": [
+        "security"
+      ],
+      "tenant_id": "alpen"
+    },
+    "adequacy": "not_assessed",
+    "basis": "captured_source_heads",
+    "executed_revision": "R4",
+    "finding_id": "F-77",
+    "fix_revision": "R4",
+    "readiness": "satisfied",
+    "repository": "controlled/alpen-node",
+    "requirements": [
+      {
+        "key": "finding_identity",
+        "reason": "Current finding must match the installed finding and repository.",
+        "status": "satisfied"
+      },
+      {
+        "key": "current_execution",
+        "reason": "An actual passed execution must cover the current fix and required checks.",
+        "status": "satisfied"
+      },
+      {
+        "key": "current_packet",
+        "reason": "Packet must use the current checklist and exact current finding/execution Evidence.",
+        "status": "satisfied"
+      },
+      {
+        "key": "reviewer_acceptance",
+        "reason": "Acceptance requires the installed reviewer author, current revision and exact packet.",
+        "status": "satisfied"
+      }
+    ],
+    "resource_id": "F-77",
+    "sources": [
+      {
+        "access": {
+          "required_compartments": [
+            "security"
+          ],
+          "tenant_id": "alpen"
+        },
+        "author_locator": "controlled:provider-capture",
+        "evidence_id": "ev_ae2167fb2d1bdf65ba485a971f958ed5",
+        "payload_digest": "ebefe4c3ae7a33c485eaa2789609a1fcc1583cf7a4764febee56a955e2d8d23a",
+        "recorded_at": "2026-10-23T05:45:00+05:45",
+        "role": "finding",
+        "source_instance_id": "controlled-alpen-workflow",
+        "source_item_key": "finding"
+      },
+      {
+        "access": {
+          "required_compartments": [
+            "security"
+          ],
+          "tenant_id": "alpen"
+        },
+        "author_locator": "controlled:provider-capture",
+        "evidence_id": "ev_bfd4a2fa46a164bce4d8c2610bb556b6",
+        "payload_digest": "2cc52448e57001d4839a5ee4551725101ec42dad6836cf0d7741368efc965b36",
+        "recorded_at": "2026-10-23T05:45:00+05:45",
+        "role": "test",
+        "source_instance_id": "controlled-alpen-workflow",
+        "source_item_key": "test"
+      },
+      {
+        "access": {
+          "required_compartments": [
+            "security"
+          ],
+          "tenant_id": "alpen"
+        },
+        "author_locator": "controlled:provider-capture",
+        "evidence_id": "ev_326448e2bed9beb3b5f306679350c9da",
+        "payload_digest": "801b2afc5509b3301d865a5c6e027cbf687fece5e18c45b1a61158fdd6bae440",
+        "recorded_at": "2026-10-23T05:45:00+05:45",
+        "role": "packet",
+        "source_instance_id": "controlled-alpen-workflow",
+        "source_item_key": "packet"
+      },
+      {
+        "access": {
+          "required_compartments": [
+            "security"
+          ],
+          "tenant_id": "alpen"
+        },
+        "author_locator": "slack:user:UOTHER",
+        "evidence_id": "ev_4594e1f57da5513a4f8f1c24b644721f",
+        "payload_digest": "367d440439880f06296e57e5227e3e3c9dbef7ba7c0d0e6d542e280ab461eb26",
+        "recorded_at": "2026-10-23T05:45:00+05:45",
+        "role": "review",
+        "source_instance_id": "controlled-alpen-workflow",
+        "source_item_key": "review"
+      }
+    ],
+    "test_artifact_id": "ci:R4"
+  }
+}

@@ -4,13 +4,14 @@ import re
 import unicodedata
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
 from psycopg import Connection
 from psycopg.rows import dict_row
 
+from fyralis.evidence import resolve_native_signal_type
 from fyralis.foundation import (
     Clock,
     EvidenceId,
@@ -19,9 +20,11 @@ from fyralis.foundation import (
     PrincipalContext,
     PropositionId,
     RunHandle,
+    RunId,
     SourceInstanceId,
     TenantId,
 )
+from fyralis.objects import ResolutionKind, normalize_alias
 from fyralis.retrieval._object_scope import (
     ObjectConstraintScope,
     resolve_object_scope,
@@ -45,9 +48,11 @@ from fyralis.retrieval.errors import (
     RetrievalStaleSnapshot,
 )
 from fyralis.retrieval.execution import (
+    _LEXICAL_TOKEN,
     DOCUMENT_SECTION_CAP_OMISSION,
     MAX_LEXICAL_SECTIONS_PER_DOCUMENT,
     ProgramExecution,
+    _lexical_websearch_query,
     execute_canonical_program,
 )
 from fyralis.retrieval.fusion import (
@@ -81,6 +86,7 @@ from fyralis.retrieval.types import (
     ContextEvidence,
     ContextObject,
     ContextProposition,
+    ContextReference,
     ContextSource,
     ContextTrigger,
     CoverageLimitations,
@@ -98,9 +104,11 @@ from fyralis.retrieval.types import (
     RetrievalLaneReport,
     RetrievalReason,
     RetrievalSnapshot,
+    SearchAnchorSet,
     SearchReplayPayload,
     SearchRequest,
     SearchResultBundle,
+    SourceReadPage,
     WhyRetrieved,
     make_run_handle,
 )
@@ -111,6 +119,7 @@ MAX_MANDATORY_CLOSURE_RESULTS = 20
 EXACT_BOOTSTRAP_SCORE = 20_000_000_000
 SEARCH_FAIR_SCORE = 30_000_000_000
 MAX_OPTIONAL_DOCUMENT_CHARACTERS = 12_000
+BOOTSTRAP_LEXICAL_OMISSION = "automatic lexical bootstrap selected a bounded subset of source terms"
 _WORD = re.compile(r"[\w'-]+", re.UNICODE)
 _ACTOR_LITERAL = re.compile(
     r"(?<!\w)(?:[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|"
@@ -140,6 +149,16 @@ _STOP_WORDS = frozenset(
 
 
 @dataclass(frozen=True)
+class _ReferenceRecord:
+    text: str
+    start: int | None
+    end: int | None
+    decision_key: str | None
+    resolution_kind: ResolutionKind
+    object_ids: tuple[ObjectId, ...]
+
+
+@dataclass(frozen=True)
 class _EvidenceRecord:
     evidence_id: EvidenceId
     sequence: int
@@ -158,6 +177,8 @@ class _EvidenceRecord:
     attributes: tuple[tuple[str, str], ...]
     object_ids: frozenset[ObjectId]
     binding_ids: frozenset[str]
+    author_object_id: ObjectId | None = None
+    references: tuple[_ReferenceRecord, ...] = ()
     document_key: str | None = None
     document_title: str | None = None
     document_revision_key: str | None = None
@@ -165,6 +186,16 @@ class _EvidenceRecord:
     section_ordinal: int | None = None
     section_kind: str | None = None
     heading_path: tuple[str, ...] = ()
+
+    @property
+    def context_object_ids(self) -> frozenset[ObjectId]:
+        return frozenset(
+            (
+                *self.object_ids,
+                *(o for r in self.references for o in r.object_ids),
+                *((self.author_object_id,) if self.author_object_id is not None else ()),
+            )
+        )
 
 
 @dataclass(frozen=True)
@@ -368,24 +399,66 @@ class PostgresRetrieval:
         *,
         candidate_backend: CandidateSearchBackend | None = None,
         clock: Clock | None = None,
+        in_write_transaction: Callable[[], bool] | None = None,
     ) -> None:
         self._connect = connect
         self._candidate_backend = candidate_backend
         self._clock = clock
+        self._in_write_transaction = in_write_transaction or (lambda: False)
 
-    def bootstrap(
+    def _prepare_read(self, cursor: Any, *, in_write_transaction: bool = False) -> None:
+        if not (in_write_transaction or self._in_write_transaction()):
+            _read_only_repeatable(cursor)
+
+    def freeze_snapshot(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
-        request: BootstrapRequest,
-    ) -> ContextBundle:
+        scope_id: RunId,
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+    ) -> RetrievalSnapshot:
+        """Capture authorized cutoffs without acquiring or issuing company material."""
         _same_tenant(tenant_id, principal)
         with (
             self._connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
+            self._prepare_read(cursor)
+            if snapshot is None:
+                snapshot = self._pin_candidate_backend(
+                    tenant_id,
+                    _freeze_snapshot(
+                        cursor,
+                        tenant_id,
+                        principal,
+                        scope_id,
+                        frozen_at=None if self._clock is None else self._clock.now(),
+                    ),
+                )
+            else:
+                _validate_snapshot(cursor, tenant_id, principal, snapshot)
+            _validate_retrieval_versions(snapshot)
+            return snapshot
+
+    def bootstrap(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        request: BootstrapRequest,
+        *,
+        in_write_transaction: bool = False,
+    ) -> ContextBundle:
+        # Trusted atomic writers may borrow their existing REPEATABLE READ transaction.
+        # They own its isolation and lifetime; ordinary retrieval remains read-only.
+        _same_tenant(tenant_id, principal)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor, in_write_transaction=in_write_transaction)
             if request.snapshot is None:
                 canonical_snapshot = _freeze_snapshot(
                     cursor,
@@ -405,6 +478,7 @@ class PostgresRetrieval:
                 principal,
                 snapshot,
                 request,
+                in_write_transaction=in_write_transaction,
             )
 
     def _bounded_bootstrap(
@@ -414,6 +488,8 @@ class PostgresRetrieval:
         principal: PrincipalContext,
         snapshot: RetrievalSnapshot,
         request: BootstrapRequest,
+        *,
+        in_write_transaction: bool = False,
     ) -> ContextBundle:
         current_trigger_ids = request.all_trigger_evidence_ids
         trigger_ids = frozenset(
@@ -521,7 +597,22 @@ class PostgresRetrieval:
                 executions.append(_vector_execution(program, backend))
             else:
                 canonical_programs.append(program)
-        if canonical_programs:
+        if canonical_programs and in_write_transaction:
+            # A borrowed writer connection cannot run concurrent nested savepoints.
+            executions.extend(
+                execute_canonical_program(
+                    cursor,
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    program,
+                    exact_ids=exact_ids,
+                    object_scope=object_scope,
+                    max_candidates=candidate_limit,
+                )
+                for program in canonical_programs
+            )
+        elif canonical_programs:
             with ThreadPoolExecutor(
                 max_workers=min(MAX_PROGRAM_WORKERS, len(canonical_programs)),
                 thread_name_prefix="fyralis-bootstrap",
@@ -691,10 +782,10 @@ class PostgresRetrieval:
             include_historical=True,
             strict_object_filter=request.mode == BootstrapMode.ANSWER and bool(request.object_ids),
             budget=request.budget,
-            backend=None,
             initial_omissions=(
                 *_candidate_backend_omissions(snapshot),
                 *_execution_omissions(executions),
+                *((BOOTSTRAP_LEXICAL_OMISSION,) if _bootstrap_lexical_text(query) != query else ()),
             ),
             planned_propositions=planned_propositions,
             planned_evidence=planned_evidence,
@@ -708,13 +799,32 @@ class PostgresRetrieval:
         principal: PrincipalContext,
         request: SearchRequest,
     ) -> SearchResultBundle:
+        return self._search(tenant_id, principal, request)[0]
+
+    def search_with_source_pages(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        request: SearchRequest,
+    ) -> tuple[SearchResultBundle, tuple[SourceReadPage, ...]]:
+        """Issue canonical page proofs only for explicitly selected, fully emitted sources."""
+        return self._search(tenant_id, principal, request, source_pages=True)
+
+    def _search(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        request: SearchRequest,
+        *,
+        source_pages: bool = False,
+    ) -> tuple[SearchResultBundle, tuple[SourceReadPage, ...]]:
         _same_tenant(tenant_id, principal)
         with (
             self._connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
+            self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, request.snapshot)
             _validate_retrieval_versions(request.snapshot)
             (
@@ -729,6 +839,9 @@ class PostgresRetrieval:
                 request.snapshot,
                 request,
             )
+            exact_sources, unavailable_source_questions = _exact_source_reads(
+                cursor, tenant_id, principal, request
+            )
             frames = compile_questions(
                 request.questions,
                 request.anchors,
@@ -737,13 +850,34 @@ class PostgresRetrieval:
                 sources=source_lexicon,
                 actors=actor_lexicon,
                 trusted_hard_object_ids=tuple(sorted(str(item) for item in hard_object_ids)),
+                exact_evidence_by_question=exact_sources,
             )
             program_sets = tuple(
-                generate_programs(
-                    frame,
-                    vector_available=request.snapshot.candidate_backend is not None,
+                (
+                    ProgramSet(need_id=frame.need_id, frame_digest=frame.frame_digest, programs=())
+                    if frame.full_text in unavailable_source_questions
+                    else generate_programs(
+                        frame,
+                        vector_available=request.snapshot.candidate_backend is not None,
+                    )
                 )
                 for frame in frames
+            )
+            # A resolved direct read must not be displaced or padded by topical matches.
+            program_sets = tuple(
+                programs.model_copy(
+                    update={
+                        "programs": tuple(
+                            p
+                            for p in programs.programs
+                            if p.pathway == RetrievalPathway.EXACT
+                            and p.candidate_domain == CandidateDomain.EVIDENCE
+                        )
+                    }
+                )
+                if frame.full_text in exact_sources
+                else programs
+                for frame, programs in zip(frames, program_sets, strict=True)
             )
             object_scope = resolve_object_scope(
                 cursor,
@@ -766,6 +900,12 @@ class PostgresRetrieval:
             canonical_programs: list[RetrievalProgram] = []
             backend_by_need: dict[str, CandidateBackendResult | None] = {}
             for frame in frames:
+                if (
+                    frame.full_text in exact_sources
+                    or frame.full_text in unavailable_source_questions
+                ):
+                    backend_by_need[frame.need_id] = None
+                    continue
                 backend_by_need[frame.need_id] = self._backend_candidates(
                     tenant_id,
                     principal,
@@ -803,6 +943,35 @@ class PostgresRetrieval:
                         )
                     )
             executions.sort(key=lambda item: item.program_id)
+            # Source reads are a bounded document scope, not mandatory admission
+            # of every section. Keep their document/topic order through fusion.
+            source_order = {
+                program.program_id: {
+                    exact_ids[handle]: rank
+                    for rank, handle in enumerate(exact_sources[frame.full_text], 1)
+                    if handle in exact_ids
+                }
+                for frame, programs in zip(frames, program_sets, strict=True)
+                if frame.full_text in exact_sources
+                for program in programs.programs
+            }
+            executions = [
+                replace(
+                    execution,
+                    receipts=tuple(
+                        replace(
+                            receipt,
+                            rank=source_order[execution.program_id].get(
+                                receipt.candidate.canonical_id, receipt.rank
+                            ),
+                        )
+                        for receipt in execution.receipts
+                    ),
+                )
+                if execution.program_id in source_order
+                else execution
+                for execution in executions
+            ]
             receipts = [receipt for execution in executions for receipt in execution.receipts]
             per_need_candidate_limit = min(
                 100,
@@ -838,7 +1007,18 @@ class PostgresRetrieval:
                 request.snapshot,
                 _document_neighbor_seed_ids(fused),
             )
-            neighbor_evidence_ids = frozenset(
+            source_parents = _load_source_parents(
+                cursor,
+                tenant_id,
+                principal,
+                request.snapshot,
+                tuple(
+                    EvidenceId(item.candidate.canonical_id)
+                    for item in fused
+                    if item.candidate.domain == CandidateDomain.EVIDENCE
+                ),
+            )
+            neighbor_evidence_ids = frozenset(source_parents.values()) | frozenset(
                 evidence_id
                 for neighbors in document_neighbors.values()
                 for evidence_id in neighbors
@@ -861,6 +1041,11 @@ class PostgresRetrieval:
                             if item.candidate.domain == CandidateDomain.EVIDENCE
                         ),
                         *neighbor_evidence_ids,
+                        *(
+                            EvidenceId(canonical_id)
+                            for handle, canonical_id in exact_ids.items()
+                            if handle.kind == HandleKind.EVIDENCE
+                        ),
                     }
                 ),
                 required_object_ids=hard_object_ids,
@@ -889,6 +1074,7 @@ class PostgresRetrieval:
                 EvidenceId(canonical_id)
                 for handle, canonical_id in exact_ids.items()
                 if handle.kind == HandleKind.EVIDENCE
+                and handle not in {h for handles in exact_sources.values() for h in handles}
             )
             required_proposition_ids = frozenset(
                 PropositionId(canonical_id)
@@ -928,7 +1114,6 @@ class PostgresRetrieval:
                 include_historical=bool(historical_seed_ids),
                 strict_object_filter=bool(request.hard_object_handles),
                 budget=request.budget,
-                backend=None,
                 initial_omissions=(
                     *_candidate_backend_omissions(request.snapshot),
                     *_execution_omissions(executions),
@@ -943,6 +1128,13 @@ class PostgresRetrieval:
                 fair_optional_evidence_ids=fair_optional_evidence_ids,
                 history_expansion_allowance=history_expansion_allowance,
                 document_neighbors=document_neighbors,
+                source_parents=source_parents,
+                source_read_evidence_ids=frozenset(
+                    EvidenceId(exact_ids[handle])
+                    for handles in exact_sources.values()
+                    for handle in handles
+                    if handle in exact_ids
+                ),
             )
             result_count = len(
                 {
@@ -980,10 +1172,15 @@ class PostgresRetrieval:
                     context.budget_report.truncated,
                     fair_optional_evidence_ids,
                     context.retrieval_coverage.omissions,
+                    (
+                        ("source_read_unavailable",)
+                        if frame.full_text in unavailable_source_questions
+                        else ()
+                    ),
                 )
                 for frame, program_set in zip(frames, program_sets, strict=True)
             )
-            return SearchResultBundle(
+            result = SearchResultBundle(
                 request=request,
                 results=context,
                 information_needs=information_needs,
@@ -995,6 +1192,54 @@ class PostgresRetrieval:
                 why_retrieved=context.why_retrieved,
                 budget_consumed=context.budget_report,
             )
+            pages: list[SourceReadPage] = []
+            if source_pages:
+                emitted = {item.handle: item for item in context.visible_evidence}
+                for locator in dict.fromkeys(request.source_reads):
+                    scope_request = request.model_copy(update={"source_reads": (locator,)})
+                    scopes, _ = _exact_source_reads(
+                        cursor, tenant_id, principal, scope_request, complete=True
+                    )
+                    handles = scopes[request.questions[0]]
+                    ids = _resolve_context_handles(
+                        cursor, tenant_id, principal, request.snapshot, handles, HandleKind.EVIDENCE
+                    )
+                    by_handle = {
+                        _handle(
+                            tenant_id, request.snapshot, HandleKind.EVIDENCE, str(identifier)
+                        ): EvidenceId(identifier)
+                        for identifier in ids
+                    }
+                    ordered = tuple(by_handle[handle] for handle in handles)
+                    offset = 0
+                    while offset < len(ordered):
+                        selected = ordered[offset : offset + 6]
+                        if any(
+                            identifier not in state.evidence
+                            or _handle(
+                                tenant_id, request.snapshot, HandleKind.EVIDENCE, str(identifier)
+                            )
+                            not in emitted
+                            for identifier in selected
+                        ):
+                            break  # Membership alone cannot certify an unread body.
+                        page = _source_page(
+                            tenant_id,
+                            request.snapshot,
+                            locator,
+                            ordered,
+                            offset,
+                            lambda selected: _hydrate_state_evidence(
+                                tenant_id, request.snapshot, state, selected
+                            ),
+                        )
+                        if any(emitted.get(item.handle) != item for item in page.context.evidence):
+                            break
+                        pages.append(page)
+                        if page.next_offset is None:
+                            break
+                        offset = page.next_offset
+            return result, tuple(pages)
 
     def expose(
         self,
@@ -1003,6 +1248,22 @@ class PostgresRetrieval:
         context: ContextBundle,
     ) -> CanonicalExposure:
         """Resolve issued handles for trusted runtime code, never for the model."""
+        return self._expose(tenant_id, principal, context, historical=False)
+
+    def expose_historical(
+        self, tenant_id: TenantId, principal: PrincipalContext, context: ContextBundle
+    ) -> CanonicalExposure:
+        """Recover frozen mappings; caller must reauthorize every canonical input today."""
+        return self._expose(tenant_id, principal, context, historical=True)
+
+    def _expose(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        context: ContextBundle,
+        *,
+        historical: bool,
+    ) -> CanonicalExposure:
 
         _same_tenant(tenant_id, principal)
         if context.tenant_id != tenant_id:
@@ -1012,8 +1273,10 @@ class PostgresRetrieval:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
-            _validate_snapshot(cursor, tenant_id, principal, context.snapshot)
+            self._prepare_read(cursor)
+            _validate_snapshot(
+                cursor, tenant_id, principal, context.snapshot, historical=historical
+            )
             evidence_ids = _resolve_context_handles(
                 cursor,
                 tenant_id,
@@ -1057,6 +1320,7 @@ class PostgresRetrieval:
                 handle=handle,
                 evidence_id=item.evidence_id,
                 bound_object_ids=tuple(sorted(item.object_ids, key=str)),
+                author_object_id=item.author_object_id,
             )
             for item in state.evidence.values()
             if (
@@ -1090,7 +1354,10 @@ class PostgresRetrieval:
                         object_id
                         for object_id in item.bound_object_ids
                         if object_id in exposed_object_ids
-                    )
+                    ),
+                    "author_object_id": item.author_object_id
+                    if item.author_object_id in exposed_object_ids
+                    else None,
                 }
             )
             for item in evidence
@@ -1155,7 +1422,7 @@ class PostgresRetrieval:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
+            self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, snapshot)
             state = _load_candidate_state(
                 cursor,
@@ -1169,33 +1436,61 @@ class PostgresRetrieval:
             )
         if set(state.evidence) != set(evidence_ids):
             raise RetrievalHandleError("exact Evidence hydration is incomplete or unauthorized")
-        object_ids = frozenset(
-            object_id for item in state.evidence.values() for object_id in item.object_ids
+        return _hydrate_state_evidence(
+            tenant_id,
+            snapshot,
+            state,
+            tuple(
+                sorted(
+                    evidence_ids,
+                    key=lambda identifier: (state.evidence[identifier].sequence, str(identifier)),
+                )
+            ),
         )
-        source_keys = {
-            (item.source_id, item.descriptor_version) for item in state.evidence.values()
-        }
-        return EvidenceHydration(
-            evidence=tuple(
-                _context_evidence(
-                    tenant_id,
-                    snapshot,
-                    item,
-                    visible_object_ids=object_ids,
-                )
-                for item in sorted(
-                    state.evidence.values(),
-                    key=lambda value: (value.sequence, str(value.evidence_id)),
-                )
-            ),
-            objects=tuple(
-                _context_object(tenant_id, snapshot, state.objects[object_id])
-                for object_id in sorted(object_ids, key=str)
-            ),
-            sources=tuple(
-                _context_source(tenant_id, snapshot, state.sources[key])
-                for key in sorted(source_keys, key=lambda value: (str(value[0]), value[1]))
-            ),
+
+    def read_source_page(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        source_locator: str,
+        *,
+        offset: int = 0,
+    ) -> SourceReadPage:
+        """Read an exact document/root/comment scope without ranked-result or section cuts."""
+        _same_tenant(tenant_id, principal)
+        if offset < 0:
+            raise ValueError("Source page offset must be nonnegative")
+        request = SearchRequest(
+            questions=("Read the complete authorized source",),
+            source_reads=(source_locator,),
+            snapshot=snapshot,
+            anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor)
+            _validate_snapshot(cursor, tenant_id, principal, snapshot)
+            scopes, _ = _exact_source_reads(cursor, tenant_id, principal, request, complete=True)
+            handles = scopes[request.questions[0]]
+            ids = _resolve_context_handles(
+                cursor, tenant_id, principal, snapshot, handles, HandleKind.EVIDENCE
+            )
+            by_handle = {
+                _handle(tenant_id, snapshot, HandleKind.EVIDENCE, str(identifier)): identifier
+                for identifier in ids
+            }
+            ordered = tuple(EvidenceId(by_handle[handle]) for handle in handles)
+        return _source_page(
+            tenant_id,
+            snapshot,
+            source_locator,
+            ordered,
+            offset,
+            lambda selected: self.hydrate_evidence(tenant_id, principal, snapshot, selected),
         )
 
     def make_search_replay_payload(
@@ -1213,7 +1508,7 @@ class PostgresRetrieval:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
+            self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, context.snapshot)
 
             def ids(handles: tuple[RunHandle, ...], kind: HandleKind) -> tuple[str, ...]:
@@ -1297,7 +1592,7 @@ class PostgresRetrieval:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
+            self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, request.snapshot)
             state = _load_candidate_state(
                 cursor,
@@ -1475,7 +1770,7 @@ class PostgresRetrieval:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
+            self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, snapshot)
             return execute_canonical_program(
                 cursor,
@@ -1582,6 +1877,7 @@ def _information_need_result(
     merged_truncated: bool,
     protected_evidence_ids: frozenset[EvidenceId] = frozenset(),
     assembly_omissions: tuple[str, ...] = (),
+    additional_omissions: tuple[str, ...] = (),
 ) -> InformationNeedResult:
     relevant_handles = tuple(
         handle
@@ -1604,6 +1900,7 @@ def _information_need_result(
         dict.fromkeys(item.pathway.value for item in executions if item.unavailable)
     )
     omissions = list(frame.unresolved)
+    omissions.extend(additional_omissions)
     if program_set.capped:
         omissions.append("program_cap_reached")
     omissions.extend(omission for item in executions for omission in item.omissions)
@@ -1666,10 +1963,9 @@ def _assemble_context(
     include_historical: bool,
     strict_object_filter: bool,
     budget: RetrievalBudget,
-    backend: CandidateBackendResult | None,
     initial_omissions: tuple[str, ...],
-    planned_propositions: dict[PropositionId, _Scored] | None = None,
-    planned_evidence: dict[EvidenceId, _Scored] | None = None,
+    planned_propositions: dict[PropositionId, _Scored],
+    planned_evidence: dict[EvidenceId, _Scored],
     required_evidence_ids: frozenset[EvidenceId] = frozenset(),
     required_proposition_ids: frozenset[PropositionId] = frozenset(),
     exclude_linked_planned_evidence: bool = False,
@@ -1679,6 +1975,8 @@ def _assemble_context(
     fair_optional_evidence_ids: frozenset[EvidenceId] = frozenset(),
     history_expansion_allowance: int = 0,
     document_neighbors: dict[EvidenceId, tuple[EvidenceId, ...]] | None = None,
+    source_parents: dict[EvidenceId, EvidenceId] | None = None,
+    source_read_evidence_ids: frozenset[EvidenceId] = frozenset(),
 ) -> ContextBundle:
     mandatory_evidence_ids = frozenset(
         {
@@ -1717,62 +2015,14 @@ def _assemble_context(
     if mandatory_evidence_ids and not trigger_objects:
         omissions.append("trigger Evidence has no resolved Object binding at the frozen cutoff")
 
-    backend_prop_scores = (
-        {}
-        if backend is None
-        else {item.proposition_id: max(1, 21 - item.rank) for item in backend.proposition_hits}
-    )
-    backend_evidence = frozenset() if backend is None else frozenset(backend.evidence_ids)
-    tokens = _tokens(query)
-    trigger_sources = frozenset(
-        state.evidence[evidence_id].source_id for evidence_id in mandatory_evidence_ids
-    )
-    history_ids = _history_closure(state.propositions, visible_direct_ids)
     scored_propositions: dict[PropositionId, _Scored] = {}
     for proposition in state.propositions.values():
         if strict_object_filter and object_filter and not object_filter <= proposition.object_ids:
             continue
         if not include_historical and not proposition.is_current:
             continue
-        if planned_propositions is not None:
-            planned = planned_propositions.get(proposition.proposition_id)
-            if planned is not None:
-                scored_propositions[proposition.proposition_id] = planned
-            continue
-        reasons: list[RetrievalReason] = []
-        score = 0
-        if proposition.proposition_id in visible_direct_ids:
-            reasons.append(RetrievalReason.DIRECT_TARGET)
-            score += 120
-        if proposition.proposition_id in history_ids:
-            reasons.append(RetrievalReason.SUCCESSOR_HISTORY)
-            score += 100
-        if proposition.evidence_ids & mandatory_evidence_ids:
-            reasons.append(RetrievalReason.PROVENANCE)
-            score += 95
-        if object_filter and object_filter <= proposition.object_ids:
-            reasons.append(RetrievalReason.OBJECT_INTERSECTION)
-            score += 70 + len(object_filter)
-        lexical_hits = len(tokens & _tokens(proposition.meaning))
-        if lexical_hits:
-            reasons.append(RetrievalReason.LEXICAL)
-            score += lexical_hits * 10
-        linked_sources = {
-            state.evidence[evidence_id].source_id
-            for evidence_id in proposition.evidence_ids
-            if evidence_id in state.evidence
-        }
-        if trigger_sources & linked_sources:
-            reasons.append(RetrievalReason.SOURCE_LOCAL)
-            score += 12
-        if proposition.proposition_id in backend_prop_scores:
-            reasons.append(RetrievalReason.OPTIONAL_ACCELERATION)
-            score += backend_prop_scores[proposition.proposition_id]
-        if reasons:
-            scored_propositions[proposition.proposition_id] = _Scored(
-                score=score + (2 if proposition.is_current else 0),
-                reasons=_dedupe_reasons(reasons),
-            )
+        if (planned := planned_propositions.get(proposition.proposition_id)) is not None:
+            scored_propositions[proposition.proposition_id] = planned
 
     selected_history_seeds = (
         frozenset(scored_propositions)
@@ -1805,8 +2055,8 @@ def _assemble_context(
         *object_filter,
         *(
             object_id
-            for evidence_id in required_evidence_ids
-            for object_id in state.evidence[evidence_id].object_ids
+            for evidence_id in selected_evidence
+            for object_id in state.evidence[evidence_id].context_object_ids
         ),
     }
     selected_propositions: list[PropositionId] = []
@@ -1884,7 +2134,11 @@ def _assemble_context(
             if object_id in state.objects
         }
         next_evidence = {*selected_evidence, *dependency_evidence}
-        next_objects = {*selected_objects, *dependency_objects}
+        next_objects = {
+            *selected_objects,
+            *dependency_objects,
+            *(oid for eid in dependency_evidence for oid in state.evidence[eid].context_object_ids),
+        }
         next_propositions = {*selected_propositions, *ordered_group}
         next_cost = _context_cost(state, next_evidence, next_objects, next_propositions)
         if (
@@ -1933,40 +2187,14 @@ def _assemble_context(
             continue
         if (
             evidence.evidence_id in linked_memory_evidence
-            and (planned_evidence is None or exclude_linked_planned_evidence)
+            and exclude_linked_planned_evidence
             and evidence.evidence_id not in required_evidence_ids
         ):
             continue
         if strict_object_filter and object_filter and not object_filter <= evidence.object_ids:
             continue
-        if planned_evidence is not None:
-            planned = planned_evidence.get(evidence.evidence_id)
-            if planned is not None:
-                scored_evidence[evidence.evidence_id] = planned
-            continue
-        reasons = []
-        score = 0
-        if object_filter and object_filter <= evidence.object_ids:
-            reasons.append(RetrievalReason.OBJECT_INTERSECTION)
-            score += 60 + len(object_filter)
-        lexical_hits = len(tokens & _tokens(evidence.content))
-        if lexical_hits:
-            reasons.append(RetrievalReason.LEXICAL)
-            score += lexical_hits * 8
-        if evidence.source_id in trigger_sources:
-            reasons.append(RetrievalReason.SOURCE_LOCAL)
-            score += 8
-        if evidence.evidence_id in backend_evidence:
-            reasons.append(RetrievalReason.OPTIONAL_ACCELERATION)
-            score += 1
-        if reasons:
-            reasons.append(RetrievalReason.RECENT_EVIDENCE)
-            if mode != BootstrapMode.ANSWER:
-                reasons.append(RetrievalReason.COUNTEREVIDENCE_CANDIDATE)
-            scored_evidence[evidence.evidence_id] = _Scored(
-                score=score,
-                reasons=_dedupe_reasons(reasons),
-            )
+        if (planned := planned_evidence.get(evidence.evidence_id)) is not None:
+            scored_evidence[evidence.evidence_id] = planned
 
     ordered_evidence = sorted(
         scored_evidence,
@@ -1977,14 +2205,18 @@ def _assemble_context(
             str(item),
         ),
     )
-    seed_evidence_count = len(ordered_evidence)
+    seed_evidence_ids = frozenset(ordered_evidence)
     queued_evidence = set(ordered_evidence)
     for position, evidence_id in enumerate(ordered_evidence):
         if evidence_id in required_evidence_ids:
             continue
         evidence = state.evidence[evidence_id]
         document_group: tuple[SourceInstanceId, str, str] | None = None
-        if mode == BootstrapMode.ANSWER and evidence.document_key is not None:
+        if (
+            mode == BootstrapMode.ANSWER
+            and evidence.document_key is not None
+            and evidence_id not in source_read_evidence_ids
+        ):
             document_group = (
                 evidence.source_id,
                 evidence.document_key,
@@ -2001,7 +2233,7 @@ def _assemble_context(
                 document_omitted_results += 1
                 continue
         next_evidence = {*selected_evidence, evidence_id}
-        next_objects = {*selected_objects, *evidence.object_ids}
+        next_objects = {*selected_objects, *evidence.context_object_ids}
         next_cost = _context_cost(
             state,
             next_evidence,
@@ -2046,7 +2278,23 @@ def _assemble_context(
                 document_count + 1,
                 document_characters + len(evidence.content),
             )
-        if position < seed_evidence_count:
+        parent_id = (source_parents or {}).get(evidence_id)
+        if (
+            parent_id is not None
+            and parent_id in state.evidence
+            and parent_id not in selected_evidence
+            and parent_id not in ordered_evidence[: position + 1]
+        ):
+            if parent_id in ordered_evidence[position + 1 :]:
+                ordered_evidence.remove(parent_id)
+            previous = scored_evidence.get(parent_id, _Scored(score=0, reasons=()))
+            scored_evidence[parent_id] = _Scored(
+                score=previous.score,
+                reasons=tuple(dict.fromkeys((*previous.reasons, RetrievalReason.SOURCE_PARENT))),
+            )
+            queued_evidence.add(parent_id)
+            ordered_evidence.insert(position + 1, parent_id)
+        if evidence_id in seed_evidence_ids:
             for neighbor_id in (document_neighbors or {}).get(evidence_id, ()):
                 if (
                     neighbor_id in queued_evidence
@@ -2301,6 +2549,8 @@ def _validate_snapshot(
     tenant_id: TenantId,
     principal: PrincipalContext,
     snapshot: RetrievalSnapshot,
+    *,
+    historical: bool = False,
 ) -> None:
     if principal.policy_version != snapshot.access_policy_version:
         raise RetrievalStaleSnapshot("access policy version changed after bootstrap")
@@ -2328,7 +2578,10 @@ def _validate_snapshot(
         for requested_item, available_item in zip(requested, available, strict=True)
     ):
         raise RetrievalStaleSnapshot("requested canonical snapshot is not available")
-    if snapshot.document_entitlement_version != current.document_entitlement_version:
+    if (
+        not historical
+        and snapshot.document_entitlement_version != current.document_entitlement_version
+    ):
         raise RetrievalStaleSnapshot("document entitlement version changed after bootstrap")
 
 
@@ -2410,7 +2663,16 @@ def _load_search_lexicons(
             snapshot.object_cutoff_version,
         ),
     )
-    object_rows = cursor.fetchall()
+    object_rows = _identity_visible_rows(cursor, cursor.fetchall(), tenant_id, principal)
+    object_rows = [
+        row
+        for row in object_rows
+        if any(
+            normalize_alias(name) in phrases for name in (row["canonical_name"], *row["aliases"])
+        )
+        or _handle(tenant_id, snapshot, HandleKind.OBJECT, str(row["object_id"])).token
+        in object_tokens
+    ]
     object_scope = resolve_object_scope(
         cursor,
         tenant_id,
@@ -2556,6 +2818,252 @@ def _question_phrases(value: str) -> frozenset[str]:
         for start in range(len(words))
         for end in range(start + 1, min(len(words), start + 6) + 1)
     )
+
+
+def _hydrate_state_evidence(
+    tenant_id: TenantId,
+    snapshot: RetrievalSnapshot,
+    state: _State,
+    evidence_ids: tuple[EvidenceId, ...],
+) -> EvidenceHydration:
+    records = tuple(state.evidence[identifier] for identifier in evidence_ids)
+    object_ids = frozenset(obj for item in records for obj in item.context_object_ids)
+    source_keys = {(item.source_id, item.descriptor_version) for item in records}
+    return EvidenceHydration(
+        evidence=tuple(
+            _context_evidence(tenant_id, snapshot, item, visible_object_ids=object_ids)
+            for item in records
+        ),
+        objects=tuple(
+            _context_object(tenant_id, snapshot, state.objects[identifier])
+            for identifier in sorted(object_ids, key=str)
+        ),
+        sources=tuple(
+            _context_source(tenant_id, snapshot, state.sources[key])
+            for key in sorted(source_keys, key=lambda value: (str(value[0]), value[1]))
+        ),
+    )
+
+
+def _source_page(
+    tenant_id: TenantId,
+    snapshot: RetrievalSnapshot,
+    source_locator: str,
+    ordered: tuple[EvidenceId, ...],
+    offset: int,
+    hydrate: Callable[[tuple[EvidenceId, ...]], EvidenceHydration],
+) -> SourceReadPage:
+    """One page definition for direct reads and acquisition-time coverage proofs."""
+    if offset >= len(ordered):
+        raise ValueError("Source page offset is beyond the authorized source scope")
+    selected = ordered[offset : offset + 6]
+    context = hydrate(selected)
+    while len(selected) > 1 and len(context.model_dump_json()) > 24_000:
+        selected = selected[:-1]
+        context = hydrate(selected)
+    by_handle = {item.handle: item for item in context.evidence}
+    context = context.model_copy(
+        update={
+            "evidence": tuple(
+                by_handle[_handle(tenant_id, snapshot, HandleKind.EVIDENCE, str(item))]
+                for item in selected
+            )
+        }
+    )
+    end = offset + len(selected)
+    return SourceReadPage(
+        source_locator=source_locator,
+        snapshot=snapshot,
+        offset=offset,
+        total_records=len(ordered),
+        next_offset=end if end < len(ordered) else None,
+        evidence_ids=selected,
+        context=context,
+    )
+
+
+def _exact_source_reads(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    request: SearchRequest,
+    *,
+    complete: bool = False,
+) -> tuple[dict[str, tuple[RunHandle, ...]], frozenset[str]]:
+    """Resolve explicit direct reads without treating arbitrary URLs as authority."""
+    result: dict[str, tuple[RunHandle, ...]] = {}
+    unavailable: set[str] = set()
+    reads: list[tuple[str, str, bool, str]] = [
+        (request.questions[0], reference, True, request.questions[0])
+        for reference in request.source_reads
+    ]
+    issued_evidence = {h.token: h for h in request.anchors.shown_evidence_handles}
+    for question in request.questions:
+        if request.source_reads and question == request.questions[0]:
+            continue
+        evidence_read = re.fullmatch(r"\s*evidence:([^\s]+)\s*", question, re.IGNORECASE)
+        if evidence_read is not None:
+            handle = issued_evidence.get(evidence_read.group(1))
+            if handle is None:
+                raise RetrievalHandleError("Exact Evidence read requires an issued Evidence reference")
+            result[question] = (handle,)
+            continue
+        # Retain the original explicit command shorthand for existing callers.
+        match = re.fullmatch(
+            r"\s*(?:read|open|fetch|show)\s+<?"
+            r"([a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+)>?"
+            r"(?:\s+about\s+(.+))?\s*",
+            question,
+            flags=re.IGNORECASE,
+        )
+        if match is not None:
+            reads.append((question, match.group(1), False, match.group(2) or ""))
+    for question, reference, family, topic in reads:
+        if not re.fullmatch(r"[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+", reference):
+            raise RetrievalHandleError("Source read requires an exact locator or issue key")
+        cursor.execute(
+            """
+            SELECT item.evidence_id, item.source_locator
+            FROM evidence.items AS item
+            WHERE item.tenant_id=%s AND item.evidence_sequence<=%s
+              AND item.access_compartments <@ %s::text[]
+              AND evidence.document_evidence_visible_at(
+                  item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s
+              )
+              AND (item.source_locator=%s OR
+                   (%s NOT LIKE '%%://%%' AND
+                    regexp_replace(item.source_locator, '^.*/', '')=%s) OR
+                   EXISTS (
+                       SELECT 1 FROM evidence.document_revision_sections AS section
+                       JOIN evidence.document_revisions AS revision
+                         ON revision.tenant_id=section.tenant_id
+                        AND revision.source_instance_id=section.source_instance_id
+                        AND revision.document_key=section.document_key
+                        AND revision.revision_key=section.revision_key
+                       WHERE section.tenant_id=item.tenant_id
+                         AND section.evidence_id=item.evidence_id
+                         AND revision.source_locator=%s
+                   ))
+            ORDER BY item.evidence_sequence DESC
+            """,
+            (
+                str(tenant_id),
+                request.snapshot.evidence_cutoff_sequence,
+                sorted(principal.compartments),
+                str(principal.principal_id),
+                sorted(principal.compartments),
+                request.snapshot.document_catalog_version,
+                request.snapshot.document_entitlement_version,
+                reference,
+                reference,
+                reference,
+                reference,
+            ),
+        )
+        rows = cursor.fetchall()
+        if not rows:
+            if family or len(request.questions) == 1:
+                raise RetrievalNotFound(
+                    "Requested source is not available in the authorized snapshot"
+                )
+            unavailable.add(question)
+            continue
+        if "://" not in reference and len({row["source_locator"] for row in rows}) != 1:
+            raise RetrievalHandleError("Source key is ambiguous; use its exact locator")
+        root = rows[0]
+        selected = [root]
+        # A structured document locator identifies the document, not whichever
+        # section happened to be ingested last. Read its exact frozen active revision.
+        cursor.execute(
+            """
+            SELECT sibling.evidence_id, item.content
+            FROM evidence.document_revision_sections AS seed
+            JOIN evidence.document_revisions AS revision
+              ON revision.tenant_id=seed.tenant_id
+             AND revision.source_instance_id=seed.source_instance_id
+             AND revision.document_key=seed.document_key
+             AND revision.revision_key=seed.revision_key
+            JOIN evidence.document_revision_sections AS sibling
+              ON sibling.tenant_id=seed.tenant_id
+             AND sibling.source_instance_id=seed.source_instance_id
+             AND sibling.document_key=seed.document_key
+             AND sibling.revision_key=seed.revision_key
+            JOIN evidence.items AS item
+              ON item.tenant_id=sibling.tenant_id AND item.evidence_id=sibling.evidence_id
+            WHERE seed.tenant_id=%s AND seed.evidence_id=%s
+              AND revision.source_locator=%s
+              AND item.evidence_sequence<=%s
+              AND item.access_compartments <@ %s::text[]
+              AND evidence.document_evidence_visible_at(
+                  item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s
+              )
+            ORDER BY sibling.ordinal, sibling.evidence_id
+            """,
+            (
+                str(tenant_id),
+                root["evidence_id"],
+                reference,
+                request.snapshot.evidence_cutoff_sequence,
+                sorted(principal.compartments),
+                str(principal.principal_id),
+                sorted(principal.compartments),
+                request.snapshot.document_catalog_version,
+                request.snapshot.document_entitlement_version,
+            ),
+        )
+        sections = cursor.fetchall()
+        if sections:
+            terms = set(re.findall(r"\w{3,}", topic.casefold()))
+            # Cheap lexical orientation within the already authorized document;
+            # no global topical candidates or model-selected source authority.
+            if not complete:
+                sections.sort(
+                    key=lambda row: -len(terms & set(re.findall(r"\w+", row["content"].casefold())))
+                )
+            selected = sections
+        if family:
+            # Resolve the root first so a bare key cannot silently mix Jira instances.
+            cursor.execute(
+                """
+                SELECT DISTINCT ON (item.source_locator)
+                       item.evidence_id, item.source_locator
+                FROM evidence.items AS item
+                WHERE item.tenant_id=%s AND item.evidence_sequence<=%s
+                  AND item.access_compartments <@ %s::text[]
+                  AND evidence.document_evidence_visible_at(
+                      item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s
+                  )
+                  AND starts_with(item.source_locator, %s)
+                ORDER BY item.source_locator, item.evidence_sequence DESC
+                """,
+                (
+                    str(tenant_id),
+                    request.snapshot.evidence_cutoff_sequence,
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    request.snapshot.document_catalog_version,
+                    request.snapshot.document_entitlement_version,
+                    root["source_locator"] + "/comment/",
+                ),
+            )
+            selected.extend(cursor.fetchall())
+        result[question] = tuple(
+            dict.fromkeys(
+                (
+                    *result.get(question, ()),
+                    *(
+                        _handle(
+                            tenant_id, request.snapshot, HandleKind.EVIDENCE, row["evidence_id"]
+                        )
+                        for row in selected
+                    ),
+                )
+            )
+        )
+    if len(unavailable) == len(request.questions):
+        raise RetrievalNotFound("Requested sources are not available in the authorized snapshot")
+    return result, frozenset(unavailable)
 
 
 def _resolve_exact_handles(
@@ -2727,6 +3235,31 @@ def _resolve_context_handles(
     return canonical_ids
 
 
+def _load_source_authors(
+    cursor: Any,
+    tenant_id: TenantId,
+    snapshot: RetrievalSnapshot,
+    evidence_rows: list[dict[str, Any]],
+) -> dict[EvidenceId, ObjectId]:
+    """Resolve only registered native author references for already visible Evidence."""
+    if not evidence_rows:
+        return {}
+    cursor.execute(
+        """SELECT item.evidence_id, ref.object_id
+        FROM evidence.items item JOIN objects.object_source_refs ref
+          ON ref.tenant_id=item.tenant_id AND ref.source_instance_id=item.source_instance_id
+         AND ref.reference_namespace='author' AND ref.reference_value=item.author_locator
+        WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
+          AND ref.created_registry_version <= %s""",
+        (
+            str(tenant_id),
+            [str(row["evidence_id"]) for row in evidence_rows],
+            snapshot.object_cutoff_version,
+        ),
+    )
+    return {EvidenceId(row["evidence_id"]): ObjectId(row["object_id"]) for row in cursor.fetchall()}
+
+
 def _load_candidate_state(
     cursor: Any,
     tenant_id: TenantId,
@@ -2834,8 +3367,15 @@ def _load_candidate_state(
               AND item.evidence_id = ANY(%s::text[])
               AND item.evidence_sequence <= %s
               AND item.access_compartments <@ %s::text[]
-              AND evidence.document_evidence_visible_at(
-                  item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s
+              AND (
+                  NOT EXISTS (
+                      SELECT 1 FROM evidence.document_revision_sections AS section
+                      WHERE section.tenant_id=item.tenant_id
+                        AND section.evidence_id=item.evidence_id
+                  )
+                  OR evidence.document_evidence_visible_at(
+                      item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s
+                  )
               )
             ORDER BY item.evidence_sequence, item.evidence_id
             """,
@@ -2859,7 +3399,9 @@ def _load_candidate_state(
         snapshot,
         (EvidenceId(row["evidence_id"]) for row in evidence_rows),
     )
+    authors = _load_source_authors(cursor, tenant_id, snapshot, evidence_rows)
     visible_evidence_ids = [str(row["evidence_id"]) for row in evidence_rows]
+    reference_rows = []
     bound_raw: dict[EvidenceId, set[ObjectId]] = {}
     binding_ids: dict[EvidenceId, set[str]] = {}
     if visible_evidence_ids:
@@ -2869,6 +3411,7 @@ def _load_candidate_state(
                 SELECT decision.*,
                        row_number() OVER (
                            PARTITION BY decision.evidence_id,
+                                        decision.decision_key,
                                         decision.mention_start,
                                         decision.mention_end
                            ORDER BY decision.binding_sequence DESC, decision.binding_id
@@ -2879,21 +3422,32 @@ def _load_candidate_state(
                   AND decision.binding_sequence <= %s
             )
             SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind,
+                   COALESCE(ranked.subject, ranked.mention_text) AS mention_text,
+                   ranked.mention_start, ranked.mention_end, ranked.decision_key,
                    binding.object_id
             FROM ranked
             LEFT JOIN objects.evidence_binding_objects AS binding
               ON binding.tenant_id = ranked.tenant_id
              AND binding.binding_id = ranked.binding_id
             WHERE ranked.rank = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM objects.contextual_binding_support support
+                  WHERE support.tenant_id=ranked.tenant_id AND support.binding_id=ranked.binding_id
+                    AND NOT objects.identity_support_visible(
+                        support.tenant_id, support.evidence_ids, %s, %s::text[])
+              )
             ORDER BY ranked.evidence_id, ranked.mention_start, binding.ordinal
             """,
             (
                 str(tenant_id),
                 visible_evidence_ids,
                 snapshot.binding_cutoff_sequence,
+                str(principal.principal_id),
+                sorted(principal.compartments),
             ),
         )
-        for row in cursor.fetchall():
+        reference_rows = cursor.fetchall()
+        for row in reference_rows:
             evidence_id = EvidenceId(row["evidence_id"])
             binding_ids.setdefault(evidence_id, set()).add(row["binding_id"])
             if row["resolution_kind"] == "resolved" and row["object_id"] is not None:
@@ -2901,7 +3455,9 @@ def _load_candidate_state(
 
     raw_object_ids = {
         *required_object_ids,
+        *(ObjectId(r["object_id"]) for r in reference_rows if r["object_id"] is not None),
         *proposition_object_ids,
+        *authors.values(),
         *(item for values in bound_raw.values() for item in values),
     }
     merge_targets = _load_merge_lineage(
@@ -2945,11 +3501,12 @@ def _load_candidate_state(
                 canonical_name=row["canonical_name"],
                 aliases=tuple(row["aliases"]),
             )
-            for row in cursor.fetchall()
+            for row in _identity_visible_rows(cursor, cursor.fetchall(), tenant_id, principal)
         }
     else:
         objects = {}
 
+    references = _reference_records(reference_rows, objects, merge_targets)
     evidence = {
         evidence_id: _EvidenceRecord(
             evidence_id=evidence_id,
@@ -2973,6 +3530,13 @@ def _load_candidate_state(
                 if _representative_object_id(item, merge_targets) in objects
             ),
             binding_ids=frozenset(binding_ids.get(evidence_id, set())),
+            author_object_id=(
+                _representative_object_id(authors[evidence_id], merge_targets)
+                if evidence_id in authors
+                and _representative_object_id(authors[evidence_id], merge_targets) in objects
+                else None
+            ),
+            references=references.get(evidence_id, ()),
             **document_metadata.get(evidence_id, {}),
         )
         for row in evidence_rows
@@ -3063,6 +3627,7 @@ def _load_state(
         snapshot,
         (EvidenceId(row["evidence_id"]) for row in evidence_rows),
     )
+    authors = _load_source_authors(cursor, tenant_id, snapshot, evidence_rows)
 
     cursor.execute(
         """
@@ -3092,7 +3657,7 @@ def _load_state(
             canonical_name=row["canonical_name"],
             aliases=tuple(row["aliases"]),
         )
-        for row in cursor.fetchall()
+        for row in _identity_visible_rows(cursor, cursor.fetchall(), tenant_id, principal)
     }
     cursor.execute(
         """
@@ -3114,6 +3679,7 @@ def _load_state(
             SELECT decision.*,
                    row_number() OVER (
                        PARTITION BY decision.evidence_id,
+                                    decision.decision_key,
                                     decision.mention_start,
                                     decision.mention_end
                        ORDER BY decision.binding_sequence DESC, decision.binding_id
@@ -3122,19 +3688,33 @@ def _load_state(
             WHERE decision.tenant_id = %s
               AND decision.binding_sequence <= %s
         )
-        SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind, binding.object_id
+        SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind,
+                   COALESCE(ranked.subject, ranked.mention_text) AS mention_text,
+                   ranked.mention_start, ranked.mention_end, ranked.decision_key, binding.object_id
         FROM ranked
         LEFT JOIN objects.evidence_binding_objects AS binding
           ON binding.tenant_id = ranked.tenant_id
          AND binding.binding_id = ranked.binding_id
         WHERE ranked.rank = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM objects.contextual_binding_support support
+                  WHERE support.tenant_id=ranked.tenant_id AND support.binding_id=ranked.binding_id
+                    AND NOT objects.identity_support_visible(
+                        support.tenant_id, support.evidence_ids, %s, %s::text[])
+              )
         ORDER BY ranked.evidence_id, ranked.mention_start, binding.ordinal
         """,
-        (str(tenant_id), snapshot.binding_cutoff_sequence),
+        (
+            str(tenant_id),
+            snapshot.binding_cutoff_sequence,
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
     )
     bound_objects: dict[EvidenceId, set[ObjectId]] = {}
     binding_ids: dict[EvidenceId, set[str]] = {}
-    for row in cursor.fetchall():
+    reference_rows = cursor.fetchall()
+    for row in reference_rows:
         evidence_id = EvidenceId(row["evidence_id"])
         binding_ids.setdefault(evidence_id, set()).add(row["binding_id"])
         if row["resolution_kind"] != "resolved" or row["object_id"] is None:
@@ -3143,6 +3723,7 @@ def _load_state(
         if object_id in objects:
             bound_objects.setdefault(evidence_id, set()).add(object_id)
 
+    references = _reference_records(reference_rows, objects, merge_targets)
     evidence = {
         evidence_id: _EvidenceRecord(
             evidence_id=evidence_id,
@@ -3162,6 +3743,13 @@ def _load_state(
             attributes=tuple((str(item[0]), str(item[1])) for item in row["attributes"]),
             object_ids=frozenset(bound_objects.get(evidence_id, set())),
             binding_ids=frozenset(binding_ids.get(evidence_id, set())),
+            author_object_id=(
+                _representative_object_id(authors[evidence_id], merge_targets)
+                if evidence_id in authors
+                and _representative_object_id(authors[evidence_id], merge_targets) in objects
+                else None
+            ),
+            references=references.get(evidence_id, ()),
             **document_metadata.get(evidence_id, {}),
         )
         for row in evidence_rows
@@ -3197,6 +3785,62 @@ def _representative_object_id(
         visited.add(current)
         current = merge_targets[current]
     return current
+
+
+def _load_source_parents(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    seed_ids: tuple[EvidenceId, ...],
+) -> dict[EvidenceId, EvidenceId]:
+    """Load one authorized Slack thread root per candidate, without recursive expansion."""
+    if not seed_ids:
+        return {}
+    cursor.execute(
+        "SELECT evidence_id,source_instance_id,source_locator,attributes FROM evidence.items "
+        "WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+        (str(tenant_id), list(seed_ids)),
+    )
+    requested: dict[EvidenceId, tuple[str, str]] = {}
+    for row in cursor.fetchall():
+        timestamp = dict(row["attributes"]).get("slack_thread_timestamp")
+        locator = row["source_locator"]
+        if timestamp and locator.startswith("slack://"):
+            parent = locator.rsplit("/", 1)[0] + "/" + timestamp
+            if parent != locator:
+                requested[EvidenceId(row["evidence_id"])] = (row["source_instance_id"], parent)
+    if not requested:
+        return {}
+    cursor.execute(
+        """
+        SELECT item.evidence_id,item.source_instance_id,item.source_locator
+        FROM evidence.items AS item
+        WHERE item.tenant_id=%s AND item.evidence_sequence<=%s
+          AND item.source_locator=ANY(%s)
+          AND item.access_compartments <@ %s::text[]
+          AND evidence.document_evidence_visible_at(
+              item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s
+          )
+        ORDER BY item.evidence_sequence DESC
+        """,
+        (
+            str(tenant_id),
+            snapshot.evidence_cutoff_sequence,
+            [locator for _, locator in requested.values()],
+            sorted(principal.compartments),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+            snapshot.document_catalog_version,
+            snapshot.document_entitlement_version,
+        ),
+    )
+    parents: dict[tuple[str, str], EvidenceId] = {}
+    for row in cursor.fetchall():
+        parents.setdefault(
+            (row["source_instance_id"], row["source_locator"]), EvidenceId(row["evidence_id"])
+        )
+    return {child: parents[key] for child, key in requested.items() if key in parents}
 
 
 def _load_document_neighbors(
@@ -3552,6 +4196,45 @@ def _bootstrap_query(request: BootstrapRequest, state: _State) -> str:
     return " ".join(part for part in parts if part)
 
 
+def _bootstrap_lexical_text(query: str) -> str:
+    """Keep an automatic batch query bounded without favoring only its first source."""
+    terms = [term.strip('"') for term in _lexical_websearch_query(query).split(" OR ")]
+    limit = 24
+    if len(terms) <= limit:
+        return query
+    issued = set(terms)
+    original_case: dict[str, str] = {}
+    for match in _LEXICAL_TOKEN.finditer(query):
+        token = match.group().casefold()
+        if token in issued:
+            original_case.setdefault(token, match.group())
+    names = [
+        index
+        for index, term in enumerate(terms)
+        if len(term) >= 4 and original_case[term][0].isupper()
+    ]
+    name_count = min(8, len(names))
+    selected = {
+        names[(2 * index + 1) * len(names) // (2 * name_count)] for index in range(name_count)
+    }
+    remaining = [index for index in range(len(terms)) if index not in selected]
+    slots = limit - len(selected)
+    for slot in range(slots):
+        window = remaining[slot * len(remaining) // slots : (slot + 1) * len(remaining) // slots]
+        selected.add(
+            max(
+                window,
+                key=lambda index: (
+                    terms[index].isalpha(),
+                    len(terms[index]) >= 4,
+                    min(len(terms[index]), 12),
+                    -index,
+                ),
+            )
+        )
+    return " ".join(terms[index] for index in sorted(selected))
+
+
 def _propositions_linked_to_evidence(
     cursor: Any,
     tenant_id: TenantId,
@@ -3689,7 +4372,9 @@ def _bootstrap_programs(
             add(
                 domain,
                 pathway,
-                full_text=query,
+                full_text=_bootstrap_lexical_text(query)
+                if pathway == RetrievalPathway.LEXICAL
+                else query,
                 hard_object_ids=object_ids,
                 relaxation=RelaxationLevel.HARD_ONLY,
             )
@@ -3803,7 +4488,9 @@ def _context_cost(
     proposition_ids: set[PropositionId],
 ) -> int:
     evidence_cost = sum(
-        len(state.evidence[item].content) + len(state.evidence[item].source_locator)
+        len(state.evidence[item].content)
+        + len(state.evidence[item].source_locator)
+        + sum(len(r.text) + 64 + 40 * len(r.object_ids) for r in state.evidence[item].references)
         for item in evidence_ids
         if item in state.evidence
     )
@@ -3834,6 +4521,51 @@ def _context_cost(
     return evidence_cost + object_cost + proposition_cost + source_cost
 
 
+def _reference_records(
+    rows: list[Any], objects: dict[ObjectId, _ObjectRecord], merge_targets: dict[ObjectId, ObjectId]
+) -> dict[EvidenceId, tuple[_ReferenceRecord, ...]]:
+    grouped: dict[str, list[Any]] = {}
+    for row in rows:
+        grouped.setdefault(row["binding_id"], []).append(row)
+    result: dict[EvidenceId, list[_ReferenceRecord]] = {}
+    for members in grouped.values():
+        row = members[0]
+        ids = tuple(
+            dict.fromkeys(
+                _representative_object_id(ObjectId(r["object_id"]), merge_targets)
+                for r in members
+                if r["object_id"] is not None
+            )
+        )
+        if not set(ids) <= set(objects):
+            continue  # Never expose partial alternatives or collective membership.
+        kind = ResolutionKind(row["resolution_kind"])
+        result.setdefault(EvidenceId(row["evidence_id"]), []).append(
+            _ReferenceRecord(
+                row["mention_text"],
+                row["mention_start"],
+                row["mention_end"],
+                row.get("decision_key"),
+                kind,
+                ids,
+            )
+        )
+    return {
+        key: tuple(
+            sorted(
+                value,
+                key=lambda r: (
+                    -1 if r.start is None else r.start,
+                    -1 if r.end is None else r.end,
+                    r.decision_key or "",
+                    r.text,
+                ),
+            )
+        )
+        for key, value in result.items()
+    }
+
+
 def _context_evidence(
     tenant_id: TenantId,
     snapshot: RetrievalSnapshot,
@@ -3841,20 +4573,61 @@ def _context_evidence(
     *,
     visible_object_ids: set[ObjectId] | frozenset[ObjectId],
 ) -> ContextEvidence:
+    attributes = dict(evidence.attributes)
+    thread_timestamp = attributes.get("slack_thread_timestamp")
+    parent_locator = (
+        evidence.source_locator.rsplit("/", 1)[0] + "/" + thread_timestamp
+        if thread_timestamp and evidence.source_locator.startswith("slack://")
+        else None
+    )
+    if parent_locator == evidence.source_locator:
+        parent_locator = None
     return ContextEvidence(
+        parent_source_locator=parent_locator,
         handle=_handle(tenant_id, snapshot, HandleKind.EVIDENCE, str(evidence.evidence_id)),
         content=evidence.content,
         source_handle=_source_handle(tenant_id, snapshot, evidence),
         source_locator=evidence.source_locator,
-        signal_type=_signal_type(evidence.attributes),
+        signal_type=resolve_native_signal_type(evidence.source_id, evidence.attributes),
+        surface=dict(evidence.attributes).get("surface"),
+        parent_item_id=attributes.get("parent_item_id")
+        or (thread_timestamp if parent_locator else None),
         recorded_at=evidence.recorded_at,
         source_created_at=evidence.source_created_at,
         source_updated_at=evidence.source_updated_at,
         author_locator=evidence.author_locator,
+        author_object_handle=(
+            _handle(tenant_id, snapshot, HandleKind.OBJECT, str(evidence.author_object_id))
+            if evidence.author_object_id is not None
+            and evidence.author_object_id in visible_object_ids
+            else None
+        ),
         source_item_key=evidence.source_item_key,
         revision_key=evidence.revision_key,
         predecessor_revision_key=evidence.predecessor_revision_key,
         quality_flags=_quality_flags(evidence.attributes),
+        references=tuple(
+            ContextReference(
+                text=r.text,
+                start=r.start,
+                end=r.end,
+                decision_key=r.decision_key,
+                resolution_kind=r.resolution_kind,
+                object_handles=tuple(
+                    _handle(tenant_id, snapshot, HandleKind.OBJECT, str(o)) for o in r.object_ids
+                ),
+            )
+            for r in sorted(
+                evidence.references,
+                key=lambda r: (
+                    -1 if r.start is None else r.start,
+                    -1 if r.end is None else r.end,
+                    r.decision_key or "",
+                    r.text,
+                ),
+            )
+            if set(r.object_ids) <= visible_object_ids
+        ),
         bound_object_handles=tuple(
             _handle(tenant_id, snapshot, HandleKind.OBJECT, str(object_id))
             for object_id in sorted(evidence.object_ids & visible_object_ids, key=str)
@@ -3877,13 +4650,6 @@ def _quality_flags(attributes: tuple[tuple[str, str], ...]) -> tuple[str, ...]:
             if key.startswith("quality.") and value.casefold() in {"1", "true", "yes"}
         )
     )
-
-
-def _signal_type(attributes: tuple[tuple[str, str], ...]) -> str | None:
-    values = tuple(value for key, value in attributes if key == "native_signal_type")
-    if len(values) > 1:
-        raise ValueError("Evidence has duplicate native signal types")
-    return values[0] if values else None
 
 
 def _context_object(
@@ -4086,3 +4852,38 @@ def _access_scope_digest(principal: PrincipalContext) -> str:
         separators=(",", ":"),
     ).encode()
     return hashlib.sha256(payload).hexdigest()
+
+
+def _identity_visible_rows(
+    cursor: Any, rows: list[Any], tenant_id: TenantId, principal: PrincipalContext
+) -> list[Any]:
+    if not rows:
+        return []
+    cursor.execute(
+        "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND object_id=ANY(%s) "
+        "AND objects.identity_visible(tenant_id,object_id,%s,%s)",
+        (
+            str(tenant_id),
+            [row["object_id"] for row in rows],
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    visible = {row["object_id"] for row in cursor.fetchall()}
+    cursor.execute(
+        "SELECT object_id,alias FROM objects.object_aliases WHERE tenant_id=%s "
+        "AND object_id=ANY(%s) AND objects.identity_alias_visible(tenant_id,object_id,"
+        "normalized_alias,%s,%s)",
+        (
+            str(tenant_id),
+            list(visible),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    aliases = {(row["object_id"], row["alias"]) for row in cursor.fetchall()}
+    return [
+        {**row, "aliases": tuple(a for a in row["aliases"] if (row["object_id"], a) in aliases)}
+        for row in rows
+        if row["object_id"] in visible
+    ]

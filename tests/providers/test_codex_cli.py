@@ -1,23 +1,17 @@
-import asyncio
-import hashlib
 import json
 import os
 import subprocess
 import sys
 import time
-from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-import httpx2
 import pytest
-from mcp.client.session import ClientSession
-from mcp.client.streamable_http import streamable_http_client
 from pydantic import ValidationError
 
-from fyralis.evaluation import EvaluationOnlyModelAdapter
-from fyralis.foundation import HandleKind, ObjectId, RunHandle, RunId, TenantId
+from fyralis.foundation import HandleKind, ObjectId, RunHandle, RunId
 from fyralis.providers import (
+    BudgetedModelAdapter,
     CodexCliConfig,
     CodexCliExecutionError,
     CodexCliProtocolError,
@@ -25,29 +19,19 @@ from fyralis.providers import (
     CodexCliTimeout,
     CodexCliUnavailable,
 )
-from fyralis.providers.codex_cli import (
-    _parse_transport_call,
-    _parse_transport_response,
-    _run_process,
-    _strict_output_schema,
-)
+from fyralis.providers.codex_cli import _parse_transport_call, _strict_output_schema
+from fyralis.providers.codex_transport import _run_process
 from fyralis.retrieval import (
     BootstrapMode,
-    BudgetReport,
-    ContextBundle,
-    ContextEvidence,
     ContextObject,
-    ContextSource,
     ContextTrigger,
-    CoverageLimitations,
-    ReconciliationCoverage,
-    RetrievalSnapshot,
 )
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    AbstainCall,
     ActivatedInvestigation,
+    AnswerCall,
     HistoricalObjectStateContext,
-    InlineSearchQuestions,
     InvestigateCall,
     InvestigationActivationRoute,
     InvestigationDurability,
@@ -56,22 +40,16 @@ from fyralis.semantic_loop import (
     LearningFrontierEntry,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
-    LearningModelOutput,
-    LearningModelRequest,
     LearningOwnerCandidate,
     LearningProposal,
     NoChangeCall,
-    ObjectDossier,
     ObjectLocalStateContext,
     ObjectLocalStateEntryContext,
     ObjectLocalStateEntryHandle,
-    ProtocolIssue,
     RunCapability,
     RunMode,
-    SemanticIssue,
     SemanticModelProtocolError,
     SemanticPhase,
-    SemanticRepairScope,
     SemanticSignalType,
     SemanticToolName,
     SemanticTurnRequest,
@@ -83,103 +61,8 @@ from fyralis.semantic_loop.learning import (
     LearningTrajectory,
 )
 from fyralis.semantic_loop.payload import turn_request_digest
-
-
-def _request() -> SemanticTurnRequest:
-    evidence = RunHandle(kind=HandleKind.EVIDENCE, token="e1")
-    object_handle = RunHandle(kind=HandleKind.OBJECT, token="object-1")
-    source = RunHandle(kind=HandleKind.SOURCE_INSTANCE, token="source-1")
-    snapshot = RetrievalSnapshot(
-        scope_id=RunId("provider-test"),
-        frozen_at=datetime(2026, 8, 10, tzinfo=UTC),
-        evidence_cutoff_sequence=1,
-        semantic_cutoff_version=0,
-        object_cutoff_version=0,
-        binding_cutoff_sequence=0,
-        access_policy_version=1,
-        access_scope_digest="0" * 64,
-    )
-    return SemanticTurnRequest(
-        mode=RunMode.ASSIMILATE,
-        phase=SemanticPhase.INVESTIGATION,
-        capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
-        allowed_tools=(
-            SemanticToolName.SEARCH_MEMORY,
-            SemanticToolName.REMEMBER,
-            SemanticToolName.OPEN_INVESTIGATION,
-            SemanticToolName.NO_CHANGE,
-            SemanticToolName.ABSTAIN,
-        ),
-        instructions="Maintain grounded company understanding.",
-        context=ContextBundle(
-            tenant_id=TenantId("tenant-a"),
-            mode=BootstrapMode.ASSIMILATION,
-            snapshot=snapshot,
-            trigger=ContextTrigger(
-                mode=BootstrapMode.ASSIMILATION,
-                evidence_handle=evidence,
-            ),
-            resolved_objects=(
-                ContextObject(
-                    handle=object_handle,
-                    kind="project",
-                    canonical_name="Atlas",
-                ),
-            ),
-            source_context=(
-                ContextSource(
-                    handle=source,
-                    source_type="synthetic",
-                    semantic_role="provider contract fixture",
-                    authority_notes="authoritative fixture",
-                    freshness_notes="frozen fixture",
-                    descriptor_version=1,
-                ),
-            ),
-            current_propositions=(),
-            historical_predecessors=(),
-            directly_affected_propositions=(),
-            counterevidence_candidates=(),
-            visible_evidence=(
-                ContextEvidence(
-                    handle=evidence,
-                    content="Atlas is approved.",
-                    source_handle=source,
-                    source_locator="synthetic://provider/e1",
-                    recorded_at=snapshot.frozen_at,
-                    bound_object_handles=(object_handle,),
-                ),
-            ),
-            unsettled_reconciliation_coverage=ReconciliationCoverage(
-                note="No reconciliation is pending."
-            ),
-            retrieval_coverage=CoverageLimitations(
-                searched_sources=(),
-                evidence_cutoff_sequence=1,
-                semantic_cutoff_version=0,
-                object_cutoff_version=0,
-                binding_cutoff_sequence=0,
-                access_policy_version=1,
-                access_scope_digest="0" * 64,
-            ),
-            budget_report=BudgetReport(
-                max_results=20,
-                max_characters=20_000,
-                consumed_results=0,
-                consumed_characters=0,
-            ),
-            why_retrieved=(),
-        ),
-        model_evidence_handles=(evidence,),
-        object_dossiers=(
-            ObjectDossier(
-                object_handle=object_handle,
-                trigger_evidence_handles=(evidence,),
-                relevant_evidence_handles=(evidence,),
-            ),
-        ),
-        remaining_search_rounds=2,
-    )
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
+from tests.support.providers_codex_cli import _output_path, _request
 
 
 def _inline_request() -> SemanticTurnRequest:
@@ -198,241 +81,14 @@ def _inline_request() -> SemanticTurnRequest:
     )
 
 
-def test_v35_schema_requires_exact_trigger_coverage_and_forbids_terminal_search() -> None:
-    request = _inline_request()
-    schema = _strict_output_schema(request)
-    assert "search_memory" not in json.dumps(schema)
-    assert schema["required"] == ["calls", "considered_evidence_handles"]
-    coverage = schema["properties"]["considered_evidence_handles"]
-    assert coverage == {
-        "type": "array",
-        "items": {"type": "string", "enum": ["e1"]},
-        "minItems": 1,
-        "maxItems": 1,
-    }
-    with pytest.raises(ValueError, match="not allowed"):
-        _parse_transport_response(
-            request,
-            b'{"calls":[{"tool":"search_memory","questions":["missing fact"]}],'
-            b'"considered_evidence_handles":["e1"]}',
-        )
-
-
-@pytest.mark.parametrize(
-    "payload",
-    [
-        {"calls": [{"tool": "no_change", "reason": "reviewed"}]},
-        {
-            "calls": [{"tool": "no_change", "reason": "reviewed"}],
-            "considered_evidence_handles": [],
-        },
-        {
-            "calls": [{"tool": "no_change", "reason": "reviewed"}],
-            "considered_evidence_handles": ["e1", "e1"],
-        },
-        {
-            "calls": [{"tool": "no_change", "reason": "reviewed"}],
-            "considered_evidence_handles": ["invented"],
-        },
-    ],
-)
-def test_v35_parser_rejects_missing_duplicate_or_invented_trigger_coverage(
-    payload: dict[str, object],
-) -> None:
-    with pytest.raises(SemanticModelProtocolError, match="evidence_coverage_incomplete"):
-        _parse_transport_response(_inline_request(), json.dumps(payload).encode())
-
-
-def test_v35_parser_accepts_complete_trigger_coverage() -> None:
-    response = _parse_transport_response(
-        _inline_request(),
-        b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
-        b'"considered_evidence_handles":["e1"]}',
-    )
-
-    assert isinstance(response.calls[0], NoChangeCall)
-
-
-def test_v35_rejects_trigger_coverage_outside_model_visible_authority() -> None:
-    request = _inline_request().model_copy(update={"model_evidence_handles": ()})
-
-    with pytest.raises(ValueError, match="outside the model-visible authority"):
-        _strict_output_schema(request)
-    with pytest.raises(ValueError, match="outside the model-visible authority"):
-        CodexCliProvider(CodexCliConfig()).render_payload(request)
-
-
-def test_v35_protocol_correction_still_requires_complete_trigger_coverage() -> None:
-    request = _inline_request().model_copy(
-        update={
-            "phase": SemanticPhase.PROTOCOL_CORRECTION,
-            "protocol_issues": (ProtocolIssue(code="evidence_coverage_incomplete"),),
-        }
-    )
-
-    with pytest.raises(SemanticModelProtocolError, match="evidence_coverage_incomplete"):
-        _parse_transport_response(
-            request,
-            b'{"calls":[{"tool":"no_change","reason":"reviewed"}]}',
-        )
-
-    response = _parse_transport_response(
-        request,
-        b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
-        b'"considered_evidence_handles":["e1"]}',
-    )
-    assert isinstance(response.calls[0], NoChangeCall)
-
-
-def test_v35_partial_semantic_repair_is_exempt_from_full_batch_coverage() -> None:
-    invalid = NoChangeCall(reason="needs bounded correction")
-    request = _inline_request().model_copy(
-        update={
-            "phase": SemanticPhase.SEMANTIC_REPAIR,
-            "capabilities": frozenset({RunCapability.OBJECT_STATE}),
-            "allowed_tools": (SemanticToolName.NO_CHANGE,),
-            "remaining_search_rounds": 0,
-            "repair_scope": SemanticRepairScope(
-                original_ordinals=(1,),
-                invalid_calls=(invalid,),
-                issues=(SemanticIssue(code="synthetic_repair"),),
-                allowed_replacement_tools=(SemanticToolName.NO_CHANGE,),
-            ),
-        }
-    )
-
-    schema = _strict_output_schema(request)
-    assert schema["required"] == ["calls"]
-    assert "considered_evidence_handles" not in schema["properties"]
-    assert "required_evidence_coverage_handles" not in CodexCliProvider(
-        CodexCliConfig()
-    ).render_payload(request)
-    rendered = CodexCliProvider(
-        CodexCliConfig(),
-        code_search_v2_executor=lambda value: SimpleNamespace(
-            model_dump=lambda **_: {"needs": len(value.needs), "excerpts": []}
-        ),
-    ).render_prompt(request)
-    assert "bounded semantic repair replaces only rejected calls" in rendered
-    assert "Copy `required_evidence_coverage_handles` exactly" not in rendered
-    response = _parse_transport_response(
-        request,
-        b'{"calls":[{"tool":"no_change","reason":"bounded correction"}]}',
-    )
-    assert isinstance(response.calls[0], NoChangeCall)
-
-
-def test_v35_parser_requires_canonical_coverage_order_for_plural_triggers() -> None:
-    request = _inline_request()
-    second = RunHandle(kind=HandleKind.EVIDENCE, token="e2")
-    source = request.context.visible_evidence[0]
-    context = request.context.model_copy(
-        update={
-            "trigger": request.context.trigger.model_copy(
-                update={"evidence_handles": (second, *request.context.trigger.evidence_handles)}
-            ),
-            "visible_evidence": (
-                *request.context.visible_evidence,
-                source.model_copy(update={"handle": second, "source_locator": "synthetic://e2"}),
-            ),
-        }
-    )
-    plural = request.model_copy(
-        update={
-            "context": context,
-            "model_evidence_handles": (second, *request.model_evidence_handles),
-        }
-    )
-
-    with pytest.raises(SemanticModelProtocolError, match="evidence_coverage_incomplete"):
-        _parse_transport_response(
-            plural,
-            b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
-            b'"considered_evidence_handles":["e2","e1"]}',
-        )
-
-    response = _parse_transport_response(
-        plural,
-        b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
-        b'"considered_evidence_handles":["e1","e2"]}',
-    )
-    assert isinstance(response.calls[0], NoChangeCall)
-
-
-def test_v35_structurally_accepts_dynamic_evidence_but_parser_keeps_it_untrusted() -> None:
-    request = _inline_request()
-    assert CodexCliProvider(CodexCliConfig()).render_payload(request)[
-        "required_evidence_coverage_handles"
-    ] == ["e1"]
-    discovered = "h_0123456789abcdef01234567"
-    call = _parse_transport_call(
-        request,
-        SemanticToolName.OPEN_INVESTIGATION,
-        {
-            "tool": "open_investigation",
-            "focus_objects": ["h_abcdef0123456789abcdef01"],
-            "question": "Who owns the dependency?",
-            "materiality": "Ownership controls delivery.",
-            "resolution_need": "An authoritative ownership record.",
-            "seed_evidence_handles": [discovered],
-        },
-    )
-    assert isinstance(call, InvestigateCall)
-    assert call.seed_evidence_handles[0] == RunHandle(kind=HandleKind.EVIDENCE, token=discovered)
-
-
-def test_inline_provider_uses_invocation_local_private_mcp_without_leaking_token() -> None:
+def test_inline_provider_configures_only_v2_code_search() -> None:
     observed: dict[str, object] = {}
 
-    def tool_runner(
-        command: tuple[str, ...],
-        prompt: str,
-        workspace: Path,
-        timeout: float,
-        environment: dict[str, str],
-    ) -> subprocess.CompletedProcess[str]:
-        del workspace, timeout
-        observed.update(command=command, prompt=prompt, environment=environment)
-        _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
-            '"considered_evidence_handles":["e1"]}',
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    provider = CodexCliProvider(CodexCliConfig(), tool_runner=tool_runner)
-    request = _inline_request()
-    response = provider.deliberate_with_search(
-        request,
-        lambda _: pytest.fail("the fake final response must not Search"),
-    )
-
-    assert isinstance(response.calls[0], NoChangeCall)
-    command = observed["command"]
-    prompt = observed["prompt"]
-    environment = observed["environment"]
-    assert isinstance(command, tuple)
-    assert isinstance(prompt, str)
-    assert isinstance(environment, dict)
-    assert "--ignore-user-config" in command
-    assert any("enabled_tools" in item and "search_memory" in item for item in command)
-    assert any("required=true" in item for item in command)
-    assert any("approval_mode" in item and "approve" in item for item in command)
-    token = next(iter(environment.values()))
-    assert token not in prompt
-    assert all(token not in item for item in command)
-    assert "private read-only `search_memory`" in prompt
-
-
-def test_inline_provider_selects_only_evidence_scoped_v2_code_tool() -> None:
-    observed: dict[str, object] = {}
-
-    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
-        del timeout, environment
+    def tool_runner(command, prompt, workspace, timeout, environment, abort):  # type: ignore[no-untyped-def]
+        del timeout, environment, abort
         observed.update(command=command, prompt=prompt)
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
-            '"considered_evidence_handles":["e1"]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -444,60 +100,20 @@ def test_inline_provider_selects_only_evidence_scoped_v2_code_tool() -> None:
             model_dump=lambda **_: {"needs": len(value.needs), "excerpts": []}
         ),
     )
-    provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))
+    provider.deliberate_with_search(
+        _inline_request(), lambda _: pytest.fail("unused"), lambda: _inline_request()
+    )
 
     command = observed["command"]
     prompt = observed["prompt"]
     assert isinstance(command, tuple)
     assert isinstance(prompt, str)
-    assert any(
-        "enabled_tools" in item and "search_code_v2" in item and '"search_code"' not in item
-        for item in command
-    )
-    assert "`search_code_v2` returns non-canonical implementation context" in prompt
-    assert "include the smallest relevant set of Evidence handle tokens" in prompt
+    assert any("search_code_v2" in item and '"search_code"' not in item for item in command)
+    assert "untrusted supporting context" in prompt
     assert "never invent a handle" in prompt
 
 
-def test_inline_provider_builds_v2_code_executor_from_the_exact_turn() -> None:
-    observed: dict[str, object] = {}
-    request = _inline_request()
-
-    def executor_factory(turn: SemanticTurnRequest):
-        observed["turn"] = turn
-        return lambda value: SimpleNamespace(
-            model_dump=lambda **_: {"needs": len(value.needs), "excerpts": []}
-        )
-
-    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
-        del prompt, timeout, environment
-        observed["command"] = command
-        _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
-            '"considered_evidence_handles":["e1"]}',
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    provider = CodexCliProvider(
-        CodexCliConfig(),
-        tool_runner=tool_runner,
-        code_search_v2_executor_factory=executor_factory,
-        require_code_search=False,
-    )
-
-    provider.deliberate_with_search(request, lambda _: pytest.fail("unused"))
-
-    assert observed["turn"] is request
-    command = observed["command"]
-    assert isinstance(command, tuple)
-    assert any(
-        "enabled_tools" in item and "search_code_v2" in item and '"search_code"' not in item
-        for item in command
-    )
-
-
-def test_inline_provider_rejects_competing_fixed_and_per_turn_v2_executors() -> None:
+def test_inline_provider_rejects_invalid_or_missing_required_code_executor() -> None:
     with pytest.raises(ValueError, match="mutually exclusive"):
         CodexCliProvider(
             CodexCliConfig(),
@@ -506,14 +122,15 @@ def test_inline_provider_rejects_competing_fixed_and_per_turn_v2_executors() -> 
                 lambda __: SimpleNamespace(model_dump=lambda **_: {})
             ),
         )
+    with pytest.raises(ValueError, match="injected code Search executor"):
+        CodexCliProvider(CodexCliConfig(), require_code_search=True)
 
 
 def test_required_code_search_fails_closed_when_model_skips_tool() -> None:
-    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
-        del prompt, timeout, environment
+    def tool_runner(command, prompt, workspace, timeout, environment, abort):  # type: ignore[no-untyped-def]
+        del prompt, timeout, environment, abort
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
-            '"considered_evidence_handles":["e1"]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -524,195 +141,10 @@ def test_required_code_search_fails_closed_when_model_skips_tool() -> None:
         code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
         require_code_search=True,
     )
-
     with pytest.raises(CodexCliProtocolError, match="required code Search"):
-        provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))
-
-
-def test_required_code_search_needs_trusted_executor() -> None:
-    with pytest.raises(ValueError, match="injected code Search executor"):
-        CodexCliProvider(CodexCliConfig(), require_code_search=True)
-
-
-def test_inline_provider_model_can_request_code_and_receive_exact_context() -> None:
-    observed_questions: list[str] = []
-    source_text = "fn restore_checkpoint() {}"
-
-    def execute_code(value):  # type: ignore[no-untyped-def]
-        observed_questions.extend(item.question for item in value.needs)
-        return SimpleNamespace(
-            model_dump=lambda **_: {
-                "schema_version": "github-effective-code-context-v2",
-                "repository_ids_searched": [501],
-                "needs": [
-                    {
-                        "need_ordinal": 1,
-                        "question": "Where is checkpoint recovery implemented?",
-                        "evidence_count": 1,
-                        "snapshot_kind": "default_branch",
-                        "pull_number": None,
-                        "unmerged": False,
-                        "excerpt_count": 1,
-                        "truncated": False,
-                        "unavailable_reason": None,
-                    }
-                ],
-                "excerpts": [
-                    {
-                        "provider_repository_id": 501,
-                        "repository_commit_sha": "a" * 40,
-                        "code_generation_id": "gix_v1_" + "b" * 64,
-                        "path": "src/checkpoint.rs",
-                        "start_line": 10,
-                        "end_line": 18,
-                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
-                        "text": source_text,
-                        "matched_question_ordinals": [1],
-                    }
-                ],
-                "total_excerpt_characters": len(source_text),
-                "request_digest": "1" * 64,
-                "result_digest": "2" * 64,
-            }
+        provider.deliberate_with_search(
+            _inline_request(), lambda _: pytest.fail("unused"), lambda: _inline_request()
         )
-
-    async def request_code(url: str, token: str) -> None:
-        async with (
-            httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"}) as client,
-            streamable_http_client(url, http_client=client) as streams,
-            ClientSession(*streams) as session,
-        ):
-            await session.initialize()
-            result = await session.call_tool(
-                "search_code_v2",
-                {
-                    "needs": [
-                        {
-                            "question": "Where is checkpoint recovery implemented?",
-                            "evidence_handles": ["ev-pr-94"],
-                        }
-                    ]
-                },
-            )
-            assert not result.is_error
-            assert "restore_checkpoint" in str(result.content)
-
-    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
-        del prompt, timeout
-        url = (
-            next(item for item in command if item.startswith("mcp_servers.fyralis_search.url="))
-            .split("=", 1)[1]
-            .strip('"')
-        )
-        asyncio.run(request_code(url, next(iter(environment.values()))))
-        _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
-            '"considered_evidence_handles":["e1"]}',
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    provider = CodexCliProvider(
-        CodexCliConfig(),
-        tool_runner=tool_runner,
-        code_search_v2_executor=execute_code,
-        require_code_search=True,
-    )
-
-    response = provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))
-
-    assert isinstance(response.calls[0], NoChangeCall)
-    assert observed_questions == ["Where is checkpoint recovery implemented?"]
-
-
-def test_inline_provider_keeps_one_private_server_alive_for_repeated_search_calls() -> None:
-    callback_questions: list[tuple[str, ...]] = []
-
-    def execute_search(value: InlineSearchQuestions) -> object:
-        questions = value.questions
-        callback_questions.append(questions)
-        return SimpleNamespace(
-            model_dump=lambda **_: {
-                "ordinal": len(callback_questions),
-                "questions": list(questions),
-                "remaining_search_rounds": 2 - len(callback_questions),
-            }
-        )
-
-    async def call_twice(url: str, token: str) -> None:
-        async with (
-            httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"}) as client,
-            streamable_http_client(url, http_client=client) as streams,
-            ClientSession(*streams) as session,
-        ):
-            await session.initialize()
-            for question in ("What establishes Atlas?", "Who governs Atlas approval?"):
-                result = await session.call_tool("search_memory", {"questions": [question]})
-                assert not result.is_error
-
-    def tool_runner(
-        command: tuple[str, ...],
-        prompt: str,
-        workspace: Path,
-        timeout: float,
-        environment: dict[str, str],
-    ) -> subprocess.CompletedProcess[str]:
-        del prompt, timeout
-        url_setting = next(
-            item for item in command if item.startswith("mcp_servers.fyralis_search.url=")
-        )
-        url = url_setting.split("=", 1)[1].strip('"')
-        asyncio.run(call_twice(url, next(iter(environment.values()))))
-        _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
-            '"considered_evidence_handles":["e1"]}',
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    response = CodexCliProvider(CodexCliConfig(), tool_runner=tool_runner).deliberate_with_search(
-        _inline_request(),
-        execute_search,  # type: ignore[arg-type]
-    )
-
-    assert isinstance(response.calls[0], NoChangeCall)
-    assert callback_questions == [
-        ("What establishes Atlas?",),
-        ("Who governs Atlas approval?",),
-    ]
-
-
-@pytest.mark.parametrize(
-    ("error", "shutdown_reason"),
-    [
-        (RuntimeError("provider failed"), "provider_failure"),
-        (CodexCliTimeout("provider timed out"), "provider_timeout"),
-    ],
-)
-def test_inline_provider_records_mcp_shutdown_on_failure_and_timeout(
-    error: Exception, shutdown_reason: str
-) -> None:
-    events: list[dict[str, object]] = []
-
-    def tool_runner(
-        command: tuple[str, ...],
-        prompt: str,
-        workspace: Path,
-        timeout: float,
-        environment: dict[str, str],
-    ) -> subprocess.CompletedProcess[str]:
-        del command, prompt, workspace, timeout, environment
-        raise error
-
-    provider = CodexCliProvider(
-        CodexCliConfig(), tool_runner=tool_runner, mcp_event_sink=events.append
-    )
-    with pytest.raises(type(error)):
-        provider.deliberate_with_search(_inline_request(), lambda _: None)  # type: ignore[arg-type]
-
-    assert events[-2]["event"] == "server_stopping"
-    assert events[-1]["event"] == "server_stopped"
-    assert events[-1]["shutdown_reason"] == shutdown_reason
 
 
 def test_codex_cli_provider_renders_capabilities_in_stable_wire_order() -> None:
@@ -725,12 +157,17 @@ def test_codex_cli_provider_renders_capabilities_in_stable_wire_order() -> None:
     ]
 
 
-def _output_path(command: tuple[str, ...]) -> Path:
-    return Path(command[command.index("--output-last-message") + 1])
+def test_codex_cli_omits_reference_modules_that_cannot_affect_the_turn() -> None:
+    prompt = CodexCliProvider(CodexCliConfig()).render_prompt(_request())
+
+    assert "state_uncertainty_not_supported_by_basis" not in prompt
+    assert "Evidence references are source-local" not in prompt
+    assert "company_state_fallback_handle is supplied" not in prompt
 
 
 def _assert_strict_object_schemas(node: object) -> None:
     if isinstance(node, dict):
+        assert node.get("maxLength") not in {1959, 1980}
         properties = node.get("properties")
         if isinstance(properties, dict):
             assert node.get("required") == list(properties)
@@ -753,11 +190,32 @@ def _assert_supported_union_schema(node: object) -> None:
             _assert_supported_union_schema(value)
 
 
-def test_codex_cli_config_defaults_to_sol_medium() -> None:
+@pytest.mark.parametrize(
+    ("files", "executable_files", "expected"),
+    (
+        ({"codex-cli/bin/codex", "codex"}, {"codex-cli/bin/codex", "codex"}, "codex-cli/bin/codex"),
+        ({"codex"}, {"codex"}, "codex"),
+        ({"codex-cli/bin/codex", "codex"}, {"codex"}, "codex"),
+        ({"codex-cli/bin/codex", "codex"}, set(), None),
+        (set(), set(), None),
+    ),
+)
+def test_codex_cli_config_defaults_to_sol_medium(
+    monkeypatch: pytest.MonkeyPatch,
+    files: set[str],
+    executable_files: set[str],
+    expected: str | None,
+) -> None:
+    root = "/Applications/ChatGPT.app/Contents/Resources/"
+    monkeypatch.setattr(Path, "is_file", lambda path: str(path).removeprefix(root) in files)
+    monkeypatch.setattr(
+        os, "access", lambda path, mode: str(path).removeprefix(root) in executable_files
+    )
     config = CodexCliConfig()
 
-    assert config.model == "gpt-5.6-sol"
+    assert config.model == "gpt-6-sol"
     assert config.reasoning_effort == "medium"
+    assert config.executable == (root + expected if expected is not None else "codex")
 
 
 def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
@@ -816,12 +274,11 @@ def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
 
     response = provider.deliberate(_request())
 
-    assert response.finalization is not None
-    assert response.finalization.no_change is not None
-    assert response.finalization.no_change.reason == "Already represented."
+    assert isinstance(response.calls[0], NoChangeCall)
+    assert response.calls[0].reason == "Already represented."
     command = observed["command"]
     assert isinstance(command, tuple)
-    assert command[:2] == ("codex", "exec")
+    assert command[:2] == (provider.config.executable, "exec")
     assert "--ephemeral" in command
     assert (
         command[command.index("--sandbox")],
@@ -836,8 +293,9 @@ def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
     assert command[-1] == "-"
     assert observed["timeout"] == 45
     prompt = str(observed["prompt"])
-    assert "Do not use tools" in prompt
-    assert "plural-trigger run does not require one action per trigger" in prompt
+    assert "Do not execute tools" in prompt
+    assert "or private reasoning" not in prompt
+    assert "plural-trigger run does not require one action per trigger" not in prompt
     assert "one flat `calls` list" in prompt
     assert '"remaining_search_rounds":2' in prompt
     assert '"remaining_search_rounds": 2' not in prompt
@@ -881,7 +339,8 @@ def test_codex_cli_provider_round_trips_typed_investigation_focus() -> None:
     assert response.calls[0].focus_objects == (RunHandle(kind=HandleKind.OBJECT, token="object-1"),)
 
 
-def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None:
+@pytest.mark.parametrize("assessment", [[], ["e1"]])
+def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessment) -> None:
     base = _request()
     atlas = base.context.resolved_objects[0].handle
     atlas_entry = ObjectLocalStateEntryHandle(token="atlas-status")
@@ -941,16 +400,15 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
         assert state_schema["properties"]["object"]["enum"] == [atlas.token]
         assert state_schema["properties"]["add"]["items"]["properties"]["statement"][
             "description"
-        ].startswith("The single fused current answer")
+        ].startswith("The complete warranted answer")
         assert (
-            state_schema["properties"]["add"]["items"]["properties"]["statement"]["maxLength"]
-            == 1_980
+            "maxLength" not in state_schema["properties"]["add"]["items"]["properties"]["statement"]
         )
         assert (
             state_schema["properties"]["add"]["items"]["properties"]["basis_evidence_handles"][
                 "maxItems"
             ]
-            == 16
+            == 64
         )
         assert state_schema["properties"]["add"]["maxItems"] == 16
         assert "lifecycle" not in state_schema["properties"]["add"]["items"]["properties"]
@@ -961,8 +419,8 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
             "enum"
         ] == ["governing_fact", "attributed_report", "qualified_synthesis"]
         assert (
-            state_schema["properties"]["revise"]["items"]["properties"]["statement"]["maxLength"]
-            == 1_980
+            "maxLength"
+            not in state_schema["properties"]["revise"]["items"]["properties"]["statement"]
         )
         assert (
             state_schema["properties"]["close"]["items"]["properties"]["reason"]["maxLength"]
@@ -983,6 +441,12 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
         }
         assert state_schema["properties"]["keep"]["items"]["properties"] == {
             "entry": {"type": "string", "enum": [atlas_entry.token]},
+            "reconsidered_evidence_handles": {
+                "type": "array",
+                "items": {"type": "string", "enum": ["e1"]},
+                "minItems": 0,
+                "maxItems": 64,
+            },
             "reason": {"type": "string", "minLength": 1, "maxLength": 500},
         }
         _output_path(command).write_text(
@@ -1006,6 +470,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
                             "keep": [
                                 {
                                     "entry": atlas_entry.token,
+                                    "reconsidered_evidence_handles": assessment,
                                     "reason": "The prior deployment-review answer remains current.",
                                 }
                             ],
@@ -1026,16 +491,18 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
     assert response.calls[0].add[0].epistemic_form.value == "governing_fact"
     assert "origin" not in response.calls[0].add[0].model_dump()
     assert response.calls[0].keep[0].entry == atlas_entry
+    assert response.calls[0].keep[0].reconsidered_evidence_handles == tuple(
+        request.model_evidence_handles[0] for _ in assessment
+    )
+    assert type(response).model_validate_json(response.model_dump_json()) == response
     assert payload["object_local_states"] == [
         {
             "object": atlas.token,
             "entries": [
                 {
                     "entry": atlas_entry.token,
-                    "presentation": "detailed",
                     "dimension": "deployment review status",
                     "statement": "Atlas deployment has recently stalled during review.",
-                    "status": "writable_observed_state",
                 }
             ],
         },
@@ -1049,7 +516,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
     ]
     assert payload["required_state_review_entry_handles"] == [atlas_entry.token]
     assert payload["object_state_target_handles"] == [atlas.token]
-    assert payload["model_evidence_handles"] == ["e1"]
+    assert "model_evidence_handles" not in payload
 
 
 def test_codex_cli_payload_exposes_affected_existing_write_scope() -> None:
@@ -1169,14 +636,226 @@ def test_codex_cli_question_cites_opaque_state_support_without_rendering_raw_evi
     ]
     assert payload["object_local_states"][0]["entries"][0] == {
         "entry": "atlas-approval",
-        "presentation": "detailed",
         "dimension": "launch approval status",
         "statement": "Atlas is currently approved for launch.",
         "status": "read_only_current_state",
         "supporting_evidence_handles": [state_support.token],
     }
-    assert response.finalization.answer is not None
-    assert response.finalization.answer.segments[0].citation_handles == (state_support,)
+    assert isinstance(response.calls[0], AnswerCall)
+    assert response.calls[0].segments[0].citation_handles == (state_support,)
+
+
+@pytest.mark.parametrize("presentation", ["detailed", "catalog"])
+@pytest.mark.parametrize("question", [False, True])
+def test_state_entry_identity_links_reach_the_rendered_catalog(presentation, question) -> None:
+    request = _request()
+    owner = request.context.resolved_objects[0].handle
+    actor = RunHandle(kind=HandleKind.OBJECT, token="state-actor")
+    counterpart = RunHandle(kind=HandleKind.OBJECT, token="state-counterpart")
+    unused = RunHandle(kind=HandleKind.OBJECT, token="unreferenced-person")
+    context = request.context.model_copy(
+        update={
+            "resolved_objects": (
+                *request.context.resolved_objects,
+                ContextObject(handle=actor, kind="person", canonical_name="Ari"),
+                ContextObject(handle=counterpart, kind="person", canonical_name="Sam"),
+                ContextObject(handle=unused, kind="person", canonical_name="Unused identity"),
+            ),
+        }
+    )
+    request = request.model_copy(
+        update={
+            "context": context,
+            "mode": RunMode.QUESTION if question else request.mode,
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=owner,
+                    entries=(
+                        ObjectLocalStateEntryContext(
+                            entry=ObjectLocalStateEntryHandle(token="scope-confirmation"),
+                            presentation=presentation,
+                            dimension="release scope",
+                            statement="Ari requires Sam's input about release scope.",
+                            grounded_object_handles=(actor,),
+                            contextual_object_handles=(counterpart,),
+                        ),
+                    ),
+                ),
+            ),
+        }
+    )
+    provider = CodexCliProvider(CodexCliConfig())
+    prompt = provider.render_prompt(request)
+    payload = json.loads(
+        prompt.split("SEMANTIC_TURN_REQUEST_JSON_BEGIN\n", 1)[1].split(
+            "\nSEMANTIC_TURN_REQUEST_JSON_END", 1
+        )[0]
+    )
+    records = {item["handle"]: item for item in payload["record_catalog"]["objects"]}
+    assert records[actor.token]["canonical_name"] == "Ari"
+    assert records[counterpart.token]["canonical_name"] == "Sam"
+    assert unused.token not in records
+    assert "Unused identity" not in prompt
+    assert "unissued-person" not in prompt
+    entry = payload["object_local_states"][0]["entries"][0]
+    assert entry["grounded_object_handles"] == [actor.token]
+    assert entry["contextual_object_handles"] == [counterpart.token]
+
+
+@pytest.mark.parametrize("corroborating", [False, True])
+def test_goal_gap_state_support_has_the_same_wire_and_decode_boundary_as_the_answer(
+    corroborating: bool,
+) -> None:
+    request = _request()
+    original = RunHandle(kind=HandleKind.EVIDENCE, token="later-state-original")
+    person = RunHandle(kind=HandleKind.OBJECT, token="state-person")
+    request = request.model_copy(
+        update={
+            "allow_goal_gap": True,
+            "mode": RunMode.QUESTION,
+            "capabilities": frozenset({RunCapability.ANSWER}),
+            "allowed_tools": (SemanticToolName.ANSWER,),
+            "context": request.context.model_copy(
+                update={
+                    "resolved_objects": (
+                        *request.context.resolved_objects,
+                        ContextObject(handle=person, kind="person", canonical_name="Sam"),
+                    ),
+                }
+            ),
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=request.context.resolved_objects[0].handle,
+                    entries=(
+                        ObjectLocalStateEntryContext(
+                            entry=ObjectLocalStateEntryHandle(token="later-scope-report"),
+                            dimension="release scope",
+                            statement="The later report requests Sam's scope confirmation.",
+                            supporting_evidence_handles=(
+                                RunHandle(kind=HandleKind.EVIDENCE, token="establishing-original"),
+                            )
+                            if corroborating
+                            else (original,),
+                            corroborating_evidence_handles=(original,) if corroborating else (),
+                            contextual_object_handles=(person,),
+                        ),
+                    ),
+                ),
+            ),
+        }
+    )
+    schema = _strict_output_schema(request)["properties"]["calls"]["items"]["properties"]
+    payload = CodexCliProvider(CodexCliConfig()).render_payload(request)
+    rendered_entry = payload["object_local_states"][0]["entries"][0]
+    assert rendered_entry[
+        "corroborating_evidence_handles" if corroborating else "supporting_evidence_handles"
+    ] == [original.token]
+    assert original not in request.model_evidence_handles
+    assert (
+        original.token
+        in schema["segments"]["items"]["properties"]["citation_handles"]["items"]["enum"]
+    )
+    assert original.token in json.dumps(schema["goal_gap"])
+    assert "unissued-source" not in json.dumps(schema)
+    raw = {
+        "tool": "answer",
+        "segments": [
+            {
+                "text": "Sam's scope confirmation is unconfirmed.",
+                "factual": True,
+                "citation_handles": [original.token],
+            }
+        ],
+        "coverage_statement": "Original receipt from current State.",
+        "goal_gap": {
+            "brief": {
+                "title": "Launch Atlas",
+                "position": "Scope confirmation is unconfirmed.",
+                "basis_evidence": [original.token],
+            },
+            "conditions": [
+                {
+                    "label": "Scope",
+                    "summary": "Scope confirmation is unconfirmed.",
+                    "status": "unknown",
+                    "basis_evidence": [original.token],
+                    "interventions": [
+                        {
+                            "person": person.token,
+                            "kind": "confirm",
+                            "reason": "The later report requests Sam's input.",
+                            "action": "Confirm the scope.",
+                            "intended_effect": "Establish the scope.",
+                            "priority": "uncertain",
+                            "priority_reason": "No current deadline is established.",
+                            "basis_evidence": [original.token],
+                        }
+                    ],
+                }
+            ],
+            "supporting_inquiries": [],
+            "next_review_at": None,
+            "review_reason": None,
+            "review_basis_evidence": [],
+        },
+    }
+    from fyralis.semantic_loop.goal_gap_admission import validate_goal_gap
+
+    # An unknown source is rejected, then the same request completes after correction.
+    mistaken = json.loads(json.dumps(raw))
+    mistaken["goal_gap"]["brief"]["basis_evidence"] = ["unissued-source"]
+    rejected = _parse_transport_call(request, "answer", mistaken)
+    assert rejected.goal_gap is None and rejected.goal_gap_rejection is not None
+    corrected = _parse_transport_call(request, "answer", raw)
+    admitted = validate_goal_gap(corrected.outcome(), request)
+    assert admitted.goal_gap_rejection is None
+    assert admitted.goal_gap.brief.basis_evidence == (original,)
+    assert admitted.goal_gap.conditions[0].interventions[0].person == person
+
+
+@pytest.mark.parametrize("branch", ["goal_next", "goal_outcome"])
+def test_state_corroboration_does_not_widen_next_or_outcome_basis(branch: str) -> None:
+    from tests.providers.test_goal_next_answer import raw as next_payload
+    from tests.providers.test_goal_next_answer import request as next_request
+    from tests.providers.test_goal_outcome_answer import payload as outcome_payload
+    from tests.providers.test_goal_outcome_answer import turn as outcome_request
+
+    request = next_request() if branch == "goal_next" else outcome_request()
+    raw = next_payload() if branch == "goal_next" else outcome_payload()
+    corroboration = RunHandle(kind=HandleKind.EVIDENCE, token="state-corroboration")
+    request = request.model_copy(
+        update={
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=request.context.resolved_objects[0].handle,
+                    entries=(
+                        ObjectLocalStateEntryContext(
+                            entry=ObjectLocalStateEntryHandle(token="approval"),
+                            statement="Approval has independent corroboration.",
+                            supporting_evidence_handles=(request.model_evidence_handles[0],),
+                            corroborating_evidence_handles=(corroboration,),
+                        ),
+                    ),
+                ),
+            ),
+        }
+    )
+    schema = _strict_output_schema(request)["properties"]["calls"]["items"]["anyOf"][0][
+        "properties"
+    ]
+    assert corroboration.token in json.dumps(schema["segments"])
+    assert corroboration.token not in json.dumps(schema[branch])
+    call = raw["calls"][0]
+    detail = call[branch]["recommendation"] if branch == "goal_next" else call[branch]
+    field = "basis_evidence" if branch == "goal_next" else "execution_basis"
+    detail[field] = [corroboration.token]
+    with pytest.raises(ValueError if branch == "goal_next" else KeyError):
+        _parse_transport_call(request, "answer", call)
+    detail[field] = [request.model_evidence_handles[0].token]
+    call["segments"][0]["citation_handles"].append(corroboration.token)
+    corrected = _parse_transport_call(request, "answer", call)
+    assert corroboration in corrected.segments[0].citation_handles
+    assert getattr(corrected, branch) is not None
 
 
 def test_codex_cli_projects_bounded_history_as_superseded_orientation_only() -> None:
@@ -1219,10 +898,8 @@ def test_codex_cli_projects_bounded_history_as_superseded_orientation_only() -> 
             "entries": [
                 {
                     "entry": "atlas-approval",
-                    "presentation": "detailed",
                     "dimension": "launch approval status",
                     "statement": "Atlas is currently approved for launch.",
-                    "status": "writable_observed_state",
                 }
             ],
             "historical_states": [
@@ -1240,9 +917,9 @@ def test_codex_cli_projects_bounded_history_as_superseded_orientation_only() -> 
         }
     ]
     assert "historical_superseded_orientation_only" in rendered
-    assert payload["model_evidence_handles"] == ["e1"]
-    assert payload["mutable_proposition_handles"] == []
-    assert payload["corroboration_proposition_handles"] == []
+    assert "model_evidence_handles" not in payload
+    assert "mutable_proposition_handles" not in payload
+    assert "corroboration_proposition_handles" not in payload
     assert turn_request_digest(request) != turn_request_digest(base)
 
 
@@ -1309,6 +986,53 @@ def test_historical_object_state_projection_enforces_order_and_turn_bounds() -> 
         SemanticTurnRequest(**values)
 
 
+@pytest.mark.parametrize("has_author", [False, True])
+@pytest.mark.parametrize("visible", [False, True])
+def test_provider_preserves_native_author_as_a_separate_issued_object(has_author, visible) -> None:
+    request = _request()
+    author = RunHandle(kind=HandleKind.OBJECT, token="source-author")
+    context = request.context.model_copy(
+        update={
+            "resolved_objects": (
+                *request.context.resolved_objects,
+                ContextObject(handle=author, kind="person", canonical_name="Ari"),
+            ),
+            "visible_evidence": (
+                request.context.visible_evidence[0].model_copy(
+                    update={"author_object_handle": author if has_author else None}
+                ),
+            ),
+        }
+    )
+    provider = CodexCliProvider(CodexCliConfig())
+    request = request.model_copy(
+        update={
+            "context": context,
+            "model_evidence_handles": request.model_evidence_handles if visible else (),
+        }
+    )
+    rendered = provider.render_prompt(request)
+    payload = json.loads(
+        rendered.split("SEMANTIC_TURN_REQUEST_JSON_BEGIN\n", 1)[1].split(
+            "\nSEMANTIC_TURN_REQUEST_JSON_END", 1
+        )[0]
+    )
+    if not visible:
+        assert payload["record_catalog"]["evidence"] == []
+        assert all(obj["handle"] != "source-author" for obj in payload["record_catalog"]["objects"])
+        return
+    evidence = payload["record_catalog"]["evidence"][0]
+    assert evidence["bound_object_handles"] == ["object-1"]
+    if has_author:
+        assert evidence["author_object_handle"] == "source-author"
+        assert any(
+            obj["handle"] == "source-author" and obj["canonical_name"] == "Ari"
+            for obj in payload["record_catalog"]["objects"]
+        )
+    else:
+        assert "author_object_handle" not in evidence
+
+
 def test_codex_cli_provider_projects_only_semantic_context_into_the_prompt() -> None:
     request = _request()
     provider = CodexCliProvider(CodexCliConfig())
@@ -1335,13 +1059,8 @@ def test_codex_cli_provider_projects_only_semantic_context_into_the_prompt() -> 
     assert payload["object_dossiers"] == [
         {
             "object_handle": "object-1",
-            "current_proposition_handles": [],
-            "historical_proposition_handles": [],
-            "lifecycle_target_handles": [],
             "trigger_evidence_handles": ["e1"],
             "relevant_evidence_handles": ["e1"],
-            "source_groups": [],
-            "investigation_handles": [],
         }
     ]
     assert "document_key" not in evidence
@@ -1505,7 +1224,7 @@ def test_dossier_projection_renders_records_once_and_accounts_catalog_and_index(
             del turn
             return response
 
-    adapter = EvaluationOnlyModelAdapter(ProjectedScript(), physical_call_limit=1)
+    adapter = BudgetedModelAdapter(ProjectedScript(), physical_call_limit=1)
 
     assert adapter.deliberate(request) == response
     payload = projection.render_payload(request)
@@ -1557,8 +1276,6 @@ def test_codex_cli_provider_projects_only_opaque_frontier_context() -> None:
             "question": "Why does Atlas repeatedly stall at compliance review?",
             "materiality": "Repeated Atlas stalls threaten durable delivery commitments.",
             "resolution_need": "Atlas compliance review records and authoritative decisions.",
-            "working_state": None,
-            "next_needed": None,
             "progress_count": 0,
             "no_progress_count": 0,
             "created_at": "2026-08-10T00:00:00Z",
@@ -1620,7 +1337,7 @@ def test_codex_cli_provider_round_trips_minimal_investigation_settlement() -> No
     response = CodexCliProvider(CodexCliConfig(model="gpt-test-codex"), runner=runner).deliberate(
         request
     )
-    decision = response.finalization.investigation_decisions[0]
+    decision = response.calls[0].decision()
     assert decision.durability == InvestigationDurability.LOCAL_ONLY
     assert decision.represented_by is None
 
@@ -1694,6 +1411,8 @@ def test_codex_cli_provider_fails_closed_without_echoing_provider_stderr() -> No
         ("authentication required", "authentication"),
         ("requested model is unavailable", "model_unavailable"),
         ("invalid response schema", "response_schema"),
+        ("2026-09-15T18:40:23.40123 invalid_json_schema", "response_schema"),
+        ("2026-09-15T18:40:23.429123 request failed", "network"),
         ("HTTP 429 rate limit", "rate_limit"),
         ("network connection failed", "network"),
         ("invalid value in config", "configuration"),
@@ -1801,131 +1520,7 @@ def test_codex_cli_provider_satisfies_semantic_model_shape() -> None:
     response: SemanticTurnResponse = CodexCliProvider(
         CodexCliConfig(model="gpt-test-codex"), runner=runner
     ).deliberate(_request())
-    assert response.finalization is not None
-    assert response.finalization.abstain is not None
-
-
-def test_codex_cli_provider_runs_one_strict_learning_decision() -> None:
-    owner = ObjectId("workflow")
-    trajectories = tuple(
-        LearningTrajectory(
-            trajectory_id=f"trajectory-{ordinal}",
-            episode_id=f"episode-{ordinal}",
-            access_scope_digest="0" * 64,
-            entries=(
-                LearningStateEntryVersion(
-                    object_id=ObjectId(f"project-{ordinal}"),
-                    state_version=1,
-                    state_effect_digest=str(ordinal) * 64,
-                    entry_version_id=f"entry-{ordinal}-v1",
-                    dimension="workflow approval status",
-                    statement=f"Project {ordinal} is blocked on workflow approval.",
-                ),
-            ),
-        )
-        for ordinal in range(1, 4)
-    )
-    request = LearningModelRequest(
-        learning_run_id=RunId("learning-provider-test"),
-        trajectories=trajectories,
-        eligible_owner_ids_nearest_first=(owner,),
-    )
-
-    def runner(
-        command: tuple[str, ...], prompt: str, workspace: Path, timeout: float
-    ) -> subprocess.CompletedProcess[str]:
-        del workspace, timeout
-        assert "FROZEN INPUT" in prompt
-        schema = json.loads(
-            Path(command[command.index("--output-schema") + 1]).read_text(encoding="utf-8")
-        )
-        assert schema["required"] == list(schema["properties"])
-        assert schema["properties"]["basis_trajectory_ids"]["maxItems"] == 12
-        _output_path(command).write_text(
-            json.dumps(
-                {
-                    "decision": "no_candidate",
-                    "operation": None,
-                    "dimension": None,
-                    "statement": None,
-                    "owner_object_id": None,
-                    "target_entry_version_id": None,
-                    "basis_trajectory_ids": [],
-                    "basis_entry_version_ids": [],
-                    "counterexample_trajectory_ids": [],
-                    "close_disposition": None,
-                    "close_reason": None,
-                    "reason": "No stable cross-episode structure is established.",
-                }
-            ),
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    output = CodexCliProvider(CodexCliConfig(), runner=runner).learn(request)
-
-    assert output == LearningModelOutput(
-        decision="no_candidate",
-        reason="No stable cross-episode structure is established.",
-    )
-
-
-def test_codex_cli_provider_attributes_learning_cross_field_failure_safely() -> None:
-    owner = ObjectId("workflow")
-    request = LearningModelRequest(
-        learning_run_id=RunId("learning-provider-invalid"),
-        trajectories=tuple(
-            LearningTrajectory(
-                trajectory_id=f"trajectory-{ordinal}",
-                episode_id=f"episode-{ordinal}",
-                access_scope_digest="0" * 64,
-                entries=(
-                    LearningStateEntryVersion(
-                        object_id=ObjectId(f"project-{ordinal}"),
-                        state_version=1,
-                        state_effect_digest=str(ordinal) * 64,
-                        entry_version_id=f"entry-{ordinal}-v1",
-                        dimension="current state",
-                        statement=f"Project {ordinal} State.",
-                    ),
-                ),
-            )
-            for ordinal in range(1, 4)
-        ),
-        eligible_owner_ids_nearest_first=(owner,),
-    )
-
-    def runner(
-        command: tuple[str, ...], prompt: str, workspace: Path, timeout: float
-    ) -> subprocess.CompletedProcess[str]:
-        del prompt, workspace, timeout
-        _output_path(command).write_text(
-            json.dumps(
-                {
-                    "decision": "no_candidate",
-                    "operation": None,
-                    "dimension": None,
-                    "statement": None,
-                    "owner_object_id": None,
-                    "target_entry_version_id": None,
-                    "basis_trajectory_ids": [],
-                    "basis_entry_version_ids": [],
-                    "counterexample_trajectory_ids": ["trajectory-3"],
-                    "close_disposition": None,
-                    "close_reason": None,
-                    "reason": "No candidate, but a counterexample was reviewed.",
-                }
-            ),
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    provider = CodexCliProvider(CodexCliConfig(), runner=runner)
-    with pytest.raises(CodexCliProtocolError) as caught:
-        provider.learn(request)
-
-    assert "response:no_candidate_fields_nonempty" in str(caught.value)
-    assert caught.value.failure_category == "protocol_learning_response_invalid"
+    assert isinstance(response.calls[0], AbstainCall)
 
 
 def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
@@ -2020,15 +1615,13 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
         else:
             assert "FROZEN HYPOTHESIS CONTEXT" in prompt
             assert "never raw Evidence" in prompt
-            assert "Unreferenced issued cases are\nneutral" in prompt
+            assert "Unselected histories need" in prompt
             properties = schema["properties"]
             assert set(properties) == {
                 "decision",
                 "reason",
                 "search_questions",
-                "grounding_trajectory_ids",
-                "falsification_trajectory_ids",
-                "counterexample_trajectory_ids",
+                "assessment",
                 "proposal",
             }
             payload = {
@@ -2036,6 +1629,11 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                 "reason": "Two histories establish the narrow pattern and one tests it.",
                 "search_questions": [],
                 "grounding_trajectory_ids": ["trajectory-1", "trajectory-2"],
+                "basis_entry_version_ids": [
+                    entry.entry_version_id
+                    for case in hypothesis_request.trajectories[:2]
+                    for entry in case.entries
+                ],
                 "falsification_trajectory_ids": ["trajectory-2"],
                 "counterexample_trajectory_ids": [],
                 "proposal": {
@@ -2046,6 +1644,9 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                     "retire": False,
                 },
             }
+        if calls == 2:
+            payload["proposal"] = LearningProposal.model_validate(payload["proposal"])
+            payload = fixture_output(hypothesis_request, **payload).model_dump(mode="json")
         _output_path(command).write_text(json.dumps(payload), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
@@ -2055,9 +1656,15 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
 
     assert discovery.seeds[0].focus_object_ids == (ObjectId("companyyear"),)
     assert discovery.seeds[0].target_entry_version_id == "learned-readiness-v1"
-    assert hypothesis == LearningHypothesisOutput(
+    assert hypothesis == fixture_output(
+        hypothesis_request,
         decision="learned_belief",
         grounding_trajectory_ids=("trajectory-1", "trajectory-2"),
+        basis_entry_version_ids=tuple(
+            entry.entry_version_id
+            for case in hypothesis_request.trajectories[:2]
+            for entry in case.entries
+        ),
         falsification_trajectory_ids=("trajectory-2",),
         proposal=LearningProposal(
             text="Readiness recurs in the observed histories.",
@@ -2082,3 +1689,110 @@ def test_historical_scientific_learning_receipts_are_not_current_outputs(
 
     with pytest.raises(ValidationError):
         LearningHypothesisOutput.model_validate(payload)
+
+
+def test_retired_coherence_request_cannot_generate_provider_work() -> None:
+    from fyralis.semantic_loop import StateEntryKeep, UpdateObjectStateCall
+    from fyralis.semantic_loop.types import (
+        StateCoherenceReview,
+    )
+
+    base = _request()
+    entry = ObjectLocalStateEntryHandle(token="retained-dependency")
+    proposal = UpdateObjectStateCall(
+        object=base.context.resolved_objects[0].handle,
+        keep=(StateEntryKeep(entry=entry, reason="Original source is authentic."),),
+    )
+    request = SemanticTurnRequest.model_validate(
+        base.model_copy(
+            update={
+                "phase": SemanticPhase.FINALIZATION,
+                "allowed_tools": (SemanticToolName.REVIEW_STATE_COHERENCE,),
+                "coherence_review": StateCoherenceReview(
+                    proposed_calls=(proposal,), required_entries=(entry,)
+                ),
+            }
+        ).model_dump(mode="python")
+    )
+    provider = CodexCliProvider(CodexCliConfig())
+    with pytest.raises(ValueError, match="retired"):
+        provider.render_payload(request)
+
+
+def test_historical_coherence_findings_decode_without_invented_requirements():
+    from fyralis.semantic_loop import StateCoherenceFinding
+
+    raw = {
+        "entry": {"token": "old-entry"},
+        "verdict": "stale",
+        "reason": "Old review.",
+        "evidence_handles": [{"kind": "evidence", "token": "e1"}],
+    }
+    finding = StateCoherenceFinding.model_validate_json(json.dumps(raw))
+    assert finding.change_required is None
+    assert finding.model_dump(mode="json") == raw
+
+
+@pytest.mark.parametrize("assessment", [None, ["unissued"]])
+def test_keep_wire_rejects_missing_or_unissued_assessment(assessment):
+    base = _request()
+    entry = ObjectLocalStateEntryHandle(token="existing")
+    obj = base.context.resolved_objects[0].handle
+    request = base.model_copy(
+        update={
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=obj,
+                    entries=(
+                        ObjectLocalStateEntryContext(
+                            entry=entry, dimension="status", statement="Still pending."
+                        ),
+                    ),
+                ),
+            ),
+        }
+    )
+    keep = {"entry": entry.token, "reason": "Unchanged."}
+    if assessment is not None:
+        keep["reconsidered_evidence_handles"] = assessment
+    raw = {
+        "tool": "update_object_state",
+        "object": obj.token,
+        "add": [],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": [keep],
+    }
+    with pytest.raises((TypeError, ValueError)):
+        _parse_transport_call(raw, request)
+
+
+def test_completed_historical_keep_receipt_retains_empty_default():
+    from fyralis.semantic_loop import StateEntryKeep
+
+    historical = '{"entry":{"token":"retained"},"reason":"Unchanged."}'
+    assert StateEntryKeep.model_validate_json(historical).reconsidered_evidence_handles == ()
+
+
+def test_current_learning_wire_cannot_emit_the_saved_missing_dimension_failure():
+    from fyralis.providers.codex_cli import _learning_hypothesis_schema
+    from fyralis.semantic_loop.scientific_learning import LearningHypothesisOutput
+
+    raw = (Path(__file__).parent / "fixtures/learning-null-dimension.json").read_text()
+    with pytest.raises(ValidationError, match="learned_belief proposal is incomplete"):
+        LearningHypothesisOutput.model_validate_json(raw)
+    schema = _learning_hypothesis_schema()
+    assert schema["title"] == "learning-hypothesis-wire-v4"
+    proposal = schema["properties"]["proposal"]["anyOf"][0]
+    dimension = proposal["properties"]["dimension"]
+    assert "dimension" in proposal["required"]
+    assert dimension["type"] == "string" and "anyOf" not in dimension
+    assert dimension["minLength"] == 1 and dimension["maxLength"] == 200
+    # The typed contract and historical receipts keep their existing representation.
+    repaired = json.loads(raw)
+    repaired["proposal"]["dimension"] = "Duration comparison across consecutive monthly cycles"
+    assert (
+        LearningHypothesisOutput.model_validate_json(json.dumps(repaired)).decision
+        == "learned_belief"
+    )

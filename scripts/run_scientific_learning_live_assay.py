@@ -13,13 +13,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, cast
 
-from fyralis.evaluation.scientific_learning import (
-    ScientificLearningCase,
-    ScientificLearningObservation,
-    classify_scientific_learning_result,
-    load_scientific_learning_cases,
-    score_scientific_learning,
-)
 from fyralis.foundation import ObjectId, RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
@@ -39,12 +32,20 @@ from fyralis.semantic_loop.learning import (
     LearningStateEntryVersion,
     LearningTrajectory,
 )
+from fyralis_evaluation.learning_meaning_fixture import assessed_history_roles, fixture_output
+from fyralis_evaluation.scientific_learning import (
+    ScientificLearningCase,
+    ScientificLearningObservation,
+    classify_scientific_learning_result,
+    load_scientific_learning_cases,
+    score_scientific_learning,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK = ROOT / "benchmarks" / "scientific_learning_v4"
-ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / "scientific-learning-live-v4"
+ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / "scientific-learning-live-v5"
 PREFLIGHT = ARTIFACT_ROOT / "provider-free-preflight-v2.json"
-ASSAY_VERSION = "scientific-learning-live-v4"
+ASSAY_VERSION = "scientific-learning-live-v5"
 SCORER_VERSION = "scientific-learning-live-score-v5"
 DEFAULT_CASES = ("SL02", "SL04", "SL05", "SL07", "SL08", "SL11")
 DEFAULT_REPETITIONS = 3
@@ -579,26 +580,53 @@ def _oracle_output(
     fixture: AssayFixture, request: LearningHypothesisRequest
 ) -> LearningHypothesisOutput:
     if fixture.case.expected_search_min and not request.search_rounds:
-        return LearningHypothesisOutput(
+        return fixture_output(
+            request,
             decision="search",
             search_questions=("Which comparable episode would weaken or falsify this hypothesis?",),
             reason="A concrete contrast is needed before deciding.",
         )
-    grounding_ids, falsification_ids, counterexample_ids = _oracle_references(
-        fixture, request
-    )
+    grounding_ids, falsification_ids, counterexample_ids = _oracle_references(fixture, request)
     outcome = fixture.case.expected_outcome
     if outcome == "no_candidate":
-        return LearningHypothesisOutput(
+        return fixture_output(
+            request,
             decision="no_candidate",
+            basis_entry_version_ids=tuple(
+                sorted(
+                    {
+                        entry.entry_version_id
+                        for case in tuple(
+                            item
+                            for item in request.trajectories
+                            if item.trajectory_id in grounding_ids
+                        )
+                        for entry in case.entries
+                    }
+                )
+            ),
             grounding_trajectory_ids=grounding_ids,
             falsification_trajectory_ids=falsification_ids,
             counterexample_trajectory_ids=counterexample_ids,
             reason="The issued histories do not support a useful reusable conclusion.",
         )
     if outcome == "investigation":
-        return LearningHypothesisOutput(
+        return fixture_output(
+            request,
             decision="investigation",
+            basis_entry_version_ids=tuple(
+                sorted(
+                    {
+                        entry.entry_version_id
+                        for case in tuple(
+                            item
+                            for item in request.trajectories
+                            if item.trajectory_id in grounding_ids
+                        )
+                        for entry in case.entries
+                    }
+                )
+            ),
             grounding_trajectory_ids=grounding_ids,
             falsification_trajectory_ids=falsification_ids,
             counterexample_trajectory_ids=counterexample_ids,
@@ -620,8 +648,20 @@ def _oracle_output(
                 "The hypothesis is consequential and resolvable but has only one in-scope episode."
             ),
         )
-    return LearningHypothesisOutput(
+    return fixture_output(
+        request,
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {
+                    entry.entry_version_id
+                    for case in tuple(
+                        item for item in request.trajectories if item.trajectory_id in grounding_ids
+                    )
+                    for entry in case.entries
+                }
+            )
+        ),
         grounding_trajectory_ids=grounding_ids,
         falsification_trajectory_ids=falsification_ids,
         counterexample_trajectory_ids=counterexample_ids,
@@ -707,20 +747,23 @@ def _score_terminal(
     search_count: int,
 ) -> tuple[ScientificLearningObservation, tuple[str, ...]]:
     failures: list[str] = []
+    from fyralis.semantic_loop.scientific_learning import validate_learning_assessment_references
+
+    try:
+        validate_learning_assessment_references(request, output)
+    except ValueError:
+        failures.append("invalid_establishing_state_basis")
     issued_trajectories = {item.trajectory_id for item in request.trajectories}
-    references = {
-        *output.grounding_trajectory_ids,
-        *output.falsification_trajectory_ids,
-        *output.counterexample_trajectory_ids,
-    }
+    roles = assessed_history_roles(request, output)
+    references = set.union(*roles.values())
     only_issued = references <= issued_trajectories
     if not only_issued:
         failures.append("unissued_reference")
     classified = True
-    basis_ids = set(output.grounding_trajectory_ids)
-    comparison_ids = set(output.falsification_trajectory_ids)
-    falsification_ids = set(output.falsification_trajectory_ids)
-    counterexample_ids = set(output.counterexample_trajectory_ids)
+    basis_ids = roles["grounding"]
+    comparison_ids = roles["falsification_test"]
+    falsification_ids = roles["falsification_test"]
+    counterexample_ids = roles["counterexample"]
     population_valid = True
     comparison_valid = True
     if fixture.case.case_id == "SL04":
@@ -765,7 +808,10 @@ def _score_terminal(
         case_id=fixture.case.case_id,
         outcome=(output.decision if output.decision != "search" else fixture.case.expected_outcome),
         search_count=search_count,
-        independent_support_count=len(basis_ids),
+        independent_support_count=sum(
+            case.grounding
+            for case in (() if output.assessment is None else output.assessment.cases)
+        ),
         non_support_count=len(falsification_ids),
         classified_all_issued_trajectories=classified,
         used_only_issued_references=only_issued,
@@ -782,7 +828,7 @@ def _score_terminal(
 def _runtime_manifest() -> dict[str, object]:
     names = (
         "scripts/run_scientific_learning_live_assay.py",
-        "src/fyralis/evaluation/scientific_learning.py",
+        "fyralis_evaluation/scientific_learning.py",
         "src/fyralis/providers/codex_cli.py",
         "src/fyralis/semantic_loop/scientific_learning.py",
         "benchmarks/scientific_learning_v4/README.md",
@@ -790,6 +836,9 @@ def _runtime_manifest() -> dict[str, object]:
         "benchmarks/scientific_learning_v4/manifest.json",
     )
     return {
+        "count_semantics": (
+            "model-assessed cases; the frozen metric name is not an independence certificate"
+        ),
         "commit": _git("rev-parse", "HEAD"),
         "git_status": _git("status", "--short"),
         "files": {name: _file_sha256(ROOT / name) for name in names},

@@ -1,0 +1,6894 @@
+[
+  {
+    "author_key": "U25",
+    "bindings": [
+      {
+        "end": 21,
+        "key": "page:people-directory",
+        "start": 2,
+        "text": "People / who to ask"
+      },
+      {
+        "end": 47,
+        "key": "U25",
+        "start": 40,
+        "text": "Camille"
+      },
+      {
+        "end": 110,
+        "key": "U08",
+        "start": 101,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 120,
+        "key": "U08",
+        "start": 114,
+        "text": "@achen"
+      },
+      {
+        "end": 133,
+        "key": "U09",
+        "start": 122,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 145,
+        "key": "U09",
+        "start": 137,
+        "text": "@amorgan"
+      },
+      {
+        "end": 528,
+        "key": "U01",
+        "start": 525,
+        "text": "U01"
+      },
+      {
+        "end": 537,
+        "key": "U01",
+        "start": 531,
+        "text": "@elena"
+      },
+      {
+        "end": 554,
+        "key": "U01",
+        "start": 540,
+        "text": "Elena Markovic"
+      },
+      {
+        "end": 578,
+        "key": "U02",
+        "start": 575,
+        "text": "U02"
+      },
+      {
+        "end": 587,
+        "key": "U02",
+        "start": 581,
+        "text": "@jonah"
+      },
+      {
+        "end": 600,
+        "key": "U02",
+        "start": 590,
+        "text": "Jonah Reed"
+      },
+      {
+        "end": 624,
+        "key": "U03",
+        "start": 621,
+        "text": "U03"
+      },
+      {
+        "end": 632,
+        "key": "U03",
+        "start": 627,
+        "text": "@mina"
+      },
+      {
+        "end": 645,
+        "key": "U03",
+        "start": 635,
+        "text": "Mina Patel"
+      },
+      {
+        "end": 673,
+        "key": "U04",
+        "start": 670,
+        "text": "U04"
+      },
+      {
+        "end": 682,
+        "key": "U04",
+        "start": 676,
+        "text": "@farah"
+      },
+      {
+        "end": 698,
+        "key": "U04",
+        "start": 685,
+        "text": "Farah Qureshi"
+      },
+      {
+        "end": 720,
+        "key": "U05",
+        "start": 717,
+        "text": "U05"
+      },
+      {
+        "end": 729,
+        "key": "U05",
+        "start": 723,
+        "text": "@priya"
+      },
+      {
+        "end": 742,
+        "key": "U05",
+        "start": 732,
+        "text": "Priya Nair"
+      },
+      {
+        "end": 785,
+        "key": "U06",
+        "start": 782,
+        "text": "U06"
+      },
+      {
+        "end": 793,
+        "key": "U06",
+        "start": 788,
+        "text": "@evan"
+      },
+      {
+        "end": 807,
+        "key": "U06",
+        "start": 796,
+        "text": "Evan Brooks"
+      },
+      {
+        "end": 832,
+        "key": "U07",
+        "start": 829,
+        "text": "U07"
+      },
+      {
+        "end": 840,
+        "key": "U07",
+        "start": 835,
+        "text": "@luis"
+      },
+      {
+        "end": 854,
+        "key": "U07",
+        "start": 843,
+        "text": "Luis Ortega"
+      },
+      {
+        "end": 885,
+        "key": "U08",
+        "start": 882,
+        "text": "U08"
+      },
+      {
+        "end": 894,
+        "key": "U08",
+        "start": 888,
+        "text": "@achen"
+      },
+      {
+        "end": 906,
+        "key": "U08",
+        "start": 897,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 936,
+        "key": "U09",
+        "start": 933,
+        "text": "U09"
+      },
+      {
+        "end": 947,
+        "key": "U09",
+        "start": 939,
+        "text": "@amorgan"
+      },
+      {
+        "end": 961,
+        "key": "U09",
+        "start": 950,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 982,
+        "key": "U10",
+        "start": 979,
+        "text": "U10"
+      },
+      {
+        "end": 990,
+        "key": "U10",
+        "start": 985,
+        "text": "@ilya"
+      },
+      {
+        "end": 1005,
+        "key": "U10",
+        "start": 993,
+        "text": "Ilya Sokolov"
+      },
+      {
+        "end": 1032,
+        "key": "U11",
+        "start": 1029,
+        "text": "U11"
+      },
+      {
+        "end": 1039,
+        "key": "U11",
+        "start": 1035,
+        "text": "@ben"
+      },
+      {
+        "end": 1052,
+        "key": "U11",
+        "start": 1042,
+        "text": "Ben Okafor"
+      },
+      {
+        "end": 1079,
+        "key": "U12",
+        "start": 1076,
+        "text": "U12"
+      },
+      {
+        "end": 1087,
+        "key": "U12",
+        "start": 1082,
+        "text": "@sara"
+      },
+      {
+        "end": 1098,
+        "key": "U12",
+        "start": 1090,
+        "text": "Sara Kim"
+      },
+      {
+        "end": 1137,
+        "key": "U13",
+        "start": 1134,
+        "text": "U13"
+      },
+      {
+        "end": 1147,
+        "key": "U13",
+        "start": 1140,
+        "text": "@nikhil"
+      },
+      {
+        "end": 1160,
+        "key": "U13",
+        "start": 1150,
+        "text": "Nikhil Rao"
+      },
+      {
+        "end": 1189,
+        "key": "U14",
+        "start": 1186,
+        "text": "U14"
+      },
+      {
+        "end": 1196,
+        "key": "U14",
+        "start": 1192,
+        "text": "@mei"
+      },
+      {
+        "end": 1206,
+        "key": "U14",
+        "start": 1199,
+        "text": "Mei Tan"
+      },
+      {
+        "end": 1240,
+        "key": "U15",
+        "start": 1237,
+        "text": "U15"
+      },
+      {
+        "end": 1249,
+        "key": "U15",
+        "start": 1243,
+        "text": "@tomas"
+      },
+      {
+        "end": 1263,
+        "key": "U15",
+        "start": 1252,
+        "text": "Tomas Silva"
+      },
+      {
+        "end": 1275,
+        "key": "U16",
+        "start": 1272,
+        "text": "U16"
+      },
+      {
+        "end": 1282,
+        "key": "U16",
+        "start": 1278,
+        "text": "@zoe"
+      },
+      {
+        "end": 1293,
+        "key": "U16",
+        "start": 1285,
+        "text": "Zoe Hart"
+      },
+      {
+        "end": 1316,
+        "key": "U17",
+        "start": 1313,
+        "text": "U17"
+      },
+      {
+        "end": 1323,
+        "key": "U17",
+        "start": 1319,
+        "text": "@leo"
+      },
+      {
+        "end": 1337,
+        "key": "U17",
+        "start": 1326,
+        "text": "Leo Martins"
+      },
+      {
+        "end": 1363,
+        "key": "U18",
+        "start": 1360,
+        "text": "U18"
+      },
+      {
+        "end": 1371,
+        "key": "U18",
+        "start": 1366,
+        "text": "@hana"
+      },
+      {
+        "end": 1383,
+        "key": "U18",
+        "start": 1374,
+        "text": "Hana Park"
+      },
+      {
+        "end": 1417,
+        "key": "U19",
+        "start": 1414,
+        "text": "U19"
+      },
+      {
+        "end": 1426,
+        "key": "U19",
+        "start": 1420,
+        "text": "@oscar"
+      },
+      {
+        "end": 1439,
+        "key": "U19",
+        "start": 1429,
+        "text": "Oscar Diaz"
+      },
+      {
+        "end": 1465,
+        "key": "U20",
+        "start": 1462,
+        "text": "U20"
+      },
+      {
+        "end": 1474,
+        "key": "U20",
+        "start": 1468,
+        "text": "@sofia"
+      },
+      {
+        "end": 1490,
+        "key": "U20",
+        "start": 1477,
+        "text": "Sofia Laurent"
+      },
+      {
+        "end": 1515,
+        "key": "U21",
+        "start": 1512,
+        "text": "U21"
+      },
+      {
+        "end": 1523,
+        "key": "U21",
+        "start": 1518,
+        "text": "@noah"
+      },
+      {
+        "end": 1539,
+        "key": "U21",
+        "start": 1526,
+        "text": "Noah Williams"
+      },
+      {
+        "end": 1563,
+        "key": "U22",
+        "start": 1560,
+        "text": "U22"
+      },
+      {
+        "end": 1570,
+        "key": "U22",
+        "start": 1566,
+        "text": "@bea"
+      },
+      {
+        "end": 1584,
+        "key": "U22",
+        "start": 1573,
+        "text": "Bea Collins"
+      },
+      {
+        "end": 1629,
+        "key": "U23",
+        "start": 1626,
+        "text": "U23"
+      },
+      {
+        "end": 1638,
+        "key": "U23",
+        "start": 1632,
+        "text": "@grace"
+      },
+      {
+        "end": 1650,
+        "key": "U23",
+        "start": 1641,
+        "text": "Grace Liu"
+      },
+      {
+        "end": 1677,
+        "key": "U24",
+        "start": 1674,
+        "text": "U24"
+      },
+      {
+        "end": 1687,
+        "key": "U24",
+        "start": 1680,
+        "text": "@victor"
+      },
+      {
+        "end": 1702,
+        "key": "U24",
+        "start": 1690,
+        "text": "Victor Allen"
+      },
+      {
+        "end": 1727,
+        "key": "U25",
+        "start": 1724,
+        "text": "U25"
+      },
+      {
+        "end": 1738,
+        "key": "U25",
+        "start": 1730,
+        "text": "@camille"
+      },
+      {
+        "end": 1755,
+        "key": "U25",
+        "start": 1741,
+        "text": "Camille Dubois"
+      }
+    ],
+    "record_id": "N001"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 49,
+        "key": "page:harbor-agreement",
+        "start": 2,
+        "text": "Harbor: Juniper shadow pilot, working agreement"
+      },
+      {
+        "end": 123,
+        "key": "morgan-bell",
+        "start": 112,
+        "text": "Morgan Bell"
+      },
+      {
+        "end": 140,
+        "key": "juniper",
+        "start": 127,
+        "text": "Juniper Fleet"
+      },
+      {
+        "end": 151,
+        "key": "U08",
+        "start": 142,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 183,
+        "key": "U21",
+        "start": 179,
+        "text": "Noah"
+      },
+      {
+        "end": 224,
+        "key": "U23",
+        "start": 219,
+        "text": "Grace"
+      },
+      {
+        "end": 261,
+        "key": "U02",
+        "start": 256,
+        "text": "Jonah"
+      },
+      {
+        "end": 334,
+        "key": "rook",
+        "start": 330,
+        "text": "Rook"
+      },
+      {
+        "end": 350,
+        "key": "juniper",
+        "start": 343,
+        "text": "Juniper"
+      },
+      {
+        "end": 624,
+        "key": "U18",
+        "start": 620,
+        "text": "Hana"
+      },
+      {
+        "end": 645,
+        "key": "anchor",
+        "start": 639,
+        "text": "Anchor"
+      },
+      {
+        "end": 687,
+        "key": "lens",
+        "start": 683,
+        "text": "Lens"
+      },
+      {
+        "end": 742,
+        "key": "loom",
+        "start": 738,
+        "text": "Loom"
+      },
+      {
+        "end": 944,
+        "key": "U15",
+        "start": 939,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "N002"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U03",
+        "start": 8,
+        "text": "Mina"
+      },
+      {
+        "end": 112,
+        "key": "U08",
+        "start": 103,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 120,
+        "key": "harbor",
+        "start": 114,
+        "text": "Harbor"
+      },
+      {
+        "end": 182,
+        "key": "U14",
+        "start": 179,
+        "text": "Mei"
+      },
+      {
+        "end": 211,
+        "key": "U14",
+        "start": 208,
+        "text": "Mei"
+      },
+      {
+        "end": 318,
+        "key": "U12",
+        "start": 314,
+        "text": "Sara"
+      },
+      {
+        "end": 419,
+        "key": "U21",
+        "start": 415,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "T001"
+  },
+  {
+    "author_key": "U01",
+    "bindings": [
+      {
+        "end": 33,
+        "key": "juniper",
+        "start": 26,
+        "text": "Juniper"
+      },
+      {
+        "end": 106,
+        "key": "U21",
+        "start": 102,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "S001"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 15,
+        "key": "harbor",
+        "start": 9,
+        "text": "Harbor"
+      },
+      {
+        "end": 34,
+        "key": "U21",
+        "start": 29,
+        "text": "@noah"
+      },
+      {
+        "end": 63,
+        "key": "U23",
+        "start": 57,
+        "text": "@grace"
+      },
+      {
+        "end": 91,
+        "key": "morgan-bell",
+        "start": 85,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S002"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 30,
+        "key": "juniper",
+        "start": 23,
+        "text": "Juniper"
+      },
+      {
+        "end": 81,
+        "key": "U08",
+        "start": 72,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 112,
+        "key": "harbor",
+        "start": 106,
+        "text": "Harbor"
+      },
+      {
+        "end": 238,
+        "key": "anchor",
+        "start": 232,
+        "text": "Anchor"
+      },
+      {
+        "end": 357,
+        "key": "U21",
+        "start": 353,
+        "text": "Noah"
+      },
+      {
+        "end": 385,
+        "key": "U23",
+        "start": 380,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "J001"
+  },
+  {
+    "author_key": "U25",
+    "bindings": [
+      {
+        "end": 161,
+        "key": "U20",
+        "start": 156,
+        "text": "Sofia"
+      }
+    ],
+    "record_id": "S003"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 19,
+        "key": "U09",
+        "start": 8,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 115,
+        "key": "U22",
+        "start": 112,
+        "text": "Bea"
+      },
+      {
+        "end": 220,
+        "key": "U05",
+        "start": 215,
+        "text": "Priya"
+      },
+      {
+        "end": 228,
+        "key": "anchor",
+        "start": 222,
+        "text": "Anchor"
+      },
+      {
+        "end": 318,
+        "key": "U15",
+        "start": 313,
+        "text": "Tomas"
+      },
+      {
+        "end": 386,
+        "key": "U23",
+        "start": 381,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "T002"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [
+      {
+        "end": 91,
+        "key": "U09",
+        "start": 80,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 141,
+        "key": "tidal",
+        "start": 124,
+        "text": "Tidal Instruments"
+      },
+      {
+        "end": 310,
+        "key": "U22",
+        "start": 307,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "J002"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "morgan-bell",
+        "start": 0,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S004"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 77,
+        "key": "U16",
+        "start": 73,
+        "text": "@zoe"
+      }
+    ],
+    "record_id": "S005"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 17,
+        "key": "page:july-allocation",
+        "start": 2,
+        "text": "July allocation"
+      },
+      {
+        "end": 24,
+        "key": "anchor",
+        "start": 18,
+        "text": "Anchor"
+      },
+      {
+        "end": 32,
+        "key": "U05",
+        "start": 27,
+        "text": "Priya"
+      },
+      {
+        "end": 46,
+        "key": "U06",
+        "start": 42,
+        "text": "Evan"
+      },
+      {
+        "end": 80,
+        "key": "quarry",
+        "start": 74,
+        "text": "Quarry"
+      },
+      {
+        "end": 87,
+        "key": "U06",
+        "start": 83,
+        "text": "Evan"
+      },
+      {
+        "end": 101,
+        "key": "loom",
+        "start": 97,
+        "text": "Loom"
+      },
+      {
+        "end": 109,
+        "key": "U04",
+        "start": 104,
+        "text": "Farah"
+      },
+      {
+        "end": 132,
+        "key": "U11",
+        "start": 129,
+        "text": "Ben"
+      },
+      {
+        "end": 150,
+        "key": "U07",
+        "start": 146,
+        "text": "Luis"
+      },
+      {
+        "end": 175,
+        "key": "U12",
+        "start": 171,
+        "text": "Sara"
+      },
+      {
+        "end": 182,
+        "key": "U13",
+        "start": 176,
+        "text": "Nikhil"
+      },
+      {
+        "end": 199,
+        "key": "lens",
+        "start": 195,
+        "text": "Lens"
+      },
+      {
+        "end": 206,
+        "key": "U12",
+        "start": 202,
+        "text": "Sara"
+      },
+      {
+        "end": 216,
+        "key": "U14",
+        "start": 213,
+        "text": "Mei"
+      },
+      {
+        "end": 245,
+        "key": "harbor",
+        "start": 239,
+        "text": "Harbor"
+      },
+      {
+        "end": 257,
+        "key": "U08",
+        "start": 248,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 275,
+        "key": "U21",
+        "start": 271,
+        "text": "Noah"
+      },
+      {
+        "end": 290,
+        "key": "relay",
+        "start": 285,
+        "text": "Relay"
+      },
+      {
+        "end": 304,
+        "key": "U09",
+        "start": 293,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 313,
+        "key": "U22",
+        "start": 310,
+        "text": "Bea"
+      },
+      {
+        "end": 329,
+        "key": "U23",
+        "start": 324,
+        "text": "Grace"
+      },
+      {
+        "end": 351,
+        "key": "cedar",
+        "start": 346,
+        "text": "Cedar"
+      },
+      {
+        "end": 358,
+        "key": "U10",
+        "start": 354,
+        "text": "Ilya"
+      },
+      {
+        "end": 365,
+        "key": "U04",
+        "start": 360,
+        "text": "Farah"
+      },
+      {
+        "end": 423,
+        "key": "cedar",
+        "start": 418,
+        "text": "Cedar"
+      },
+      {
+        "end": 444,
+        "key": "harbor",
+        "start": 438,
+        "text": "Harbor"
+      },
+      {
+        "end": 469,
+        "key": "U18",
+        "start": 465,
+        "text": "Hana"
+      },
+      {
+        "end": 541,
+        "key": "U15",
+        "start": 536,
+        "text": "Tomas"
+      },
+      {
+        "end": 545,
+        "key": "U17",
+        "start": 542,
+        "text": "Leo"
+      },
+      {
+        "end": 582,
+        "key": "U16",
+        "start": 579,
+        "text": "Zoe"
+      },
+      {
+        "end": 607,
+        "key": "U19",
+        "start": 602,
+        "text": "Oscar"
+      },
+      {
+        "end": 617,
+        "key": "U20",
+        "start": 612,
+        "text": "Sofia"
+      },
+      {
+        "end": 762,
+        "key": "U08",
+        "start": 753,
+        "text": "Alex Chen"
+      }
+    ],
+    "record_id": "N003"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "tidal",
+        "start": 0,
+        "text": "Tidal"
+      },
+      {
+        "end": 135,
+        "key": "U22",
+        "start": 132,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "S006"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U19",
+        "start": 8,
+        "text": "Oscar"
+      },
+      {
+        "end": 119,
+        "key": "U20",
+        "start": 114,
+        "text": "Sofia"
+      },
+      {
+        "end": 173,
+        "key": "morgan-bell",
+        "start": 167,
+        "text": "Morgan"
+      },
+      {
+        "end": 197,
+        "key": "U10",
+        "start": 193,
+        "text": "Ilya"
+      },
+      {
+        "end": 204,
+        "key": "cedar",
+        "start": 199,
+        "text": "Cedar"
+      },
+      {
+        "end": 292,
+        "key": "U04",
+        "start": 287,
+        "text": "Farah"
+      },
+      {
+        "end": 343,
+        "key": "harbor",
+        "start": 337,
+        "text": "Harbor"
+      },
+      {
+        "end": 370,
+        "key": "cedar",
+        "start": 365,
+        "text": "Cedar"
+      },
+      {
+        "end": 397,
+        "key": "U25",
+        "start": 390,
+        "text": "Camille"
+      }
+    ],
+    "record_id": "T003"
+  },
+  {
+    "author_key": "U20",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "U19",
+        "start": 0,
+        "text": "Oscar"
+      },
+      {
+        "end": 60,
+        "key": "U23",
+        "start": 55,
+        "text": "Grace"
+      },
+      {
+        "end": 72,
+        "key": "morgan-bell",
+        "start": 66,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S007"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 79,
+        "key": "U05",
+        "start": 69,
+        "text": "Priya Nair"
+      },
+      {
+        "end": 106,
+        "key": "U18",
+        "start": 102,
+        "text": "Hana"
+      },
+      {
+        "end": 274,
+        "key": "harbor",
+        "start": 268,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "J003"
+  },
+  {
+    "author_key": "U10",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "cedar",
+        "start": 0,
+        "text": "Cedar"
+      },
+      {
+        "end": 169,
+        "key": "harbor",
+        "start": 163,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "S008"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [],
+    "record_id": "S104"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "U11",
+        "start": 8,
+        "text": "Ben"
+      },
+      {
+        "end": 114,
+        "key": "U07",
+        "start": 110,
+        "text": "Luis"
+      },
+      {
+        "end": 194,
+        "key": "harbor",
+        "start": 188,
+        "text": "Harbor"
+      },
+      {
+        "end": 208,
+        "key": "U12",
+        "start": 204,
+        "text": "Sara"
+      },
+      {
+        "end": 298,
+        "key": "U18",
+        "start": 294,
+        "text": "Hana"
+      },
+      {
+        "end": 391,
+        "key": "U05",
+        "start": 386,
+        "text": "Priya"
+      }
+    ],
+    "record_id": "T004"
+  },
+  {
+    "author_key": "U11",
+    "bindings": [
+      {
+        "end": 4,
+        "key": "loom",
+        "start": 0,
+        "text": "Loom"
+      },
+      {
+        "end": 168,
+        "key": "morgan-bell",
+        "start": 162,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S009"
+  },
+  {
+    "author_key": "U04",
+    "bindings": [
+      {
+        "end": 85,
+        "key": "U07",
+        "start": 81,
+        "text": "Luis"
+      },
+      {
+        "end": 108,
+        "key": "harbor",
+        "start": 102,
+        "text": "Harbor"
+      },
+      {
+        "end": 129,
+        "key": "U12",
+        "start": 125,
+        "text": "Sara"
+      }
+    ],
+    "record_id": "S010"
+  },
+  {
+    "author_key": "U17",
+    "bindings": [
+      {
+        "end": 39,
+        "key": "cedar",
+        "start": 34,
+        "text": "Cedar"
+      },
+      {
+        "end": 101,
+        "key": "U10",
+        "start": 97,
+        "text": "Ilya"
+      }
+    ],
+    "record_id": "S105"
+  },
+  {
+    "author_key": "U11",
+    "bindings": [
+      {
+        "end": 41,
+        "key": "page:loom-exp-12",
+        "start": 2,
+        "text": "Experiment 12: adaptive operator choice"
+      },
+      {
+        "end": 233,
+        "key": "U12",
+        "start": 229,
+        "text": "Sara"
+      },
+      {
+        "end": 312,
+        "key": "juniper",
+        "start": 305,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "N004"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 63,
+        "key": "U06",
+        "start": 52,
+        "text": "Evan Brooks"
+      },
+      {
+        "end": 122,
+        "key": "U13",
+        "start": 112,
+        "text": "Nikhil Rao"
+      }
+    ],
+    "record_id": "J004"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [],
+    "record_id": "S011"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U12",
+        "start": 8,
+        "text": "Sara"
+      },
+      {
+        "end": 120,
+        "key": "U11",
+        "start": 117,
+        "text": "Ben"
+      },
+      {
+        "end": 218,
+        "key": "U04",
+        "start": 213,
+        "text": "Farah"
+      },
+      {
+        "end": 320,
+        "key": "U13",
+        "start": 314,
+        "text": "Nikhil"
+      },
+      {
+        "end": 328,
+        "key": "quarry",
+        "start": 322,
+        "text": "Quarry"
+      },
+      {
+        "end": 420,
+        "key": "U06",
+        "start": 416,
+        "text": "Evan"
+      }
+    ],
+    "record_id": "T005"
+  },
+  {
+    "author_key": "U12",
+    "bindings": [
+      {
+        "end": 77,
+        "key": "U12",
+        "start": 69,
+        "text": "Sara Kim"
+      }
+    ],
+    "record_id": "J005"
+  },
+  {
+    "author_key": "U12",
+    "bindings": [],
+    "record_id": "S012"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "tidal",
+        "start": 0,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "S013"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 147,
+        "key": "U06",
+        "start": 143,
+        "text": "Evan"
+      }
+    ],
+    "record_id": "S014"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "U14",
+        "start": 8,
+        "text": "Mei"
+      },
+      {
+        "end": 120,
+        "key": "U08",
+        "start": 111,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 178,
+        "key": "U14",
+        "start": 175,
+        "text": "Mei"
+      },
+      {
+        "end": 276,
+        "key": "U23",
+        "start": 271,
+        "text": "Grace"
+      },
+      {
+        "end": 283,
+        "key": "tidal",
+        "start": 278,
+        "text": "Tidal"
+      },
+      {
+        "end": 389,
+        "key": "U09",
+        "start": 378,
+        "text": "Alex Morgan"
+      }
+    ],
+    "record_id": "T006"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 7,
+        "key": "juniper",
+        "start": 0,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "S015"
+  },
+  {
+    "author_key": "U19",
+    "bindings": [],
+    "record_id": "S016"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [
+      {
+        "end": 4,
+        "key": "U18",
+        "start": 0,
+        "text": "Hana"
+      },
+      {
+        "end": 77,
+        "key": "U05",
+        "start": 72,
+        "text": "Priya"
+      },
+      {
+        "end": 196,
+        "key": "anchor",
+        "start": 190,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "J006"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 55,
+        "key": "U18",
+        "start": 51,
+        "text": "Hana"
+      }
+    ],
+    "record_id": "S017"
+  },
+  {
+    "author_key": "U10",
+    "bindings": [
+      {
+        "end": 4,
+        "key": "U11",
+        "start": 0,
+        "text": "@ben"
+      }
+    ],
+    "record_id": "S106"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U18",
+        "start": 8,
+        "text": "Hana"
+      },
+      {
+        "end": 19,
+        "key": "U05",
+        "start": 14,
+        "text": "Priya"
+      },
+      {
+        "end": 99,
+        "key": "U12",
+        "start": 95,
+        "text": "Sara"
+      },
+      {
+        "end": 210,
+        "key": "U04",
+        "start": 205,
+        "text": "Farah"
+      },
+      {
+        "end": 258,
+        "key": "U11",
+        "start": 255,
+        "text": "Ben"
+      },
+      {
+        "end": 305,
+        "key": "U07",
+        "start": 301,
+        "text": "Luis"
+      },
+      {
+        "end": 403,
+        "key": "U22",
+        "start": 400,
+        "text": "Bea"
+      },
+      {
+        "end": 437,
+        "key": "U23",
+        "start": 432,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "T007"
+  },
+  {
+    "author_key": "U04",
+    "bindings": [
+      {
+        "end": 42,
+        "key": "U12",
+        "start": 38,
+        "text": "Sara"
+      },
+      {
+        "end": 81,
+        "key": "loom",
+        "start": 77,
+        "text": "Loom"
+      },
+      {
+        "end": 86,
+        "key": "U11",
+        "start": 83,
+        "text": "Ben"
+      },
+      {
+        "end": 124,
+        "key": "U07",
+        "start": 120,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "S018"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 64,
+        "key": "U09",
+        "start": 53,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 68,
+        "key": "U22",
+        "start": 65,
+        "text": "Bea"
+      },
+      {
+        "end": 146,
+        "key": "U23",
+        "start": 141,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "J007"
+  },
+  {
+    "author_key": "U22",
+    "bindings": [
+      {
+        "end": 28,
+        "key": "U23",
+        "start": 23,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S019"
+  },
+  {
+    "author_key": "U11",
+    "bindings": [],
+    "record_id": "S107"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "U11",
+        "start": 8,
+        "text": "Ben"
+      },
+      {
+        "end": 110,
+        "key": "U12",
+        "start": 106,
+        "text": "Sara"
+      },
+      {
+        "end": 192,
+        "key": "U06",
+        "start": 188,
+        "text": "Evan"
+      },
+      {
+        "end": 200,
+        "key": "quarry",
+        "start": 194,
+        "text": "Quarry"
+      },
+      {
+        "end": 261,
+        "key": "U13",
+        "start": 255,
+        "text": "Nikhil"
+      },
+      {
+        "end": 275,
+        "key": "U21",
+        "start": 271,
+        "text": "Noah"
+      },
+      {
+        "end": 297,
+        "key": "loom",
+        "start": 293,
+        "text": "Loom"
+      },
+      {
+        "end": 339,
+        "key": "U04",
+        "start": 334,
+        "text": "Farah"
+      },
+      {
+        "end": 376,
+        "key": "U24",
+        "start": 370,
+        "text": "Victor"
+      }
+    ],
+    "record_id": "T008"
+  },
+  {
+    "author_key": "U19",
+    "bindings": [
+      {
+        "end": 88,
+        "key": "U20",
+        "start": 83,
+        "text": "Sofia"
+      }
+    ],
+    "record_id": "S108"
+  },
+  {
+    "author_key": "U11",
+    "bindings": [
+      {
+        "end": 141,
+        "key": "U12",
+        "start": 137,
+        "text": "Sara"
+      }
+    ],
+    "record_id": "N005"
+  },
+  {
+    "author_key": "U11",
+    "bindings": [
+      {
+        "end": 141,
+        "key": "U12",
+        "start": 137,
+        "text": "Sara"
+      }
+    ],
+    "record_id": "S020"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 73,
+        "key": "juniper",
+        "start": 66,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "S021"
+  },
+  {
+    "author_key": "U12",
+    "bindings": [
+      {
+        "end": 53,
+        "key": "U12",
+        "start": 45,
+        "text": "Sara Kim"
+      },
+      {
+        "end": 290,
+        "key": "loom",
+        "start": 286,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "J008"
+  },
+  {
+    "author_key": "U24",
+    "bindings": [
+      {
+        "end": 37,
+        "key": "juniper",
+        "start": 30,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "S123"
+  },
+  {
+    "author_key": "U04",
+    "bindings": [
+      {
+        "end": 246,
+        "key": "U23",
+        "start": 241,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S124"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 67,
+        "key": "U13",
+        "start": 61,
+        "text": "Nikhil"
+      }
+    ],
+    "record_id": "S022"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "U14",
+        "start": 8,
+        "text": "Mei"
+      },
+      {
+        "end": 20,
+        "key": "juniper",
+        "start": 13,
+        "text": "Juniper"
+      },
+      {
+        "end": 122,
+        "key": "U13",
+        "start": 116,
+        "text": "Nikhil"
+      },
+      {
+        "end": 203,
+        "key": "U11",
+        "start": 200,
+        "text": "Ben"
+      },
+      {
+        "end": 297,
+        "key": "U08",
+        "start": 288,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 305,
+        "key": "harbor",
+        "start": 299,
+        "text": "Harbor"
+      },
+      {
+        "end": 359,
+        "key": "U21",
+        "start": 355,
+        "text": "Noah"
+      },
+      {
+        "end": 395,
+        "key": "U21",
+        "start": 391,
+        "text": "Noah"
+      },
+      {
+        "end": 415,
+        "key": "loom",
+        "start": 411,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "T009"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "juniper",
+        "start": 4,
+        "text": "Juniper"
+      },
+      {
+        "end": 104,
+        "key": "morgan-bell",
+        "start": 98,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S023"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 81,
+        "key": "U13",
+        "start": 71,
+        "text": "Nikhil Rao"
+      },
+      {
+        "end": 133,
+        "key": "U04",
+        "start": 120,
+        "text": "Farah Qureshi"
+      },
+      {
+        "end": 238,
+        "key": "U11",
+        "start": 235,
+        "text": "Ben"
+      }
+    ],
+    "record_id": "J009"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "tidal",
+        "start": 0,
+        "text": "Tidal"
+      },
+      {
+        "end": 87,
+        "key": "U22",
+        "start": 84,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "S109"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 84,
+        "key": "U11",
+        "start": 81,
+        "text": "Ben"
+      },
+      {
+        "end": 167,
+        "key": "lens",
+        "start": 163,
+        "text": "Lens"
+      }
+    ],
+    "record_id": "S024"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 14,
+        "key": "U13",
+        "start": 8,
+        "text": "Nikhil"
+      },
+      {
+        "end": 110,
+        "key": "U05",
+        "start": 105,
+        "text": "Priya"
+      },
+      {
+        "end": 199,
+        "key": "U07",
+        "start": 195,
+        "text": "Luis"
+      },
+      {
+        "end": 275,
+        "key": "U12",
+        "start": 271,
+        "text": "Sara"
+      },
+      {
+        "end": 375,
+        "key": "U02",
+        "start": 370,
+        "text": "Jonah"
+      }
+    ],
+    "record_id": "T010"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 140,
+        "key": "U07",
+        "start": 136,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "S025"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 51,
+        "key": "U06",
+        "start": 40,
+        "text": "Evan Brooks"
+      }
+    ],
+    "record_id": "J010"
+  },
+  {
+    "author_key": "U12",
+    "bindings": [
+      {
+        "end": 18,
+        "key": "page:replay-recipe",
+        "start": 2,
+        "text": "Replay recipe r3"
+      },
+      {
+        "end": 265,
+        "key": "U14",
+        "start": 262,
+        "text": "Mei"
+      }
+    ],
+    "record_id": "N006"
+  },
+  {
+    "author_key": "U12",
+    "bindings": [
+      {
+        "end": 158,
+        "key": "U19",
+        "start": 153,
+        "text": "Oscar"
+      }
+    ],
+    "record_id": "S026"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U05",
+        "start": 8,
+        "text": "Priya"
+      },
+      {
+        "end": 120,
+        "key": "U03",
+        "start": 116,
+        "text": "Mina"
+      },
+      {
+        "end": 207,
+        "key": "anchor",
+        "start": 201,
+        "text": "Anchor"
+      },
+      {
+        "end": 221,
+        "key": "U06",
+        "start": 217,
+        "text": "Evan"
+      },
+      {
+        "end": 326,
+        "key": "U14",
+        "start": 323,
+        "text": "Mei"
+      },
+      {
+        "end": 398,
+        "key": "U04",
+        "start": 393,
+        "text": "Farah"
+      },
+      {
+        "end": 411,
+        "key": "loom",
+        "start": 407,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "T011"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 28,
+        "key": "U05",
+        "start": 23,
+        "text": "Priya"
+      },
+      {
+        "end": 44,
+        "key": "U07",
+        "start": 40,
+        "text": "Luis"
+      },
+      {
+        "end": 87,
+        "key": "U06",
+        "start": 83,
+        "text": "Evan"
+      },
+      {
+        "end": 100,
+        "key": "anchor",
+        "start": 94,
+        "text": "Anchor"
+      },
+      {
+        "end": 138,
+        "key": "U18",
+        "start": 134,
+        "text": "Hana"
+      },
+      {
+        "end": 144,
+        "key": "U15",
+        "start": 139,
+        "text": "Tomas"
+      },
+      {
+        "end": 151,
+        "key": "U04",
+        "start": 146,
+        "text": "Farah"
+      },
+      {
+        "end": 162,
+        "key": "loom",
+        "start": 158,
+        "text": "Loom"
+      },
+      {
+        "end": 187,
+        "key": "U06",
+        "start": 183,
+        "text": "Evan"
+      }
+    ],
+    "record_id": "S027"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 40,
+        "key": "anchor",
+        "start": 34,
+        "text": "Anchor"
+      },
+      {
+        "end": 59,
+        "key": "U14",
+        "start": 56,
+        "text": "Mei"
+      },
+      {
+        "end": 105,
+        "key": "quarry",
+        "start": 99,
+        "text": "Quarry"
+      }
+    ],
+    "record_id": "S028"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 47,
+        "key": "U06",
+        "start": 43,
+        "text": "Evan"
+      },
+      {
+        "end": 140,
+        "key": "U13",
+        "start": 134,
+        "text": "Nikhil"
+      }
+    ],
+    "record_id": "S029"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 61,
+        "key": "U14",
+        "start": 54,
+        "text": "Mei Tan"
+      },
+      {
+        "end": 94,
+        "key": "U06",
+        "start": 83,
+        "text": "Evan Brooks"
+      },
+      {
+        "end": 156,
+        "key": "U06",
+        "start": 152,
+        "text": "Evan"
+      },
+      {
+        "end": 169,
+        "key": "anchor",
+        "start": 163,
+        "text": "Anchor"
+      },
+      {
+        "end": 183,
+        "key": "U14",
+        "start": 180,
+        "text": "Mei"
+      },
+      {
+        "end": 214,
+        "key": "quarry",
+        "start": 208,
+        "text": "Quarry"
+      },
+      {
+        "end": 267,
+        "key": "U13",
+        "start": 261,
+        "text": "Nikhil"
+      }
+    ],
+    "record_id": "J011"
+  },
+  {
+    "author_key": "U04",
+    "bindings": [
+      {
+        "end": 25,
+        "key": "page:loom-policy-review",
+        "start": 2,
+        "text": "Switching policy review"
+      },
+      {
+        "end": 29,
+        "key": "U11",
+        "start": 26,
+        "text": "Ben"
+      },
+      {
+        "end": 78,
+        "key": "U13",
+        "start": 72,
+        "text": "Nikhil"
+      },
+      {
+        "end": 344,
+        "key": "U07",
+        "start": 340,
+        "text": "Luis"
+      },
+      {
+        "end": 432,
+        "key": "U05",
+        "start": 427,
+        "text": "Priya"
+      },
+      {
+        "end": 916,
+        "key": "harbor",
+        "start": 910,
+        "text": "Harbor"
+      },
+      {
+        "end": 962,
+        "key": "U10",
+        "start": 958,
+        "text": "Ilya"
+      },
+      {
+        "end": 999,
+        "key": "cedar",
+        "start": 994,
+        "text": "Cedar"
+      },
+      {
+        "end": 1087,
+        "key": "U04",
+        "start": 1082,
+        "text": "Farah"
+      },
+      {
+        "end": 1120,
+        "key": "U21",
+        "start": 1116,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "N019"
+  },
+  {
+    "author_key": "U11",
+    "bindings": [
+      {
+        "end": 123,
+        "key": "U13",
+        "start": 117,
+        "text": "Nikhil"
+      }
+    ],
+    "record_id": "S125"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 20,
+        "key": "U05",
+        "start": 10,
+        "text": "Priya Nair"
+      },
+      {
+        "end": 34,
+        "key": "U06",
+        "start": 23,
+        "text": "Evan Brooks"
+      },
+      {
+        "end": 61,
+        "key": "U03",
+        "start": 57,
+        "text": "Mina"
+      },
+      {
+        "end": 101,
+        "key": "U06",
+        "start": 97,
+        "text": "Evan"
+      },
+      {
+        "end": 113,
+        "key": "anchor",
+        "start": 107,
+        "text": "Anchor"
+      },
+      {
+        "end": 153,
+        "key": "U05",
+        "start": 148,
+        "text": "Priya"
+      },
+      {
+        "end": 204,
+        "key": "U07",
+        "start": 200,
+        "text": "Luis"
+      },
+      {
+        "end": 244,
+        "key": "loom",
+        "start": 240,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "J012"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U06",
+        "start": 8,
+        "text": "Evan"
+      },
+      {
+        "end": 27,
+        "key": "anchor",
+        "start": 21,
+        "text": "Anchor"
+      },
+      {
+        "end": 59,
+        "key": "U05",
+        "start": 54,
+        "text": "Priya"
+      },
+      {
+        "end": 68,
+        "key": "U07",
+        "start": 64,
+        "text": "Luis"
+      },
+      {
+        "end": 115,
+        "key": "U14",
+        "start": 112,
+        "text": "Mei"
+      },
+      {
+        "end": 147,
+        "key": "U06",
+        "start": 143,
+        "text": "Evan"
+      },
+      {
+        "end": 176,
+        "key": "U13",
+        "start": 170,
+        "text": "Nikhil"
+      },
+      {
+        "end": 223,
+        "key": "U23",
+        "start": 218,
+        "text": "Grace"
+      },
+      {
+        "end": 230,
+        "key": "tidal",
+        "start": 225,
+        "text": "Tidal"
+      },
+      {
+        "end": 301,
+        "key": "U21",
+        "start": 297,
+        "text": "Noah"
+      },
+      {
+        "end": 320,
+        "key": "morgan-bell",
+        "start": 314,
+        "text": "Morgan"
+      },
+      {
+        "end": 407,
+        "key": "U15",
+        "start": 402,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "T012"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 35,
+        "key": "loom",
+        "start": 31,
+        "text": "Loom"
+      },
+      {
+        "end": 99,
+        "key": "morgan-bell",
+        "start": 93,
+        "text": "Morgan"
+      },
+      {
+        "end": 146,
+        "key": "U23",
+        "start": 141,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S030"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [],
+    "record_id": "S126"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "tidal",
+        "start": 0,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "S031"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [],
+    "record_id": "S110"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U18",
+        "start": 8,
+        "text": "Hana"
+      },
+      {
+        "end": 121,
+        "key": "U06",
+        "start": 117,
+        "text": "Evan"
+      },
+      {
+        "end": 164,
+        "key": "U05",
+        "start": 159,
+        "text": "Priya"
+      },
+      {
+        "end": 178,
+        "key": "U07",
+        "start": 174,
+        "text": "Luis"
+      },
+      {
+        "end": 219,
+        "key": "U17",
+        "start": 216,
+        "text": "Leo"
+      },
+      {
+        "end": 318,
+        "key": "U03",
+        "start": 314,
+        "text": "Mina"
+      },
+      {
+        "end": 329,
+        "key": "U08",
+        "start": 320,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 394,
+        "key": "harbor",
+        "start": 388,
+        "text": "Harbor"
+      },
+      {
+        "end": 415,
+        "key": "U23",
+        "start": 410,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "T013"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [],
+    "record_id": "S032"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [
+      {
+        "end": 74,
+        "key": "U05",
+        "start": 64,
+        "text": "Priya Nair"
+      },
+      {
+        "end": 131,
+        "key": "U06",
+        "start": 120,
+        "text": "Evan Brooks"
+      },
+      {
+        "end": 247,
+        "key": "U05",
+        "start": 242,
+        "text": "Priya"
+      },
+      {
+        "end": 252,
+        "key": "U07",
+        "start": 248,
+        "text": "Luis"
+      },
+      {
+        "end": 313,
+        "key": "U18",
+        "start": 309,
+        "text": "Hana"
+      }
+    ],
+    "record_id": "J013"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 51,
+        "key": "U05",
+        "start": 46,
+        "text": "Priya"
+      },
+      {
+        "end": 56,
+        "key": "U07",
+        "start": 52,
+        "text": "Luis"
+      },
+      {
+        "end": 94,
+        "key": "U17",
+        "start": 91,
+        "text": "Leo"
+      }
+    ],
+    "record_id": "S033"
+  },
+  {
+    "author_key": "U25",
+    "bindings": [
+      {
+        "end": 46,
+        "key": "U08",
+        "start": 37,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 93,
+        "key": "U09",
+        "start": 82,
+        "text": "Alex Morgan"
+      }
+    ],
+    "record_id": "S034"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U05",
+        "start": 8,
+        "text": "Priya"
+      },
+      {
+        "end": 48,
+        "key": "U07",
+        "start": 44,
+        "text": "Luis"
+      },
+      {
+        "end": 108,
+        "key": "U18",
+        "start": 104,
+        "text": "Hana"
+      },
+      {
+        "end": 198,
+        "key": "U08",
+        "start": 189,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 293,
+        "key": "U21",
+        "start": 289,
+        "text": "Noah"
+      },
+      {
+        "end": 397,
+        "key": "U01",
+        "start": 392,
+        "text": "Elena"
+      }
+    ],
+    "record_id": "T014"
+  },
+  {
+    "author_key": "U24",
+    "bindings": [],
+    "record_id": "S035"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 42,
+        "key": "U21",
+        "start": 38,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "S036"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [
+      {
+        "end": 77,
+        "key": "U18",
+        "start": 68,
+        "text": "Hana Park"
+      }
+    ],
+    "record_id": "J014"
+  },
+  {
+    "author_key": "U17",
+    "bindings": [
+      {
+        "end": 26,
+        "key": "U05",
+        "start": 21,
+        "text": "Priya"
+      },
+      {
+        "end": 37,
+        "key": "loom",
+        "start": 33,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "S037"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [],
+    "record_id": "S127"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [],
+    "record_id": "S128"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 45,
+        "key": "page:epoch-fence-design",
+        "start": 2,
+        "text": "Epoch fence review \u2014 working notes, July 20"
+      },
+      {
+        "end": 397,
+        "key": "U07",
+        "start": 393,
+        "text": "Luis"
+      },
+      {
+        "end": 782,
+        "key": "U02",
+        "start": 777,
+        "text": "Jonah"
+      },
+      {
+        "end": 1018,
+        "key": "U07",
+        "start": 1014,
+        "text": "Luis"
+      },
+      {
+        "end": 1061,
+        "key": "U05",
+        "start": 1056,
+        "text": "Priya"
+      },
+      {
+        "end": 1085,
+        "key": "U18",
+        "start": 1081,
+        "text": "Hana"
+      },
+      {
+        "end": 1149,
+        "key": "U06",
+        "start": 1145,
+        "text": "Evan"
+      }
+    ],
+    "record_id": "N018"
+  },
+  {
+    "author_key": "U02",
+    "bindings": [],
+    "record_id": "S111"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 45,
+        "key": "U06",
+        "start": 41,
+        "text": "Evan"
+      },
+      {
+        "end": 57,
+        "key": "anchor",
+        "start": 51,
+        "text": "Anchor"
+      },
+      {
+        "end": 73,
+        "key": "U04",
+        "start": 68,
+        "text": "Farah"
+      },
+      {
+        "end": 83,
+        "key": "loom",
+        "start": 79,
+        "text": "Loom"
+      },
+      {
+        "end": 99,
+        "key": "U05",
+        "start": 94,
+        "text": "Priya"
+      }
+    ],
+    "record_id": "S038"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U07",
+        "start": 8,
+        "text": "Luis"
+      },
+      {
+        "end": 114,
+        "key": "U11",
+        "start": 111,
+        "text": "Ben"
+      },
+      {
+        "end": 189,
+        "key": "U06",
+        "start": 185,
+        "text": "Evan"
+      },
+      {
+        "end": 197,
+        "key": "anchor",
+        "start": 191,
+        "text": "Anchor"
+      },
+      {
+        "end": 274,
+        "key": "U03",
+        "start": 270,
+        "text": "Mina"
+      },
+      {
+        "end": 300,
+        "key": "U05",
+        "start": 295,
+        "text": "Priya"
+      },
+      {
+        "end": 358,
+        "key": "U19",
+        "start": 353,
+        "text": "Oscar"
+      }
+    ],
+    "record_id": "T015"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 4,
+        "key": "U07",
+        "start": 0,
+        "text": "Luis"
+      },
+      {
+        "end": 182,
+        "key": "loom",
+        "start": 178,
+        "text": "Loom"
+      },
+      {
+        "end": 205,
+        "key": "U06",
+        "start": 201,
+        "text": "Evan"
+      },
+      {
+        "end": 246,
+        "key": "U18",
+        "start": 242,
+        "text": "Hana"
+      }
+    ],
+    "record_id": "J015"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 54,
+        "key": "U07",
+        "start": 50,
+        "text": "Luis"
+      },
+      {
+        "end": 194,
+        "key": "loom",
+        "start": 190,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "S039"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [],
+    "record_id": "S129"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U21",
+        "start": 8,
+        "text": "Noah"
+      },
+      {
+        "end": 115,
+        "key": "U23",
+        "start": 110,
+        "text": "Grace"
+      },
+      {
+        "end": 132,
+        "key": "morgan-bell",
+        "start": 126,
+        "text": "Morgan"
+      },
+      {
+        "end": 216,
+        "key": "U15",
+        "start": 211,
+        "text": "Tomas"
+      },
+      {
+        "end": 256,
+        "key": "U23",
+        "start": 251,
+        "text": "Grace"
+      },
+      {
+        "end": 315,
+        "key": "U22",
+        "start": 312,
+        "text": "Bea"
+      },
+      {
+        "end": 353,
+        "key": "U16",
+        "start": 350,
+        "text": "Zoe"
+      },
+      {
+        "end": 416,
+        "key": "U08",
+        "start": 407,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 424,
+        "key": "harbor",
+        "start": 418,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "T016"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 113,
+        "key": "loom",
+        "start": 109,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "S040"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 80,
+        "key": "U08",
+        "start": 71,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 128,
+        "key": "loom",
+        "start": 124,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "J016"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 8,
+        "key": "harbor",
+        "start": 2,
+        "text": "Harbor"
+      },
+      {
+        "end": 25,
+        "key": "juniper",
+        "start": 18,
+        "text": "Juniper"
+      },
+      {
+        "end": 238,
+        "key": "U08",
+        "start": 229,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 256,
+        "key": "harbor",
+        "start": 250,
+        "text": "Harbor"
+      },
+      {
+        "end": 274,
+        "key": "U21",
+        "start": 270,
+        "text": "Noah"
+      },
+      {
+        "end": 300,
+        "key": "U23",
+        "start": 295,
+        "text": "Grace"
+      },
+      {
+        "end": 362,
+        "key": "loom",
+        "start": 358,
+        "text": "Loom"
+      },
+      {
+        "end": 424,
+        "key": "anchor",
+        "start": 418,
+        "text": "Anchor"
+      },
+      {
+        "end": 453,
+        "key": "U18",
+        "start": 449,
+        "text": "Hana"
+      },
+      {
+        "end": 516,
+        "key": "lens",
+        "start": 512,
+        "text": "Lens"
+      },
+      {
+        "end": 630,
+        "key": "morgan-bell",
+        "start": 619,
+        "text": "Morgan Bell"
+      },
+      {
+        "end": 729,
+        "key": "U15",
+        "start": 724,
+        "text": "Tomas"
+      },
+      {
+        "end": 768,
+        "key": "U23",
+        "start": 763,
+        "text": "Grace"
+      },
+      {
+        "end": 807,
+        "key": "U16",
+        "start": 804,
+        "text": "Zoe"
+      }
+    ],
+    "record_id": "N007"
+  },
+  {
+    "author_key": "U15",
+    "bindings": [
+      {
+        "end": 38,
+        "key": "harbor",
+        "start": 32,
+        "text": "Harbor"
+      },
+      {
+        "end": 45,
+        "key": "U23",
+        "start": 40,
+        "text": "Grace"
+      },
+      {
+        "end": 88,
+        "key": "U16",
+        "start": 85,
+        "text": "Zoe"
+      },
+      {
+        "end": 157,
+        "key": "U22",
+        "start": 154,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "S041"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 92,
+        "key": "U21",
+        "start": 88,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "S130"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 90,
+        "key": "U20",
+        "start": 85,
+        "text": "Sofia"
+      }
+    ],
+    "record_id": "S131"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U06",
+        "start": 8,
+        "text": "Evan"
+      },
+      {
+        "end": 101,
+        "key": "U18",
+        "start": 97,
+        "text": "Hana"
+      },
+      {
+        "end": 201,
+        "key": "U15",
+        "start": 196,
+        "text": "Tomas"
+      },
+      {
+        "end": 301,
+        "key": "U10",
+        "start": 297,
+        "text": "Ilya"
+      },
+      {
+        "end": 308,
+        "key": "cedar",
+        "start": 303,
+        "text": "Cedar"
+      },
+      {
+        "end": 332,
+        "key": "U04",
+        "start": 327,
+        "text": "Farah"
+      },
+      {
+        "end": 392,
+        "key": "U20",
+        "start": 387,
+        "text": "Sofia"
+      }
+    ],
+    "record_id": "T017"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 55,
+        "key": "U05",
+        "start": 45,
+        "text": "Priya Nair"
+      },
+      {
+        "end": 138,
+        "key": "harbor",
+        "start": 132,
+        "text": "Harbor"
+      },
+      {
+        "end": 186,
+        "key": "U06",
+        "start": 182,
+        "text": "Evan"
+      },
+      {
+        "end": 201,
+        "key": "anchor",
+        "start": 195,
+        "text": "Anchor"
+      },
+      {
+        "end": 231,
+        "key": "U05",
+        "start": 226,
+        "text": "Priya"
+      }
+    ],
+    "record_id": "J017"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 145,
+        "key": "juniper",
+        "start": 138,
+        "text": "Juniper"
+      },
+      {
+        "end": 151,
+        "key": "U18",
+        "start": 147,
+        "text": "Hana"
+      }
+    ],
+    "record_id": "S042"
+  },
+  {
+    "author_key": "U19",
+    "bindings": [
+      {
+        "end": 115,
+        "key": "U20",
+        "start": 110,
+        "text": "Sofia"
+      }
+    ],
+    "record_id": "S043"
+  },
+  {
+    "author_key": "U04",
+    "bindings": [
+      {
+        "end": 70,
+        "key": "U10",
+        "start": 66,
+        "text": "Ilya"
+      }
+    ],
+    "record_id": "S112"
+  },
+  {
+    "author_key": "U24",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "harbor",
+        "start": 0,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "S044"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [],
+    "record_id": "S045"
+  },
+  {
+    "author_key": "U01",
+    "bindings": [
+      {
+        "end": 16,
+        "key": "U23",
+        "start": 11,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S046"
+  },
+  {
+    "author_key": "U24",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "harbor",
+        "start": 0,
+        "text": "Harbor"
+      },
+      {
+        "end": 203,
+        "key": "U23",
+        "start": 198,
+        "text": "Grace"
+      },
+      {
+        "end": 209,
+        "key": "U01",
+        "start": 204,
+        "text": "Elena"
+      }
+    ],
+    "record_id": "S103"
+  },
+  {
+    "author_key": "U15",
+    "bindings": [
+      {
+        "end": 77,
+        "key": "U15",
+        "start": 66,
+        "text": "Tomas Silva"
+      },
+      {
+        "end": 99,
+        "key": "U23",
+        "start": 94,
+        "text": "Grace"
+      },
+      {
+        "end": 146,
+        "key": "U19",
+        "start": 141,
+        "text": "Oscar"
+      },
+      {
+        "end": 190,
+        "key": "U16",
+        "start": 187,
+        "text": "Zoe"
+      }
+    ],
+    "record_id": "J018"
+  },
+  {
+    "author_key": "U10",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "cedar",
+        "start": 0,
+        "text": "Cedar"
+      },
+      {
+        "end": 72,
+        "key": "U04",
+        "start": 67,
+        "text": "Farah"
+      },
+      {
+        "end": 77,
+        "key": "U11",
+        "start": 74,
+        "text": "Ben"
+      }
+    ],
+    "record_id": "S047"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U18",
+        "start": 8,
+        "text": "Hana"
+      },
+      {
+        "end": 113,
+        "key": "U17",
+        "start": 110,
+        "text": "Leo"
+      },
+      {
+        "end": 200,
+        "key": "U06",
+        "start": 196,
+        "text": "Evan"
+      },
+      {
+        "end": 302,
+        "key": "U14",
+        "start": 299,
+        "text": "Mei"
+      },
+      {
+        "end": 327,
+        "key": "U13",
+        "start": 321,
+        "text": "Nikhil"
+      },
+      {
+        "end": 372,
+        "key": "U13",
+        "start": 366,
+        "text": "Nikhil"
+      }
+    ],
+    "record_id": "T019"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [],
+    "record_id": "S048"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [
+      {
+        "end": 122,
+        "key": "U17",
+        "start": 119,
+        "text": "Leo"
+      }
+    ],
+    "record_id": "J019"
+  },
+  {
+    "author_key": "U17",
+    "bindings": [
+      {
+        "end": 66,
+        "key": "U15",
+        "start": 61,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "S049"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "U17",
+        "start": 8,
+        "text": "Leo"
+      },
+      {
+        "end": 93,
+        "key": "U18",
+        "start": 89,
+        "text": "Hana"
+      },
+      {
+        "end": 181,
+        "key": "U14",
+        "start": 178,
+        "text": "Mei"
+      },
+      {
+        "end": 222,
+        "key": "U06",
+        "start": 218,
+        "text": "Evan"
+      },
+      {
+        "end": 274,
+        "key": "U25",
+        "start": 267,
+        "text": "Camille"
+      },
+      {
+        "end": 377,
+        "key": "U03",
+        "start": 373,
+        "text": "Mina"
+      }
+    ],
+    "record_id": "T020"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 17,
+        "key": "U08",
+        "start": 8,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 98,
+        "key": "U21",
+        "start": 94,
+        "text": "Noah"
+      },
+      {
+        "end": 181,
+        "key": "U18",
+        "start": 177,
+        "text": "Hana"
+      },
+      {
+        "end": 276,
+        "key": "U23",
+        "start": 271,
+        "text": "Grace"
+      },
+      {
+        "end": 359,
+        "key": "U24",
+        "start": 353,
+        "text": "Victor"
+      },
+      {
+        "end": 407,
+        "key": "U23",
+        "start": 402,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "T018"
+  },
+  {
+    "author_key": "U25",
+    "bindings": [],
+    "record_id": "S050"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 60,
+        "key": "U06",
+        "start": 56,
+        "text": "Evan"
+      },
+      {
+        "end": 70,
+        "key": "anchor",
+        "start": 64,
+        "text": "Anchor"
+      },
+      {
+        "end": 92,
+        "key": "U05",
+        "start": 87,
+        "text": "Priya"
+      },
+      {
+        "end": 130,
+        "key": "loom",
+        "start": 126,
+        "text": "Loom"
+      },
+      {
+        "end": 137,
+        "key": "anchor",
+        "start": 131,
+        "text": "Anchor"
+      },
+      {
+        "end": 213,
+        "key": "anchor",
+        "start": 207,
+        "text": "Anchor"
+      },
+      {
+        "end": 252,
+        "key": "U04",
+        "start": 247,
+        "text": "Farah"
+      },
+      {
+        "end": 268,
+        "key": "loom",
+        "start": 264,
+        "text": "Loom"
+      },
+      {
+        "end": 292,
+        "key": "U14",
+        "start": 289,
+        "text": "Mei"
+      },
+      {
+        "end": 308,
+        "key": "quarry",
+        "start": 302,
+        "text": "Quarry"
+      },
+      {
+        "end": 328,
+        "key": "U06",
+        "start": 324,
+        "text": "Evan"
+      },
+      {
+        "end": 343,
+        "key": "quarry",
+        "start": 337,
+        "text": "Quarry"
+      },
+      {
+        "end": 478,
+        "key": "U08",
+        "start": 469,
+        "text": "Alex Chen"
+      }
+    ],
+    "record_id": "N008"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 71,
+        "key": "U13",
+        "start": 65,
+        "text": "Nikhil"
+      },
+      {
+        "end": 136,
+        "key": "U06",
+        "start": 132,
+        "text": "Evan"
+      }
+    ],
+    "record_id": "S051"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 47,
+        "key": "U14",
+        "start": 40,
+        "text": "Mei Tan"
+      },
+      {
+        "end": 69,
+        "key": "U13",
+        "start": 59,
+        "text": "Nikhil Rao"
+      },
+      {
+        "end": 159,
+        "key": "U06",
+        "start": 155,
+        "text": "Evan"
+      },
+      {
+        "end": 247,
+        "key": "quarry",
+        "start": 241,
+        "text": "Quarry"
+      }
+    ],
+    "record_id": "J020"
+  },
+  {
+    "author_key": "U22",
+    "bindings": [
+      {
+        "end": 71,
+        "key": "U23",
+        "start": 66,
+        "text": "Grace"
+      },
+      {
+        "end": 94,
+        "key": "tidal",
+        "start": 89,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "S113"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U18",
+        "start": 8,
+        "text": "Hana"
+      },
+      {
+        "end": 91,
+        "key": "U09",
+        "start": 80,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 165,
+        "key": "U22",
+        "start": 162,
+        "text": "Bea"
+      },
+      {
+        "end": 198,
+        "key": "U23",
+        "start": 193,
+        "text": "Grace"
+      },
+      {
+        "end": 255,
+        "key": "U15",
+        "start": 250,
+        "text": "Tomas"
+      },
+      {
+        "end": 289,
+        "key": "rook",
+        "start": 285,
+        "text": "Rook"
+      },
+      {
+        "end": 354,
+        "key": "U19",
+        "start": 349,
+        "text": "Oscar"
+      }
+    ],
+    "record_id": "T021"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [],
+    "record_id": "S052"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [],
+    "record_id": "J021"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [
+      {
+        "end": 81,
+        "key": "U09",
+        "start": 70,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 117,
+        "key": "U23",
+        "start": 112,
+        "text": "Grace"
+      },
+      {
+        "end": 128,
+        "key": "tidal",
+        "start": 123,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "J022"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [
+      {
+        "end": 36,
+        "key": "tidal",
+        "start": 31,
+        "text": "Tidal"
+      },
+      {
+        "end": 78,
+        "key": "U23",
+        "start": 73,
+        "text": "Grace"
+      },
+      {
+        "end": 117,
+        "key": "U22",
+        "start": 114,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "S053"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U12",
+        "start": 8,
+        "text": "Sara"
+      },
+      {
+        "end": 108,
+        "key": "U14",
+        "start": 105,
+        "text": "Mei"
+      },
+      {
+        "end": 176,
+        "key": "U23",
+        "start": 171,
+        "text": "Grace"
+      },
+      {
+        "end": 184,
+        "key": "morgan-bell",
+        "start": 178,
+        "text": "Morgan"
+      },
+      {
+        "end": 277,
+        "key": "U20",
+        "start": 272,
+        "text": "Sofia"
+      },
+      {
+        "end": 372,
+        "key": "U25",
+        "start": 365,
+        "text": "Camille"
+      }
+    ],
+    "record_id": "T022"
+  },
+  {
+    "author_key": "U22",
+    "bindings": [
+      {
+        "end": 26,
+        "key": "U23",
+        "start": 21,
+        "text": "Grace"
+      },
+      {
+        "end": 162,
+        "key": "U19",
+        "start": 157,
+        "text": "Oscar"
+      }
+    ],
+    "record_id": "S054"
+  },
+  {
+    "author_key": "U22",
+    "bindings": [
+      {
+        "end": 25,
+        "key": "page:harbor-rollback",
+        "start": 2,
+        "text": "Harbor rollback draft 4"
+      },
+      {
+        "end": 31,
+        "key": "U15",
+        "start": 26,
+        "text": "Tomas"
+      },
+      {
+        "end": 49,
+        "key": "rook",
+        "start": 45,
+        "text": "Rook"
+      },
+      {
+        "end": 65,
+        "key": "U23",
+        "start": 60,
+        "text": "Grace"
+      },
+      {
+        "end": 106,
+        "key": "juniper",
+        "start": 99,
+        "text": "Juniper"
+      },
+      {
+        "end": 116,
+        "key": "U16",
+        "start": 113,
+        "text": "Zoe"
+      },
+      {
+        "end": 449,
+        "key": "U19",
+        "start": 444,
+        "text": "Oscar"
+      },
+      {
+        "end": 486,
+        "key": "U18",
+        "start": 482,
+        "text": "Hana"
+      }
+    ],
+    "record_id": "N009"
+  },
+  {
+    "author_key": "U22",
+    "bindings": [
+      {
+        "end": 34,
+        "key": "U23",
+        "start": 29,
+        "text": "Grace"
+      },
+      {
+        "end": 90,
+        "key": "U19",
+        "start": 85,
+        "text": "Oscar"
+      }
+    ],
+    "record_id": "J023"
+  },
+  {
+    "author_key": "U20",
+    "bindings": [
+      {
+        "end": 91,
+        "key": "U25",
+        "start": 84,
+        "text": "Camille"
+      }
+    ],
+    "record_id": "S055"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "U14",
+        "start": 8,
+        "text": "Mei"
+      },
+      {
+        "end": 99,
+        "key": "U12",
+        "start": 95,
+        "text": "Sara"
+      },
+      {
+        "end": 130,
+        "key": "U13",
+        "start": 124,
+        "text": "Nikhil"
+      },
+      {
+        "end": 176,
+        "key": "U18",
+        "start": 172,
+        "text": "Hana"
+      },
+      {
+        "end": 271,
+        "key": "U15",
+        "start": 266,
+        "text": "Tomas"
+      },
+      {
+        "end": 321,
+        "key": "U23",
+        "start": 316,
+        "text": "Grace"
+      },
+      {
+        "end": 331,
+        "key": "U19",
+        "start": 326,
+        "text": "Oscar"
+      },
+      {
+        "end": 353,
+        "key": "U21",
+        "start": 349,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "T023"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 103,
+        "key": "U12",
+        "start": 99,
+        "text": "Sara"
+      }
+    ],
+    "record_id": "S056"
+  },
+  {
+    "author_key": "U17",
+    "bindings": [],
+    "record_id": "S114"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "morgan-bell",
+        "start": 0,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S057"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U18",
+        "start": 8,
+        "text": "Hana"
+      },
+      {
+        "end": 108,
+        "key": "U02",
+        "start": 103,
+        "text": "Jonah"
+      },
+      {
+        "end": 198,
+        "key": "U13",
+        "start": 192,
+        "text": "Nikhil"
+      },
+      {
+        "end": 303,
+        "key": "U23",
+        "start": 298,
+        "text": "Grace"
+      },
+      {
+        "end": 340,
+        "key": "morgan-bell",
+        "start": 334,
+        "text": "Morgan"
+      },
+      {
+        "end": 396,
+        "key": "U06",
+        "start": 392,
+        "text": "Evan"
+      },
+      {
+        "end": 404,
+        "key": "anchor",
+        "start": 398,
+        "text": "Anchor"
+      },
+      {
+        "end": 453,
+        "key": "harbor",
+        "start": 447,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "T024"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [
+      {
+        "end": 54,
+        "key": "U18",
+        "start": 45,
+        "text": "Hana Park"
+      },
+      {
+        "end": 247,
+        "key": "harbor",
+        "start": 241,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "J024"
+  },
+  {
+    "author_key": "U18",
+    "bindings": [],
+    "record_id": "S058"
+  },
+  {
+    "author_key": "U15",
+    "bindings": [
+      {
+        "end": 35,
+        "key": "rook",
+        "start": 31,
+        "text": "Rook"
+      },
+      {
+        "end": 51,
+        "key": "U23",
+        "start": 46,
+        "text": "Grace"
+      },
+      {
+        "end": 77,
+        "key": "U19",
+        "start": 72,
+        "text": "Oscar"
+      },
+      {
+        "end": 103,
+        "key": "U23",
+        "start": 98,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S059"
+  },
+  {
+    "author_key": "U20",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "morgan-bell",
+        "start": 0,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S115"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 14,
+        "key": "U13",
+        "start": 8,
+        "text": "Nikhil"
+      },
+      {
+        "end": 116,
+        "key": "U11",
+        "start": 113,
+        "text": "Ben"
+      },
+      {
+        "end": 209,
+        "key": "U04",
+        "start": 204,
+        "text": "Farah"
+      },
+      {
+        "end": 298,
+        "key": "U05",
+        "start": 293,
+        "text": "Priya"
+      },
+      {
+        "end": 322,
+        "key": "U06",
+        "start": 318,
+        "text": "Evan"
+      },
+      {
+        "end": 339,
+        "key": "anchor",
+        "start": 333,
+        "text": "Anchor"
+      },
+      {
+        "end": 372,
+        "key": "U22",
+        "start": 369,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "T025"
+  },
+  {
+    "author_key": "U04",
+    "bindings": [
+      {
+        "end": 4,
+        "key": "loom",
+        "start": 0,
+        "text": "Loom"
+      },
+      {
+        "end": 33,
+        "key": "harbor",
+        "start": 27,
+        "text": "Harbor"
+      },
+      {
+        "end": 132,
+        "key": "U05",
+        "start": 127,
+        "text": "Priya"
+      }
+    ],
+    "record_id": "S060"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 43,
+        "key": "U13",
+        "start": 33,
+        "text": "Nikhil Rao"
+      },
+      {
+        "end": 63,
+        "key": "U12",
+        "start": 55,
+        "text": "Sara Kim"
+      }
+    ],
+    "record_id": "J025"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [],
+    "record_id": "S061"
+  },
+  {
+    "author_key": "U12",
+    "bindings": [],
+    "record_id": "S132"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U15",
+        "start": 8,
+        "text": "Tomas"
+      },
+      {
+        "end": 50,
+        "key": "U23",
+        "start": 45,
+        "text": "Grace"
+      },
+      {
+        "end": 71,
+        "key": "U19",
+        "start": 66,
+        "text": "Oscar"
+      },
+      {
+        "end": 109,
+        "key": "U16",
+        "start": 106,
+        "text": "Zoe"
+      },
+      {
+        "end": 187,
+        "key": "U03",
+        "start": 183,
+        "text": "Mina"
+      },
+      {
+        "end": 216,
+        "key": "U08",
+        "start": 207,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 238,
+        "key": "U07",
+        "start": 234,
+        "text": "Luis"
+      },
+      {
+        "end": 293,
+        "key": "U07",
+        "start": 289,
+        "text": "Luis"
+      },
+      {
+        "end": 385,
+        "key": "U09",
+        "start": 374,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 392,
+        "key": "relay",
+        "start": 387,
+        "text": "Relay"
+      }
+    ],
+    "record_id": "T026"
+  },
+  {
+    "author_key": "U15",
+    "bindings": [
+      {
+        "end": 19,
+        "key": "U23",
+        "start": 14,
+        "text": "Grace"
+      },
+      {
+        "end": 82,
+        "key": "U19",
+        "start": 77,
+        "text": "Oscar"
+      },
+      {
+        "end": 131,
+        "key": "rook",
+        "start": 127,
+        "text": "Rook"
+      },
+      {
+        "end": 147,
+        "key": "U16",
+        "start": 144,
+        "text": "Zoe"
+      }
+    ],
+    "record_id": "S062"
+  },
+  {
+    "author_key": "U15",
+    "bindings": [
+      {
+        "end": 56,
+        "key": "U15",
+        "start": 45,
+        "text": "Tomas Silva"
+      },
+      {
+        "end": 63,
+        "key": "U23",
+        "start": 58,
+        "text": "Grace"
+      },
+      {
+        "end": 117,
+        "key": "U19",
+        "start": 112,
+        "text": "Oscar"
+      },
+      {
+        "end": 155,
+        "key": "U15",
+        "start": 150,
+        "text": "Tomas"
+      },
+      {
+        "end": 172,
+        "key": "rook",
+        "start": 168,
+        "text": "Rook"
+      },
+      {
+        "end": 188,
+        "key": "U16",
+        "start": 185,
+        "text": "Zoe"
+      },
+      {
+        "end": 256,
+        "key": "rook",
+        "start": 252,
+        "text": "Rook"
+      }
+    ],
+    "record_id": "J026"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U08",
+        "start": 4,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 37,
+        "key": "U07",
+        "start": 33,
+        "text": "Luis"
+      },
+      {
+        "end": 65,
+        "key": "harbor",
+        "start": 59,
+        "text": "Harbor"
+      },
+      {
+        "end": 132,
+        "key": "U21",
+        "start": 128,
+        "text": "Noah"
+      },
+      {
+        "end": 177,
+        "key": "U23",
+        "start": 172,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S063"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [
+      {
+        "end": 67,
+        "key": "relay",
+        "start": 62,
+        "text": "Relay"
+      },
+      {
+        "end": 106,
+        "key": "U06",
+        "start": 102,
+        "text": "Evan"
+      },
+      {
+        "end": 125,
+        "key": "anchor",
+        "start": 119,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "S064"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U15",
+        "start": 8,
+        "text": "Tomas"
+      },
+      {
+        "end": 46,
+        "key": "U23",
+        "start": 41,
+        "text": "Grace"
+      },
+      {
+        "end": 65,
+        "key": "U19",
+        "start": 60,
+        "text": "Oscar"
+      },
+      {
+        "end": 103,
+        "key": "U23",
+        "start": 98,
+        "text": "Grace"
+      },
+      {
+        "end": 111,
+        "key": "morgan-bell",
+        "start": 105,
+        "text": "Morgan"
+      },
+      {
+        "end": 193,
+        "key": "U07",
+        "start": 189,
+        "text": "Luis"
+      },
+      {
+        "end": 217,
+        "key": "harbor",
+        "start": 211,
+        "text": "Harbor"
+      },
+      {
+        "end": 293,
+        "key": "U21",
+        "start": 289,
+        "text": "Noah"
+      },
+      {
+        "end": 379,
+        "key": "U23",
+        "start": 374,
+        "text": "Grace"
+      },
+      {
+        "end": 400,
+        "key": "U20",
+        "start": 395,
+        "text": "Sofia"
+      }
+    ],
+    "record_id": "T027"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "morgan-bell",
+        "start": 0,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S065"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 8,
+        "key": "harbor",
+        "start": 2,
+        "text": "Harbor"
+      },
+      {
+        "end": 46,
+        "key": "U23",
+        "start": 41,
+        "text": "Grace"
+      },
+      {
+        "end": 66,
+        "key": "morgan-bell",
+        "start": 55,
+        "text": "Morgan Bell"
+      },
+      {
+        "end": 444,
+        "key": "U18",
+        "start": 440,
+        "text": "Hana"
+      },
+      {
+        "end": 562,
+        "key": "U15",
+        "start": 557,
+        "text": "Tomas"
+      },
+      {
+        "end": 597,
+        "key": "U23",
+        "start": 592,
+        "text": "Grace"
+      },
+      {
+        "end": 620,
+        "key": "U19",
+        "start": 615,
+        "text": "Oscar"
+      },
+      {
+        "end": 744,
+        "key": "U08",
+        "start": 735,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 767,
+        "key": "U21",
+        "start": 763,
+        "text": "Noah"
+      },
+      {
+        "end": 790,
+        "key": "U23",
+        "start": 785,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "N010"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 16,
+        "key": "U07",
+        "start": 12,
+        "text": "Luis"
+      },
+      {
+        "end": 77,
+        "key": "harbor",
+        "start": 71,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "S116"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U23",
+        "start": 8,
+        "text": "Grace"
+      },
+      {
+        "end": 110,
+        "key": "U08",
+        "start": 101,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 206,
+        "key": "U15",
+        "start": 201,
+        "text": "Tomas"
+      },
+      {
+        "end": 294,
+        "key": "U05",
+        "start": 289,
+        "text": "Priya"
+      },
+      {
+        "end": 332,
+        "key": "anchor",
+        "start": 326,
+        "text": "Anchor"
+      },
+      {
+        "end": 357,
+        "key": "U06",
+        "start": 353,
+        "text": "Evan"
+      },
+      {
+        "end": 371,
+        "key": "U03",
+        "start": 367,
+        "text": "Mina"
+      },
+      {
+        "end": 382,
+        "key": "U08",
+        "start": 373,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 404,
+        "key": "U07",
+        "start": 400,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "T028"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 7,
+        "key": "juniper",
+        "start": 0,
+        "text": "Juniper"
+      },
+      {
+        "end": 108,
+        "key": "U15",
+        "start": 103,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "S066"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 54,
+        "key": "U08",
+        "start": 45,
+        "text": "Alex Chen"
+      }
+    ],
+    "record_id": "J027"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 59,
+        "key": "U06",
+        "start": 55,
+        "text": "Evan"
+      },
+      {
+        "end": 72,
+        "key": "anchor",
+        "start": 66,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "S067"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 31,
+        "key": "page:august-coverage",
+        "start": 2,
+        "text": "Harbor coverage, August 10\u201321"
+      },
+      {
+        "end": 41,
+        "key": "U08",
+        "start": 32,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 67,
+        "key": "U07",
+        "start": 63,
+        "text": "Luis"
+      },
+      {
+        "end": 89,
+        "key": "harbor",
+        "start": 83,
+        "text": "Harbor"
+      },
+      {
+        "end": 184,
+        "key": "U21",
+        "start": 180,
+        "text": "Noah"
+      },
+      {
+        "end": 212,
+        "key": "U03",
+        "start": 208,
+        "text": "Mina"
+      },
+      {
+        "end": 276,
+        "key": "U09",
+        "start": 265,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 292,
+        "key": "relay",
+        "start": 287,
+        "text": "Relay"
+      },
+      {
+        "end": 329,
+        "key": "U06",
+        "start": 325,
+        "text": "Evan"
+      },
+      {
+        "end": 346,
+        "key": "anchor",
+        "start": 340,
+        "text": "Anchor"
+      },
+      {
+        "end": 372,
+        "key": "U05",
+        "start": 367,
+        "text": "Priya"
+      },
+      {
+        "end": 496,
+        "key": "anchor",
+        "start": 490,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "N011"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 70,
+        "key": "U07",
+        "start": 59,
+        "text": "Luis Ortega"
+      },
+      {
+        "end": 116,
+        "key": "harbor",
+        "start": 110,
+        "text": "Harbor"
+      },
+      {
+        "end": 151,
+        "key": "U08",
+        "start": 142,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 199,
+        "key": "U21",
+        "start": 195,
+        "text": "Noah"
+      },
+      {
+        "end": 226,
+        "key": "U09",
+        "start": 215,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 240,
+        "key": "relay",
+        "start": 235,
+        "text": "Relay"
+      }
+    ],
+    "record_id": "J028"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U07",
+        "start": 8,
+        "text": "Luis"
+      },
+      {
+        "end": 27,
+        "key": "harbor",
+        "start": 21,
+        "text": "Harbor"
+      },
+      {
+        "end": 94,
+        "key": "U23",
+        "start": 89,
+        "text": "Grace"
+      },
+      {
+        "end": 115,
+        "key": "U09",
+        "start": 104,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 148,
+        "key": "tidal",
+        "start": 143,
+        "text": "Tidal"
+      },
+      {
+        "end": 194,
+        "key": "U19",
+        "start": 189,
+        "text": "Oscar"
+      },
+      {
+        "end": 293,
+        "key": "U14",
+        "start": 290,
+        "text": "Mei"
+      },
+      {
+        "end": 365,
+        "key": "U05",
+        "start": 360,
+        "text": "Priya"
+      },
+      {
+        "end": 397,
+        "key": "U06",
+        "start": 393,
+        "text": "Evan"
+      },
+      {
+        "end": 415,
+        "key": "anchor",
+        "start": 409,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "T029"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "harbor",
+        "start": 7,
+        "text": "Harbor"
+      },
+      {
+        "end": 47,
+        "key": "U08",
+        "start": 38,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 89,
+        "key": "U23",
+        "start": 84,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S068"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "tidal",
+        "start": 0,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "S069"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U23",
+        "start": 8,
+        "text": "Grace"
+      },
+      {
+        "end": 21,
+        "key": "morgan-bell",
+        "start": 15,
+        "text": "Morgan"
+      },
+      {
+        "end": 116,
+        "key": "U20",
+        "start": 111,
+        "text": "Sofia"
+      },
+      {
+        "end": 148,
+        "key": "U19",
+        "start": 143,
+        "text": "Oscar"
+      },
+      {
+        "end": 193,
+        "key": "U10",
+        "start": 189,
+        "text": "Ilya"
+      },
+      {
+        "end": 200,
+        "key": "cedar",
+        "start": 195,
+        "text": "Cedar"
+      },
+      {
+        "end": 225,
+        "key": "tidal",
+        "start": 220,
+        "text": "Tidal"
+      },
+      {
+        "end": 285,
+        "key": "U04",
+        "start": 280,
+        "text": "Farah"
+      },
+      {
+        "end": 382,
+        "key": "U17",
+        "start": 379,
+        "text": "Leo"
+      }
+    ],
+    "record_id": "T030"
+  },
+  {
+    "author_key": "U17",
+    "bindings": [],
+    "record_id": "S070"
+  },
+  {
+    "author_key": "U20",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "U23",
+        "start": 0,
+        "text": "Grace"
+      },
+      {
+        "end": 17,
+        "key": "morgan-bell",
+        "start": 11,
+        "text": "Morgan"
+      },
+      {
+        "end": 145,
+        "key": "U19",
+        "start": 140,
+        "text": "Oscar"
+      }
+    ],
+    "record_id": "S071"
+  },
+  {
+    "author_key": "U19",
+    "bindings": [
+      {
+        "end": 88,
+        "key": "U19",
+        "start": 78,
+        "text": "Oscar Diaz"
+      },
+      {
+        "end": 113,
+        "key": "U20",
+        "start": 100,
+        "text": "Sofia Laurent"
+      },
+      {
+        "end": 124,
+        "key": "U23",
+        "start": 119,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "J029"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U06",
+        "start": 8,
+        "text": "Evan"
+      },
+      {
+        "end": 65,
+        "key": "U13",
+        "start": 59,
+        "text": "Nikhil"
+      },
+      {
+        "end": 102,
+        "key": "U13",
+        "start": 96,
+        "text": "Nikhil"
+      },
+      {
+        "end": 187,
+        "key": "U11",
+        "start": 184,
+        "text": "Ben"
+      },
+      {
+        "end": 292,
+        "key": "U07",
+        "start": 288,
+        "text": "Luis"
+      },
+      {
+        "end": 300,
+        "key": "harbor",
+        "start": 294,
+        "text": "Harbor"
+      },
+      {
+        "end": 379,
+        "key": "U21",
+        "start": 375,
+        "text": "Noah"
+      },
+      {
+        "end": 392,
+        "key": "U22",
+        "start": 389,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "T031"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [],
+    "record_id": "S072"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 75,
+        "key": "U06",
+        "start": 64,
+        "text": "Evan Brooks"
+      },
+      {
+        "end": 123,
+        "key": "U13",
+        "start": 113,
+        "text": "Nikhil Rao"
+      }
+    ],
+    "record_id": "J030"
+  },
+  {
+    "author_key": "U11",
+    "bindings": [
+      {
+        "end": 103,
+        "key": "loom",
+        "start": 99,
+        "text": "Loom"
+      },
+      {
+        "end": 115,
+        "key": "juniper",
+        "start": 108,
+        "text": "Juniper"
+      },
+      {
+        "end": 121,
+        "key": "U10",
+        "start": 117,
+        "text": "Ilya"
+      }
+    ],
+    "record_id": "S073"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [],
+    "record_id": "S117"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U23",
+        "start": 8,
+        "text": "Grace"
+      },
+      {
+        "end": 104,
+        "key": "U14",
+        "start": 101,
+        "text": "Mei"
+      },
+      {
+        "end": 198,
+        "key": "U16",
+        "start": 195,
+        "text": "Zoe"
+      },
+      {
+        "end": 280,
+        "key": "U07",
+        "start": 276,
+        "text": "Luis"
+      },
+      {
+        "end": 304,
+        "key": "harbor",
+        "start": 298,
+        "text": "Harbor"
+      },
+      {
+        "end": 345,
+        "key": "U21",
+        "start": 341,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "T032"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "morgan-bell",
+        "start": 0,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S074"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 116,
+        "key": "U16",
+        "start": 113,
+        "text": "Zoe"
+      }
+    ],
+    "record_id": "S075"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 29,
+        "key": "juniper",
+        "start": 22,
+        "text": "Juniper"
+      },
+      {
+        "end": 68,
+        "key": "U16",
+        "start": 60,
+        "text": "Zoe Hart"
+      },
+      {
+        "end": 280,
+        "key": "U23",
+        "start": 275,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "J031"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "morgan-bell",
+        "start": 0,
+        "text": "Morgan"
+      },
+      {
+        "end": 224,
+        "key": "U14",
+        "start": 221,
+        "text": "Mei"
+      }
+    ],
+    "record_id": "S133"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 19,
+        "key": "U09",
+        "start": 8,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 105,
+        "key": "U23",
+        "start": 100,
+        "text": "Grace"
+      },
+      {
+        "end": 143,
+        "key": "tidal",
+        "start": 138,
+        "text": "Tidal"
+      },
+      {
+        "end": 192,
+        "key": "U07",
+        "start": 188,
+        "text": "Luis"
+      },
+      {
+        "end": 261,
+        "key": "U19",
+        "start": 256,
+        "text": "Oscar"
+      },
+      {
+        "end": 319,
+        "key": "U12",
+        "start": 315,
+        "text": "Sara"
+      },
+      {
+        "end": 357,
+        "key": "U25",
+        "start": 350,
+        "text": "Camille"
+      },
+      {
+        "end": 439,
+        "key": "U02",
+        "start": 434,
+        "text": "Jonah"
+      }
+    ],
+    "record_id": "T033"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [],
+    "record_id": "S076"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [
+      {
+        "end": 79,
+        "key": "U09",
+        "start": 68,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 107,
+        "key": "U23",
+        "start": 102,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "J032"
+  },
+  {
+    "author_key": "U25",
+    "bindings": [],
+    "record_id": "S118"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 37,
+        "key": "page:data-questions",
+        "start": 2,
+        "text": "Juniper data questions \u2014 still open"
+      },
+      {
+        "end": 44,
+        "key": "morgan-bell",
+        "start": 38,
+        "text": "Morgan"
+      },
+      {
+        "end": 128,
+        "key": "U14",
+        "start": 125,
+        "text": "Mei"
+      },
+      {
+        "end": 299,
+        "key": "U16",
+        "start": 296,
+        "text": "Zoe"
+      },
+      {
+        "end": 565,
+        "key": "morgan-bell",
+        "start": 559,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "N012"
+  },
+  {
+    "author_key": "U25",
+    "bindings": [
+      {
+        "end": 128,
+        "key": "U20",
+        "start": 123,
+        "text": "Sofia"
+      }
+    ],
+    "record_id": "S077"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 14,
+        "key": "U13",
+        "start": 8,
+        "text": "Nikhil"
+      },
+      {
+        "end": 104,
+        "key": "U06",
+        "start": 100,
+        "text": "Evan"
+      },
+      {
+        "end": 199,
+        "key": "U09",
+        "start": 188,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 297,
+        "key": "U12",
+        "start": 293,
+        "text": "Sara"
+      },
+      {
+        "end": 388,
+        "key": "U03",
+        "start": 384,
+        "text": "Mina"
+      }
+    ],
+    "record_id": "T034"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 111,
+        "key": "U13",
+        "start": 105,
+        "text": "Nikhil"
+      },
+      {
+        "end": 145,
+        "key": "U06",
+        "start": 141,
+        "text": "Evan"
+      }
+    ],
+    "record_id": "S078"
+  },
+  {
+    "author_key": "U13",
+    "bindings": [
+      {
+        "end": 54,
+        "key": "U06",
+        "start": 43,
+        "text": "Evan Brooks"
+      }
+    ],
+    "record_id": "J033"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [],
+    "record_id": "S079"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U19",
+        "start": 8,
+        "text": "Oscar"
+      },
+      {
+        "end": 56,
+        "key": "U23",
+        "start": 51,
+        "text": "Grace"
+      },
+      {
+        "end": 62,
+        "key": "U20",
+        "start": 57,
+        "text": "Sofia"
+      },
+      {
+        "end": 97,
+        "key": "U20",
+        "start": 92,
+        "text": "Sofia"
+      },
+      {
+        "end": 139,
+        "key": "U23",
+        "start": 134,
+        "text": "Grace"
+      },
+      {
+        "end": 187,
+        "key": "U15",
+        "start": 182,
+        "text": "Tomas"
+      },
+      {
+        "end": 291,
+        "key": "U07",
+        "start": 287,
+        "text": "Luis"
+      },
+      {
+        "end": 340,
+        "key": "U15",
+        "start": 335,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "T035"
+  },
+  {
+    "author_key": "U16",
+    "bindings": [
+      {
+        "end": 171,
+        "key": "U15",
+        "start": 166,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "S080"
+  },
+  {
+    "author_key": "U15",
+    "bindings": [
+      {
+        "end": 139,
+        "key": "harbor",
+        "start": 133,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "S081"
+  },
+  {
+    "author_key": "U19",
+    "bindings": [
+      {
+        "end": 101,
+        "key": "U20",
+        "start": 96,
+        "text": "Sofia"
+      },
+      {
+        "end": 111,
+        "key": "U23",
+        "start": 106,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S082"
+  },
+  {
+    "author_key": "U20",
+    "bindings": [
+      {
+        "end": 50,
+        "key": "U19",
+        "start": 40,
+        "text": "Oscar Diaz"
+      },
+      {
+        "end": 57,
+        "key": "U23",
+        "start": 52,
+        "text": "Grace"
+      },
+      {
+        "end": 63,
+        "key": "U20",
+        "start": 58,
+        "text": "Sofia"
+      },
+      {
+        "end": 94,
+        "key": "U19",
+        "start": 89,
+        "text": "Oscar"
+      }
+    ],
+    "record_id": "J034"
+  },
+  {
+    "author_key": "U16",
+    "bindings": [
+      {
+        "end": 33,
+        "key": "page:trace-review",
+        "start": 2,
+        "text": "Restricted staging trace review"
+      },
+      {
+        "end": 315,
+        "key": "U15",
+        "start": 310,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "N013"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U19",
+        "start": 8,
+        "text": "Oscar"
+      },
+      {
+        "end": 52,
+        "key": "U23",
+        "start": 47,
+        "text": "Grace"
+      },
+      {
+        "end": 58,
+        "key": "U20",
+        "start": 53,
+        "text": "Sofia"
+      },
+      {
+        "end": 114,
+        "key": "U12",
+        "start": 110,
+        "text": "Sara"
+      },
+      {
+        "end": 232,
+        "key": "U02",
+        "start": 227,
+        "text": "Jonah"
+      },
+      {
+        "end": 340,
+        "key": "U04",
+        "start": 335,
+        "text": "Farah"
+      },
+      {
+        "end": 363,
+        "key": "loom",
+        "start": 359,
+        "text": "Loom"
+      },
+      {
+        "end": 433,
+        "key": "U10",
+        "start": 429,
+        "text": "Ilya"
+      },
+      {
+        "end": 440,
+        "key": "cedar",
+        "start": 435,
+        "text": "Cedar"
+      }
+    ],
+    "record_id": "T036"
+  },
+  {
+    "author_key": "U12",
+    "bindings": [],
+    "record_id": "S083"
+  },
+  {
+    "author_key": "U09",
+    "bindings": [
+      {
+        "end": 98,
+        "key": "U23",
+        "start": 93,
+        "text": "Grace"
+      },
+      {
+        "end": 142,
+        "key": "tidal",
+        "start": 137,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "J035"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [],
+    "record_id": "S119"
+  },
+  {
+    "author_key": "U04",
+    "bindings": [
+      {
+        "end": 3,
+        "key": "U11",
+        "start": 0,
+        "text": "Ben"
+      },
+      {
+        "end": 110,
+        "key": "juniper",
+        "start": 103,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "S084"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U23",
+        "start": 8,
+        "text": "Grace"
+      },
+      {
+        "end": 106,
+        "key": "U24",
+        "start": 100,
+        "text": "Victor"
+      },
+      {
+        "end": 195,
+        "key": "U22",
+        "start": 192,
+        "text": "Bea"
+      },
+      {
+        "end": 286,
+        "key": "U06",
+        "start": 282,
+        "text": "Evan"
+      },
+      {
+        "end": 373,
+        "key": "U07",
+        "start": 369,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "T037"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 79,
+        "key": "morgan-bell",
+        "start": 73,
+        "text": "Morgan"
+      },
+      {
+        "end": 136,
+        "key": "U24",
+        "start": 130,
+        "text": "Victor"
+      }
+    ],
+    "record_id": "S085"
+  },
+  {
+    "author_key": "U10",
+    "bindings": [
+      {
+        "end": 23,
+        "key": "page:cedar-draft",
+        "start": 2,
+        "text": "Cedar draft checklist"
+      },
+      {
+        "end": 157,
+        "key": "tidal",
+        "start": 152,
+        "text": "Tidal"
+      },
+      {
+        "end": 186,
+        "key": "harbor",
+        "start": 180,
+        "text": "Harbor"
+      },
+      {
+        "end": 225,
+        "key": "U04",
+        "start": 220,
+        "text": "Farah"
+      },
+      {
+        "end": 265,
+        "key": "U11",
+        "start": 262,
+        "text": "Ben"
+      },
+      {
+        "end": 341,
+        "key": "loom",
+        "start": 337,
+        "text": "Loom"
+      }
+    ],
+    "record_id": "N014"
+  },
+  {
+    "author_key": "U10",
+    "bindings": [
+      {
+        "end": 30,
+        "key": "U04",
+        "start": 25,
+        "text": "Farah"
+      },
+      {
+        "end": 97,
+        "key": "tidal",
+        "start": 92,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "S086"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 11,
+        "key": "U22",
+        "start": 8,
+        "text": "Bea"
+      },
+      {
+        "end": 74,
+        "key": "U07",
+        "start": 70,
+        "text": "Luis"
+      },
+      {
+        "end": 181,
+        "key": "U03",
+        "start": 177,
+        "text": "Mina"
+      },
+      {
+        "end": 262,
+        "key": "U23",
+        "start": 257,
+        "text": "Grace"
+      },
+      {
+        "end": 298,
+        "key": "morgan-bell",
+        "start": 292,
+        "text": "Morgan"
+      },
+      {
+        "end": 365,
+        "key": "U25",
+        "start": 358,
+        "text": "Camille"
+      }
+    ],
+    "record_id": "T038"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 123,
+        "key": "U22",
+        "start": 120,
+        "text": "Bea"
+      }
+    ],
+    "record_id": "S087"
+  },
+  {
+    "author_key": "U22",
+    "bindings": [
+      {
+        "end": 49,
+        "key": "U22",
+        "start": 38,
+        "text": "Bea Collins"
+      }
+    ],
+    "record_id": "J036"
+  },
+  {
+    "author_key": "U24",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "tidal",
+        "start": 0,
+        "text": "Tidal"
+      },
+      {
+        "end": 72,
+        "key": "U23",
+        "start": 67,
+        "text": "Grace"
+      },
+      {
+        "end": 94,
+        "key": "U09",
+        "start": 83,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 102,
+        "key": "U22",
+        "start": 99,
+        "text": "Bea"
+      },
+      {
+        "end": 180,
+        "key": "cedar",
+        "start": 175,
+        "text": "Cedar"
+      }
+    ],
+    "record_id": "S120"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [
+      {
+        "end": 58,
+        "key": "harbor",
+        "start": 52,
+        "text": "Harbor"
+      },
+      {
+        "end": 98,
+        "key": "U03",
+        "start": 94,
+        "text": "Mina"
+      }
+    ],
+    "record_id": "S088"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 17,
+        "key": "U08",
+        "start": 8,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 80,
+        "key": "U07",
+        "start": 76,
+        "text": "Luis"
+      },
+      {
+        "end": 114,
+        "key": "U07",
+        "start": 110,
+        "text": "Luis"
+      },
+      {
+        "end": 183,
+        "key": "U05",
+        "start": 178,
+        "text": "Priya"
+      },
+      {
+        "end": 199,
+        "key": "U06",
+        "start": 195,
+        "text": "Evan"
+      },
+      {
+        "end": 239,
+        "key": "anchor",
+        "start": 233,
+        "text": "Anchor"
+      },
+      {
+        "end": 273,
+        "key": "U23",
+        "start": 268,
+        "text": "Grace"
+      },
+      {
+        "end": 347,
+        "key": "U21",
+        "start": 343,
+        "text": "Noah"
+      }
+    ],
+    "record_id": "T039"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 18,
+        "key": "U07",
+        "start": 14,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "S089"
+  },
+  {
+    "author_key": "U05",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U06",
+        "start": 9,
+        "text": "Evan"
+      },
+      {
+        "end": 77,
+        "key": "anchor",
+        "start": 71,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "S090"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 126,
+        "key": "U07",
+        "start": 122,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "S134"
+  },
+  {
+    "author_key": "U06",
+    "bindings": [
+      {
+        "end": 147,
+        "key": "U03",
+        "start": 143,
+        "text": "Mina"
+      }
+    ],
+    "record_id": "S121"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 12,
+        "key": "U07",
+        "start": 8,
+        "text": "Luis"
+      },
+      {
+        "end": 56,
+        "key": "harbor",
+        "start": 50,
+        "text": "Harbor"
+      },
+      {
+        "end": 88,
+        "key": "U08",
+        "start": 79,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 181,
+        "key": "U23",
+        "start": 176,
+        "text": "Grace"
+      },
+      {
+        "end": 189,
+        "key": "morgan-bell",
+        "start": 183,
+        "text": "Morgan"
+      },
+      {
+        "end": 281,
+        "key": "U16",
+        "start": 278,
+        "text": "Zoe"
+      },
+      {
+        "end": 364,
+        "key": "U24",
+        "start": 358,
+        "text": "Victor"
+      }
+    ],
+    "record_id": "T040"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 24,
+        "key": "morgan-bell",
+        "start": 18,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S091"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [
+      {
+        "end": 35,
+        "key": "morgan-bell",
+        "start": 29,
+        "text": "Morgan"
+      },
+      {
+        "end": 151,
+        "key": "U08",
+        "start": 142,
+        "text": "Alex Chen"
+      }
+    ],
+    "record_id": "J037"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 33,
+        "key": "page:juniper-review-0825",
+        "start": 2,
+        "text": "Juniper review \u2014 selected notes"
+      },
+      {
+        "end": 56,
+        "key": "morgan-bell",
+        "start": 45,
+        "text": "Morgan Bell"
+      },
+      {
+        "end": 65,
+        "key": "rhea",
+        "start": 61,
+        "text": "Rhea"
+      },
+      {
+        "end": 78,
+        "key": "juniper",
+        "start": 71,
+        "text": "Juniper"
+      },
+      {
+        "end": 96,
+        "key": "U23",
+        "start": 91,
+        "text": "Grace"
+      },
+      {
+        "end": 102,
+        "key": "U21",
+        "start": 98,
+        "text": "Noah"
+      },
+      {
+        "end": 108,
+        "key": "U07",
+        "start": 104,
+        "text": "Luis"
+      },
+      {
+        "end": 122,
+        "key": "U08",
+        "start": 113,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 132,
+        "key": "rook",
+        "start": 128,
+        "text": "Rook"
+      },
+      {
+        "end": 140,
+        "key": "morgan-bell",
+        "start": 134,
+        "text": "Morgan"
+      },
+      {
+        "end": 259,
+        "key": "rhea",
+        "start": 255,
+        "text": "Rhea"
+      },
+      {
+        "end": 340,
+        "key": "U21",
+        "start": 336,
+        "text": "Noah"
+      },
+      {
+        "end": 475,
+        "key": "rhea",
+        "start": 471,
+        "text": "Rhea"
+      },
+      {
+        "end": 594,
+        "key": "morgan-bell",
+        "start": 588,
+        "text": "Morgan"
+      },
+      {
+        "end": 640,
+        "key": "U23",
+        "start": 635,
+        "text": "Grace"
+      },
+      {
+        "end": 712,
+        "key": "U16",
+        "start": 709,
+        "text": "Zoe"
+      },
+      {
+        "end": 770,
+        "key": "U08",
+        "start": 761,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 802,
+        "key": "U07",
+        "start": 798,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "N020"
+  },
+  {
+    "author_key": "U07",
+    "bindings": [
+      {
+        "end": 164,
+        "key": "U08",
+        "start": 158,
+        "text": "@achen"
+      }
+    ],
+    "record_id": "S092"
+  },
+  {
+    "author_key": "U08",
+    "bindings": [
+      {
+        "end": 24,
+        "key": "harbor",
+        "start": 18,
+        "text": "Harbor"
+      },
+      {
+        "end": 63,
+        "key": "U07",
+        "start": 59,
+        "text": "Luis"
+      },
+      {
+        "end": 98,
+        "key": "U21",
+        "start": 94,
+        "text": "Noah"
+      },
+      {
+        "end": 104,
+        "key": "U23",
+        "start": 99,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S093"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 21,
+        "key": "U07",
+        "start": 10,
+        "text": "Luis Ortega"
+      },
+      {
+        "end": 33,
+        "key": "U08",
+        "start": 24,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 101,
+        "key": "U07",
+        "start": 97,
+        "text": "Luis"
+      }
+    ],
+    "record_id": "J038"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 17,
+        "key": "U08",
+        "start": 8,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 68,
+        "key": "harbor",
+        "start": 62,
+        "text": "Harbor"
+      },
+      {
+        "end": 112,
+        "key": "U07",
+        "start": 108,
+        "text": "Luis"
+      },
+      {
+        "end": 186,
+        "key": "U21",
+        "start": 182,
+        "text": "Noah"
+      },
+      {
+        "end": 217,
+        "key": "U23",
+        "start": 212,
+        "text": "Grace"
+      },
+      {
+        "end": 270,
+        "key": "U09",
+        "start": 259,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 277,
+        "key": "relay",
+        "start": 272,
+        "text": "Relay"
+      },
+      {
+        "end": 355,
+        "key": "U18",
+        "start": 351,
+        "text": "Hana"
+      }
+    ],
+    "record_id": "T041"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 8,
+        "key": "harbor",
+        "start": 2,
+        "text": "Harbor"
+      },
+      {
+        "end": 48,
+        "key": "U08",
+        "start": 39,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 73,
+        "key": "U07",
+        "start": 69,
+        "text": "Luis"
+      },
+      {
+        "end": 160,
+        "key": "U07",
+        "start": 156,
+        "text": "Luis"
+      },
+      {
+        "end": 194,
+        "key": "harbor",
+        "start": 188,
+        "text": "Harbor"
+      },
+      {
+        "end": 234,
+        "key": "U08",
+        "start": 225,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 240,
+        "key": "U07",
+        "start": 236,
+        "text": "Luis"
+      },
+      {
+        "end": 290,
+        "key": "U21",
+        "start": 286,
+        "text": "Noah"
+      },
+      {
+        "end": 322,
+        "key": "U23",
+        "start": 317,
+        "text": "Grace"
+      },
+      {
+        "end": 385,
+        "key": "U09",
+        "start": 374,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 393,
+        "key": "relay",
+        "start": 388,
+        "text": "Relay"
+      },
+      {
+        "end": 411,
+        "key": "U06",
+        "start": 407,
+        "text": "Evan"
+      },
+      {
+        "end": 420,
+        "key": "anchor",
+        "start": 414,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "N015"
+  },
+  {
+    "author_key": "U16",
+    "bindings": [
+      {
+        "end": 105,
+        "key": "U15",
+        "start": 100,
+        "text": "Tomas"
+      }
+    ],
+    "record_id": "S094"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U23",
+        "start": 8,
+        "text": "Grace"
+      },
+      {
+        "end": 20,
+        "key": "tidal",
+        "start": 15,
+        "text": "Tidal"
+      },
+      {
+        "end": 118,
+        "key": "U09",
+        "start": 107,
+        "text": "Alex Morgan"
+      },
+      {
+        "end": 196,
+        "key": "U10",
+        "start": 192,
+        "text": "Ilya"
+      },
+      {
+        "end": 203,
+        "key": "cedar",
+        "start": 198,
+        "text": "Cedar"
+      },
+      {
+        "end": 272,
+        "key": "U04",
+        "start": 267,
+        "text": "Farah"
+      },
+      {
+        "end": 345,
+        "key": "U01",
+        "start": 340,
+        "text": "Elena"
+      },
+      {
+        "end": 354,
+        "key": "juniper",
+        "start": 347,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "T042"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "tidal",
+        "start": 0,
+        "text": "Tidal"
+      }
+    ],
+    "record_id": "S095"
+  },
+  {
+    "author_key": "U24",
+    "bindings": [
+      {
+        "end": 46,
+        "key": "U23",
+        "start": 41,
+        "text": "Grace"
+      }
+    ],
+    "record_id": "S096"
+  },
+  {
+    "author_key": "U15",
+    "bindings": [
+      {
+        "end": 27,
+        "key": "U17",
+        "start": 24,
+        "text": "Leo"
+      },
+      {
+        "end": 119,
+        "key": "harbor",
+        "start": 113,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "S122"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U23",
+        "start": 8,
+        "text": "Grace"
+      },
+      {
+        "end": 28,
+        "key": "morgan-bell",
+        "start": 22,
+        "text": "Morgan"
+      },
+      {
+        "end": 94,
+        "key": "U21",
+        "start": 90,
+        "text": "Noah"
+      },
+      {
+        "end": 186,
+        "key": "U10",
+        "start": 182,
+        "text": "Ilya"
+      },
+      {
+        "end": 256,
+        "key": "U08",
+        "start": 247,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 337,
+        "key": "U25",
+        "start": 330,
+        "text": "Camille"
+      }
+    ],
+    "record_id": "T043"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 6,
+        "key": "morgan-bell",
+        "start": 0,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "S097"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 54,
+        "key": "U08",
+        "start": 45,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 63,
+        "key": "juniper",
+        "start": 56,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "J039"
+  },
+  {
+    "author_key": "U10",
+    "bindings": [
+      {
+        "end": 5,
+        "key": "cedar",
+        "start": 0,
+        "text": "Cedar"
+      }
+    ],
+    "record_id": "S098"
+  },
+  {
+    "author_key": "U10",
+    "bindings": [
+      {
+        "end": 50,
+        "key": "U10",
+        "start": 38,
+        "text": "Ilya Sokolov"
+      },
+      {
+        "end": 195,
+        "key": "cedar",
+        "start": 190,
+        "text": "Cedar"
+      },
+      {
+        "end": 228,
+        "key": "harbor",
+        "start": 222,
+        "text": "Harbor"
+      }
+    ],
+    "record_id": "J040"
+  },
+  {
+    "author_key": "U23",
+    "bindings": [
+      {
+        "end": 34,
+        "key": "page:pilot-outcome",
+        "start": 2,
+        "text": "Juniper pilot outcome, August 28"
+      },
+      {
+        "end": 46,
+        "key": "morgan-bell",
+        "start": 35,
+        "text": "Morgan Bell"
+      },
+      {
+        "end": 193,
+        "key": "rook",
+        "start": 189,
+        "text": "Rook"
+      },
+      {
+        "end": 337,
+        "key": "juniper",
+        "start": 330,
+        "text": "Juniper"
+      },
+      {
+        "end": 499,
+        "key": "morgan-bell",
+        "start": 493,
+        "text": "Morgan"
+      }
+    ],
+    "record_id": "N016"
+  },
+  {
+    "author_key": "U01",
+    "bindings": [
+      {
+        "end": 30,
+        "key": "juniper",
+        "start": 23,
+        "text": "Juniper"
+      }
+    ],
+    "record_id": "S099"
+  },
+  {
+    "author_key": "U03",
+    "bindings": [
+      {
+        "end": 13,
+        "key": "U23",
+        "start": 8,
+        "text": "Grace"
+      },
+      {
+        "end": 22,
+        "key": "juniper",
+        "start": 15,
+        "text": "Juniper"
+      },
+      {
+        "end": 109,
+        "key": "U21",
+        "start": 105,
+        "text": "Noah"
+      },
+      {
+        "end": 203,
+        "key": "U14",
+        "start": 200,
+        "text": "Mei"
+      },
+      {
+        "end": 280,
+        "key": "quarry",
+        "start": 274,
+        "text": "Quarry"
+      },
+      {
+        "end": 293,
+        "key": "U11",
+        "start": 290,
+        "text": "Ben"
+      },
+      {
+        "end": 299,
+        "key": "loom",
+        "start": 295,
+        "text": "Loom"
+      },
+      {
+        "end": 407,
+        "key": "U10",
+        "start": 403,
+        "text": "Ilya"
+      },
+      {
+        "end": 414,
+        "key": "cedar",
+        "start": 409,
+        "text": "Cedar"
+      },
+      {
+        "end": 465,
+        "key": "U08",
+        "start": 456,
+        "text": "Alex Chen"
+      },
+      {
+        "end": 473,
+        "key": "harbor",
+        "start": 467,
+        "text": "Harbor"
+      },
+      {
+        "end": 502,
+        "key": "U07",
+        "start": 498,
+        "text": "Luis"
+      },
+      {
+        "end": 516,
+        "key": "U06",
+        "start": 512,
+        "text": "Evan"
+      },
+      {
+        "end": 523,
+        "key": "anchor",
+        "start": 517,
+        "text": "Anchor"
+      }
+    ],
+    "record_id": "T044"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [],
+    "record_id": "S100"
+  },
+  {
+    "author_key": "U14",
+    "bindings": [
+      {
+        "end": 109,
+        "key": "quarry",
+        "start": 103,
+        "text": "Quarry"
+      },
+      {
+        "end": 153,
+        "key": "U06",
+        "start": 149,
+        "text": "Evan"
+      }
+    ],
+    "record_id": "S101"
+  },
+  {
+    "author_key": "U21",
+    "bindings": [
+      {
+        "end": 47,
+        "key": "page:september-scratchpad",
+        "start": 2,
+        "text": "September planning \u2014 proposals for discussion"
+      },
+      {
+        "end": 80,
+        "key": "juniper",
+        "start": 73,
+        "text": "Juniper"
+      },
+      {
+        "end": 138,
+        "key": "loom",
+        "start": 134,
+        "text": "Loom"
+      },
+      {
+        "end": 195,
+        "key": "quarry",
+        "start": 189,
+        "text": "Quarry"
+      },
+      {
+        "end": 238,
+        "key": "relay",
+        "start": 233,
+        "text": "Relay"
+      },
+      {
+        "end": 277,
+        "key": "tidal",
+        "start": 272,
+        "text": "Tidal"
+      },
+      {
+        "end": 408,
+        "key": "cedar",
+        "start": 403,
+        "text": "Cedar"
+      }
+    ],
+    "record_id": "N017"
+  },
+  {
+    "author_key": "U25",
+    "bindings": [],
+    "record_id": "S102"
+  }
+]

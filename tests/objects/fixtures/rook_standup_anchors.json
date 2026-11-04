@@ -1,0 +1,161 @@
+{
+  "source": "[09:31] Mina: Quick integration round. This recording is excerpts; don't use it as attendance.\n[09:32] Alex Chen: Harbor feed adapter compiles. Today is paused-state wiring. Need Mei's capture shape.\n[09:33] Mei: I'll send a sample, not the full customer capture yet. Time fields are not all UTC upstream.\n[09:34] Sara: Please retain the offset in the source timestamp. We can normalize without erasing it.\n[09:35] Noah: July 24 remains conditional. I'll put the actual gates in the pilot note.",
+  "mentions": [
+    {
+      "text": "Mina",
+      "quote": "[09:31] Mina: Quick integration round.",
+      "bad_model_offsets": [
+        8,
+        12
+      ],
+      "expected_offsets": [
+        8,
+        12
+      ]
+    },
+    {
+      "text": "This recording",
+      "quote": "This recording is excerpts; don't use it as attendance.",
+      "bad_model_offsets": [
+        39,
+        53
+      ],
+      "expected_offsets": [
+        39,
+        53
+      ]
+    },
+    {
+      "text": "it",
+      "quote": "This recording is excerpts; don't use it as attendance.",
+      "bad_model_offsets": [
+        77,
+        79
+      ],
+      "expected_offsets": [
+        77,
+        79
+      ]
+    },
+    {
+      "text": "Alex Chen",
+      "quote": "[09:32] Alex Chen: Harbor feed adapter compiles.",
+      "bad_model_offsets": [
+        100,
+        109
+      ],
+      "expected_offsets": [
+        103,
+        112
+      ]
+    },
+    {
+      "text": "Harbor",
+      "quote": "Harbor feed adapter compiles.",
+      "bad_model_offsets": [
+        111,
+        117
+      ],
+      "expected_offsets": [
+        114,
+        120
+      ]
+    },
+    {
+      "text": "Mei",
+      "quote": "Need Mei's capture shape.",
+      "bad_model_offsets": [
+        177,
+        180
+      ],
+      "expected_offsets": [
+        179,
+        182
+      ]
+    },
+    {
+      "text": "Mei",
+      "quote": "[09:33] Mei: I'll send a sample, not the full customer capture yet.",
+      "bad_model_offsets": [
+        202,
+        205
+      ],
+      "expected_offsets": [
+        208,
+        211
+      ]
+    },
+    {
+      "text": "I",
+      "quote": "Mei: I'll send a sample",
+      "bad_model_offsets": [
+        207,
+        208
+      ],
+      "expected_offsets": [
+        213,
+        214
+      ]
+    },
+    {
+      "text": "Sara",
+      "quote": "[09:34] Sara: Please retain the offset in the source timestamp.",
+      "bad_model_offsets": [
+        300,
+        304
+      ],
+      "expected_offsets": [
+        314,
+        318
+      ]
+    },
+    {
+      "text": "We",
+      "quote": "We can normalize without erasing it.",
+      "bad_model_offsets": [
+        367,
+        369
+      ],
+      "expected_offsets": [
+        370,
+        372
+      ]
+    },
+    {
+      "text": "Noah",
+      "quote": "[09:35] Noah: July 24 remains conditional.",
+      "bad_model_offsets": [
+        413,
+        417
+      ],
+      "expected_offsets": [
+        415,
+        419
+      ]
+    },
+    {
+      "text": "I",
+      "quote": "I'll put the actual gates in the pilot note.",
+      "bad_model_offsets": [
+        447,
+        448
+      ],
+      "expected_offsets": [
+        450,
+        451
+      ]
+    },
+    {
+      "text": "the pilot note",
+      "quote": "I'll put the actual gates in the pilot note.",
+      "bad_model_offsets": [
+        480,
+        494
+      ],
+      "expected_offsets": [
+        479,
+        493
+      ]
+    }
+  ]
+}

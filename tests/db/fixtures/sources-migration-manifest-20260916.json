@@ -1,0 +1,112 @@
+{
+  "components": [
+    {
+      "name": "evidence",
+      "migrations": [
+        "evidence/001_schema.sql",
+        "evidence/002_ledger.sql",
+        "evidence/003_search_indexes.sql",
+        "evidence/004_document_revisions.sql",
+        "evidence/005_document_entitlements.sql",
+        "evidence/006_document_indexes.sql",
+        "evidence/007_document_integrity.sql",
+        "evidence/008_ingestion_route_readiness.sql"
+      ]
+    },
+    {
+      "name": "objects",
+      "migrations": [
+        "objects/001_schema.sql",
+        "objects/002_identity.sql",
+        "objects/003_retrieval_cutoffs.sql",
+        "objects/004_merges.sql",
+        "objects/005_historical_cutoff_integrity.sql",
+        "objects/006_evidence_object_postings.sql"
+      ]
+    },
+    {
+      "name": "ingestion",
+      "migrations": [
+        "ingestion/001_custody_readiness.sql"
+      ]
+    },
+    {
+      "name": "connector_runtime",
+      "migrations": [
+        "connector_runtime/001_document_sync.sql"
+      ]
+    },
+    {
+      "name": "memory",
+      "migrations": [
+        "memory/001_schema.sql",
+        "memory/002_ledger.sql",
+        "memory/003_retrieval_cutoffs.sql",
+        "memory/004_search_indexes.sql",
+        "memory/005_historical_cutoff_integrity.sql"
+      ]
+    },
+    {
+      "name": "retrieval",
+      "migrations": [
+        "retrieval/001_embeddings.sql",
+        "retrieval/002_evidence_embeddings.sql",
+        "retrieval/003_state_discovery.sql"
+      ]
+    },
+    {
+      "name": "semantic_runs",
+      "migrations": [
+        "semantic_runs/001_schema.sql",
+        "semantic_runs/002_journal.sql",
+        "semantic_runs/003_run_leases.sql",
+        "semantic_runs/004_investigations.sql",
+        "semantic_runs/005_investigation_selectivity.sql",
+        "semantic_runs/006_object_local_state.sql",
+        "semantic_runs/007_investigation_settlement.sql",
+        "semantic_runs/008_object_state_formation_context.sql",
+        "semantic_runs/009_object_state_entries.sql",
+        "semantic_runs/010_synthesized_state_lineage.sql",
+        "semantic_runs/011_learning_invocations.sql",
+        "semantic_runs/012_learning_checkpoint.sql",
+        "semantic_runs/013_object_state_dimensions.sql",
+        "semantic_runs/014_state_semantic_compiler.sql",
+        "semantic_runs/015_object_state_entry_capacity.sql",
+        "semantic_runs/016_scientific_learning.sql",
+        "semantic_runs/017_scientific_learning_v4.sql",
+        "semantic_runs/018_scientific_learning_v5.sql",
+        "semantic_runs/019_scientific_learning_v6.sql",
+        "semantic_runs/020_scientific_learning_v7.sql",
+        "semantic_runs/021_scientific_learning_v8.sql",
+        "semantic_runs/022_scientific_learning_v9.sql",
+        "semantic_runs/023_scientific_learning_v10.sql",
+        "semantic_runs/024_scientific_learning_v11.sql",
+        "semantic_runs/025_investigation_question_capacity.sql",
+        "semantic_runs/026_scientific_learning_v12.sql",
+        "semantic_runs/027_scientific_learning_v13.sql",
+        "semantic_runs/028_scientific_learning_v14.sql",
+        "semantic_runs/029_investigation_state_access.sql",
+        "semantic_runs/030_scientific_learning_v15.sql",
+        "semantic_runs/031_learning_meaning_assessment.sql",
+        "semantic_runs/032_learning_reference_repair.sql",
+        "semantic_runs/033_state_evidence_capacity.sql",
+        "semantic_runs/034_background_learning.sql"
+      ]
+    },
+    {
+      "name": "workflow_assimilation",
+      "migrations": [
+        "workflow_assimilation/001_jobs.sql",
+        "workflow_assimilation/002_batches.sql",
+        "workflow_assimilation/003_reconciliation_fence_indexes.sql"
+      ]
+    },
+    {
+      "name": "workflow_reconciliation",
+      "migrations": [
+        "workflow_reconciliation/001_schema.sql",
+        "workflow_reconciliation/002_admissions.sql"
+      ]
+    }
+  ]
+}

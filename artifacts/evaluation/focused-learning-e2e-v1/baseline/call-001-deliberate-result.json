@@ -1,0 +1,61 @@
+{
+  "calls": [
+    {
+      "tool": "answer",
+      "segments": [
+        {
+          "text": "Harbor had an explicit temporary ownership transfer: Luis Ortega acted as engineering owner during Alex Chen\u2019s leave and through the August 25 review, while Noah Williams remained product owner. An explicit handback took effect August 26, returning engineering ownership to Alex Chen; Luis remained a runtime contributor. The available August records therefore leave no material uncertainty about Harbor\u2019s engineering or product ownership after the handback.",
+          "factual": true,
+          "citation_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_8dc2316fbba9064472593a5a"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_3b756fb7917f994cd44e5693"
+            }
+          ]
+        },
+        {
+          "text": "Quarry\u2019s August work does not support an equivalent project-ownership transfer. Mei Tan owned the bounded QRY-32 implementation, not Quarry\u2019s full cold-tier roadmap; Evan Brooks remained the reported design and delivery contact. What remains less definite is the complete division of responsibilities beyond that bounded task: the records establish Evan\u2019s design/delivery role and reject full-project ownership by Mei, but do not enumerate every Quarry responsibility.",
+          "factual": true,
+          "citation_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_18962d6b6dbc0b693d243c9d"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_3ba31ea756d8682d3d855f8b"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_3ad9a386d242307c21dd52ef"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_25b5cd0a6406bbc4c5ab10e2"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_d5fe8e6a0d10a9cc27fc9f61"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_149fed9fc0791f37294e3904"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_98d117748585d1d6cdfa9026"
+            }
+          ],
+          "state_entry_version_ids": [
+            "olstev_b0ba308f814fe7430e259ea08e2e75a1"
+          ]
+        }
+      ],
+      "coverage_statement": "Covers the August ownership changes and remaining ownership uncertainty for both Harbor and Quarry from the selected current State and visible Evidence."
+    }
+  ]
+}

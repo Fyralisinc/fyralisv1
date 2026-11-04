@@ -25,12 +25,6 @@ import psycopg
 from psycopg import Connection, sql
 from pydantic import Field, model_validator
 
-from fyralis.app.companyyear_bundle import (
-    dump_postgres_database,
-    file_digest,
-    write_atomic_json,
-    write_immutable_json,
-)
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -87,6 +81,12 @@ from fyralis.semantic_loop.object_states import (
     make_object_local_state_entry_mutation,
     object_local_state_entry_id,
     object_local_state_entry_version_id,
+)
+from fyralis_evaluation.companyyear_bundle import (
+    dump_postgres_database,
+    file_digest,
+    write_atomic_json,
+    write_immutable_json,
 )
 from scripts.migrate import apply_migrations
 

@@ -1,0 +1,15 @@
+{
+  "boundary": "Two synthetic captures; correction is imported only after initial advisory replay.",
+  "database": "fyralis_capability_f0096d9226c6",
+  "head": "b0f8a4520369604ab02393e547351a962a83788e",
+  "live": false,
+  "max_invocations": 24,
+  "preserved": true,
+  "reported_input_token_threshold": 200000,
+  "script_sha256": "3df45af08858aff61e6bccd5c325a5b8743ee2c6bfeeaf8fca7c223bdd4d6fab",
+  "timeout_seconds": 90,
+  "transport_config": [
+    "model_provider=\"fyralis_qualification\"",
+    "model_providers.fyralis_qualification={name=\"OpenAI\", wire_api=\"responses\", requires_openai_auth=true, supports_websockets=false, request_max_retries=0, stream_max_retries=0}"
+  ]
+}

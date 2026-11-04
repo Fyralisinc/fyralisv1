@@ -1,0 +1,135 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "c126b7d5983fc2bb40665acf742d2b12780fa9dd47a28def71332219afca686d",
+    "corpus_digest": "95656a23e93e8fd871d02bec0bb6eb718ae69a917247536c3e937f0fe35e3515",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 21,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 37
+    },
+    "database_identity": "8e570f7061baf24cf87abf6b60412acef158d56aa78d69fd8e5ce421b514d6e5",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 208,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "95656a23e93e8fd871d02bec0bb6eb718ae69a917247536c3e937f0fe35e3515",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-21T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-21T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-21T23:59:59Z",
+      "principal_compartments": [],
+      "question": "Does closing ANC-51 add another successful restart experiment?",
+      "question_id": "Q033",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 207 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "Does closing ANC-51 add another successful restart experiment?",
+      "question_run_id": "live-0dbec93b9e9c-Q033",
+      "rendered_text": "No. Closing ANC-51 was a documentation closeout that corrected the sequence description to match the accepted reset order; it did not add a new acceptance run or change the existing ANC-46 30-run result. [Evidence ev_0449f9a5486271a341fe360eb3c0817d] [Evidence ev_46fcf2cdc5b52fba18663de5050a50a3]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 207 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Hana Park",
+        "Victor Allen",
+        "Sara Kim",
+        "Bea Collins",
+        "Priya Nair",
+        "Harbor",
+        "Loom",
+        "Evan Brooks",
+        "Mina Patel",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Grace Liu",
+        "Anchor"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_0449f9a5486271a341fe360eb3c0817d",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_3da01958a374dd1f85acd2d3"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_46fcf2cdc5b52fba18663de5050a50a3",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_625be0740ac40d008381b921"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "No. Closing ANC-51 was a documentation closeout that corrected the sequence description to match the accepted reset order; it did not add a new acceptance run or change the existing ANC-46 30-run result."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "c428ecac3523b17d085efd2396339ed2d372774c3c0012a862c7799428519702",
+        "binding_cutoff_sequence": 862,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 207,
+        "frozen_at": "2026-08-22T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 962,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q033",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

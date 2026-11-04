@@ -1,13 +1,13 @@
 import pytest
 
-from fyralis.evaluation.baselines import (
+from fyralis.foundation import AccessLabel, PrincipalContext, PrincipalId, TenantId
+from fyralis_evaluation.baselines import (
     BaselineCase,
     BaselineItem,
     PropositionMemoryAnswerBaseline,
     RawEvidenceRagBaseline,
     RollingObjectSummaryBaseline,
 )
-from fyralis.foundation import AccessLabel, PrincipalContext, PrincipalId, TenantId
 
 
 class RecordingAnswerModel:

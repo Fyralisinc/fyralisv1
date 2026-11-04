@@ -1,0 +1,185 @@
+{
+  "answer": {
+    "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+    "goal_history_complete": true,
+    "goal_history_version_ids": [
+      "goalv_5a90da1c8b321aeb9c87b0fcbefc5cb5"
+    ],
+    "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+    "goal_outcome": {
+      "concurrent_changes": "Preserve the recorded constraints and uncertainty.",
+      "disposition": "settle",
+      "disposition_reason": "The source establishes the limits of this evaluation.",
+      "execution_basis": [
+        {
+          "kind": "evidence",
+          "token": "h_b4bef4431bbd6f31ba23bc3e"
+        }
+      ],
+      "execution_outcome": "completed",
+      "execution_summary": "Reported execution outcome.",
+      "immediate_effect": {
+        "basis_evidence": [
+          {
+            "kind": "evidence",
+            "token": "h_b4bef4431bbd6f31ba23bc3e"
+          }
+        ],
+        "status": "supported",
+        "summary": "The source reports the measured immediate outcome."
+      },
+      "observation_sufficiency": "The record describes coverage.",
+      "parent_effect": {
+        "basis_evidence": [
+          {
+            "kind": "evidence",
+            "token": "h_b4bef4431bbd6f31ba23bc3e"
+          }
+        ],
+        "status": "not_supported",
+        "summary": "Conversion stayed at 18 percent."
+      }
+    },
+    "goal_publication_sequence": 1,
+    "goal_version_id": "goalv_5a90da1c8b321aeb9c87b0fcbefc5cb5",
+    "question": "Evaluate the frozen expectation as of 2026-08-30T12:00:00+00:00. Search original outcome observations and separate execution, immediate effect and parent benefit.",
+    "question_run_id": "goal-outcome:d134298e4ad4af666d08d47310aa46f0",
+    "rendered_text": "Execution (completed): Reported execution outcome. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nImmediate effect (supported): The source reports the measured immediate outcome. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nParent effect (not_supported): Conversion stayed at 18 percent. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nObservation limits: The record describes coverage. Preserve the recorded constraints and uncertainty. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nReview: settle. The source establishes the limits of this evaluation. [Evidence ev_82df1b39ab0abe53459d49b224769492]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+    "replayed": false,
+    "resolved_object_names": [],
+    "searches": 1,
+    "segments": [
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b4bef4431bbd6f31ba23bc3e"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Execution (completed): Reported execution outcome."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b4bef4431bbd6f31ba23bc3e"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Immediate effect (supported): The source reports the measured immediate outcome."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b4bef4431bbd6f31ba23bc3e"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Parent effect (not_supported): Conversion stayed at 18 percent."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b4bef4431bbd6f31ba23bc3e"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Observation limits: The record describes coverage. Preserve the recorded constraints and uncertainty."
+      },
+      {
+        "citations": [
+          {
+            "document_key": null,
+            "document_revision_key": null,
+            "document_title": null,
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b4bef4431bbd6f31ba23bc3e"
+            },
+            "heading_path": [],
+            "section_key": null,
+            "section_kind": null,
+            "section_ordinal": null,
+            "source_locator": "synthetic://rook/decisions/atlas-launch"
+          }
+        ],
+        "factual": true,
+        "text": "Review: settle. The source establishes the limits of this evaluation."
+      }
+    ],
+    "semantic_calls": 2,
+    "snapshot": {
+      "access_policy_version": 1,
+      "access_scope_digest": "75751313f829b84140045de0b3ab721b5475828c0b1e39e88ee3a7cde4dd2997",
+      "binding_cutoff_sequence": 3,
+      "candidate_backend": null,
+      "candidate_backend_omission": null,
+      "compiler_version": "deterministic-query-v3",
+      "document_catalog_version": 0,
+      "document_entitlement_version": 0,
+      "evidence_cutoff_sequence": 2,
+      "frozen_at": "2026-08-30T17:45:00+05:45",
+      "fusion_version": "integer-rrf-v4",
+      "object_cutoff_version": 4,
+      "program_version": "retrieval-algebra-v3",
+      "scope_id": "goal-outcome:d134298e4ad4af666d08d47310aa46f0",
+      "semantic_cutoff_version": 0
+    },
+    "tenant_id": "goal-source-pilot"
+  },
+  "assessment_id": "goal-outcome:d134298e4ad4af666d08d47310aa46f0",
+  "expectation_id": "goal-expectation:9f1a4b8818095a14febd7ecb154daee8",
+  "failure_code": null,
+  "followup": "completed",
+  "freshness": "current",
+  "replayed": false,
+  "status": "completed"
+}

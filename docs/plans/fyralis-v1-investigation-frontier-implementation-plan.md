@@ -184,8 +184,8 @@ class InvestigationStore(Protocol):
     activate(...)
     apply_effects(...)
 
-class PostgresInvestigationStore:
-    ...
+
+class PostgresInvestigationStore: ...
 ```
 
 Avoid repositories, managers, services, registries, schedulers, or separate domain packages.

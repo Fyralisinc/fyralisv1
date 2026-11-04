@@ -1,0 +1,84 @@
+{
+  "seeds": [
+    {
+      "ordinal": 1,
+      "hypothesis": "Across Harbor’s Juniper Fleet shadow-pilot review and Tidal Instruments’ Relay work, did customer acceptance attach to an explicitly bounded deliverable while separate unresolved limitations remained open, rather than implying acceptance of the broader product or adjacent fixes?",
+      "why_useful": "Juniper Fleet accepted Harbor’s fixed-scheduling shadow scope only after the JF-9 exception and unresolved backup-deletion question were expressly acknowledged; the acceptance did not establish purchase, general availability, or multi-region authorization. Tidal Instruments separately confirmed Relay pagination while REL-24 compatibility remained open and unconfirmed. Comparing the decision records could establish whether these two customer relationships used a reusable boundary between accepting one deliverable and accepting adjacent capabilities. Confirmation would require acceptance language that identifies the accepted artifact and preserves the separate open issue; evidence that either acceptance was treated internally or externally as approval of the broader product would weaken it.",
+      "focus_object_ids": [
+        "obj_387fe071c3fdacfc8c94d100ef202646",
+        "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+      ],
+      "source_entry_version_ids": [
+        "olstev_6c0bb0706c44270c767ddafade2fc766",
+        "olstev_aaf802722a410aed0138d1467e45d43a",
+        "olstev_d323f661d572c1bc39af1d3eff665888",
+        "olstev_e26f6d25411deab6e45708996820519a",
+        "olstev_eee63ea109cb6d950aa644f81c1f6784"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    },
+    {
+      "ordinal": 2,
+      "hypothesis": "Between Quarry’s QRY-32 acceptance run and QRY-38 quota trial, did normalized execution-resource constraints distinguish the completed release from the blocked trial even though both had identified inputs, scope, and receiving review?",
+      "why_useful": "QRY-32 passed its first requested run with capture and tier pinned and an agreed receiver, then shipped. QRY-38 also had a complete manifest and agreed receiver, but exhausted its quota and remained blocked because the retry cap had not yet been translated into billing’s units for approval. Comparing the two bounded Quarry cases could establish whether artifact and reviewer readiness were sufficient for a reviewable run but not for completion when the governing resource budget was unresolved. A QRY-38 retry succeeding after unit-aligned approval would support this relationship; another failure under the approved cap, or evidence that QRY-32 lacked a comparable resource constraint, would narrow it.",
+      "focus_object_ids": [
+        "obj_4276928746a977687908820540cadb3b",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_d612828aac70aa0b02de523bb5527955",
+        "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+        "obj_f343a632dd669456ef00430f7aa0a9b7"
+      ],
+      "source_entry_version_ids": [
+        "olstev_70a76774f29313c15b60250ba6669818",
+        "olstev_cd2869c3cf953dd829b3dcb8e8f28b86"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    },
+    {
+      "ordinal": 3,
+      "hypothesis": "Across the temporary Harbor ownership coverage and the completed Anchor diagnosis loan, did responsibility revert only through an explicit boundary event while the temporary contributor retained a narrower continuing role?",
+      "why_useful": "Alex Chen’s return did not automatically end Luis Ortega’s acting Harbor ownership; the transfer occurred only after explicit handback acceptance, and Luis remained a runtime contributor. Priya Nair’s time-bounded Anchor diagnosis assignment ended through an explicit closeout while she retained design-review availability without taking Anchor release ownership. Comparing these two temporary assignments could establish a bounded internal pattern for separating the end of temporary accountability from continued technical participation. Explicit closeout records and post-closeout task ownership would confirm it; automatic reversion, unresolved ownership, or continued delivery accountability by the temporary assignee would weaken it.",
+      "focus_object_ids": [
+        "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "obj_f92036e385854c192e8b52a2b4ea354e"
+      ],
+      "source_entry_version_ids": [
+        "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+        "olstev_555335df406fa0c33b1c60599f5c5b5c",
+        "olstev_a76a70974287a0c542d2b77d43b4160f"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    },
+    {
+      "ordinal": 4,
+      "hypothesis": "Between Cedar’s reviewed workshop draft and its August 28 submission, were the adversarial-key, drift, and synopsis-update-cost uncertainties retained as claim limitations without expanding Cedar into Harbor production or Loom delivery evidence?",
+      "why_useful": "The reviewed Cedar draft covered three synthetic distributions and one scrubbed Tidal Instruments sample, explicitly left three technical questions open, and did not measure Harbor recovery or adaptive scheduling. The later state records submission but not whether the submitted artifact preserved those exact evidence boundaries. Comparing the reviewed and submitted versions could establish how Cedar’s claims changed at the consequential submission milestone. Retention of the named gaps and project boundaries would confirm the hypothesis; omitted limitations, broader production claims, or new evidence resolving a gap would weaken or revise it.",
+      "focus_object_ids": [
+        "obj_875948178011f4b6959fea5a94a7cf2b",
+        "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "obj_bd7a92111983a2dd8a6bf1ba8ab7c0b1",
+        "obj_f0a86944693e1f5f62bbf474f80210bd",
+        "obj_f6beb27166feb810fdde045292826e5d"
+      ],
+      "source_entry_version_ids": [
+        "olstev_02ee7154c3ec9de41a28643419ce8f26",
+        "olstev_958cd641c135b849f2aeb6a9818fa983",
+        "olstev_bf7a3ea00657618605fa9b2d926a5404"
+      ],
+      "target_entry_version_id": null,
+      "resume_investigation_id": null
+    }
+  ]
+}

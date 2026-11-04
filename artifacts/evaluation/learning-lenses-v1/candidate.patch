@@ -1,0 +1,29 @@
+--- a/src/fyralis/semantic_loop/scientific_learning.py
++++ b/src/fyralis/semantic_loop/scientific_learning.py
+@@ -87,8 +87,8 @@
+ NonEmpty = Annotated[str, Field(min_length=1)]
+ ConnectionFactory = Callable[[], Connection[Any]]
+ SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v18"] = "scientific-learning-v18"
+-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v22"] = (
+-    "scientific-learning-prompt-v22"
++SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v23"] = (
++    "scientific-learning-prompt-v23"
+ )
+ _MAX_FRONTIER_CARRYOVER = 16
+ 
+@@ -3399,6 +3399,15 @@
+ answer automatically warrants a learned belief. For a resolved inquiry choose learned_belief
+ or no_candidate; a distinct further uncertainty requires its own new discovery question.
+ Then use remaining capacity for novel hypotheses with a null target and null resume identity.
++Use whichever investigative lenses fit the observations: people and expertise; dependencies and
++bottlenecks; coordination and handoffs; project evolution; decisions and tradeoffs; commitments
++and outcomes; recurring problems and effective practices; risks and unresolved questions;
++cross-project connections; conflicting understanding. These are optional directions of attention,
++not a checklist. Other consequential connections are welcome. Do not generate one question per
++lens or force a finding. Prefer questions whose answers explain a connection that no individual
++State entry already expresses. In why_useful, identify the concrete observations being connected
++and the uncertainty or decision the answer could clarify. Consider quieter work when relevant
++observations are present; visibility alone establishes neither expertise nor a bottleneck.
+ Do not propose a copied operational status or source-stated rule as new Learning. Seek a material
+ comparison or relationship that adds understanding, and preserve all source qualifications,
+ including whether a notification was public rather than whether it occurred.

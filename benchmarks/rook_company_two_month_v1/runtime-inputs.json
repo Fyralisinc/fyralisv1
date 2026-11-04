@@ -1,0 +1,21 @@
+{
+  "schema": "source-allowlist-v1",
+  "inputs": [
+    {
+      "path": "sources/jira.jsonl",
+      "sha256": "c40f57d7935fc1e297d3e2805405dfee17f027c61798ee787f4bdb700adc6199"
+    },
+    {
+      "path": "sources/notion.jsonl",
+      "sha256": "6488d3977d597e9b97502a847570c51b7ec7a5de4efc8450c6a7e0f535a256e4"
+    },
+    {
+      "path": "sources/slack.jsonl",
+      "sha256": "3df367cb2dc8a2490a8b4f5c3d2e037164dbbae01996cc61d5cd85ec0fbdf151"
+    },
+    {
+      "path": "sources/standup.jsonl",
+      "sha256": "7467cf379e73c52ce6e70f0ffb853642deb56672680d757c1b9e5b7a9851b2cc"
+    }
+  ]
+}

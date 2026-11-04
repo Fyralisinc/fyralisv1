@@ -6,11 +6,11 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from psycopg import Connection
 
-from fyralis.evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import AccessLabel, FrozenClock, PropositionId, TenantId
 from fyralis.memory import MemoryEditBatch, MemoryLedger, Remember, Replace, Retire, Support
 from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis_evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
 from tests.memory.conftest import commit_evidence, principal, register_object, run_context
 
 

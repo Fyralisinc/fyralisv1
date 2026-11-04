@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.world_model_benchmark import (
+from fyralis_evaluation.world_model_benchmark import (
     BenchmarkSubmission,
     WorldModelBenchmark,
     gold_submission,

@@ -1,22 +1,22 @@
 from pathlib import Path
 
-from fyralis.evaluation.lifecycle_policy import (
+from fyralis_evaluation.lifecycle_policy import (
     LIFECYCLE_POLICIES,
     LifecycleArchetype,
     lifecycle_policy,
 )
-from fyralis.evaluation.obligations import (
+from fyralis_evaluation.obligations import (
     MeaningRequirement,
     SemanticObligations,
     evaluate_semantic_obligations,
 )
-from fyralis.evaluation.scenarios import ExpectedEffect
-from fyralis.evaluation.signal_policy import (
+from fyralis_evaluation.scenarios import ExpectedEffect
+from fyralis_evaluation.signal_policy import (
     MeaningPattern,
     SignalLocalityPolicy,
     evaluate_signal_policy,
 )
-from fyralis.evaluation.topology import (
+from fyralis_evaluation.topology import (
     FactHomePolicy,
     ReadabilityPattern,
     SemanticTopicPolicy,

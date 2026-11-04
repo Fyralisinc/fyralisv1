@@ -32,7 +32,7 @@ from fyralis.retrieval import (
     RetrievalSnapshot,
 )
 from fyralis.semantic_loop import (
-    AnswerOutcome,
+    AnswerCall,
     AnswerSegment,
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
@@ -40,7 +40,6 @@ from fyralis.semantic_loop import (
     RunMode,
     SearchCall,
     SemanticExecutionConfig,
-    SemanticFinalization,
     SemanticLoop,
     SemanticRunRequest,
     SemanticTurnRequest,
@@ -58,12 +57,10 @@ from tests.retrieval.conftest import (
     principal,
     register_object,
 )
-from tests.retrieval.test_document_retrieval import (
-    _entitlement as document_entitlement,
-)
-from tests.retrieval.test_document_retrieval import _ledger as document_ledger
-from tests.retrieval.test_document_retrieval import _occurrence as document_occurrence
-from tests.retrieval.test_document_retrieval import _principal as document_principal
+from tests.support.retrieval_document_retrieval import _entitlement as document_entitlement
+from tests.support.retrieval_document_retrieval import _ledger as document_ledger
+from tests.support.retrieval_document_retrieval import _occurrence as document_occurrence
+from tests.support.retrieval_document_retrieval import _principal as document_principal
 
 
 class StaticCoverage:
@@ -110,8 +107,8 @@ class ContextAnswerProvider:
             item for item in request.context.visible_evidence if "Atlas is approved" in item.content
         )
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                answer=AnswerOutcome(
+            calls=(
+                AnswerCall(
                     segments=(
                         AnswerSegment(
                             text=f"Atlas is approved. ⟦{evidence.handle.token}⟧",
@@ -120,7 +117,7 @@ class ContextAnswerProvider:
                         ),
                     ),
                     coverage_statement="MODEL AUTHORED COVERAGE MUST NOT BE RELEASED",
-                )
+                ),
             )
         )
 
@@ -129,8 +126,8 @@ class FirstEvidenceAnswerProvider:
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
         evidence = request.context.visible_evidence[0]
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                answer=AnswerOutcome(
+            calls=(
+                AnswerCall(
                     segments=(
                         AnswerSegment(
                             text="The Quasar budget is forty two million dollars.",
@@ -139,7 +136,7 @@ class FirstEvidenceAnswerProvider:
                         ),
                     ),
                     coverage_statement="ignored",
-                )
+                ),
             )
         )
 
@@ -153,8 +150,8 @@ class EmptyContextAnswerProvider:
         assert request.context.visible_evidence == ()
         assert not request.context.unsettled_reconciliation_coverage.complete
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                answer=AnswerOutcome(
+            calls=(
+                AnswerCall(
                     segments=(
                         AnswerSegment(
                             text="The issued context does not support a complete answer.",
@@ -162,7 +159,7 @@ class EmptyContextAnswerProvider:
                         ),
                     ),
                     coverage_statement="ignored",
-                )
+                ),
             )
         )
 
@@ -185,16 +182,18 @@ class SearchCoverageAnswerProvider:
                 for omission in request.context.retrieval_coverage.omissions
             )
             return SemanticTurnResponse(
-                search=SearchCall(
-                    questions=("What Atlas status records were recorded before 2026-08-13?",)
+                calls=(
+                    SearchCall(
+                        questions=("What Atlas status records were recorded before 2026-08-13?",)
+                    ),
                 )
             )
         search = request.search_results[0]
         assert search.truncated
         assert search.information_needs[0].unavailable_pathways == ("vector",)
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                answer=AnswerOutcome(
+            calls=(
+                AnswerCall(
                     segments=(
                         AnswerSegment(
                             text="The bounded Search cannot support a complete answer.",
@@ -202,7 +201,7 @@ class SearchCoverageAnswerProvider:
                         ),
                     ),
                     coverage_statement="model coverage must not be released",
-                )
+                ),
             )
         )
 
@@ -216,7 +215,7 @@ class SearchDocumentAnswerProvider:
         if len(self.requests) == 1:
             assert request.context.visible_evidence == ()
             return SemanticTurnResponse(
-                search=SearchCall(questions=("What is the Quasar operating budget?",))
+                calls=(SearchCall(questions=("What is the Quasar operating budget?",)),)
             )
         evidence = next(
             item
@@ -224,8 +223,8 @@ class SearchDocumentAnswerProvider:
             if "forty two million" in item.content
         )
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                answer=AnswerOutcome(
+            calls=(
+                AnswerCall(
                     segments=(
                         AnswerSegment(
                             text="The Quasar operating budget is forty two million dollars.",
@@ -234,7 +233,7 @@ class SearchDocumentAnswerProvider:
                         ),
                     ),
                     coverage_statement="ignored",
-                )
+                ),
             )
         )
 
@@ -703,7 +702,7 @@ def test_state_support_citation_is_rechecked_after_final_snapshot_validation(
         entry_id="quasar-historical-budget",
         entry_version=1,
         entry_version_id="quasar-historical-budget-v1",
-        statement="Quasar's current operating budget is forty two million dollars.",
+        statement=("Quasar's current operating budget is forty two million dollars."),
         basis_evidence_ids=(support.evidence_id,),
         grounded_object_ids=(quasar.object_id,),
         predecessor_version_id=None,
@@ -737,20 +736,20 @@ def test_state_support_citation_is_rechecked_after_final_snapshot_validation(
             self.requests.append(request)
             support_handles = request.object_local_states[0].entries[0].supporting_evidence_handles
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    answer=AnswerOutcome(
+                calls=(
+                    AnswerCall(
                         segments=(
                             AnswerSegment(
                                 text=(
-                                    "Quasar's current operating budget is forty two million "
-                                    "dollars."
+                                    "Quasar's current operating budget is forty two "
+                                    "million dollars."
                                 ),
                                 factual=True,
                                 citation_handles=support_handles,
                             ),
                         ),
                         coverage_statement="ignored",
-                    )
+                    ),
                 )
             )
 

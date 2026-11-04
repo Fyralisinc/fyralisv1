@@ -1,0 +1,5488 @@
+import json
+import re
+from collections.abc import Callable, Generator, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from functools import partial
+from threading import Lock
+from time import monotonic
+from typing import Any, Protocol, cast
+
+from pydantic import ValidationError
+
+from fyralis.evidence import (
+    SignalTypeCatalogError,
+    SignalTypeDefinition,
+    signal_type_catalog,
+    signal_type_definitions,
+)
+from fyralis.foundation import EvidenceId, HandleKind, ObjectId, RunHandle
+from fyralis.memory import (
+    MemoryBindingDrift,
+    MemoryCommit,
+    MemoryEdit,
+    MemoryEditBatch,
+    MemoryObjectDrift,
+    MemoryWriter,
+    Remember,
+    Replace,
+    Retire,
+    Support,
+)
+from fyralis.objects import ObjectKind
+from fyralis.retrieval import (
+    CanonicalExposure,
+    ContextBundle,
+    ContextObject,
+    ContextProposition,
+    EvidenceHydration,
+    EvidenceHydrator,
+    ExposedEvidence,
+    ExposureResolver,
+    RetrievalBudget,
+    RetrievalBudgetExceeded,
+    RetrievalError,
+    RetrievalHandleError,
+    Retriever,
+    SearchReplayResolver,
+    SearchRequest,
+    SearchResultBundle,
+    anchors_from_contexts,
+    make_run_handle,
+)
+from fyralis.semantic_loop.admission import (
+    AdmissionContext,
+    BoundMemoryRequest,
+    IssuedEvidence,
+    IssuedObject,
+    IssuedProposition,
+    TrustedAdmission,
+)
+from fyralis.semantic_loop.api import (
+    InlineSearchCapableModel,
+    InlineSearchExecutor,
+    InlineSearchQuestions,
+    InlineSearchResult,
+    InvestigationSearchModel,
+    PreflightModel,
+    SemanticModel,
+)
+from fyralis.semantic_loop.errors import (
+    EquivalentCurrentPropositionAdmissionError,
+    GroundingAdmissionError,
+    LifecycleAuthorityAdmissionError,
+    ReferenceAdmissionError,
+    SemanticAdmissionError,
+    SemanticModelPreflightError,
+    SemanticModelProtocolError,
+    SemanticRunConflict,
+    StateLanguageAdmissionErrors,
+    TargetAdmissionError,
+)
+from fyralis.semantic_loop.goal_admission import admit_goal_group, goal_contexts
+from fyralis.semantic_loop.goal_gap_admission import validate_goal_gap
+from fyralis.semantic_loop.goal_lookup import (
+    MAX_GOAL_LOOKUPS,
+    GoalLookupReceipt,
+    complete_lookup_owners,
+    goal_lookup_result,
+    lookup_goal_page,
+    merge_goal_lookup,
+    verify_goal_lookup,
+)
+from fyralis.semantic_loop.goal_next import GoalNextAction
+from fyralis.semantic_loop.goal_next_admission import validate_goal_next
+from fyralis.semantic_loop.goal_outcomes import validate_goal_outcome
+from fyralis.semantic_loop.goal_store import PostgresGoalStore
+from fyralis.semantic_loop.goals import (
+    GoalDisposition,
+    GoalLookupCall,
+    GoalReceipt,
+    GoalRejection,
+    GoalSnapshot,
+    GoalStoreConflict,
+    GoalUpdateCall,
+    goal_digest,
+)
+from fyralis.semantic_loop.investigations import (
+    InvestigationActivation,
+    InvestigationDecisionEffect,
+    InvestigationOpenEffect,
+    InvestigationStore,
+    InvestigationStoreConflict,
+)
+from fyralis.semantic_loop.journal import (
+    JournalAttemptStatus,
+    JournalRunStatus,
+    JournalSearch,
+    RunJournal,
+    SemanticRunLease,
+)
+from fyralis.semantic_loop.object_states import (
+    MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
+    ObjectLocalStateConflict,
+    ObjectLocalStateEffect,
+    ObjectLocalStateEntryHandle,
+    ObjectLocalStateFormationContext,
+    ObjectLocalStateHistoricalInput,
+    ObjectLocalStateHistoricalVersion,
+    ObjectLocalStateHistoryWindow,
+    ObjectLocalStateReceipt,
+    ObjectLocalStateReviewOperation,
+    ObjectLocalStateRevisionSupportMode,
+    ObjectLocalStateSnapshot,
+    ObjectLocalStateStore,
+    ObjectLocalStateSupportMutation,
+    ObjectLocalStateVisibleProposition,
+    make_object_local_state_effect,
+    make_object_local_state_entry_effect,
+    make_object_local_state_support_mutation,
+    object_local_state_scope_allows,
+)
+from fyralis.semantic_loop.payload import digest, search_result_digest, turn_request_digest
+from fyralis.semantic_loop.prompts import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    STATE_ONLY_PROMPT_VERSION,
+    STATE_ONLY_PROTOCOL_VERSION,
+    compact_search_results,
+    sanitize_context,
+    sanitize_object_local_state,
+    trusted_instructions,
+)
+from fyralis.semantic_loop.state_entry_routing import (
+    AuthorizedStateEntryCandidate,
+    StateEntryRoutingObjectMetadata,
+    StateEntryRoutingSignal,
+    route_active_state_entries,
+)
+from fyralis.semantic_loop.state_history import (
+    StateHistoryCandidate,
+    StateHistorySelectorConfig,
+    select_same_object_state_history,
+)
+from fyralis.semantic_loop.tools import (
+    InvestigateCall,
+    RememberCall,
+    ReplaceCall,
+    RetireCall,
+    SameAsCall,
+    SearchCall,
+    StateEntryAdd,
+    StateEntryEpistemicForm,
+    StateEntryRevision,
+    UpdateObjectStateCall,
+)
+from fyralis.semantic_loop.types import (
+    AbstainCall,
+    ActivatedInvestigation,
+    AnswerCall,
+    AnswerCitation,
+    AnswerOutcome,
+    AnswerSearchCoverage,
+    AnswerSupportRepair,
+    ContinueInvestigationCall,
+    FrozenSemanticCall,
+    HistoricalObjectStateContext,
+    InvestigationDisposition,
+    InvestigationDurability,
+    InvestigationEffectReceipt,
+    NoChange,
+    NoChangeCall,
+    ObjectLocalStateContext,
+    ObjectLocalStateEntryContext,
+    ProtocolIssue,
+    QuestionInputClosure,
+    RejectedNoncanonicalCall,
+    RejectInvestigationCall,
+    ResolveInvestigationCall,
+    RunCapability,
+    RunMode,
+    SemanticCall,
+    SemanticDisposition,
+    SemanticExecutionConfig,
+    SemanticIssue,
+    SemanticPhase,
+    SemanticRepairScope,
+    SemanticRunOutcome,
+    SemanticRunRequest,
+    SemanticSearchResult,
+    SemanticSignalType,
+    SemanticToolName,
+    SemanticTurnRequest,
+    SemanticTurnResponse,
+    TriggerAccounting,
+    TriggerSemanticDisposition,
+)
+
+
+class _StructuralResponse(ValueError):
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+class _UnresolvedResponse(ValueError):
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+class _RetryableResponse(RuntimeError):
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+class _SemanticRepairNeeded(ValueError):
+    def __init__(self, pending: "_PendingRepair") -> None:
+        self.pending = pending
+        super().__init__(pending.error_code)
+
+
+@dataclass(frozen=True)
+class _PendingRepair:
+    original_calls: tuple[SemanticCall, ...]
+    scope: SemanticRepairScope
+    error_code: str
+
+
+@dataclass
+class _ExecutionState:
+    exposure: CanonicalExposure
+    context: ContextBundle
+    object_state_snapshot: ObjectLocalStateSnapshot | None = None
+    goal_snapshot: GoalSnapshot | None = None
+    goal_lookups: tuple[GoalLookupReceipt, ...] = ()
+    goal_disposition: GoalDisposition | None = None
+    goal_wire_rejection: GoalRejection | None = None
+    investigation_activation: InvestigationActivation = field(
+        default_factory=InvestigationActivation
+    )
+    searches: list[SearchResultBundle] = field(default_factory=list)
+    search_digests: set[str] = field(default_factory=set)
+    search_progress_fingerprints: list[str] = field(default_factory=list)
+    protocol_corrections: int = 0
+    semantic_repairs: int = 0
+    protocol_issues: tuple[ProtocolIssue, ...] = ()
+    pending_repair: _PendingRepair | None = None
+
+    @property
+    def repairs(self) -> int:
+        return self.protocol_corrections + self.semantic_repairs
+
+
+@dataclass(frozen=True)
+class _AdmittedFinalization:
+    bound: BoundMemoryRequest | None
+    state_effects: tuple[ObjectLocalStateEffect, ...]
+    state_supports: tuple[ObjectLocalStateSupportMutation, ...]
+    openings: tuple[InvestigationOpenEffect, ...]
+    decisions: tuple[InvestigationDecisionEffect, ...]
+    has_frontier_effects: bool
+    investigation_evidence_ids: frozenset[EvidenceId]
+    keep_only: bool
+
+
+@dataclass(frozen=True)
+class SemanticConversationTurn:
+    """One journaled provider boundary, with the runtime's actual Search executor."""
+
+    request: SemanticTurnRequest
+    execute_search: InlineSearchExecutor | None
+    current_turn: Callable[[], SemanticTurnRequest]
+    lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+    lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+
+
+class SemanticConversation:
+    """Advance the ordinary runtime using responses from an already active conversation."""
+
+    def __init__(
+        self,
+        execution: Generator[SemanticConversationTurn, SemanticTurnResponse, SemanticRunOutcome],
+    ) -> None:
+        self._execution = execution
+        self.turn: SemanticConversationTurn | None = None
+        self.outcome: SemanticRunOutcome | None = None
+        self._advance(lambda: next(execution))
+
+    def _advance(self, step: Callable[[], SemanticConversationTurn]) -> None:
+        try:
+            self.turn = step()
+        except StopIteration as done:
+            self.turn = None
+            self.outcome = cast(SemanticRunOutcome, done.value)
+
+    def accept(self, response: SemanticTurnResponse) -> None:
+        if self.outcome is not None:
+            raise SemanticRunConflict("conversation already completed")
+        self._advance(lambda: self._execution.send(response))
+
+    def fail(self, error: Exception) -> None:
+        if self.outcome is not None:
+            raise SemanticRunConflict("conversation already completed")
+        self._advance(lambda: self._execution.throw(error))
+
+    def close(self) -> None:
+        self._execution.close()
+
+
+class SemanticLoop:
+    """Coordinate semantic conversations, trusted admission and ordered effect application."""
+
+    def __init__(
+        self,
+        model: SemanticModel,
+        retriever: Retriever,
+        exposure_resolver: ExposureResolver,
+        admission: TrustedAdmission,
+        memory_writer: MemoryWriter | None,
+        journal: RunJournal,
+        investigation_store: InvestigationStore | None = None,
+        object_state_store: ObjectLocalStateStore | None = None,
+        evidence_hydrator: EvidenceHydrator | None = None,
+        search_replay_resolver: SearchReplayResolver | None = None,
+        goal_store: PostgresGoalStore | None = None,
+    ) -> None:
+        self._goal_store = goal_store
+        self._model = model
+        self._retriever = retriever
+        self._exposure_resolver = exposure_resolver
+        self._admission = admission
+        self._memory_writer = memory_writer
+        self._journal = journal
+        self._investigation_store = investigation_store
+        self._object_state_store = object_state_store
+        self._evidence_hydrator = evidence_hydrator
+        self._search_replay_resolver = search_replay_resolver
+
+    def _read_initial_object_state(
+        self,
+        request: SemanticRunRequest,
+        exposure: CanonicalExposure,
+        activation: InvestigationActivation,
+    ) -> ObjectLocalStateSnapshot | None:
+        if self._object_state_store is None:
+            return None
+        if request.mode == RunMode.QUESTION:
+            object_state_snapshot = self._object_state_store.search(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                request.context.trigger.question or "",
+                seed_object_ids=_question_state_seed_ids(request, exposure),
+            )
+        else:
+            direct_state_ids = tuple(
+                sorted(
+                    {
+                        *_object_state_target_ids(request, exposure),
+                        *(
+                            object_id
+                            for record in activation.records
+                            for object_id in record.focus_object_ids
+                        ),
+                    },
+                    key=str,
+                )
+            )
+            object_state_snapshot = self._object_state_store.load(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                direct_state_ids,
+            )
+            fallback_id = request.config.company_state_owner_object_id
+            if fallback_id is not None and RunCapability.OBJECT_STATE in request.capabilities:
+                fallback = next(
+                    t for t in object_state_snapshot.targets if t.object_id == fallback_id
+                )
+                if fallback.object_kind != ObjectKind.ORGANIZATION:
+                    raise ObjectLocalStateConflict("company State owner must be an organization")
+            # Existing grounded relationships select reconsideration candidates, not
+            # automatic changes. Traverse through reached owners; keep direct roots direct.
+            frontier = direct_state_ids
+            visited = set(direct_state_ids)
+            while frontier:
+                referenced = self._object_state_store.load_referenced_active(
+                    request.tenant_id,
+                    request.principal,
+                    request.context.snapshot,
+                    frontier,
+                    exclude_object_ids=direct_state_ids,
+                )
+                # A later hop may expose another entry on an already reached owner.
+                # Merge those entries even though that owner's edges need traversing once.
+                context_objects = {
+                    item.object_id: item for item in object_state_snapshot.context_objects
+                }
+                for item in referenced.context_objects:
+                    existing = context_objects.get(item.object_id)
+                    if existing is not None and existing != item:
+                        raise ObjectLocalStateConflict(
+                            "Object-local State exposed conflicting identity context"
+                        )
+                object_state_snapshot = _merge_state_discovery(object_state_snapshot, referenced)
+                frontier = tuple(
+                    sorted(
+                        {target.object_id for target in referenced.targets} - visited,
+                        key=str,
+                    )
+                )
+                visited.update(frontier)
+            # Relationship discovery may return only matching entries. Load complete visible
+            # State before permitting additions or unrelated-question revisions on those owners.
+            related_ids = tuple(sorted(visited - set(direct_state_ids), key=str))
+            if related_ids:
+                full_related = self._object_state_store.load(
+                    request.tenant_id, request.principal, request.context.snapshot, related_ids
+                )
+                full_related = full_related.model_copy(
+                    update={
+                        "targets": tuple(
+                            target.model_copy(update={"write_scope": "affected_existing"})
+                            if target.write_scope == "direct"
+                            else target
+                            for target in full_related.targets
+                        )
+                    }
+                )
+                retained = tuple(
+                    t for t in object_state_snapshot.targets if t.object_id not in related_ids
+                )
+                object_state_snapshot = object_state_snapshot.model_copy(
+                    update={"targets": retained}
+                )
+                object_state_snapshot = _merge_state_discovery(object_state_snapshot, full_related)
+            object_state_snapshot = _select_object_state_history(
+                request,
+                exposure,
+                activation,
+                object_state_snapshot,
+                self._object_state_store,
+            )
+            if self._object_state_store.semantic_search_enabled:
+                for evidence in request.context.visible_evidence:
+                    if evidence.handle in request.context.trigger.evidence_handles:
+                        discovered = self._object_state_store.search(
+                            request.tenant_id,
+                            request.principal,
+                            request.context.snapshot,
+                            evidence.content,
+                            seed_object_ids=direct_state_ids,
+                        )
+                        object_state_snapshot = _merge_state_discovery(
+                            object_state_snapshot,
+                            discovered,
+                        )
+        return object_state_snapshot
+
+    def lookup_investigations(
+        self,
+        request: SemanticRunRequest,
+        payload: dict[str, Any],
+        *,
+        turn: SemanticTurnRequest | None = None,
+    ) -> dict[str, Any]:
+        """Lookup IDs authorize reuse only, never State or Investigation mutation."""
+        if self._investigation_store is None:
+            return {
+                "items": [],
+                "total": 0,
+                "next_offset": None,
+                "reference_authority": "reuse_only",
+            }
+        # Validate against the same Object catalogue delivered to the model, including
+        # State-discovered owners and exact hydrated Search results, not bootstrap alone.
+        current = turn if turn is not None else self.preview_identity_turn(request)
+        issued = {item.handle: item for item in current.context.resolved_objects}
+        for result in current.search_results:
+            issued.update({item.handle: item for item in result.results.resolved_objects})
+        context = request.context.model_copy(update={"resolved_objects": tuple(issued.values())})
+        exposure = self._exposure_resolver.expose(request.tenant_id, request.principal, context)
+        issued_objects = {item.handle.token: item.object_id for item in exposure.objects}
+        requested = payload.get("focus_objects", [])
+        if not isinstance(requested, list) or any(
+            token not in issued_objects for token in requested
+        ):
+            raise ValueError("Investigation lookup focus must use issued Object handles")
+        question = payload.get("question")
+        resolution_need = payload.get("resolution_need", "")
+        if (
+            not isinstance(question, str)
+            or not question.strip()
+            or not isinstance(resolution_need, str)
+        ):
+            raise ValueError("Investigation lookup requires question and resolution_need text")
+        return self._investigation_store.search_open(
+            request.tenant_id,
+            request.principal,
+            question,
+            resolution_need,
+            tuple(issued_objects[token] for token in requested),
+            evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+            offset=int(payload.get("offset", 0)),
+            limit=int(payload.get("limit", 20)),
+            snapshot=request.context.snapshot,
+        ).model_dump(mode="json")
+
+    def preview_identity_turn(self, request: SemanticRunRequest) -> SemanticTurnRequest:
+        """Read the same frozen State selection without opening an inference journal."""
+        return self._turn_request(request, self._preview_identity_state(request))
+
+    def _preview_identity_state(self, request: SemanticRunRequest) -> _ExecutionState:
+        exposure = self._exposure_resolver.expose(
+            request.tenant_id,
+            request.principal,
+            request.context,
+        )
+        activation = self._activate_investigations(request, exposure)
+        goal_snapshot = None
+        if RunCapability.GOAL in request.capabilities:
+            assert self._goal_store is not None
+            goal_snapshot = self._goal_store.load(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                object_ids=tuple(item.object_id for item in exposure.objects),
+                publication_sequence=(
+                    request.prior_goal_lookups[0].snapshot.publication_sequence
+                    if request.prior_goal_lookups
+                    else None
+                ),
+            )
+        state = _ExecutionState(
+            goal_snapshot=goal_snapshot,
+            exposure=exposure,
+            context=request.context,
+            object_state_snapshot=self._read_initial_object_state(request, exposure, activation),
+            investigation_activation=activation,
+        )
+        self._seed_prior_searches(request, state)
+        self._restore_goal_lookups(request, state, request.prior_goal_lookups)
+        return state
+
+    def _seed_prior_searches(self, request: SemanticRunRequest, state: _ExecutionState) -> None:
+        for seed in request.prior_searches:
+            if self._search_replay_resolver is None:
+                raise SemanticRunConflict("prior Search replay resolver unavailable")
+            result = self._search_replay_resolver.hydrate_search_replay(
+                request.tenant_id,
+                request.principal,
+                seed.request,
+                seed.replay,
+            )
+            exposure = self._exposure_resolver.expose(
+                request.tenant_id,
+                request.principal,
+                result.results,
+            )
+            state.search_digests.update(
+                digest(" ".join(q.casefold().split())) for q in seed.request.questions
+            )
+            state.searches.append(result)
+            state.search_progress_fingerprints.append(_search_progress_fingerprint(result))
+            state.exposure = _merge_exposure(state.exposure, exposure)
+            self._expand_goal_scope(request, state)
+
+    def run(self, request: SemanticRunRequest) -> SemanticRunOutcome:
+        with self.conversation(request, external_provider=False) as conversation:
+            return self.finish_conversation(conversation)
+
+    def finish_conversation(self, conversation: SemanticConversation) -> SemanticRunOutcome:
+        """Complete pending repair turns with the configured provider and existing budgets."""
+        while conversation.turn is not None:
+            step = conversation.turn
+            try:
+                if step.execute_search is not None:
+                    assert isinstance(self._model, InlineSearchCapableModel)
+                    options: dict[str, Any] = {}
+                    if (
+                        isinstance(self._model, InvestigationSearchModel)
+                        and self._model.supports_investigation_lookup
+                    ):
+                        options["lookup_investigations"] = step.lookup_investigations
+                    if getattr(self._model, "supports_goal_lookup", False):
+                        options["lookup_goals"] = step.lookup_goals
+                    deliberate = cast(
+                        Callable[..., SemanticTurnResponse], self._model.deliberate_with_search
+                    )
+                    response = deliberate(
+                        step.request, step.execute_search, step.current_turn, **options
+                    )
+                else:
+                    response = self._model.deliberate(step.request)
+            except Exception as error:
+                conversation.fail(error)
+            else:
+                conversation.accept(response)
+        assert conversation.outcome is not None
+        return conversation.outcome
+
+    @contextmanager
+    def conversation(
+        self, request: SemanticRunRequest, *, external_provider: bool = True
+    ) -> Iterator[SemanticConversation]:
+        """Open the real journal/admission pipeline without starting a provider session.
+
+        The caller must close this scope. Abandoning an inflight turn keeps its durable
+        indeterminate receipt, exactly as interruption of the ordinary run does.
+        """
+        if RunCapability.GOAL in request.capabilities and self._goal_store is None:
+            raise SemanticModelPreflightError("goal_store_unavailable")
+        if RunCapability.MEMORY_EDIT in request.capabilities and self._memory_writer is None:
+            raise SemanticModelPreflightError("memory_writer_unavailable")
+        if RunCapability.OBJECT_STATE in request.capabilities and self._object_state_store is None:
+            raise SemanticModelPreflightError("object_state_store_unavailable")
+        inline_version_selected = (
+            request.config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION
+            or request.config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        )
+        if inline_version_selected and not _state_only_request(request):
+            raise SemanticModelPreflightError("inline_search_scope_mismatch")
+        if _state_only_request(request):
+            state_only_versions = (
+                request.config.prompt_version,
+                request.config.protocol_version,
+            )
+            if state_only_versions not in {
+                (STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION),
+                (
+                    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+                ),
+            }:
+                raise SemanticModelPreflightError("state_only_contract_version_mismatch")
+        journal = self._journal.begin_or_load(request)
+        if journal.terminal_outcome is not None:
+
+            def completed() -> Generator[
+                SemanticConversationTurn, SemanticTurnResponse, SemanticRunOutcome
+            ]:
+                yield from ()
+                assert journal.terminal_outcome is not None
+                return self._replay_outcome(request, journal.terminal_outcome)
+
+            yield SemanticConversation(completed())
+            return
+        with self._journal.claim(request) as lease:
+            conversation = SemanticConversation(
+                self._run_claimed(request, lease, external_provider=external_provider)
+            )
+            try:
+                yield conversation
+            finally:
+                conversation.close()
+
+    def _replay_outcome(
+        self, request: SemanticRunRequest, outcome: SemanticRunOutcome
+    ) -> SemanticRunOutcome:
+        journal = self._journal.begin_or_load(request)
+        if journal.investigation_context is not None:
+            self._reauthorize_investigation_context(request, journal.investigation_context)
+        for receipt in journal.goal_lookups:
+            if self._goal_store is None:
+                raise GoalStoreConflict("goal_store_unavailable")
+            verify_goal_lookup(self._goal_store, request, receipt)
+        if outcome.goal_receipt is not None:
+            if self._goal_store is None:
+                raise GoalStoreConflict("goal_store_unavailable")
+            visible = self._goal_store.load(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                goal_ids=tuple(v.goal_id for v in outcome.goal_receipt.versions),
+                publication_sequence=max(
+                    v.publication_sequence for v in outcome.goal_receipt.versions
+                ),
+            )
+            if {v.version_id for v in visible.goals} != {
+                v.version_id for v in outcome.goal_receipt.versions
+            }:
+                raise GoalStoreConflict("goal_replay_access_changed")
+        return outcome.model_copy(update={"replayed": True})
+
+    def _run_claimed(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        *,
+        external_provider: bool = False,
+    ) -> Generator[SemanticConversationTurn, SemanticTurnResponse, SemanticRunOutcome]:
+        journal = self._journal.begin_or_load(request)
+        if journal.terminal_outcome is not None:
+            return self._replay_outcome(request, journal.terminal_outcome)
+        if journal.status == JournalRunStatus.MODEL_INFLIGHT:
+            outcome = self._failed(
+                request,
+                journal.semantic_calls,
+                journal.search_count,
+                journal.repair_count,
+                SemanticDisposition.FAILED_RETRYABLE,
+                "provider_call_indeterminate",
+            )
+            self._journal.fail_inflight(request, lease, journal.semantic_calls, outcome)
+            return outcome
+
+        if journal.investigation_context is not None:
+            self._reauthorize_investigation_context(request, journal.investigation_context)
+        try:
+            exposure = self._exposure_resolver.expose(
+                request.tenant_id,
+                request.principal,
+                request.context,
+            )
+        except RetrievalHandleError:
+            raise
+        except RetrievalError:
+            outcome = self._failed(
+                request,
+                journal.semantic_calls,
+                journal.search_count,
+                journal.repair_count,
+                SemanticDisposition.FAILED_RETRYABLE,
+                "initial_exposure_unavailable",
+            )
+            self._journal.mark_terminal(request, lease, outcome)
+            return outcome
+        activation = journal.investigation_context
+        if activation is None and request.mode != RunMode.QUESTION:
+            activation = self._activate_investigations(request, exposure)
+            self._journal.record_investigation_context(request, lease, activation)
+        activation = activation or InvestigationActivation()
+        object_state_snapshot = journal.object_state_context
+        if object_state_snapshot is None and self._object_state_store is not None:
+            try:
+                object_state_snapshot = self._read_initial_object_state(
+                    request, exposure, activation
+                )
+            except ObjectLocalStateConflict as error:
+                outcome = self._failed(
+                    request,
+                    journal.semantic_calls,
+                    journal.search_count,
+                    journal.repair_count,
+                    SemanticDisposition.FAILED_RETRYABLE,
+                    f"object_state_context_changed: {error}",
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                return outcome
+            assert object_state_snapshot is not None
+            self._journal.record_object_state_context(
+                request,
+                lease,
+                object_state_snapshot,
+            )
+        if request.mode == RunMode.QUESTION and journal.investigation_context is None:
+            if self._investigation_store is not None:
+                uncertainty_objects = set(_question_state_seed_ids(request, exposure))
+                if object_state_snapshot is not None:
+                    uncertainty_objects.update(
+                        item.object_id for item in object_state_snapshot.targets
+                    )
+                    uncertainty_objects.update(
+                        item.object_id for item in object_state_snapshot.context_objects
+                    )
+                activation = self._investigation_store.read_for_question(
+                    request.tenant_id,
+                    request.principal,
+                    request.context.trigger.question or "",
+                    tuple(sorted(uncertainty_objects, key=str)),
+                    evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+                    max_results=request.config.max_activated_investigations_per_run,
+                    include_ids=request.config.goal_gap or request.goal_next_context is not None,
+                    snapshot=request.context.snapshot,
+                )
+            self._journal.record_investigation_context(request, lease, activation)
+        if object_state_snapshot is not None and self._object_state_store is None:
+            outcome = self._failed(
+                request,
+                journal.semantic_calls,
+                journal.search_count,
+                journal.repair_count,
+                SemanticDisposition.FAILED_RETRYABLE,
+                "object_state_store_unavailable",
+            )
+            self._journal.mark_terminal(request, lease, outcome)
+            return outcome
+        state_context = request.context
+        if (
+            request.mode == RunMode.QUESTION
+            and object_state_snapshot is not None
+            and self._evidence_hydrator is not None
+        ):
+            try:
+                state_context = self._hydrate_discovered_state(
+                    request,
+                    state_context,
+                    object_state_snapshot,
+                )
+                exposure = self._exposure_resolver.expose(
+                    request.tenant_id,
+                    request.principal,
+                    state_context,
+                )
+            except (ObjectLocalStateConflict, RetrievalError) as error:
+                outcome = self._failed(
+                    request,
+                    journal.semantic_calls,
+                    journal.search_count,
+                    journal.repair_count,
+                    SemanticDisposition.FAILED_RETRYABLE,
+                    _validation_error_code("object_state_basis_unavailable", error),
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                return outcome
+        goal_snapshot = journal.goal_context
+        if RunCapability.GOAL in request.capabilities and goal_snapshot is None:
+            assert self._goal_store is not None
+            goal_snapshot = self._goal_store.load(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                object_ids=tuple(item.object_id for item in exposure.objects),
+                publication_sequence=(
+                    request.prior_goal_lookups[0].snapshot.publication_sequence
+                    if request.prior_goal_lookups
+                    else None
+                ),
+            )
+            self._journal.record_goal_context(request, lease, goal_snapshot)
+        if goal_snapshot is not None and journal.goal_context is not None:
+            assert self._goal_store is not None
+            current_goals = self._goal_store.load(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                goal_ids=tuple(goal.goal_id for goal in goal_snapshot.goals),
+                publication_sequence=goal_snapshot.publication_sequence,
+            )
+            if current_goals.goals != goal_snapshot.goals:
+                raise GoalStoreConflict("goal_context_access_changed")
+        state = _ExecutionState(
+            goal_snapshot=goal_snapshot,
+            goal_disposition=journal.goal_disposition,
+            exposure=exposure,
+            context=state_context,
+            object_state_snapshot=object_state_snapshot,
+            investigation_activation=activation,
+        )
+        self._seed_prior_searches(request, state)
+        self._restore_goal_lookups(request, state, request.prior_goal_lookups)
+        for receipt in request.prior_goal_lookups:
+            self._journal.record_goal_lookup(request, lease, receipt)
+        searches_by_ordinal = {item.search_ordinal: item for item in journal.searches}
+
+        for attempt in journal.attempts:
+            if turn_request_digest(self._turn_request(request, state)) != attempt.request_digest:
+                outcome = self._failed(
+                    request,
+                    journal.semantic_calls,
+                    len(state.searches),
+                    state.repairs,
+                    SemanticDisposition.FAILED_TERMINAL,
+                    "journal_turn_reconstruction_changed",
+                    protocol_corrections=state.protocol_corrections,
+                    semantic_repairs=state.semantic_repairs,
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                return outcome
+            # Tool reads belong to the attempt even when its terminal protocol failed.
+            if _inline_search_protocol(request):
+                try:
+                    self._restore_inline_searches(
+                        request,
+                        state,
+                        attempt.attempt_number,
+                        journal.searches,
+                    )
+                except (RetrievalError, ValueError, SemanticRunConflict):
+                    outcome = self._failed(
+                        request,
+                        journal.semantic_calls,
+                        len(state.searches),
+                        state.repairs,
+                        SemanticDisposition.FAILED_TERMINAL,
+                        "journal_inline_search_replay_invalid",
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    return outcome
+            self._restore_goal_lookups(
+                request,
+                state,
+                tuple(
+                    r for r in journal.goal_lookups if r.attempt_number == attempt.attempt_number
+                ),
+            )
+            if attempt.status == JournalAttemptStatus.FAILED:
+                if attempt.error_code is None or not attempt.error_code.startswith(
+                    "protocol_schema_invalid["
+                ):
+                    outcome = self._failed(
+                        request,
+                        journal.semantic_calls,
+                        len(state.searches),
+                        state.repairs,
+                        SemanticDisposition.FAILED_RETRYABLE,
+                        "journal_attempt_incomplete",
+                        protocol_corrections=state.protocol_corrections,
+                        semantic_repairs=state.semantic_repairs,
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    return outcome
+                state.protocol_corrections += 1
+                state.protocol_issues = _decode_protocol_issues(attempt.error_code)
+                continue
+            if attempt.status != JournalAttemptStatus.COMPLETED or attempt.response is None:
+                outcome = self._failed(
+                    request,
+                    journal.semantic_calls,
+                    len(state.searches),
+                    state.repairs,
+                    SemanticDisposition.FAILED_RETRYABLE,
+                    "journal_attempt_incomplete",
+                    protocol_corrections=state.protocol_corrections,
+                    semantic_repairs=state.semantic_repairs,
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                return outcome
+            if attempt.error_code is not None:
+                if (
+                    attempt.error_code.startswith("repair_response_invalid:")
+                    and state.pending_repair is not None
+                ):
+                    state.pending_repair = _repair_response_feedback(
+                        state.pending_repair, attempt.error_code
+                    )
+                    state.semantic_repairs += 1
+                    continue
+                try:
+                    state.pending_repair = _pending_from_error(
+                        attempt.response.calls,
+                        attempt.error_code,
+                        _repair_tools(request, state),
+                    )
+                except ValueError:
+                    outcome = self._failed(
+                        request,
+                        journal.semantic_calls,
+                        len(state.searches),
+                        state.repairs,
+                        SemanticDisposition.FAILED_TERMINAL,
+                        "journal_semantic_repair_changed",
+                        protocol_corrections=state.protocol_corrections,
+                        semantic_repairs=state.semantic_repairs,
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    return outcome
+                state.semantic_repairs += 1
+                continue
+            state.protocol_issues = ()
+            processed = self._apply_response(
+                request,
+                lease,
+                state,
+                attempt.attempt_number,
+                attempt.response,
+                searches_by_ordinal,
+            )
+            if processed is not None:
+                return processed
+
+        max_provider_calls = (
+            (0 if _inline_search_protocol(request) else request.config.max_search_rounds)
+            + 1
+            + request.config.max_protocol_corrections
+            + request.config.max_semantic_repairs
+            + (
+                MAX_GOAL_LOOKUPS
+                if RunCapability.GOAL in request.capabilities
+                and not _inline_search_protocol(request)
+                else 0
+            )
+        )
+        while journal.semantic_calls < max_provider_calls:
+            turn = self._turn_request(request, state)
+            if not external_provider and isinstance(self._model, PreflightModel):
+                try:
+                    self._model.preflight(turn)
+                except SemanticModelPreflightError as error:
+                    outcome = self._failed(
+                        request,
+                        journal.semantic_calls,
+                        len(state.searches),
+                        state.repairs,
+                        SemanticDisposition.FAILED_TERMINAL,
+                        error.error_code,
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    raise
+            if (
+                not external_provider
+                and _inline_search_protocol(request)
+                and (
+                    not isinstance(self._model, InlineSearchCapableModel)
+                    or not self._model.supports_inline_search(turn)
+                )
+            ):
+                outcome = self._failed(
+                    request,
+                    journal.semantic_calls,
+                    len(state.searches),
+                    state.repairs,
+                    SemanticDisposition.FAILED_TERMINAL,
+                    "inline_search_provider_unsupported",
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                raise SemanticModelPreflightError("inline_search_provider_unsupported")
+            attempt = self._journal.begin_attempt(request, lease, turn)
+            journal = journal.model_copy(update={"semantic_calls": attempt.attempt_number})
+            try:
+                if _inline_search_protocol(request):
+                    search_lock = Lock()
+
+                    def execute_search(
+                        value: InlineSearchQuestions,
+                    ) -> InlineSearchResult:
+                        with search_lock:  # noqa: B023
+                            started = monotonic()
+                            result = self._search(
+                                request,
+                                lease,
+                                state,
+                                attempt.attempt_number,  # noqa: B023
+                                value.questions,
+                                searches_by_ordinal,
+                                inline=True,
+                            )
+                            assert result is not None
+                            elapsed = max(0, round((monotonic() - started) * 1_000))
+                            request_hash = digest(value)
+                            result_hash = search_result_digest(state.searches[-1])
+                            remaining = request.config.max_search_rounds - len(state.searches)
+                            tool_digest = _inline_search_tool_result_digest(
+                                result,
+                                remaining,
+                                request_hash,
+                                result_hash,
+                            )
+                            return InlineSearchResult(
+                                search=result,
+                                remaining_search_rounds=remaining,
+                                request_digest=request_hash,
+                                result_digest=result_hash,
+                                tool_result_digest=tool_digest,
+                                elapsed_milliseconds=elapsed,
+                            )
+
+                    provider_turn = turn.model_copy(
+                        update={"provider_attempt_number": attempt.attempt_number}
+                    )
+                    response = yield SemanticConversationTurn(
+                        provider_turn,
+                        execute_search,
+                        lambda: self._turn_request(request, state),
+                        lambda payload: self.lookup_investigations(
+                            request.model_copy(update={"context": state.context}),
+                            payload,
+                            turn=self._turn_request(request, state),
+                        ),
+                        lambda payload: self._lookup_goals(
+                            request,
+                            lease,
+                            state,
+                            attempt.attempt_number,  # noqa: B023
+                            GoalLookupCall.model_validate_json(json.dumps(payload)),
+                        ),
+                    )
+                    if any(
+                        isinstance(call, (SearchCall, GoalLookupCall)) for call in response.calls
+                    ):
+                        raise SemanticModelProtocolError(("terminal_search_forbidden",))
+                else:
+                    response = yield SemanticConversationTurn(
+                        turn, None, lambda: self._turn_request(request, state)
+                    )
+            except SemanticModelProtocolError as error:
+                state.protocol_corrections += 1
+                error_code = _protocol_error_code(error.issues)
+                self._journal.fail_attempt(
+                    request,
+                    lease,
+                    attempt.attempt_number,
+                    error_code,
+                )
+                if state.protocol_corrections > request.config.max_protocol_corrections:
+                    outcome = self._failed(
+                        request,
+                        attempt.attempt_number,
+                        len(state.searches),
+                        state.repairs,
+                        SemanticDisposition.FAILED_TERMINAL,
+                        "protocol_correction_exhausted",
+                        protocol_corrections=state.protocol_corrections,
+                        semantic_repairs=state.semantic_repairs,
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    return outcome
+                state.protocol_issues = tuple(ProtocolIssue(code=item) for item in error.issues)
+                continue
+            except Exception:
+                outcome = self._failed(
+                    request,
+                    attempt.attempt_number,
+                    len(state.searches),
+                    state.repairs,
+                    SemanticDisposition.FAILED_RETRYABLE,
+                    "provider_call_failed",
+                    protocol_corrections=state.protocol_corrections,
+                    semantic_repairs=state.semantic_repairs,
+                )
+                self._journal.fail_inflight(request, lease, attempt.attempt_number, outcome)
+                return outcome
+            self._journal.complete_attempt(request, lease, attempt.attempt_number, response)
+            state.protocol_issues = ()
+            processed = self._apply_response(
+                request,
+                lease,
+                state,
+                attempt.attempt_number,
+                response,
+                searches_by_ordinal,
+            )
+            if processed is not None:
+                return processed
+
+        outcome = self._failed(
+            request,
+            journal.semantic_calls,
+            len(state.searches),
+            state.repairs,
+            SemanticDisposition.UNRESOLVED_NO_WRITE,
+            "provider_call_budget_exhausted",
+            protocol_corrections=state.protocol_corrections,
+            semantic_repairs=state.semantic_repairs,
+        )
+        self._journal.mark_terminal(request, lease, outcome)
+        return outcome
+
+    def _apply_response(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        state: _ExecutionState,
+        attempt_number: int,
+        response: SemanticTurnResponse,
+        searches_by_ordinal: dict[int, JournalSearch],
+    ) -> SemanticRunOutcome | None:
+        turn = self._turn_request(request, state)
+        try:
+            return self._process_response(
+                request,
+                lease,
+                state,
+                turn,
+                attempt_number,
+                response,
+                searches_by_ordinal,
+            )
+        except _RetryableResponse as error:
+            outcome = self._failed(
+                request,
+                attempt_number,
+                len(state.searches),
+                state.repairs,
+                SemanticDisposition.FAILED_RETRYABLE,
+                error.code,
+            )
+            self._journal.mark_terminal(request, lease, outcome)
+            return outcome
+        except _UnresolvedResponse as error:
+            outcome = self._failed(
+                request,
+                attempt_number,
+                len(state.searches),
+                state.repairs,
+                SemanticDisposition.UNRESOLVED_NO_WRITE,
+                error.code,
+            )
+            self._journal.mark_terminal(request, lease, outcome)
+            return outcome
+        except _SemanticRepairNeeded as error:
+            self._journal.mark_attempt_error(
+                request,
+                lease,
+                attempt_number,
+                error.pending.error_code,
+            )
+            state.semantic_repairs += 1
+            if state.semantic_repairs > request.config.max_semantic_repairs:
+                contained = _contained_noncanonical_calls(error.pending)
+                if contained is not None:
+                    kept_calls, rejected = contained
+                    try:
+                        outcome = self._finalize(
+                            request,
+                            lease,
+                            state,
+                            turn,
+                            attempt_number,
+                            kept_calls,
+                            rejected_noncanonical_calls=rejected,
+                        )
+                    except (_SemanticRepairNeeded, _StructuralResponse):
+                        outcome = None
+                    if outcome is not None:
+                        self._journal.mark_terminal(request, lease, outcome)
+                        return outcome
+                outcome = self._failed(
+                    request,
+                    attempt_number,
+                    len(state.searches),
+                    state.repairs,
+                    SemanticDisposition.FAILED_TERMINAL,
+                    "semantic_repair_exhausted",
+                    protocol_corrections=state.protocol_corrections,
+                    semantic_repairs=state.semantic_repairs,
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                return outcome
+            state.pending_repair = error.pending
+            return None
+        except _StructuralResponse as error:
+            if state.pending_repair is not None and error.code == "repair_add_withdrawal_invalid":
+                diagnostic = "repair_response_invalid:" + error.code
+                self._journal.mark_attempt_error(request, lease, attempt_number, diagnostic)
+                state.semantic_repairs += 1
+                state.pending_repair = _repair_response_feedback(state.pending_repair, diagnostic)
+                if state.semantic_repairs <= request.config.max_semantic_repairs:
+                    return None
+                error = _StructuralResponse("semantic_repair_exhausted")
+            outcome = self._failed(
+                request,
+                attempt_number,
+                len(state.searches),
+                state.repairs,
+                SemanticDisposition.UNRESOLVED_NO_WRITE,
+                error.code,
+                protocol_corrections=state.protocol_corrections,
+                semantic_repairs=state.semantic_repairs,
+            )
+            self._journal.mark_terminal(request, lease, outcome)
+            return outcome
+
+    def _turn_request(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+    ) -> SemanticTurnRequest:
+        self._reauthorize_investigation_context(request, state.investigation_activation)
+        if state.pending_repair is not None:
+            phase = SemanticPhase.SEMANTIC_REPAIR
+        elif state.protocol_issues:
+            phase = SemanticPhase.PROTOCOL_CORRECTION
+        elif len(state.searches) >= request.config.max_search_rounds:
+            phase = SemanticPhase.FINALIZATION
+        else:
+            phase = SemanticPhase.INVESTIGATION
+        state_only = _state_only_request(request)
+        mutable_handles = () if state_only else _mutable_handles(request)
+        corroboration_handles = () if state_only else _corroboration_handles(request, state)
+        model_context = state.context
+        if state_only:
+            model_context = model_context.model_copy(
+                update={
+                    "current_propositions": (),
+                    "historical_predecessors": (),
+                    "directly_affected_propositions": (),
+                }
+            )
+        safe_context = sanitize_context(model_context)
+        if state.object_state_snapshot is not None:
+            known_object_handles = {item.handle for item in safe_context.resolved_objects}
+            added_objects = []
+            for target in state.object_state_snapshot.targets:
+                handle = make_run_handle(
+                    request.tenant_id,
+                    request.context.snapshot,
+                    HandleKind.OBJECT,
+                    str(target.object_id),
+                )
+                if handle in known_object_handles:
+                    continue
+                if target.object_kind is None or target.canonical_name is None:
+                    raise ValueError("Object-state target identity is unavailable")
+                added_objects.append(
+                    ContextObject(
+                        handle=handle,
+                        kind=target.object_kind.value,
+                        canonical_name=target.canonical_name,
+                        aliases=target.aliases,
+                    )
+                )
+                known_object_handles.add(handle)
+            for item in state.object_state_snapshot.context_objects:
+                handle = make_run_handle(
+                    request.tenant_id,
+                    request.context.snapshot,
+                    HandleKind.OBJECT,
+                    str(item.object_id),
+                )
+                if handle in known_object_handles:
+                    continue
+                added_objects.append(
+                    ContextObject(
+                        handle=handle,
+                        kind=item.object_kind.value,
+                        canonical_name=item.canonical_name,
+                        aliases=item.aliases,
+                    )
+                )
+                known_object_handles.add(handle)
+            if added_objects:
+                safe_context = safe_context.model_copy(
+                    update={
+                        "resolved_objects": (
+                            *safe_context.resolved_objects,
+                            *added_objects,
+                        )
+                    }
+                )
+        object_local_states = _object_local_state_contexts(request, state)
+        state_recall_handles = tuple(
+            handle
+            for item in object_local_states
+            for entry in item.entries
+            for handle in entry.supporting_evidence_handles
+        )
+        initially_visible_evidence_handles = _initial_model_evidence_handles(
+            request,
+            safe_context,
+            required_handles=state_recall_handles,
+        )
+        compact_results = compact_search_results(
+            safe_context,
+            tuple(state.searches),
+            initially_visible_evidence_handles=initially_visible_evidence_handles,
+        )
+        model_evidence_handles = _model_evidence_handles(
+            request,
+            safe_context,
+            compact_results,
+            required_handles=state_recall_handles,
+        )
+        activated = _activated_investigations(request, state)
+        object_state_target_handles = _object_state_target_handles(request, state)
+        required_state_review_entry_handles = (
+            ()
+            if request.mode == RunMode.QUESTION
+            else _required_state_review_entry_handles(
+                state.object_state_snapshot,
+                object_local_states,
+                frozenset(
+                    item.evidence_id
+                    for item in state.exposure.evidence
+                    if item.handle in request.context.trigger.evidence_handles
+                    or item.handle == request.context.trigger.previous_evidence_handle
+                ),
+            )
+        )
+        remaining_search_rounds = (
+            0
+            if RunCapability.SEARCH not in request.capabilities
+            or phase == SemanticPhase.FINALIZATION
+            or (
+                phase == SemanticPhase.SEMANTIC_REPAIR
+                and state.pending_repair is not None
+                and SemanticToolName.SEARCH_MEMORY
+                not in state.pending_repair.scope.allowed_replacement_tools
+            )
+            else request.config.max_search_rounds - len(state.searches)
+        )
+        allowed_tools = _allowed_tools(
+            request,
+            state,
+            phase,
+            mutable_handles=mutable_handles,
+            corroboration_handles=corroboration_handles,
+            activated=activated,
+            remaining_search_rounds=remaining_search_rounds,
+        )
+        visible_evidence = (
+            *safe_context.visible_evidence,
+            *(item for result in compact_results for item in result.results.visible_evidence),
+        )
+        evidence_by_handle = {item.handle: item for item in visible_evidence}
+        governed_signal_types: list[SignalTypeDefinition] = []
+        for signal_type in sorted(
+            {
+                value.signal_type
+                for handle in model_evidence_handles
+                if (value := evidence_by_handle.get(handle)) is not None
+                and value.signal_type is not None
+            }
+        ):
+            try:
+                governed_signal_types.extend(signal_type_definitions((signal_type,)))
+            except SignalTypeCatalogError:
+                continue
+        repair_scope = None if state.pending_repair is None else state.pending_repair.scope
+        if (
+            repair_scope is not None
+            and repair_scope.issues[0].code == "answer_state_support_incomplete"
+        ):
+            original = repair_scope.invalid_calls[0]
+            assert isinstance(original, AnswerCall)
+            repair_scope = repair_scope.model_copy(
+                update={
+                    "answer_support_repairs": _answer_support_repairs(
+                        original.outcome(), _question_state_support_by_entry(request, state)
+                    )
+                }
+            )
+        goals = goal_contexts(
+            state.goal_snapshot,
+            request,
+            {item.handle for item in safe_context.resolved_objects}
+            | {
+                item.handle
+                for result in compact_results
+                for item in result.results.resolved_objects
+            },
+        )
+        turn = SemanticTurnRequest(
+            allow_goal_gap=request.config.goal_gap,
+            goal_next_context=request.goal_next_context,
+            goal_outcome_context=request.goal_outcome_context,
+            goal_feedback_context=request.goal_feedback_context,
+            goals=goals,
+            goal_lookup_results=tuple(
+                goal_lookup_result(r, request, state.exposure) for r in state.goal_lookups
+            ),
+            goal_catalog_complete=bool(
+                state.goal_snapshot
+                and state.goal_snapshot.complete
+                and len(goals) == len(state.goal_snapshot.goals)
+            ),
+            goal_contract_version="goal-v1" if RunCapability.GOAL in request.capabilities else None,
+            mode=request.mode,
+            phase=phase,
+            protocol_version=request.config.protocol_version,
+            capabilities=request.capabilities,
+            instructions=trusted_instructions(
+                request.mode,
+                _repair_instruction_code(state),
+                request.config,
+                allowed_tools,
+                historical_state_present=any(
+                    item.historical_states for item in object_local_states
+                ),
+                state_only=state_only,
+                repair_has_additions=bool(
+                    state.pending_repair
+                    and any(
+                        isinstance(call, UpdateObjectStateCall) and call.add
+                        for call in state.pending_repair.scope.invalid_calls
+                    )
+                ),
+            ),
+            context=safe_context,
+            model_evidence_handles=model_evidence_handles,
+            signal_type_catalog_version=(
+                signal_type_catalog().version if governed_signal_types else None
+            ),
+            signal_types=tuple(
+                SemanticSignalType(
+                    signal_type=item.signal_type,
+                    description=item.description,
+                    epistemic_ceiling=item.epistemic_ceiling.value,
+                )
+                for item in governed_signal_types
+            ),
+            prior_searches=tuple(item.request for item in compact_results),
+            search_results=compact_results,
+            mutable_proposition_handles=mutable_handles,
+            corroboration_proposition_handles=corroboration_handles,
+            activated_investigations=activated,
+            question_uncertainties=state.investigation_activation.question_uncertainties,
+            question_state_selection_truncated=(
+                request.mode == RunMode.QUESTION
+                and state.object_state_snapshot is not None
+                and state.object_state_snapshot.selection_truncated
+            ),
+            allowed_tools=allowed_tools,
+            protocol_issues=state.protocol_issues,
+            repair_scope=repair_scope,
+            object_local_states=object_local_states,
+            object_state_target_handles=object_state_target_handles,
+            company_state_fallback_handle=(
+                make_run_handle(
+                    request.tenant_id,
+                    request.context.snapshot,
+                    HandleKind.OBJECT,
+                    str(request.config.company_state_owner_object_id),
+                )
+                if request.config.company_state_owner_object_id is not None
+                and request.mode != RunMode.QUESTION
+                and RunCapability.OBJECT_STATE in request.capabilities
+                else None
+            ),
+            required_state_review_entry_handles=required_state_review_entry_handles,
+            max_new_investigations_per_run=request.config.max_new_investigations_per_run,
+            max_questions_per_search=request.config.max_questions_per_search,
+            remaining_search_rounds=remaining_search_rounds,
+        )
+        return _compact_object_state_repair_turn(turn)
+
+    def _process_response(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        state: _ExecutionState,
+        turn: SemanticTurnRequest,
+        attempt_number: int,
+        response: SemanticTurnResponse,
+        searches_by_ordinal: dict[int, JournalSearch],
+    ) -> SemanticRunOutcome | None:
+        if response.goal_rejection is not None:
+            state.goal_wire_rejection = response.goal_rejection
+        illegal = tuple(
+            ordinal
+            for ordinal, call in enumerate(response.calls, start=1)
+            if SemanticToolName(call.tool) not in set(turn.allowed_tools)
+        )
+        if illegal:
+            if state.pending_repair is not None and (
+                _requires_constrained_investigation_reference_repair(state.pending_repair)
+            ):
+                return self._finalize_rejected_noncanonical_repair(
+                    request,
+                    lease,
+                    state,
+                    turn,
+                    attempt_number,
+                    state.pending_repair,
+                    error_code="repair_tool_outside_scope",
+                )
+            if any(isinstance(response.calls[ordinal - 1], SearchCall) for ordinal in illegal):
+                raise _UnresolvedResponse("search_budget_exhausted")
+            raise _repair_needed(
+                response.calls,
+                illegal,
+                "semantic_tool_not_allowed",
+                _repair_tools(request, state),
+            )
+        overbroad_search = tuple(
+            ordinal
+            for ordinal, call in enumerate(response.calls, start=1)
+            if isinstance(call, SearchCall)
+            and len(call.questions) > request.config.max_questions_per_search
+        )
+        if overbroad_search:
+            raise _repair_needed(
+                response.calls,
+                overbroad_search,
+                "search_question_budget_exceeded",
+                turn.allowed_tools,
+            )
+        if state.pending_repair is None and any(
+            isinstance(call, UpdateObjectStateCall) and call.withdraw_add for call in response.calls
+        ):
+            raise _StructuralResponse("state_add_withdrawal_outside_repair")
+        if state.pending_repair is not None:
+            pending = state.pending_repair
+            try:
+                calls = _recombine_repair(
+                    pending,
+                    response.calls,
+                    trigger_evidence_handles=turn.context.trigger.evidence_handles,
+                )
+            except _StructuralResponse as error:
+                if _requires_constrained_investigation_reference_repair(pending):
+                    return self._finalize_rejected_noncanonical_repair(
+                        request,
+                        lease,
+                        state,
+                        turn,
+                        attempt_number,
+                        pending,
+                        error_code=error.code,
+                    )
+                raise
+            state.pending_repair = None
+            if len(calls) == 1 and isinstance(calls[0], SearchCall):
+                self._search(
+                    request,
+                    lease,
+                    state,
+                    attempt_number,
+                    calls[0].questions,
+                    searches_by_ordinal,
+                )
+                return None
+            # The provider saw only the invalid repair scope. Rebuild the complete trusted turn
+            # before recombination is admitted so frozen siblings retain their original authority
+            # and every write remains atomic.
+            finalization_turn = self._turn_request(request, state)
+            return self._finalize(
+                request,
+                lease,
+                state,
+                finalization_turn,
+                attempt_number,
+                calls,
+            )
+        if len(response.calls) == 1 and isinstance(response.calls[0], GoalLookupCall):
+            try:
+                self._lookup_goals(request, lease, state, attempt_number, response.calls[0])
+            except ValueError as error:
+                raise _UnresolvedResponse("goal_lookup_invalid") from error
+            return None
+        if len(response.calls) == 1 and isinstance(response.calls[0], SearchCall):
+            self._search(
+                request,
+                lease,
+                state,
+                attempt_number,
+                response.calls[0].questions,
+                searches_by_ordinal,
+            )
+            return None
+        if not response.calls and response.goal_rejection is None:
+            raise _StructuralResponse("finalization_missing")
+        return self._finalize(request, lease, state, turn, attempt_number, response.calls)
+
+    def _finalize_rejected_noncanonical_repair(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        state: _ExecutionState,
+        turn: SemanticTurnRequest,
+        attempt_number: int,
+        pending: _PendingRepair,
+        *,
+        error_code: str,
+    ) -> SemanticRunOutcome:
+        contained = _contained_noncanonical_calls(pending)
+        if contained is None:
+            raise _StructuralResponse(error_code)
+        kept_calls, rejected = contained
+        self._journal.mark_attempt_error(
+            request,
+            lease,
+            attempt_number,
+            f"semantic_repair_rejected|{error_code}",
+        )
+        state.semantic_repairs += 1
+        state.pending_repair = None
+        return self._finalize(
+            request,
+            lease,
+            state,
+            turn,
+            attempt_number,
+            kept_calls,
+            rejected_noncanonical_calls=rejected,
+        )
+
+    def _finalize(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        state: _ExecutionState,
+        turn: SemanticTurnRequest,
+        attempt_number: int,
+        calls: tuple[SemanticCall, ...],
+        *,
+        rejected_noncanonical_calls: tuple[RejectedNoncanonicalCall, ...] = (),
+    ) -> SemanticRunOutcome:
+        plan = self._prepare_finalization(request, state, turn, calls)
+        goal_calls = tuple(call for call in calls if isinstance(call, GoalUpdateCall))
+        for receipt in state.goal_lookups:
+            assert self._goal_store is not None
+            try:
+                verify_goal_lookup(self._goal_store, request, receipt)
+            except GoalStoreConflict:
+                if not goal_calls:
+                    raise
+                rejection = GoalRejection(
+                    error_code="goal_lookup_access_changed",
+                    proposal_digest=goal_digest(
+                        [call.model_dump(mode="json") for call in goal_calls]
+                    ),
+                )
+                state.goal_wire_rejection = rejection
+                if state.goal_disposition is not None and state.goal_disposition.operations:
+                    state.goal_disposition = state.goal_disposition.model_copy(
+                        update={"operations": (), "rejection": rejection}
+                    )
+                    self._journal.record_goal_disposition(request, lease, state.goal_disposition)
+                break
+        if (goal_calls or state.goal_wire_rejection is not None) and state.goal_disposition is None:
+            if state.goal_wire_rejection is not None:
+                disposition = GoalDisposition(rejection=state.goal_wire_rejection)
+            else:
+                assert state.goal_snapshot is not None
+                disposition = admit_goal_group(
+                    goal_calls,
+                    _admission_context(request, state, turn.model_evidence_handles),
+                    state.goal_snapshot,
+                    turn.goals,
+                    turn.goal_catalog_complete
+                    or all(
+                        next(
+                            (
+                                obj.object_id
+                                for obj in state.exposure.objects
+                                if obj.handle == call.owner
+                            ),
+                            None,
+                        )
+                        in complete_lookup_owners(state.goal_lookups)
+                        for call in goal_calls
+                        if call.operation == "add"
+                    ),
+                    max_actions=request.config.max_actions_per_finalization,
+                    max_evidence_references=request.config.max_evidence_references_per_finalization,
+                    max_basis_per_action=request.config.max_basis_evidence_per_action,
+                )
+            disposition = disposition.model_copy(
+                update={
+                    "scope_object_ids": tuple(
+                        sorted({item.object_id for item in state.exposure.objects}, key=str)
+                    ),
+                    "visibility_evidence_ids": tuple(
+                        sorted(
+                            {
+                                *(item.evidence_id for item in state.exposure.evidence),
+                                *(
+                                    eid
+                                    for goal in (
+                                        ()
+                                        if state.goal_snapshot is None
+                                        else state.goal_snapshot.goals
+                                    )
+                                    for eid in goal.supporting_evidence_ids
+                                ),
+                            },
+                            key=str,
+                        )
+                    ),
+                    "trigger_evidence_ids": tuple(
+                        sorted(
+                            (
+                                item.evidence_id
+                                for item in state.exposure.evidence
+                                if item.handle in request.context.trigger.evidence_handles
+                            ),
+                            key=str,
+                        )
+                    ),
+                }
+            )
+            self._journal.record_goal_disposition(request, lease, disposition)
+            state.goal_disposition = disposition
+        receipts = self._apply_finalization(request, state, plan)
+        goal_receipt = None
+        if state.goal_disposition is not None and state.goal_disposition.operations:
+            assert self._goal_store is not None and state.goal_snapshot is not None
+            try:
+                goal_receipt = self._goal_store.apply(
+                    request.tenant_id,
+                    request.semantic_run_id,
+                    request.principal,
+                    state.goal_disposition.operations,
+                    expected_publication_sequence=state.goal_snapshot.publication_sequence,
+                    catalog_versions=state.goal_snapshot.goals,
+                )
+            except GoalStoreConflict:
+                disposition = GoalDisposition(
+                    scope_object_ids=state.goal_disposition.scope_object_ids,
+                    trigger_evidence_ids=state.goal_disposition.trigger_evidence_ids,
+                    visibility_evidence_ids=state.goal_disposition.visibility_evidence_ids,
+                    rejection=GoalRejection(
+                        error_code="goal_publication_changed",
+                        proposal_digest=goal_digest(
+                            [op.model_dump(mode="json") for op in state.goal_disposition.operations]
+                        ),
+                    ),
+                )
+                self._journal.record_goal_disposition(request, lease, disposition)
+                state.goal_disposition = disposition
+
+        outcome = self._finalization_outcome(
+            request,
+            state,
+            turn,
+            attempt_number,
+            calls,
+            plan,
+            receipts,
+            rejected_noncanonical_calls,
+            goal_receipt=goal_receipt,
+        )
+        self._journal.mark_terminal(request, lease, outcome)
+        return outcome
+
+    def _prepare_finalization(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        turn: SemanticTurnRequest,
+        calls: tuple[SemanticCall, ...],
+    ) -> _AdmittedFinalization:
+        repair_tools = _repair_tools(request, state)
+        activated = state.investigation_activation.records
+        activated_by_token = {item.handle.token: item for item in activated}
+        indexed_memory = tuple(
+            (ordinal, call)
+            for ordinal, call in enumerate(calls, start=1)
+            if isinstance(call, (RememberCall, ReplaceCall, SameAsCall, RetireCall))
+        )
+        indexed_object_states = _validate_state_review(turn, calls, repair_tools)
+        aborting = len(calls) == 1 and isinstance(calls[0], AbstainCall)
+        indexed_openings = tuple(
+            (ordinal, call)
+            for ordinal, call in enumerate(calls, start=1)
+            if isinstance(call, InvestigateCall)
+        )
+        indexed_decisions = tuple(
+            (ordinal, call.decision())
+            for ordinal, call in enumerate(calls, start=1)
+            if isinstance(
+                call,
+                (
+                    ContinueInvestigationCall,
+                    ResolveInvestigationCall,
+                    RejectInvestigationCall,
+                ),
+            )
+        )
+        decision_ordinals: dict[str, list[int]] = {}
+        for ordinal, decision in indexed_decisions:
+            decision_ordinals.setdefault(decision.investigation.token, []).append(ordinal)
+        duplicated_decisions = tuple(
+            ordinal
+            for ordinals in decision_ordinals.values()
+            if len(ordinals) > 1
+            for ordinal in ordinals
+        )
+        if duplicated_decisions:
+            raise _repair_needed(
+                calls,
+                duplicated_decisions,
+                "investigation_decision_duplicated",
+                repair_tools,
+            )
+        has_frontier_effects = not aborting and bool(
+            indexed_openings
+            or indexed_decisions
+            or activated
+            or state.investigation_activation.expired_investigation_ids
+        )
+        if has_frontier_effects and (
+            request.mode != RunMode.ASSIMILATE or self._investigation_store is None
+        ):
+            raise _StructuralResponse("investigation_capability_missing")
+        if len(indexed_openings) > request.config.max_new_investigations_per_run:
+            raise _repair_needed(
+                calls,
+                tuple(item[0] for item in indexed_openings),
+                "investigation_creation_budget_exhausted",
+                repair_tools,
+            )
+        if any(
+            len(item.seed_evidence_handles) > request.config.max_seed_evidence_per_investigation
+            for _, item in indexed_openings
+        ):
+            raise _repair_needed(
+                calls,
+                tuple(
+                    ordinal
+                    for ordinal, item in indexed_openings
+                    if len(item.seed_evidence_handles)
+                    > request.config.max_seed_evidence_per_investigation
+                ),
+                "investigation_seed_budget_exhausted",
+                repair_tools,
+            )
+        context = _admission_context(request, state, turn.model_evidence_handles)
+        proposition_by_handle = {item.handle: item for item in context.propositions}
+        repair_issues: list[tuple[int, str]] = []
+        state_effects: list[ObjectLocalStateEffect] = []
+        state_supports: list[ObjectLocalStateSupportMutation] = []
+        if indexed_object_states:
+            if self._object_state_store is None or state.object_state_snapshot is None:
+                raise _StructuralResponse("object_state_capability_missing")
+            object_state_formation_context = _object_state_formation_context(
+                request,
+                state,
+                turn,
+                context,
+            )
+            mutating_object_states = tuple(
+                item
+                for item in indexed_object_states
+                if item[1].add or item[1].revise or item[1].close or item[1].support
+            )
+            if len(mutating_object_states) > request.config.max_actions_per_finalization:
+                raise _repair_needed(
+                    calls,
+                    tuple(item[0] for item in mutating_object_states),
+                    "object_state_action_budget_exhausted",
+                    repair_tools,
+                )
+            for ordinal, state_call in indexed_object_states:
+                try:
+                    if state_call.add or state_call.revise or state_call.close or state_call.keep:
+                        effects = self._admission.bind_object_states(
+                            (state_call.model_copy(update={"support": ()}),),
+                            context,
+                            state.object_state_snapshot,
+                            object_state_formation_context,
+                        )
+                        if effects:
+                            effect = effects[0]
+                            saturated_entries = _saturated_state_extensions(
+                                effect,
+                                state.object_state_snapshot,
+                            )
+                            if saturated_entries:
+                                repair_issues.append(
+                                    (
+                                        ordinal,
+                                        "object_state_extension_support_limit["
+                                        + ",".join(saturated_entries)
+                                        + "]",
+                                    )
+                                )
+                                continue
+                            state_effects.append(
+                                _state_effect_with_ordinal(effect, len(state_effects) + 1)
+                            )
+                    state_supports.extend(
+                        self._admission.bind_object_state_supports(
+                            (state_call.model_copy(update={"add": (), "revise": (), "close": ()}),),
+                            context,
+                            state.object_state_snapshot,
+                        )
+                    )
+                except GroundingAdmissionError as error:
+                    if error.code == "object_registry_changed":
+                        raise _RetryableResponse(error.code) from error
+                    repair_issues.append((ordinal, _admission_error_code(error)))
+                    continue
+                except SemanticAdmissionError as error:
+                    repair_issues.append((ordinal, _admission_error_code(error)))
+                    continue
+                except ValueError as error:
+                    repair_issues.append(
+                        (ordinal, _validation_error_code("invalid_object_state_update", error))
+                    )
+                    continue
+        openings = []
+        for ordinal, opening_call in indexed_openings:
+            try:
+                opening = self._admission.bind_investigations((opening_call,), context)[0]
+                assert self._investigation_store is not None
+                self._investigation_store.validate_opening(
+                    request.tenant_id,
+                    request.principal,
+                    opening,
+                    evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+                    snapshot=request.context.snapshot,
+                )
+            except GroundingAdmissionError as error:
+                if error.code == "object_registry_changed":
+                    raise _RetryableResponse(error.code) from error
+                repair_issues.append((ordinal, _admission_error_code(error)))
+                continue
+            except SemanticAdmissionError as error:
+                repair_issues.append((ordinal, _admission_error_code(error)))
+                continue
+            except ValueError as error:
+                repair_issues.append(
+                    (ordinal, _validation_error_code("invalid_investigation_request", error))
+                )
+                continue
+            openings.append(opening)
+        openings = [
+            opening.model_copy(update={"effect_ordinal": ordinal})
+            for ordinal, opening in enumerate(openings, start=1)
+        ]
+        issued_evidence = {item.handle: item.evidence_id for item in state.exposure.evidence}
+        decision_effects: list[InvestigationDecisionEffect] = []
+        investigation_evidence_ids: set[EvidenceId] = {
+            evidence_id for item in openings for evidence_id in item.seed_evidence_ids
+        }
+        for effect_ordinal, (call_ordinal, decision) in enumerate(
+            indexed_decisions,
+            start=len(openings) + 1,
+        ):
+            record = activated_by_token.get(decision.investigation.token)
+            if record is None:
+                repair_issues.append((call_ordinal, "investigation_handle_not_issued"))
+                continue
+            if not set(decision.evidence_handles) <= set(issued_evidence):
+                repair_issues.append((call_ordinal, "investigation_decision_evidence_not_issued"))
+                continue
+            evidence_ids = tuple(issued_evidence[item] for item in decision.evidence_handles)
+            represented_by_proposition_id = None
+            if decision.disposition == InvestigationDisposition.RESOLVED:
+                if decision.durability is None:
+                    repair_issues.append(
+                        (call_ordinal, "investigation_resolution_durability_missing")
+                    )
+                    continue
+                if decision.represented_by is not None:
+                    represented = proposition_by_handle.get(decision.represented_by)
+                    if represented is None or not represented.is_current:
+                        repair_issues.append(
+                            (call_ordinal, "investigation_representation_not_current_issued")
+                        )
+                        continue
+                    represented_by_proposition_id = represented.proposition_id
+            investigation_evidence_ids.update(record.matching_evidence_ids)
+            investigation_evidence_ids.update(evidence_ids)
+            decision_effects.append(
+                InvestigationDecisionEffect(
+                    effect_ordinal=effect_ordinal,
+                    investigation_id=record.investigation_id,
+                    disposition=decision.disposition,
+                    reason=decision.reason,
+                    evidence_ids=evidence_ids,
+                    matched_evidence_sequence=record.matching_evidence_sequence,
+                    working_state=(
+                        " ".join(decision.working_state.split())
+                        if decision.working_state is not None
+                        else None
+                    ),
+                    next_needed=(
+                        " ".join(decision.next_needed.split())
+                        if decision.next_needed is not None
+                        else None
+                    ),
+                    durability=decision.durability,
+                    represented_by_proposition_id=represented_by_proposition_id,
+                )
+            )
+        explicitly_decided = {item.investigation.token for _, item in indexed_decisions}
+        for record in activated:
+            if record.handle.token in explicitly_decided:
+                continue
+            decision_effects.append(
+                InvestigationDecisionEffect(
+                    effect_ordinal=len(openings) + len(decision_effects) + 1,
+                    investigation_id=record.investigation_id,
+                    disposition=InvestigationDisposition.KEEP_OPEN,
+                    reason="surfaced_without_semantic_update",
+                    evidence_ids=(),
+                    matched_evidence_sequence=record.matching_evidence_sequence,
+                    working_state=record.working_state,
+                    next_needed=record.next_needed,
+                )
+            )
+        bound_parts: list[tuple[int, BoundMemoryRequest]] = []
+        if indexed_memory:
+            if (
+                request.mode == RunMode.QUESTION
+                or RunCapability.MEMORY_EDIT not in request.capabilities
+            ):
+                raise _StructuralResponse("memory_edit_capability_missing")
+            if len(indexed_memory) > request.config.max_actions_per_finalization:
+                raise _repair_needed(
+                    calls,
+                    tuple(item[0] for item in indexed_memory),
+                    "finalization_action_budget_exhausted",
+                    repair_tools,
+                )
+            for ordinal, memory_call in indexed_memory:
+                try:
+                    bound_parts.append((ordinal, self._admission.bind((memory_call,), context)))
+                except GroundingAdmissionError as error:
+                    if error.code == "object_registry_changed":
+                        raise _RetryableResponse(error.code) from error
+                    repair_issues.append((ordinal, _admission_error_code(error)))
+                    continue
+                except SemanticAdmissionError as error:
+                    repair_issues.append((ordinal, _admission_error_code(error)))
+                    continue
+                except ValueError:
+                    repair_issues.append((ordinal, "invalid_memory_call"))
+                    continue
+        if repair_issues:
+            raise _repair_needed_for_issues(calls, repair_issues, repair_tools)
+        if (
+            openings
+            and state.investigation_activation.open_investigation_backlog + len(openings)
+            > request.config.max_open_investigations_per_tenant
+        ):
+            raise _repair_needed(
+                calls,
+                tuple(item[0] for item in indexed_openings),
+                "investigation_backlog_exhausted",
+                repair_tools,
+            )
+        bound = None
+        if bound_parts:
+            try:
+                batch = MemoryEditBatch(edits=tuple(part.batch.edits[0] for _, part in bound_parts))
+            except ValueError as error:
+                raise _repair_needed(
+                    calls,
+                    _memory_conflict_scope(bound_parts),
+                    "invalid_memory_set",
+                    repair_tools,
+                ) from error
+            bound = BoundMemoryRequest(batch=batch, context=bound_parts[0][1].context)
+            try:
+                _validate_bound_batch_budget(bound.batch, request.config)
+            except _StructuralResponse as error:
+                raise _repair_needed(
+                    calls,
+                    tuple(item[0] for item in indexed_memory),
+                    error.code,
+                    repair_tools,
+                ) from error
+        resolution_call_ordinals = {
+            record.investigation_id: ordinal
+            for ordinal, decision in indexed_decisions
+            if decision.disposition == InvestigationDisposition.RESOLVED
+            and (record := activated_by_token.get(decision.investigation.token)) is not None
+        }
+        edit_evidence_ids = frozenset() if bound is None else _batch_evidence_ids(bound.batch)
+        settlement_issues = [
+            (
+                resolution_call_ordinals[effect.investigation_id],
+                "investigation_reusable_resolution_requires_related_persistent_state",
+            )
+            for effect in decision_effects
+            if effect.disposition == InvestigationDisposition.RESOLVED
+            and effect.durability == InvestigationDurability.REUSABLE_STRUCTURE
+            and effect.represented_by_proposition_id is None
+            and not set(effect.evidence_ids)
+            & {
+                *edit_evidence_ids,
+                *(
+                    evidence_id
+                    for item in state_effects
+                    for evidence_id in item.supporting_evidence_ids
+                ),
+                *(item.evidence_id for item in state_supports),
+            }
+        ]
+        if settlement_issues:
+            raise _repair_needed_for_issues(calls, settlement_issues, repair_tools)
+        return _AdmittedFinalization(
+            bound=bound,
+            state_effects=tuple(state_effects),
+            state_supports=tuple(state_supports),
+            openings=tuple(openings),
+            decisions=tuple(decision_effects),
+            has_frontier_effects=has_frontier_effects,
+            investigation_evidence_ids=frozenset(investigation_evidence_ids),
+            keep_only=bool(indexed_object_states)
+            and all(
+                not call.add and not call.revise and not call.close and not call.support
+                for _, call in indexed_object_states
+            ),
+        )
+
+    def _apply_finalization(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        plan: _AdmittedFinalization,
+    ) -> tuple[
+        MemoryCommit | None, InvestigationEffectReceipt | None, ObjectLocalStateReceipt | None
+    ]:
+        commit = None
+        if plan.bound is not None:
+            assert self._memory_writer is not None
+            try:
+                commit = self._memory_writer.apply(plan.bound.batch, plan.bound.context)
+            except MemoryBindingDrift as error:
+                raise _RetryableResponse("object_binding_changed") from error
+            except MemoryObjectDrift as error:
+                raise _RetryableResponse("object_registry_changed") from error
+        investigation_receipt = None
+        if plan.has_frontier_effects:
+            assert self._investigation_store is not None
+            investigation_receipt = self._investigation_store.apply_effects(
+                request.tenant_id,
+                request.semantic_run_id,
+                tuple(plan.openings),
+                tuple(plan.decisions),
+                principal=request.principal,
+                snapshot=request.context.snapshot,
+                max_open=request.config.max_open_investigations_per_tenant,
+                inactivity_window=request.config.investigation_inactivity_window,
+                expired_investigation_ids=(
+                    state.investigation_activation.expired_investigation_ids
+                ),
+            )
+        object_state_receipt = None
+        if plan.state_effects or plan.state_supports:
+            assert self._object_state_store is not None
+            try:
+                ordered_supports = tuple(
+                    _state_support_with_ordinal(item, index)
+                    for index, item in enumerate(plan.state_supports, start=1)
+                )
+                if ordered_supports:
+                    object_state_receipt = self._object_state_store.apply_effects(
+                        request.tenant_id,
+                        request.semantic_run_id,
+                        request.principal,
+                        tuple(plan.state_effects),
+                        supports=ordered_supports,
+                    )
+                else:
+                    object_state_receipt = self._object_state_store.apply_effects(
+                        request.tenant_id,
+                        request.semantic_run_id,
+                        request.principal,
+                        tuple(plan.state_effects),
+                    )
+            except ObjectLocalStateConflict as error:
+                raise _RetryableResponse("object_state_changed") from error
+        return commit, investigation_receipt, object_state_receipt
+
+    def _finalization_outcome(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        turn: SemanticTurnRequest,
+        attempt_number: int,
+        calls: tuple[SemanticCall, ...],
+        plan: _AdmittedFinalization,
+        receipts: tuple[
+            MemoryCommit | None, InvestigationEffectReceipt | None, ObjectLocalStateReceipt | None
+        ],
+        rejected_noncanonical_calls: tuple[RejectedNoncanonicalCall, ...],
+        goal_receipt: GoalReceipt | None = None,
+    ) -> SemanticRunOutcome:
+        commit, investigation_receipt, object_state_receipt = receipts
+        goal_rejection = (
+            None if state.goal_disposition is None else state.goal_disposition.rejection
+        )
+        repair_tools = _repair_tools(request, state)
+        outcome_for = partial(
+            SemanticRunOutcome,
+            tenant_id=request.tenant_id,
+            semantic_run_id=request.semantic_run_id,
+            mode=request.mode,
+            semantic_calls=attempt_number,
+            searches=len(state.searches),
+            repairs=state.repairs,
+            protocol_corrections=state.protocol_corrections,
+            semantic_repairs=state.semantic_repairs,
+        )
+        if commit is not None or object_state_receipt is not None or goal_receipt is not None:
+            contributed_evidence_ids = {
+                evidence_id
+                for effect in plan.state_effects
+                for evidence_id in effect.supporting_evidence_ids
+            }
+            contributed_evidence_ids.update(item.evidence_id for item in plan.state_supports)
+            if goal_receipt is not None:
+                contributed_evidence_ids.update(
+                    eid
+                    for version in goal_receipt.versions
+                    for eid in version.operation_evidence_ids
+                )
+            if plan.bound is not None:
+                contributed_evidence_ids.update(_batch_evidence_ids(plan.bound.batch))
+            outcome = outcome_for(
+                disposition=SemanticDisposition.COMPLETED_WITH_WRITES,
+                memory_commit=commit,
+                goal_receipt=goal_receipt,
+                goal_rejection=goal_rejection,
+                object_state_receipt=object_state_receipt,
+                investigation_receipt=investigation_receipt,
+                rejected_noncanonical_calls=rejected_noncanonical_calls,
+                trigger_accounting=_trigger_accounting(
+                    request,
+                    state,
+                    contributed_evidence_ids=frozenset(contributed_evidence_ids),
+                    investigation_evidence_ids=frozenset(plan.investigation_evidence_ids),
+                ),
+            )
+        elif investigation_receipt is not None:
+            outcome = outcome_for(
+                disposition=SemanticDisposition.COMPLETED_WITH_INVESTIGATIONS,
+                goal_rejection=goal_rejection,
+                investigation_receipt=investigation_receipt,
+                rejected_noncanonical_calls=rejected_noncanonical_calls,
+                trigger_accounting=_trigger_accounting(
+                    request,
+                    state,
+                    investigation_evidence_ids=frozenset(plan.investigation_evidence_ids),
+                ),
+            )
+        elif goal_rejection is not None:
+            outcome = outcome_for(
+                disposition=SemanticDisposition.UNRESOLVED_NO_WRITE,
+                goal_rejection=goal_rejection,
+                error_code=goal_rejection.error_code,
+                trigger_accounting=_trigger_accounting(request, state, unresolved=True),
+            )
+        elif len(calls) == 1 and isinstance(calls[0], NoChangeCall):
+            if request.mode == RunMode.QUESTION:
+                raise _StructuralResponse("no_change_not_allowed")
+            outcome = outcome_for(
+                disposition=SemanticDisposition.COMPLETED_NO_CHANGE,
+                no_change=calls[0].outcome(),
+                rejected_noncanonical_calls=rejected_noncanonical_calls,
+                trigger_accounting=_trigger_accounting(request, state),
+            )
+        elif plan.keep_only:
+            outcome = outcome_for(
+                disposition=SemanticDisposition.COMPLETED_NO_CHANGE,
+                no_change=NoChange(
+                    reason="All required active State entries were explicitly reviewed."
+                ),
+                rejected_noncanonical_calls=rejected_noncanonical_calls,
+                trigger_accounting=_trigger_accounting(request, state),
+            )
+        elif len(calls) == 1 and isinstance(calls[0], AbstainCall):
+            outcome = outcome_for(
+                disposition=SemanticDisposition.ABSTAINED_NO_WRITE,
+                abstain=calls[0].outcome(),
+                trigger_accounting=_trigger_accounting(
+                    request,
+                    state,
+                    abstained=True,
+                ),
+            )
+        elif len(calls) == 1 and isinstance(calls[0], AnswerCall):
+            if request.mode != RunMode.QUESTION or RunCapability.ANSWER not in request.capabilities:
+                raise _StructuralResponse("answer_capability_missing")
+            answer = validate_goal_gap(calls[0].outcome(), turn)
+            try:
+                validate_goal_next(answer.goal_next, turn)
+                validate_goal_outcome(answer.goal_outcome, turn)
+            except ValueError as error:
+                raise _repair_needed(calls, (1,), str(error), repair_tools) from error
+            state_evidence_by_handle = _question_state_evidence_by_handle(request, state)
+            issued = {
+                *(item.handle for item in state.exposure.evidence),
+                *state_evidence_by_handle,
+            }
+            cited = {handle for segment in answer.segments for handle in segment.citation_handles}
+            if (
+                answer.goal_next is not None
+                and answer.goal_next.recommendation is not None
+                and not set(answer.goal_next.recommendation.basis_evidence) <= cited
+            ):
+                raise _repair_needed(
+                    calls, (1,), "goal_next_basis_not_cited_in_answer", repair_tools
+                )
+            if (
+                answer.goal_outcome is not None
+                and not set(answer.goal_outcome.evidence_handles) <= cited
+            ):
+                raise _repair_needed(
+                    calls, (1,), "goal_outcome_basis_not_cited_in_answer", repair_tools
+                )
+            if not cited <= issued:
+                raise _repair_needed(
+                    calls,
+                    (1,),
+                    "answer_citation_not_issued",
+                    repair_tools,
+                )
+            if _question_requires_evidence_search(request) and not cited <= set(
+                turn.model_evidence_handles
+            ):
+                raise _repair_needed(
+                    calls,
+                    (1,),
+                    "answer_evidence_detail_not_visible",
+                    repair_tools,
+                )
+            next_item = answer.goal_next.recommendation if answer.goal_next else None
+            if isinstance(next_item, GoalNextAction):
+                referenced = set(next_item.state_entry_version_ids) | set(
+                    next_item.capability_entry_version_ids
+                )
+                if next_item.existing_work_state_version_id is not None:
+                    referenced.add(next_item.existing_work_state_version_id)
+                declared = {
+                    entry
+                    for segment in answer.segments
+                    for entry in segment.state_entry_version_ids
+                }
+                if not referenced <= declared:
+                    raise _repair_needed(
+                        calls, (1,), "goal_next_state_basis_not_declared", repair_tools
+                    )
+            support_by_entry = _question_state_support_by_entry(request, state)
+            directly_visible = set(turn.model_evidence_handles)
+            for segment in answer.segments:
+                if not set(segment.state_entry_version_ids) <= support_by_entry.keys():
+                    raise _repair_needed(
+                        calls, (1,), "answer_state_reference_not_issued", repair_tools
+                    )
+                declared_support = set().union(
+                    *(support_by_entry[entry_id] for entry_id in segment.state_entry_version_ids)
+                )
+                corroboration = {
+                    handle
+                    for target in turn.object_local_states
+                    for entry in target.entries
+                    if entry.entry_version_id in segment.state_entry_version_ids
+                    for handle in entry.corroborating_evidence_handles
+                }
+                if (
+                    not set(segment.citation_handles)
+                    <= directly_visible | declared_support | corroboration
+                ):
+                    raise _repair_needed(
+                        calls, (1,), "answer_state_basis_not_declared", repair_tools
+                    )
+            if _answer_support_repairs(answer, support_by_entry):
+                raise _repair_needed(
+                    calls,
+                    (1,),
+                    "answer_state_support_incomplete",
+                    repair_tools,
+                )
+            evidence_by_handle = {item.handle: item.evidence_id for item in state.exposure.evidence}
+            evidence_by_handle.update(state_evidence_by_handle)
+            outcome = outcome_for(
+                disposition=SemanticDisposition.ANSWERED,
+                answer=answer,
+                answer_citations=tuple(
+                    AnswerCitation(handle=handle, evidence_id=evidence_by_handle[handle])
+                    for handle in sorted(cited, key=str)
+                ),
+                answer_search_coverage=_answer_search_coverage(state.searches, state.context),
+                question_inputs=_question_input_closure(request, state),
+            )
+        else:
+            raise _StructuralResponse("unsupported_finalization")
+        return outcome
+
+    def reauthorize_question_inputs(
+        self,
+        request: SemanticRunRequest,
+        inputs: QuestionInputClosure,
+        *,
+        historical: bool = False,
+    ) -> None:
+        """Recheck every prior input without executing a model or choosing new results."""
+        if request.mode != RunMode.QUESTION or inputs.exposure.snapshot != request.context.snapshot:
+            raise SemanticRunConflict("question input receipt snapshot mismatch")
+        resolver = self._exposure_resolver.expose
+        if historical:
+            historical_resolver = getattr(self._exposure_resolver, "expose_historical", None)
+            if historical_resolver is None:
+                raise SemanticRunConflict("historical input authorization unavailable")
+            resolver = historical_resolver
+        for context in inputs.contexts:
+            current = resolver(request.tenant_id, request.principal, context)
+            expected_evidence = {item.handle: item for item in inputs.exposure.evidence}
+            expected_objects = {item.handle: item for item in inputs.exposure.objects}
+            expected_propositions = {item.handle: item for item in inputs.exposure.propositions}
+            if (
+                any(expected_evidence.get(item.handle) != item for item in current.evidence)
+                or any(expected_objects.get(item.handle) != item for item in current.objects)
+                or any(
+                    expected_propositions.get(item.handle) != item for item in current.propositions
+                )
+                or len(current.evidence) != len(context.visible_evidence)
+                or len(current.objects) != len(context.resolved_objects)
+                or len(current.propositions) != len(context.propositions)
+            ):
+                raise SemanticRunConflict("question input became inaccessible or changed")
+        if inputs.inquiries:
+            if self._investigation_store is None:
+                raise SemanticRunConflict("question inquiry authorization unavailable")
+            try:
+                self._investigation_store.reauthorize_question_reads(
+                    request.tenant_id,
+                    request.principal,
+                    inputs.inquiries,
+                    evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+                    snapshot=request.context.snapshot,
+                    historical=historical,
+                )
+            except InvestigationStoreConflict as error:
+                raise SemanticRunConflict(str(error)) from error
+
+    def _reauthorize_investigation_context(
+        self,
+        request: SemanticRunRequest,
+        activation: InvestigationActivation,
+    ) -> None:
+        if activation.records or activation.question_uncertainties:
+            if self._investigation_store is None:
+                raise SemanticRunConflict("inquiry input authorization is unavailable")
+            self._investigation_store.reauthorize_activation(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                activation,
+            )
+
+    def _activate_investigations(
+        self,
+        request: SemanticRunRequest,
+        exposure: CanonicalExposure,
+    ) -> InvestigationActivation:
+        if (
+            request.mode != RunMode.ASSIMILATE
+            or self._investigation_store is None
+            or request.config.max_activated_investigations_per_run == 0
+        ):
+            return InvestigationActivation()
+        evidence_by_handle = {item.handle: item.evidence_id for item in exposure.evidence}
+        return self._investigation_store.activate(
+            request.tenant_id,
+            request.principal,
+            request.semantic_run_id,
+            tuple(evidence_by_handle[item] for item in request.context.trigger.evidence_handles),
+            evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+            max_results=request.config.max_activated_investigations_per_run,
+            inactivity_window=request.config.investigation_inactivity_window,
+            focus_suppression_after_no_progress=(
+                request.config.investigation_focus_suppression_after_no_progress
+            ),
+            snapshot=request.context.snapshot,
+        )
+
+    def _hydrate_discovered_state(
+        self,
+        request: SemanticRunRequest,
+        context: ContextBundle,
+        discovered: ObjectLocalStateSnapshot,
+    ) -> ContextBundle:
+        if self._evidence_hydrator is None:
+            return context
+        omissions = list(discovered.discovery_omissions)
+        chosen: set[EvidenceId] = set()
+        total_characters = 0
+        for hit in discovered.discovered_entries:
+            basis = tuple(
+                dict.fromkeys(
+                    (
+                        *(hit.entry.full_support_evidence_ids if not hit.is_current else ()),
+                        *hit.neighboring_evidence_ids,
+                    )
+                )
+            )
+            if not basis:
+                continue
+            if len(chosen | set(basis)) > MAX_REFERENCED_STATE_RECALL_EVIDENCE:
+                omissions.append("historical_evidence_budget")
+                continue
+            hydration = self._evidence_hydrator.hydrate_evidence(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                basis,
+            )
+            cost = sum(len(item.content) for item in hydration.evidence)
+            if total_characters + cost > MAX_REFERENCED_STATE_RECALL_CHARACTERS:
+                omissions.append("historical_evidence_budget")
+                continue
+            context = _merge_evidence_hydration(context, hydration)
+            chosen.update(basis)
+            total_characters += cost
+        if omissions:
+            coverage = context.retrieval_coverage.model_copy(
+                update={
+                    "omissions": tuple(
+                        dict.fromkeys(
+                            (
+                                *context.retrieval_coverage.omissions,
+                                *("State discovery: " + item for item in omissions),
+                            )
+                        )
+                    ),
+                    "truncated": True,
+                }
+            )
+            context = context.model_copy(update={"retrieval_coverage": coverage})
+        return context
+
+    def lookup_goals(
+        self, request: SemanticRunRequest, payload: dict[str, Any]
+    ) -> tuple[GoalLookupReceipt, dict[str, Any]]:
+        """Shared identity calls retain this receipt in their existing durable session."""
+        state = self._preview_identity_state(request)
+        if (
+            RunCapability.GOAL not in request.capabilities
+            or state.goal_snapshot is None
+            or self._goal_store is None
+        ):
+            raise ValueError("goal_lookup_not_allowed")
+        receipt = lookup_goal_page(
+            self._goal_store,
+            request,
+            state.exposure,
+            state.goal_snapshot,
+            state.goal_lookups,
+            GoalLookupCall.model_validate_json(json.dumps(payload)),
+            0,
+        )
+        return receipt, goal_lookup_result(receipt, request, state.exposure)
+
+    def _lookup_goals(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        state: _ExecutionState,
+        attempt_number: int,
+        call: GoalLookupCall,
+    ) -> dict[str, Any]:
+        if (
+            RunCapability.GOAL not in request.capabilities
+            or state.pending_repair is not None
+            or state.goal_snapshot is None
+            or self._goal_store is None
+        ):
+            raise ValueError("goal_lookup_not_allowed")
+        existing = next(
+            (
+                r
+                for r in state.goal_lookups
+                if r.attempt_number == attempt_number and r.call == call
+            ),
+            None,
+        )
+        if existing is not None:
+            return goal_lookup_result(existing, request, state.exposure)
+        receipt = lookup_goal_page(
+            self._goal_store,
+            request,
+            state.exposure,
+            state.goal_snapshot,
+            state.goal_lookups,
+            call,
+            attempt_number,
+        )
+        self._journal.record_goal_lookup(request, lease, receipt)
+        state.goal_lookups = (*state.goal_lookups, receipt)
+        state.goal_snapshot = merge_goal_lookup(state.goal_snapshot, receipt)
+        return goal_lookup_result(receipt, request, state.exposure)
+
+    def _restore_goal_lookups(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        receipts: tuple[GoalLookupReceipt, ...],
+    ) -> None:
+        for receipt in receipts:
+            if receipt in state.goal_lookups:
+                continue
+            if self._goal_store is None or state.goal_snapshot is None:
+                raise GoalStoreConflict("goal_lookup_not_enabled")
+            verify_goal_lookup(self._goal_store, request, receipt)
+            state.goal_snapshot = merge_goal_lookup(state.goal_snapshot, receipt)
+            state.goal_lookups = (*state.goal_lookups, receipt)
+
+    def _expand_goal_scope(self, request: SemanticRunRequest, state: _ExecutionState) -> None:
+        # Search receipts reconstruct exactly the same Object scopes at the original watermark.
+        if state.goal_snapshot is None or self._goal_store is None:
+            return
+        object_ids = tuple(sorted({item.object_id for item in state.exposure.objects}, key=str))
+        if set(object_ids) == set(state.goal_snapshot.object_ids):
+            return
+        state.goal_snapshot = self._goal_store.load(
+            request.tenant_id,
+            request.principal,
+            request.context.snapshot,
+            object_ids=object_ids,
+            publication_sequence=state.goal_snapshot.publication_sequence,
+        )
+        for receipt in state.goal_lookups:
+            state.goal_snapshot = merge_goal_lookup(state.goal_snapshot, receipt)
+
+    def _search(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        state: _ExecutionState,
+        attempt_number: int,
+        questions: tuple[str, ...],
+        searches_by_ordinal: dict[int, JournalSearch],
+        *,
+        inline: bool = False,
+    ) -> SemanticSearchResult | None:
+        started = monotonic()
+        if state.pending_repair is not None or RunCapability.SEARCH not in request.capabilities:
+            raise _UnresolvedResponse("search_not_allowed")
+        if len(state.searches) >= request.config.max_search_rounds:
+            raise _UnresolvedResponse("search_budget_exhausted")
+        if len(questions) > request.config.max_questions_per_search:
+            raise _UnresolvedResponse("search_question_budget_exhausted")
+        question_digests = tuple(
+            digest(" ".join(question.casefold().split())) for question in questions
+        )
+        if any(item in state.search_digests for item in question_digests):
+            raise _UnresolvedResponse("duplicate_search_question")
+        state_object_handles = _question_state_object_handles(request, state)
+        anchors = anchors_from_contexts(
+            request.context,
+            *(item.results for item in state.searches),
+        )
+        if state_object_handles:
+            anchors = anchors.model_copy(
+                update={
+                    "object_handles": tuple(
+                        sorted({*anchors.object_handles, *state_object_handles}, key=str)
+                    ),
+                    "shown_handles": tuple(
+                        sorted({*anchors.shown_handles, *state_object_handles}, key=str)
+                    ),
+                }
+            )
+        search_request = SearchRequest(
+            questions=questions,
+            snapshot=request.context.snapshot,
+            anchors=anchors,
+            hard_object_handles=(),
+            budget=RetrievalBudget(
+                max_results=request.config.search_max_results,
+                max_characters=request.config.search_max_characters,
+            ),
+        )
+        try:
+            result = self._retriever.search(request.tenant_id, request.principal, search_request)
+            exposure = self._exposure_resolver.expose(
+                request.tenant_id,
+                request.principal,
+                result.results,
+            )
+        except RetrievalBudgetExceeded as error:
+            raise _UnresolvedResponse("retrieval_budget_exhausted") from error
+        except RetrievalHandleError:
+            raise
+        except RetrievalError as error:
+            raise _RetryableResponse("retrieval_unavailable") from error
+        ordinal = len(state.searches) + 1
+        existing = searches_by_ordinal.get(ordinal)
+        if existing is not None and (
+            existing.request != search_request
+            or existing.result_digest != search_result_digest(result)
+        ):
+            raise SemanticRunConflict("replayed Search receipt changed")
+        progress_fingerprint = _search_progress_fingerprint(result)
+        no_progress = bool(
+            state.search_progress_fingerprints
+            and progress_fingerprint == state.search_progress_fingerprints[-1]
+        )
+        projected = None
+        elapsed_milliseconds = max(0, round((monotonic() - started) * 1_000))
+        replay_payload = None
+        tool_result_digest = None
+        if inline:
+            if self._search_replay_resolver is None:
+                raise _RetryableResponse("search_replay_resolver_unavailable")
+            projected = compact_search_results(
+                state.context,
+                (*state.searches, result),
+                initially_visible_evidence_handles=_initial_model_evidence_handles(
+                    request,
+                    sanitize_context(state.context),
+                ),
+            )[-1]
+            replay_payload = self._search_replay_resolver.make_search_replay_payload(
+                request.tenant_id,
+                request.principal,
+                result,
+            )
+            tool_result_digest = _inline_search_tool_result_digest(
+                projected,
+                request.config.max_search_rounds - ordinal,
+                digest(InlineSearchQuestions(questions=questions)),
+                search_result_digest(result),
+            )
+        if inline:
+            self._journal.record_search(
+                request,
+                lease,
+                attempt_number,
+                ordinal,
+                search_request,
+                result,
+                replay_payload=replay_payload,
+                tool_result_digest=tool_result_digest,
+                elapsed_milliseconds=elapsed_milliseconds,
+            )
+        else:
+            self._journal.record_search(
+                request,
+                lease,
+                attempt_number,
+                ordinal,
+                search_request,
+                result,
+            )
+        state.search_digests.update(question_digests)
+        state.search_progress_fingerprints.append(progress_fingerprint)
+        state.searches.append(result)
+        state.exposure = _merge_exposure(state.exposure, exposure)
+        self._expand_goal_scope(request, state)
+        previous_discoveries = (
+            set()
+            if state.object_state_snapshot is None
+            else {
+                hit.entry.entry_version_id for hit in state.object_state_snapshot.discovered_entries
+            }
+        )
+        try:
+            if (
+                self._object_state_store is not None
+                and self._object_state_store.semantic_search_enabled
+            ):
+                for question in questions:
+                    discovered = self._object_state_store.search(
+                        request.tenant_id,
+                        request.principal,
+                        request.context.snapshot,
+                        question,
+                        seed_object_ids=_question_state_seed_ids(request, state.exposure),
+                    )
+                    state.object_state_snapshot = _merge_state_discovery(
+                        state.object_state_snapshot,
+                        discovered,
+                    )
+                    state.context = self._hydrate_discovered_state(
+                        request, state.context, discovered
+                    )
+                state.exposure = _merge_exposure(
+                    state.exposure,
+                    self._exposure_resolver.expose(
+                        request.tenant_id,
+                        request.principal,
+                        state.context,
+                    ),
+                )
+        except (ObjectLocalStateConflict, RetrievalError) as error:
+            raise _RetryableResponse("state_discovery_unavailable") from error
+        if state.object_state_snapshot is not None and any(
+            hit.entry.entry_version_id not in previous_discoveries
+            for hit in state.object_state_snapshot.discovered_entries
+        ):
+            no_progress = False
+        if no_progress and request.mode != RunMode.QUESTION:
+            raise _UnresolvedResponse("search_made_no_progress")
+        return projected
+
+    def _restore_inline_searches(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        attempt_number: int,
+        receipts: tuple[JournalSearch, ...],
+    ) -> None:
+        pending = tuple(item for item in receipts if item.attempt_number == attempt_number)
+        if not pending:
+            return
+        if self._search_replay_resolver is None:
+            raise ValueError("inline Search replay resolver is unavailable")
+        for receipt in pending:
+            if (
+                receipt.replay_payload is None
+                or receipt.tool_result_digest is None
+                or receipt.elapsed_milliseconds is None
+                or receipt.search_ordinal != len(state.searches) + 1
+            ):
+                raise ValueError("inline Search replay receipt is incomplete")
+            result = self._search_replay_resolver.hydrate_search_replay(
+                request.tenant_id,
+                request.principal,
+                receipt.request,
+                receipt.replay_payload,
+            )
+            if search_result_digest(result) != receipt.result_digest:
+                raise SemanticRunConflict("replayed Search result changed")
+            projected = compact_search_results(
+                state.context,
+                (*state.searches, result),
+                initially_visible_evidence_handles=_initial_model_evidence_handles(
+                    request,
+                    sanitize_context(state.context),
+                ),
+            )[-1]
+            if (
+                _inline_search_tool_result_digest(
+                    projected,
+                    request.config.max_search_rounds - receipt.search_ordinal,
+                    digest(InlineSearchQuestions(questions=receipt.request.questions)),
+                    receipt.result_digest,
+                )
+                != receipt.tool_result_digest
+            ):
+                raise SemanticRunConflict("replayed inline Search tool result changed")
+            exposure = self._exposure_resolver.expose(
+                request.tenant_id,
+                request.principal,
+                result.results,
+            )
+            state.search_digests.update(
+                digest(" ".join(question.casefold().split()))
+                for question in receipt.request.questions
+            )
+            state.search_progress_fingerprints.append(_search_progress_fingerprint(result))
+            state.searches.append(result)
+            state.exposure = _merge_exposure(state.exposure, exposure)
+            self._expand_goal_scope(request, state)
+
+    @staticmethod
+    def _failed(
+        request: SemanticRunRequest,
+        semantic_calls: int,
+        searches: int,
+        repairs: int,
+        disposition: SemanticDisposition,
+        code: str,
+        *,
+        protocol_corrections: int = 0,
+        semantic_repairs: int = 0,
+    ) -> SemanticRunOutcome:
+        return SemanticRunOutcome(
+            tenant_id=request.tenant_id,
+            semantic_run_id=request.semantic_run_id,
+            mode=request.mode,
+            disposition=disposition,
+            semantic_calls=semantic_calls,
+            searches=searches,
+            repairs=repairs,
+            protocol_corrections=protocol_corrections,
+            semantic_repairs=semantic_repairs,
+            error_code=code,
+        )
+
+
+def _question_input_closure(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> QuestionInputClosure | None:
+    evidence = {item.evidence_id for item in state.exposure.evidence}
+    objects = {item.object_id for item in state.exposure.objects}
+    entries: set[str] = set()
+    snapshot = state.object_state_snapshot
+    if snapshot is not None:
+        objects.update(item.object_id for item in snapshot.context_objects)
+        for target in snapshot.targets:
+            objects.add(target.object_id)
+            if target.current is not None:
+                record = target.current
+                evidence.update(record.supporting_evidence_ids)
+                if record.formation_context is not None:
+                    evidence.update(record.formation_context.model_evidence_ids)
+                for entry in record.active_entries:
+                    entries.add(entry.entry_version_id)
+                    evidence.update(entry.full_support_evidence_ids)
+                    evidence.update(entry.corroborating_evidence_ids)
+                    objects.update(entry.full_support_grounded_object_ids)
+        for discovered in snapshot.discovered_entries:
+            entry = discovered.entry
+            objects.add(discovered.object_id)
+            objects.update(entry.full_support_grounded_object_ids)
+            entries.add(entry.entry_version_id)
+            evidence.update(entry.full_support_evidence_ids)
+            evidence.update(entry.corroborating_evidence_ids)
+            evidence.update(discovered.neighboring_evidence_ids)
+    inquiries = state.investigation_activation.question_read_receipts
+    if len(inquiries) != len(state.investigation_activation.question_uncertainties):
+        return None  # Historical ordinary QA may lack a complete receipt; cache release refuses it.
+    for inquiry in inquiries:
+        evidence.update(inquiry.evidence_ids)
+        objects.update(inquiry.object_ids)
+    contexts = {
+        item.model_dump_json(): item
+        for item in (request.context, state.context, *(result.results for result in state.searches))
+    }
+    return QuestionInputClosure(
+        exposure=state.exposure,
+        contexts=tuple(contexts.values()),
+        inquiries=inquiries,
+        evidence_ids=tuple(sorted(evidence, key=str)),
+        object_ids=tuple(sorted(objects, key=str)),
+        state_entry_ids=tuple(sorted(entries)),
+    )
+
+
+def _context_propositions(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> dict[RunHandle, ContextProposition]:
+    by_handle = {item.handle: item for item in request.context.propositions}
+    for result in state.searches:
+        for item in result.results.propositions:
+            existing = by_handle.get(item.handle)
+            if existing is not None and existing != item:
+                raise ValueError("one handle exposed conflicting Proposition context")
+            by_handle[item.handle] = item
+    return by_handle
+
+
+def _question_state_evidence_by_handle(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> dict[RunHandle, EvidenceId]:
+    if request.mode != RunMode.QUESTION or state.object_state_snapshot is None:
+        return {}
+    return {
+        make_run_handle(
+            request.tenant_id,
+            request.context.snapshot,
+            HandleKind.EVIDENCE,
+            str(evidence_id),
+        ): evidence_id
+        for target in state.object_state_snapshot.targets
+        if target.current is not None
+        for entry in target.current.active_entries
+        for evidence_id in (
+            *entry.full_support_evidence_ids,
+            *entry.corroborating_evidence_ids,
+        )
+    }
+
+
+def _question_state_support_by_entry(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> dict[str, frozenset[RunHandle]]:
+    if request.mode != RunMode.QUESTION or state.object_state_snapshot is None:
+        return {}
+    return {
+        entry.entry_version_id: frozenset(
+            make_run_handle(
+                request.tenant_id,
+                request.context.snapshot,
+                HandleKind.EVIDENCE,
+                str(evidence_id),
+            )
+            for evidence_id in entry.full_support_evidence_ids
+        )
+        for target in state.object_state_snapshot.targets
+        if target.current is not None
+        for entry in target.current.active_entries
+    }
+
+
+def _answer_support_repairs(
+    answer: AnswerOutcome,
+    support_by_entry: dict[str, frozenset[RunHandle]],
+) -> tuple[AnswerSupportRepair, ...]:
+    return tuple(
+        AnswerSupportRepair(
+            segment_ordinal=ordinal,
+            state_entry_version_id=entry_id,
+            missing_citation_handles=tuple(sorted(missing, key=str)),
+        )
+        for ordinal, segment in enumerate(answer.segments, start=1)
+        for entry_id in segment.state_entry_version_ids
+        if (missing := support_by_entry.get(entry_id, frozenset()) - set(segment.citation_handles))
+    )
+
+
+def _question_state_object_handles(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> tuple[RunHandle, ...]:
+    if request.mode != RunMode.QUESTION or state.object_state_snapshot is None:
+        return ()
+    return tuple(
+        make_run_handle(
+            request.tenant_id,
+            request.context.snapshot,
+            HandleKind.OBJECT,
+            str(target.object_id),
+        )
+        for target in state.object_state_snapshot.targets
+        if target.current is not None
+    )
+
+
+def _search_state_owner_ids(
+    request: SemanticRunRequest, exposure: CanonicalExposure
+) -> set[ObjectId]:
+    """Access-checked Search owners remain selected and readable after promotion to direct."""
+    initial_handles = {obj.handle for obj in request.context.resolved_objects}
+    replay_ids = {
+        identifier for seed in request.prior_searches for identifier in seed.replay.object_ids
+    }
+    return {
+        item.object_id
+        for item in exposure.objects
+        if item.handle not in initial_handles or item.object_id in replay_ids
+    }
+
+
+def _object_state_target_ids(
+    request: SemanticRunRequest,
+    exposure: CanonicalExposure,
+) -> tuple[ObjectId, ...]:
+    if request.mode == RunMode.QUESTION:
+        return ()
+    evidence_by_handle = {item.handle: item for item in exposure.evidence}
+    handles = (
+        *request.context.trigger.evidence_handles,
+        *(
+            ()
+            if request.context.trigger.previous_evidence_handle is None
+            else (request.context.trigger.previous_evidence_handle,)
+        ),
+    )
+    return tuple(
+        sorted(
+            {
+                object_id
+                for handle in handles
+                for object_id in evidence_by_handle[handle].bound_object_ids
+            }
+            | _search_state_owner_ids(request, exposure)
+            | (
+                {request.config.company_state_owner_object_id}
+                if request.config.company_state_owner_object_id is not None
+                and RunCapability.OBJECT_STATE in request.capabilities
+                else set()
+            ),
+            key=str,
+        )
+    )
+
+
+def _question_state_seed_ids(
+    request: SemanticRunRequest,
+    exposure: CanonicalExposure,
+) -> tuple[ObjectId, ...]:
+    if request.mode != RunMode.QUESTION:
+        return ()
+    object_id_by_handle = {item.handle: item.object_id for item in exposure.objects}
+    question = (request.context.trigger.question or "").casefold()
+    explicit = {
+        object_id_by_handle[item.handle]
+        for item in request.context.resolved_objects
+        if item.handle in object_id_by_handle
+        and any(name.casefold() in question for name in (item.canonical_name, *item.aliases))
+    }
+    return tuple(sorted(explicit, key=str))
+
+
+def _object_state_target_handles(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> tuple[RunHandle, ...]:
+    if state.object_state_snapshot is None:
+        return ()
+    if request.mode == RunMode.QUESTION:
+        return ()
+    handle_by_id = {item.object_id: item.handle for item in state.exposure.objects}
+    return tuple(
+        handle_by_id.get(item.object_id)
+        or make_run_handle(
+            request.tenant_id,
+            request.context.snapshot,
+            HandleKind.OBJECT,
+            str(item.object_id),
+        )
+        for item in state.object_state_snapshot.targets
+    )
+
+
+def _required_state_review_entry_handles(
+    snapshot: ObjectLocalStateSnapshot | None,
+    contexts: tuple[ObjectLocalStateContext, ...],
+    changed_evidence_ids: frozenset[EvidenceId],
+) -> tuple[ObjectLocalStateEntryHandle, ...]:
+    """Use trusted lineage, independently of how much provenance the model sees."""
+
+    if snapshot is None:
+        return ()
+    linked = {
+        entry.handle
+        for target in snapshot.targets
+        if target.current is not None
+        and target.write_scope in {"direct", "affected_existing", "referenced_close_only"}
+        for entry in target.current.active_entries
+        if entry.formation_mode == "observed"
+        and changed_evidence_ids.intersection(
+            (*entry.full_support_evidence_ids, *entry.corroborating_evidence_ids)
+        )
+    }
+
+    return tuple(
+        entry.entry
+        for context in contexts
+        if context.write_scope in {"direct", "affected_existing", "referenced_close_only"}
+        for entry in context.entries
+        if entry.formation_mode == "observed" and entry.presentation == "detailed"
+        if entry.entry in linked
+    )
+
+
+def _merge_state_discovery(
+    base: ObjectLocalStateSnapshot | None,
+    found: ObjectLocalStateSnapshot,
+) -> ObjectLocalStateSnapshot:
+    """Keep existing write authority; semantic neighbors carry support-only scope."""
+    if base is None:
+        return found
+    targets = {target.object_id: target for target in base.targets}
+    for target in found.targets:
+        previous = targets.get(target.object_id)
+        if previous is None:
+            targets[target.object_id] = target
+        elif (
+            previous.current is not None
+            and target.current is not None
+            and previous.current.effect_digest == target.current.effect_digest
+        ):
+            entries = {entry.entry_version_id: entry for entry in previous.current.active_entries}
+            entries.update(
+                {entry.entry_version_id: entry for entry in target.current.active_entries}
+            )
+            ordered = tuple(entries[key] for key in sorted(entries))
+            from fyralis.semantic_loop.object_states import render_object_local_state_entries
+
+            targets[target.object_id] = previous.model_copy(
+                update={
+                    "current": previous.current.model_copy(
+                        update={
+                            "active_entries": ordered,
+                            "summary": render_object_local_state_entries(ordered),
+                        }
+                    ),
+                }
+            )
+    objects = {obj.object_id: obj for obj in (*base.context_objects, *found.context_objects)}
+    hits = {
+        hit.entry.entry_version_id: hit
+        for hit in (*found.discovered_entries, *base.discovered_entries)
+    }
+    return base.model_copy(
+        update={
+            "targets": tuple(targets.values()),
+            "context_objects": tuple(objects[key] for key in sorted(objects, key=str)),
+            "discovered_entries": tuple(hits.values()),
+            "discovery_omissions": tuple(
+                sorted(set((*base.discovery_omissions, *found.discovery_omissions)))
+            ),
+        }
+    )
+
+
+def _select_object_state_history(
+    request: SemanticRunRequest,
+    exposure: CanonicalExposure,
+    activation: InvestigationActivation,
+    snapshot: ObjectLocalStateSnapshot,
+    store: ObjectLocalStateStore,
+) -> ObjectLocalStateSnapshot:
+    """Select and freeze at most two same-Object history windows before the first model turn."""
+
+    remaining_windows = 2
+    remaining_versions = 8
+    remaining_characters = 8_000
+    windows: list[ObjectLocalStateHistoryWindow] = []
+    object_handle_by_id = {item.object_id: item.handle for item in exposure.objects}
+    for target in snapshot.targets:
+        current = target.current
+        if (
+            current is None
+            or target.write_scope != "direct"
+            or remaining_windows == 0
+            or remaining_versions == 0
+            or remaining_characters == 0
+        ):
+            continue
+        trigger = _state_history_query(
+            _model_context(request),
+            object_handle_by_id.get(target.object_id)
+            or make_run_handle(
+                request.tenant_id,
+                request.context.snapshot,
+                HandleKind.OBJECT,
+                str(target.object_id),
+            ),
+            activation,
+        )
+        if not trigger:
+            continue
+        candidates = store.load_history(
+            request.tenant_id,
+            request.principal,
+            request.context.snapshot,
+            current,
+        )
+        if not candidates:
+            continue
+        if current.summary is None or any(item.summary is None for item in candidates):
+            continue
+        records_by_version = {item.state_version: item for item in candidates}
+        try:
+            selection = select_same_object_state_history(
+                object_id=target.object_id,
+                trigger=trigger,
+                current_state=sanitize_object_local_state(current.summary),
+                candidates=tuple(
+                    StateHistoryCandidate(
+                        object_id=item.object_id,
+                        state_version=item.state_version,
+                        summary=sanitize_object_local_state(cast(str, item.summary)),
+                        effect_digest=item.effect_digest,
+                    )
+                    for item in candidates
+                ),
+                config=StateHistorySelectorConfig(
+                    max_anchors=remaining_windows,
+                    max_versions=remaining_versions,
+                    max_characters=remaining_characters,
+                ),
+            )
+        except ValueError as error:
+            raise ObjectLocalStateConflict("Object-local State history selection failed") from error
+        selected_by_version = {item.state_version: item for item in selection.selected_states}
+        for selected_window in selection.selected_windows:
+            versions = tuple(
+                ObjectLocalStateHistoricalVersion(
+                    object_id=record.object_id,
+                    state_version=record.state_version,
+                    summary=selected_by_version[version].summary,
+                    effect_digest=record.effect_digest,
+                    created_at=record.created_at,
+                )
+                for version in selected_window.state_versions
+                for record in (records_by_version[version],)
+            )
+            windows.append(
+                ObjectLocalStateHistoryWindow(
+                    object_id=target.object_id,
+                    anchor_versions=selected_window.anchor_versions,
+                    versions=versions,
+                    selection_receipt_digest=selection.receipt_digest,
+                )
+            )
+            remaining_windows -= 1
+            remaining_versions -= len(versions)
+            remaining_characters -= sum(len(item.summary) for item in versions)
+    return snapshot.model_copy(update={"history_windows": tuple(windows)})
+
+
+def _state_history_query(
+    context: ContextBundle,
+    object_handle: RunHandle,
+    activation: InvestigationActivation,
+) -> str:
+    trigger_handles = {
+        *context.trigger.evidence_handles,
+        *(
+            ()
+            if context.trigger.previous_evidence_handle is None
+            else (context.trigger.previous_evidence_handle,)
+        ),
+    }
+    parts = [item.content for item in context.visible_evidence if item.handle in trigger_handles]
+    parts.extend(
+        item.meaning
+        for item in context.propositions
+        if item.is_current and object_handle in item.object_handles
+    )
+    parts.extend(item.question for item in activation.records)
+    return " ".join(parts)[:8_000].strip()
+
+
+def _historical_state_inputs(
+    snapshot: ObjectLocalStateSnapshot | None,
+) -> tuple[ObjectLocalStateHistoricalInput, ...]:
+    if snapshot is None:
+        return ()
+    return tuple(
+        ObjectLocalStateHistoricalInput(
+            object_id=item.object_id,
+            state_version=item.state_version,
+            effect_digest=item.effect_digest,
+        )
+        for window in snapshot.history_windows
+        for item in window.versions
+    )
+
+
+_OBJECT_STATE_DETAILED_ENTRY_BUDGET = 256
+_OBJECT_STATE_TEXT_CHARACTER_BUDGET = 100_000
+
+
+def _object_local_state_contexts(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> tuple[ObjectLocalStateContext, ...]:
+    if state.object_state_snapshot is None:
+        return ()
+    handle_by_id = {item.object_id: item.handle for item in state.exposure.objects}
+    issued_link_handles = dict(handle_by_id)
+    issued_state_ids = {item.object_id for item in state.object_state_snapshot.targets} | {
+        item.object_id for item in state.object_state_snapshot.context_objects
+    }
+    for issued_object_id in issued_state_ids:
+        issued_link_handles[issued_object_id] = make_run_handle(
+            request.tenant_id, request.context.snapshot, HandleKind.OBJECT, str(issued_object_id)
+        )
+    visible_evidence_handles = {item.handle for item in state.context.visible_evidence}
+    history_by_object: dict[ObjectId, list[ObjectLocalStateHistoricalVersion]] = {}
+    for window in state.object_state_snapshot.history_windows:
+        history_by_object.setdefault(window.object_id, []).extend(window.versions)
+    detailed_entry_version_ids = {
+        entry.entry_version_id
+        for target in state.object_state_snapshot.targets
+        if target.current is not None
+        for entry in target.current.active_entries
+    }
+    if request.mode != RunMode.QUESTION:
+        candidates = tuple(
+            AuthorizedStateEntryCandidate(object_id=target.object_id, entry=entry)
+            for target in state.object_state_snapshot.targets
+            if target.current is not None
+            for entry in target.current.active_entries
+        )
+        search_owner_ids = _search_state_owner_ids(request, state.exposure)
+        hard_required = tuple(
+            entry.handle
+            for target in state.object_state_snapshot.targets
+            if target.current is not None
+            for entry in target.current.active_entries
+            if entry.formation_mode == "synthesized"
+            or target.write_scope in {"affected_existing", "referenced_close_only"}
+            or target.object_id in search_owner_ids
+        )
+        trigger_handles = set(request.context.trigger.evidence_handles)
+        evidence_by_handle = {item.handle: item for item in state.exposure.evidence}
+        previous = request.context.trigger.previous_evidence_handle
+        corrected = () if previous is None else (evidence_by_handle[previous].evidence_id,)
+        metadata = {
+            target.object_id: StateEntryRoutingObjectMetadata(
+                object_id=target.object_id,
+                name=target.canonical_name,
+                aliases=target.aliases,
+            )
+            for target in state.object_state_snapshot.targets
+            if target.canonical_name is not None
+        }
+        object_ids_by_handle = {item.handle: item.object_id for item in state.exposure.objects}
+        for item in state.context.resolved_objects:
+            object_id = object_ids_by_handle.get(item.handle)
+            if object_id is not None:
+                metadata[object_id] = StateEntryRoutingObjectMetadata(
+                    object_id=object_id, name=item.canonical_name, aliases=item.aliases
+                )
+        routing = route_active_state_entries(
+            candidates,
+            signals=tuple(
+                StateEntryRoutingSignal(
+                    signal_id=str(evidence_by_handle[item.handle].evidence_id),
+                    text=item.content,
+                    object_ids=evidence_by_handle[item.handle].bound_object_ids,
+                    corrected_evidence_ids=corrected,
+                )
+                for item in state.context.visible_evidence
+                if item.handle in trigger_handles
+            )
+            + tuple(
+                StateEntryRoutingSignal(
+                    signal_id=f"inquiry:{record.investigation_id}",
+                    text=" ".join(
+                        filter(
+                            None,
+                            (
+                                record.question,
+                                record.resolution_need,
+                                record.working_state,
+                                record.next_needed,
+                            ),
+                        )
+                    ),
+                    object_ids=record.focus_object_ids,
+                )
+                for record in state.investigation_activation.records
+            ),
+            object_metadata=tuple(metadata.values()),
+            hard_required_entries=hard_required,
+            semantic_entry_version_ids=tuple(
+                hit.entry.entry_version_id
+                for hit in state.object_state_snapshot.discovered_entries
+                if hit.is_current
+            ),
+            max_entries=_OBJECT_STATE_DETAILED_ENTRY_BUDGET,
+            max_characters=_OBJECT_STATE_TEXT_CHARACTER_BUDGET,
+        )
+        detailed_entry_version_ids = set(routing.detailed_entry_version_ids)
+    return tuple(
+        ObjectLocalStateContext(
+            object_handle=handle_by_id.get(item.object_id)
+            or make_run_handle(
+                request.tenant_id,
+                request.context.snapshot,
+                HandleKind.OBJECT,
+                str(item.object_id),
+            ),
+            write_scope=item.write_scope,
+            entries=tuple(
+                ObjectLocalStateEntryContext(
+                    entry=entry.handle,
+                    presentation="detailed",
+                    dimension=(
+                        None
+                        if entry.dimension is None
+                        else sanitize_object_local_state(entry.dimension)
+                    ),
+                    grounded_object_handles=tuple(
+                        issued_link_handles[object_id]
+                        for object_id in entry.grounded_object_ids
+                        if object_id in issued_link_handles
+                    ),
+                    lifecycle=entry.lifecycle,
+                    statement=sanitize_object_local_state(entry.statement),
+                    entry_version_id=entry.entry_version_id,
+                    capability=entry.capability,
+                    formation_mode=entry.formation_mode,
+                    learning_receipt_digest=entry.learning_receipt_digest,
+                    effective_at=entry.effective_at,
+                    basis_quality_flags=tuple(
+                        sanitize_object_local_state(flag) for flag in entry.basis_quality_flags
+                    ),
+                    support_evidence_count=len(entry.full_support_evidence_ids),
+                    supporting_evidence_handles=(
+                        _state_basis_handles(request, entry.full_support_evidence_ids)
+                        if request.mode == RunMode.QUESTION
+                        else _visible_state_basis_handles(
+                            request,
+                            entry.full_support_evidence_ids,
+                            visible_evidence_handles,
+                        )
+                    ),
+                    corroborating_evidence_handles=(
+                        tuple(
+                            make_run_handle(
+                                request.tenant_id,
+                                request.context.snapshot,
+                                HandleKind.EVIDENCE,
+                                str(evidence_id),
+                            )
+                            for evidence_id in entry.corroborating_evidence_ids
+                        )
+                        if request.mode == RunMode.QUESTION
+                        else _visible_state_basis_handles(
+                            request,
+                            entry.corroborating_evidence_ids,
+                            visible_evidence_handles,
+                        )
+                    ),
+                )
+                for entry in item.current.active_entries
+                if entry.entry_version_id in detailed_entry_version_ids
+            ),
+            legacy_orientation=(
+                sanitize_object_local_state(cast(str, item.current.summary))
+                if item.current.state_contract_version == 1
+                else None
+            ),
+            historical_states=tuple(
+                HistoricalObjectStateContext(
+                    state_version=historical.state_version,
+                    summary=sanitize_object_local_state(historical.summary),
+                )
+                for historical in history_by_object.get(item.object_id, ())
+            ),
+        )
+        for item in state.object_state_snapshot.targets
+        if item.current is not None
+        and (
+            item.current.state_contract_version == 1
+            or history_by_object.get(item.object_id)
+            or any(
+                entry.entry_version_id in detailed_entry_version_ids
+                for entry in item.current.active_entries
+            )
+        )
+    )
+
+
+def _visible_state_basis_handles(
+    request: SemanticRunRequest,
+    evidence_ids: tuple[EvidenceId, ...],
+    visible_evidence_handles: set[RunHandle],
+) -> tuple[RunHandle, ...]:
+    handles = _state_basis_handles(request, evidence_ids)
+    return handles if set(handles) <= visible_evidence_handles else ()
+
+
+def _state_basis_handles(
+    request: SemanticRunRequest,
+    evidence_ids: tuple[EvidenceId, ...],
+) -> tuple[RunHandle, ...]:
+    return tuple(
+        make_run_handle(
+            request.tenant_id,
+            request.context.snapshot,
+            HandleKind.EVIDENCE,
+            str(evidence_id),
+        )
+        for evidence_id in evidence_ids
+    )
+
+
+def _model_evidence_handles(
+    request: SemanticRunRequest,
+    context: ContextBundle,
+    search_results: tuple[SemanticSearchResult, ...],
+    *,
+    required_handles: tuple[RunHandle, ...] = (),
+) -> tuple[RunHandle, ...]:
+    """Freeze the only Evidence handles visible to the model for this turn."""
+
+    initial = _initial_model_evidence_handles(
+        request,
+        context,
+        required_handles=required_handles,
+    )
+    return tuple(
+        dict.fromkeys(
+            (
+                *initial,
+                *(
+                    item.handle
+                    for result in search_results
+                    for item in result.results.visible_evidence
+                ),
+            )
+        )
+    )
+
+
+def _initial_model_evidence_handles(
+    request: SemanticRunRequest,
+    context: ContextBundle,
+    *,
+    required_handles: tuple[RunHandle, ...] = (),
+) -> tuple[RunHandle, ...]:
+    """Select the small canonical Evidence boundary before any model Search."""
+
+    if request.mode == RunMode.QUESTION:
+        return tuple(item.handle for item in context.visible_evidence)
+    reconciliation_basis = (
+        ()
+        if request.mode != RunMode.RECONCILE
+        else tuple(
+            handle
+            for proposition in context.directly_affected_propositions
+            for handle in (
+                *proposition.basis_evidence_handles,
+                *proposition.visible_corroborating_evidence_handles,
+                *proposition.retirement_evidence_handles,
+            )
+        )
+    )
+    if not set(required_handles) <= {item.handle for item in context.visible_evidence}:
+        raise RetrievalHandleError("required State-basis Evidence is absent from model context")
+    return tuple(
+        dict.fromkeys(
+            (
+                *context.trigger.evidence_handles,
+                *(
+                    ()
+                    if context.trigger.previous_evidence_handle is None
+                    else (context.trigger.previous_evidence_handle,)
+                ),
+                *reconciliation_basis,
+                *required_handles,
+            )
+        )
+    )
+
+
+MAX_REFERENCED_STATE_RECALL_EVIDENCE = 200
+MAX_REFERENCED_STATE_RECALL_CHARACTERS = 100_000
+
+
+def _merge_evidence_hydration(
+    context: ContextBundle,
+    hydration: EvidenceHydration,
+) -> ContextBundle:
+    if sum(len(item.content) for item in hydration.evidence) > (
+        MAX_REFERENCED_STATE_RECALL_CHARACTERS
+    ):
+        raise RetrievalBudgetExceeded(
+            "referenced State basis exceeds the configured character recall limit"
+        )
+
+    return context.model_copy(
+        update={
+            "visible_evidence": _merge_records(context.visible_evidence, hydration.evidence),
+            "resolved_objects": _merge_records(context.resolved_objects, hydration.objects),
+            "source_context": _merge_records(context.source_context, hydration.sources),
+        }
+    )
+
+
+def _state_effect_with_ordinal(
+    effect: ObjectLocalStateEffect,
+    ordinal: int,
+) -> ObjectLocalStateEffect:
+    if effect.state_contract_version == 2:
+        return make_object_local_state_entry_effect(
+            effect_ordinal=ordinal,
+            object_id=effect.object_id,
+            expected_object_version=effect.expected_object_version,
+            expected_state_version=effect.expected_state_version,
+            expected_prior_effect_digest=effect.expected_prior_effect_digest,
+            supporting_evidence_ids=effect.supporting_evidence_ids,
+            grounded_object_ids=effect.grounded_object_ids,
+            entry_mutations=effect.entry_mutations,
+            active_entry_version_ids=effect.active_entry_version_ids,
+            access_scope_digest=effect.access_scope_digest,
+            formation_context=effect.formation_context,
+        )
+    assert effect.summary is not None
+    return make_object_local_state_effect(
+        effect_ordinal=ordinal,
+        object_id=effect.object_id,
+        expected_object_version=effect.expected_object_version,
+        expected_state_version=effect.expected_state_version,
+        expected_prior_effect_digest=effect.expected_prior_effect_digest,
+        summary=effect.summary,
+        supporting_evidence_ids=effect.supporting_evidence_ids,
+        grounded_object_ids=effect.grounded_object_ids,
+        access_scope_digest=effect.access_scope_digest,
+        formation_context=effect.formation_context,
+    )
+
+
+def _saturated_state_extensions(
+    effect: ObjectLocalStateEffect,
+    snapshot: ObjectLocalStateSnapshot,
+) -> tuple[str, ...]:
+    """Find extending revisions that would exceed the durable Evidence support limit."""
+
+    target = next((item for item in snapshot.targets if item.object_id == effect.object_id), None)
+    if target is None or target.current is None:
+        return ()
+    predecessors = {item.entry_version_id: item for item in target.current.active_entries}
+    saturated: list[str] = []
+    for mutation in effect.entry_mutations:
+        if (
+            mutation.operation != "revise"
+            or mutation.support_mode != ObjectLocalStateRevisionSupportMode.EXTEND
+            or mutation.predecessor_version_id is None
+        ):
+            continue
+        predecessor = predecessors.get(mutation.predecessor_version_id)
+        if predecessor is None:
+            continue
+        fused_support = {
+            *predecessor.full_support_evidence_ids,
+            *mutation.basis_evidence_ids,
+        }
+        if len(fused_support) > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE:
+            saturated.append(mutation.entry_id)
+    return tuple(saturated)
+
+
+def _state_support_with_ordinal(
+    support: ObjectLocalStateSupportMutation,
+    ordinal: int,
+) -> ObjectLocalStateSupportMutation:
+    return make_object_local_state_support_mutation(
+        operation_ordinal=ordinal,
+        object_id=support.object_id,
+        company_state_owner_object_id=support.company_state_owner_object_id,
+        expected_object_version=support.expected_object_version,
+        entry_version_id=support.entry_version_id,
+        evidence_id=support.evidence_id,
+        access_scope_digest=support.access_scope_digest,
+    )
+
+
+def _object_state_formation_context(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+    turn: SemanticTurnRequest,
+    context: AdmissionContext,
+) -> ObjectLocalStateFormationContext:
+    evidence_by_handle = {item.handle: item.evidence_id for item in context.evidence}
+    model_handles = tuple(turn.model_evidence_handles)
+    trigger_handles = tuple(request.context.trigger.evidence_handles)
+    previous_handle = request.context.trigger.previous_evidence_handle
+    initial_handles = _initial_model_evidence_handles(request, turn.context)
+    initial_set = set(initial_handles)
+    trigger_set = set(trigger_handles)
+    previous_set = set() if previous_handle is None else {previous_handle}
+    reconciliation_handles = tuple(
+        handle
+        for handle in initial_handles
+        if handle not in trigger_set and handle not in previous_set
+    )
+    search_handles = tuple(handle for handle in model_handles if handle not in initial_set)
+    visible_propositions = tuple(
+        ObjectLocalStateVisibleProposition(
+            proposition_id=item.proposition_id,
+            proposition_version=item.proposition_version,
+        )
+        for item in context.propositions
+    )
+    investigation_context_digest = (
+        None
+        if not state.investigation_activation.records
+        else digest(
+            [item.model_dump(mode="json") for item in state.investigation_activation.records]
+        )
+    )
+    return ObjectLocalStateFormationContext(
+        turn_request_digest=turn_request_digest(turn),
+        company_state_owner_object_id=context.company_state_owner_object_id,
+        model_evidence_ids=tuple(evidence_by_handle[item] for item in model_handles),
+        trigger_evidence_ids=tuple(evidence_by_handle[item] for item in trigger_handles),
+        previous_evidence_id=(
+            None if previous_handle is None else evidence_by_handle[previous_handle]
+        ),
+        reconciliation_evidence_ids=tuple(
+            evidence_by_handle[item] for item in reconciliation_handles
+        ),
+        search_evidence_ids=tuple(evidence_by_handle[item] for item in search_handles),
+        visible_propositions=visible_propositions,
+        investigation_context_digest=investigation_context_digest,
+        historical_state_inputs=_historical_state_inputs(state.object_state_snapshot),
+        governing_synthesized_entry_version_ids=tuple(
+            sorted(
+                entry.entry_version_id
+                for item in turn.object_local_states
+                for entry in item.entries
+                if entry.formation_mode == "synthesized" and entry.entry_version_id is not None
+            )
+        ),
+    )
+
+
+def _activated_investigations(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> tuple[ActivatedInvestigation, ...]:
+    evidence_by_id = {item.evidence_id: item.handle for item in state.exposure.evidence}
+    issued: list[ActivatedInvestigation] = []
+    for record in state.investigation_activation.records:
+        try:
+            matching_handles = tuple(
+                evidence_by_id[evidence_id] for evidence_id in record.matching_evidence_ids
+            )
+        except KeyError as error:
+            raise ValueError(
+                "investigation activation references Evidence outside frozen exposure"
+            ) from error
+        issued.append(
+            ActivatedInvestigation(
+                handle=record.handle,
+                focus_object_handles=tuple(
+                    make_run_handle(
+                        request.tenant_id,
+                        request.context.snapshot,
+                        HandleKind.OBJECT,
+                        str(object_id),
+                    )
+                    for object_id in record.focus_object_ids
+                ),
+                question=record.question,
+                materiality=record.materiality,
+                resolution_need=record.resolution_need,
+                working_state=record.working_state,
+                next_needed=record.next_needed,
+                progress_count=record.progress_count,
+                no_progress_count=record.no_progress_count,
+                created_at=record.created_at,
+                created_evidence_sequence=record.created_evidence_sequence,
+                last_evaluated_evidence_sequence=record.last_evaluated_evidence_sequence,
+                matching_evidence_handles=matching_handles,
+                activation_routes=record.activation_routes,
+            )
+        )
+    return tuple(issued)
+
+
+def _allowed_tools(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+    phase: SemanticPhase,
+    *,
+    mutable_handles: tuple[RunHandle, ...],
+    corroboration_handles: tuple[RunHandle, ...],
+    activated: tuple[ActivatedInvestigation, ...],
+    remaining_search_rounds: int,
+) -> tuple[SemanticToolName, ...]:
+    if phase == SemanticPhase.SEMANTIC_REPAIR:
+        assert state.pending_repair is not None
+        return state.pending_repair.scope.allowed_replacement_tools
+    tools: list[SemanticToolName] = []
+    if remaining_search_rounds and RunCapability.SEARCH in request.capabilities:
+        tools.append(SemanticToolName.SEARCH_MEMORY)
+    if request.mode == RunMode.QUESTION:
+        if (
+            not state.searches
+            and SemanticToolName.SEARCH_MEMORY in tools
+            and _question_requires_evidence_search(request)
+        ):
+            return (SemanticToolName.SEARCH_MEMORY,)
+        tools.extend((SemanticToolName.ANSWER, SemanticToolName.ABSTAIN))
+        return tuple(tools)
+    if RunCapability.GOAL in request.capabilities:
+        tools.append(SemanticToolName.UPDATE_GOAL)
+        if len(state.goal_lookups) < MAX_GOAL_LOOKUPS:
+            tools.append(SemanticToolName.LOOKUP_GOALS)
+    if RunCapability.MEMORY_EDIT in request.capabilities:
+        tools.append(SemanticToolName.REMEMBER)
+    if (
+        _object_state_target_handles(request, state)
+        and {
+            RunCapability.MEMORY_EDIT,
+            RunCapability.OBJECT_STATE,
+        }
+        & request.capabilities
+    ):
+        tools.append(SemanticToolName.UPDATE_OBJECT_STATE)
+    if RunCapability.MEMORY_EDIT in request.capabilities and mutable_handles:
+        tools.extend((SemanticToolName.REPLACE, SemanticToolName.RETIRE))
+    if RunCapability.MEMORY_EDIT in request.capabilities and corroboration_handles:
+        tools.append(SemanticToolName.SAME_AS)
+    if (
+        request.mode == RunMode.ASSIMILATE
+        and {
+            RunCapability.MEMORY_EDIT,
+            RunCapability.OBJECT_STATE,
+        }
+        & request.capabilities
+        and request.config.max_new_investigations_per_run > 0
+    ):
+        tools.append(SemanticToolName.OPEN_INVESTIGATION)
+    if activated:
+        tools.extend(
+            (
+                SemanticToolName.CONTINUE_INVESTIGATION,
+                SemanticToolName.RESOLVE_INVESTIGATION,
+                SemanticToolName.REJECT_INVESTIGATION,
+            )
+        )
+    tools.extend((SemanticToolName.NO_CHANGE, SemanticToolName.ABSTAIN))
+    return tuple(tools)
+
+
+def _state_only_request(request: SemanticRunRequest) -> bool:
+    return (
+        RunCapability.OBJECT_STATE in request.capabilities
+        and RunCapability.MEMORY_EDIT not in request.capabilities
+    )
+
+
+def _question_requires_evidence_search(request: SemanticRunRequest) -> bool:
+    """Keep source-detail, history, comparison and audit answers on raw Evidence."""
+
+    if request.mode != RunMode.QUESTION:
+        return False
+    question = " ".join((request.context.trigger.question or "").casefold().split())
+    words = set(re.findall(r"[a-z]+", question))
+    if "original" in words and words & {
+        "record",
+        "records",
+        "source",
+        "sources",
+        "report",
+        "reports",
+        "ticket",
+        "tickets",
+    }:
+        return True
+    return any(
+        phrase in question
+        for phrase in (
+            "exact wording",
+            "exact words",
+            "quote",
+            "verbatim",
+            "history",
+            "historical",
+            "source comparison",
+            "compare sources",
+            "audit",
+            "what did the source",
+            "what does the source",
+            "source say",
+            "source report",
+        )
+    )
+
+
+def _model_context(request: SemanticRunRequest) -> ContextBundle:
+    if not _state_only_request(request):
+        return request.context
+    return request.context.model_copy(
+        update={
+            "current_propositions": (),
+            "historical_predecessors": (),
+            "directly_affected_propositions": (),
+        }
+    )
+
+
+def _repair_tools(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> tuple[SemanticToolName, ...]:
+    """Return the deterministic final capabilities that may replace one invalid scope."""
+
+    remaining = (
+        max(0, request.config.max_search_rounds - len(state.searches))
+        if request.mode == RunMode.QUESTION
+        else 0
+    )
+    return _allowed_tools(
+        request,
+        state,
+        SemanticPhase.INVESTIGATION if remaining else SemanticPhase.FINALIZATION,
+        mutable_handles=_mutable_handles(request),
+        corroboration_handles=_corroboration_handles(request, state),
+        activated=_activated_investigations(request, state),
+        remaining_search_rounds=remaining,
+    )
+
+
+def _repair_response_feedback(pending: _PendingRepair, diagnostic: str) -> _PendingRepair:
+    # Keep the original proposal/obligations, not the malformed replacement, as repair authority.
+    scope = pending.scope.model_copy(
+        update={
+            "issues": (
+                pending.scope.issues[0],
+                SemanticIssue(code=diagnostic),
+            )
+        }
+    )
+    return _PendingRepair(pending.original_calls, scope, pending.error_code)
+
+
+def _repair_instruction_code(state: _ExecutionState) -> str | None:
+    if state.pending_repair is not None:
+        return ",".join(issue.code for issue in state.pending_repair.scope.issues)
+    if state.protocol_issues:
+        return state.protocol_issues[0].code
+    return None
+
+
+def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurnRequest:
+    """Project a State-only repair onto the rejected calls' already-issued authority."""
+
+    scope = turn.repair_scope
+    if (
+        turn.phase != SemanticPhase.SEMANTIC_REPAIR
+        or turn.mode != RunMode.ASSIMILATE
+        or scope is None
+        or RunCapability.OBJECT_STATE not in turn.capabilities
+        or RunCapability.MEMORY_EDIT in turn.capabilities
+        or not all(
+            isinstance(
+                call,
+                (
+                    UpdateObjectStateCall,
+                    InvestigateCall,
+                    ContinueInvestigationCall,
+                    ResolveInvestigationCall,
+                    RejectInvestigationCall,
+                ),
+            )
+            for call in scope.invalid_calls
+        )
+    ):
+        return turn
+
+    invalid_calls = tuple(c for c in scope.invalid_calls if isinstance(c, UpdateObjectStateCall))
+    investigations = tuple(c for c in scope.invalid_calls if isinstance(c, InvestigateCall))
+    inquiry_changes = tuple(
+        c
+        for c in scope.invalid_calls
+        if isinstance(
+            c,
+            (
+                ContinueInvestigationCall,
+                ResolveInvestigationCall,
+                RejectInvestigationCall,
+            ),
+        )
+    )
+    active_inquiries = tuple(
+        i
+        for i in turn.activated_investigations
+        if i.handle in {c.investigation for c in inquiry_changes}
+    )
+    target_handles = tuple(dict.fromkeys(call.object for call in invalid_calls))
+    if not set(target_handles) <= set(turn.object_state_target_handles):
+        return turn
+
+    object_local_states = tuple(
+        item.model_copy(update={"historical_states": ()})
+        for item in turn.object_local_states
+        if item.object_handle in set(target_handles)
+    )
+    evidence_handles = {
+        handle
+        for call in invalid_calls
+        for handle in (
+            *(handle for item in call.add for handle in item.basis_evidence_handles),
+            *(handle for item in call.revise for handle in item.basis_evidence_handles),
+            *(handle for item in call.close for handle in item.basis_evidence_handles),
+            *(item.evidence_handle for item in call.support),
+            *(handle for item in call.keep for handle in item.reconsidered_evidence_handles),
+        )
+    }
+    evidence_handles.update(
+        handle
+        for item in object_local_states
+        for entry in item.entries
+        for handle in (
+            *entry.supporting_evidence_handles,
+            *entry.corroborating_evidence_handles,
+        )
+    )
+
+    evidence_handles.update(h for c in investigations for h in c.seed_evidence_handles)
+    evidence_handles.update(h for c in inquiry_changes for h in c.evidence_handles)
+    evidence_handles.update(h for i in active_inquiries for h in i.matching_evidence_handles)
+    focus_handles = {h for c in investigations for h in c.focus_objects} | {
+        h for i in active_inquiries for h in i.focus_object_handles
+    }
+
+    all_evidence = {
+        item.handle: item
+        for item in (
+            *turn.context.visible_evidence,
+            *(item for result in turn.search_results for item in result.results.visible_evidence),
+        )
+    }
+    all_sources = {
+        item.handle: item
+        for item in (
+            *turn.context.source_context,
+            *(item for result in turn.search_results for item in result.results.source_context),
+        )
+    }
+    all_objects = {
+        item.handle: item
+        for item in (
+            *turn.context.resolved_objects,
+            *(item for result in turn.search_results for item in result.results.resolved_objects),
+        )
+    }
+    # Already-issued support for a named diagnostic may correct the attribution. Do not
+    # constrain repair to the model's mistaken citations when a valid basis is available.
+    diagnostic = " ".join(issue.code for issue in scope.issues)
+    implicated = {h for h in all_objects if h.token in diagnostic}
+    evidence_handles.update(
+        h
+        for h, e in all_evidence.items()
+        if h in turn.model_evidence_handles
+        and (set(e.bound_object_handles) | {e.author_object_handle}) & implicated
+    )
+    model_evidence = set(turn.model_evidence_handles)
+    if not evidence_handles <= model_evidence or not evidence_handles <= set(all_evidence):
+        return turn
+
+    if not evidence_handles:
+        evidence_handles.update(
+            handle
+            for handle in turn.context.trigger.evidence_handles
+            if handle in model_evidence
+            and set(all_evidence[handle].bound_object_handles) & set(target_handles)
+        )
+    trigger_handles = tuple(
+        handle for handle in turn.context.trigger.evidence_handles if handle in evidence_handles
+    )
+    if not trigger_handles:
+        trigger_handles = (turn.context.trigger.evidence_handles[0],)
+        evidence_handles.add(trigger_handles[0])
+
+    selected_evidence_handles = tuple(
+        handle for handle in turn.model_evidence_handles if handle in evidence_handles
+    )
+    selected_evidence = tuple(all_evidence[handle] for handle in selected_evidence_handles)
+    source_handles = {item.source_handle for item in selected_evidence}
+    object_handles = {
+        *target_handles,
+        *focus_handles,
+        *(handle for item in selected_evidence for handle in item.context_object_handles),
+        *(
+            item.author_object_handle
+            for item in selected_evidence
+            if item.author_object_handle is not None
+        ),
+    }
+    if not source_handles <= set(all_sources) or not object_handles <= set(all_objects):
+        return turn
+
+    context = ContextBundle.model_validate(
+        turn.context.model_copy(
+            update={
+                "trigger": turn.context.trigger.model_copy(
+                    update={"evidence_handles": trigger_handles}
+                ),
+                "resolved_objects": tuple(
+                    item for handle, item in all_objects.items() if handle in object_handles
+                ),
+                "source_context": tuple(
+                    item for handle, item in all_sources.items() if handle in source_handles
+                ),
+                "current_propositions": (),
+                "historical_predecessors": (),
+                "directly_affected_propositions": (),
+                "counterevidence_candidates": tuple(
+                    handle
+                    for handle in turn.context.counterevidence_candidates
+                    if handle in evidence_handles
+                ),
+                "visible_evidence": selected_evidence,
+                "unsettled_reconciliation_coverage": (
+                    turn.context.unsettled_reconciliation_coverage.model_copy(
+                        update={"pending_target_handles": (), "complete": True}
+                    )
+                ),
+                "retrieval_coverage": turn.context.retrieval_coverage.model_copy(
+                    update={
+                        "searched_sources": tuple(
+                            handle
+                            for handle in turn.context.retrieval_coverage.searched_sources
+                            if handle in source_handles
+                        )
+                    }
+                ),
+                "why_retrieved": tuple(
+                    item
+                    for item in turn.context.why_retrieved
+                    if item.handle in {*object_handles, *source_handles, *evidence_handles}
+                ),
+                "evidence_candidates": tuple(
+                    handle
+                    for handle in turn.context.evidence_candidates
+                    if handle in evidence_handles
+                ),
+            }
+        ).model_dump(mode="python")
+    )
+    state_entry_handles = {entry.entry for item in object_local_states for entry in item.entries}
+    selected_signal_type_keys = {
+        item.signal_type for item in selected_evidence if item.signal_type is not None
+    }
+    selected_signal_types = tuple(
+        item for item in turn.signal_types if item.signal_type in selected_signal_type_keys
+    )
+    allowed_tools = tuple(
+        tool
+        for tool in turn.allowed_tools
+        if tool not in {SemanticToolName.UPDATE_GOAL, SemanticToolName.LOOKUP_GOALS}
+        and (tool != SemanticToolName.UPDATE_OBJECT_STATE or target_handles)
+        and (
+            tool
+            not in {
+                SemanticToolName.CONTINUE_INVESTIGATION,
+                SemanticToolName.RESOLVE_INVESTIGATION,
+                SemanticToolName.REJECT_INVESTIGATION,
+            }
+            or active_inquiries
+        )
+    )
+    compact = turn.model_copy(
+        update={
+            "allowed_tools": allowed_tools,
+            "repair_scope": scope.model_copy(update={"allowed_replacement_tools": allowed_tools}),
+            "context": context,
+            "model_evidence_handles": selected_evidence_handles,
+            "signal_type_catalog_version": (
+                turn.signal_type_catalog_version if selected_signal_types else None
+            ),
+            "signal_types": selected_signal_types,
+            "prior_searches": (),
+            "search_results": (),
+            "object_local_states": object_local_states,
+            "activated_investigations": active_inquiries,
+            "object_state_target_handles": target_handles,
+            "company_state_fallback_handle": (
+                turn.company_state_fallback_handle
+                if turn.company_state_fallback_handle in target_handles
+                else None
+            ),
+            "required_state_review_entry_handles": tuple(
+                handle
+                for handle in turn.required_state_review_entry_handles
+                if handle in state_entry_handles
+            ),
+        }
+    )
+    return SemanticTurnRequest.model_validate(
+        {**compact.model_dump(mode="python"), "protocol_version": compact.protocol_version}
+    )
+
+
+def _repair_needed(
+    calls: tuple[SemanticCall, ...],
+    ordinals: tuple[int, ...],
+    code: str,
+    allowed_tools: tuple[SemanticToolName, ...],
+) -> _SemanticRepairNeeded:
+    ordered = tuple(sorted(set(ordinals)))
+    if not ordered or any(ordinal < 1 or ordinal > len(calls) for ordinal in ordered):
+        raise ValueError("semantic repair scope is outside the call set")
+    invalid = tuple(calls[ordinal - 1] for ordinal in ordered)
+    frozen = tuple(
+        FrozenSemanticCall(
+            ordinal=ordinal,
+            tool=SemanticToolName(call.tool),
+            call_digest=digest(call),
+        )
+        for ordinal, call in enumerate(calls, start=1)
+        if ordinal not in set(ordered)
+    )
+    terminal_tools = {
+        SemanticToolName.NO_CHANGE,
+        SemanticToolName.ABSTAIN,
+        SemanticToolName.ANSWER,
+    }
+    allowed = tuple(
+        tool
+        for tool in allowed_tools
+        if not frozen or tool not in terminal_tools or tool == SemanticToolName.ABSTAIN
+    )
+    if not allowed:
+        raise ValueError("semantic repair has no legal replacement capability")
+    if code == "answer_state_support_incomplete":
+        allowed = (SemanticToolName.ANSWER,)
+    error_code = f"semantic_repair[{','.join(str(item) for item in ordered)}]|{code}"
+    pending = _PendingRepair(
+        original_calls=calls,
+        scope=SemanticRepairScope(
+            original_ordinals=ordered,
+            invalid_calls=invalid,
+            issues=(SemanticIssue(code=code),),
+            frozen_siblings=frozen,
+            allowed_replacement_tools=allowed,
+        ),
+        error_code=error_code,
+    )
+    if _requires_constrained_investigation_reference_repair(pending):
+        pending = _PendingRepair(
+            original_calls=pending.original_calls,
+            scope=pending.scope.model_copy(
+                update={
+                    "allowed_replacement_tools": tuple(
+                        dict.fromkeys(SemanticToolName(call.tool) for call in invalid)
+                    )
+                }
+            ),
+            error_code=pending.error_code,
+        )
+    return _SemanticRepairNeeded(pending)
+
+
+def _repair_needed_for_issues(
+    calls: tuple[SemanticCall, ...],
+    issues: list[tuple[int, str]],
+    allowed_tools: tuple[SemanticToolName, ...],
+) -> _SemanticRepairNeeded:
+    """Request one local repair for every independently invalid sibling call."""
+
+    by_ordinal: dict[int, list[str]] = {}
+    for ordinal, code in issues:
+        by_ordinal.setdefault(ordinal, []).append(code)
+    detail = ",".join(
+        f"call_{ordinal}:{'|'.join(dict.fromkeys(by_ordinal[ordinal]))}"
+        for ordinal in sorted(by_ordinal)
+    )
+    return _repair_needed(calls, tuple(sorted(by_ordinal)), detail, allowed_tools)
+
+
+def _pending_from_error(
+    calls: tuple[SemanticCall, ...],
+    error_code: str,
+    allowed_tools: tuple[SemanticToolName, ...],
+) -> _PendingRepair:
+    if not error_code.startswith("semantic_repair[") or "]|" not in error_code:
+        raise ValueError("attempt error is not a semantic repair receipt")
+    ordinal_text, code = error_code.removeprefix("semantic_repair[").split("]|", 1)
+    ordinals = tuple(int(item) for item in ordinal_text.split(",") if item)
+    return _repair_needed(calls, ordinals, code, allowed_tools).pending
+
+
+def _rejected_noncanonical_calls(
+    pending: _PendingRepair,
+) -> tuple[RejectedNoncanonicalCall, ...] | None:
+    noncanonical = (
+        InvestigateCall,
+        ContinueInvestigationCall,
+        ResolveInvestigationCall,
+        RejectInvestigationCall,
+    )
+    if not all(isinstance(call, noncanonical) for call in pending.scope.invalid_calls):
+        return None
+    detail = pending.scope.issues[0].code
+    pieces = detail.split(",call_")
+    scoped = (pieces[0], *(f"call_{piece}" for piece in pieces[1:]))
+    by_ordinal: dict[int, str] = {}
+    for piece in scoped:
+        label, separator, code = piece.partition(":")
+        if not separator or not label.startswith("call_"):
+            continue
+        ordinal_text = label.removeprefix("call_")
+        if ordinal_text.isdigit():
+            by_ordinal[int(ordinal_text)] = code
+    return tuple(
+        RejectedNoncanonicalCall(
+            ordinal=ordinal,
+            tool=SemanticToolName(call.tool),
+            error_code=by_ordinal.get(ordinal, detail),
+            call_digest=digest(call),
+        )
+        for ordinal, call in zip(
+            pending.scope.original_ordinals,
+            pending.scope.invalid_calls,
+            strict=True,
+        )
+    )
+
+
+def _contained_noncanonical_calls(
+    pending: _PendingRepair,
+) -> tuple[tuple[SemanticCall, ...], tuple[RejectedNoncanonicalCall, ...]] | None:
+    rejected = _rejected_noncanonical_calls(pending)
+    if rejected is None:
+        return None
+    invalid = set(pending.scope.original_ordinals)
+    kept = tuple(
+        call
+        for ordinal, call in enumerate(pending.original_calls, start=1)
+        if ordinal not in invalid
+    )
+    if not kept:
+        return None
+    return kept, rejected
+
+
+def _recombine_repair(
+    pending: _PendingRepair,
+    replacements: tuple[SemanticCall, ...],
+    *,
+    trigger_evidence_handles: tuple[RunHandle, ...] = (),
+) -> tuple[SemanticCall, ...]:
+    if len(replacements) == 1 and isinstance(replacements[0], AbstainCall):
+        if SemanticToolName.ABSTAIN not in pending.scope.allowed_replacement_tools:
+            raise _StructuralResponse("repair_tool_outside_scope")
+        # Abort the entire uncommitted proposal, including otherwise valid siblings.
+        return replacements
+    if not _requires_constrained_object_state_reference_repair(pending):
+        _validate_repair_additions(pending, replacements)
+        _validate_repair_change_dispositions(pending, replacements, trigger_evidence_handles)
+    if pending.scope.issues[0].code == "answer_state_support_incomplete":
+        original = pending.scope.invalid_calls[0]
+        if (
+            not isinstance(original, AnswerCall)
+            or len(replacements) != 1
+            or not isinstance(replacements[0], AnswerCall)
+        ):
+            raise _StructuralResponse("answer_citation_repair_changed_content")
+        replacement = replacements[0]
+        if (
+            len(original.segments) != len(replacement.segments)
+            or original.coverage_statement != replacement.coverage_statement
+        ):
+            raise _StructuralResponse("answer_citation_repair_changed_content")
+        for prior, revised in zip(original.segments, replacement.segments, strict=True):
+            if (
+                prior.text != revised.text
+                or prior.factual != revised.factual
+                or prior.state_entry_version_ids != revised.state_entry_version_ids
+                or not set(prior.citation_handles) <= set(revised.citation_handles)
+            ):
+                raise _StructuralResponse("answer_citation_repair_changed_content")
+    allowed = set(pending.scope.allowed_replacement_tools)
+    if any(SemanticToolName(call.tool) not in allowed for call in replacements):
+        raise _StructuralResponse("repair_tool_outside_scope")
+    if _requires_constrained_state_extension(pending):
+        _validate_constrained_state_extension_repair(pending, replacements)
+        replacements_by_ordinal = dict(
+            zip(pending.scope.original_ordinals, replacements, strict=True)
+        )
+        return tuple(
+            replacements_by_ordinal.get(ordinal, call)
+            for ordinal, call in enumerate(pending.original_calls, start=1)
+        )
+    if _requires_constrained_state_synthesis_repair(pending):
+        _validate_constrained_state_synthesis_repair(pending, replacements)
+        replacements_by_ordinal = dict(
+            zip(pending.scope.original_ordinals, replacements, strict=True)
+        )
+        return tuple(
+            replacements_by_ordinal.get(ordinal, call)
+            for ordinal, call in enumerate(pending.original_calls, start=1)
+        )
+    if _requires_constrained_object_state_reference_repair(pending):
+        _validate_constrained_object_state_reference_repair(pending, replacements)
+        _validate_repair_additions(pending, replacements)
+    if _requires_constrained_investigation_reference_repair(pending):
+        _validate_constrained_investigation_reference_repair(pending, replacements)
+    invalid = set(pending.scope.original_ordinals)
+    insertion = min(invalid)
+    combined: list[SemanticCall] = []
+    for ordinal, call in enumerate(pending.original_calls, start=1):
+        if ordinal == insertion:
+            combined.extend(replacements)
+        if ordinal not in invalid:
+            combined.append(call)
+    return SemanticTurnResponse(calls=tuple(combined)).calls
+
+
+def _validate_repair_additions(
+    pending: _PendingRepair, replacements: tuple[SemanticCall, ...]
+) -> None:
+    originals = {
+        (call.object, item.dimension): item
+        for call in pending.scope.invalid_calls
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.add
+    }
+    additions = {
+        (call.object, item.dimension): item
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.add
+    }
+    withdrawals = [
+        (call.object, item.dimension)
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.withdraw_add
+    ]
+    if (
+        len(withdrawals) != len(set(withdrawals))
+        or set(withdrawals) - originals.keys()
+        or set(withdrawals) & additions.keys()
+    ):
+        raise _StructuralResponse("repair_add_withdrawal_invalid")
+    if originals.keys() - additions.keys() - set(withdrawals):
+        raise _StructuralResponse("repair_add_unaccounted")
+    for ordinal, prior in zip(
+        pending.scope.original_ordinals, pending.scope.invalid_calls, strict=True
+    ):
+        match = re.search(
+            rf"(?:^|,)call_{ordinal}:(?:object_state_entry_basis_not_bound_to_target|"
+            r"object_state_entry_grounding_failed)"
+            r"\[(add_\d+(?::[a-z_]+)?(?:,add_\d+(?::[a-z_]+)?)*)\](?=,call_|$)",
+            pending.scope.issues[0].code,
+        )
+        missing_trigger = re.search(
+            rf"(?:^|,)call_{ordinal}:object_state_target_not_bound_to_trigger(?=,call_|$)",
+            pending.scope.issues[0].code,
+        )
+        if not isinstance(prior, UpdateObjectStateCall) or (match is None and not missing_trigger):
+            continue
+        invalid = (
+            set(range(1, len(prior.add) + 1))
+            if missing_trigger
+            else {
+                int(token.split(":", 1)[0].removeprefix("add_"))
+                for token in (match[1].split(",") if match is not None else ())
+            }
+        )
+        siblings = [
+            c
+            for c in replacements
+            if isinstance(c, UpdateObjectStateCall) and c.object == prior.object
+        ]
+        if len(siblings) != 1:
+            raise _StructuralResponse("repair_unaffected_operations_changed")
+        replacement = siblings[0]
+        for operation in ("revise", "close", "support", "keep"):
+            if getattr(prior, operation) != getattr(replacement, operation):
+                raise _StructuralResponse("repair_unaffected_operations_changed")
+        expected_dimensions = [
+            item.dimension
+            for item in prior.add
+            if (prior.object, item.dimension) not in withdrawals
+        ]
+        if [item.dimension for item in replacement.add] != expected_dimensions:
+            raise _StructuralResponse("repair_unaffected_operations_changed")
+        for index, item in enumerate(prior.add, start=1):
+            if index not in invalid and additions.get((prior.object, item.dimension)) != item:
+                raise _StructuralResponse("repair_unaffected_operations_changed")
+
+
+def _validate_repair_change_dispositions(
+    pending: _PendingRepair,
+    replacements: tuple[SemanticCall, ...],
+    trigger_evidence_handles: tuple[RunHandle, ...],
+) -> None:
+    """Keep proposed changes accountable without forcing the original judgment to survive."""
+    obligations = {
+        (call.object, entry)
+        for call in pending.scope.invalid_calls
+        if isinstance(call, UpdateObjectStateCall)
+        for entry in (
+            *tuple(item.entry for item in call.revise),
+            *tuple(item.entry for item in call.close),
+        )
+    }
+    resolved = {
+        (call.object, entry)
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for entry in (
+            *tuple(item.entry for item in call.revise),
+            *tuple(item.entry for item in call.close),
+        )
+    }
+    assessed = {
+        (call.object, item.entry)
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.keep
+        if set(item.reconsidered_evidence_handles) & set(trigger_evidence_handles)
+    }
+    # SUPPORT already carries a current-trigger Evidence handle and an explanation,
+    # and admission checks that receipt before adding corroboration.
+    assessed.update(
+        (call.object, item.entry)
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.support
+    )
+    if obligations - resolved - assessed:
+        raise _StructuralResponse("repair_state_change_unresolved")
+
+
+def _requires_constrained_state_extension(pending: _PendingRepair) -> bool:
+    diagnostics = _scoped_repair_diagnostics(pending)
+    return bool(diagnostics) and all(
+        diagnostic.startswith("object_state_revision_requires_extend[")
+        for code in diagnostics
+        for diagnostic in code.split("|")
+    )
+
+
+def _requires_constrained_state_synthesis_repair(pending: _PendingRepair) -> bool:
+    diagnostics = tuple(
+        diagnostic for code in _scoped_repair_diagnostics(pending) for diagnostic in code.split("|")
+    )
+    expected = "object_state_synthesis_requires_independent_sources"
+    return (
+        bool(diagnostics)
+        and bool(pending.scope.invalid_calls)
+        and all(isinstance(call, UpdateObjectStateCall) for call in pending.scope.invalid_calls)
+        and all(
+            diagnostic == expected
+            or (
+                len(diagnostic) >= len("object_state_synthesis_requires_")
+                and expected.startswith(diagnostic)
+            )
+            for diagnostic in diagnostics
+        )
+    )
+
+
+def _requires_constrained_object_state_reference_repair(pending: _PendingRepair) -> bool:
+    diagnostics = _scoped_repair_diagnostics(pending)
+    return (
+        bool(diagnostics)
+        and bool(pending.scope.invalid_calls)
+        and all(isinstance(call, UpdateObjectStateCall) for call in pending.scope.invalid_calls)
+        and all(
+            diagnostic.startswith("unresolved_reference[")
+            for code in diagnostics
+            for diagnostic in code.split("|")
+        )
+    )
+
+
+def _requires_constrained_investigation_reference_repair(pending: _PendingRepair) -> bool:
+    diagnostics = _scoped_repair_diagnostics(pending)
+    return (
+        bool(diagnostics)
+        and bool(pending.scope.invalid_calls)
+        and all(isinstance(call, InvestigateCall) for call in pending.scope.invalid_calls)
+        and all(
+            diagnostic.startswith(
+                ("unresolved_reference[", "citation_admission_failed[investigation ")
+            )
+            for code in diagnostics
+            for diagnostic in code.split("|")
+        )
+    )
+
+
+def _scoped_repair_diagnostics(pending: _PendingRepair) -> tuple[str, ...]:
+    detail = pending.scope.issues[0].code
+    pieces = detail.split(",call_")
+    scoped = (pieces[0], *(f"call_{piece}" for piece in pieces[1:]))
+    diagnostics: list[str] = []
+    for piece in scoped:
+        _, separator, code = piece.partition(":")
+        diagnostics.append(code if separator else piece)
+    return tuple(diagnostics)
+
+
+def _validate_constrained_object_state_reference_repair(
+    pending: _PendingRepair,
+    replacements: tuple[SemanticCall, ...],
+) -> None:
+    """Permit reference repair to rewrite prose without changing accepted State intent."""
+
+    if len(replacements) != len(pending.scope.invalid_calls):
+        raise _StructuralResponse("state_reference_repair_changed_call_count")
+    for original, replacement in zip(
+        pending.scope.invalid_calls,
+        replacements,
+        strict=True,
+    ):
+        if not isinstance(original, UpdateObjectStateCall) or not isinstance(
+            replacement, UpdateObjectStateCall
+        ):
+            raise _StructuralResponse("state_reference_repair_changed_tool")
+        if _object_state_reference_repair_shape(original) != _object_state_reference_repair_shape(
+            replacement
+        ):
+            raise _StructuralResponse("state_reference_repair_changed_frozen_semantics")
+
+
+def _validate_constrained_state_synthesis_repair(
+    pending: _PendingRepair,
+    replacements: tuple[SemanticCall, ...],
+) -> None:
+    """Permit a synthesis downgrade without changing the proposed State mutation topology."""
+
+    if len(replacements) != len(pending.scope.invalid_calls):
+        raise _StructuralResponse("state_synthesis_repair_changed_call_count")
+    for original, replacement in zip(
+        pending.scope.invalid_calls,
+        replacements,
+        strict=True,
+    ):
+        if not isinstance(original, UpdateObjectStateCall) or not isinstance(
+            replacement, UpdateObjectStateCall
+        ):
+            raise _StructuralResponse("state_synthesis_repair_changed_tool")
+        if (
+            original.object != replacement.object
+            or original.keep != replacement.keep
+            or original.close != replacement.close
+            or original.support != replacement.support
+            or len(original.add) != len(replacement.add)
+            or len(original.revise) != len(replacement.revise)
+        ):
+            raise _StructuralResponse("state_synthesis_repair_changed_frozen_semantics")
+        for before_add, after_add in zip(original.add, replacement.add, strict=True):
+            _validate_synthesis_operation_repair(before_add, after_add)
+        for before_revision, after_revision in zip(
+            original.revise,
+            replacement.revise,
+            strict=True,
+        ):
+            _validate_synthesis_operation_repair(before_revision, after_revision)
+
+
+def _validate_synthesis_operation_repair(
+    before: StateEntryAdd | StateEntryRevision,
+    after: StateEntryAdd | StateEntryRevision,
+) -> None:
+    if type(before) is not type(after):
+        raise _StructuralResponse("state_synthesis_repair_changed_frozen_semantics")
+    if before.epistemic_form != StateEntryEpistemicForm.QUALIFIED_SYNTHESIS:
+        if before != after:
+            raise _StructuralResponse("state_synthesis_repair_changed_frozen_semantics")
+        return
+    if after.epistemic_form != StateEntryEpistemicForm.ATTRIBUTED_REPORT:
+        raise _StructuralResponse("state_synthesis_repair_requires_attributed_report")
+    if (
+        before.model_copy(
+            update={
+                "statement": after.statement,
+                "epistemic_form": after.epistemic_form,
+            }
+        )
+        != after
+    ):
+        raise _StructuralResponse("state_synthesis_repair_changed_frozen_semantics")
+
+
+def _validate_constrained_investigation_reference_repair(
+    pending: _PendingRepair,
+    replacements: tuple[SemanticCall, ...],
+) -> None:
+    """Permit Investigation reference repair to rewrite prose without changing its identity."""
+
+    if len(replacements) != len(pending.scope.invalid_calls):
+        raise _StructuralResponse("investigation_reference_repair_changed_call_count")
+    for original, replacement in zip(
+        pending.scope.invalid_calls,
+        replacements,
+        strict=True,
+    ):
+        if not isinstance(original, InvestigateCall) or not isinstance(
+            replacement, InvestigateCall
+        ):
+            raise _StructuralResponse("investigation_reference_repair_changed_tool")
+        if (
+            original.focus_objects,
+            original.seed_evidence_handles,
+        ) != (
+            replacement.focus_objects,
+            replacement.seed_evidence_handles,
+        ):
+            raise _StructuralResponse("investigation_reference_repair_changed_frozen_semantics")
+
+
+def _object_state_reference_repair_shape(call: UpdateObjectStateCall) -> tuple[object, ...]:
+    return (
+        call.object,
+        tuple((item.lifecycle, item.dimension, item.basis_evidence_handles) for item in call.add),
+        tuple((item.entry, item.support_mode, item.basis_evidence_handles) for item in call.revise),
+        tuple((item.entry, item.disposition, item.basis_evidence_handles) for item in call.close),
+        call.support,
+    )
+
+
+def _validate_constrained_state_extension_repair(
+    pending: _PendingRepair,
+    replacements: tuple[SemanticCall, ...],
+) -> None:
+    """Freeze semantics when repair may only align predecessor support with existing prose."""
+
+    if (
+        len(replacements) == 1
+        and isinstance(replacements[0], UpdateObjectStateCall)
+        and len(pending.scope.invalid_calls) == 1
+        and isinstance(pending.scope.invalid_calls[0], UpdateObjectStateCall)
+        and not pending.scope.frozen_siblings
+    ):
+        original = pending.scope.invalid_calls[0]
+        replacement = replacements[0]
+        expected_keeps = {
+            *(item.entry for item in original.keep),
+            *(item.entry for item in original.revise),
+        }
+        if (
+            replacement.object == original.object
+            and not any(
+                (
+                    replacement.add,
+                    replacement.revise,
+                    replacement.close,
+                    replacement.support,
+                )
+            )
+            and {item.entry for item in replacement.keep} == expected_keeps
+        ):
+            return
+    if len(replacements) != len(pending.scope.invalid_calls):
+        raise _StructuralResponse("state_extension_repair_changed_call_count")
+
+    for original_call, replacement_call in zip(
+        pending.scope.invalid_calls,
+        replacements,
+        strict=True,
+    ):
+        if not isinstance(original_call, UpdateObjectStateCall) or not isinstance(
+            replacement_call, UpdateObjectStateCall
+        ):
+            raise _StructuralResponse("state_extension_repair_changed_tool")
+        if original_call.model_copy(update={"revise": replacement_call.revise}) != replacement_call:
+            raise _StructuralResponse("state_extension_repair_changed_frozen_semantics")
+        if len(original_call.revise) != len(replacement_call.revise):
+            raise _StructuralResponse("state_extension_repair_changed_frozen_semantics")
+        changed_modes = 0
+        for before, after in zip(
+            original_call.revise,
+            replacement_call.revise,
+            strict=True,
+        ):
+            if before == after:
+                continue
+            if (
+                before.support_mode != ObjectLocalStateRevisionSupportMode.REPLACE
+                or after
+                != before.model_copy(
+                    update={"support_mode": ObjectLocalStateRevisionSupportMode.EXTEND}
+                )
+            ):
+                raise _StructuralResponse("state_extension_repair_changed_frozen_semantics")
+            changed_modes += 1
+        if changed_modes != 1:
+            raise _StructuralResponse("state_extension_repair_requires_one_mode_change")
+
+
+def _memory_conflict_scope(
+    parts: list[tuple[int, BoundMemoryRequest]],
+) -> tuple[int, ...]:
+    groups: dict[tuple[str, object], list[int]] = {}
+    for ordinal, part in parts:
+        edit: MemoryEdit = part.batch.edits[0]
+        if isinstance(edit, Remember):
+            key: tuple[str, object] = (
+                "remember",
+                (" ".join(edit.meaning.casefold().split()), frozenset(edit.object_ids)),
+            )
+        else:
+            key = ("target", edit.target)
+        groups.setdefault(key, []).append(ordinal)
+    conflict = tuple(
+        ordinal for ordinals in groups.values() if len(ordinals) > 1 for ordinal in ordinals
+    )
+    return tuple(sorted(conflict or tuple(ordinal for ordinal, _ in parts)))
+
+
+def _protocol_error_code(issues: tuple[str, ...]) -> str:
+    return "protocol_schema_invalid[" + ";".join(issues) + "]"
+
+
+def _decode_protocol_issues(error_code: str) -> tuple[ProtocolIssue, ...]:
+    if not error_code.startswith("protocol_schema_invalid[") or not error_code.endswith("]"):
+        raise ValueError("attempt error is not a protocol correction receipt")
+    payload = error_code.removeprefix("protocol_schema_invalid[")[:-1]
+    return tuple(ProtocolIssue(code=item) for item in payload.split(";") if item)
+
+
+def _search_progress_fingerprint(result: SearchResultBundle) -> str:
+    """Fingerprint only model-visible semantic and coverage progress, not query wording."""
+
+    context = result.results
+    return digest(
+        {
+            "merged_handles": sorted(
+                {
+                    *(str(item.handle) for item in context.visible_evidence),
+                    *(str(item.handle) for item in context.resolved_objects),
+                    *(str(item.handle) for item in context.source_context),
+                    *(str(item.handle) for item in context.propositions),
+                    *(str(item) for item in context.evidence_candidates),
+                    *(str(item) for item in context.counterevidence_candidates),
+                }
+            ),
+            "information_needs": [
+                {
+                    "ordinal": item.ordinal,
+                    "relevant_handles": sorted(str(handle) for handle in item.relevant_handles),
+                    "programs_attempted": item.coverage.programs_attempted,
+                    "unavailable_pathways": sorted(item.coverage.unavailable_pathways),
+                    "omissions": sorted(item.coverage.omissions),
+                    "truncated": item.coverage.truncated,
+                }
+                for item in result.information_needs
+            ],
+            "searched_sources": sorted(str(handle) for handle in result.searched_sources),
+            "omissions": sorted(result.coverage_limitations.omissions),
+            "truncated": (
+                result.coverage_limitations.truncated or result.budget_consumed.truncated
+            ),
+        }
+    )
+
+
+def _answer_search_coverage(
+    searches: list[SearchResultBundle],
+    context: ContextBundle | None = None,
+) -> AnswerSearchCoverage:
+    """Collapse only access-safe trusted Search limitations into the terminal receipt."""
+
+    unavailable = tuple(
+        dict.fromkeys(
+            pathway
+            for result in searches
+            for need in result.information_needs
+            for pathway in need.coverage.unavailable_pathways
+        )
+    )
+    omissions = tuple(
+        dict.fromkeys(
+            (
+                *(
+                    omission
+                    for result in searches
+                    for omission in result.coverage_limitations.omissions
+                ),
+                *(
+                    omission
+                    for result in searches
+                    for need in result.information_needs
+                    for omission in need.coverage.omissions
+                ),
+            )
+        )
+    )
+    state_omissions = (
+        ()
+        if context is None
+        else tuple(
+            item
+            for item in context.retrieval_coverage.omissions
+            if item.startswith("State discovery:")
+        )
+    )
+    omissions = tuple(dict.fromkeys((*omissions, *state_omissions)))
+    truncated = bool(state_omissions) or any(
+        result.coverage_limitations.truncated
+        or result.budget_consumed.truncated
+        or any(need.coverage.truncated for need in result.information_needs)
+        for result in searches
+    )
+    return AnswerSearchCoverage(
+        had_visible_matches=any(result.result_count > 0 for result in searches),
+        unavailable_pathways=unavailable,
+        omissions=omissions,
+        truncated=truncated,
+    )
+
+
+def _mutable_handles(
+    request: SemanticRunRequest,
+) -> tuple[RunHandle, ...]:
+    if request.mode != RunMode.RECONCILE:
+        return ()
+    allowed = {
+        item.handle for item in request.context.directly_affected_propositions if item.is_current
+    }
+    return tuple(sorted(allowed, key=str))
+
+
+def _corroboration_handles(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+) -> tuple[RunHandle, ...]:
+    if request.mode == RunMode.QUESTION:
+        return ()
+    propositions = _context_propositions(request, state)
+    return tuple(
+        sorted(
+            (handle for handle, item in propositions.items() if item.is_current),
+            key=str,
+        )
+    )
+
+
+def _admission_context(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+    model_evidence_handles: tuple[RunHandle, ...],
+) -> AdmissionContext:
+    evidence_ids = {item.handle: item.evidence_id for item in state.exposure.evidence}
+    model_evidence = set(model_evidence_handles)
+    object_ids = {item.handle: item.object_id for item in state.exposure.objects}
+    context_objects = {item.handle: item for item in state.context.resolved_objects}
+    for result in state.searches:
+        for item in result.results.resolved_objects:
+            existing = context_objects.get(item.handle)
+            if existing is not None and existing != item:
+                raise ValueError("one handle exposed conflicting Object context")
+            context_objects[item.handle] = item
+    exposed_propositions = {item.handle: item for item in state.exposure.propositions}
+    context_propositions = _context_propositions(request, state)
+    issued_propositions = []
+    for handle, exposed in exposed_propositions.items():
+        context = context_propositions[handle]
+        issued_propositions.append(
+            IssuedProposition(
+                handle=handle,
+                proposition_id=exposed.proposition_id,
+                proposition_version=exposed.proposition_version,
+                meaning=context.meaning,
+                object_ids=tuple(
+                    sorted((object_ids[item] for item in context.object_handles), key=str)
+                ),
+                basis_evidence_ids=tuple(
+                    sorted(
+                        (evidence_ids[item] for item in context.basis_evidence_handles),
+                        key=str,
+                    )
+                ),
+                is_current=context.is_current,
+            )
+        )
+    issued_objects = [
+        IssuedObject(
+            handle=item.handle,
+            object_id=item.object_id,
+            kind=ObjectKind(context_objects[item.handle].kind),
+        )
+        for item in state.exposure.objects
+    ]
+    issued_object_ids = {item.object_id for item in issued_objects}
+    if state.object_state_snapshot is not None:
+        for target in state.object_state_snapshot.targets:
+            if target.object_id in issued_object_ids:
+                continue
+            if target.object_kind is None:
+                raise ValueError("Object-state target kind is unavailable")
+            issued_objects.append(
+                IssuedObject(
+                    handle=make_run_handle(
+                        request.tenant_id,
+                        request.context.snapshot,
+                        HandleKind.OBJECT,
+                        str(target.object_id),
+                    ),
+                    object_id=target.object_id,
+                    kind=target.object_kind,
+                )
+            )
+            issued_object_ids.add(target.object_id)
+        for state_object in state.object_state_snapshot.context_objects:
+            if state_object.object_id in issued_object_ids:
+                continue
+            issued_objects.append(
+                IssuedObject(
+                    handle=make_run_handle(
+                        request.tenant_id,
+                        request.context.snapshot,
+                        HandleKind.OBJECT,
+                        str(state_object.object_id),
+                    ),
+                    object_id=state_object.object_id,
+                    kind=state_object.object_kind,
+                )
+            )
+            issued_object_ids.add(state_object.object_id)
+    return AdmissionContext(
+        tenant_id=request.tenant_id,
+        semantic_run_id=request.semantic_run_id,
+        principal=request.principal,
+        object_registry_version=state.exposure.snapshot.object_cutoff_version,
+        current_binding_ids=state.exposure.current_binding_ids,
+        company_state_owner_object_id=(
+            request.config.company_state_owner_object_id
+            if RunCapability.OBJECT_STATE in request.capabilities
+            else None
+        ),
+        evidence=tuple(
+            IssuedEvidence(
+                handle=item.handle,
+                evidence_id=item.evidence_id,
+                bound_object_ids=item.bound_object_ids,
+                author_object_id=item.author_object_id,
+                uncertain_references=tuple(
+                    reference
+                    for evidence in state.context.visible_evidence
+                    if evidence.handle == item.handle
+                    for reference in evidence.references
+                    if reference.resolution_kind in {"ambiguous", "unresolved"}
+                ),
+            )
+            for item in state.exposure.evidence
+            if item.handle in model_evidence
+        ),
+        objects=tuple(issued_objects),
+        propositions=tuple(sorted(issued_propositions, key=lambda item: str(item.handle))),
+        trigger_evidence_handles=request.context.trigger.evidence_handles,
+        mutable_proposition_handles=_mutable_handles(request),
+        corroboration_proposition_handles=_corroboration_handles(request, state),
+    )
+
+
+def _validate_bound_batch_budget(
+    batch: MemoryEditBatch,
+    config: SemanticExecutionConfig,
+) -> None:
+    total_references = 0
+    for edit in batch.edits:
+        if isinstance(edit, (Remember, Replace)):
+            references = edit.basis_evidence_ids
+            if len(references) > config.max_basis_evidence_per_action:
+                raise _StructuralResponse("finalization_action_evidence_budget_exhausted")
+        elif isinstance(edit, Support):
+            references = edit.corroborating_evidence_ids
+        elif isinstance(edit, Retire):
+            references = edit.reason_evidence_ids
+        else:  # pragma: no cover - the discriminated MemoryEdit union is exhaustive
+            raise TypeError(f"unsupported Memory edit {type(edit)!r}")
+        total_references += len(references)
+    if total_references > config.max_evidence_references_per_finalization:
+        raise _StructuralResponse("finalization_evidence_budget_exhausted")
+
+
+def _batch_evidence_ids(batch: MemoryEditBatch) -> frozenset[EvidenceId]:
+    evidence_ids: set[EvidenceId] = set()
+    for edit in batch.edits:
+        if isinstance(edit, (Remember, Replace)):
+            evidence_ids.update(edit.basis_evidence_ids)
+        elif isinstance(edit, Support):
+            evidence_ids.update(edit.corroborating_evidence_ids)
+        elif isinstance(edit, Retire):
+            evidence_ids.update(edit.reason_evidence_ids)
+    return frozenset(evidence_ids)
+
+
+def _trigger_accounting(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+    *,
+    contributed_evidence_ids: frozenset[EvidenceId] = frozenset(),
+    investigation_evidence_ids: frozenset[EvidenceId] = frozenset(),
+    abstained: bool = False,
+    unresolved: bool = False,
+) -> tuple[TriggerAccounting, ...]:
+    evidence_by_handle = {item.handle: item.evidence_id for item in state.exposure.evidence}
+    result = []
+    for handle in request.context.trigger.evidence_handles:
+        evidence_id = evidence_by_handle[handle]
+        if abstained:
+            disposition = TriggerSemanticDisposition.ABSTAINED
+        elif evidence_id in contributed_evidence_ids:
+            disposition = TriggerSemanticDisposition.CONTRIBUTED
+        elif evidence_id in investigation_evidence_ids:
+            disposition = TriggerSemanticDisposition.CONTRIBUTED_TO_INVESTIGATION
+        elif unresolved or (
+            state.goal_disposition is not None and state.goal_disposition.rejection is not None
+        ):
+            disposition = TriggerSemanticDisposition.UNRESOLVED
+        else:
+            disposition = TriggerSemanticDisposition.NO_CHANGE
+        result.append(TriggerAccounting(evidence_id=evidence_id, disposition=disposition))
+    return tuple(result)
+
+
+class _HandledRecord(Protocol):
+    handle: RunHandle
+
+
+def _merge_records[Record: _HandledRecord](
+    items: tuple[Record, ...], additions: tuple[Record, ...]
+) -> tuple[Record, ...]:
+    by_handle = {item.handle: item for item in items}
+    for item in additions:
+        existing = by_handle.get(item.handle)
+        if existing is not None and existing != item:
+            raise ValueError("one issued handle resolved to conflicting canonical records")
+        by_handle[item.handle] = item
+    return tuple(by_handle[handle] for handle in sorted(by_handle, key=str))
+
+
+def _merge_exposed_evidence(
+    items: tuple[ExposedEvidence, ...],
+    additions: tuple[ExposedEvidence, ...],
+) -> tuple[ExposedEvidence, ...]:
+    """Merge one Evidence's exposure-local visible binding subsets monotonically."""
+
+    by_handle = {item.handle: item for item in items}
+    for item in additions:
+        existing = by_handle.get(item.handle)
+        if existing is not None:
+            if existing.evidence_id != item.evidence_id:
+                raise ValueError("one issued handle resolved to conflicting canonical records")
+            item = existing.model_copy(
+                update={
+                    "bound_object_ids": tuple(
+                        sorted(
+                            {*existing.bound_object_ids, *item.bound_object_ids},
+                            key=str,
+                        )
+                    )
+                }
+            )
+        by_handle[item.handle] = item
+    return tuple(by_handle[handle] for handle in sorted(by_handle, key=str))
+
+
+def _merge_exposure(first: CanonicalExposure, second: CanonicalExposure) -> CanonicalExposure:
+    if first.snapshot != second.snapshot:
+        raise ValueError("cannot merge canonical exposure across Retrieval snapshots")
+    return CanonicalExposure(
+        snapshot=first.snapshot,
+        evidence=_merge_exposed_evidence(first.evidence, second.evidence),
+        objects=_merge_records(first.objects, second.objects),
+        propositions=_merge_records(first.propositions, second.propositions),
+        current_binding_ids=tuple(
+            sorted({*first.current_binding_ids, *second.current_binding_ids})
+        ),
+    )
+
+
+def _validation_error_code(code: str, error: Exception) -> str:
+    """Keep repair reasons in the journaled code, including after interrupted replay.
+
+    Pydantic's default string includes rejected input; report only field paths and
+    validation messages. Normalize the existing repair-code separators, not the facts.
+    """
+    if isinstance(error, ValidationError):
+        detail = " / ".join(
+            f"{'.'.join(map(str, issue['loc'])) or 'value'}: {issue['msg']}"
+            for issue in error.errors(include_input=False, include_url=False, include_context=False)
+        )
+    else:
+        detail = str(error)
+    detail = " ".join(detail.replace(";", ",").replace("|", "/").split())
+    detail = detail.replace(",call_", ", call_")
+    return f"{code}[{detail or type(error).__name__}]"
+
+
+def _admission_error_code(error: SemanticAdmissionError) -> str:
+    if isinstance(error, StateLanguageAdmissionErrors):
+        return "|".join(_admission_error_code(item) for item in error.errors)
+    if isinstance(error, ReferenceAdmissionError):
+        return f"unresolved_reference[{','.join(error.spans)}]"
+    if isinstance(error, LifecycleAuthorityAdmissionError):
+        return f"lifecycle_target_not_authorized[{error.target_token}]"
+    if isinstance(error, EquivalentCurrentPropositionAdmissionError):
+        return f"equivalent_current_proposition[{','.join(error.target_tokens)}]"
+    if isinstance(error, TargetAdmissionError):
+        return f"historical_target_not_mutable[{error.target_token}]"
+    if isinstance(error, GroundingAdmissionError):
+        suffix = "" if not error.spans else f"[{','.join(error.spans)}]"
+        return f"{error.code}{suffix}"
+    code = {
+        "CitationAdmissionError": "citation_admission_failed",
+        "HandleAdmissionError": "handle_admission_failed",
+    }.get(type(error).__name__, "semantic_admission_failed")
+    return _validation_error_code(code, error)
+
+
+def _inline_search_protocol(request: SemanticRunRequest) -> bool:
+    return (
+        _state_only_request(request)
+        and request.config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION
+        and request.config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+    )
+
+
+def _inline_search_tool_result_digest(
+    search: SemanticSearchResult,
+    remaining_search_rounds: int,
+    request_digest: str,
+    result_digest: str,
+) -> str:
+    return digest(
+        {
+            "search": search.model_dump(mode="json"),
+            "remaining_search_rounds": remaining_search_rounds,
+            "request_digest": request_digest,
+            "result_digest": result_digest,
+        }
+    )
+
+
+def _validate_state_review(
+    turn: SemanticTurnRequest,
+    calls: tuple[SemanticCall, ...],
+    repair_tools: tuple[SemanticToolName, ...],
+) -> tuple[tuple[int, UpdateObjectStateCall], ...]:
+    indexed_object_states = tuple(
+        (ordinal, call)
+        for ordinal, call in enumerate(calls, start=1)
+        if isinstance(call, UpdateObjectStateCall)
+    )
+    object_state_ordinals: dict[RunHandle, list[int]] = {}
+    for ordinal, call in indexed_object_states:
+        object_state_ordinals.setdefault(call.object, []).append(ordinal)
+    duplicated_object_states = tuple(
+        ordinal
+        for ordinals in object_state_ordinals.values()
+        if len(ordinals) > 1
+        for ordinal in ordinals
+    )
+    if duplicated_object_states:
+        raise _repair_needed(
+            calls,
+            duplicated_object_states,
+            "object_state_target_duplicated",
+            repair_tools,
+        )
+    issued_state_entries = {
+        (context.object_handle, entry.entry)
+        for context in turn.object_local_states
+        for entry in context.entries
+    }
+    unissued_state_ordinals = tuple(
+        ordinal
+        for ordinal, call in indexed_object_states
+        if any(
+            (call.object, entry) not in issued_state_entries
+            for entry in (
+                *(item.entry for item in call.keep),
+                *(item.entry for item in call.revise),
+                *(item.entry for item in call.close),
+                *(item.entry for item in call.support),
+            )
+        )
+    )
+    if unissued_state_ordinals:
+        raise _repair_needed(
+            calls, unissued_state_ordinals, "object_state_entry_not_issued", repair_tools
+        )
+    # ABSTAIN declares the whole proposal unresolved; it cannot commit a partial update.
+    aborting = len(calls) == 1 and isinstance(calls[0], AbstainCall)
+    required_reviews = set() if aborting else set(turn.required_state_review_entry_handles)
+    required_review_owner: dict[ObjectLocalStateEntryHandle, RunHandle] = {
+        entry.entry: context.object_handle
+        for context in turn.object_local_states
+        for entry in context.entries
+        if entry.entry in required_reviews
+    }
+    required_review_scope = {
+        entry.entry: context.write_scope
+        for context in turn.object_local_states
+        for entry in context.entries
+        if entry.entry in required_reviews
+    }
+    state_call_by_object = {call.object: (ordinal, call) for ordinal, call in indexed_object_states}
+    invalid_review_ordinals: set[int] = set()
+    missing_review_call = False
+    for entry, owner in required_review_owner.items():
+        indexed_call = state_call_by_object.get(owner)
+        if indexed_call is None:
+            missing_review_call = True
+            continue
+        ordinal, call = indexed_call
+        dispositions = {
+            *("keep" for item in call.keep if item.entry == entry),
+            *("revise" for item in call.revise if item.entry == entry),
+            *("close" for item in call.close if item.entry == entry),
+            *("support" for item in call.support if item.entry == entry),
+        }
+        if len(dispositions) != 1:
+            invalid_review_ordinals.add(ordinal)
+            continue
+        if not all(
+            object_local_state_scope_allows(
+                required_review_scope[entry],
+                cast(ObjectLocalStateReviewOperation, disposition),
+            )
+            for disposition in dispositions
+        ):
+            invalid_review_ordinals.add(ordinal)
+    # Optional means a disposition may be omitted, not that an otherwise valid
+    # KEEP is forbidden. Only issued, detailed observed State can be reviewed.
+    keep_owner = {
+        entry.entry: context.object_handle
+        for context in turn.object_local_states
+        if context.write_scope in {"direct", "affected_existing", "referenced_close_only"}
+        for entry in context.entries
+        if entry.formation_mode == "observed" and entry.presentation == "detailed"
+    }
+    for ordinal, call in indexed_object_states:
+        handled = (
+            *(item.entry for item in call.keep),
+            *(item.entry for item in call.revise),
+            *(item.entry for item in call.close),
+            *(item.entry for item in call.support),
+        )
+        if any(
+            entry in required_review_owner and required_review_owner[entry] != call.object
+            for entry in handled
+        ) or any(keep_owner.get(item.entry) != call.object for item in call.keep):
+            invalid_review_ordinals.add(ordinal)
+    if missing_review_call:
+        raise _repair_needed(
+            calls,
+            tuple(range(1, len(calls) + 1)),
+            "object_state_review_incomplete",
+            repair_tools,
+        )
+    if invalid_review_ordinals:
+        raise _repair_needed(
+            calls,
+            tuple(invalid_review_ordinals),
+            "object_state_review_incomplete",
+            repair_tools,
+        )
+    return indexed_object_states

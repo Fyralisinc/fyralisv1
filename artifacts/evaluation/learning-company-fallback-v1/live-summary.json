@@ -1,0 +1,17 @@
+{
+  "cross-project": {
+    "decision": "learned_belief",
+    "owner": "obj_e3e51b6cf53051167b936aaeaaf83005",
+    "assessment": {
+      "rejection_reasons": [],
+      "grounding_cases": 2
+    },
+    "seconds": 61.546077082981355
+  },
+  "specific-project": {
+    "decision": "search",
+    "owner": null,
+    "assessment": null,
+    "seconds": 22.141268874984235
+  }
+}

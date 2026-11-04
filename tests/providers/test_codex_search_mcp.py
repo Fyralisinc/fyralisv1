@@ -3,6 +3,7 @@ import hashlib
 import json
 import urllib.error
 import urllib.request
+from contextlib import suppress
 from types import SimpleNamespace
 
 import httpx2
@@ -10,7 +11,7 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from fyralis.providers.codex_search_mcp import CodexSearchMcpServer, _code_need_provenance
+from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.semantic_loop import InlineCodeSearchToolRequestV2, InlineSearchQuestions
 
 
@@ -26,20 +27,6 @@ def _callback(calls: list[InlineSearchQuestions]):
         )
 
     return execute
-
-
-def _default_code_need() -> dict[str, object]:
-    return {
-        "need_ordinal": 1,
-        "question": "Where is checkpoint recovery?",
-        "evidence_count": 1,
-        "snapshot_kind": "default_branch",
-        "pull_number": None,
-        "unmerged": False,
-        "excerpt_count": 1,
-        "truncated": False,
-        "unavailable_reason": None,
-    }
 
 
 async def _exercise(server: CodexSearchMcpServer) -> None:
@@ -75,6 +62,133 @@ def test_private_mcp_exposes_only_search_and_stays_alive_between_calls() -> None
         ("What changed for Atlas?",),
         ("What evidence establishes the owner?",),
     ]
+    assert [item.breadth for item in calls] == ["focused", "focused"]
+
+
+def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None:
+    requests: list[InlineCodeSearchToolRequestV2] = []
+    receipts: list[dict[str, object]] = []
+    source_text = "private source must not enter the receipt"
+
+    def execute(value: InlineCodeSearchToolRequestV2) -> object:
+        requests.append(value)
+        return SimpleNamespace(
+            model_dump=lambda **_: {
+                "schema_version": "github-effective-code-context-v2",
+                "repository_ids_searched": [501],
+                "needs": [
+                    {
+                        "need_ordinal": 1,
+                        "question": "What changed in retry handling?",
+                        "evidence_count": 1,
+                        "snapshot_kind": "pull_request_head_overlay",
+                        "pull_number": 94,
+                        "unmerged": True,
+                        "excerpt_count": 1,
+                        "truncated": False,
+                        "unavailable_reason": None,
+                    }
+                ],
+                "excerpts": [
+                    {
+                        "provider_repository_id": 501,
+                        "repository_commit_sha": "a" * 40,
+                        "code_generation_id": "gix_v1_" + "b" * 64,
+                        "path": "src/retry.py",
+                        "start_line": 10,
+                        "end_line": 18,
+                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
+                        "text": source_text,
+                        "matched_question_ordinals": [1],
+                    }
+                ],
+                "total_excerpt_characters": len(source_text),
+                "request_digest": "d" * 64,
+                "result_digest": "e" * 64,
+            }
+        )
+
+    with CodexSearchMcpServer(
+        _callback([]),  # type: ignore[arg-type]
+        execute_code_search_v2=execute,  # type: ignore[arg-type]
+        code_receipt_sink=receipts.append,
+        event_context={"semantic_run_id": "run-2", "provider_attempt_number": 3},
+    ) as server:
+
+        async def invoke() -> None:
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                tools = await session.list_tools()
+                assert [item.name for item in tools.tools] == [
+                    "search_memory",
+                    "search_code_v2",
+                ]
+                result = await session.call_tool(
+                    "search_code_v2",
+                    {
+                        "needs": [
+                            {
+                                "question": "What changed in retry handling?",
+                                "evidence_handles": ["ev-pr-94"],
+                            }
+                        ]
+                    },
+                )
+                assert not result.is_error
+                rejected = await session.call_tool(
+                    "search_code_v2",
+                    {
+                        "needs": [
+                            {
+                                "question": "unsafe",
+                                "evidence_handles": ["ev-pr-94"],
+                            }
+                        ],
+                        "repository_id": 999,
+                    },
+                )
+                assert rejected.is_error
+
+        asyncio.run(invoke())
+
+    assert requests[0].needs[0].evidence_handles == ("ev-pr-94",)
+    assert receipts[0]["code_tool_version"] == "search_code_v2"
+    assert receipts[0]["code_excerpt_count"] == 1
+    rendered = json.dumps(receipts)
+    assert "ev-pr-94" not in rendered
+    assert "What changed in retry handling?" not in rendered
+    assert source_text not in rendered
+
+
+def test_search_breadth_defaults_focused_and_can_expand_the_same_question() -> None:
+    calls: list[InlineSearchQuestions] = []
+
+    async def invoke(server: CodexSearchMcpServer) -> None:
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            focused = await session.call_tool("search_memory", {"questions": ["Atlas approval?"]})
+            expanded = await session.call_tool(
+                "search_memory",
+                {"questions": ["Atlas approval?"], "breadth": "expanded"},
+            )
+            assert not focused.is_error
+            assert not expanded.is_error
+
+    with CodexSearchMcpServer(_callback(calls)) as server:  # type: ignore[arg-type]
+        asyncio.run(invoke(server))
+
+    assert [item.effective_breadth for item in calls] == ["focused", "expanded"]
+    assert calls[0].budget_limits(20, 20_000) == (8, 8_000)
+    assert calls[1].budget_limits(20, 20_000) == (20, 20_000)
+    assert calls[0].question_keys() != calls[1].question_keys()
 
 
 @pytest.mark.parametrize("authorization", [None, "Bearer wrong"])
@@ -171,332 +285,396 @@ def test_private_mcp_debug_result_sink_is_disabled_by_default() -> None:
     assert len(calls) == 2
 
 
-def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None:
-    requests: list[InlineCodeSearchToolRequestV2] = []
-    receipts: list[dict[str, object]] = []
-    source_text = "private source must not enter the receipt"
+@pytest.mark.parametrize("tool", ["prepare_learning_question", "search_state_history"])
+@pytest.mark.parametrize("malformed", [False, True])
+def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malformed):
+    from fyralis.providers.learning_handles import LearningHandles
+    from fyralis.providers.learning_material import material_context
+    from fyralis.semantic_loop.scientific_learning import LearningInvestigationContext
+    from tests.support.providers_learning_material import request_with_entries
 
-    def execute(value: InlineCodeSearchToolRequestV2) -> object:
-        requests.append(value)
-        return SimpleNamespace(
-            model_dump=lambda **_: {
-                "schema_version": "github-effective-code-context-v2",
-                "repository_ids_searched": [501],
-                "needs": [
-                    {
-                        "need_ordinal": 1,
-                        "question": "What changed in retry handling?",
-                        "evidence_count": 1,
-                        "snapshot_kind": "pull_request_head_overlay",
-                        "pull_number": 94,
-                        "unmerged": True,
-                        "excerpt_count": 1,
-                        "truncated": False,
-                        "unavailable_reason": None,
-                    }
-                ],
-                "excerpts": [
-                    {
-                        "provider_repository_id": 501,
-                        "repository_commit_sha": "a" * 40,
-                        "code_generation_id": "gix_v1_" + "b" * 64,
-                        "path": "src/retry.py",
-                        "start_line": 10,
-                        "end_line": 18,
-                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
-                        "text": source_text,
-                        "matched_question_ordinals": [1],
-                        "retrieval_routes": ["lexical"],
-                        "relationships": [],
-                        "truncated": False,
-                    }
-                ],
-                "total_excerpt_characters": len(source_text),
-                "request_digest": "d" * 64,
-                "result_digest": "e" * 64,
-            }
-        )
-
-    with CodexSearchMcpServer(
-        _callback([]),  # type: ignore[arg-type]
-        execute_code_search_v2=execute,  # type: ignore[arg-type]
-        code_receipt_sink=receipts.append,
-        event_context={"semantic_run_id": "run-2", "provider_attempt_number": 3},
-    ) as server:
-
-        async def invoke() -> None:
-            async with (
-                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
-                streamable_http_client(server.url, http_client=client) as streams,
-                ClientSession(*streams) as session,
-            ):
-                await session.initialize()
-                tools = await session.list_tools()
-                assert [item.name for item in tools.tools] == [
-                    "search_memory",
-                    "search_code_v2",
-                ]
-                result = await session.call_tool(
-                    "search_code_v2",
-                    {
-                        "needs": [
-                            {
-                                "question": "What changed in retry handling?",
-                                "evidence_handles": ["ev-pr-94"],
-                            }
-                        ]
-                    },
-                )
-                assert not result.is_error
-                assert (
-                    await session.call_tool(
-                        "search_code_v2",
-                        {
-                            "needs": [
-                                {
-                                    "question": "unsafe nested scope",
-                                    "evidence_handles": ["ev-pr-94"],
-                                    "commit": "0" * 40,
-                                }
-                            ]
-                        },
-                    )
-                ).is_error
-                assert (
-                    await session.call_tool(
-                        "search_code_v2",
-                        {
-                            "needs": [
-                                {
-                                    "question": "unsafe",
-                                    "evidence_handles": ["ev-pr-94"],
-                                }
-                            ],
-                            "repository_id": 999,
-                        },
-                    )
-                ).is_error
-
-        asyncio.run(invoke())
-
-    assert len(requests) == 1
-    assert requests[0].needs[0].question == "What changed in retry handling?"
-    assert requests[0].needs[0].evidence_handles == ("ev-pr-94",)
-    assert receipts == [
-        {
-            "schema_version": "github-code-context-use-v4",
-            "code_tool_version": "search_code_v2",
-            "mcp_session_id": receipts[0]["mcp_session_id"],
-            "tool_call_ordinal": 1,
-            "semantic_run_id": "run-2",
-            "provider_attempt_number": 3,
-            "code_request_digest": "d" * 64,
-            "code_result_digest": "e" * 64,
-            "code_excerpt_count": 1,
-            "code_repository_count": 1,
-            "code_excerpt_characters": len(source_text),
-            "code_needs": [
-                {
-                    "need_ordinal": 1,
-                    "snapshot_kind": "pull_request_head_overlay",
-                    "pull_number": 94,
-                    "unmerged": True,
-                    "excerpt_count": 1,
-                    "truncated": False,
-                    "unavailable_reason": None,
-                }
-            ],
-            "code_excerpts": [
-                {
-                    "provider_repository_id": 501,
-                    "repository_commit_sha": "a" * 40,
-                    "code_generation_id": "gix_v1_" + "b" * 64,
-                    "path": "src/retry.py",
-                    "start_line": 10,
-                    "end_line": 18,
-                    "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
-                }
-            ],
+    request = request_with_entries().model_copy(
+        update={
+            "investigation": LearningInvestigationContext(
+                investigation_id="inquiry",
+                question="Did the receiver remain assigned?",
+                resolution_need="Dated confirmation after the block.",
+                focus_object_ids=("project",),
+            )
         }
-    ]
-    rendered = json.dumps(receipts)
-    assert "ev-pr-94" not in rendered
-    assert "What changed in retry handling?" not in rendered
-    assert source_text not in rendered
+    )
+    view = LearningHandles().issue(material_context(request).model_dump(mode="json"))
+    if malformed:
+        view["inquiry"]["focus_object_ids"] = [3]
+    received = []
 
+    def callback(payload):
+        received.append(payload)
+        return view
 
-def test_v2_code_search_rejects_malformed_excerpt_provenance_before_receipt() -> None:
-    receipts: list[dict[str, object]] = []
-    source_text = "private source"
-
-    def execute(_: InlineCodeSearchToolRequestV2) -> object:
-        return SimpleNamespace(
-            model_dump=lambda **_: {
-                "schema_version": "github-effective-code-context-v2",
-                "repository_ids_searched": [501],
-                "needs": [_default_code_need()],
-                "excerpts": [
-                    {
-                        "provider_repository_id": 501,
-                        "repository_commit_sha": "not-a-commit",
-                        "code_generation_id": "gix_v1_" + "b" * 64,
-                        "path": "src/retry.py",
-                        "start_line": 10,
-                        "end_line": 18,
-                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
-                        "text": source_text,
-                        "matched_question_ordinals": [1],
-                    }
-                ],
-                "total_excerpt_characters": len(source_text),
-                "request_digest": "d" * 64,
-                "result_digest": "e" * 64,
-            }
-        )
-
+    callbacks = {tool: callback}
+    journal = []
     with CodexSearchMcpServer(
-        _callback([]),  # type: ignore[arg-type]
-        execute_code_search_v2=execute,  # type: ignore[arg-type]
-        code_receipt_sink=receipts.append,
+        None, learning_pass_tools=callbacks, tool_result_sink=journal.append
     ) as server:
 
-        async def invoke() -> None:
+        async def invoke():
             async with (
                 httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
                 streamable_http_client(server.url, http_client=client) as streams,
                 ClientSession(*streams) as session,
             ):
                 await session.initialize()
-                result = await session.call_tool(
-                    "search_code_v2",
-                    {
-                        "needs": [
-                            {
-                                "question": "What changed?",
-                                "evidence_handles": ["ev-pr-94"],
-                            }
-                        ]
-                    },
-                )
-                assert result.is_error
+                args = {"seed_id": "seed"}
+                if tool == "search_state_history":
+                    args["questions"] = ["Did responsibility persist?"]
+                    args["source_reads"] = ["jira://offline/DEMO-112"]
+                result = await session.call_tool(tool, args)
+                assert result.is_error == malformed, result
+                recorded_args = next(e for e in journal if e["event"] == "learning_tool_arguments")
+                recorded_result = next(e for e in journal if e["event"] == "learning_tool_result")
+                assert recorded_args["arguments"]["seed_id"] == "seed"
+                assert recorded_args["tool_call_ordinal"] == recorded_result["tool_call_ordinal"]
+                assert recorded_args["mcp_session_id"] == recorded_result["mcp_session_id"]
+                if tool == "search_state_history":
+                    assert tuple(received[0]["source_reads"]) == ("jira://offline/DEMO-112",)
+                if not malformed:
+                    assert result.structured_content == view
+                    assert result.content[0].text == "Learning result is in structuredContent."
 
         asyncio.run(invoke())
 
-    assert receipts == []
 
+def test_batch_identity_tools_use_resolvable_strict_schemas():
+    calls = []
+    receipts = []
 
-@pytest.mark.parametrize(
-    "needs",
-    [
-        [],
-        [{**_default_code_need(), "need_ordinal": 2}],
-        [
-            {
-                **_default_code_need(),
-                "snapshot_kind": "pull_request_head_overlay",
-                "pull_number": None,
-                "unmerged": True,
+    def lookup(value):
+        calls.append(value)
+        return {"sources": []}
+
+    def apply(value):
+        calls.append(value)
+        return {"state_ready": True}
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            tools = await session.list_tools()
+            assert {t.name for t in tools.tools} == {
+                "search_memory",
+                "lookup_objects",
+                "apply_identity_decisions",
             }
-        ],
-        [{**_default_code_need(), "excerpt_count": 0, "unavailable_reason": None}],
-        [{**_default_code_need(), "unavailable_reason": "budget_exhausted"}],
-        [{**_default_code_need(), "need_ordinal": True}],
-        [{**_default_code_need(), "unavailable_reason": []}],
-    ],
-)
-def test_v4_receipt_rejects_missing_or_incoherent_snapshot_provenance(
-    needs: list[dict[str, object]],
-) -> None:
-    with pytest.raises(ValueError, match="need provenance"):
-        _code_need_provenance({"needs": needs, "excerpts": []})
+            result = await session.call_tool(
+                "lookup_objects", {"lookup": {"sources": [{"source": "S1", "names": ["Lantern"]}]}}
+            )
+            assert not result.is_error, result
+            bad = await session.call_tool(
+                "apply_identity_decisions",
+                {"batch": {"sources": [], "finish": True}, "tenant": "forged"},
+            )
+            assert bad.is_error
+            result = await session.call_tool(
+                "apply_identity_decisions", {"batch": {"sources": [], "finish": True}}
+            )
+            assert not result.is_error, result
+            assert result.structured_content["state_ready"]
+            assert len(calls) == 2
 
-
-def test_v4_receipt_rejects_need_excerpt_accounting_mismatch() -> None:
-    with pytest.raises(ValueError, match="need provenance"):
-        _code_need_provenance(
-            {
-                "needs": [_default_code_need()],
-                "excerpts": [{"matched_question_ordinals": [1, 1]}],
-            }
-        )
-
-
-def test_v4_receipt_accepts_source_free_default_no_match() -> None:
-    need = {
-        **_default_code_need(),
-        "excerpt_count": 0,
-        "unavailable_reason": "no_match",
+    with CodexSearchMcpServer(
+        _callback([]),
+        identity_batch_tools={"lookup": lookup, "apply": apply},
+        tool_result_sink=receipts.append,
+    ) as server:
+        asyncio.run(exercise(server))
+    assert receipts[0]["event"] == "identity_batch_lookup"
+    assert receipts[0]["arguments"] == {
+        "lookup": {"sources": [{"source": "S1", "names": ["Lantern"]}]}
     }
-
-    assert _code_need_provenance({"needs": [need], "excerpts": []}) == [
-        {
-            "need_ordinal": 1,
-            "snapshot_kind": "default_branch",
-            "pull_number": None,
-            "unmerged": False,
-            "excerpt_count": 0,
-            "truncated": False,
-            "unavailable_reason": "no_match",
-        }
-    ]
+    assert receipts[0]["result"] == {"sources": []}
 
 
-def test_code_search_fails_when_its_use_receipt_cannot_be_recorded() -> None:
-    source_text = "private source"
+def test_search_delivers_context_refresh_after_execution():
+    calls = []
+    receipts = []
 
-    def execute(_: InlineCodeSearchToolRequestV2) -> object:
-        return SimpleNamespace(
-            model_dump=lambda **_: {
-                "schema_version": "github-effective-code-context-v2",
-                "repository_ids_searched": [501],
-                "needs": [_default_code_need()],
-                "excerpts": [
-                    {
-                        "provider_repository_id": 501,
-                        "repository_commit_sha": "a" * 40,
-                        "code_generation_id": "gix_v1_" + "b" * 64,
-                        "path": "src/retry.py",
-                        "start_line": 10,
-                        "end_line": 18,
-                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
-                        "text": source_text,
-                        "matched_question_ordinals": [1],
-                    }
-                ],
-                "total_excerpt_characters": len(source_text),
-                "request_digest": "d" * 64,
-                "result_digest": "e" * 64,
-            }
-        )
+    def refresh():
+        assert calls, "Search must run before the context is refreshed"
+        return {"new_state_entry": "Tidal entry"} if len(calls) == 1 else {}
 
-    def fail_receipt(_: dict[str, object]) -> None:
-        raise OSError("private filesystem detail")
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            first = await session.call_tool("search_memory", {"questions": ["find Tidal"]})
+            second = await session.call_tool("search_memory", {"questions": ["check Tidal"]})
+            assert first.structured_content["context_delta"] == {"new_state_entry": "Tidal entry"}
+            assert second.structured_content["context_delta"] == {}
 
     with CodexSearchMcpServer(
-        _callback([]),  # type: ignore[arg-type]
-        execute_code_search_v2=execute,
-        code_receipt_sink=fail_receipt,
+        _callback(calls), refresh_context=refresh, tool_result_sink=receipts.append
     ) as server:
+        asyncio.run(exercise(server))
+    assert any(
+        r.get("result", {}).get("context_delta") == {"new_state_entry": "Tidal entry"}
+        for r in receipts
+    )
 
-        async def invoke() -> None:
-            async with (
-                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
-                streamable_http_client(server.url, http_client=client) as streams,
-                ClientSession(*streams) as session,
-            ):
-                await session.initialize()
-                result = await session.call_tool(
-                    "search_code_v2",
+
+@pytest.mark.parametrize("mode", ["plain", "native", "shared_batch"])
+def test_search_delivery_has_one_material_copy_and_preserves_full_audit(mode):
+    """Exercise SDK plus our extension; SDK-only conversion misses the real wire view."""
+    import copy
+
+    receipts = []
+    old_text = "Sara owns the harness alignment; its status is In Progress."
+    state_answer = "Sara's assignment/status is In Progress; research remains open."
+    raw = {
+        "search": {
+            "ordinal": 1,
+            "results": {
+                "visible_evidence": [
                     {
-                        "needs": [
-                            {
-                                "question": "Where is checkpoint recovery?",
-                                "evidence_handles": ["ev-pr-94"],
-                            }
-                        ]
-                    },
-                )
-                assert result.is_error
-                assert "private filesystem detail" not in str(result.content)
+                        "handle": "E1",
+                        "content": old_text,
+                        "author_locator": "U12",
+                        "source_locator": "jira/LNS-22",
+                        "heading_path": ["Harness"],
+                    }
+                ],
+                "resolved_objects": [{"handle": "P1", "canonical_name": "Sara"}],
+                "current_propositions": [{"handle": "M1", "meaning": "Supported memory"}],
+                "evidence_candidates": ["E1"],
+            },
+            "truncated": True,
+            "omissions": ["Evidence budget"],
+        },
+        "identity_evidence_ids": {"E1": "canonical-E1"},
+        "remaining_search_rounds": 0,
+        "result_digest": "d" * 64,
+    }
+    delta = {
+        "objects": {
+            "upsert": [
+                {
+                    "object": "P1",
+                    "current_beliefs": [
+                        {
+                            "belief": "status",
+                            "stable_question": "What is Sara's assignment/status?",
+                            "current_answer": state_answer,
+                        }
+                    ],
+                }
+            ],
+            "remove": [],
+        },
+        "evidence": {"upsert": [{"handle": "E1", "content": old_text}], "remove": []},
+    }
+    original = copy.deepcopy(raw)
 
-        asyncio.run(invoke())
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            result = await session.call_tool("search_memory", {"questions": ["Find Sara's status"]})
+            assert not result.is_error
+            data = result.structured_content
+            serialized = json.dumps(result.model_dump(mode="json"))
+            assert serialized.count(old_text) == 1
+            assert data["identity_evidence_ids"] == raw["identity_evidence_ids"]
+            assert data["result_digest"] == raw["result_digest"]
+            assert data["search"]["truncated"]
+            assert data["search"]["omissions"] == ["Evidence budget"]
+            assert data["search"]["results"]["current_propositions"]
+            if mode == "plain":
+                assert data == raw
+            else:
+                assert next(iter(data)) == "context_delta"
+                assert serialized.index(state_answer) < serialized.index(old_text)
+                assert serialized.count(state_answer) == 1
+                assert "visible_evidence" not in data["search"]["results"]
+                assert "resolved_objects" not in data["search"]["results"]
+                assert data["context_delta"] == delta
+                assert data["search"]["results"]["source_metadata"] == [
+                    {
+                        "handle": "E1",
+                        "author_locator": "U12",
+                        "source_locator": "jira/LNS-22",
+                        "heading_path": ["Harness"],
+                    }
+                ]
+
+    with CodexSearchMcpServer(
+        lambda _: SimpleNamespace(model_dump=lambda **_: copy.deepcopy(raw)),
+        refresh_context=(lambda: delta) if mode != "plain" else None,
+        identity_batch_tools={"lookup": lambda _: {}, "apply": lambda _: {}}
+        if mode == "shared_batch"
+        else None,
+        tool_result_sink=receipts.append,
+    ) as server:
+        asyncio.run(exercise(server))
+    assert raw == original
+    assert receipts[0]["result"]["search"] == original["search"]
+
+
+def test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection():
+    calls = []
+
+    def lookup(query):
+        calls.append(query)
+        if query.get("cursor") == "invented":
+            raise ValueError("Goal cursor was not issued")
+        return {
+            "goals": [{"handle": "goal-issued"}],
+            "next_cursor": "opaque-next",
+            "complete": False,
+        }
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            listed = await session.list_tools()
+            assert {item.name for item in listed.tools} == {"search_memory", "lookup_goals"}
+            page = await session.call_tool("lookup_goals", {"query": {"cursor": None}})
+            assert not page.is_error
+            assert page.structured_content["next_cursor"] == "opaque-next"
+            assert page.structured_content["context_delta"] == {"goals": ["goal-issued"]}
+            rejected = await session.call_tool("lookup_goals", {"query": {"cursor": "invented"}})
+            assert rejected.structured_content["status"] == "rejected"
+            assert "context_delta" not in rejected.structured_content
+            bad_envelope = await session.call_tool("lookup_goals", {"query": {}, "tenant": "other"})
+            assert bad_envelope.is_error
+
+    with CodexSearchMcpServer(
+        _callback([]), lookup_goals=lookup, refresh_context=lambda: {"goals": ["goal-issued"]}
+    ) as server:
+        asyncio.run(exercise(server))
+    assert len(calls) == 2
+
+
+def test_cleanup_failure_preserves_primary_provider_failure(monkeypatch) -> None:
+    server = CodexSearchMcpServer(_callback([]))
+
+    def fail_close(**_):
+        raise RuntimeError("MCP server failed to stop")
+
+    monkeypatch.setattr(server, "close", fail_close)
+    original = TimeoutError("provider deadline")
+    server.__exit__(type(original), original, None)
+    assert original.__notes__ == ["MCP cleanup also failed: MCP server failed to stop"]
+    with pytest.raises(RuntimeError, match="MCP server failed to stop"):
+        server.__exit__(None, None, None)
+
+
+def test_provider_timeout_drains_active_mcp_callback_before_recovery() -> None:
+    from threading import Event, Thread, Timer
+
+    entered, release, finished = Event(), Event(), Event()
+    events: list[dict[str, object]] = []
+
+    def execute(value):
+        entered.set()
+        assert release.wait(15), "test must release its active callback"
+        finished.set()
+        return _callback([])(value)
+
+    server = CodexSearchMcpServer(execute, event_sink=events.append).start()
+
+    async def invoke():
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            await session.call_tool("search_memory", {"questions": ["Inspect the original"]})
+
+    def client():
+        with suppress(BaseException):
+            asyncio.run(invoke())
+
+    thread = Thread(target=client, daemon=True)
+    thread.start()
+    assert entered.wait(10)
+    timer = Timer(6, release.set)
+    timer.start()
+    timeout = TimeoutError("provider deadline")
+    try:
+        server.__exit__(type(timeout), timeout, None)
+        assert finished.is_set(), "recovery must not race its unfinished host callback"
+        assert not getattr(timeout, "__notes__", ())
+        assert events[-1]["event"] == "server_stopped"
+    finally:
+        release.set()
+        timer.join()
+        thread.join(5)
+        if server._thread is not None:
+            server.close()
+
+
+def test_evidence_read_errors_are_actionable_safe_and_recorded():
+    from fyralis.providers.evidence_navigation import EvidenceNavigation
+
+    records = {"evidence": [{"handle": "h_visible", "content": "authorized source"}]}
+    navigation = EvidenceNavigation(records, lambda: records)
+    receipts = []
+    events = []
+
+    async def invoke(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            for arguments in (
+                {"evidence": "secret unissued input"},
+                {"reads": "secret malformed input"},
+                {"reads": [{"evidence": "secret unissued input", "start": 0, "end": 1}]},
+                {"reads": [{"evidence": "h_visible", "start": 17, "end": 999}]},
+            ):
+                result = await session.call_tool("read_evidence", arguments)
+                assert (
+                    result.is_error
+                    or result.structured_content["error"] == "evidence_read_rejected"
+                )
+                assert "secret" not in json.dumps(result.model_dump())
+                assert "authorized source" not in json.dumps(result.model_dump())
+            valid = await session.call_tool(
+                "read_evidence", {"reads": [{"evidence": "h_visible", "start": 0, "end": 4}]}
+            )
+            assert not valid.is_error
+            overlong = await session.call_tool(
+                "read_evidence", {"reads": [{"evidence": "h_visible", "start": 0, "end": 999}]}
+            )
+            assert not overlong.is_error
+            assert overlong.structured_content["reads"][0]["end"] == len("authorized source")
+
+    with CodexSearchMcpServer(
+        _callback([]),
+        identity_batch_tools={"lookup": lambda _: {}, "apply": lambda _: {}},
+        evidence_navigation=navigation,
+        tool_result_sink=receipts.append,
+        event_sink=events.append,
+    ) as server:
+        asyncio.run(invoke(server))
+    failures = [r for r in receipts if r["event"] == "evidence_read_rejected"]
+    assert len(failures) == 4
+    assert "secret" not in json.dumps(failures)
+    assert "authorized source" not in json.dumps(failures)

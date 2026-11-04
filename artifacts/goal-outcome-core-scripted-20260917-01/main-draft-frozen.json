@@ -1,0 +1,732 @@
+{
+  "change_snapshot": "23624372:23624372:",
+  "command": {
+    "command_id": "core-draft",
+    "expected_gap_assessment_id": "gga_d53c54b99010e5b6a9762740a56debde08b1b2ac",
+    "expected_goal_version_id": "goalv_9a4132a68dea9202ffeed5a11d84b70a"
+  },
+  "gap": {
+    "assessed_at": "2026-09-16T12:00:00Z",
+    "assessment_id": "gga_d53c54b99010e5b6a9762740a56debde08b1b2ac",
+    "captured_generation": 1,
+    "created_at": "2026-09-16T12:00:00Z",
+    "goal_id": "g0-outcome-deployment",
+    "goal_version_id": "goalv_9a4132a68dea9202ffeed5a11d84b70a",
+    "next_due_at": null,
+    "outcome": "published",
+    "prior_assessment_id": null,
+    "question_run_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+    "refresh_id": "ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+    "released": {
+      "answer": {
+        "coverage_statement": "Canonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; reconciliation coverage is incomplete.",
+        "goal_gap": {
+          "next_review_at": null,
+          "review_basis_evidence": [],
+          "review_reason": null,
+          "supporting_inquiries": []
+        },
+        "goal_history_complete": true,
+        "goal_history_version_ids": [
+          "goalv_9a4132a68dea9202ffeed5a11d84b70a"
+        ],
+        "goal_id": "g0-outcome-deployment",
+        "goal_publication_sequence": 1,
+        "goal_version_id": "goalv_9a4132a68dea9202ffeed5a11d84b70a",
+        "question": "Assess the selected pursuit as of 2026-09-16T12:00:00+00:00. What currently stands between present reality and this desired outcome? Give a concise cited explanation of remaining conditions, supported obstacles, and consequential unknowns. Search original Evidence before answering. Distinguish actual outcomes, forecasts, promises and desired outcomes. Frame scheduled future checks prospectively; do not infer their outcome or rule out a separately evidenced earlier replacement. Do not invent a cause, success threshold, deadline or achievement, and do not recommend actions or change intent. An absence of observation is not a blocker. Keep approval, observation and occurrence separate: absent approval proves neither occurrence nor nonoccurrence. State only the supported approval status; leave occurrence unknown unless separate Evidence establishes it. Where useful propose at most three material supporting inquiries, identifying what information would resolve each and why it could change this assessment. The desired outcome is: Improve Atlas enterprise conversion above the measured 18 percent baseline.",
+        "question_run_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+        "rendered_text": "September 16 Atlas enterprise review: conversion is 18 percent across the completed prior cohort. Deployment takes 24 days. Buyer interviews identify deployment friction as one possible cause, not an established dominant cause. Operations has approved, tested and authorized a ready self-service deployment workflow and is available to roll it out tomorrow; all access is ready. The sponsor selected deploying that workflow as the next concrete move to reduce deployment time below 7 days. No rollout completion is recorded. The sponsor asks to assess its expected conversion benefit after the next 20 qualified opportunities finish under the same qualification policy. Pricing and customer mix must be checked. No new Goal or strategy choice is needed. [Evidence ev_60e3d7b4083c05690862b06120d13f5d]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; reconciliation coverage is incomplete.",
+        "replayed": false,
+        "resolved_object_names": [],
+        "searches": 1,
+        "segments": [
+          {
+            "citations": [
+              {
+                "document_key": null,
+                "document_revision_key": null,
+                "document_title": null,
+                "evidence_id": "ev_60e3d7b4083c05690862b06120d13f5d",
+                "handle": {
+                  "kind": "evidence",
+                  "token": "h_9da6825e9611a10b51819e6f"
+                },
+                "heading_path": [],
+                "section_key": null,
+                "section_kind": null,
+                "section_ordinal": null,
+                "source_locator": "synthetic://gap-original/readiness/r1"
+              }
+            ],
+            "factual": true,
+            "text": "September 16 Atlas enterprise review: conversion is 18 percent across the completed prior cohort. Deployment takes 24 days. Buyer interviews identify deployment friction as one possible cause, not an established dominant cause. Operations has approved, tested and authorized a ready self-service deployment workflow and is available to roll it out tomorrow; all access is ready. The sponsor selected deploying that workflow as the next concrete move to reduce deployment time below 7 days. No rollout completion is recorded. The sponsor asks to assess its expected conversion benefit after the next 20 qualified opportunities finish under the same qualification policy. Pricing and customer mix must be checked. No new Goal or strategy choice is needed."
+          }
+        ],
+        "semantic_calls": 2,
+        "snapshot": {
+          "access_policy_version": 1,
+          "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+          "binding_cutoff_sequence": 3,
+          "candidate_backend": null,
+          "candidate_backend_omission": null,
+          "compiler_version": "deterministic-query-v3",
+          "document_catalog_version": 0,
+          "document_entitlement_version": 0,
+          "evidence_cutoff_sequence": 2,
+          "frozen_at": "2026-09-16T17:45:00+05:45",
+          "fusion_version": "integer-rrf-v4",
+          "object_cutoff_version": 5,
+          "program_version": "retrieval-algebra-v3",
+          "scope_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+          "semantic_cutoff_version": 0
+        },
+        "tenant_id": "gap-core-outcome-deployment"
+      },
+      "receipt": {
+        "answer_digest": "b6bac4e1b46a5e8de26fa8d0aa1b8dcc96db15d899281f507e5aaade1233a769",
+        "bootstrap": {
+          "budget": {
+            "max_characters": 256,
+            "max_results": 10
+          },
+          "directly_affected_proposition_ids": [],
+          "mode": "answer",
+          "object_ids": [],
+          "previous_evidence_id": null,
+          "question": "Assess the selected pursuit as of 2026-09-16T12:00:00+00:00. What currently stands between present reality and this desired outcome? Give a concise cited explanation of remaining conditions, supported obstacles, and consequential unknowns. Search original Evidence before answering. Distinguish actual outcomes, forecasts, promises and desired outcomes. Frame scheduled future checks prospectively; do not infer their outcome or rule out a separately evidenced earlier replacement. Do not invent a cause, success threshold, deadline or achievement, and do not recommend actions or change intent. An absence of observation is not a blocker. Keep approval, observation and occurrence separate: absent approval proves neither occurrence nor nonoccurrence. State only the supported approval status; leave occurrence unknown unless separate Evidence establishes it. Where useful propose at most three material supporting inquiries, identifying what information would resolve each and why it could change this assessment. The desired outcome is: Improve Atlas enterprise conversion above the measured 18 percent baseline.\nSelected pursuit (orientation, not independent Evidence):\n{\"close_reason\": null, \"desired_state\": \"Improve Atlas enterprise conversion above the measured 18 percent baseline.\", \"goal_id\": \"g0-outcome-deployment\", \"goal_version_id\": \"goalv_9a4132a68dea9202ffeed5a11d84b70a\", \"grounded_objects\": [\"Rook\", \"Atlas\"], \"owner\": \"Rook\", \"processing_warnings\": [], \"standing\": \"declared\", \"status\": \"active\", \"target_history_complete\": true, \"target_history_newest_first\": [{\"close_reason\": null, \"desired_state\": \"Improve Atlas enterprise conversion above the measured 18 percent baseline.\", \"effective_at\": null, \"operation\": \"add\", \"recorded_at\": \"2026-09-16T12:00:00+00:00\", \"status\": \"active\", \"version\": 1, \"version_id\": \"goalv_9a4132a68dea9202ffeed5a11d84b70a\"}]}\nVerify this intent against original authorized Evidence. Keep desired outcome distinct from forecasts, customer commitments and other owners' pursuits. Explain supported progress, obstacles and consequential unknowns. A revised target is not execution progress. An absence of retrieved evidence is not a failed requirement. A maintenance threshold met today does not establish achievement over its period. Compare authorized target history separately from State history and its original source pointers when explaining what changed. Report target revisions as changes in intent, never as execution progress; only independent evidence of work or outcomes establishes progress. History recording times are not event times. A bounded or incomplete target history cannot establish the original target or absence of intervening changes. Search original Evidence to verify historical comparisons and cite those sources, never these derived versions. A closed Goal describes an ended pursuit; do not silently treat it as current intent.",
+          "reconciliation_coverage": {
+            "complete": false,
+            "note": "Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete.",
+            "pending_target_ids": [],
+            "scope_id": "qa-coverage-16b24ff72607ccf000f88532"
+          },
+          "reconciliation_instruction": null,
+          "scope_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+          "snapshot": {
+            "access_policy_version": 1,
+            "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+            "binding_cutoff_sequence": 3,
+            "candidate_backend": null,
+            "candidate_backend_omission": null,
+            "compiler_version": "deterministic-query-v3",
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "evidence_cutoff_sequence": 2,
+            "frozen_at": "2026-09-16T17:45:00+05:45",
+            "fusion_version": "integer-rrf-v4",
+            "object_cutoff_version": 5,
+            "program_version": "retrieval-algebra-v3",
+            "scope_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+            "semantic_cutoff_version": 0
+          },
+          "trigger_evidence_id": null,
+          "trigger_evidence_ids": []
+        },
+        "coverage": {
+          "complete": false,
+          "note": "Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete.",
+          "pending_target_ids": [],
+          "scope_id": "qa-coverage-16b24ff72607ccf000f88532"
+        },
+        "goal_history": [
+          {
+            "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+            "close_reason": null,
+            "created_at": "2026-09-16T12:00:00Z",
+            "desired_state": "Improve Atlas enterprise conversion above the measured 18 percent baseline.",
+            "effect_digest": "00595abe05ce4339bc461ab998fc34a35926a5212ceff8a8425d8889c2b53d25",
+            "effective_at": null,
+            "expected_version": 0,
+            "goal_id": "g0-outcome-deployment",
+            "grounded_object_ids": [
+              "obj_dfa3e72e7cce4cd3a843526e1b5becee",
+              "obj_5c1363b22eddcb15c999e30e822b8a3c"
+            ],
+            "inherit_prior_support": false,
+            "operation": "add",
+            "operation_evidence_ids": [
+              "ev_6e43faad5bef6f9bbe9e0d2b1db75e8a"
+            ],
+            "ordinal": 1,
+            "owner_object_id": "obj_dfa3e72e7cce4cd3a843526e1b5becee",
+            "predecessor_version_id": null,
+            "publication_sequence": 1,
+            "reason": "Frozen evaluation declaration",
+            "semantic_run_id": "gap-goal-add",
+            "standing": "declared",
+            "status": "active",
+            "supporting_evidence_ids": [
+              "ev_6e43faad5bef6f9bbe9e0d2b1db75e8a"
+            ],
+            "tenant_id": "gap-core-outcome-deployment",
+            "version": 1,
+            "version_id": "goalv_9a4132a68dea9202ffeed5a11d84b70a"
+          }
+        ],
+        "goal_names": {
+          "obj_5c1363b22eddcb15c999e30e822b8a3c": "Atlas",
+          "obj_dfa3e72e7cce4cd3a843526e1b5becee": "Rook"
+        },
+        "goal_processing_warnings": [],
+        "inputs": {
+          "contexts": [
+            {
+              "budget_report": {
+                "consumed_characters": 0,
+                "consumed_results": 0,
+                "lane_reports": [
+                  {
+                    "lane": "proposition",
+                    "offered_results": 0,
+                    "omitted_results": 0,
+                    "selected_results": 0
+                  },
+                  {
+                    "lane": "evidence",
+                    "offered_results": 2,
+                    "omitted_results": 2,
+                    "selected_results": 0
+                  }
+                ],
+                "mandatory_closure_results": 0,
+                "max_characters": 256,
+                "max_results": 10,
+                "omitted_results": 2,
+                "truncated": true
+              },
+              "counterevidence_candidates": [],
+              "current_propositions": [],
+              "directly_affected_propositions": [],
+              "evidence_candidates": [],
+              "historical_predecessors": [],
+              "mode": "answer",
+              "resolved_objects": [],
+              "retrieval_coverage": {
+                "access_policy_version": 1,
+                "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+                "binding_cutoff_sequence": 3,
+                "document_catalog_version": 0,
+                "document_entitlement_version": 0,
+                "evidence_cutoff_sequence": 2,
+                "object_cutoff_version": 5,
+                "omissions": [
+                  "deterministic result budget omitted lower-ranked candidates",
+                  "reconciliation coverage is incomplete"
+                ],
+                "searched_sources": [],
+                "semantic_cutoff_version": 0,
+                "truncated": true
+              },
+              "snapshot": {
+                "access_policy_version": 1,
+                "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+                "binding_cutoff_sequence": 3,
+                "candidate_backend": null,
+                "candidate_backend_omission": null,
+                "compiler_version": "deterministic-query-v3",
+                "document_catalog_version": 0,
+                "document_entitlement_version": 0,
+                "evidence_cutoff_sequence": 2,
+                "frozen_at": "2026-09-16T17:45:00+05:45",
+                "fusion_version": "integer-rrf-v4",
+                "object_cutoff_version": 5,
+                "program_version": "retrieval-algebra-v3",
+                "scope_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+                "semantic_cutoff_version": 0
+              },
+              "source_context": [],
+              "tenant_id": "gap-core-outcome-deployment",
+              "trigger": {
+                "evidence_handles": [],
+                "mode": "answer",
+                "previous_evidence_handle": null,
+                "question": "Assess the selected pursuit as of 2026-09-16T12:00:00+00:00. What currently stands between present reality and this desired outcome? Give a concise cited explanation of remaining conditions, supported obstacles, and consequential unknowns. Search original Evidence before answering. Distinguish actual outcomes, forecasts, promises and desired outcomes. Frame scheduled future checks prospectively; do not infer their outcome or rule out a separately evidenced earlier replacement. Do not invent a cause, success threshold, deadline or achievement, and do not recommend actions or change intent. An absence of observation is not a blocker. Keep approval, observation and occurrence separate: absent approval proves neither occurrence nor nonoccurrence. State only the supported approval status; leave occurrence unknown unless separate Evidence establishes it. Where useful propose at most three material supporting inquiries, identifying what information would resolve each and why it could change this assessment. The desired outcome is: Improve Atlas enterprise conversion above the measured 18 percent baseline.\nSelected pursuit (orientation, not independent Evidence):\n{\"close_reason\": null, \"desired_state\": \"Improve Atlas enterprise conversion above the measured 18 percent baseline.\", \"goal_id\": \"g0-outcome-deployment\", \"goal_version_id\": \"goalv_9a4132a68dea9202ffeed5a11d84b70a\", \"grounded_objects\": [\"Rook\", \"Atlas\"], \"owner\": \"Rook\", \"processing_warnings\": [], \"standing\": \"declared\", \"status\": \"active\", \"target_history_complete\": true, \"target_history_newest_first\": [{\"close_reason\": null, \"desired_state\": \"Improve Atlas enterprise conversion above the measured 18 percent baseline.\", \"effective_at\": null, \"operation\": \"add\", \"recorded_at\": \"2026-09-16T12:00:00+00:00\", \"status\": \"active\", \"version\": 1, \"version_id\": \"goalv_9a4132a68dea9202ffeed5a11d84b70a\"}]}\nVerify this intent against original authorized Evidence. Keep desired outcome distinct from forecasts, customer commitments and other owners' pursuits. Explain supported progress, obstacles and consequential unknowns. A revised target is not execution progress. An absence of retrieved evidence is not a failed requirement. A maintenance threshold met today does not establish achievement over its period. Compare authorized target history separately from State history and its original source pointers when explaining what changed. Report target revisions as changes in intent, never as execution progress; only independent evidence of work or outcomes establishes progress. History recording times are not event times. A bounded or incomplete target history cannot establish the original target or absence of intervening changes. Search original Evidence to verify historical comparisons and cite those sources, never these derived versions. A closed Goal describes an ended pursuit; do not silently treat it as current intent.",
+                "reconciliation_instruction": null
+              },
+              "unsettled_reconciliation_coverage": {
+                "complete": false,
+                "note": "Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete.",
+                "pending_target_handles": [],
+                "scope_id": "qa-coverage-16b24ff72607ccf000f88532"
+              },
+              "visible_evidence": [],
+              "why_retrieved": []
+            },
+            {
+              "budget_report": {
+                "consumed_characters": 1449,
+                "consumed_results": 2,
+                "lane_reports": [
+                  {
+                    "lane": "proposition",
+                    "offered_results": 0,
+                    "omitted_results": 0,
+                    "selected_results": 0
+                  },
+                  {
+                    "lane": "evidence",
+                    "offered_results": 2,
+                    "omitted_results": 0,
+                    "selected_results": 2
+                  }
+                ],
+                "mandatory_closure_results": 0,
+                "max_characters": 20000,
+                "max_results": 20,
+                "omitted_results": 0,
+                "truncated": false
+              },
+              "counterevidence_candidates": [],
+              "current_propositions": [],
+              "directly_affected_propositions": [],
+              "evidence_candidates": [
+                {
+                  "kind": "evidence",
+                  "token": "h_9da6825e9611a10b51819e6f"
+                },
+                {
+                  "kind": "evidence",
+                  "token": "h_9517ee0cb29814509d2868fa"
+                }
+              ],
+              "historical_predecessors": [],
+              "mode": "answer",
+              "resolved_objects": [
+                {
+                  "aliases": [],
+                  "canonical_name": "Atlas",
+                  "handle": {
+                    "kind": "object",
+                    "token": "h_3f2def0ed407027f8cc06148"
+                  },
+                  "kind": "project"
+                },
+                {
+                  "aliases": [],
+                  "canonical_name": "Rook",
+                  "handle": {
+                    "kind": "object",
+                    "token": "h_f9cf5e88f89706fa6b2d2541"
+                  },
+                  "kind": "organization"
+                }
+              ],
+              "retrieval_coverage": {
+                "access_policy_version": 1,
+                "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+                "binding_cutoff_sequence": 3,
+                "document_catalog_version": 0,
+                "document_entitlement_version": 0,
+                "evidence_cutoff_sequence": 2,
+                "object_cutoff_version": 5,
+                "omissions": [],
+                "searched_sources": [
+                  {
+                    "kind": "source_instance",
+                    "token": "h_0c83456785b861e428f41484"
+                  },
+                  {
+                    "kind": "source_instance",
+                    "token": "h_c77972668fed47352a1d7e6c"
+                  }
+                ],
+                "semantic_cutoff_version": 0,
+                "truncated": false
+              },
+              "snapshot": {
+                "access_policy_version": 1,
+                "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+                "binding_cutoff_sequence": 3,
+                "candidate_backend": null,
+                "candidate_backend_omission": null,
+                "compiler_version": "deterministic-query-v3",
+                "document_catalog_version": 0,
+                "document_entitlement_version": 0,
+                "evidence_cutoff_sequence": 2,
+                "frozen_at": "2026-09-16T17:45:00+05:45",
+                "fusion_version": "integer-rrf-v4",
+                "object_cutoff_version": 5,
+                "program_version": "retrieval-algebra-v3",
+                "scope_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+                "semantic_cutoff_version": 0
+              },
+              "source_context": [
+                {
+                  "authority_notes": "authoritative for its own fields",
+                  "descriptor_version": 1,
+                  "freshness_notes": "frozen retrieval fixture",
+                  "handle": {
+                    "kind": "source_instance",
+                    "token": "h_0c83456785b861e428f41484"
+                  },
+                  "semantic_role": "operational record",
+                  "source_type": "synthetic"
+                },
+                {
+                  "authority_notes": "authoritative for its own fields",
+                  "descriptor_version": 1,
+                  "freshness_notes": "frozen retrieval fixture",
+                  "handle": {
+                    "kind": "source_instance",
+                    "token": "h_c77972668fed47352a1d7e6c"
+                  },
+                  "semantic_role": "operational record",
+                  "source_type": "synthetic"
+                }
+              ],
+              "tenant_id": "gap-core-outcome-deployment",
+              "trigger": {
+                "evidence_handles": [],
+                "mode": "answer",
+                "previous_evidence_handle": null,
+                "question": "Atlas enterprise review",
+                "reconciliation_instruction": null
+              },
+              "unsettled_reconciliation_coverage": {
+                "complete": true,
+                "note": "No reconciliation scope applies to this retrieval.",
+                "pending_target_handles": [],
+                "scope_id": null
+              },
+              "visible_evidence": [
+                {
+                  "author_locator": "synthetic:user",
+                  "bound_object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_3f2def0ed407027f8cc06148"
+                    },
+                    {
+                      "kind": "object",
+                      "token": "h_f9cf5e88f89706fa6b2d2541"
+                    }
+                  ],
+                  "content": "Rook CEO declares the Goal to improve Atlas enterprise conversion above its measured 18 percent baseline.",
+                  "document_key": null,
+                  "document_revision_key": null,
+                  "document_title": null,
+                  "handle": {
+                    "kind": "evidence",
+                    "token": "h_9517ee0cb29814509d2868fa"
+                  },
+                  "heading_path": [],
+                  "predecessor_revision_key": null,
+                  "quality_flags": [],
+                  "recorded_at": "2026-09-16T17:45:00+05:45",
+                  "references": [
+                    {
+                      "end": 4,
+                      "object_handles": [
+                        {
+                          "kind": "object",
+                          "token": "h_f9cf5e88f89706fa6b2d2541"
+                        }
+                      ],
+                      "resolution_kind": "resolved",
+                      "start": 0,
+                      "text": "Rook"
+                    },
+                    {
+                      "end": 43,
+                      "object_handles": [
+                        {
+                          "kind": "object",
+                          "token": "h_3f2def0ed407027f8cc06148"
+                        }
+                      ],
+                      "resolution_kind": "resolved",
+                      "start": 38,
+                      "text": "Atlas"
+                    }
+                  ],
+                  "revision_key": "r1",
+                  "section_key": null,
+                  "section_kind": null,
+                  "section_ordinal": null,
+                  "source_created_at": "2026-09-16T05:45:00+05:45",
+                  "source_handle": {
+                    "kind": "source_instance",
+                    "token": "h_0c83456785b861e428f41484"
+                  },
+                  "source_item_key": "source-0",
+                  "source_locator": "synthetic://g0-fixture/source-0/r1",
+                  "source_updated_at": null
+                },
+                {
+                  "author_locator": "synthetic:user",
+                  "bound_object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_3f2def0ed407027f8cc06148"
+                    }
+                  ],
+                  "content": "September 16 Atlas enterprise review: conversion is 18 percent across the completed prior cohort. Deployment takes 24 days. Buyer interviews identify deployment friction as one possible cause, not an established dominant cause. Operations has approved, tested and authorized a ready self-service deployment workflow and is available to roll it out tomorrow; all access is ready. The sponsor selected deploying that workflow as the next concrete move to reduce deployment time below 7 days. No rollout completion is recorded. The sponsor asks to assess its expected conversion benefit after the next 20 qualified opportunities finish under the same qualification policy. Pricing and customer mix must be checked. No new Goal or strategy choice is needed.",
+                  "document_key": null,
+                  "document_revision_key": null,
+                  "document_title": null,
+                  "handle": {
+                    "kind": "evidence",
+                    "token": "h_9da6825e9611a10b51819e6f"
+                  },
+                  "heading_path": [],
+                  "predecessor_revision_key": null,
+                  "quality_flags": [],
+                  "recorded_at": "2026-09-16T17:45:00+05:45",
+                  "references": [
+                    {
+                      "end": 18,
+                      "object_handles": [
+                        {
+                          "kind": "object",
+                          "token": "h_3f2def0ed407027f8cc06148"
+                        }
+                      ],
+                      "resolution_kind": "resolved",
+                      "start": 13,
+                      "text": "Atlas"
+                    }
+                  ],
+                  "revision_key": "r1",
+                  "section_key": null,
+                  "section_kind": null,
+                  "section_ordinal": null,
+                  "source_created_at": null,
+                  "source_handle": {
+                    "kind": "source_instance",
+                    "token": "h_c77972668fed47352a1d7e6c"
+                  },
+                  "source_item_key": "readiness",
+                  "source_locator": "synthetic://gap-original/readiness/r1",
+                  "source_updated_at": null
+                }
+              ],
+              "why_retrieved": [
+                {
+                  "handle": {
+                    "kind": "evidence",
+                    "token": "h_9da6825e9611a10b51819e6f"
+                  },
+                  "reasons": [
+                    "lexical",
+                    "fused"
+                  ],
+                  "score": 30000000000
+                },
+                {
+                  "handle": {
+                    "kind": "evidence",
+                    "token": "h_9517ee0cb29814509d2868fa"
+                  },
+                  "reasons": [
+                    "lexical",
+                    "fused"
+                  ],
+                  "score": 29999999999
+                }
+              ]
+            }
+          ],
+          "evidence_ids": [
+            "ev_60e3d7b4083c05690862b06120d13f5d",
+            "ev_6e43faad5bef6f9bbe9e0d2b1db75e8a"
+          ],
+          "exposure": {
+            "current_binding_ids": [
+              "bind_1a4ab70f7d0cdc06e7e32f25fe5a88fb",
+              "bind_27cbb809309d11498b88624253f70f98",
+              "bind_563eac5603f52bcd38d5881c223d2129"
+            ],
+            "evidence": [
+              {
+                "bound_object_ids": [
+                  "obj_5c1363b22eddcb15c999e30e822b8a3c",
+                  "obj_dfa3e72e7cce4cd3a843526e1b5becee"
+                ],
+                "evidence_id": "ev_6e43faad5bef6f9bbe9e0d2b1db75e8a",
+                "handle": {
+                  "kind": "evidence",
+                  "token": "h_9517ee0cb29814509d2868fa"
+                }
+              },
+              {
+                "bound_object_ids": [
+                  "obj_5c1363b22eddcb15c999e30e822b8a3c"
+                ],
+                "evidence_id": "ev_60e3d7b4083c05690862b06120d13f5d",
+                "handle": {
+                  "kind": "evidence",
+                  "token": "h_9da6825e9611a10b51819e6f"
+                }
+              }
+            ],
+            "objects": [
+              {
+                "handle": {
+                  "kind": "object",
+                  "token": "h_3f2def0ed407027f8cc06148"
+                },
+                "object_id": "obj_5c1363b22eddcb15c999e30e822b8a3c"
+              },
+              {
+                "handle": {
+                  "kind": "object",
+                  "token": "h_f9cf5e88f89706fa6b2d2541"
+                },
+                "object_id": "obj_dfa3e72e7cce4cd3a843526e1b5becee"
+              }
+            ],
+            "propositions": [],
+            "snapshot": {
+              "access_policy_version": 1,
+              "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+              "binding_cutoff_sequence": 3,
+              "candidate_backend": null,
+              "candidate_backend_omission": null,
+              "compiler_version": "deterministic-query-v3",
+              "document_catalog_version": 0,
+              "document_entitlement_version": 0,
+              "evidence_cutoff_sequence": 2,
+              "frozen_at": "2026-09-16T17:45:00+05:45",
+              "fusion_version": "integer-rrf-v4",
+              "object_cutoff_version": 5,
+              "program_version": "retrieval-algebra-v3",
+              "scope_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+              "semantic_cutoff_version": 0
+            }
+          },
+          "inquiries": [],
+          "object_ids": [
+            "obj_5c1363b22eddcb15c999e30e822b8a3c",
+            "obj_dfa3e72e7cce4cd3a843526e1b5becee"
+          ],
+          "state_entry_ids": [
+            "g0-state-1-v1"
+          ],
+          "version": 1
+        },
+        "request": {
+          "config": {
+            "bootstrap_max_characters": 256,
+            "goal_gap": true,
+            "investigation_focus_suppression_after_no_progress": 3,
+            "investigation_frontier_version": "investigation-frontier-v2",
+            "investigation_inactivity_window": 5000,
+            "max_actions_per_finalization": 16,
+            "max_activated_investigations_per_run": 3,
+            "max_basis_evidence_per_action": 8,
+            "max_evidence_references_per_finalization": 64,
+            "max_new_investigations_per_run": 2,
+            "max_open_investigations_per_tenant": 100,
+            "max_protocol_corrections": 0,
+            "max_questions_per_search": 4,
+            "max_search_rounds": 1,
+            "max_seed_evidence_per_investigation": 8,
+            "max_semantic_repairs": 0,
+            "model_version": "gpt-5.6-sol:medium",
+            "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
+            "protocol_version": "capability-calls-v38",
+            "provider_id": "codex-cli",
+            "retrieval_version": "deterministic-algebra-v2",
+            "search_max_characters": 20000,
+            "search_max_results": 20
+          },
+          "goal_id": "g0-outcome-deployment",
+          "goal_publication_sequence": 1,
+          "principal": {
+            "compartments": [],
+            "policy_version": 1,
+            "principal_id": "retrieval-test",
+            "tenant_id": "gap-core-outcome-deployment"
+          },
+          "question": "Assess the selected pursuit as of 2026-09-16T12:00:00+00:00. What currently stands between present reality and this desired outcome? Give a concise cited explanation of remaining conditions, supported obstacles, and consequential unknowns. Search original Evidence before answering. Distinguish actual outcomes, forecasts, promises and desired outcomes. Frame scheduled future checks prospectively; do not infer their outcome or rule out a separately evidenced earlier replacement. Do not invent a cause, success threshold, deadline or achievement, and do not recommend actions or change intent. An absence of observation is not a blocker. Keep approval, observation and occurrence separate: absent approval proves neither occurrence nor nonoccurrence. State only the supported approval status; leave occurrence unknown unless separate Evidence establishes it. Where useful propose at most three material supporting inquiries, identifying what information would resolve each and why it could change this assessment. The desired outcome is: Improve Atlas enterprise conversion above the measured 18 percent baseline.",
+          "question_run_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+          "snapshot": {
+            "access_policy_version": 1,
+            "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+            "binding_cutoff_sequence": 3,
+            "candidate_backend": null,
+            "candidate_backend_omission": null,
+            "compiler_version": "deterministic-query-v3",
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "evidence_cutoff_sequence": 2,
+            "frozen_at": "2026-09-16T17:45:00+05:45",
+            "fusion_version": "integer-rrf-v4",
+            "object_cutoff_version": 5,
+            "program_version": "retrieval-algebra-v3",
+            "scope_id": "goal-gap:ggrf_6cea2e0b50c091c6c95e8746cb562f70b26209f1",
+            "semantic_cutoff_version": 0
+          },
+          "tenant_id": "gap-core-outcome-deployment"
+        },
+        "version": 1
+      }
+    },
+    "root_id": "ggr_0bc41362356abb84f26d560dea845ec0cf6e6315",
+    "tenant_id": "gap-core-outcome-deployment",
+    "text_revision_id": "gga_d53c54b99010e5b6a9762740a56debde08b1b2ac",
+    "view_id": "ggv_f7706009a4708e62fb656f38441a9225439a68d7"
+  },
+  "question": {
+    "config": {
+      "bootstrap_max_characters": 256,
+      "investigation_focus_suppression_after_no_progress": 3,
+      "investigation_frontier_version": "investigation-frontier-v2",
+      "investigation_inactivity_window": 5000,
+      "max_actions_per_finalization": 16,
+      "max_activated_investigations_per_run": 3,
+      "max_basis_evidence_per_action": 8,
+      "max_evidence_references_per_finalization": 64,
+      "max_new_investigations_per_run": 2,
+      "max_open_investigations_per_tenant": 100,
+      "max_protocol_corrections": 0,
+      "max_questions_per_search": 4,
+      "max_search_rounds": 1,
+      "max_seed_evidence_per_investigation": 8,
+      "max_semantic_repairs": 0,
+      "model_version": "gpt-5.6-sol:medium",
+      "prompt_version": "semantic-object-state-only-v79-plural-perspectives:goal-next-v4",
+      "protocol_version": "capability-calls-v55",
+      "provider_id": "codex-cli",
+      "retrieval_version": "deterministic-algebra-v2",
+      "search_max_characters": 20000,
+      "search_max_results": 20
+    },
+    "goal_id": "g0-outcome-deployment",
+    "goal_next_context": {
+      "gap_assessment_id": "gga_d53c54b99010e5b6a9762740a56debde08b1b2ac",
+      "gap_text": "September 16 Atlas enterprise review: conversion is 18 percent across the completed prior cohort. Deployment takes 24 days. Buyer interviews identify deployment friction as one possible cause, not an established dominant cause. Operations has approved, tested and authorized a ready self-service deployment workflow and is available to roll it out tomorrow; all access is ready. The sponsor selected deploying that workflow as the next concrete move to reduce deployment time below 7 days. No rollout completion is recorded. The sponsor asks to assess its expected conversion benefit after the next 20 qualified opportunities finish under the same qualification policy. Pricing and customer mix must be checked. No new Goal or strategy choice is needed. [Evidence ev_60e3d7b4083c05690862b06120d13f5d]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; reconciliation coverage is incomplete.",
+      "goal_version_id": "goalv_9a4132a68dea9202ffeed5a11d84b70a",
+      "related_goals": [],
+      "related_goals_complete": true
+    },
+    "goal_publication_sequence": 1,
+    "principal": {
+      "compartments": [],
+      "policy_version": 1,
+      "principal_id": "retrieval-test",
+      "tenant_id": "gap-core-outcome-deployment"
+    },
+    "question": "What is the single next useful commitment for this Goal, given its current Gap? Consider relevant existing work, inquiries and Goals before proposing anything new. Find grounded capability, availability, access and authority relevant to that step. Return a Question, an Action recommendation or a Goal proposal with a cited rationale.",
+    "question_run_id": "goal-next:efa4ec5be1cabb11342bab2d84b43df9",
+    "snapshot": {
+      "access_policy_version": 1,
+      "access_scope_digest": "23bc662abf7da42380e8b6d503e966eac9434b98d45fcbd19b26e636976d0cf9",
+      "binding_cutoff_sequence": 3,
+      "candidate_backend": null,
+      "candidate_backend_omission": null,
+      "compiler_version": "deterministic-query-v3",
+      "document_catalog_version": 0,
+      "document_entitlement_version": 0,
+      "evidence_cutoff_sequence": 2,
+      "frozen_at": "2026-09-16T17:45:00+05:45",
+      "fusion_version": "integer-rrf-v4",
+      "object_cutoff_version": 5,
+      "program_version": "retrieval-algebra-v3",
+      "scope_id": "goal-next:efa4ec5be1cabb11342bab2d84b43df9",
+      "semantic_cutoff_version": 0
+    },
+    "tenant_id": "gap-core-outcome-deployment"
+  },
+  "related_goals": []
+}

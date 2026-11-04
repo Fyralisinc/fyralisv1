@@ -269,7 +269,9 @@ call current-time Object resolution after the Retrieval snapshot has been frozen
 
 Rules:
 
-- one exact representative -> hard constraint when explicitly named;
+- original rule: one exact representative -> hard constraint when explicitly named;
+  superseded by DEC-20260907-290: natural-language names are soft; only explicit issued Object
+  handles and caller-provided Object filters are hard;
 - several representatives -> branch across the ambiguity without choosing one and report it;
 - no exact match -> no Object constraint; full-text paths still receive the original words;
 - context-only Objects -> soft anchors; and

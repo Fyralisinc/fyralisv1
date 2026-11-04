@@ -1,0 +1,504 @@
+{
+  "reviewed_at_utc": "2026-09-09T22:34:34.916755+00:00",
+  "database": "fyralis_rook_related221_c46cc323c8",
+  "questions_collected": 66,
+  "evidence_records": 238,
+  "unique_cited_evidence": 182,
+  "explicit_question_searches": 8,
+  "replay_call_free": 66,
+  "citation_check": [
+    {
+      "question_id": "Q001",
+      "unique_cited_evidence": 7,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q002",
+      "unique_cited_evidence": 5,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q003",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q004",
+      "unique_cited_evidence": 7,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q005",
+      "unique_cited_evidence": 6,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q006",
+      "unique_cited_evidence": 1,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q007",
+      "unique_cited_evidence": 5,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q008",
+      "unique_cited_evidence": 6,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q009",
+      "unique_cited_evidence": 11,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q010",
+      "unique_cited_evidence": 4,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q011",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q012",
+      "unique_cited_evidence": 5,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q013",
+      "unique_cited_evidence": 7,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q014",
+      "unique_cited_evidence": 14,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q015",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q016",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q017",
+      "unique_cited_evidence": 4,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q018",
+      "unique_cited_evidence": 4,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q019",
+      "unique_cited_evidence": 8,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q020",
+      "unique_cited_evidence": 32,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q021",
+      "unique_cited_evidence": 8,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q022",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q023",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q024",
+      "unique_cited_evidence": 4,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q025",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q026",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q027",
+      "unique_cited_evidence": 23,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q028",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q029",
+      "unique_cited_evidence": 6,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q030",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q031",
+      "unique_cited_evidence": 1,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q032",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q033",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q034",
+      "unique_cited_evidence": 21,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q035",
+      "unique_cited_evidence": 4,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q036",
+      "unique_cited_evidence": 4,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q037",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q038",
+      "unique_cited_evidence": 9,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q039",
+      "unique_cited_evidence": 16,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q040",
+      "unique_cited_evidence": 14,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q041",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q042",
+      "unique_cited_evidence": 7,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q043",
+      "unique_cited_evidence": 1,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q044",
+      "unique_cited_evidence": 31,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q045",
+      "unique_cited_evidence": 11,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q046",
+      "unique_cited_evidence": 16,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q047",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q048",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q049",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q050",
+      "unique_cited_evidence": 4,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q051",
+      "unique_cited_evidence": 10,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q052",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q053",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q054",
+      "unique_cited_evidence": 20,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q055",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q056",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q057",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q058",
+      "unique_cited_evidence": 6,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q059",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q060",
+      "unique_cited_evidence": 7,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q061",
+      "unique_cited_evidence": 3,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q062",
+      "unique_cited_evidence": 2,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q063",
+      "unique_cited_evidence": 9,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q064",
+      "unique_cited_evidence": 14,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q065",
+      "unique_cited_evidence": 5,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    },
+    {
+      "question_id": "Q066",
+      "unique_cited_evidence": 6,
+      "missing_ids": [],
+      "recorded_after_cutoff": [],
+      "outside_principal_compartments": []
+    }
+  ],
+  "citation_check_limits": "Checks only source identity, recorded availability and compartment eligibility. Does not establish claim entailment, completeness, correct event dating or appropriate use of superseded revisions.",
+  "batch_outcomes": [
+    {
+      "status": "complete",
+      "disposition": "completed_with_writes",
+      "count": 26
+    },
+    {
+      "status": "complete",
+      "disposition": "completed_with_investigations",
+      "count": 1
+    },
+    {
+      "status": "complete",
+      "disposition": "abstained_no_write",
+      "count": 2
+    }
+  ],
+  "learning_job_statuses": {
+    "completed": 4,
+    "failed": 1
+  },
+  "learning_seed_statuses": {
+    "completed": 13,
+    "testing": 1,
+    "queued": 1
+  },
+  "learning_seed_dispositions": {
+    "investigation": 13,
+    "unfinished": 2
+  }
+}

@@ -34,34 +34,9 @@ import psycopg
 from psycopg import Connection, sql
 from pydantic import JsonValue
 
-from fyralis.app.companyyear import (
-    CompanyYearCorpusExecutor,
-    CorpusExecutionConfig,
-    ProviderFreeCorpusModel,
-)
-from fyralis.app.companyyear_bundle import (
-    append_model_call_record,
-    dump_postgres_database,
-    export_tenant_state,
-    iter_execution_events,
-    json_digest,
-    model_call_summary,
-    tenant_table_counts,
-    write_atomic_json,
-    write_immutable_json,
-)
-from fyralis.evaluation import (
-    CorpusPartition,
-    EvaluationOnlyModelAdapter,
-    LongHorizonCorpusManifest,
-    LongHorizonMaterializedCompany,
-    LongHorizonMaterializedCorpus,
-    LongHorizonSignal,
-    NativeSourceRecord,
-    validate_materialized_corpus,
-)
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId, RunHandle, RunId
 from fyralis.providers import (
+    BudgetedModelAdapter,
     CodexCliConfig,
     CodexCliProtocolError,
     CodexCliProvider,
@@ -96,6 +71,32 @@ from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisBatchResult,
     render_learning_hypothesis_batch_prompt,
 )
+from fyralis_evaluation import (
+    CorpusPartition,
+    LongHorizonCorpusManifest,
+    LongHorizonMaterializedCompany,
+    LongHorizonMaterializedCorpus,
+    LongHorizonSignal,
+    NativeSourceRecord,
+    validate_materialized_corpus,
+)
+from fyralis_evaluation.companyyear import (
+    CompanyYearCorpusExecutor,
+    CorpusExecutionConfig,
+    ProviderFreeCorpusModel,
+)
+from fyralis_evaluation.companyyear_bundle import (
+    append_model_call_record,
+    dump_postgres_database,
+    export_tenant_state,
+    iter_execution_events,
+    json_digest,
+    model_call_summary,
+    tenant_table_counts,
+    write_atomic_json,
+    write_immutable_json,
+)
+from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.migrate import apply_migrations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,7 +105,7 @@ ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / KIND
 RUN_ROOT = ARTIFACT_ROOT / "runs"
 PREFLIGHT = ARTIFACT_ROOT / "provider-free-preflight-v2.json"
 CORPUS_ROOT = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
-CORPUS_MANIFEST = ROOT / "src" / "fyralis" / "evaluation" / "phase9_long_horizon_manifest_v3.json"
+CORPUS_MANIFEST = ROOT / "fyralis_evaluation" / "phase9_long_horizon_manifest_v3.json"
 SIGNAL_COUNT = 100
 BATCH_SIZE = 20
 RESTART_AFTER = 40
@@ -119,14 +120,19 @@ _PROJECT_STATUS = re.compile(
 )
 _RUNTIME_PATHS = (
     "migrations/manifest.json",
+    "migrations/semantic_runs/034_background_learning.sql",
+    "src/fyralis/app/learning_worker.py",
+    "scripts/background_learning_checkpoints.py",
     "migrations/semantic_runs/021_scientific_learning_v8.sql",
     "migrations/semantic_runs/022_scientific_learning_v9.sql",
     "migrations/semantic_runs/023_scientific_learning_v10.sql",
     "migrations/semantic_runs/024_scientific_learning_v11.sql",
     "migrations/semantic_runs/025_investigation_question_capacity.sql",
-    "migrations/semantic_runs/026_inline_search_replay.sql",
-    "src/fyralis/app/companyyear.py",
-    "src/fyralis/app/companyyear_bundle.py",
+    "migrations/retrieval/003_state_discovery.sql",
+    "src/fyralis/semantic_loop/state_discovery.py",
+    "src/fyralis/providers/openai_embeddings.py",
+    "fyralis_evaluation/companyyear.py",
+    "fyralis_evaluation/companyyear_bundle.py",
     "src/fyralis/app/compose.py",
     "src/fyralis/evidence/signal_types.py",
     "src/fyralis/evidence/signal_types.md",
@@ -339,10 +345,7 @@ class _ProviderFreeSemanticModel:
         states = {item.object_handle: item for item in request.object_local_states}
         names = {item.handle: item.canonical_name for item in request.context.resolved_objects}
         additions: dict[RunHandle, list[StateEntryAdd]] = defaultdict(list)
-        known_signal_types = {
-            item.signal_type
-            for item in request.signal_types
-        }
+        known_signal_types = {item.signal_type for item in request.signal_types}
         trigger_evidence = [
             item
             for item in request.context.visible_evidence
@@ -419,7 +422,6 @@ class _ProviderFreeSemanticModel:
                     continue
                 additions[owner].append(
                     StateEntryAdd(
-
                         epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                         dimension=dimension,
                         statement=statement,
@@ -466,8 +468,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         "--skip-provider-free-preflight",
         action="store_true",
         help=(
-            "run the live lane without a provider-free receipt when explicitly "
-            "operator-authorized"
+            "run the live lane without a provider-free receipt when explicitly operator-authorized"
         ),
     )
     parser.add_argument("--corpus", type=Path, default=CORPUS_ROOT)
@@ -490,7 +491,9 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     preflight_status = (
         "operator_skipped"
         if live and args.skip_provider_free_preflight
-        else "validated" if live else "not_applicable"
+        else "validated"
+        if live
+        else "not_applicable"
     )
     if live and (
         args.semantic_call_limit != SEMANTIC_CALL_LIMIT
@@ -524,10 +527,10 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     source_digest = _file_digest(args.corpus / "runtime/open-native-records.jsonl.gz")
     stage = "load_corpus"
     state: Any | None = None
-    semantic_adapter: EvaluationOnlyModelAdapter | None = None
-    learning_model: (
-        _ProviderFreeScientificLearningModel | _LiveScientificLearningModel | None
-    ) = None
+    semantic_adapter: BudgetedModelAdapter | None = None
+    learning_model: _ProviderFreeScientificLearningModel | _LiveScientificLearningModel | None = (
+        None
+    )
     try:
         manifest = LongHorizonCorpusManifest.load(args.manifest)
         source_corpus = validate_materialized_corpus(manifest, args.corpus)
@@ -606,7 +609,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                     run_dir / "provider-progress.jsonl", event
                 ),
             )
-            semantic_adapter = EvaluationOnlyModelAdapter(
+            semantic_adapter = BudgetedModelAdapter(
                 provider,
                 physical_call_limit=SEMANTIC_CALL_LIMIT,
                 record_sink=lambda record: append_model_call_record(semantic_call_log_path, record),
@@ -629,7 +632,8 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
             scientific_learning_model=learning_model,
         )
-        first_state = first_executor.execute_runtime(
+        first_state = execute_checkpoint(
+            first_executor,
             slice_root,
             corpus,
             company,
@@ -652,7 +656,8 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
             scientific_learning_model=learning_model,
         )
-        state = executor.execute_runtime(
+        state = execute_checkpoint(
+            executor,
             slice_root,
             corpus,
             company,
@@ -672,7 +677,8 @@ def main(argv: tuple[str, ...] | None = None) -> int:
 
         stage = "automatic_learning_replay"
         learning_requests_before_replay = _learning_request_count(learning_model)
-        replay_state = executor.execute_runtime(
+        replay_state = execute_checkpoint(
+            executor,
             slice_root,
             corpus,
             company,
@@ -749,9 +755,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         retrieved_evidence_ids = authorized_retrieval["retrieved_evidence_ids"]
         if not isinstance(retrieved_evidence_ids, tuple):
             raise RuntimeError("authorized Retrieval proof has an invalid Evidence ID list")
-        source_answer_cited_discovered_evidence = _cites_expected_evidence(
-            cited, accessible_id
-        )
+        source_answer_cited_discovered_evidence = _cites_expected_evidence(cited, accessible_id)
         state_question = (
             f"What is the current status or relationship recorded for {accessible_match.group(1)}?"
         )
@@ -765,9 +769,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         batches = _batch_proof(connect, state.tenant_id)
         counts = tenant_table_counts(connect, state.tenant_id)
         binding_proof = _binding_proof(connect, state.tenant_id)
-        learning_checkpoint_proof = _automatic_learning_checkpoint_proof(
-            connect, state.tenant_id
-        )
+        learning_checkpoint_proof = _automatic_learning_checkpoint_proof(connect, state.tenant_id)
         portable = export_tenant_state(connect, state.tenant_id, export_path)
         database_dump = dump_postgres_database(database_url, database_dump_path)
 
@@ -807,10 +809,20 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         learning_invoked = any(
             frontier.get("provider_calls") == 1 for frontier in learning_frontiers
         )
-        hypothesis_batches_complete = not learning_model.hypothesis_requests or (
-            bool(learning_model.hypothesis_batch_requests)
-            and len(learning_model.hypothesis_requests)
-            == sum(len(item.seeds) for item in learning_model.hypothesis_batch_requests)
+        expected_seed_ids = [
+            seed_id for frontier in learning_frontiers for seed_id in frontier.get("seed_ids", [])
+        ]
+        seed_work_complete = sorted(expected_seed_ids) == sorted(
+            outcome["seed_id"] for outcome in learning_seed_outcomes
+        )
+        learning_batch_counts = [
+            int(event.details["through_batch_count"]) for event in completed_learning_events
+        ]
+        cadence_respected = all(
+            current - previous >= 5
+            for previous, current in zip(
+                [0, *learning_batch_counts], learning_batch_counts, strict=False
+            )
         )
 
         invariants = {
@@ -848,11 +860,12 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             ),
             "automatic_learning_checkpointed": bool(completed_learning_events),
             "automatic_learning_invoked": learning_invoked,
-            "automatic_learning_hypotheses_batched": hypothesis_batches_complete,
+            "automatic_learning_seed_work_complete": seed_work_complete,
+            "automatic_learning_cadence_respected": cadence_respected,
             "automatic_learning_failed_closed": not failed_learning_events,
             "automatic_learning_replay_zero_calls": learning_replay_zero_calls,
             "automatic_learning_tail_below_trigger_threshold": (
-                learning_checkpoint_proof["pending_observed_versions"] < 3
+                learning_checkpoint_proof["pending_completed_batches"] < 5
             ),
             "physical_model_calls_within_frozen_cap": (
                 physical_model_calls == 0
@@ -906,9 +919,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                 "seed_outcomes": learning_seed_outcomes,
                 "discovery_request_count": len(learning_model.discovery_requests),
                 "hypothesis_request_count": len(learning_model.hypothesis_requests),
-                "hypothesis_batch_request_count": len(
-                    learning_model.hypothesis_batch_requests
-                ),
+                "hypothesis_batch_request_count": len(learning_model.hypothesis_batch_requests),
                 "replay_zero_calls": learning_replay_zero_calls,
                 "checkpoint_proof": learning_checkpoint_proof,
             },
@@ -944,8 +955,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                     "provider-free receipt. "
                     if args.skip_provider_free_preflight
                     else (
-                        "One bounded live-model execution through the full natural-ingestion "
-                        "path. "
+                        "One bounded live-model execution through the full natural-ingestion path. "
                     )
                 )
                 + "The structural invariants and recorded answers are measured; benchmark-gold "
@@ -1078,9 +1088,7 @@ def _cites_expected_evidence(
     return expected_evidence_id in cited_evidence_ids
 
 
-def _validate_live_preflight(
-    path: Path, runtime_digest: str, git_commit: str
-) -> dict[str, object]:
+def _validate_live_preflight(path: Path, runtime_digest: str, git_commit: str) -> dict[str, object]:
     receipt = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(receipt, dict):
         raise RuntimeError("full-system E100 preflight must be a JSON object")
@@ -1426,15 +1434,13 @@ def _batch_proof(connect: Any, tenant_id: object) -> list[dict[str, object]]:
     ]
 
 
-def _automatic_learning_checkpoint_proof(
-    connect: Any, tenant_id: object
-) -> dict[str, int]:
+def _automatic_learning_checkpoint_proof(connect: Any, tenant_id: object) -> dict[str, int]:
     with connect() as connection:
         checkpoint = connection.execute(
             """
             SELECT COALESCE(max(last_processed_learning_sequence), 0)
             FROM semantic_runs.learning_checkpoints
-            WHERE tenant_id = %s AND learning_scope = 'companyyear-automatic-scientific-v1'
+            WHERE tenant_id = %s AND learning_scope = 'background-learning-v1'
             """,
             (str(tenant_id),),
         ).fetchone()
@@ -1446,8 +1452,17 @@ def _automatic_learning_checkpoint_proof(
             """,
             (str(tenant_id),),
         ).fetchone()
-    assert checkpoint is not None and observed is not None
+        batches = connection.execute(
+            """SELECT (SELECT count(*) FROM workflow_assimilation.batches
+                       WHERE tenant_id=%s AND status='complete') -
+                      COALESCE((SELECT max(through_batch_count)
+                                FROM semantic_runs.background_learning_jobs
+                                WHERE tenant_id=%s),0)""",
+            (str(tenant_id), str(tenant_id)),
+        ).fetchone()
+    assert checkpoint is not None and observed is not None and batches is not None
     return {
+        "pending_completed_batches": int(batches[0]),
         "checkpoint_sequence": int(checkpoint[0]),
         "latest_observed_sequence": int(observed[0]),
         "pending_observed_versions": max(0, int(observed[0]) - int(checkpoint[0])),

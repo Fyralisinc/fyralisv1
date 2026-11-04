@@ -52,24 +52,38 @@ def test_frozen_core_hash_checked_before_import(tmp_path) -> None:
     path = tmp_path / "baseline.py"
     path.write_text("raise AssertionError('must not execute')\n")
     with pytest.raises(ValueError, match="changed after freeze"):
-        assay._load_core(tmp_path, "baseline", {
-            "baseline_module": path.name, "baseline_sha256": "different",
-        })
+        assay._load_core(
+            tmp_path,
+            "baseline",
+            {
+                "baseline_module": path.name,
+                "baseline_sha256": "different",
+            },
+        )
 
 
 def test_seed_selects_exact_owner_not_first_bootstrap_object() -> None:
     other = RunHandle(kind=HandleKind.OBJECT, token="other")
     target = RunHandle(kind=HandleKind.OBJECT, token="target")
     evidence = RunHandle(kind=HandleKind.EVIDENCE, token="trigger")
-    turn = SemanticTurnRequest.model_construct(context=SimpleNamespace(
-        resolved_objects=(
-            SimpleNamespace(canonical_name="Other", handle=other),
-            SimpleNamespace(canonical_name="Target", handle=target),
-        ),
-        trigger=SimpleNamespace(evidence_handles=(evidence,)),
-    ))
-    response = assay._seed_response(turn, "Target", [{
-        "dimension": "condition", "statement": "Target is running.",
-    }])
+    turn = SemanticTurnRequest.model_construct(
+        context=SimpleNamespace(
+            resolved_objects=(
+                SimpleNamespace(canonical_name="Other", handle=other),
+                SimpleNamespace(canonical_name="Target", handle=target),
+            ),
+            trigger=SimpleNamespace(evidence_handles=(evidence,)),
+        )
+    )
+    response = assay._seed_response(
+        turn,
+        "Target",
+        [
+            {
+                "dimension": "condition",
+                "statement": "Target is running.",
+            }
+        ],
+    )
     assert response.calls[0].object == target
     assert response.calls[0].add[0].basis_evidence_handles == (evidence,)

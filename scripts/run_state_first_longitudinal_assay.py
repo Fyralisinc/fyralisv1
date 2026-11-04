@@ -18,15 +18,6 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 
 from fyralis.app import compose_runtime
-from fyralis.app.companyyear_bundle import append_model_call_record
-from fyralis.evaluation import (
-    EvaluationCallRecord,
-    EvaluationOnlyModelAdapter,
-    ForbiddenCurrentMeaning,
-    MeaningRequirement,
-    SemanticObligations,
-    evaluate_semantic_obligations,
-)
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -52,7 +43,12 @@ from fyralis.objects import (
     ObjectKind,
     RegisterObjectRequest,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.retrieval import (
     BootstrapMode,
     BootstrapRequest,
@@ -90,6 +86,13 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.object_states import ObjectLocalStateFormationContext
 from fyralis.semantic_loop.prompts import PROMPT_VERSION
+from fyralis_evaluation import (
+    ForbiddenCurrentMeaning,
+    MeaningRequirement,
+    SemanticObligations,
+    evaluate_semantic_obligations,
+)
+from fyralis_evaluation.companyyear_bundle import append_model_call_record
 from scripts.migrate import apply_migrations
 
 ASSAY_VERSION = "state-first-object-longitudinal-v2"
@@ -116,7 +119,7 @@ RUNTIME_FILES = (
     "migrations/semantic_runs/008_object_state_formation_context.sql",
     "migrations/semantic_runs/009_object_state_entries.sql",
     "src/fyralis/app/compose.py",
-    "src/fyralis/evaluation/obligations.py",
+    "fyralis_evaluation/obligations.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/retrieval/postgres.py",
     "src/fyralis/semantic_loop/admission.py",
@@ -193,7 +196,6 @@ def _state_delta(
             object=object_handle,
             add=(
                 StateEntryAdd(
-
                     dimension="assay current state",
                     statement=statement,
                     basis_evidence_handles=_state_basis_handles(request),
@@ -226,9 +228,7 @@ def _with_required_state_reviews(
         if not required:
             return response
         by_object = {
-            call.object: call
-            for call in response.calls
-            if isinstance(call, UpdateObjectStateCall)
+            call.object: call for call in response.calls if isinstance(call, UpdateObjectStateCall)
         }
         new_objects: list[RunHandle] = []
         for state in request.object_local_states:
@@ -723,7 +723,7 @@ class RecordingModel:
 
 
 def _executed_provider_call_count(model: SemanticModel, semantic_attempts: int) -> int:
-    if isinstance(model, EvaluationOnlyModelAdapter):
+    if isinstance(model, BudgetedModelAdapter):
         return len(model.records)
     return semantic_attempts
 
@@ -2941,7 +2941,7 @@ def _runtime_digest() -> str:
     return digest.hexdigest()
 
 
-def _evaluation_call_record_payload(record: EvaluationCallRecord) -> dict[str, object]:
+def _evaluation_call_record_payload(record: ModelCallRecord) -> dict[str, object]:
     return {
         "ordinal": record.ordinal,
         "semantic_phase": record.semantic_phase,
@@ -2998,12 +2998,12 @@ def main() -> int:
     def connect() -> Connection[Any]:
         return psycopg.connect(args.database_url)
 
-    adapter: EvaluationOnlyModelAdapter | None = None
+    adapter: BudgetedModelAdapter | None = None
     selected: SemanticModel | None
     model_call_log = args.output.with_suffix(".model-calls.jsonl")
     if args.perfect_retrieval_reference_gate:
         if args.authorize_live:
-            adapter = EvaluationOnlyModelAdapter(
+            adapter = BudgetedModelAdapter(
                 CodexCliProvider(
                     CodexCliConfig(
                         model=args.model,
@@ -3040,7 +3040,7 @@ def main() -> int:
         provider_id = "codex-cli-state-first-longitudinal"
         model_version = args.model
     elif args.authorize_live:
-        adapter = EvaluationOnlyModelAdapter(
+        adapter = BudgetedModelAdapter(
             CodexCliProvider(
                 CodexCliConfig(
                     model=args.model,

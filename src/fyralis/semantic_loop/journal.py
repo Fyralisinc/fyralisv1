@@ -6,6 +6,8 @@ from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract
 from fyralis.retrieval import SearchReplayPayload, SearchRequest, SearchResultBundle
+from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
+from fyralis.semantic_loop.goals import GoalDisposition, GoalSnapshot
 from fyralis.semantic_loop.investigations import InvestigationActivation
 from fyralis.semantic_loop.object_states import ObjectLocalStateSnapshot
 from fyralis.semantic_loop.types import (
@@ -69,6 +71,9 @@ class JournalSnapshot(Contract):
     searches: tuple[JournalSearch, ...]
     investigation_context: InvestigationActivation | None = None
     object_state_context: ObjectLocalStateSnapshot | None = None
+    goal_context: GoalSnapshot | None = None
+    goal_lookups: tuple[GoalLookupReceipt, ...] = ()
+    goal_disposition: GoalDisposition | None = None
     terminal_outcome: SemanticRunOutcome | None = None
 
 
@@ -101,6 +106,18 @@ class RunJournal(Protocol):
         request: SemanticRunRequest,
         lease: SemanticRunLease,
         context: ObjectLocalStateSnapshot,
+    ) -> None: ...
+
+    def record_goal_lookup(
+        self, request: SemanticRunRequest, lease: SemanticRunLease, receipt: GoalLookupReceipt
+    ) -> None: ...
+
+    def record_goal_context(
+        self, request: SemanticRunRequest, lease: SemanticRunLease, context: GoalSnapshot
+    ) -> None: ...
+
+    def record_goal_disposition(
+        self, request: SemanticRunRequest, lease: SemanticRunLease, disposition: GoalDisposition
     ) -> None: ...
 
     def complete_attempt(

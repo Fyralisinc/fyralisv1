@@ -1,0 +1,98 @@
+{
+  "tenant_id": "rook-integrated-pilot",
+  "semantic_run_id": "state:N002",
+  "mode": "assimilate",
+  "disposition": "completed_with_writes",
+  "semantic_calls": 2,
+  "searches": 1,
+  "repairs": 0,
+  "protocol_corrections": 0,
+  "semantic_repairs": 0,
+  "memory_commit": null,
+  "object_state_receipt": {
+    "updates": [
+      {
+        "object_id": "obj_24eaa3d56ddb4410d321e708794fe8ed",
+        "state_version": 1,
+        "effect_digest": "248ccf3fc56dda75a47e28ee153942aedcd363b1d380918258ec2b6bc778265b"
+      },
+      {
+        "object_id": "obj_28d109e75824aa22416d3164920cd869",
+        "state_version": 1,
+        "effect_digest": "ba41ceafa36eb33a894242260e097a782c7986e4c9f93aa3095316d39f7d421c"
+      },
+      {
+        "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+        "state_version": 1,
+        "effect_digest": "e47bb72e866ed46e7236f23500bbcf729205a34addf2bf05d03ff55daa9e8182"
+      },
+      {
+        "object_id": "obj_411f3e9ff2eda9ade820be7db13e33b3",
+        "state_version": 1,
+        "effect_digest": "27735ac8219180a09644b3db483ce75ef9e3955ad9185528c7e70a100bd963a8"
+      },
+      {
+        "object_id": "obj_51ae350edf7229f5e1be3128e36c35ca",
+        "state_version": 1,
+        "effect_digest": "5d10a826c5eb7afdfca3810cedd3e1fc76df6610977684ec00404cdd96e74e0c"
+      },
+      {
+        "object_id": "obj_5ea920b74127d4c50e7ac4a087f3229f",
+        "state_version": 1,
+        "effect_digest": "f2f477c887b3d7616ada7a5b83adb3839b351ea564f85cacf421247c38e52e8c"
+      },
+      {
+        "object_id": "obj_64eec59a7cb6dc7dfd925676a8c67188",
+        "state_version": 1,
+        "effect_digest": "a1d703faad1a96c84dd02f8d3026d31502aa7553da65354840406befe633e8ba"
+      },
+      {
+        "object_id": "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+        "state_version": 1,
+        "effect_digest": "5a4db39662c24eb80a5cab25913fad31c4b54c17ca284709b90f60b01821cffc"
+      },
+      {
+        "object_id": "obj_a035a2d233a26d3be4fcec2ea4c07af9",
+        "state_version": 1,
+        "effect_digest": "8688d2aa43b5efdc3ca464cc178a0729608fadd747587ba730c8398ccb90153a"
+      },
+      {
+        "object_id": "obj_dae44164c1a85fcf492020056c7e846d",
+        "state_version": 1,
+        "effect_digest": "73b4a10b61720bf0aa9c550c5b0bcaff9019a8293240c72838b9617a4c9043c1"
+      },
+      {
+        "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+        "state_version": 1,
+        "effect_digest": "3851e92d564d7af771f0aa6871f796827b789d79cffcf3440bf334181c1b441e"
+      }
+    ],
+    "supports": []
+  },
+  "investigation_receipt": {
+    "opened_investigation_ids": [
+      "inv_4414fbe9ad2d3ee8dae50417837923d4"
+    ],
+    "deduplicated_investigation_ids": [],
+    "kept_open_investigation_ids": [],
+    "resolved_investigation_ids": [],
+    "rejected_investigation_ids": [],
+    "expired_investigation_ids": [],
+    "open_investigation_backlog": 1,
+    "settlements": []
+  },
+  "no_change": null,
+  "abstain": null,
+  "answer": null,
+  "answer_citations": [],
+  "answer_search_coverage": null,
+  "error_code": null,
+  "trigger_accounting": [
+    {
+      "evidence_id": "ev_12f23233806062dcaacbc25c8ae88541",
+      "disposition": "contributed"
+    }
+  ],
+  "rejected_noncanonical_calls": [],
+  "replayed": false
+}

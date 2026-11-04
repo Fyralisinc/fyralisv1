@@ -1,0 +1,11 @@
+{
+  "decision": "learned_belief",
+  "owner": "obj_a63b7499a21c0afca0c7046da77d35f9",
+  "seconds": 57.93719333305489,
+  "search_questions": 2,
+  "adapter": "Production State Search and history readers, read-only DB; no production seed/Search journaling or publication.",
+  "assessment": {
+    "rejection_reasons": [],
+    "grounding_cases": 2
+  }
+}

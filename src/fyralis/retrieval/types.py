@@ -16,6 +16,7 @@ from fyralis.foundation import (
     RunId,
     TenantId,
 )
+from fyralis.objects import ResolutionKind
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 
@@ -46,6 +47,7 @@ class RetrievalReason(StrEnum):
     REVISION = "revision"
     LIFECYCLE = "lifecycle"
     DOCUMENT_NEIGHBOR = "document_neighbor"
+    SOURCE_PARENT = "source_parent"
     FUSED = "fused"
 
 
@@ -74,9 +76,9 @@ class RetrievalSnapshot(Contract):
     document_entitlement_version: Annotated[int, Field(ge=0)] = 0
     access_policy_version: AccessPolicyVersion
     access_scope_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-    compiler_version: NonEmpty = "deterministic-query-v2"
+    compiler_version: NonEmpty = "deterministic-query-v7"
     program_version: NonEmpty = "retrieval-algebra-v3"
-    fusion_version: NonEmpty = "integer-rrf-v4"
+    fusion_version: NonEmpty = "integer-rrf-v5"
     candidate_backend: CandidateBackendSnapshot | None = None
     candidate_backend_omission: NonEmpty | None = None
 
@@ -172,7 +174,47 @@ class BudgetReport(Contract):
         return self
 
 
+class ContextReference(Contract):
+    """Source-local interpretation; alternatives and attribution are not resolved membership."""
+
+    text: NonEmpty
+    start: Annotated[int, Field(ge=0)] | None = None
+    end: Annotated[int, Field(gt=0)] | None = None
+    decision_key: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
+    resolution_kind: ResolutionKind
+    object_handles: tuple[RunHandle, ...] = ()
+
+    @model_validator(mode="after")
+    def valid_reference(self) -> "ContextReference":
+        for handle in self.object_handles:
+            _is(handle, HandleKind.OBJECT, "reference Object")
+        _unique(self.object_handles, "reference Objects")
+        count = len(self.object_handles)
+        if self.decision_key is None:
+            if (
+                self.start is None
+                or self.end is None
+                or self.end <= self.start
+                or self.end - self.start != len(self.text)
+            ):
+                raise ValueError("reference span must match its text")
+        elif self.start is not None or self.end is not None:
+            raise ValueError("source decision cannot claim a text span")
+        if (
+            (self.resolution_kind == "resolved" and count < 1)
+            # Canonical merges may collapse historical alternatives to one handle.
+            or (self.resolution_kind == "ambiguous" and count < 1)
+            or (self.resolution_kind == "unresolved" and count != 0)
+            or (self.resolution_kind == "attributed" and count != 1)
+        ):
+            raise ValueError("reference members contradict its interpretation")
+        return self
+
+
 class ContextEvidence(Contract):
+    parent_source_locator: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
+    surface: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
+    parent_item_id: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: RunHandle
     content: NonEmpty
     source_handle: RunHandle
@@ -185,11 +227,13 @@ class ContextEvidence(Contract):
     source_created_at: datetime | None = None
     source_updated_at: datetime | None = None
     author_locator: NonEmpty | None = None
+    author_object_handle: RunHandle | None = Field(default=None, exclude_if=lambda v: v is None)
     source_item_key: NonEmpty | None = None
     revision_key: NonEmpty | None = None
     predecessor_revision_key: NonEmpty | None = None
     quality_flags: tuple[NonEmpty, ...] = ()
     bound_object_handles: tuple[RunHandle, ...] = ()
+    references: tuple[ContextReference, ...] = ()
     document_key: NonEmpty | None = None
     document_title: NonEmpty | None = None
     document_revision_key: NonEmpty | None = None
@@ -204,10 +248,34 @@ class ContextEvidence(Contract):
         _is(self.source_handle, HandleKind.SOURCE_INSTANCE, "source")
         for handle in self.bound_object_handles:
             _is(handle, HandleKind.OBJECT, "bound Object")
+        if self.author_object_handle is not None:
+            _is(self.author_object_handle, HandleKind.OBJECT, "source author")
         _unique(self.bound_object_handles, "Evidence bound Object handles")
+        spans = set()
+        for reference in self.references:
+            if (
+                reference.decision_key is None
+                and self.content[reference.start : reference.end] != reference.text
+            ):
+                raise ValueError("reference is not an exact Evidence span")
+            anchor = (reference.decision_key, reference.start, reference.end)
+            if anchor in spans:
+                raise ValueError("duplicate Evidence reference")
+            spans.add(anchor)
+            if reference.resolution_kind == "resolved" and not set(reference.object_handles) <= set(
+                self.bound_object_handles
+            ):
+                raise ValueError("resolved reference is absent from bound Objects")
+
         if self.quality_flags != tuple(sorted(set(self.quality_flags))):
             raise ValueError("Evidence quality flags must be unique and ordered")
         return self
+
+    @property
+    def context_object_handles(self) -> frozenset[RunHandle]:
+        return frozenset(
+            (*self.bound_object_handles, *(h for r in self.references for h in r.object_handles))
+        )
 
 
 class ContextObject(Contract):
@@ -251,8 +319,33 @@ class EvidenceHydration(Contract):
         for item in evidence.values():
             if item.source_handle not in sources:
                 raise ValueError("hydrated Evidence references an unissued source")
-            if not set(item.bound_object_handles) <= set(objects):
+            if not set(item.context_object_handles) <= set(objects):
                 raise ValueError("hydrated Evidence references an unissued Object")
+            if item.author_object_handle is not None and item.author_object_handle not in objects:
+                raise ValueError("hydrated Evidence references an unissued author")
+        return self
+
+
+class SourceReadPage(Contract):
+    """Complete records from one exact authorized source scope, with explicit continuation."""
+
+    source_locator: NonEmpty
+    snapshot: RetrievalSnapshot
+    offset: Annotated[int, Field(ge=0)]
+    total_records: Annotated[int, Field(ge=1)]
+    next_offset: Annotated[int, Field(ge=1)] | None
+    evidence_ids: tuple[EvidenceId, ...]
+    context: EvidenceHydration
+
+    @model_validator(mode="after")
+    def complete_page(self) -> "SourceReadPage":
+        _unique(self.evidence_ids, "source page Evidence IDs")
+        size = len(self.evidence_ids)
+        end = self.offset + size
+        if not size or size != len(self.context.evidence) or end > self.total_records:
+            raise ValueError("source page must contain complete, nonempty records")
+        if self.next_offset != (end if end < self.total_records else None):
+            raise ValueError("source page continuation must exactly follow delivered records")
         return self
 
 
@@ -303,9 +396,14 @@ class ContextTrigger(Contract):
     @model_validator(mode="before")
     @classmethod
     def normalize_singular_trigger(cls, value: object) -> object:
-        if not isinstance(value, dict) or "evidence_handle" not in value:
+        if not isinstance(value, dict):
             return value
         normalized = dict(value)
+        # This before-validator crosses JSON into strict Python validation.
+        if isinstance(normalized.get("evidence_handles"), list):
+            normalized["evidence_handles"] = tuple(normalized["evidence_handles"])
+        if "evidence_handle" not in normalized:
+            return normalized
         singular = normalized.pop("evidence_handle")
         if singular is not None:
             if normalized.get("evidence_handles"):
@@ -534,8 +632,13 @@ class ContextBundle(Contract):
         for evidence_item in self.visible_evidence:
             if evidence_item.source_handle not in sources:
                 raise ValueError("Context Evidence references an unissued source handle")
-            if not set(evidence_item.bound_object_handles) <= set(objects):
+            if not set(evidence_item.context_object_handles) <= set(objects):
                 raise ValueError("Context Evidence references an unissued bound Object")
+            if (
+                evidence_item.author_object_handle is not None
+                and evidence_item.author_object_handle not in objects
+            ):
+                raise ValueError("Context Evidence references an unissued author")
         if not set(self.retrieval_coverage.searched_sources) <= set(sources):
             raise ValueError("searched source is absent from source context")
         for proposition_item in propositions.values():
@@ -646,6 +749,14 @@ class SearchAnchorSet(Contract):
 
 
 class SearchRequest(Contract):
+    delivery_breadth: Literal["focused", "expanded"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None or value == "expanded",
+    )
+    source_reads: Annotated[
+        tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
+        Field(max_length=3),
+    ] = Field(default=(), exclude_if=lambda value: not value)
     questions: Annotated[
         tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
         Field(min_length=1, max_length=4),
@@ -823,6 +934,7 @@ class ExposedEvidence(Contract):
     handle: RunHandle
     evidence_id: EvidenceId
     bound_object_ids: tuple[ObjectId, ...] = ()
+    author_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def evidence_handle(self) -> "ExposedEvidence":

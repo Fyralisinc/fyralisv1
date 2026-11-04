@@ -2,14 +2,14 @@
 import argparse
 from pathlib import Path
 
-from fyralis.evaluation.long_horizon import (
+from fyralis_evaluation.long_horizon import (
     LongHorizonCorpusManifest,
     materialize_long_horizon_corpus,
     validate_materialized_corpus,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MANIFEST = ROOT / "src" / "fyralis" / "evaluation" / "phase9_long_horizon_manifest_v3.json"
+DEFAULT_MANIFEST = ROOT / "fyralis_evaluation" / "phase9_long_horizon_manifest_v3.json"
 DEFAULT_OUTPUT = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
 
 

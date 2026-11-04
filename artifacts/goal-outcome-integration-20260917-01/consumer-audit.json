@@ -1,0 +1,32 @@
+{
+  "runtime_scanned": [
+    "provider schema and parser",
+    "semantic admission and runtime",
+    "answer receipts and original input authorization",
+    "Next acceptance and child origins",
+    "Gap preparation and worker generations",
+    "composition, authenticated host and CLI",
+    "Evidence source catalog and human report adapter",
+    "migration manifest and public contract snapshot",
+    "evaluation scripts and tests"
+  ],
+  "active_next_wire": "goal-next-v5",
+  "old_wire_active_matches": 0,
+  "preserved": [
+    "historical migrations",
+    "failed live narrative and all raw receipts",
+    "old accepted Next decoding",
+    "unrelated current 12 lines and journey 36 lines",
+    "company and cloud databases"
+  ],
+  "removed": [
+    "duplicate clarification source custody",
+    "active goal-next-v4 generation"
+  ],
+  "deferred": [
+    "automatic outcome evaluation",
+    "cross-Goal similarity retrieval",
+    "business execution"
+  ],
+  "diff_check": "Staged application/test/documentation diff passes; immutable saved source.patch retains original unified-diff context spaces."
+}

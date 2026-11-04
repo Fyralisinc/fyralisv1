@@ -18,12 +18,6 @@ from typing import Literal, cast
 
 import psycopg
 
-from fyralis.app.companyyear_bundle import (
-    dump_postgres_database,
-    file_digest,
-    write_atomic_json,
-    write_immutable_json,
-)
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
     EvidenceId,
@@ -64,6 +58,12 @@ from fyralis.semantic_loop.object_states import (
     make_object_local_state_entry_mutation,
     object_local_state_entry_id,
     object_local_state_entry_version_id,
+)
+from fyralis_evaluation.companyyear_bundle import (
+    dump_postgres_database,
+    file_digest,
+    write_atomic_json,
+    write_immutable_json,
 )
 from scripts.run_shadow_learning_live_canary import (
     _append_evidence,

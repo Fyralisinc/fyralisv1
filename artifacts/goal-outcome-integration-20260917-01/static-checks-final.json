@@ -1,0 +1,138 @@
+{
+  "format": {
+    "exit_code": 0,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "ruff",
+      "format",
+      "--check",
+      "fyralis_evaluation/goals/outcome_cases.py",
+      "scripts/qualify_goal_next.py",
+      "scripts/qualify_goal_outcomes.py",
+      "scripts/run_current.py",
+      "src/fyralis/answering/__init__.py",
+      "src/fyralis/answering/goal_next_types.py",
+      "src/fyralis/answering/goal_outcome_store.py",
+      "src/fyralis/answering/goal_outcome_types.py",
+      "src/fyralis/answering/service.py",
+      "src/fyralis/answering/types.py",
+      "src/fyralis/app/__init__.py",
+      "src/fyralis/app/compose.py",
+      "src/fyralis/app/goal_clarifications.py",
+      "src/fyralis/app/goal_feedback.py",
+      "src/fyralis/app/goal_gap_http.py",
+      "src/fyralis/app/goal_gaps.py",
+      "src/fyralis/app/goal_host.py",
+      "src/fyralis/app/goal_next.py",
+      "src/fyralis/app/goal_next_acceptance.py",
+      "src/fyralis/app/goal_outcome_observations.py",
+      "src/fyralis/app/goal_outcomes.py",
+      "src/fyralis/app/human_goal_evidence.py",
+      "src/fyralis/providers/codex_cli.py",
+      "src/fyralis/providers/goal_next_wire.py",
+      "src/fyralis/providers/goal_outcome_wire.py",
+      "src/fyralis/retrieval/postgres.py",
+      "src/fyralis/semantic_loop/__init__.py",
+      "src/fyralis/semantic_loop/goal_next.py",
+      "src/fyralis/semantic_loop/goal_next_admission.py",
+      "src/fyralis/semantic_loop/goal_outcomes.py",
+      "src/fyralis/semantic_loop/runtime.py",
+      "src/fyralis/semantic_loop/types.py",
+      "tests/app/test_goal_host.py",
+      "tests/goals/test_goal_next_core.py",
+      "tests/goals/test_goal_outcome_core.py",
+      "tests/goals/test_goal_outcome_service.py",
+      "tests/goals/test_goal_outcome_source_flow.py",
+      "tests/providers/test_goal_next_answer.py",
+      "tests/providers/test_goal_outcome_answer.py"
+    ]
+  },
+  "lint": {
+    "exit_code": 0,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "ruff",
+      "check",
+      "fyralis_evaluation/goals/outcome_cases.py",
+      "scripts/qualify_goal_next.py",
+      "scripts/qualify_goal_outcomes.py",
+      "scripts/run_current.py",
+      "src/fyralis/answering/__init__.py",
+      "src/fyralis/answering/goal_next_types.py",
+      "src/fyralis/answering/goal_outcome_store.py",
+      "src/fyralis/answering/goal_outcome_types.py",
+      "src/fyralis/answering/service.py",
+      "src/fyralis/answering/types.py",
+      "src/fyralis/app/__init__.py",
+      "src/fyralis/app/compose.py",
+      "src/fyralis/app/goal_clarifications.py",
+      "src/fyralis/app/goal_feedback.py",
+      "src/fyralis/app/goal_gap_http.py",
+      "src/fyralis/app/goal_gaps.py",
+      "src/fyralis/app/goal_host.py",
+      "src/fyralis/app/goal_next.py",
+      "src/fyralis/app/goal_next_acceptance.py",
+      "src/fyralis/app/goal_outcome_observations.py",
+      "src/fyralis/app/goal_outcomes.py",
+      "src/fyralis/app/human_goal_evidence.py",
+      "src/fyralis/providers/codex_cli.py",
+      "src/fyralis/providers/goal_next_wire.py",
+      "src/fyralis/providers/goal_outcome_wire.py",
+      "src/fyralis/retrieval/postgres.py",
+      "src/fyralis/semantic_loop/__init__.py",
+      "src/fyralis/semantic_loop/goal_next.py",
+      "src/fyralis/semantic_loop/goal_next_admission.py",
+      "src/fyralis/semantic_loop/goal_outcomes.py",
+      "src/fyralis/semantic_loop/runtime.py",
+      "src/fyralis/semantic_loop/types.py",
+      "tests/app/test_goal_host.py",
+      "tests/goals/test_goal_next_core.py",
+      "tests/goals/test_goal_outcome_core.py",
+      "tests/goals/test_goal_outcome_service.py",
+      "tests/goals/test_goal_outcome_source_flow.py",
+      "tests/providers/test_goal_next_answer.py",
+      "tests/providers/test_goal_outcome_answer.py"
+    ]
+  },
+  "types": {
+    "exit_code": 0,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "mypy"
+    ]
+  },
+  "architecture": {
+    "exit_code": 0,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "python",
+      "scripts/check_architecture.py"
+    ]
+  },
+  "contracts": {
+    "exit_code": 0,
+    "command": [
+      "uv",
+      "run",
+      "--no-sync",
+      "python",
+      "scripts/check_contract_snapshot.py"
+    ]
+  },
+  "diff": {
+    "exit_code": 0,
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ]
+  }
+}

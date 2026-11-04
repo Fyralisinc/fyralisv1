@@ -1,4 +1,4 @@
-from fyralis.evaluation.synthesis_pressure import (
+from fyralis_evaluation.synthesis_pressure import (
     SynthesisCandidateCluster,
     SynthesisPressureReason,
     SynthesisPressureThresholds,

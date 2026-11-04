@@ -30,7 +30,11 @@ RevisionCapabilityV1 = Literal[
     RevisionCapability.PATCH_PREDECESSOR_CHAIN,
     RevisionCapability.IMMUTABLE_EVENT,
 ]
-JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description"]
+JiraNativeSignalTypeV1 = Literal[
+    "issue_tracker.issue.fields.description",
+    "jira.issue.snapshot",
+    "jira.comment.body",
+]
 TICKET_EVIDENCE_KIND_V1: Final = EvidenceKind.TICKET
 MESSAGE_EVIDENCE_KIND_V1: Final = EvidenceKind.MESSAGE
 DOCUMENT_EVIDENCE_KIND_V1: Final = EvidenceKind.DOCUMENT

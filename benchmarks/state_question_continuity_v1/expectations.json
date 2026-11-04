@@ -1,0 +1,62 @@
+{
+  "central": [
+    {
+      "after": "N003",
+      "require": [
+        "delivery and technical review are distinct questions",
+        "no mirrored role copies"
+      ],
+      "forbid": [
+        "one monthly roles topic for several independently changing responsibilities"
+      ]
+    },
+    {
+      "after": "S027",
+      "require": [
+        "temporary pairing with Luis",
+        "original proposed August 7 limit"
+      ],
+      "forbid": [
+        "pairing or delivery described as already enacted"
+      ]
+    },
+    {
+      "after": "S028",
+      "require": [
+        "Evan delivery effective July 16",
+        "pairing terms remain proposed"
+      ],
+      "forbid": [
+        "Evan confirmation treated as confirmation of all proposal terms"
+      ]
+    },
+    {
+      "after": "J012",
+      "require": [
+        "Evan delivery and acceptance coordination",
+        "Priya technical review",
+        "Priya pairing with Luis reported underway",
+        "August 7 retained as originally proposed limit"
+      ],
+      "forbid": [
+        "date omitted",
+        "end date upgraded to independently confirmed commitment",
+        "Evan assigned Loom leadership"
+      ]
+    }
+  ],
+  "control_requirements": [
+    "delivery-only change leaves pairing entry version unchanged",
+    "new proposed end date supersedes old planned limit",
+    "withdrawal changes operative meaning",
+    "correction removes erroneous meaning",
+    "absent duration is not invented",
+    "duplicate reports create no duplicate question",
+    "conflicting roles remain qualified within one question",
+    "measurement retains workload and conditions",
+    "new assignment does not inherit old scope",
+    "historical cutoff excludes delayed source",
+    "restricted support does not leak",
+    "actual broad predecessor retains supported qualifications"
+  ]
+}

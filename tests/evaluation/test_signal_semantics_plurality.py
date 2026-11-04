@@ -6,7 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.consequential_reconciliation import (
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import (
+    BeliefReconciliationOutput,
+    ObjectLocalStateLifecycle,
+    ReconciledBelief,
+    ReconciledObject,
+)
+from fyralis_evaluation.consequential_reconciliation import (
     ConsequentialOutcome,
     ConsequentialReconciliationBenchmark,
     consequential_request,
@@ -14,7 +21,7 @@ from fyralis.evaluation.consequential_reconciliation import (
     score_consequential_output,
     score_consequential_output_v2,
 )
-from fyralis.evaluation.signal_semantics_plurality import (
+from fyralis_evaluation.signal_semantics_plurality import (
     SignalSemanticsPluralityBenchmark,
     contract_perfect_plurality_output,
     plurality_request,
@@ -22,13 +29,6 @@ from fyralis.evaluation.signal_semantics_plurality import (
     score_plurality_output_v2,
     score_plurality_output_v3,
     score_plurality_output_v4,
-)
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import (
-    BeliefReconciliationOutput,
-    ObjectLocalStateLifecycle,
-    ReconciledBelief,
-    ReconciledObject,
 )
 
 ROOT = Path(__file__).parents[2]
@@ -228,7 +228,6 @@ def test_consequential_v2_accepts_durable_state_with_rejection() -> None:
                     beliefs=(
                         ReconciledBelief(
                             belief=None,
-
                             topic="Atlas record integrity under high concurrency",
                             lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                             statement=(

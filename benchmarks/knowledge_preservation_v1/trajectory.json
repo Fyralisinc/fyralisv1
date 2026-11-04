@@ -1,0 +1,29 @@
+{
+  "stages": [
+    {
+      "batch": 1,
+      "next_ordinal": 21,
+      "normal_members": 20
+    },
+    {
+      "batch": 2,
+      "next_ordinal": 41,
+      "normal_members": 20
+    },
+    {
+      "batch": 3,
+      "next_ordinal": 62,
+      "normal_members": 20
+    },
+    {
+      "batch": 4,
+      "next_ordinal": 83,
+      "normal_members": 20
+    }
+  ],
+  "revision_ordinals": [
+    41,
+    62
+  ],
+  "scenario_sha256": "99ef092af5384abd5da4804cb06957dc007b9d292a980d153e4da7f608baf4b8"
+}

@@ -26,9 +26,17 @@ from fyralis.foundation import EvidenceId, PrincipalContext, SourceInstanceId, T
 
 
 class EvidenceReader(Protocol):
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]: ...
+
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None: ...
+
+    def get_many(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> tuple[Evidence, ...]: ...
 
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
@@ -43,6 +51,11 @@ class EvidenceWriter(Protocol):
         *,
         route_readiness_policy: RouteReadinessPolicy | None = None,
     ) -> AppendResult: ...
+    def append_for_identity(
+        self, candidate: EvidenceCandidate, command_id: str
+    ) -> AppendResult: ...
+
+    def release_identity_route(self, tenant_id: TenantId, command_id: str) -> None: ...
 
 
 class DocumentEvidenceWriter(Protocol):
@@ -114,6 +127,14 @@ class DocumentCatalog(Protocol):
         catalog_version: int,
     ) -> DocumentCitationMetadata | None: ...
 
+    def document_citations(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: tuple[EvidenceId, ...],
+        *,
+        catalog_version: int,
+    ) -> tuple[DocumentCitationMetadata, ...]: ...
+
 
 class EvidenceVisibilityReader(Protocol):
     def current_document_versions(self, tenant_id: TenantId) -> tuple[int, int]: ...
@@ -180,5 +201,9 @@ class EvidenceOutbox(Protocol):
     def acknowledge_outbox(self, tenant_id: TenantId, event_id: str, worker_id: str) -> None: ...
 
     def acknowledge_outbox_batch(
+        self, tenant_id: TenantId, event_ids: tuple[str, ...], worker_id: str
+    ) -> None: ...
+
+    def release_outbox_batch(
         self, tenant_id: TenantId, event_ids: tuple[str, ...], worker_id: str
     ) -> None: ...

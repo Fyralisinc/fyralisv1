@@ -26,13 +26,16 @@ from typing import Any
 import psycopg
 from psycopg import Connection, sql
 
-from fyralis.app.companyyear import (
+from fyralis.foundation import RunId, TenantId
+from fyralis.retrieval import RetrievalSnapshot
+from fyralis.semantic_loop import RunCapability
+from fyralis_evaluation.companyyear import (
     CompanyYearCorpusExecutor,
     CorpusExecutionConfig,
     CorpusExecutionState,
     MutableCorpusClock,
 )
-from fyralis.app.companyyear_bundle import (
+from fyralis_evaluation.companyyear_bundle import (
     canonical_table_counts,
     dump_postgres_database,
     export_tenant_state,
@@ -42,8 +45,8 @@ from fyralis.app.companyyear_bundle import (
     write_atomic_json,
     write_immutable_json,
 )
-from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.evaluation.long_horizon import (
+from fyralis_evaluation.corpus import CorpusPartition
+from fyralis_evaluation.long_horizon import (
     _SOURCE_CATEGORY_DESCRIPTIONS,
     GeneratedLongHorizonCompany,
     LongHorizonCheckpoint,
@@ -64,16 +67,13 @@ from fyralis.evaluation.long_horizon import (
     validate_generated_long_horizon_company,
     validate_materialized_corpus,
 )
-from fyralis.evaluation.native_sources import native_source_profiles
-from fyralis.foundation import RunId, TenantId
-from fyralis.retrieval import RetrievalSnapshot
-from fyralis.semantic_loop import RunCapability
+from fyralis_evaluation.native_sources import native_source_profiles
 from scripts.migrate import apply_migrations
 
 ROOT = Path(__file__).resolve().parents[1]
 KIND = "state-only-companyyear-650-v2"
 SIGNAL_COUNT = 650
-MANIFEST = ROOT / "src" / "fyralis" / "evaluation" / "state_only_companyyear_650_manifest_v2.json"
+MANIFEST = ROOT / "fyralis_evaluation" / "state_only_companyyear_650_manifest_v2.json"
 ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / KIND
 CORPUS_DIR = ARTIFACT_ROOT / "corpus"
 RUN_ROOT = ARTIFACT_ROOT / "runs"

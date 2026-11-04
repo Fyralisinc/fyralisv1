@@ -1,0 +1,252 @@
+F.FF.FFF.                                                                [100%]
+=================================== FAILURES ===================================
+________ test_companyyear_declares_bounded_bootstrap_and_search_budgets ________
+
+    def test_companyyear_declares_bounded_bootstrap_and_search_budgets() -> None:
+        config = CorpusExecutionConfig()
+    
+        assert config.version == 9
+        assert config.assimilation_batch_size == 10
+        assert config.bootstrap_max_characters == 40_000
+        assert config.semantic_config().bootstrap_max_characters == 40_000
+        assert config.semantic_config().search_max_results == 4
+        assert config.semantic_config().search_max_characters == 4_000
+        assert (
+            config.bootstrap_max_characters + config.semantic_config().search_max_characters == 44_000
+        )
+        assert config.model_dump(mode="json")["bootstrap_max_characters"] == 40_000
+    
+        state_only = config.semantic_config(state_only=True)
+        assert state_only.prompt_version == STATE_ONLY_PROMPT_VERSION
+        assert state_only.protocol_version == STATE_ONLY_PROTOCOL_VERSION
+        assert state_only.max_search_rounds == 2
+>       assert state_only.max_questions_per_search == 2
+E       AssertionError: assert 4 == 2
+E        +  where 4 = SemanticExecutionConfig(company_state_owner_object_id=None, provider_id='phase9-provider-free-corpus-control', model_v...vestigations_per_tenant=100, investigation_inactivity_window=5000, investigation_focus_suppression_after_no_progress=3).max_questions_per_search
+
+tests/evaluation/test_corpus_executor.py:174: AssertionError
+____ test_reconciliation_hydrates_referenced_basis_and_repairs_wrong_owner _____
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10e74b7e0>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+tenant = 'tenant-a'
+
+    def test_reconciliation_hydrates_referenced_basis_and_repairs_wrong_owner(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        tenant: TenantId,
+    ) -> None:
+        ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+        registry = ObjectRegistry(connection_factory, ledger, clock=FrozenClock(instant))
+        retrieval = PostgresRetrieval(connection_factory)
+        viewer = principal(tenant)
+        acme = register_object(registry, tenant, "Acme", "reconciliation-repair-acme")
+        orion = register_object(registry, tenant, "Orion", "reconciliation-repair-orion")
+        evidence = (
+            commit_evidence(
+                ledger,
+                tenant,
+                source="reconciliation-repair-report",
+                item="wrong-owner",
+                content="The Acme record incorrectly carries Orion's blocked status.",
+                attributes=(("native_signal_type", "logging.search_event._raw"),),
+            ),
+            commit_evidence(
+                ledger,
+                tenant,
+                source="reconciliation-repair-security",
+                item="authoritative-status",
+                content="Security confirms Orion remains blocked pending approval.",
+                attributes=(("native_signal_type", "monitoring.event.text"),),
+            ),
+        )
+        bind_objects(registry, evidence[0], (acme, orion), viewer)
+        bind_objects(registry, evidence[1], (orion,), viewer)
+        reconciler = _WrongOwnerRepairReconciler()
+        fallback = _WrongOwnerReviewFallback()
+    
+        for ordinal, item in enumerate(evidence, start=1):
+            request = _state_only_request(
+                retrieval,
+                viewer,
+                f"reconciliation-wrong-owner-{ordinal}",
+                (item,),
+            )
+            outcome = SemanticLoop(
+                ReconciliationSemanticModel(reconciler, fallback),
+                retrieval,
+                retrieval,
+                TrustedAdmission(ledger, registry),
+                None,
+                PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+                object_state_store=PostgresObjectLocalStateStore(
+                    connection_factory,
+                    clock=FrozenClock(instant),
+                ),
+                evidence_hydrator=retrieval,
+            ).run(request)
+>           assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+E           AssertionError: assert <SemanticDisp...ed_retryable'> == <SemanticDisp..._with_writes'>
+E             
+E             - completed_with_writes
+E             + failed_retryable
+
+tests/evaluation/test_object_belief_reconciliation_runtime.py:481: AssertionError
+______ test_reconciliation_runs_through_postgres_state_restart_and_replay ______
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10e7b82c0>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+tenant = 'tenant-a'
+
+    def test_reconciliation_runs_through_postgres_state_restart_and_replay(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        tenant: TenantId,
+    ) -> None:
+        ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+        registry = ObjectRegistry(connection_factory, ledger, clock=FrozenClock(instant))
+        retrieval = PostgresRetrieval(connection_factory)
+        viewer = principal(tenant)
+        orion = register_object(registry, tenant, "Orion", "reconciliation-runtime-orion")
+    
+        contents = (
+            "Orion rollout is queued.",
+            "Independent deployment review confirms Orion rollout is queued.",
+            "Orion rollout is blocked by security review.",
+            "Orion rollout was canceled.",
+            "Orion published its weekly newsletter.",
+        )
+        evidence = tuple(
+            commit_evidence(
+                ledger,
+                tenant,
+                source=f"reconciliation-runtime-source-{ordinal}",
+                item="event",
+                content=content,
+                attributes=(
+                    (
+                        "native_signal_type",
+                        "monitoring.event.text",
+                    ),
+                ),
+            )
+            for ordinal, content in enumerate(contents, start=1)
+        )
+        for item in evidence:
+            bind_objects(registry, item, (orion,), viewer)
+    
+        outcomes = []
+        fallbacks: list[_LifecycleReviewFallback] = []
+        first_request = None
+        for ordinal, item in enumerate(evidence, start=1):
+            reconciler = _LifecycleReconciler()
+            fallback = _LifecycleReviewFallback()
+            fallbacks.append(fallback)
+            loop = SemanticLoop(
+                ReconciliationSemanticModel(reconciler, fallback),
+                retrieval,
+                retrieval,
+                TrustedAdmission(ledger, registry),
+                None,
+                PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+                object_state_store=PostgresObjectLocalStateStore(
+                    connection_factory,
+                    clock=FrozenClock(instant),
+                ),
+            )
+            request = _state_only_request(
+                retrieval,
+                viewer,
+                f"reconciliation-runtime-{ordinal}",
+                (item,),
+            )
+            outcome = loop.run(request)
+            outcomes.append(outcome)
+            expected_reconciliation_calls = 1 if ordinal in {1, 5} else 0
+>           assert len(reconciler.requests) == expected_reconciliation_calls
+E           AssertionError: assert 1 == 0
+E            +  where 1 = len([BeliefReconciliationRequest(identity_pending=False, protocol_version='capability-calls-v55', signal_type_catalog_vers...nticToolName.NO_CHANGE: 'no_change'>), max_questions_per_search=4, remaining_search_rounds=0, protocol_issue_codes=())])
+E            +    where [BeliefReconciliationRequest(identity_pending=False, protocol_version='capability-calls-v55', signal_type_catalog_vers...nticToolName.NO_CHANGE: 'no_change'>), max_questions_per_search=4, remaining_search_rounds=0, protocol_issue_codes=())] = <tests.evaluation.test_object_belief_reconciliation_runtime._LifecycleReconciler object at 0x10de46270>.requests
+
+tests/evaluation/test_object_belief_reconciliation_runtime.py:574: AssertionError
+_ test_companyyear_sized_provider_projection_is_closed_deterministic_and_bounded _
+
+    def test_companyyear_sized_provider_projection_is_closed_deterministic_and_bounded() -> None:
+        request = _companyyear_sized_request()
+        provider = CodexCliProvider(CodexCliConfig())
+        request_before = request.model_dump_json()
+        request_digest = hashlib.sha256(request_before.encode()).hexdigest()
+    
+        first_payload = provider.render_payload(request)
+        second_payload = provider.render_payload(request)
+        first_prompt = provider.render_prompt(request)
+        second_prompt = provider.render_prompt(request)
+    
+        assert first_payload == second_payload
+        assert first_prompt == second_prompt
+        assert request.model_dump_json() == request_before
+        assert hashlib.sha256(request.model_dump_json().encode()).hexdigest() == request_digest
+>       assert len(first_prompt) <= 45_000
+E       assert 59527 <= 45000
+E        +  where 59527 = len('For state_uncertainty_not_supported_by_basis, the cited source does not support the candidate alternatives in the pro...view_entry_handles":[],"unresolved_evidence_handles":[],"remaining_search_rounds":1}\nSEMANTIC_TURN_REQUEST_JSON_END\n')
+
+tests/evaluation/test_prompt_projection.py:46: AssertionError
+_ test_candidate_preserves_reported_knowledge_without_changing_wire_or_question_policy[assimilate] _
+
+mode = <RunMode.ASSIMILATE: 'assimilate'>
+
+    @pytest.mark.parametrize("mode", [RunMode.ASSIMILATE, RunMode.RECONCILE])
+    def test_candidate_preserves_reported_knowledge_without_changing_wire_or_question_policy(mode):
+        baseline = load_module(CORPUS / "baseline-semantic-policy.py", "preservation_baseline_test")
+        assert (CORPUS / "baseline-semantic-policy.py").read_bytes() == subprocess.check_output(
+            ["git", "show", "d837c8ad:src/fyralis/semantic_loop/prompts.py"], cwd=ROOT
+        )
+        candidate = prompts.trusted_instructions(mode, state_only=True)
+        old = baseline.trusted_instructions(mode, state_only=True)
+        assert candidate.count("Maintain accumulated company understanding") == 1
+        assert "Maintain accumulated company understanding" not in old
+        assert "recording a reported lesson is not inferring or validating a general rule" in candidate
+        assert "a distinct explanation or practice in the same signal" in candidate
+>       assert prompts.STATE_ONLY_PROTOCOL_VERSION == baseline.STATE_ONLY_PROTOCOL_VERSION
+E       AssertionError: assert 'capability-calls-v55' == 'capability-calls-v43'
+E         
+E         - capability-calls-v43
+E         ?                   ^^
+E         + capability-calls-v55
+E         ?                   ^^
+
+tests/scripts/test_knowledge_preservation.py:31: AssertionError
+_ test_candidate_preserves_reported_knowledge_without_changing_wire_or_question_policy[reconcile] _
+
+mode = <RunMode.RECONCILE: 'reconcile'>
+
+    @pytest.mark.parametrize("mode", [RunMode.ASSIMILATE, RunMode.RECONCILE])
+    def test_candidate_preserves_reported_knowledge_without_changing_wire_or_question_policy(mode):
+        baseline = load_module(CORPUS / "baseline-semantic-policy.py", "preservation_baseline_test")
+        assert (CORPUS / "baseline-semantic-policy.py").read_bytes() == subprocess.check_output(
+            ["git", "show", "d837c8ad:src/fyralis/semantic_loop/prompts.py"], cwd=ROOT
+        )
+        candidate = prompts.trusted_instructions(mode, state_only=True)
+        old = baseline.trusted_instructions(mode, state_only=True)
+        assert candidate.count("Maintain accumulated company understanding") == 1
+        assert "Maintain accumulated company understanding" not in old
+        assert "recording a reported lesson is not inferring or validating a general rule" in candidate
+        assert "a distinct explanation or practice in the same signal" in candidate
+>       assert prompts.STATE_ONLY_PROTOCOL_VERSION == baseline.STATE_ONLY_PROTOCOL_VERSION
+E       AssertionError: assert 'capability-calls-v55' == 'capability-calls-v43'
+E         
+E         - capability-calls-v43
+E         ?                   ^^
+E         + capability-calls-v55
+E         ?                   ^^
+
+tests/scripts/test_knowledge_preservation.py:31: AssertionError
+------- generated xml file: /tmp/fyralis-consolidation-baseline-debt.xml -------
+=========================== short test summary info ============================
+FAILED tests/evaluation/test_corpus_executor.py::test_companyyear_declares_bounded_bootstrap_and_search_budgets
+FAILED tests/evaluation/test_object_belief_reconciliation_runtime.py::test_reconciliation_hydrates_referenced_basis_and_repairs_wrong_owner
+FAILED tests/evaluation/test_object_belief_reconciliation_runtime.py::test_reconciliation_runs_through_postgres_state_restart_and_replay
+FAILED tests/evaluation/test_prompt_projection.py::test_companyyear_sized_provider_projection_is_closed_deterministic_and_bounded
+FAILED tests/scripts/test_knowledge_preservation.py::test_candidate_preserves_reported_knowledge_without_changing_wire_or_question_policy[assimilate]
+FAILED tests/scripts/test_knowledge_preservation.py::test_candidate_preserves_reported_knowledge_without_changing_wire_or_question_policy[reconcile]
+6 failed, 3 passed in 3.60s

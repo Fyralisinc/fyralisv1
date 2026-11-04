@@ -1,0 +1,345 @@
+{
+  "objects": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_608dcdfd0abf0fa12caea836"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What responsibility does Noah Williams currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "Noah Williams owns the scope and acceptance wording for the Harbor Juniper shadow pilot.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "This assignment identifies who controls the pilot's scope and acceptance terms.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_7d14b5cfef5d40fc3c8591be"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What role does Anchor have in the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "The Harbor Juniper shadow pilot working agreement assigns Anchor to provide replay and checkpoint recovery.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "The pilot's recovery approach depends on Anchor providing replay and checkpoint recovery.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_8d31bb8453e3611ddcee626a"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What is the current agreed scope and delivery condition of the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "The working agreement targets July 24 conditional on acceptance for a one-region shadow pilot using selected SQL queries and mirrored telemetry in isolated output; it makes no multi-region or general-availability claim.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "The agreement defines the pilot's delivery condition and limits the scope that engineering and the customer can expect.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        },
+        {
+          "belief": null,
+          "topic": "What acceptance targets currently govern the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "The initial acceptance targets are p99 below 250 ms on the agreed captured workload, result freshness below 2 seconds, and zero duplicate result rows observed during the agreed restart sequence.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "These measurements determine whether the pilot meets its stated acceptance targets.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        },
+        {
+          "belief": null,
+          "topic": "What prerequisite for the Harbor Juniper shadow pilot's restart testing remains pending?",
+          "lifecycle": null,
+          "statement": "The agreed restart sequence still must be supplied to Hana Park.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "The missing sequence prevents execution of the specifically agreed restart test used to assess duplicate rows.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        },
+        {
+          "belief": null,
+          "topic": "What customer-data constraints remain unresolved for the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "Data-retention and deletion wording, and which Juniper Fleet traces may be retained for debugging, remain open.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "The unresolved terms constrain how the pilot may retain and use customer traces.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_26543c6f4752fc94d39fb0b8"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What role does Loom currently have in the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "Loom is an optional pilot component only if its tail behavior is acceptable, and it is not a contractual feature.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "Loom cannot be treated as a committed pilot feature and its use remains conditional on performance.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_2861d591e8fccc7d2d9ed063"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What role does Lens have in the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "The Harbor Juniper shadow pilot working agreement assigns Lens to provide a reproducible capture and run manifest.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "Pilot reproducibility depends on Lens providing the capture and run manifest.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d99766f3d5156c51e1604bfb"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "How does the Harbor Juniper shadow pilot affect Juniper operational dashboards?",
+          "lifecycle": null,
+          "statement": "Juniper operational dashboards keep their existing backend during the Harbor Juniper shadow pilot.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "The pilot does not authorize a backend migration for Juniper operational dashboards.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_a3bb8e5755fd17ee8213d10c"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What responsibility does Alex Chen currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "Alex Chen owns engineering delivery for the Harbor Juniper shadow pilot.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "This assignment identifies accountability for the pilot's engineering delivery.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_4843075fc5cd18156ef5179c"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What user-visible status requirements apply to the Juniper customer feed?",
+          "lifecycle": null,
+          "statement": "The Juniper customer feed requires an honest freshness badge and a visible warning when the feed is paused.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "The customer-facing implementation must expose feed freshness and paused status rather than concealing them.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_df1e8b43f26aa735f8ee327c"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What responsibility does Jonah Reed currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "Jonah Reed sponsors the architecture for the Harbor Juniper shadow pilot.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "This assignment identifies the pilot's architecture sponsor.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_11a719fc5ef44fcdd8b6365f"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What currently blocks completion of the Harbor pilot runbook?",
+          "lifecycle": null,
+          "statement": "The Harbor pilot runbook cannot be called complete until Tomas Silva accepts the proposed rollback responsibility.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "Runbook completion is explicitly gated on acceptance of the proposed rollback responsibility.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_90905df99fb044f4f142fa3e"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What responsibility does Grace Liu currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": null,
+          "statement": "Grace Liu coordinates the Juniper customer feed for the Harbor Juniper shadow pilot.",
+          "retains_existing_meaning": false,
+          "admission_path": "direct_durable",
+          "consequence": "This assignment identifies responsibility for coordinating the pilot's customer feed.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_af305a86976d8306e3b64a30"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  ],
+  "open_investigations": [
+    {
+      "tool": "open_investigation",
+      "focus_objects": [
+        {
+          "kind": "object",
+          "token": "h_11a719fc5ef44fcdd8b6365f"
+        },
+        {
+          "kind": "object",
+          "token": "h_567f26c1e5bcc83452165fd2"
+        }
+      ],
+      "question": "Has Tomas Silva accepted the proposed rollback responsibility required to complete the Harbor pilot runbook?",
+      "materiality": "The working agreement explicitly makes Tomas Silva's acceptance a gate on declaring the Harbor pilot runbook complete.",
+      "resolution_need": "Authoritative evidence of Tomas Silva's acceptance or rejection, or a revised working agreement or runbook that removes or reassigns the rollback responsibility.",
+      "seed_evidence_handles": [
+        {
+          "kind": "evidence",
+          "token": "h_af305a86976d8306e3b64a30"
+        }
+      ]
+    }
+  ],
+  "investigation_decisions": [],
+  "investigation_assessment": {
+    "disposition": "open",
+    "reason": "Tomas Silva's acceptance is the strongest unresolved question because it explicitly gates runbook completion; the unresolved retention and trace terms are consequential but are not stated as an equally direct completion gate.",
+    "covered_investigation": null
+  },
+  "search_questions": [],
+  "no_change_evidence_handles": []
+}
