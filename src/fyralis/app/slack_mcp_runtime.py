@@ -8,8 +8,7 @@ from typing import Annotated, Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app.trial_onboarding_oauth import TrialSecretStore
-from fyralis.connectors.mcp import McpToolCatalogV1
-from fyralis.connectors.slack import SlackMcpToolBindingsV1
+from fyralis.connectors import McpToolCatalogV1, SlackMcpToolBindingsV1
 from fyralis.foundation import Contract
 
 NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]

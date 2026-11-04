@@ -89,6 +89,7 @@ from fyralis.connectors.github import (
     normalize_github_resource_page_v3,
     replay_github_pull_code_context_v1,
 )
+from fyralis.connectors.github.mcp_code import GitHubMcpCodeSourceReceiptV1
 from fyralis.connectors.gmail import (
     GMAIL_READONLY_SCOPE,
     GmailAcquisitionError,
@@ -397,6 +398,14 @@ from fyralis.connectors.jira import (
     normalize_jira_resource_page_v3,
     normalize_jira_trial_capture_v2,
 )
+from fyralis.connectors.mcp import (
+    McpInstallationAuthorityV1,
+    McpOAuthMetadataV1,
+    McpRuntimeCredentialV1,
+    McpToolCatalogV1,
+    StreamableHttpMcpClientV1,
+    discover_mcp_oauth_metadata_v1,
+)
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
     NotionAttachmentDispositionV1,
@@ -508,6 +517,7 @@ from fyralis.connectors.slack import (
     SlackGovernedAcquisitionWorker,
     SlackInstallationAuthorityV1,
     SlackInstallationConfigV1,
+    SlackMcpToolBindingsV1,
     SlackProviderFreeAcquisitionConfigV1,
     SlackResourceClientV1,
     SlackResourcePageV1,
@@ -611,6 +621,7 @@ __all__ = [
     "FirefliesWebhookEventV2",
     "GitHubActorReferenceV1",
     "GitHubInstallationAuthorityV1",
+    "GitHubMcpCodeSourceReceiptV1",
     "GitHubPrimaryRepositoryClaimV1",
     "GitHubPullCodeContextCustodyReceiptV1",
     "GitHubPullFileStatusV1",
@@ -820,6 +831,10 @@ __all__ = [
     "KafkaManualConsumer",
     "KafkaNormalizationBroker",
     "KafkaRuntimeConfig",
+    "McpInstallationAuthorityV1",
+    "McpOAuthMetadataV1",
+    "McpRuntimeCredentialV1",
+    "McpToolCatalogV1",
     "NormalizationBroker",
     "NormalizationDeliveryReceiptV1",
     "NormalizationDlqReasonV1",
@@ -886,6 +901,7 @@ __all__ = [
     "SlackGovernedAcquisitionWorker",
     "SlackInstallationAuthorityV1",
     "SlackInstallationConfigV1",
+    "SlackMcpToolBindingsV1",
     "SlackProviderFreeAcquisitionConfigV1",
     "SlackResourceClientV1",
     "SlackResourcePageV1",
@@ -896,6 +912,7 @@ __all__ = [
     "SourceConnector",
     "SourceHttpLimitsV1",
     "SourceRuntimeCredentialV1",
+    "StreamableHttpMcpClientV1",
     "SyntheticConnector",
     "SyntheticDocumentConnector",
     "SyntheticRawEvent",
@@ -967,6 +984,7 @@ __all__ = [
     "deserialize_raw_capture_message_v1",
     "deserialize_raw_capture_message_v2",
     "deserialize_raw_capture_message_v3",
+    "discover_mcp_oauth_metadata_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
     "fireflies_poll_resource_v1",

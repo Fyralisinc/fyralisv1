@@ -25,20 +25,18 @@ from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.trial_onboarding_oauth import TrialSecretStore
 from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
+    McpInstallationAuthorityV1,
+    McpOAuthMetadataV1,
+    McpRuntimeCredentialV1,
+    McpToolCatalogV1,
     SlackDiscoveryClientV1,
     SlackDiscoveryConfigV1,
     SlackDiscoveryResultV1,
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
-    validate_trial_base_url,
-)
-from fyralis.connectors.mcp import (
-    McpInstallationAuthorityV1,
-    McpOAuthMetadataV1,
-    McpRuntimeCredentialV1,
-    McpToolCatalogV1,
     StreamableHttpMcpClientV1,
     discover_mcp_oauth_metadata_v1,
+    validate_trial_base_url,
 )
 from fyralis.foundation import Clock, Contract, SourceInstanceId, SystemClock, TenantId
 

@@ -26841,3 +26841,28 @@ Lifecycle accounting:
 All 23 focused MCP tests and the full affected Notion suite pass with only explicit external
 PostgreSQL skips. Affected Ruff, strict mypy and `git diff --check` pass. `learnings.md` is unchanged
 because this boundary applies existing exact-custody and single-canonical-path lessons.
+
+## 2026-11-04 — MCP convergence imports restored the declared component boundary
+
+The combined architecture gate found four imports introduced by the earlier Slack/GitHub
+convergence commits that reached through connector subpackages from application code. The required
+contracts are now exported from the public `fyralis.connectors` package and all four consumers use
+that boundary. This changes no runtime behavior or source authority.
+
+Lifecycle accounting:
+
+- Added: public connector exports for the exact MCP, Slack binding and GitHub source-receipt
+  contracts already consumed by application code.
+- Modified: three application modules now import those contracts through the declared public
+  package, and the generated public-contract snapshot records the newly exposed schemas.
+- Superseded, retired or deleted: no contracts or runtime paths.
+- Preserved: custody bytes, migrations, source behavior, provider gates and every historical
+  artifact.
+- No change: credentials, provider access, deployment, models or Think.
+- Remaining: no cleanup from this correction.
+
+All 19 architecture boundary checks, three public-contract snapshot checks and the affected Slack
+onboarding/ingestion and GitHub code-custody tests pass with four explicit external PostgreSQL
+skips. Ruff, strict mypy and `git diff --check` pass. `decisions.md`, `todo.md` and `learnings.md`
+are unchanged because this is enforcement of an existing architecture rule, not a new decision or
+deferral.

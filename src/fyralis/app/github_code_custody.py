@@ -43,7 +43,7 @@ class GitHubCodeSourceReceiptV1(Contract):
 
 def github_mcp_code_source_receipt_v1(value: object) -> GitHubCodeSourceReceiptV1:
     """Adapt a qualified MCP source receipt into the existing custody contract."""
-    from fyralis.connectors.github.mcp_code import GitHubMcpCodeSourceReceiptV1
+    from fyralis.connectors import GitHubMcpCodeSourceReceiptV1
 
     if not isinstance(value, GitHubMcpCodeSourceReceiptV1):
         raise TypeError("GitHub MCP code source receipt has the wrong contract")
