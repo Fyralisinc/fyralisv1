@@ -8158,3 +8158,16 @@ resource. Separate traversal exhaustion, capture completeness and provider-certi
 Require the current receipt again at semantic-candidate admission so a previously custodied item
 cannot bypass later access narrowing. Keep call, item, depth, per-result and aggregate-byte bounds
 orthogonal; crossing a bound fails the run rather than silently sampling.
+
+## LRN-20261104-INGESTION-220 — A removed generic provider tool requires contract replacement
+
+An exact allowlist does not make a source durable when the provider removes the allowlisted tool.
+AWS removed `aws___call_aws`; retaining its parser or adding a V2 fallback would have left either a
+dead source or two accidental architectures. Its replacement, `run_script`, is more powerful and
+therefore cannot safely accept caller-authored code even under nominal read-only IAM.
+
+Future guardrail: re-qualify the live tool catalogue before broadening a source. When a disabled
+prototype targets a removed tool, replace its authority, fixtures and consumers completely and
+preserve only historical Git/docs evidence. Convert a general execution surface into a finite
+source contract with byte-identical generated programs, explicit API-call audit reconciliation,
+least-privilege provider controls, terminal coverage and hard item/call/byte bounds.

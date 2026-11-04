@@ -31,7 +31,7 @@ must stop the profile before normalization.
 
 | Source | Verified provider position | Trust disposition for this work |
 | --- | --- | --- |
-| AWS | AWS operates the managed regional AWS MCP Server. Its authenticated `aws___call_aws` tool can invoke AWS APIs under the caller's IAM permissions; CloudTrail records calls. AWS documents OAuth and SigV4, with SigV4 as the option that can hide write-capable tools. | **Provider-operated, admissible only through SigV4 read-only mode and a least-privilege IAM role.** Allow `aws___call_aws` only, then apply a second exact service/operation allowlist in the source adapter. Never allow `aws___run_script`, presigned URLs, skills or arbitrary API operations. [AWS setup](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/getting-started-aws-mcp-server.html), [AWS tools](https://docs.aws.amazon.com/aws-mcp/latest/userguide/understanding-mcp-server-tools.html) |
+| AWS | AWS operates the managed regional AWS MCP Server. AWS removed `aws___call_aws` on 2026-08-31; current authenticated API access uses sandboxed `aws___run_script`, with `aws___get_tasks` for long-running results. IAM still authorizes every downstream call and CloudTrail records it. | **Provider-operated, admissible only through SigV4 read-only mode, least-privilege IAM and source-generated fixed scripts.** Current broad coverage is governed by `fyralis-v1-aws-mcp-broad-ingestion-plan.md`; presigned URLs, arbitrary scripts, secret/bulk reads and writes remain denied. [AWS setup](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/getting-started-aws-mcp-server.html), [AWS tools](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/understanding-mcp-server-tools.html) |
 | Figma | Figma operates `https://mcp.figma.com/mcp` and documents read and write tools. `get_metadata` without a node identifies the top-level pages of one already-known file, but the MCP surface does not provide an authenticated-user or workspace file inventory. | **Provider-operated, read-only qualification candidate.** One OAuth connection may traverse every configured known file root without per-node selection, but it cannot prove workspace completeness. Pin only the read tools applicable to the configured Design/FigJam surfaces and reject every write tool. [Figma MCP](https://developers.figma.com/docs/figma-mcp-server/), [tools](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) |
 | Miro | Miro operates `https://mcp.miro.com`, uses OAuth 2.1, is team-specific and respects current board permissions. Current official tools expose spaces/sections, board search and the Canvas SVG read surface; legacy `layout_*`, `board_list_items`, `context_*`, `diagram_*` and `doc_*` tools have been removed. | **Provider-operated, read-only qualification candidate.** Bind one team, discover through every admitted MCP inventory surface, and allow only optional space/section/board exclusions. Search/discovery exhaustion is not provider-certified team completeness and never deletion truth. [Miro MCP](https://developers.miro.com/docs/miro-mcp), [tools](https://developers.miro.com/docs/miro-mcp-tools), [FAQ](https://developers.miro.com/docs/miro-mcp-server-frequently-asked-questions), [limits](https://developers.miro.com/docs/mcp-usage-and-daily-limits) |
 | Discord | No provider-operated Discord MCP server is documented. Discord does provide the official app/bot REST and Gateway APIs; message content can require a privileged intent and access remains guild/channel scoped. | **No third-party/community MCP server is admissible.** The only implementation boundary is a disabled Fyralis-owned loopback shim contract over the official Discord API. The shim is provider-free only in this work and cannot be activated until separately reviewed and live-qualified. [privileged intents](https://support-dev.discord.com/hc/en-us/articles/6207308062871-What-are-Privileged-Intents), [bot data access](https://support.discord.com/hc/en-us/articles/7933951485975-Visibility-of-Bot-Data-Access) |
@@ -43,22 +43,17 @@ receipt; it must not silently turn these profiles on.
 
 ## 3. Exact initial source scopes
 
-### AWS: CloudFormation operational state only
+### AWS: broad fixed-script account discovery (supersedes the initial CloudFormation prototype)
 
-AWS is not a synonym for all AWS services. The first executable source is exactly:
+The current V2 authority contains explicit profile/account pairs rather than selected resources.
+It discovers every enabled region, then applies a source-owned manifest spanning governance,
+inventory, compute, networking, storage, databases, application runtimes, security, observability,
+data/AI and cost metadata. It uses only `aws___run_script` and bounded `aws___get_tasks`; callers
+cannot add scripts or operations. Exact API-call audits must reconcile with the generated script.
 
-- identity fence: STS `GetCallerIdentity`;
-- selected regions and one selected AWS account;
-- CloudFormation `ListStacks`, `DescribeStacks`, `ListStackResources` and
-  `DescribeStackEvents`;
-- active and terminal stack states explicitly selected by authority;
-- normalized stack snapshot, stack-resource membership and stack-event records.
-
-The only MCP tool is `aws___call_aws`; its arguments must decode to one of the five operations above
-with no CLI, script, JMESPath, output-file, role-switch or caller-selected service. Pagination tokens
-are source-owned. S3 object content, CloudTrail event history, IAM policy inventory, costs, logs,
-metrics, EKS/ECS, databases, Lambda and every write operation are out of scope. Missing list results
-are not deletion facts.
+The detailed scope, bounds, sensitive/bulk exclusions and replacement lifecycle are defined in
+`docs/plans/fyralis-v1-aws-mcp-broad-ingestion-plan.md`. IAM denial, unsupported service state and
+provider pagination ceilings remain explicit coverage dispositions/gaps, never deletion evidence.
 
 ### Figma: every configured known file root, without node selection
 
@@ -296,7 +291,9 @@ Historical migrations and receipts remain. Hybrid operation is an acceptable fin
 
 ## 9. Completion definition by source
 
-- **AWS:** PF can complete for the exact STS + CloudFormation scope. Everything else stays absent.
+- **AWS:** PF can complete for the V2 fixed collector manifest across every enabled region of every
+  configured profile/account. It cannot certify IAM-hidden resources, service/provider completeness
+  or excluded sensitive/bulk payloads.
 - **Figma:** PF can complete for bounded automatic traversal of all configured known Design/FigJam
   roots. It cannot complete workspace inventory, durable lifecycle or binary-asset claims.
 - **Miro:** PF can complete for every board discovered through the admitted team-space/search
@@ -312,8 +309,8 @@ Historical migrations and receipts remain. Hybrid operation is an acceptable fin
 Reviewed against `AGENTS.md`, the current-position records, `DEC-20261104-543`, the MCP pipeline and
 source-migration plans, current MCP/V3 code, and official provider documentation on 2026-11-04.
 
-- **Executable core:** each positive source has a bounded read-only semantic core; AWS is narrowed
-  to one operational domain rather than all AWS APIs.
+- **Executable core:** each positive source has a bounded read-only semantic core; AWS V2 uses a
+  finite source-owned collector manifest rather than arbitrary API-name inference or caller code.
 - **Trust:** official servers are named exactly; Discord and Signal are not promoted through
   community servers. Signal's unavailable state is explicit.
 - **Architecture:** source-local parsers converge after existing V3 custody; no generic mapper or

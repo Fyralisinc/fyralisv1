@@ -14,190 +14,241 @@ NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 AwsAccountId = Annotated[str, Field(pattern=r"^[0-9]{12}$")]
 AwsRegion = Annotated[str, Field(pattern=r"^[a-z]{2}(?:-gov)?-[a-z]+-[1-9][0-9]*$")]
+AwsProfile = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")]
 
-AWS_CALL_TOOL = "aws___call_aws"
-_STACK_ARN = re.compile(
-    r"^arn:(?P<partition>aws(?:-us-gov|-cn)?):cloudformation:"
-    r"(?P<region>[a-z0-9-]+):(?P<account>[0-9]{12}):stack/"
-    r"(?P<name>[A-Za-z0-9-]{1,128})/[A-Za-z0-9-]+$"
+AWS_RUN_SCRIPT_TOOL = "aws___run_script"
+AWS_GET_TASKS_TOOL = "aws___get_tasks"
+AWS_READ_TOOLS = (AWS_GET_TASKS_TOOL, AWS_RUN_SCRIPT_TOOL)
+AWS_COVERAGE_GAPS = (
+    "IAM and service enablement bound every collector; absence is not deletion evidence",
+    "the managed run_script service auto-pagination ceiling can truncate provider inventories",
+    "identifier-dependent APIs require a reviewed fixed collector before they are source-complete",
+    "secret values, decrypted parameters, credentials, object bodies, rows, snapshots and layers "
+    "are excluded",
+    "new AWS services and read schemas are not admitted until the source-owned manifest is revised",
 )
 
-
-class AwsOperation(StrEnum):
-    GET_CALLER_IDENTITY = "GetCallerIdentity"
-    LIST_STACKS = "ListStacks"
-    DESCRIBE_STACKS = "DescribeStacks"
-    LIST_STACK_RESOURCES = "ListStackResources"
-    DESCRIBE_STACK_EVENTS = "DescribeStackEvents"
+_TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$")
 
 
-class AwsStackStatus(StrEnum):
-    CREATE_IN_PROGRESS = "CREATE_IN_PROGRESS"
-    CREATE_FAILED = "CREATE_FAILED"
-    CREATE_COMPLETE = "CREATE_COMPLETE"
-    ROLLBACK_IN_PROGRESS = "ROLLBACK_IN_PROGRESS"
-    ROLLBACK_FAILED = "ROLLBACK_FAILED"
-    ROLLBACK_COMPLETE = "ROLLBACK_COMPLETE"
-    DELETE_IN_PROGRESS = "DELETE_IN_PROGRESS"
-    DELETE_FAILED = "DELETE_FAILED"
-    DELETE_COMPLETE = "DELETE_COMPLETE"
-    UPDATE_IN_PROGRESS = "UPDATE_IN_PROGRESS"
-    UPDATE_COMPLETE_CLEANUP_IN_PROGRESS = "UPDATE_COMPLETE_CLEANUP_IN_PROGRESS"
-    UPDATE_COMPLETE = "UPDATE_COMPLETE"
-    UPDATE_FAILED = "UPDATE_FAILED"
-    UPDATE_ROLLBACK_IN_PROGRESS = "UPDATE_ROLLBACK_IN_PROGRESS"
-    UPDATE_ROLLBACK_FAILED = "UPDATE_ROLLBACK_FAILED"
-    UPDATE_ROLLBACK_COMPLETE_CLEANUP_IN_PROGRESS = "UPDATE_ROLLBACK_COMPLETE_CLEANUP_IN_PROGRESS"
-    UPDATE_ROLLBACK_COMPLETE = "UPDATE_ROLLBACK_COMPLETE"
-    REVIEW_IN_PROGRESS = "REVIEW_IN_PROGRESS"
-    IMPORT_IN_PROGRESS = "IMPORT_IN_PROGRESS"
-    IMPORT_COMPLETE = "IMPORT_COMPLETE"
-    IMPORT_ROLLBACK_IN_PROGRESS = "IMPORT_ROLLBACK_IN_PROGRESS"
-    IMPORT_ROLLBACK_FAILED = "IMPORT_ROLLBACK_FAILED"
-    IMPORT_ROLLBACK_COMPLETE = "IMPORT_ROLLBACK_COMPLETE"
+class AwsScopeV2(StrEnum):
+    GLOBAL = "global"
+    REGIONAL = "regional"
 
 
-class AwsSelectedStackV1(Contract):
-    stack_id: NonBlank
-    stack_name: Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9-]{0,127}$")]
-    region: AwsRegion
-    resource_logical_ids: tuple[Annotated[str, Field(pattern=r"^[A-Za-z0-9._-]{1,255}$")], ...]
-
-    @field_validator("resource_logical_ids")
-    @classmethod
-    def resources_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
-        if len(values) != len(set(values)):
-            raise ValueError("AWS selected resource logical IDs must be unique")
-        return tuple(sorted(values))
-
-    @model_validator(mode="after")
-    def arn_matches_selection(self) -> AwsSelectedStackV1:
-        match = _STACK_ARN.fullmatch(self.stack_id)
-        if match is None:
-            raise ValueError("AWS selected stack requires a CloudFormation stack ARN")
-        if match.group("region") != self.region or match.group("name") != self.stack_name:
-            raise ValueError("AWS selected stack ARN does not match its region and name")
-        return self
-
-    @property
-    def account_id(self) -> str:
-        match = _STACK_ARN.fullmatch(self.stack_id)
-        assert match is not None
-        return match.group("account")
+class AwsDispositionV2(StrEnum):
+    OBSERVED = "observed"
+    EXCLUDED = "excluded"
+    INACCESSIBLE = "inaccessible"
+    UNSUPPORTED = "unsupported"
 
 
-class AwsMcpAuthorityV1(Contract):
-    generic: McpInstallationAuthorityV1
+class AwsAccountProfileV2(Contract):
+    profile_name: AwsProfile
     account_id: AwsAccountId
-    regions: Annotated[tuple[AwsRegion, ...], Field(min_length=1)]
-    selected_stacks: Annotated[tuple[AwsSelectedStackV1, ...], Field(min_length=1)]
-    selected_stack_statuses: Annotated[tuple[AwsStackStatus, ...], Field(min_length=1)]
-    required_compartments: frozenset[NonBlank]
-    max_calls: Annotated[int, Field(ge=1, le=100)] = 25
-    max_items: Annotated[int, Field(ge=1, le=10_000)] = 2_000
+    excluded_regions: tuple[AwsRegion, ...] = ()
+    excluded_collectors: tuple[NonBlank, ...] = ()
+    excluded_services: tuple[NonBlank, ...] = ()
 
-    @field_validator("regions")
+    @field_validator("excluded_regions", "excluded_collectors", "excluded_services")
     @classmethod
-    def regions_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+    def exclusions_are_unique_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
         if len(values) != len(set(values)):
-            raise ValueError("AWS authority regions must be unique")
+            raise ValueError("AWS exclusions must be unique")
         return tuple(sorted(values))
 
-    @field_validator("selected_stack_statuses")
+
+class AwsMcpAuthorityV2(Contract):
+    generic: McpInstallationAuthorityV1
+    accounts: Annotated[tuple[AwsAccountProfileV2, ...], Field(min_length=1, max_length=32)]
+    required_compartments: frozenset[NonBlank]
+    max_regions_per_account: Annotated[int, Field(ge=1, le=40)] = 40
+    max_exchanges: Annotated[int, Field(ge=1, le=10_000)] = 5_000
+    max_items: Annotated[int, Field(ge=1, le=1_000_000)] = 250_000
+    max_task_polls: Annotated[int, Field(ge=1, le=100)] = 20
+    maximum_result_bytes: Annotated[int, Field(ge=1, le=64 * 1024 * 1024)] = 8 * 1024 * 1024
+    maximum_total_result_bytes: Annotated[int, Field(ge=1, le=1024 * 1024 * 1024)] = (
+        256 * 1024 * 1024
+    )
+
+    @field_validator("accounts")
     @classmethod
-    def statuses_are_unique_and_sorted(
-        cls, values: tuple[AwsStackStatus, ...]
-    ) -> tuple[AwsStackStatus, ...]:
-        if len(values) != len(set(values)):
-            raise ValueError("AWS authority stack statuses must be unique")
-        return tuple(sorted(values, key=lambda item: item.value))
+    def accounts_are_unique_sorted(
+        cls, values: tuple[AwsAccountProfileV2, ...]
+    ) -> tuple[AwsAccountProfileV2, ...]:
+        keys = [(value.profile_name, value.account_id) for value in values]
+        if len(keys) != len(set(keys)):
+            raise ValueError("AWS profile/account authorities must be unique")
+        if len({value.profile_name for value in values}) != len(values):
+            raise ValueError("each AWS proxy profile must map to exactly one account")
+        if len({value.account_id for value in values}) != len(values):
+            raise ValueError("each AWS account must map to exactly one proxy profile")
+        return tuple(sorted(values, key=lambda value: (value.profile_name, value.account_id)))
 
     @model_validator(mode="after")
-    def authority_is_exact_and_profile_pinned(self) -> AwsMcpAuthorityV1:
+    def authority_is_current_and_profile_pinned(self) -> AwsMcpAuthorityV2:
         generic = self.generic
         if generic.source_type != "aws":
             raise ValueError("AWS MCP authority requires the AWS source type")
-        if generic.allowed_tool_names != (AWS_CALL_TOOL,):
-            raise ValueError("AWS MCP authority permits only aws___call_aws")
+        if generic.allowed_tool_names != AWS_READ_TOOLS:
+            raise ValueError("AWS MCP authority requires only current run-script/task tools")
         if generic.expected_tool_profile_digest is None:
             raise ValueError("AWS MCP authority requires a pinned selected-tool profile")
         parsed = urlsplit(generic.server_url)
-        expected_hosts = {f"aws-mcp.{region}.api.aws" for region in self.regions}
         if (
             parsed.scheme != "https"
-            or parsed.hostname not in expected_hosts
+            or parsed.hostname is None
+            or not parsed.hostname.startswith("aws-mcp.")
+            or not parsed.hostname.endswith(".api.aws")
             or parsed.path != "/mcp"
             or parsed.query
+            or parsed.fragment
         ):
-            raise ValueError("AWS MCP authority requires an approved regional AWS endpoint")
-        stack_keys = [(stack.region, stack.stack_id) for stack in self.selected_stacks]
-        if len(stack_keys) != len(set(stack_keys)):
-            raise ValueError("AWS selected stacks must be unique")
-        if any(stack.region not in self.regions for stack in self.selected_stacks):
-            raise ValueError("AWS selected stack escaped the approved regions")
-        if any(stack.account_id != self.account_id for stack in self.selected_stacks):
-            raise ValueError("AWS selected stack escaped the approved account")
+            raise ValueError("AWS MCP authority requires an approved managed regional endpoint")
+        endpoint_region = parsed.hostname.removeprefix("aws-mcp.").removesuffix(".api.aws")
+        if not re.fullmatch(r"[a-z]{2}(?:-gov)?-[a-z]+-[1-9][0-9]*", endpoint_region):
+            raise ValueError("AWS MCP endpoint region is malformed")
         return self
 
     @property
     def enabled(self) -> bool:
         return self.generic.enabled
 
-    def stack(self, stack_id: str) -> AwsSelectedStackV1:
-        matches = [stack for stack in self.selected_stacks if stack.stack_id == stack_id]
+    @property
+    def endpoint_region(self) -> str:
+        hostname = urlsplit(self.generic.server_url).hostname
+        assert hostname is not None
+        return hostname.removeprefix("aws-mcp.").removesuffix(".api.aws")
+
+    def account(self, profile_name: str, account_id: str | None = None) -> AwsAccountProfileV2:
+        matches = [value for value in self.accounts if value.profile_name == profile_name]
+        if account_id is not None:
+            matches = [value for value in matches if value.account_id == account_id]
         if len(matches) != 1:
-            raise ValueError("AWS stack is outside source authority")
+            raise ValueError("AWS profile/account is outside source authority")
         return matches[0]
 
 
-class AwsRecordKind(StrEnum):
-    STACK_SNAPSHOT = "stack_snapshot"
-    STACK_RESOURCE = "stack_resource"
-    STACK_EVENT = "stack_event"
+class AwsApiCallAuditV2(Contract):
+    service_name: NonBlank
+    operation_name: NonBlank
+    region_name: AwsRegion
 
 
-class AwsNormalizedRecordV1(Contract):
-    schema_version: Literal["aws-mcp-normalized-record-v1"] = "aws-mcp-normalized-record-v1"
-    kind: AwsRecordKind
+class AwsOperationResultV2(Contract):
+    service_name: NonBlank
+    operation_name: NonBlank
+    region_name: AwsRegion
+    status: Literal["ok", "access_denied", "unsupported"]
+    data: dict[str, JsonValue] | None = None
+    error_code: NonBlank | None = None
+
+    @model_validator(mode="after")
+    def success_and_error_fields_match(self) -> AwsOperationResultV2:
+        if self.status == "ok" and (self.data is None or self.error_code is not None):
+            raise ValueError("AWS successful operation requires data and no error code")
+        if self.status != "ok" and (self.data is not None or self.error_code is None):
+            raise ValueError("AWS terminal operation error requires only an error code")
+        return self
+
+
+class AwsCollectorReturnV2(Contract):
+    schema_version: Literal["fyralis-aws-collector-v2"] = "fyralis-aws-collector-v2"
+    profile_name: AwsProfile
     account_id: AwsAccountId
-    region: AwsRegion
-    stack_id: NonBlank
-    stack_name: NonBlank
+    collector_id: NonBlank
+    region_name: AwsRegion
+    results: tuple[AwsOperationResultV2, ...]
+
+    @field_validator("results", mode="before")
+    @classmethod
+    def json_results_become_tuple(cls, values: object) -> object:
+        return tuple(values) if type(values) is list else values
+
+
+class AwsBootstrapReturnV2(Contract):
+    schema_version: Literal["fyralis-aws-bootstrap-v2"] = "fyralis-aws-bootstrap-v2"
+    profile_name: AwsProfile
+    account_id: AwsAccountId
+    enabled_regions: Annotated[tuple[AwsRegion, ...], Field(min_length=1)]
+
+    @field_validator("enabled_regions", mode="before")
+    @classmethod
+    def json_regions_become_tuple(cls, values: object) -> object:
+        return tuple(values) if type(values) is list else values
+
+    @field_validator("enabled_regions")
+    @classmethod
+    def regions_are_unique_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        if len(values) != len(set(values)):
+            raise ValueError("AWS bootstrap regions must be unique")
+        return tuple(sorted(values))
+
+
+class AwsObservationV2(Contract):
+    schema_version: Literal["aws-mcp-observation-v2"] = "aws-mcp-observation-v2"
+    profile_name: AwsProfile
+    account_id: AwsAccountId
+    collector_id: NonBlank
+    region_name: AwsRegion
+    service_name: NonBlank
+    operation_name: NonBlank
+    coverage_key: NonBlank
     source_item_key: NonBlank
-    revision_key: NonBlank
     observed_at: AwareDatetime
-    source_created_at: AwareDatetime | None = None
-    source_updated_at: AwareDatetime | None = None
-    title: NonBlank
-    content: NonBlank
     payload: dict[str, JsonValue]
     payload_digest: Sha256Hex
 
 
-class AwsParsedPageV1(Contract):
-    operation: AwsOperation
-    disposition: Literal["records", "permission_narrowed"]
-    records: tuple[AwsNormalizedRecordV1, ...] = ()
-    next_token: NonBlank | None = None
-    item_count: Annotated[int, Field(ge=0)] = 0
-
-    @model_validator(mode="after")
-    def narrowing_has_no_semantic_output(self) -> AwsParsedPageV1:
-        if self.disposition == "permission_narrowed" and (
-            self.records or self.next_token or self.item_count
-        ):
-            raise ValueError("AWS permission narrowing cannot imply records or deletion")
-        return self
-
-
-class AwsMcpRunV1(Contract):
-    operation: AwsOperation
-    records: tuple[AwsNormalizedRecordV1, ...]
+class AwsCoverageReceiptV2(Contract):
+    schema_version: Literal["aws-mcp-coverage-v2"] = "aws-mcp-coverage-v2"
+    installation_generation: Annotated[int, Field(ge=1)]
+    observed_at: AwareDatetime
+    enabled_regions: tuple[tuple[AwsProfile, tuple[AwsRegion, ...]], ...]
+    expected_keys: tuple[NonBlank, ...]
+    observed_keys: tuple[NonBlank, ...]
+    excluded_keys: tuple[NonBlank, ...]
+    inaccessible_keys: tuple[NonBlank, ...]
+    unsupported_keys: tuple[NonBlank, ...]
     exchange_digests: tuple[Sha256Hex, ...]
-    permission_narrowed: bool = False
+    captured_exchange_count: Annotated[int, Field(ge=1)]
+    captured_bytes: Annotated[int, Field(ge=1)]
+    capture_complete: bool
+    provider_inventory_complete: Literal[False] = False
+    absence_is_deletion_evidence: Literal[False] = False
+    coverage_gaps: tuple[NonBlank, ...] = AWS_COVERAGE_GAPS
 
     @model_validator(mode="after")
-    def narrowed_run_has_no_records(self) -> AwsMcpRunV1:
-        if self.permission_narrowed and self.records:
-            raise ValueError("AWS narrowed run cannot be treated as observed absence")
+    def coverage_is_an_exact_partition(self) -> AwsCoverageReceiptV2:
+        expected = set(self.expected_keys)
+        raw_partitions = (
+            self.observed_keys,
+            self.excluded_keys,
+            self.inaccessible_keys,
+            self.unsupported_keys,
+        )
+        partitions = [set(values) for values in raw_partitions]
+        if any(
+            len(values) != len(raw) for values, raw in zip(partitions, raw_partitions, strict=True)
+        ):
+            raise ValueError("AWS coverage keys must be unique")
+        if set().union(*partitions) != expected:
+            raise ValueError("AWS coverage must classify every expected operation")
+        if sum(len(values) for values in partitions) != len(expected):
+            raise ValueError("AWS coverage partitions must be disjoint")
+        if self.capture_complete is not True:
+            raise ValueError("AWS completed coverage requires complete exact custody")
+        if self.captured_exchange_count != len(self.exchange_digests):
+            raise ValueError("AWS coverage exchange count changed from exact custody")
         return self
+
+
+class AwsMcpRunV2(Contract):
+    observations: tuple[AwsObservationV2, ...]
+    coverage: AwsCoverageReceiptV2
+
+
+def validate_aws_task_id_v2(value: str) -> str:
+    if _TASK_ID.fullmatch(value) is None:
+        raise ValueError("AWS MCP task identity is malformed")
+    return value

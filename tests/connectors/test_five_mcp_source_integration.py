@@ -1,6 +1,6 @@
 from urllib.parse import urlsplit
 
-from fyralis.connectors.aws import AWS_CALL_TOOL
+from fyralis.connectors.aws import AWS_READ_TOOLS
 from fyralis.connectors.discord import DISCORD_READ_TOOLS, DISCORD_SHIM_ENDPOINT
 from fyralis.connectors.figma import FIGMA_MCP_ENDPOINT, FIGMA_READ_TOOLS
 from fyralis.connectors.miro import MIRO_ENDPOINT, MIRO_READ_TOOLS
@@ -33,7 +33,7 @@ def test_provider_operated_and_loopback_trust_classes_stay_separate() -> None:
 
 def test_positive_profiles_are_source_specific_and_signal_has_no_profile() -> None:
     profiles = {
-        "aws": (AWS_CALL_TOOL,),
+        "aws": AWS_READ_TOOLS,
         "figma": FIGMA_READ_TOOLS,
         "miro": MIRO_READ_TOOLS,
         "discord": DISCORD_READ_TOOLS,

@@ -1,1 +1,0 @@
-{"StackResourceSummaries":[{"LastUpdatedTimestamp":"2026-11-01T09:30:00Z","LogicalResourceId":"AppBucket","PhysicalResourceId":"synthetic-app-bucket","ResourceStatus":"CREATE_COMPLETE","ResourceType":"AWS::S3::Bucket"}]}

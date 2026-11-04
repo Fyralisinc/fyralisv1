@@ -1,1 +1,0 @@
-{"NextToken":"synthetic-token-2","StackSummaries":[{"CreationTime":"2026-10-01T08:00:00Z","StackId":"arn:aws:cloudformation:us-east-1:123456789012:stack/synthetic-app/abc123","StackName":"synthetic-app","StackStatus":"CREATE_COMPLETE","TemplateDescription":"Synthetic provider-free stack"}]}

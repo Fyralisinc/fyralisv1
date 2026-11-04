@@ -14213,3 +14213,33 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   regression, architecture/public-contract checks, repository-wide Ruff and strict mypy are the
   provider-free gate. TODO-20261104-128 and TODO-20261104-129 own exact live-schema, permission,
   restart/load, semantic-promotion and deployment evidence.
+
+## DEC-20261104-551 — Replace removed AWS call tooling with fixed broad-read scripts
+
+- Status: accepted for provider-free implementation by the requesting project/change owner on
+  2026-11-04. Credentials, live AWS calls, deployment, canonical promotion and native retirement
+  remain unapproved.
+- Context: the first AWS prototype selected CloudFormation stacks and invoked
+  `aws___call_aws`. AWS deprecated that tool on 2026-07-15 and removed it on 2026-08-31. The current
+  managed server exposes sandboxed `aws___run_script` for AWS APIs and `aws___get_tasks` for
+  long-running results. Preserving V1 would retain a non-executable contract, while admitting
+  arbitrary scripts would make an ingestion source write-capable and unreviewable.
+- Decision: replace V1 outright with profile/account-scoped V2 authority. Discover enabled regions
+  automatically and run only source-generated scripts from a versioned 12-family read manifest.
+  Require exact API-call-audit reconciliation, current terminal coverage and V3 custody before
+  parse. Use SigV4 proxy read-only mode plus least-privilege IAM as live prerequisites. Exclude
+  secret/decrypted/credential values, object bodies, database rows, snapshots, layers, presigned
+  URLs, arbitrary code and every write operation.
+- Consequences: one installation can cover every explicitly configured account/profile and all of
+  its visible regions without per-resource selection. Coverage remains honest rather than AWS-wide:
+  IAM, service enablement, the managed auto-pagination ceiling, identifier-dependent APIs and new
+  services are explicit gaps; denial or absence is never deletion. Bounds are 32 accounts, 40
+  regions/account, 5,000 exchanges, 250,000 items, 20 task polls, 8 MiB/exchange and 256 MiB/run.
+- Lifecycle: V1 authority, selected-stack/status contracts, CLI plans, parsers, exports, fixtures
+  and tests are superseded/deleted with no compatibility path. Shared MCP/V3 custody, the inert AWS
+  raw topic, native paths, schemas/migrations, historical Git evidence and every other source are
+  preserved. The broad AWS plan owns the exact replacement inventory.
+- Evidence: fixed current-tool fixtures, focused and cross-source tests, source-wide consumer search,
+  architecture/public-contract checks, Ruff, strict mypy and broader connector regression form the
+  provider-free gate. TODO-20261104-127 owns live catalogue, IAM, task, quota, load, semantic and
+  deployment evidence.

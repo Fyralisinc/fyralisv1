@@ -6,13 +6,17 @@ import pytest
 from pydantic import ValidationError
 
 from fyralis.connectors.aws import (
-    AWS_CALL_TOOL,
-    AwsMcpAuthorityV1,
-    AwsOperation,
-    AwsSelectedStackV1,
-    AwsStackStatus,
-    aws_mcp_call_plan_v1,
-    validate_aws_mcp_call_plan_v1,
+    AWS_COLLECTORS,
+    AWS_GET_TASKS_TOOL,
+    AWS_READ_TOOLS,
+    AWS_RUN_SCRIPT_TOOL,
+    AwsAccountProfileV2,
+    AwsMcpAuthorityV2,
+    aws_bootstrap_plan_v2,
+    aws_collector_plan_v2,
+    aws_collector_v2,
+    aws_task_poll_plan_v2,
+    validate_aws_run_script_plan_v2,
 )
 from fyralis.connectors.mcp import (
     McpIngestionError,
@@ -22,193 +26,243 @@ from fyralis.connectors.mcp import (
 )
 
 NOW = datetime(2026, 11, 4, 8, tzinfo=UTC)
-STACK_ID = "arn:aws:cloudformation:us-east-1:123456789012:stack/synthetic-app/abc123"
 FIXTURES = Path(__file__).parents[1] / "ingestion" / "fixtures" / "aws"
 
 
 def _catalog(*, changed: bool = False, unrelated: bool = False) -> McpToolCatalogV1:
-    properties = {"cli_command": {"type": "string"}}
+    run_properties: dict[str, object] = {
+        "script": {"type": "string"},
+        "aws_profile": {"type": "string"},
+    }
     if changed:
-        properties["new_required_field"] = {"type": "string"}
+        run_properties["new_required_field"] = {"type": "string"}
     tools = [
         McpToolDefinitionV1(
-            name=AWS_CALL_TOOL,
-            description="Execute one qualified AWS API read",
+            name=AWS_RUN_SCRIPT_TOOL,
             input_schema={
                 "type": "object",
-                "properties": properties,
-                "required": ["cli_command", *(("new_required_field",) if changed else ())],
+                "properties": run_properties,
+                "required": ["script", *(("new_required_field",) if changed else ())],
                 "additionalProperties": False,
             },
             annotations={"readOnlyHint": True},
-        )
+        ),
+        McpToolDefinitionV1(
+            name=AWS_GET_TASKS_TOOL,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "task_ids": {"type": "array", "maxItems": 3},
+                    "poll_iteration": {"type": ["integer", "null"]},
+                    "aws_profile": {"type": "string"},
+                },
+                "required": ["task_ids"],
+                "additionalProperties": False,
+            },
+            annotations={"readOnlyHint": True},
+        ),
     ]
     if unrelated:
-        tools.append(
-            McpToolDefinitionV1(
-                name="aws___run_script",
-                input_schema={"type": "object"},
-            )
-        )
+        tools.append(McpToolDefinitionV1(name="aws___search_documentation", input_schema={}))
     return McpToolCatalogV1(
-        protocol_version="2025-11-25",
+        protocol_version="2025-06-18",
         server_name="AWS MCP Server",
         server_version="1.0.0",
         tools=tuple(tools),
     )
 
 
-def _authority(
-    *, enabled: bool = True, catalog: McpToolCatalogV1 | None = None, **changes: object
-) -> AwsMcpAuthorityV1:
-    selected_catalog = catalog or _catalog()
-    generic = McpInstallationAuthorityV1(
-        enabled=enabled,
-        tenant_id="tenant-synthetic",
-        source_instance_id="aws:synthetic",
-        connector_installation_id="aws-installation-synthetic",
-        installation_generation=1,
-        source_type="aws",
-        server_url="https://aws-mcp.us-east-1.api.aws/mcp",
-        credential_reference="secret://aws/synthetic-read-role",
-        allowed_tool_names=(AWS_CALL_TOOL,),
-        expected_tool_profile_digest=selected_catalog.profile_digest((AWS_CALL_TOOL,)),
-    )
+def _authority(**changes: object) -> AwsMcpAuthorityV2:
+    catalog = _catalog()
     values: dict[str, object] = {
-        "generic": generic,
-        "account_id": "123456789012",
-        "regions": ("us-east-1",),
-        "selected_stacks": (
-            AwsSelectedStackV1(
-                stack_id=STACK_ID,
-                stack_name="synthetic-app",
-                region="us-east-1",
-                resource_logical_ids=("AppBucket",),
-            ),
+        "generic": McpInstallationAuthorityV1(
+            enabled=True,
+            tenant_id="tenant-synthetic",
+            source_instance_id="aws:synthetic",
+            connector_installation_id="aws-installation-synthetic",
+            installation_generation=2,
+            source_type="aws",
+            server_url="https://aws-mcp.us-east-1.api.aws/mcp",
+            credential_reference="secret://aws/synthetic-read-role",
+            allowed_tool_names=AWS_READ_TOOLS,
+            expected_tool_profile_digest=catalog.profile_digest(AWS_READ_TOOLS),
         ),
-        "selected_stack_statuses": (
-            AwsStackStatus.CREATE_COMPLETE,
-            AwsStackStatus.UPDATE_COMPLETE,
-        ),
+        "accounts": (AwsAccountProfileV2(profile_name="prod-readonly", account_id="123456789012"),),
         "required_compartments": frozenset({"platform"}),
     }
     values.update(changes)
-    return AwsMcpAuthorityV1(**values)
+    return AwsMcpAuthorityV2(**values)
 
 
-def test_authority_is_disabled_by_default_and_fences_endpoint_account_region_and_profile() -> None:
-    generic = _authority(enabled=False).generic.model_copy(update={"enabled": False})
-    authority = _authority(enabled=False).model_copy(update={"generic": generic})
-    assert authority.enabled is False
-
-    invalid_endpoint = _authority().generic.model_copy(
-        update={"server_url": "https://community.example/mcp"}
+def test_authority_uses_only_current_managed_tools_and_exact_profiles() -> None:
+    authority = _authority()
+    assert authority.endpoint_region == "us-east-1"
+    assert authority.generic.allowed_tool_names == (
+        "aws___get_tasks",
+        "aws___run_script",
     )
-    with pytest.raises(ValidationError, match="regional AWS endpoint"):
-        AwsMcpAuthorityV1(
-            **(_authority().model_dump(exclude={"generic"}) | {"generic": invalid_endpoint})
+    with pytest.raises(ValidationError, match="current run-script"):
+        _authority(
+            generic=authority.generic.model_copy(update={"allowed_tool_names": ("aws___call_aws",)})
         )
-
-    with pytest.raises(ValidationError, match="pinned selected-tool profile"):
-        AwsMcpAuthorityV1(
-            **(
-                _authority().model_dump()
-                | {
-                    "generic": _authority().generic.model_copy(
-                        update={"expected_tool_profile_digest": None}
-                    )
-                }
+    with pytest.raises(ValidationError, match="managed regional endpoint"):
+        _authority(
+            generic=authority.generic.model_copy(
+                update={"server_url": "https://community.example/mcp"}
+            )
+        )
+    with pytest.raises(ValidationError, match="exactly one account"):
+        _authority(
+            accounts=(
+                AwsAccountProfileV2(profile_name="prod-readonly", account_id="123456789012"),
+                AwsAccountProfileV2(profile_name="prod-readonly", account_id="210987654321"),
             )
         )
 
 
-def test_only_exact_read_operations_and_source_owned_arguments_are_admitted() -> None:
-    authority = _authority()
-    for operation in AwsOperation:
-        stack_id = (
-            None
-            if operation
-            in {
-                AwsOperation.GET_CALLER_IDENTITY,
-                AwsOperation.LIST_STACKS,
-            }
-            else STACK_ID
-        )
-        plan = aws_mcp_call_plan_v1(
-            authority,
-            operation,
-            region="us-east-1",
-            stack_id=stack_id,
-            observed_at=NOW,
-        )
-        assert validate_aws_mcp_call_plan_v1(authority, plan) is operation
+def test_manifest_is_broad_but_excludes_secret_bulk_and_write_operations() -> None:
+    operations = [operation for collector in AWS_COLLECTORS for operation in collector.operations]
+    assert len(AWS_COLLECTORS) == 12
+    assert len(operations) >= 100
+    services = {operation.service_name for operation in operations}
+    assert {
+        "ec2",
+        "iam",
+        "organizations",
+        "s3",
+        "rds",
+        "lambda",
+        "securityhub",
+        "cloudtrail",
+        "cloudwatch",
+        "ce",
+        "glue",
+        "sagemaker",
+    } <= services
+    forbidden = {
+        "GetSecretValue",
+        "GetParameter",
+        "Decrypt",
+        "GetObject",
+        "Scan",
+        "ExecuteStatement",
+        "CreateStack",
+        "PutObject",
+        "DeleteBucket",
+    }
+    assert not {operation.operation_name for operation in operations} & forbidden
+    assert all(
+        operation.operation_name.startswith(("Get", "List", "Describe", "Lookup", "Select"))
+        for operation in operations
+    )
 
-    safe = aws_mcp_call_plan_v1(
+
+def test_source_generated_scripts_and_plans_reject_caller_code_and_authority_escape() -> None:
+    authority = _authority()
+    profile = authority.accounts[0]
+    bootstrap = aws_bootstrap_plan_v2(authority, profile, observed_at=NOW)
+    assert validate_aws_run_script_plan_v2(authority, bootstrap) == (
+        profile,
+        "bootstrap",
+        "us-east-1",
+    )
+    assert "call_boto3" in str(bootstrap.arguments["script"])
+    assert "GetCallerIdentity" in str(bootstrap.arguments["script"])
+    assert "DescribeRegions" in str(bootstrap.arguments["script"])
+
+    network = aws_collector_plan_v2(
         authority,
-        AwsOperation.DESCRIBE_STACKS,
+        profile,
+        aws_collector_v2("regional-network"),
         region="us-east-1",
-        stack_id=STACK_ID,
         observed_at=NOW,
     )
-    for hostile in (
-        "aws s3 get-object --bucket secret --key x /tmp/x",
-        "aws cloudformation delete-stack --stack-name synthetic-app",
-        "aws cloudformation describe-stacks --query Stacks --region us-east-1",
-        "aws sts assume-role --role-arn arn:aws:iam::123456789012:role/Admin",
-        "python -c 'print(1)'",
-    ):
-        changed = safe.model_copy(update={"arguments": {"cli_command": hostile}})
-        with pytest.raises(McpIngestionError):
-            validate_aws_mcp_call_plan_v1(authority, changed)
+    assert validate_aws_run_script_plan_v2(authority, network)[1:] == (
+        "regional-network",
+        "us-east-1",
+    )
+    hostile = network.model_copy(
+        update={
+            "arguments": {
+                "script": "await call_boto3(service_name='s3', operation_name='GetObject')",
+                "aws_profile": "prod-readonly",
+            }
+        }
+    )
+    with pytest.raises(McpIngestionError, match="source-owned"):
+        validate_aws_run_script_plan_v2(authority, hostile)
+    with pytest.raises(McpIngestionError, match="excluded"):
+        aws_collector_plan_v2(
+            _authority(
+                accounts=(
+                    AwsAccountProfileV2(
+                        profile_name="prod-readonly",
+                        account_id="123456789012",
+                        excluded_regions=("us-east-1",),
+                    ),
+                )
+            ),
+            AwsAccountProfileV2(
+                profile_name="prod-readonly",
+                account_id="123456789012",
+                excluded_regions=("us-east-1",),
+            ),
+            aws_collector_v2("regional-network"),
+            region="us-east-1",
+            observed_at=NOW,
+        )
 
 
-def test_call_plan_rejects_region_stack_cursor_and_tool_escapes() -> None:
+def test_task_polling_is_source_owned_and_bounded() -> None:
     authority = _authority()
-    with pytest.raises(McpIngestionError, match="region"):
-        aws_mcp_call_plan_v1(
-            authority,
-            AwsOperation.LIST_STACKS,
-            region="eu-west-1",
-            observed_at=NOW,
-        )
-    with pytest.raises(McpIngestionError, match="authority"):
-        aws_mcp_call_plan_v1(
-            authority,
-            AwsOperation.DESCRIBE_STACKS,
-            region="us-east-1",
-            stack_id=STACK_ID.replace("synthetic-app", "other"),
-            observed_at=NOW,
-        )
-    with pytest.raises(McpIngestionError, match="pagination token"):
-        aws_mcp_call_plan_v1(
-            authority,
-            AwsOperation.LIST_STACKS,
-            region="us-east-1",
-            next_token="token with space",
-            observed_at=NOW,
-        )
-    safe = aws_mcp_call_plan_v1(
-        authority, AwsOperation.LIST_STACKS, region="us-east-1", observed_at=NOW
+    profile = authority.accounts[0]
+    plan = aws_task_poll_plan_v2(
+        authority,
+        profile,
+        task_id="task-123",
+        poll_iteration=1,
+        observed_at=NOW,
     )
-    with pytest.raises(McpIngestionError, match="exact read profile"):
-        validate_aws_mcp_call_plan_v1(
+    assert plan.tool_name == AWS_GET_TASKS_TOOL
+    assert plan.arguments == {
+        "task_ids": ["task-123"],
+        "poll_iteration": 1,
+        "aws_profile": "prod-readonly",
+    }
+    with pytest.raises(McpIngestionError, match="task identity"):
+        aws_task_poll_plan_v2(
             authority,
-            safe.model_copy(update={"tool_name": "aws___run_script"}),
+            profile,
+            task_id="../../escape",
+            poll_iteration=1,
+            observed_at=NOW,
+        )
+    with pytest.raises(McpIngestionError, match="poll iteration"):
+        aws_task_poll_plan_v2(
+            authority,
+            profile,
+            task_id="task-123",
+            poll_iteration=authority.max_task_polls + 1,
+            observed_at=NOW,
         )
 
 
-def test_selected_profile_ignores_unrelated_growth_but_rejects_selected_schema_drift() -> None:
-    base = _catalog()
-    authority = _authority(catalog=base)
-    assert _catalog(unrelated=True).profile_digest((AWS_CALL_TOOL,)) == (
+def test_profile_digest_tolerates_unrelated_growth_and_rejects_selected_drift() -> None:
+    authority = _authority()
+    assert _catalog(unrelated=True).profile_digest(AWS_READ_TOOLS) == (
         authority.generic.expected_tool_profile_digest
     )
-    assert _catalog(changed=True).profile_digest((AWS_CALL_TOOL,)) != (
+    assert _catalog(changed=True).profile_digest(AWS_READ_TOOLS) != (
         authority.generic.expected_tool_profile_digest
     )
 
 
-def test_frozen_fixtures_are_strict_json_objects() -> None:
-    for fixture in FIXTURES.glob("*.json"):
-        value = json.loads(fixture.read_text())
-        assert type(value) is dict
+def test_v2_fixtures_are_strict_json_objects_and_v1_shapes_are_retired() -> None:
+    names = {path.name for path in FIXTURES.glob("*.json")}
+    assert names == {
+        "bootstrap-v2.json",
+        "catalog-v2.json",
+        "collector-v2.json",
+        "task-poll-v2.json",
+    }
+    assert all(type(json.loads((FIXTURES / name).read_text())) is dict for name in names)
