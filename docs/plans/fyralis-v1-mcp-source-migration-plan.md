@@ -175,6 +175,13 @@ contract instead of inventing one.
 
 ### MCP-3 — Official-server migration wave
 
+Provider-free Grafana status (2026-11-04): a disabled selected-resource snapshot core now binds
+`user_info`, exact dashboard and alert-rule reads, and bounded annotation reads to V3 custody and the
+existing Grafana normalizers. It deliberately excludes folder search and all telemetry-query/write
+tools; native webhooks, complete inventories, lifecycle and saved-query authority remain unchanged.
+Live schema/parity and deployment are still open in
+`fyralis-v1-grafana-mcp-ingestion-plan.md`.
+
 In order: Fireflies, GitHub, Jira, Slack, Notion, Grafana, then Google Workspace after preview and
 coverage review. For each source:
 

@@ -38,6 +38,13 @@ dated journey entries are append-only and preserve what happened, including mist
   before parsing and deterministically reuses the existing meeting-dossier normalizer. Coverage is
   explicitly principal-accessible, the native GraphQL/webhook path remains authoritative and no
   provider, deployment, Evidence or Think path is activated.
+- Grafana MCP now has a provider-free selected-resource snapshot core on V3 custody. It verifies the
+  principal and exact organization before source reads, pins four metadata-only tools, reads only
+  preselected dashboards, alert rules and annotation scopes, splits saturated annotation windows
+  and reuses the existing configuration/annotation normalizers. Folder search, datasource queries,
+  writes and model-selected execution are excluded. Native signed webhooks, complete inventory,
+  lifecycle, context-map and saved-query telemetry authority remain unchanged; live schema/parity
+  and deployment are still open.
 - GitHub governed work capture now writes timestamped V3 custody. A crash after preparing a page
   reuses its first acquisition timestamp and next-eligibility intent, while a crash after custody
   replays verified object bytes without refetching. The current normalizer derives `normalized_at`
@@ -26932,3 +26939,17 @@ has two pre-existing line-wrap differences; no Fireflies file is unformatted. No
 credential, model or Think operation occurred. `learnings.md` is unchanged because this boundary
 applies the already-recorded exact-custody, selected-profile and native-semantic-reuse lessons
 rather than adding a new reusable lesson.
+
+## 2026-11-04 — Grafana MCP selected-resource core completed provider-free
+
+The Grafana MCP boundary is additive and deliberately narrower than the native connector. Exact
+`user_info`, selected dashboard, selected alert-rule and bounded annotation calls enter raw custody
+V3 before parsing. Principal/organization and selected-resource identity fail closed; annotation
+saturation is split; derived source pages reuse the existing Grafana normalizers. The four-tool
+profile contains no write or datasource-query operation, and folder search is rejected as a
+completeness authority.
+
+No native path, schema or migration changed. Signed alerts, complete configuration inventory,
+lifecycle reconciliation, the operational context map and bounded saved-query telemetry remain
+authoritative. Live catalog/result shapes, deployment, credentials, permission narrowing,
+restart/load and capability parity remain TODO-20261104-127; no provider or model call occurred.

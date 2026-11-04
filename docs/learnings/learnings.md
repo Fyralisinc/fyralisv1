@@ -18,6 +18,19 @@ Telegram discards unselected-dialog updates before either native custody or sema
 Evidence: `TelegramTDLibNativeResponseV1`, the `telegram-selected-native-page-v2` replay path and
 the TDLib adapter normalization/lifecycle regressions.
 
+## LRN-20261104-215 — Read-only search is not a complete source inventory
+
+A provider-maintained MCP tool can be safe to call yet still be the wrong authority for lifecycle.
+Grafana's folder search does not expose the exact bounded pagination contract already required by
+the native connector, while read-only mode still permits some datasource queries.
+
+Future guardrail: qualify MCP capabilities one operation at a time. Use direct selected-resource
+reads where identity is already trusted; keep native inventory/lifecycle when search cannot prove
+completeness; and distinguish write-disabled from query-disabled operation. Familiar transport must
+not silently broaden execution authority or turn absence from search into deletion evidence.
+
+Evidence: the Grafana four-tool MCP authority and provider-free rejection/saturation tests.
+
 ## LRN-20260809-001 — Executable contracts expose semantic ambiguity early
 
 Defining strict public values before persistence forced ambiguous concepts to become explicit:
