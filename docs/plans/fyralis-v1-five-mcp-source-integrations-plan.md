@@ -7,6 +7,13 @@
 - **Purpose:** Add the smallest honest source-local MCP boundaries for AWS, Figma, Miro, Discord
   and Signal while preserving V3 custody, source authority and the one canonical Evidence path.
 
+> **2026-11-04 native replacement:** The Discord and Signal implementation sections below are
+> preserved as the dated rationale for the original negative/shim boundary, but they are no longer
+> current. Native Discord REST/Gateway and an explicitly unofficial local Signal linked-device
+> receive core supersede them under
+> [`fyralis-v1-native-discord-signal-ingestion-plan.md`](fyralis-v1-native-discord-signal-ingestion-plan.md).
+> AWS, Figma and Miro remain governed by this plan.
+
 ## 1. Current evidence and governing decisions
 
 The repository already has a disabled shared MCP transport under `fyralis.connectors.mcp`. It

@@ -26,6 +26,7 @@ fyralis.v1.raw.notion
 fyralis.v1.normalized.notion
 fyralis.v1.control.notion
 fyralis.v1.dlq.notion
+fyralis.v1.raw.signal
 fyralis.v1.raw.slack
 fyralis.v1.normalized.slack
 fyralis.v1.control.slack

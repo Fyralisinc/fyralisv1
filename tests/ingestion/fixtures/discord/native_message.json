@@ -1,0 +1,17 @@
+{
+  "id": "700000000000000007",
+  "channel_id": "300000000000000003",
+  "guild_id": "200000000000000002",
+  "author": {"id": "800000000000000008", "username": "Maya"},
+  "content": "Native Discord custody before meaning",
+  "timestamp": "2026-11-04T03:00:00Z",
+  "edited_timestamp": "2026-11-04T03:01:00Z",
+  "attachments": [{
+    "id": "900000000000000009",
+    "filename": "plan.pdf",
+    "size": 42,
+    "content_type": "application/pdf",
+    "url": "https://cdn.discordapp.com/attachments/redacted"
+  }],
+  "reactions": [{"count": 2, "emoji": {"name": "✅"}}]
+}

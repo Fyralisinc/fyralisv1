@@ -3,21 +3,22 @@ from __future__ import annotations
 from fyralis.evidence import EvidenceCandidate, EvidenceKind
 from fyralis.foundation import AccessLabel
 
-from .types import DiscordMcpAuthorityV1, DiscordMessageRecordV1, DiscordNormalizedRecordV1
+from .types import DiscordMessageRecordV1, DiscordNativeAuthorityV1, DiscordNormalizedRecordV1
 
 
 def discord_evidence_candidate_v1(
-    authority: DiscordMcpAuthorityV1,
+    authority: DiscordNativeAuthorityV1,
     record: DiscordNormalizedRecordV1,
     access: AccessLabel,
 ) -> EvidenceCandidate:
     if not authority.enabled:
-        raise ValueError("disabled Discord authority cannot produce Evidence")
+        raise ValueError("disabled Discord native authority cannot produce Evidence")
     if not isinstance(record, DiscordMessageRecordV1):
         raise ValueError("Discord thread membership is access metadata, not Evidence")
     if record.application_id != authority.application_id or record.guild_id != authority.guild_id:
         raise ValueError("Discord record escaped application or guild Evidence authority")
-    authority.channel(record.channel_id)
+    if record.channel_id in authority.excluded_channel_ids:
+        raise ValueError("Discord record belongs to an excluded channel")
     required = frozenset({f"discord:guild:{record.guild_id}:channel:{record.channel_id}"})
     if access.tenant_id != authority.tenant_id or access.required_compartments != required:
         raise ValueError("Discord Evidence access must exactly name the selected channel")

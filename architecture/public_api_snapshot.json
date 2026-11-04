@@ -43875,9 +43875,9 @@
             "type": "string"
           },
           "match_confidence": {
-            "default": 0,
-            "maximum": 1,
-            "minimum": 0,
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Match Confidence",
             "type": "number"
           },
@@ -44333,9 +44333,9 @@
             "type": "integer"
           },
           "minimum_full_system_pass_rate": {
-            "default": 1,
-            "maximum": 1,
-            "minimum": 0,
+            "default": 1.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Minimum Full System Pass Rate",
             "type": "number"
           },
@@ -44371,15 +44371,15 @@
         "properties": {
           "adjudication_threshold": {
             "default": 0.6,
-            "exclusiveMaximum": 1,
-            "minimum": 0,
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
             "title": "Adjudication Threshold",
             "type": "number"
           },
           "automatic_match_threshold": {
-            "default": 1,
-            "exclusiveMinimum": 0,
-            "maximum": 1,
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
             "title": "Automatic Match Threshold",
             "type": "number"
           },
@@ -44677,9 +44677,9 @@
             "type": "string"
           },
           "match_confidence": {
-            "default": 0,
-            "maximum": 1,
-            "minimum": 0,
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Match Confidence",
             "type": "number"
           },
@@ -44820,8 +44820,8 @@
         "type": "array"
       },
       "pass_rate": {
-        "maximum": 1,
-        "minimum": 0,
+        "maximum": 1.0,
+        "minimum": 0.0,
         "title": "Pass Rate",
         "type": "number"
       },
@@ -44906,9 +44906,9 @@
         "type": "integer"
       },
       "minimum_full_system_pass_rate": {
-        "default": 1,
-        "maximum": 1,
-        "minimum": 0,
+        "default": 1.0,
+        "maximum": 1.0,
+        "minimum": 0.0,
         "title": "Minimum Full System Pass Rate",
         "type": "number"
       },
@@ -44969,9 +44969,9 @@
             "type": "string"
           },
           "match_confidence": {
-            "default": 0,
-            "maximum": 1,
-            "minimum": 0,
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Match Confidence",
             "type": "number"
           },
@@ -45063,15 +45063,15 @@
     "properties": {
       "adjudication_threshold": {
         "default": 0.6,
-        "exclusiveMaximum": 1,
-        "minimum": 0,
+        "exclusiveMaximum": 1.0,
+        "minimum": 0.0,
         "title": "Adjudication Threshold",
         "type": "number"
       },
       "automatic_match_threshold": {
-        "default": 1,
-        "exclusiveMinimum": 0,
-        "maximum": 1,
+        "default": 1.0,
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
         "title": "Automatic Match Threshold",
         "type": "number"
       },
@@ -45101,9 +45101,9 @@
         "type": "string"
       },
       "match_confidence": {
-        "default": 0,
-        "maximum": 1,
-        "minimum": 0,
+        "default": 0.0,
+        "maximum": 1.0,
+        "minimum": 0.0,
         "title": "Match Confidence",
         "type": "number"
       },
@@ -58117,8 +58117,8 @@
             "type": "integer"
           },
           "similarity": {
-            "maximum": 1,
-            "minimum": -1,
+            "maximum": 1.0,
+            "minimum": -1.0,
             "title": "Similarity",
             "type": "number"
           }
@@ -61039,8 +61039,8 @@
         "type": "integer"
       },
       "similarity": {
-        "maximum": 1,
-        "minimum": -1,
+        "maximum": 1.0,
+        "minimum": -1.0,
         "title": "Similarity",
         "type": "number"
       }
