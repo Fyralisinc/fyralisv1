@@ -101,6 +101,7 @@ def test_local_topic_manifest_is_complete_unique_and_source_isolated() -> None:
     expected.add("fyralis.v1.raw.gmail")
     expected.add("fyralis.v1.raw.google_calendar")
     expected.add("fyralis.v1.raw.miro")
+    expected.add("fyralis.v1.raw.signal")
     expected.add("fyralis.v1.raw.telegram")
     assert len(topics) == len(set(topics)) == len(expected)
     assert set(topics) == expected

@@ -33,10 +33,13 @@ dated journey entries are append-only and preserve what happened, including mist
   its pinned schema permits, uses current Canvas SVG/search plus qualified read categories and
   assigns every discovered board an observed/excluded/inaccessible disposition. Both candidate
   bridges require the current coverage receipt, and both sources have per-call plus aggregate run
-  bounds. Discord has only a disabled loopback-shim contract; Signal has an executable unavailable
-  boundary. The four positive boundaries own raw-only Kafka topics, but none is registered in a
-  normalizer, coordinator, application command or deployed role. No credential, provider, model or
-  Think call occurred, and no existing native source path was changed or retired.
+  bounds. Discord now has a provider-free native bot REST/Gateway core with exact application,
+  guild, intent and channel authority, broad current-accessible backfill, lifecycle capture and
+  raw V3 custody. Signal now has an explicitly unofficial local `signal-cli` 0.14.x linked-device
+  receive core with owner consent, strict privacy bounds and permanently incomplete history and
+  inventory receipts. Their former shim/unavailable paths are deleted. Both own raw-only Kafka
+  topics, but neither is registered in a normalizer, coordinator, application command or deployed
+  role. No credential, provider, model or Think call occurred.
 - Jira MCP now has a live-capable, loopback-only tenant onboarding and observation slice on
   `feature/mcp-jira-ingestion`. The shared OAuth discovery supports Atlassian's path-qualified
   protected resource and issuer, DCR and PKCE; exact `tools=all` mode is permitted without opening
@@ -27424,3 +27427,44 @@ The combined Telegram regression, merged Jira onboarding, architecture, public-c
 selection passes with only eleven existing provider/native-environment skips. Changed-source Ruff
 lint and format, strict mypy, the standalone contract checker and `git diff --check` also pass. No
 provider, credential, company-data, database, model or Think operation occurred.
+
+## 2026-11-04 — Discord and Signal native provider-free acquisition cores replaced placeholders
+
+Discord's disabled loopback MCP shim has been replaced by one native bot boundary: bounded REST
+snapshot acquisition for the current accessible guild surface plus resumable Gateway lifecycle
+capture. Authority now binds the exact application, bot, guild, granted intents, exclusions, secret
+reference and hard limits. Exact REST bodies and Gateway frames enter V3 custody before strict
+parsing. Access denial, rate limiting, partial message updates, session resume and event-to-intent
+fencing remain explicit. Only complete messages cross the existing in-memory Evidence bridge.
+
+Signal's executable-unavailable placeholder has been replaced by one explicitly unofficial local
+`signal-cli` 0.14.x linked-device boundary. It binds an owner-approved account ACI, exact executable
+digest/schema line, secret state reference and Unix socket. Receive notifications enter V3 custody
+before parsing messages, edits, deletes, reactions, quotes, receipts, typing and group revisions.
+Attachment locators are hashed, automatic downloads/read receipts are disabled, and coverage stays
+permanently honest about pre-link history, inventory, deletion, offline and restart gaps.
+
+Lifecycle accounting:
+
+- Added: native Discord authority, REST/Gateway acquisition, lifecycle parsing, custody fixtures and
+  tests; native Signal authority, custody, parsing, privacy/coverage fixtures and tests; Signal's
+  raw-only Kafka topic; and the native-source plan.
+- Modified: Discord's public package and message Evidence bridge, shared raw-topic expectations,
+  local topic declarations, cross-source trust tests and current implementation records.
+- Superseded, retired or deleted: the Discord MCP shim contracts/fixtures/tests, Signal's unavailable
+  contract/test and the old five-MCP-source integration test. No compatibility path or feature flag
+  remains; the native source packages are the only current Discord and Signal architectures.
+- Preserved: V3 custody, historical migrations and records, Discord's existing per-channel Evidence
+  access semantics, all unrelated connector paths and AWS/Figma/Miro MCP trust decisions.
+- No change: schemas, migrations, database persistence, deployed workers, secret material, provider
+  credentials, canonical Signal Evidence, retrieval, models or Think.
+- Remaining: TODO-20261104-140 owns Discord live/runtime/deployment qualification;
+  TODO-20261104-141 owns Signal linking/runtime/deployment qualification. Neither source is promoted
+  to a normalizer, coordinator or deployed role by this change.
+
+Provider-free validation passes the affected native/shared suite with three expected broker
+integration skips, and the complete `tests/connectors` suite reaches 100% with only documented
+environment/provider skips. After rebasing onto the current integration target, strict mypy passes
+across all 453 source files; affected Ruff lint and format, the refreshed generated contract
+snapshot, architecture check and `git diff --check` pass. No live Discord/Signal credential,
+provider, model or Think operation occurred.

@@ -14435,3 +14435,33 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   closed behind the existing legal/continued-consent gate.
 - Evidence: provider-free lifecycle, HTTP and CLI tests plus the pre-existing TDLib owner, contract,
   process and runtime regression suites.
+
+## DEC-20261104-560 — Use native Discord and a local unofficial Signal linked-device boundary
+
+- Status: accepted for the provider-free source boundary on 2026-11-04. Live credentials/account
+  linking, deployment, canonical promotion and production qualification remain unapproved.
+- Supersedes: only DEC-20261104-556's Discord loopback-shim and Signal executable-unavailable
+  implementation choices. Its provider-MCP trust decisions for AWS, Figma and Miro remain current.
+- Context: Discord's official bot REST and Gateway provide materially broader and more direct
+  acquisition semantics than a Fyralis MCP wrapper. Signal still has no conventional official bot
+  or history API, but the owner authorized a concrete native local boundary: an explicitly
+  unofficial `signal-cli` linked device with honest live/sync-only coverage.
+- Decision: replace the Discord MCP shim completely with guild-scoped native REST backfill plus a
+  resumable Gateway lifecycle boundary. Bind application, bot, guild, granted intents, exclusions,
+  exact secret reference and hard bounds; custody exact REST bodies and Gateway frames before
+  parsing; and keep permission, rate, history, deletion and media limitations explicit. Replace the
+  Signal negative placeholder completely with one owner-approved account authority over an exact
+  qualified `signal-cli` 0.14.x binary and local Unix socket. Admit only bounded receive
+  notifications, keep bridge support explicitly unofficial, hash local attachment locators, disable
+  attachment downloads and automatic read receipts, and never claim arbitrary pre-link history.
+- Consequences: both sources now have executable provider-free raw acquisition cores without an
+  accidental MCP/native dual architecture. Discord may create message Evidence in memory under its
+  existing per-channel access rule; Signal stops at typed observations and coverage. Neither source
+  has deployed composition, durable installation/cursor persistence or canonical promotion.
+- Lifecycle: the Discord shim and Signal unavailable source/test paths are deleted. Raw V3 custody,
+  historical records, migrations, existing Evidence semantics and unrelated connectors are
+  preserved. TODO-20261104-140 and TODO-20261104-141 own live qualification and any later runtime or
+  canonical promotion.
+- Evidence: `docs/plans/fyralis-v1-native-discord-signal-ingestion-plan.md`, strict source fixtures,
+  focused source tests, shared raw-topic/trust tests, consumer search and the closeout validation
+  recorded in `journey.md`.

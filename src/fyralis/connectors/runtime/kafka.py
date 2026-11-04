@@ -31,6 +31,7 @@ _SOURCES = (
     "jira",
     "miro",
     "notion",
+    "signal",
     "slack",
     "telegram",
 )
@@ -48,6 +49,7 @@ _SOURCE_STAGES = {
     "jira": frozenset(_STAGES),
     "miro": frozenset({"raw"}),
     "notion": frozenset(_STAGES),
+    "signal": frozenset({"raw"}),
     "slack": frozenset(_STAGES),
     "telegram": frozenset({"raw"}),
 }

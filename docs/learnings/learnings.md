@@ -8262,3 +8262,34 @@ history/session semantics without reducing operator work.
 Future guardrail: keep the provider protocol that proves the required source semantics, then expose
 it through the same application lifecycle states as other connectors. Share product behavior only
 where it is actually common; do not make transport uniformity a product requirement.
+
+## LRN-20261104-INGESTION-222 — Snapshot and event horizons must be composed without inventing completeness
+
+Discord REST can exhaust the current messages and objects visible to a bot, while Gateway can
+resume only within the provider's retained session/event horizon. Either surface can be locally
+exhaustive and still omit older deletions, permission history or inaccessible resources. A partial
+Gateway message update also does not carry the full message required for a canonical revision.
+
+Future guardrail: custody exact snapshot bodies and event frames independently, name each horizon
+in coverage, and promote only complete typed records. Treat partial updates as lifecycle triggers
+until separately hydrated; never infer deletion from REST absence or lifetime completeness from a
+resumable Gateway cursor. Fence every event family to the exact granted intent before parsing.
+
+Evidence: native Discord snapshot coverage, permission/rate outcomes, partial-update lifecycle,
+Gateway intent/session tests and the retained provider-free limitations.
+
+## LRN-20261104-INGESTION-223 — A linked device is a privacy-bearing live observer, not a history API
+
+Signal linked devices receive account traffic after linking and may observe sync events, but
+official support material does not make an unofficial bridge a complete export or bot interface.
+Offline queues, disappearing messages, unlinking and bridge daemon memory can all bound what is
+recoverable. Even a read-oriented linked device may participate in protocol delivery receipts.
+
+Future guardrail: require explicit account-owner consent, exact local binary/schema identity,
+local-only transport, raw custody before parsing and exact received/replayed event accounting.
+Disable attachment downloads and automatic read receipts, state unavoidable protocol side effects,
+and keep pre-link history, deletion, contact/group inventory and durable restart claims false until
+separately proven. Never describe `signal-cli` as official Signal support.
+
+Evidence: native Signal authority/privacy contracts, strict receive fixtures and incomplete coverage
+receipt, plus the official linked-device/offline/ephemerality material cited in the native plan.
