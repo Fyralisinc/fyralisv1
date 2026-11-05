@@ -146,6 +146,7 @@ class GrafanaMcpIngestionV1:
                         self._authority.source, page, poll_revision=poll_revision
                     )
                 )
+        annotations = list(_deduplicate_annotations(tuple(annotations)))
 
         profile_digest = catalog.profile_digest(self._authority.mcp.allowed_tool_names)
         manifest = GrafanaMcpCycleManifestV1(
@@ -391,9 +392,13 @@ def _dashboard_page(
         raise GrafanaMcpShapeError("Grafana MCP dashboard has invalid fields")
     dashboard = value["dashboard"]
     meta = value.get("meta", {})
-    if type(dashboard) is not dict or type(meta) is not dict:
+    is_v2 = value["isV2"]
+    if type(dashboard) is not dict or type(meta) is not dict or type(is_v2) is not bool:
         raise GrafanaMcpShapeError("Grafana MCP dashboard has invalid values")
-    if dashboard.get("uid") != selected_uid:
+    embedded_uid = dashboard.get("uid")
+    if embedded_uid is not None and embedded_uid != selected_uid:
+        raise GrafanaMcpShapeError("Grafana MCP selected dashboard identity changed")
+    if not is_v2 and embedded_uid != selected_uid:
         raise GrafanaMcpShapeError("Grafana MCP selected dashboard identity changed")
     folder_uid = meta.get("folderUid")
     if folder_uid is not None and type(folder_uid) is not str:
@@ -505,6 +510,21 @@ def _annotation_page(
         window_to_milliseconds=to_milliseconds,
         saturated=len(payload) == authority.source.limits.annotation_page_size,
     )
+
+
+def _deduplicate_annotations(
+    annotations: tuple[GrafanaAnnotationRevisionV1, ...],
+) -> tuple[GrafanaAnnotationRevisionV1, ...]:
+    by_identity: dict[str, GrafanaAnnotationRevisionV1] = {}
+    ordered: list[GrafanaAnnotationRevisionV1] = []
+    for annotation in annotations:
+        previous = by_identity.get(annotation.annotation_id)
+        if previous is None:
+            by_identity[annotation.annotation_id] = annotation
+            ordered.append(annotation)
+        elif previous.content_digest != annotation.content_digest:
+            raise McpIngestionError("Grafana MCP annotation identity conflict")
+    return tuple(ordered)
 
 
 __all__ = ["GrafanaMcpIngestionV1", "GrafanaMcpShapeError"]
