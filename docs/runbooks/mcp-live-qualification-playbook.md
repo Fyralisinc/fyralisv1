@@ -1,7 +1,7 @@
 # MCP and native source live-qualification playbook
 
 - **Pinned integration branch:** `codex/company-harness-mcp-integration`
-- **Pinned starting commit:** `9f68a52057346ccee49e4395ed35fc471428fbd1`
+- **Pinned executable commit:** `be3f80caacf94c19390ec46a7498e16ed0c3c132`
 - **Audience:** the two engineers running real-credential source qualification
 - **Purpose:** collect comparable facts before any MCP capability replaces a native capability
 - **Not authorized by this document:** production activation, production credentials in Git,
@@ -49,8 +49,8 @@ Both testers must begin from the same bytes:
 git fetch origin
 git switch codex/company-harness-mcp-integration
 git pull --ff-only
-git merge-base --is-ancestor 9f68a52057346ccee49e4395ed35fc471428fbd1 HEAD
-git diff --quiet 9f68a52057346ccee49e4395ed35fc471428fbd1 HEAD -- \
+git merge-base --is-ancestor be3f80caacf94c19390ec46a7498e16ed0c3c132 HEAD
+git diff --quiet be3f80caacf94c19390ec46a7498e16ed0c3c132 HEAD -- \
   src scripts migrations deploy architecture pyproject.toml uv.lock
 test -z "$(git status --porcelain)"
 uv sync --frozen
@@ -60,6 +60,10 @@ The branch may contain this documentation-only qualification packet after the pi
 commit; the second check proves that its executable source is unchanged. If a qualification fix is
 required, branch from the current shared branch head and record the new commit in the report. Do not
 silently continue on different source bytes.
+
+The pinned executable commit includes the qualified Grafana Cloud v13 identity compatibility fix.
+Documentation-only qualification commits may follow it, but each report must record the executable
+commit and prove that the executable paths listed above are unchanged.
 
 Create a protected artifact root outside the repository:
 
