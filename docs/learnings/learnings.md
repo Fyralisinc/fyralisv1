@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261105-MCP-OWNERSHIP-MUST-MATCH-PROOF-GRANULARITY — Route exact operations, not labels
+
+A live MCP comparison may prove only a narrow operation inside a broad acquisition capability.
+Fireflies proved bounded identity preview but not resource discovery suitable for ingestion;
+Grafana proved configured-resource reads but not complete discovery or lifecycle. Record both the
+coarse manifest and the source-specific operation matrix, and let the narrowest proven boundary
+control execution. One operation has one active owner, owner failure never silently invokes the
+other path, and the proof reference/digest/tool profile travel together. This avoids both false
+source-wide cutovers and indefinite duplicate native/MCP acquisition.
+
 ## LRN-20261105-MCP-MOCKS-ARE-NOT-PROVIDER-CONTRACTS — Pin the real catalog before qualification
 
 A provider-free MCP fixture proves Fyralis custody and parsing only against that fixture. It does

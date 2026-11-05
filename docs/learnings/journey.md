@@ -1,6 +1,6 @@
 # Implementation journey
 
-## Current Fireflies position — 2026-11-05 — Native retained after live MCP comparison
+## Current Fireflies position — 2026-11-05 — MCP onboarding boundary activated locally
 
 The owner-attested Fireflies principal and approved half-open UTC window completed bounded native
 qualification. Native discovery found four meetings; three normalized into 116 sentences, three
@@ -10,16 +10,20 @@ the native receipt exactly.
 
 The official MCP server verified the same principal and returned the same four meeting identities,
 but its transcript tool explicitly returned `Partial results` in plaintext. Fyralis does not parse
-that partial text into a dossier or treat it as complete content. The four exact MCP exchanges and
-terminal failure receipt replay without credentials. Native GraphQL and webhook paths therefore
-remain the acquisition, content and lifecycle owners; MCP receives no cutover. Live qualification
-also corrected four provider-contract assumptions: the official MCP principal and inventory shapes,
-independent numeric/discrete meeting clocks, nullable `fred_joined`, and list-valued keywords.
-The complete non-database Fireflies regression set, contract snapshot, architecture, Ruff and strict
-affected typing pass. The broader source run remains explicitly non-green because ten PostgreSQL-
-backed tests cannot start without the required test admin DSN/socket.
+that partial text into a dossier or treat it as complete content. Native GraphQL and webhook paths
+therefore remain the sole acquisition-continuity, content and lifecycle owners. MCP is now the local
+owner only for connection verification and a bounded, content-free onboarding inventory preview.
+That preview is structurally ineligible for Evidence and cannot call the canonical writer; partial
+inventory remains visibly incomplete. The ownership manifest binds the exact live proof reference,
+proof digest and selected tool profile, and the generic MCP scheduler still cannot admit Fireflies.
 
-## Current Grafana MCP position — 2026-11-05 — Selected-read live parity qualified
+The focused Fireflies ownership, preview, ingestion and live-runner tests pass, as do changed-file
+architecture, Ruff and affected strict typing. The broader source run remains explicitly non-green
+because PostgreSQL-backed tests cannot start without the required test admin DSN/socket. No native
+Fireflies implementation was deleted, no partial MCP content was promoted and no production source
+activation changed.
+
+## Current Grafana MCP position — 2026-11-05 — Qualified selected reads have one local owner
 
 The official pinned Grafana MCP v2.2.0 server completed same-scope live capture against the existing
 native qualification. Grafana service-account `user_info` legitimately returned the current
@@ -30,10 +34,17 @@ fails before any selected resource read.
 
 MCP captured three dashboards, three alert rules and eight annotations in 37 exact exchanges;
 provider-off replay reproduced its receipt. Native and MCP selected resource identities and safe
-projected fields match, while raw provider-detail parity is not proven. MCP therefore qualifies as
-the connection/read transport for selected metadata, but native retains complete discovery,
-incremental/lifecycle reconciliation, deletion/revocation, webhook and saved-query authority. No
-canonical writer, schema, migration, runtime ownership or production activation changed.
+projected fields match, while raw provider-detail parity is not proven. A fail-closed local routing
+boundary now gives MCP exclusive ownership of connection verification, exact reads of configured
+dashboard and alert-rule IDs, and bounded reads of configured annotation scopes. Native remains the
+exclusive owner of complete discovery, incremental scans, signed webhook wake-up, reconciliation,
+deletion/revocation/access handling and saved-query telemetry. The shared pipeline remains the only
+normalized writer, and an MCP error cannot silently retry native and duplicate acquisition.
+
+The focused Grafana ownership, ingestion and live-runner tests pass, as do changed-file architecture,
+Ruff and affected strict typing. PostgreSQL lifecycle cases remain explicitly non-green in this
+environment because no test admin DSN/socket exists. No native implementation, schema, migration,
+provider content, canonical Evidence or production activation changed.
 
 ## Current Google native qualification position — 2026-11-05 — Selected scopes pass
 

@@ -16329,6 +16329,33 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   partial-results disposition. Both replay without credentials. Focused tests, contract snapshots,
   Ruff and strict affected typing pass.
 
+## DEC-20261105-566 — Activate MCP only at the exact Fireflies and Grafana surfaces proved live
+
+- Status: accepted under the requesting project/change owner's explicit capability-placement
+  direction on 2026-11-05. This is a local engineering ownership decision, not production approval.
+- Context: live comparison proved useful MCP subsets without proving either source's complete
+  ingestion lifecycle. Fireflies proved principal verification and bounded meeting identities but
+  returned partial transcript content. Grafana proved trusted organization binding and exact reads
+  of configured dashboards, alert rules and bounded annotations, but not complete inventory,
+  incremental lifecycle, deletion/revocation, webhooks or telemetry queries. A source-wide MCP
+  cutover would overstate that evidence; leaving every passing operation native would ignore it.
+- Decision: make MCP the sole local owner for Fireflies connection verification and content-free
+  onboarding inventory preview. Keep all Fireflies scheduled discovery, backfill, hydration,
+  transcript/summary content, revisions, access/deletion and projection input native. Make MCP the
+  sole local owner for Grafana connection verification, exact configured dashboard/alert reads and
+  bounded configured-annotation reads. Keep Grafana complete discovery, incremental scan, signed
+  webhook wake-up, reconciliation, deletion/revocation/access and saved telemetry native. The
+  shared pipeline remains the only normalized writer. Owner failure is surfaced; there is no
+  automatic cross-owner fallback or duplicate acquisition.
+- Consequences: each qualified operation has one executable owner while broader native capability
+  remains intact. Fireflies preview output is explicitly incomplete-capable, content-free and
+  Evidence-ineligible. Grafana routing revalidates organization, source selection and annotation
+  bounds before invoking MCP. Native code is preserved until a later same-scope live parity and
+  explicit retirement approval; production deployment, model egress and Think remain unchanged.
+- Evidence: the live qualification records captured by DEC-20261105-565 and TODO-20261104-127,
+  source-local ownership/preview tests, provider-free ingestion/live-runner regressions,
+  changed-file architecture, Ruff and affected strict typing.
+
 ## DEC-20261104-548 — Keep Grafana MCP metadata-only and preserve native operational authority
 
 - Status: accepted for the provider-free source boundary under the requesting project/change
