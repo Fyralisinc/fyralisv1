@@ -727,5 +727,8 @@ accidental architectures.
 Live result: the pinned loopback server matched the native selected scope and all 38 bounded message
 coordinates across six chats after explicit TDLib-to-MTProto message-ID normalization. Connection,
 selected-chat discovery, bounded history and incremental hydration are hybrid candidates only.
-Raw custody and edit/delete lifecycle stay native, wake-up is inconclusive, and TDLib remains the
-sole active acquisition owner. No runtime cutover follows from this qualification.
+An additional disposable-message lifecycle canary proves that creation emits an MCP event, an edit
+emits no event but becomes visible with revised text and an edit timestamp on reread, and a deletion
+emits no event or tombstone while the message merely disappears from reread. Raw custody and
+edit/delete lifecycle therefore stay native, wake-up is useful only for new messages, and TDLib
+remains the sole active acquisition owner. No runtime cutover follows from this qualification.

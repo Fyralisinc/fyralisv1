@@ -17,14 +17,18 @@
   fresh same-scope TDLib proof. An MCP failure never falls through into a second writer.
 - Consequences: the live result proves equal selected scope and 38/38 bounded message coordinates,
   after explicit TDLib server-message-ID normalization. It qualifies connection verification,
-  selected-chat discovery, bounded history and incremental hydration only as hybrid candidates.
-  Historical coordinates cannot transfer raw custody or edit/delete lifecycle ownership, and the
-  process-local wake-up log remains inconclusive. DEC-20261104-559 and TDLib remain the active
-  production architecture until a separate capability-cutover decision exists.
+  selected-chat discovery, bounded history and incremental hydration only as hybrid candidates. A
+  later disposable-message canary proves new-message wake-up, edit visibility only through reread,
+  and no edit/delete event or deletion tombstone. Historical coordinates and current-state polling
+  cannot transfer raw custody or authoritative edit/delete lifecycle ownership. DEC-20261104-559
+  and TDLib remain the active production architecture until a separate capability-cutover decision
+  exists.
 - Evidence: focused contracts and runner tests prove source/profile fencing, standard MCP
   negotiation, write-surface rejection, single-run custody, selected-scope comparison,
   gap-as-rehydration and provider-off replay. The protected live bundle seals 21 exchanges and 38
-  matching message coordinates across six selected chats without Telegram writes.
+  matching message coordinates across six selected chats. A separate protected lifecycle receipt
+  with SHA-256 `dd9adc47e67ca1aaed5e8d4fb3db50cec0da4d7c02b8ed76f4f585bd4e3fb4bd`
+  records one synthetic create/edit/delete canary; no existing message was mutated.
 
 ## DEC-20261105-MCP-LIVE-QUALIFICATION — Correct provider contracts before live ownership evidence
 

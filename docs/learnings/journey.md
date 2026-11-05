@@ -18,10 +18,14 @@ Provider-off replay reproduces the 21 sealed exchanges without starting the serv
 
 The live verdict is capability-specific: connection verification, selected-chat discovery, bounded
 history and incremental hydration are `HYBRID_MCP_NATIVE`; edits, deletes and raw custody remain
-`NATIVE_REMAINS_OWNER`; wake-up remains `INCONCLUSIVE`. TDLib therefore remains the only active
-owner and writer. The MCP server is neither deployed nor wired into acquisition. No canonical
-Evidence, model, Think, migration or production activation changed. Failed and superseded local
-qualification bundles remain preserved outside Git; new capture roots are single-run and immutable.
+`NATIVE_REMAINS_OWNER`. A fresh disposable-message lifecycle canary removes the earlier wake-up
+ambiguity: creation emits an event, an edit emits no event but returns revised content plus an edit
+timestamp on reread, and deletion emits neither an event nor a tombstone while the record simply
+disappears. Wake-up is therefore qualified for new messages only, not lifecycle convergence. TDLib
+remains the only active owner and writer. The MCP server is neither deployed nor wired into
+acquisition. No canonical Evidence, model, Think, migration or production activation changed.
+Failed and superseded local qualification bundles remain preserved outside Git; new capture roots
+are single-run and immutable.
 
 ## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
 
@@ -40983,3 +40987,17 @@ deployment or acquisition switch. Native GraphQL/webhook acquisition remains aut
 The complete non-database source regression set passes after updating the immutable fixture digest.
 Preserve the broader run as non-green: ten database-backed cases fail at setup because this
 environment has no PostgreSQL test admin DSN/socket.
+
+## 2026-11-05 — Falsify Telegram MCP edit/delete lifecycle ownership
+
+Create one new synthetic message through the existing seeder bot in the selected disposable People
+Ops group while the reviewed MCP server remains read-only. Capture its MCP event and reread, edit
+only that canary, then delete it. Creation emits one event. Editing emits no event, but a bounded
+reread returns the exact revised text and edit timestamp. Deletion emits no event or tombstone; a
+reread only shows that the message is absent. The canary is deleted, the server is stopped, and the
+protected content-bearing receipt remains outside Git.
+
+This closes the earlier empirical gap without changing runtime ownership: MCP polling can reconcile
+current edited content, but it cannot supply edit wake-up or authoritative deletion facts. Preserve
+TDLib as the edit/delete lifecycle owner. No code, contract, schema, migration, configuration,
+canonical writer, model or deployment path changed.

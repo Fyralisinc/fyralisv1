@@ -82,3 +82,22 @@ shifting right 20 bits; a TDLib local/non-server ID fails closed.
 no edit/delete/revocation truth. TDLib stays active until a separate reviewed cutover explicitly
 changes one operation. If the live comparison is incomplete or worse, delete the shadow path and
 keep TDLib.
+
+## Live edit/delete canary result
+
+On 2026-11-05, a separate synthetic canary used the existing seeder bot to create one new message in
+the selected disposable People Ops group while the pinned MCP server remained read-only. The canary
+then edited and deleted only that message.
+
+- creation emitted one `wait_for_events` event and was visible through `get_messages_after`;
+- editing emitted no event, but an exact reread returned the revised text and a non-null `edited`
+  timestamp;
+- deletion emitted no event, and an exact reread returned no record for the message; and
+- no deletion tombstone, deletion time or deletion actor was returned.
+
+This proves that polling can reconcile current edited content, but the MCP event feed cannot wake a
+worker for edits. A missing message after deletion is not authoritative deletion truth because the
+same absence can result from access loss, incomplete traversal or history behavior. TDLib therefore
+retains edit/delete lifecycle ownership. The protected receipt is outside Git at
+`telegram/mcp-shadow/lifecycle-001/lifecycle-receipt.json`, SHA-256
+`dd9adc47e67ca1aaed5e8d4fb3db50cec0da4d7c02b8ed76f4f585bd4e3fb4bd`.
