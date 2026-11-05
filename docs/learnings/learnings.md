@@ -14454,3 +14454,11 @@ timestamps strictly numeric, but decode identity fields according to the live bi
 canonical ASCII decimal spelling or a real integer, enforce the signed-int64 ceiling, and normalize
 both to one string representation. A live capture plus provider-off replay is the gate that exposes
 this boundary; broad coercion would hide malformed provider data.
+
+## 2026-11-05 — Proto-JSON may omit a meaningful default zero
+
+An absent numeric field is not always unknown: proto-JSON normally omits fields holding their default
+value. Admit that omission only where the provider contract and structural position prove its meaning.
+For Google Docs, the first top-level section break may omit `startIndex` to mean zero; paragraphs and
+later structural elements may not. This position-aware rule preserves live compatibility without
+turning malformed or incomplete ranges into valid content.

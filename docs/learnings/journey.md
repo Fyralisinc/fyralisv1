@@ -1,5 +1,21 @@
 # Implementation journey
 
+## Current Google native qualification position — 2026-11-05 — Selected scopes pass
+
+One disposable user-authorized Google account completed guarded native qualification for the
+selected Gmail label, Calendar and Drive root. Gmail sealed 11 messages, two attachments and 11 body
+blocks. Calendar sealed 13 event occurrences plus list and ACL custody. Drive reused its exact sealed
+29-item root inventory and normalized 16 items: 11 Google Docs, three Sheets, two PDFs and one text
+file; one item parked explicitly and one remained explicitly unsupported. Every source completed a
+provider-off replay with all Google credential variables absent and reproduced its receipt exactly.
+
+Live Docs exposed the provider's normal proto-JSON omission of default zero on the first top-level
+section break. The normalizer now interprets only that exact omitted field as zero; a missing range
+on the first paragraph or any later element still fails closed. Focused tests and Ruff pass. The
+configured mypy invocation remains non-green on 20 pre-existing errors in unrelated test modules.
+This proves bounded disposable user-OAuth acquisition and deterministic replay, not domain-wide
+delegation, MCP parity, canonical Evidence, model/Think behavior or production readiness.
+
 ## Current Telegram qualification position — 2026-11-05 — Live capture and replay pass
 
 A disposable Telegram account completed the guarded TDLib user-session flow against four selected
@@ -40769,3 +40785,21 @@ configuration path, compatibility flag or alternate runtime; retire no historica
 non-database tests and Ruff pass. Preserve the broader 73-pass/11-error result as non-green because
 the PostgreSQL-backed cases lacked their required test-admin DSN/socket. No provider write, Evidence
 write, model call, Think run or production activation occurred.
+
+## 2026-11-05 — Qualify selected Google Workspace data through native user OAuth
+
+Keep the disposable account and approved label, calendar and Drive root as the complete provider
+scope. Seal Gmail, Calendar and Drive custody before interpretation, then replay each source with all
+Google credentials absent. Gmail preserves 11 messages, two attachments and 11 body blocks; Calendar
+preserves 13 event occurrences plus list and ACL responses; Drive reuses its 29-item sealed root and
+normalizes 11 Docs, three Sheets, two PDFs and one text file while reporting one parked and one
+unsupported item explicitly. All three provider-off replays reproduce their receipts exactly.
+
+The first live Google Doc omits `startIndex` from its initial top-level `sectionBreak`, representing
+proto default zero. Modify only the Docs structural-range decoder and its regression tests; preserve
+the strict rejection for the first paragraph and all later elements. No contract, migration,
+dependency, configuration, writer, route, Evidence, model or Think behavior changes. Existing custody
+and receipts remain immutable evidence. Domain-wide delegation, MCP parity and production deployment
+remain outside this qualification rather than hidden behind a temporary compatibility path. Focused
+tests and Ruff pass; the configured mypy invocation remains non-green on 20 pre-existing errors in
+unrelated test modules.
