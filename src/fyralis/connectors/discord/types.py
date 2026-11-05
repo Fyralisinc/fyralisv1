@@ -79,6 +79,7 @@ class DiscordNativeAuthorityV1(Contract):
     guild_id: Snowflake
     bot_token_reference: EnvironmentSecretReferenceV1
     granted_intents: frozenset[str]
+    admitted_channel_ids: tuple[Snowflake, ...] = ()
     excluded_channel_ids: tuple[Snowflake, ...] = ()
     include_audit_log: bool = False
     limits: DiscordNativeLimitsV1 = DiscordNativeLimitsV1()
@@ -100,12 +101,23 @@ class DiscordNativeAuthorityV1(Contract):
             raise ValueError("Discord native authority omits required Gateway intents")
         return value
 
-    @field_validator("excluded_channel_ids")
+    @field_validator("admitted_channel_ids", "excluded_channel_ids")
     @classmethod
-    def exclusions_are_unique(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+    def channel_sets_are_unique(cls, value: tuple[str, ...]) -> tuple[str, ...]:
         if len(value) != len(set(value)):
-            raise ValueError("Discord channel exclusions must be unique")
+            raise ValueError("Discord channel authority must be unique")
         return value
+
+    @model_validator(mode="after")
+    def channel_sets_are_disjoint(self) -> DiscordNativeAuthorityV1:
+        if set(self.admitted_channel_ids) & set(self.excluded_channel_ids):
+            raise ValueError("Discord admitted and excluded channels must be disjoint")
+        return self
+
+    def admits_channel(self, channel_id: str) -> bool:
+        return channel_id not in self.excluded_channel_ids and (
+            not self.admitted_channel_ids or channel_id in self.admitted_channel_ids
+        )
 
 
 class DiscordAttachmentMetadataV1(Contract):
@@ -245,3 +257,12 @@ class DiscordGatewayIngestionV1(Contract):
     custody: RawCustodyReceiptV3
     record: DiscordNormalizedRecordV1 | None = None
     next_cursor: DiscordGatewayCursorV1 | None = None
+
+
+class DiscordGatewayFrameV1(Contract):
+    schema_version: Literal["discord-gateway-frame-v1"] = "discord-gateway-frame-v1"
+    opcode: Annotated[int, Field(ge=0)]
+    custody: RawCustodyReceiptV3
+    dispatch: DiscordGatewayIngestionV1 | None = None
+    heartbeat_interval_milliseconds: Annotated[int, Field(ge=1, le=300_000)] | None = None
+    resumable: bool | None = None

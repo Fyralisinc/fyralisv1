@@ -1,7 +1,8 @@
 # Fyralis V1 broad AWS MCP ingestion plan
 
 - **Date:** 2026-11-04
-- **Status:** provider-free implementation complete; live qualification deferred
+- **Status:** provider-free collector and guarded qualification runner complete; live qualification
+  deferred
 - **Purpose:** replace the obsolete selected-CloudFormation AWS MCP prototype with the broadest
   safe account/profile-scoped read boundary supported by the current managed AWS MCP server.
 
@@ -127,6 +128,13 @@ Provider credentials, live catalogue capture, real account/profile/region discov
 proof, service quotas, task expiry, load/restart, semantic comparison, scheduling, deployment and
 canonical promotion remain deferred. Live qualification must retain the exact tool catalogue and
 prove a representative multi-region account before any worker or canonical writer is authorized.
+
+The guarded runner added on 2026-11-04 closes only the safe operator-entry blocker. It is disabled
+by default, accepts references rather than credential values, requires an exact live-read
+acknowledgement before SigV4 resolution or client construction, stores artifacts outside Git through
+shared MCP/V3 custody, and replays provider-off without constructing a client. Its content-free
+receipt records only digests, bounds and disposition counts. See
+`docs/runbooks/aws-mcp-live-qualification-v1.md`. No live call was made.
 
 ## Implementation closeout
 

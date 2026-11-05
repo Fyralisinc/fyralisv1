@@ -1,0 +1,48 @@
+{
+  "schema_version": "aws-mcp-live-qualification-config-v1",
+  "enabled": false,
+  "authorization_reference": "replace-with-written-authorization-reference",
+  "observed_at": "2026-11-04T00:00:00Z",
+  "expected_catalog_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "sigv4": {
+    "mode": "ambient",
+    "credential_reference": "secret://aws/replace-with-approved-reference"
+  },
+  "authority": {
+    "generic": {
+      "enabled": false,
+      "tenant_id": "replace-with-tenant-id",
+      "source_instance_id": "aws:replace-with-approved-account-set",
+      "connector_installation_id": "replace-with-installation-id",
+      "installation_generation": 1,
+      "source_type": "aws",
+      "protocol_mode": "modern",
+      "server_url": "https://aws-mcp.us-east-1.api.aws/mcp",
+      "credential_reference": "secret://aws/replace-with-approved-reference",
+      "allowed_tool_names": [
+        "aws___get_tasks",
+        "aws___run_script"
+      ],
+      "expected_tool_profile_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "max_result_bytes": 8388608
+    },
+    "accounts": [
+      {
+        "profile_name": "replace-with-proxy-profile",
+        "account_id": "000000000000",
+        "excluded_regions": [],
+        "excluded_collectors": [],
+        "excluded_services": []
+      }
+    ],
+    "required_compartments": [
+      "replace-with-approved-compartment"
+    ],
+    "max_regions_per_account": 40,
+    "max_exchanges": 5000,
+    "max_items": 250000,
+    "max_task_polls": 20,
+    "maximum_result_bytes": 8388608,
+    "maximum_total_result_bytes": 268435456
+  }
+}

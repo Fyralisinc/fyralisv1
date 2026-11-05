@@ -1,7 +1,7 @@
 # Fyralis v1 Jira MCP end-to-end implementation specification
 
 - **Date:** 2026-11-04
-- **Status:** implementation in progress; local JM0/JM1/JM2 executable slice qualified
+- **Status:** guarded real-source qualification boundary ready provider-free; full JM0–JM5 pending
 - **Decision:** Jira Cloud acquisition uses Atlassian MCP only
 - **Tenant experience:** one OAuth connection, one site, many Projects, automatic ingestion
 - **MCP endpoint:** `https://mcp.atlassian.com/v2/mcp?tools=all`
@@ -767,14 +767,14 @@ component gate; it must not describe the full tenant workflow as shipped.
 
 | Category | Effect |
 | --- | --- |
-| Added now | specification, Jira MCP strict adapter/runner, OAuth onboarding service, tenant UI, CLI and focused tests |
-| Runtime modified now | shared OAuth discovery accepts path-scoped issuers/DCR; MCP URL authority admits only exact `tools=all` query mode |
+| Added now | specification, Jira MCP strict adapter/runner, OAuth onboarding service, tenant UI, CLI, guarded live-qualification runner, disabled example, source runbook and focused tests |
+| Runtime modified now | shared OAuth discovery accepts path-scoped issuers/DCR; MCP URL authority admits only exact `tools=all` query mode; Jira identity/site/Project discovery now enters the same V3 custody boundary as content reads |
 | Schema/migrations now | none |
-| Tests/proof now | provider-free OAuth/inventory/selection/custody/observation tests, live metadata/DCR proof and browser inspection |
+| Tests/proof now | provider-free OAuth/inventory/selection/custody/observation tests; guarded-runner acknowledgement, catalog-drift, restart and provider-off replay tests; retained historical live metadata/DCR proof and browser inspection |
 | Superseded now | personal-owner-only/service-account split and manual credential variants for V1 onboarding |
 | Retired now | no runtime path; documentation recommendation only |
 | Preserved now | prior research/plan history, all code, migrations, fixtures, receipts and user-owned reports |
-| Deferred | durable production connection records, refresh/scheduling, canonical Evidence promotion, optional modules and native Jira cleanup under TODO-20261104-133 |
+| Deferred | authorized current live rerun, durable production connection records, refresh/scheduling, canonical Evidence promotion, optional modules and native Jira cleanup under TODO-20261104-133 |
 
 This slice deliberately preserves every native Jira path. It proves the tenant-facing executable
 core but does not claim full JM0–JM5 completion or production operation.
@@ -794,6 +794,14 @@ Implemented on `feature/mcp-jira-ingestion`:
 - a loopback tenant UI and `fyralis jira-mcp-onboarding` command;
 - responsive browser inspection at desktop and 390-pixel width.
 
+The current qualification branch also adds a disabled, source-local tester boundary that requires
+an external mode-`0600` configuration, the exact scope acknowledgement and the onboarding-managed
+GPG vault reference before constructing a provider client. It pins the official endpoint, complete
+catalog, selected read profile, principal, site and Project IDs; custodies discovery and content
+exchanges under a protected external mode-`0700` root; emits a content-free receipt; replays without
+the vault or provider client; and continues an interrupted captured prefix by requesting only its
+missing suffix. This is provider-free runner readiness, not a new live qualification result.
+
 Proof completed:
 
 - 53 focused MCP/Jira/Slack/Notion/GitHub checks pass;
@@ -812,6 +820,8 @@ Proof completed:
 
 Still required before the specification can be called fully delivered:
 
+- execute the guarded runner with current written authorization and externally supplied credentials,
+  then compare the same approved scope with the retained native trial baseline;
 - versioned live tool-schema/result fixture freeze from the qualified tenant run;
 - durable production connection/run/observation persistence and refresh rotation;
 - promotion of qualified MCP observations through the existing Jira normalizer/Evidence

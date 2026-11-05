@@ -1,0 +1,36 @@
+{
+  "schema_version": "jira-mcp-live-qualification-config-v1",
+  "enabled": false,
+  "authorization_reference": "replace-with-written-authorization-reference",
+  "authority": {
+    "enabled": false,
+    "tenant_id": "tenant-replace",
+    "source_instance_id": "jira-mcp:replace",
+    "connector_installation_id": "jira-mcp-replace",
+    "installation_generation": 1,
+    "source_type": "jira",
+    "protocol_mode": "legacy",
+    "server_url": "https://mcp.atlassian.com/v2/mcp?tools=all",
+    "credential_reference": "secret://trial-vault/FYRALIS_JIRA_MCP_OAUTH_0123456789ABCDEF",
+    "allowed_tool_names": [
+      "atlassianUserInfo",
+      "getAccessibleAtlassianResources",
+      "listJiraIssueChangelogs",
+      "listJiraIssueComments",
+      "listJiraProjects",
+      "searchJiraIssuesUsingJql"
+    ],
+    "expected_tool_profile_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "max_result_bytes": 8388608
+  },
+  "vault_path": "/absolute/protected/jira-mcp-credentials.gpg",
+  "vault_passphrase_environment_variable": "FYRALIS_JIRA_MCP_DEMO_VAULT_PASSPHRASE",
+  "credential_vault_key": "FYRALIS_JIRA_MCP_OAUTH_0123456789ABCDEF",
+  "expected_catalog_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "expected_principal_account_id": "replace-account-id",
+  "expected_cloud_id": "replace-cloud-id",
+  "selected_project_ids": ["replace-project-id"],
+  "include_comments": true,
+  "include_changelogs": true,
+  "max_pages": 1000
+}

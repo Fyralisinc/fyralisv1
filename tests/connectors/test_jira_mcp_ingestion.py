@@ -214,7 +214,7 @@ def test_runner_custodies_and_reports_issue_comment_and_changelog_observations()
     assert result.raw_captures == 3
     assert result.normalized_observations == 3
     assert result.canonical_candidates == 3
-    assert broker.publish_count == 3
+    assert broker.publish_count == 6
     assert {item.resource_kind for item in observations} >= {
         "jira_issue",
         "jira_issue_comment",

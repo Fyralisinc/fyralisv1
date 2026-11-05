@@ -17,8 +17,10 @@ def discord_evidence_candidate_v1(
         raise ValueError("Discord thread membership is access metadata, not Evidence")
     if record.application_id != authority.application_id or record.guild_id != authority.guild_id:
         raise ValueError("Discord record escaped application or guild Evidence authority")
-    if record.channel_id in authority.excluded_channel_ids:
-        raise ValueError("Discord record belongs to an excluded channel")
+    if not authority.admits_channel(record.channel_id):
+        if record.channel_id in authority.excluded_channel_ids:
+            raise ValueError("Discord record belongs to an excluded channel")
+        raise ValueError("Discord record belongs to a channel outside admitted authority")
     required = frozenset({f"discord:guild:{record.guild_id}:channel:{record.channel_id}"})
     if access.tenant_id != authority.tenant_id or access.required_compartments != required:
         raise ValueError("Discord Evidence access must exactly name the selected channel")

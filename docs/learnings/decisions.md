@@ -1,5 +1,27 @@
 # Decision record
 
+## DEC-20261104-562 — Put AWS live qualification behind an exact pre-client gate
+
+- **Status:** Accepted provider-free on 2026-11-04. No provider call, credential resolution,
+  production activation or ownership change is authorized by this decision.
+- **Context:** The AWS V2 fixed-script collector already provides account/profile/region fencing,
+  strict catalogue profile checks, bounded tasks and V3 custody, but testers had no safe
+  real-credential entry point. A one-off script could resolve ambient credentials, drift from the
+  reviewed catalogue or write company content into the checkout before those controls apply.
+- **Decision:** add one source-local, disabled-by-default runner. Require a protected external
+  reference-only configuration and the exact acknowledgement string before resolving SigV4 or
+  constructing the shared MCP client. Bind one managed endpoint region, explicit proxy
+  profile/account pairs, complete catalogue digest, selected read-profile digest and existing V2
+  caps. Store exact exchanges outside Git through shared raw-custody V3 before parsing. Reuse
+  custodied exchanges on restart and allow a provider-off replay mode that constructs no auth or
+  client. Emit only content-free aggregate evidence and fixed safe diagnostics.
+- **Lifecycle:** no second client, scheduler, schema, migration, canonical writer, deployment role,
+  feature flag or compatibility path is added. Existing collector/client/custody contracts, native
+  paths and historical evidence are preserved. The runner may support ambient or named SDK-profile
+  credentials, but configuration stores only the matching `secret://` audit reference. Live proof,
+  deployment, canonical promotion and ownership remain under TODO-20261104-134 and require separate
+  approval.
+
 ## DEC-20261102-FOUNDER-ATTENTION — Recorded personal need before supporting assessment
 
 For overloaded founders/executives, a Goal leads with their explicit recorded request and its
@@ -20472,3 +20494,50 @@ active copy and archive the duplicate as historical merge evidence. This produce
 migrations and one runtime, not a feature-flagged or dual-read compatibility architecture. Removal
 or replacement requires a later explicit contract migration; historical migrations, receipts and
 proof artifacts remain preserved.
+
+## DEC-20261104-563 — Fail closed at Signal's non-cursor restart boundary
+
+- Status: accepted for the provider-free qualification runner on 2026-11-04. It does not approve
+  device linking, a live provider call, canonical promotion, deployment or production operation.
+- Context: the existing native Signal core strictly parses exact `subscribeReceive` notifications,
+  but the unofficial bridge's Unix-socket stream supplies no durable provider cursor. Local capture
+  sequence numbers can prove which bytes Fyralis retained; they cannot prove which notifications a
+  restarted daemon lost from its memory/offline horizon.
+- Decision: use the existing raw V3 custody/parser and existing trial file checkpoint format for a
+  bounded qualification capture, but never advertise the local sequence as a resumable provider
+  cursor. A sealed capture may replay provider-off. Any interrupted unsealed capture is preserved as
+  failure evidence and rejected before state lookup, executable/process or socket construction; the
+  operator must use a new output root. Keep history/inventory/deletion and durable-restart claims
+  permanently false until separate provider evidence changes the boundary.
+- Privacy/admission: require protected reference-only configuration and state, exact binary digest
+  and reported 0.14.x version, a protected absent Unix socket, and explicit acknowledgements of the
+  unofficial bridge, linked-device side effects and live read before construction. Fix manual
+  receive plus attachment/avatar/sticker/story suppression, never pass automatic read-receipt
+  enablement, and keep status/receipts free of content and raw ACI.
+- Lifecycle: add only the runner, runbook and focused tests. Preserve all source contracts, raw V3,
+  migrations, ownership and canonical/deployment paths. No temporary compatibility path, second
+  scheduler or generic qualification layer is introduced. TODO-20261104-141 retains every live and
+  operational gate.
+
+## DEC-20261104-564 — Keep Discord qualification external, exact-scope and non-writing
+
+- Status: accepted for provider-free live-runner readiness on 2026-11-04. No provider call,
+  production activation, canonical promotion or deployed runtime is approved.
+- Context: DEC-20261104-560 established native Discord REST/Gateway ownership but deliberately left
+  live qualification blocked. A safe operator entry point must exercise the same core without
+  introducing another scheduler, broad discovery authority, self-bot credentials or source writes.
+- Decision: use one disabled external qualification config binding an official bot/application,
+  one guild, exact nonempty REST/Evidence-admitted channels, separately approved guild-wide Gateway
+  intents, hard bounds, authorization reference and environment secret reference. Require explicit
+  live-read acknowledgement before secret lookup or REST/Gateway construction. Permit only finite
+  GET REST operations with `Bot` authentication and Gateway identify/resume/heartbeat controls.
+  Keep raw company bytes under protected external V3
+  custody and commit REST journals/Gateway cursors only after custody. Require provider-off replay
+  and emit only content-free evidence.
+- Consequences: the existing native connector, parser and custody remain the executable core;
+  qualification adds no canonical writer, application command, deployment role, migration, source
+  ownership change, model route or Think path. Optional admitted channels preserve existing
+  provider-free current-accessible fixtures, while the live config requires the exact set.
+- Lifecycle: add the source-local qualification contract/runner/runbook/tests and WebSocket client
+  dependency; modify Gateway custody to include control frames. Supersede, retire and delete nothing.
+  TODO-20261104-140 retains every live/provider/operational gate and owns any later durable runtime.

@@ -1,7 +1,7 @@
 # MCP and native source live-qualification playbook
 
 - **Pinned integration branch:** `codex/company-harness-mcp-integration`
-- **Pinned starting commit:** `9f68a52057346ccee49e4395ed35fc471428fbd1`
+- **Required integration ancestor:** `9d6786ba52338bc7e8ee2d4d05af8b821ea6c270`
 - **Audience:** the two engineers running real-credential source qualification
 - **Purpose:** collect comparable facts before any MCP capability replaces a native capability
 - **Not authorized by this document:** production activation, production credentials in Git,
@@ -22,7 +22,7 @@ reviewed change.
 | --- | --- | --- | --- | --- |
 | Slack | Friend | [Slack MCP onboarding](slack-mcp-tenant-onboarding-v1.md), `run_slack_mcp_ingestion.py`, existing company-trial path | Yes | MCP connection, discovery, channel history and thread hydration versus the approved native scope; DM/MPIM excluded from the MCP profile |
 | Notion | Friend | [Notion MCP ingestion](notion-mcp-ingestion.md), `run_notion_mcp_ingestion.py`, existing company-trial path | Yes | MCP workspace/root discovery and current accessible content versus selected native roots; workspace completeness and file bytes remain bounded |
-| Jira Cloud | Friend | `fyralis jira-mcp-onboarding`, current MCP runtime, [Jira Cloud trial handoff](jira-cloud-trial-handoff-v1.md), `run_jira_trial_handoff.py` | Partial | Connection/catalog/project discovery can be compared now; use the native trial runner as baseline. Mark any MCP capability without an executable live cycle `INCONCLUSIVE` |
+| Jira Cloud | Friend | [Jira MCP qualification](jira-mcp-live-qualification-v1.md), `run_jira_mcp_live_qualification.py`, `fyralis jira-mcp-onboarding`, [Jira Cloud trial handoff](jira-cloud-trial-handoff-v1.md) | Runner ready; authorization required | Guarded MCP identity/site/Project discovery plus issue/comment/changelog capture and replay can be compared with the native trial baseline. Scheduled convergence, optional modules, canonical promotion and every unexecuted lifecycle capability remain `INCONCLUSIVE` |
 | GitHub Cloud | Friend | [GitHub MCP ingestion](github-mcp-ingestion.md), `run_github_mcp_ingestion.py`, [GitHub App qualification](github-app-live-qualification-v1.md) | Yes | MCP work/code reads versus GitHub App capture for the same repositories and refs; code indexing/retrieval remains the shared downstream path |
 | Fireflies | Sarthak | [Fireflies qualification](fireflies-live-qualification-v1.md), `run_fireflies_live_qualification.py` | Native baseline only | Native live baseline is runnable; MCP is provider-free only, so MCP ownership remains `INCONCLUSIVE` until a guarded live MCP runner exists |
 | Google Drive | Sarthak | [Drive qualification](google-drive-live-qualification-v1.md), `run_google_drive_live_qualification.py` | Native baseline only | Qualify Drive/Docs/Sheets/PDF native behavior; MCP comparison needs a guarded live MCP runner |
@@ -32,11 +32,11 @@ reviewed change.
 | Telegram | Sarthak | [Telegram qualification](telegram-live-qualification-v1.md), `fyralis telegram-onboarding`, `run_telegram_live_qualification.py` | Yes, native only | Telegram intentionally uses official TDLib, not an unqualified MCP server; record native results and mark MCP capabilities not applicable/inconclusive |
 | HiBob | Sarthak | provider-free MCP custody core only | No | Live catalog/result schema and a guarded runner are required before credentials |
 | Ashby | Sarthak | provider-free MCP custody core only | No | Live OAuth/catalog/result schema and a guarded runner are required before credentials |
-| AWS | Friend | provider-free MCP collectors only | No | Guarded live runner, account/profile/region scope and IAM-denial proof are required first |
-| Figma | Friend | provider-free MCP known-root core only | No | Guarded live runner and exact known-file scope are required first |
-| Miro | Friend | provider-free MCP discovery/read core only | No | Guarded live runner and exact team/board scope are required first |
-| Discord | Friend | provider-free native core only | No | Bot installation, Gateway/REST runner and live schema proof are required first |
-| Signal | Friend | provider-free native linked-device core only | No | Guarded linked-device runner, state custody and daemon supervision are required first |
+| AWS | Friend | [AWS MCP qualification](aws-mcp-live-qualification-v1.md), `run_aws_mcp_live_qualification.py` | Runner ready; authorization required | The guarded runner binds exact account/profile/endpoint-region authority and fixed collectors. Live IAM, pagination/task/quota, restart/load and native-comparison proof remain open |
+| Figma | Friend | [Figma qualification](figma-live-qualification-v1.md), `run_figma_live_qualification.py` | After review and explicit authorization | Guarded OAuth read of exact approved Design/FigJam roots through the existing known-root/V3 core; workspace inventory, live behavior and every ownership conclusion remain unqualified |
+| Miro | Friend | [Miro MCP qualification](miro-mcp-live-qualification-v1.md), `run_miro_live_qualification.py` | After review and explicit authorization | One OAuth team, exact optional exclusions and current discoverable reads; no provider inventory, lifecycle or ownership claim |
+| Discord | Friend | [Discord qualification](discord-live-qualification-v1.md), `run_discord_live_qualification.py` | Native runner ready after review | Guarded official-bot REST/Gateway capture is provider-free qualified; bot installation, live schemas/permissions/rates/reconnect and load remain unproved |
+| Signal | Friend | [Signal qualification](signal-live-qualification-v1.md), `run_signal_live_qualification.py` | Yes, native only | Explicitly unofficial one-account linked-device receive baseline; history/inventory completeness, durable restart and MCP comparison remain inapplicable or unqualified |
 
 The tester names are the recommended continuation of the existing work split. Change a row only in
 the shared test ledger so two people never test or mutate the same installation unknowingly.
@@ -49,17 +49,16 @@ Both testers must begin from the same bytes:
 git fetch origin
 git switch codex/company-harness-mcp-integration
 git pull --ff-only
-git merge-base --is-ancestor 9f68a52057346ccee49e4395ed35fc471428fbd1 HEAD
-git diff --quiet 9f68a52057346ccee49e4395ed35fc471428fbd1 HEAD -- \
-  src scripts migrations deploy architecture pyproject.toml uv.lock
+git merge-base --is-ancestor 9d6786ba52338bc7e8ee2d4d05af8b821ea6c270 HEAD
 test -z "$(git status --porcelain)"
 uv sync --frozen
 ```
 
-The branch may contain this documentation-only qualification packet after the pinned executable
-commit; the second check proves that its executable source is unchanged. If a qualification fix is
-required, branch from the current shared branch head and record the new commit in the report. Do not
-silently continue on different source bytes.
+The shared branch now includes reviewed source-specific qualification runners after the required
+integration ancestor. Record the exact clean `HEAD` in every report and use that same commit for
+provider-free preflight and the live attempt. If a qualification fix is required, branch from the
+current shared branch head and record the new commit in the report. Do not silently continue on
+different source bytes.
 
 Create a protected artifact root outside the repository:
 

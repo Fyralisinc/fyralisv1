@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping
+from datetime import datetime
 from typing import Annotated, Literal, cast
 
 from pydantic import AwareDatetime, Field, JsonValue
@@ -204,19 +205,19 @@ class JiraMcpIngestionRunner:
 
     async def identity_and_sites(self) -> tuple[JiraMcpPrincipalV1, tuple[JiraMcpSiteV1, ...]]:
         catalog = await self._qualified_catalog()
-        principal_result = await self._client.execute(
-            "atlassianUserInfo",
-            cast(
-                dict[str, object],
-                jira_mcp_tool_arguments_v1(_tool(catalog, "atlassianUserInfo"), {}),
-            ),
+        principal_result = await self._custody(
+            catalog,
+            tool_name="atlassianUserInfo",
+            resource_kind="jira_principal",
+            resource_id="principal",
+            values={},
         )
-        resources_result = await self._client.execute(
-            "getAccessibleAtlassianResources",
-            cast(
-                dict[str, object],
-                jira_mcp_tool_arguments_v1(_tool(catalog, "getAccessibleAtlassianResources"), {}),
-            ),
+        resources_result = await self._custody(
+            catalog,
+            tool_name="getAccessibleAtlassianResources",
+            resource_kind="jira_sites",
+            resource_id="sites",
+            values={},
         )
         return (
             parse_jira_mcp_principal_v1(principal_result.derived_structured_content),
@@ -225,7 +226,6 @@ class JiraMcpIngestionRunner:
 
     async def projects(self, cloud_id: str) -> tuple[JiraMcpProjectV1, ...]:
         catalog = await self._qualified_catalog()
-        definition = _tool(catalog, "listJiraProjects")
         projects: dict[str, JiraMcpProjectV1] = {}
         cursor: str | None = None
         seen_cursors: set[str] = set()
@@ -237,9 +237,12 @@ class JiraMcpIngestionRunner:
             }
             if cursor is not None:
                 values.update({"cursor": cursor, "nextPageToken": cursor, "startAt": cursor})
-            result = await self._client.execute(
-                "listJiraProjects",
-                cast(dict[str, object], jira_mcp_tool_arguments_v1(definition, values)),
+            result = await self._custody(
+                catalog,
+                tool_name="listJiraProjects",
+                resource_kind="jira_projects",
+                resource_id=f"site/{cloud_id}/projects/page/{len(seen_cursors)}",
+                values=values,
             )
             for project in parse_jira_mcp_projects_v1(result.derived_structured_content):
                 existing = projects.get(project.project_id)
@@ -332,7 +335,15 @@ class JiraMcpIngestionRunner:
                 values=values,
             )
             counts["raw"] += 1
-            observe(_observation("raw", "jira_project_issues", project.project_id, project))
+            observe(
+                _observation(
+                    "raw",
+                    "jira_project_issues",
+                    project.project_id,
+                    project,
+                    observed_at=self._clock.now(),
+                )
+            )
             issues = _issue_records(exchange.derived_structured_content)
             for issue in issues:
                 issue_id = _first_string(issue, ("id", "issueId"), "issue ID")
@@ -446,7 +457,16 @@ class JiraMcpIngestionRunner:
                 values=values,
             )
             counts["raw"] += 1
-            observe(_observation("raw", resource_kind, issue_id, project, issue_key))
+            observe(
+                _observation(
+                    "raw",
+                    resource_kind,
+                    issue_id,
+                    project,
+                    issue_key,
+                    observed_at=self._clock.now(),
+                )
+            )
             children = _collection(
                 exchange.derived_structured_content, collection_names, resource_kind
             )
@@ -549,6 +569,8 @@ def _observation(
     source_id: str,
     project: JiraMcpProjectV1,
     display_key: str | None = None,
+    *,
+    observed_at: datetime | None = None,
 ) -> JiraMcpObservationV1:
     return JiraMcpObservationV1(
         stage=stage,
@@ -556,7 +578,7 @@ def _observation(
         source_id=source_id,
         display_key=display_key or project.project_key,
         project_id=project.project_id,
-        observed_at=SystemClock().now(),
+        observed_at=observed_at or SystemClock().now(),
     )
 
 
@@ -609,9 +631,7 @@ def _next_cursor(value: object) -> str | None:
     if type(data) is dict:
         layers.append(data)
     is_last_values = [layer["isLast"] for layer in layers if layer.get("isLast") is not None]
-    has_more_values = [
-        layer["hasMore"] for layer in layers if layer.get("hasMore") is not None
-    ]
+    has_more_values = [layer["hasMore"] for layer in layers if layer.get("hasMore") is not None]
     if any(type(value) is not bool for value in is_last_values):
         raise JiraMcpContractError("Jira MCP returned malformed pagination state")
     if any(type(value) is not bool for value in has_more_values):

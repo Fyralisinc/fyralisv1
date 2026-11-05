@@ -1,0 +1,55 @@
+{
+  "schema_version": "miro-live-qualification-config-v1",
+  "authority": {
+    "schema_version": "miro-mcp-authority-v2",
+    "enabled": false,
+    "tenant_id": "replace-with-approved-tenant",
+    "source_instance_id": "miro:replace-with-approved-team-id",
+    "connector_installation_id": "replace-with-installation-id",
+    "installation_generation": 1,
+    "team_id": "replace-with-approved-team-id",
+    "excluded_board_ids": [],
+    "excluded_space_ids": [],
+    "excluded_section_ids": [],
+    "maximum_calls": 1000,
+    "maximum_items": 100000,
+    "maximum_total_result_bytes": 134217728,
+    "maximum_space_depth": 16,
+    "mcp": {
+      "enabled": false,
+      "tenant_id": "replace-with-approved-tenant",
+      "source_instance_id": "miro:replace-with-approved-team-id",
+      "connector_installation_id": "replace-with-installation-id",
+      "installation_generation": 1,
+      "source_type": "miro",
+      "protocol_mode": "legacy",
+      "server_url": "https://mcp.miro.com",
+      "credential_reference": "secret://environment/FYRALIS_MIRO_OAUTH_ACCESS_TOKEN",
+      "allowed_tool_names": [
+        "blog_post_list",
+        "board_get_space",
+        "board_search_boards",
+        "canvas_read_as_svg",
+        "canvas_search",
+        "comment_list_comments",
+        "content_item_list_roles",
+        "image_get_data",
+        "prototype_read",
+        "space_list",
+        "space_list_boards",
+        "space_list_children",
+        "table_list_rows",
+        "user_who_am_i"
+      ],
+      "expected_tool_profile_digest": "178b65e869890751808049c7467f80c7a2912ac966049d9223864a3c51c070da",
+      "max_result_bytes": 8388608
+    }
+  },
+  "observed_at": "2026-11-04T00:00:00Z",
+  "expected_catalog_digest": "178b65e869890751808049c7467f80c7a2912ac966049d9223864a3c51c070da",
+  "approved_oauth_scopes": [
+    "replace-with-owner-approved-oauth-scope"
+  ],
+  "credential_environment_variable": "FYRALIS_MIRO_OAUTH_ACCESS_TOKEN",
+  "authorization_reference": "replace-with-written-authorization-reference"
+}

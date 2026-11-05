@@ -1,8 +1,9 @@
 # Fyralis V1 native Discord and Signal ingestion plan
 
 - **Date:** 2026-11-04
-- **Status:** Provider-free acquisition cores implemented and locally qualified. Live provider,
-  account-linking, deployment, canonical promotion and production operation remain deferred.
+- **Status:** Provider-free acquisition cores and guarded native Discord and Signal qualification
+  runners are implemented and locally qualified. Live provider/account-linking, deployment,
+  canonical promotion and production operation remain deferred.
 - **Supersedes:** only the Discord loopback-MCP-shim and Signal MCP-unavailable implementation
   boundaries in `fyralis-v1-five-mcp-source-integrations-plan.md` and DEC-20261104-556.
 
@@ -31,15 +32,22 @@ before strict parsing. Provider-free fixtures prove contracts, not live compatib
   message Evidence bridge, fixtures and focused tests.
 - Signal linked-device authority, strict JSON-RPC receive parsing, raw-custody service, event and
   privacy contracts, exact coverage receipt, fixtures and focused tests.
+- A disabled-by-default Signal qualification runner/runbook with protected reference-only state,
+  exact executable/version checks, supervised manual-subscription Unix socket, fixed privacy flags,
+  external capture custody, provider-off replay and a fail-closed interrupted-run boundary.
 - One raw-only Signal Kafka topic and local development manifest row.
 - One cross-source trust/topic test distinguishing provider MCP sources from native Discord and
   Signal.
+- A disabled-by-default Discord official-bot qualification config/runner, protected external file
+  custody, REST restart journal, Gateway cursor/frame replay, content-free receipt and runbook.
 
 ### Modified
 
 - Discord and Signal package exports now expose only the native boundaries.
 - The raw topic catalog admits Signal; Discord retains its existing raw topic.
 - Current plan, decision, TODO, journey and learning records describe the native boundary.
+- Discord authority can additionally bind an exact admitted channel set. Empty retains the
+  provider-free core's current-accessible semantics; live qualification requires a nonempty set.
 
 ### Superseded, retired and deleted
 
@@ -60,25 +68,28 @@ before strict parsing. Provider-free fixtures prove contracts, not live compatib
 ### No change
 
 - Database schemas and migrations; normalized/control/DLQ topics; installation persistence;
-  application/CLI/Helm composition; credential loading; canonical Evidence writers; routes;
+  application/CLI/Helm composition; deployed credential loading; canonical Evidence writers; routes;
   retrieval; models; or Think.
 
 ### Deferred
 
-- Discord live bot installation/OAuth, secret rotation, REST/Gateway schema qualification,
-  supervised single-owner Gateway session, durable cursor/checkpoint persistence, load/rate tests,
-  attachment/media bytes, complete deletion truth, deployment and canonical promotion.
-- Signal live device linking, secret/state custody, daemon supervision, durable receive checkpoint,
-  schema compatibility monitoring, contact/group inventory RPCs, attachment/media reads,
-  canonical Evidence promotion and deployment.
+- Discord live bot installation/OAuth, secret rotation, live REST/Gateway schema/permission/rate
+  qualification, supervised single-owner deployed Gateway session, load tests, attachment/media
+  bytes, complete deletion truth, deployment and canonical promotion. The external qualification
+  runner's local journal/cursor is evidence custody, not production runtime persistence.
+- Signal live device linking, real bridge/state/socket/supervision compatibility, a provider-backed
+  durable receive cursor, schema compatibility monitoring, contact/group inventory RPCs,
+  attachment/media reads, canonical Evidence promotion and deployment. The qualification runner
+  protects local state/artifacts and supervises a bounded process, but these remain provider-free
+  mechanisms until an authorized disposable account run proves the live facts.
 
 No temporary compatibility path remains. Historical prose is evidence, not an active runtime path.
 
 ## 3. Discord provider-free core
 
 Authority binds tenant, source/install generation, application, bot user, one guild, exact secret
-reference, granted intents, channel exclusions and hard call/item/byte/page bounds. The native client
-can execute only source-generated operations.
+reference, granted intents, optional exact admitted channels, channel exclusions and hard
+call/item/byte/page bounds. The native client can execute only source-generated operations.
 
 The snapshot verifies application, bot and guild identity before broader reads, then captures:
 
@@ -139,8 +150,10 @@ may still be emitted as a linked-device side effect.
 
 Coverage counts received, unique and replayed event digests exactly. It always reports false for
 history backfill, provider inventory, deletion completeness, contact/profile inventory, group
-membership inventory and attachment-content capture. Its restart boundary is the daemon's
-non-durable memory window; durable supervision/checkpointing is not claimed.
+membership inventory and attachment-content capture. The core receipt names the daemon's
+non-durable memory window. The qualification runner durably custodies observed bytes but rejects
+reuse of an interrupted unsealed root because no provider cursor can prove lossless resumption.
+Durable provider-stream restart is not claimed.
 
 Official Signal references establish privacy and linked-device limits, not bridge support:
 
@@ -170,6 +183,9 @@ The completed local gate requires:
 6. replacement audit showing no current Discord/Signal MCP producer or consumer remains;
 7. focused and affected shared tests, Ruff, strict mypy, architecture/public-contract checks and
    diff hygiene.
+8. for Signal qualification, no state lookup, executable/process/socket construction or receive
+   subscription before protected configuration and all acknowledgements; fixed download/read-
+   receipt controls; deterministic provider-off replay; and fail-closed interrupted-run reuse.
 
 Passing this gate proves provider-free contract behavior only. Live-provider qualification,
 production operation, canonical Evidence promotion and deployed completeness remain separate.

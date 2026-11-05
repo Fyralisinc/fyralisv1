@@ -1,5 +1,139 @@
 # Implementation journey
 
+## Current Jira qualification position — 2026-11-05 — Guarded runner ready, no live call made
+
+Jira now has the smallest protected operator boundary required to begin a separately authorized
+real-source comparison. The disabled external configuration binds the official Atlassian endpoint,
+complete catalogue and selected read profile, OAuth principal, cloud site, Project allowlist,
+history modules and page bounds into one exact acknowledgement. That acknowledgement is checked
+before the existing onboarding vault is opened or a provider client is constructed. Identity,
+site, Project, issue, comment and changelog exchanges all enter protected external V3 custody before
+parsing. An interrupted run replays its captured prefix and requests only the missing suffix;
+provider-off replay uses neither the credential vault nor a provider client and must reproduce the
+content-free receipt.
+
+The affected 23-test Jira onboarding/ingestion/qualification gate passes with fake-provider proof
+for disabled and acknowledgement guards, complete-catalogue drift, external artifact protection,
+interrupted continuation and provider-off replay. Scoped Ruff, format, strict mypy and source
+architecture checks pass. No credential was resolved and no Atlassian, model, Think, database,
+canonical, deployment or
+production call occurred. No native path, migration, schema, acquisition owner or historical
+evidence was removed. Current live identity/schema/permission/pagination/rate/lifecycle/load facts,
+native comparison, optional modules, canonical promotion and JM0–JM5 completion remain open under
+TODO-20261104-133 and the Jira implementation plan.
+
+Lifecycle accounting: added only the Jira qualification contract, runner, disabled example,
+runbook and focused tests; modified Jira discovery custody, replay-stable observation time, the
+shared readiness row and current records. Superseded only the playbook's Jira `Partial`
+classification. Preserved the OAuth/onboarding flow, native trial baseline, historical fixtures and
+receipts, production scheduling and the shared canonical writer. No compatibility path was added.
+
+## Current five-source qualification position — 2026-11-04 — Provider-free runners integrated
+
+The local coordinator branch now integrates guarded qualification runners for AWS, Figma, Miro,
+native Discord and the explicitly unofficial native Signal bridge, starting from exact commit
+`9d6786ba52338bc7e8ee2d4d05af8b821ea6c270`. Every live path requires enabled protected external
+configuration and explicit acknowledgement before secret/state lookup or provider construction;
+artifacts remain external and protected, exact source authority is pinned, and raw custody precedes
+semantic parsing. AWS, Figma and Miro replay interrupted custodied prefixes and call the provider
+only for missing work. Discord reuses REST custody and Gateway frames/cursors; its exact channel
+set constrains REST/Evidence admission while separately approved guild-wide intents authorize the
+bounded raw Gateway stream. Signal cannot prove provider-cursor continuity, so interrupted unsealed
+captures fail closed and only sealed captures replay provider-off.
+
+The combined affected gate passes 148 tests across the five runners, source contracts/ingestion,
+cross-source trust/topic wiring, public contract snapshots and runtime-import checks. Scoped Ruff,
+format and strict mypy pass; every changed source file has zero architecture violations. The broad
+architecture scan still reports the same inherited 111 unrelated violations documented by the base
+integration. No provider call, credential use, company capture, model/Think egress, canonical write,
+database/migration change, deployment, production activation, acquisition-ownership change, push or
+base-branch merge occurred. Live provider identity/schema/permission/rate/restart/load/lifecycle
+evidence and all production/canonical decisions remain deferred in TODO-20261104-134,
+TODO-20261104-135, TODO-20261104-136, TODO-20261104-140 and TODO-20261104-141.
+
+## Current AWS qualification position — 2026-11-04 — Guarded runner ready, no live call made
+
+AWS now has the smallest reviewed operator boundary needed before an authorized real-credential
+qualification. The disabled external configuration binds written authority, exact managed endpoint
+region, proxy profile/account pairs, SigV4 reference, complete-catalogue digest, selected-profile
+digest and all existing V2 bounds. The exact live-read acknowledgement is checked before credential
+resolution or client construction. Exact exchanges use the existing MCP/V3 custody before parsing;
+provider-off replay reconstructs the V2 run without authentication or a client. The receipt contains
+only digests, bounds and aggregate observed/excluded/inaccessible/unsupported/task counts.
+
+Focused provider-free tests pass for disabled and acknowledgement guards, protected external
+artifacts, fixed-script collection, IAM-denial disposition, content-free evidence and deterministic
+provider-off replay. No AWS/provider/model call, credential use, canonical write, deployment,
+production activation, acquisition-ownership change, migration, push or merge occurred. Real
+catalogue/schema, identity, IAM, pagination/task/quota, restart/load and semantic-comparison evidence
+remains deferred under TODO-20261104-134.
+
+## 2026-11-04 — AWS live-runner blocker resolved provider-free
+
+Added `run_aws_mcp_live_qualification.py`, a disabled example and a source runbook. The runner uses
+the existing AWS V2 collector, shared streamable MCP client and raw-custody V3 rather than adding a
+scheduler or generic qualification framework. It supports ambient or named-SDK-profile SigV4 while
+persisting only a `secret://` reference; the proxy profile remains separately bound to one expected
+account. Live mode pins both the complete catalogue and selected read profile. Replay mode resolves
+neither credentials nor a client and fails if any required capture is missing.
+
+Lifecycle accounting: added only the runner, example, runbook, focused tests and current records;
+modified the AWS plan and shared playbook readiness row. Superseded/retired/deleted nothing.
+Preserved the fixed scripts, V3 custody, native paths, canonical writer, all historical evidence and
+the provider-free-only ownership state. Schemas, migrations, dependencies, application composition,
+Helm/configuration, routes, models and Think did not change. Live execution and every stronger
+qualification or activation claim remain separate gates.
+
+## Current qualification position — 2026-11-04 — Signal runner is provider-free ready
+
+Signal now has a guarded source-local qualification interface for one owner-approved ACI over an
+explicitly unofficial `signal-cli` 0.14.x linked device. Protected reference-only authority, state
+and output modes plus three acknowledgements are checked before exact executable/version validation,
+daemon construction or Unix-socket connection. The fixed supervised command uses manual receive,
+disables attachment/avatar/sticker/story downloads, suppresses receive stdout and never enables
+automatic read receipts. Exact notifications enter external checkpoint custody and the existing raw
+V3/parser core before normalization; sealed captures replay provider-off byte-for-byte.
+
+The bridge exposes no durable provider cursor. Interrupted unsealed roots therefore fail closed
+before state lookup or process/socket construction instead of pretending to resume across daemon
+memory. No device was linked and no Signal process, socket or provider call ran. Live compatibility,
+account identity, offline/restart loss, history/inventory/deletion completeness, media, canonical
+promotion, deployment and production remain TODO-20261104-141 gates.
+
+## Current qualification position — 2026-11-04 — Figma live runner ready provider-free
+
+Figma now has a source-specific, disabled-first qualification runner for later authorized OAuth
+testing of exact approved Design/FigJam roots. Its protected configuration binds the written
+authorization, official endpoint, known roots without node selection, compartments, exact full
+catalogue/schema/profile and all call/item/depth/byte bounds into the exact live-read
+acknowledgement. Missing or changed acknowledgement fails before secret lookup or client
+construction; an in-repository configuration or changed full catalogue fails before tool execution.
+Exact exchanges use the existing Figma connector and shared MCP/V3 custody under a
+mode-`0700` external root; the public receipt hashes file keys and contains no provider content.
+Provider-off replay, completed restart and post-custody run/receipt recovery construct no provider
+client and reproduce the captured run/receipt byte-for-byte. This is provider-free runner readiness only: no credential/provider/model
+call, production activation, canonical write or acquisition-ownership change occurred. Live OAuth
+identity, catalogue/results, permissions, inaccessible behavior, partial restart, rate/load,
+lifecycle, libraries/shaders, workspace inventory and semantic equivalence remain
+TODO-20261104-135.
+
+## Current qualification position — 2026-11-04 — Miro local live-runner blocker removed
+
+Miro now has a source-specific, disabled-by-default qualification runner around its existing broad
+team discovery/current-read connector. Before any credential lookup or provider-client construction,
+it requires a protected external config and the exact digest of one OAuth team, optional exclusions,
+approved scopes, catalogue/profile schemas and run bounds. A persistent shared MCP session feeds raw
+V3 custody before parsing; external files are protected and write-once; write tools, catalogue drift
+and scope drift fail closed. Content-free receipts preserve quotas, terminal inaccessible counts and
+honest provider-inventory incompleteness. Confirmed calls add immutable checkpoints; restart replays
+the custodied prefix locally and opens the provider only for the missing suffix. Provider-off replay
+constructs no client and must reproduce the receipt exactly. The 31-check runner plus existing Miro
+contract/ingestion gate passes, as do
+scoped Ruff formatting/lint. No provider, credential, model, Think, database, broker, deployment,
+canonical write, ownership change or native retirement occurred. Real OAuth identity/scope,
+catalogue/results, pagination, rates, access narrowing, real-provider restart, load and production
+operation remain TODO-20261104-136.
+
 ## Current qualification position — 2026-11-04 — Shared live-source test protocol specified
 
 Real-credential qualification may begin from integration commit `9f68a520` for sources with guarded
@@ -5467,6 +5601,15 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-11-04
+- Discord now has a disabled-by-default, source-local live qualification boundary over its existing
+  native REST/Gateway core. It requires one official bot/application, one guild, exact admitted
+  channels/intents, a protected reference-only config, external mode-`0700` evidence custody and
+  explicit live-read acknowledgement before secret lookup or client construction. REST restart,
+  Gateway resume and provider-off replay use raw V3 custody; receipts are content-free. Focused
+  provider-free tests pass, including interruption recovery without reconstructing the completed
+  REST client. No Discord call, source write, canonical write, deployment, acquisition ownership,
+  model or Think route was activated. Live permissions/schemas/rates/reconnect/load and production
+  operation remain TODO-20261104-140.
 - MCP history/near-live composition now has an explicit capability-ownership admission gate. An
   enabled installation must select MCP with live qualification for discovery, history,
   incremental scanning, hydration and reconciliation, and every selection must match the exact
@@ -40704,3 +40847,129 @@ and strict machine receipt covering ten acquisition capabilities while preservin
 canonical writer. MCP/native ownership remains unchanged until evidence is reviewed and a separate
 cutover is approved. Documentation schema and representative receipt validation pass; no runtime,
 contract, migration, configuration or test code changes.
+
+## 2026-11-04 — Resolve the Signal qualification-runner blocker provider-free
+
+Add the smallest source-local live-test edge around the existing native Signal authority, Unix
+socket receive parser and raw V3 custody core. The mode-0600 reference-only authority binds one ACI,
+owner, generation, exact `signal-cli` 0.14.x version/executable digest, protected state reference,
+socket and bounds. Three operator acknowledgements, exact mode checks and an absent protected socket
+are required before the executable version process, supervised daemon or client can be constructed.
+The command fixes manual subscription, download suppression, scrubbed/no receive output and omission
+of automatic read receipts. It never exposes linking methods.
+
+Each exact notification is durably checkpointed outside the checkout before strict parsing and also
+passes the existing V3 custody service. Sealed observations normalize under mode-0600 artifacts and
+produce an ACI-redacted, content-free receipt. Replay needs no state, executable, process or socket
+and reproduces the same receipt. Because JSON-RPC receive has no durable provider cursor, a custodied
+but unsealed interruption is preserved and rejected on reuse; a new output root is required.
+
+Lifecycle accounting: add one runner, one focused provider-free test file and one runbook; modify the
+native plan, common playbook and current records. Preserve the authority/parser/custody core, raw
+topic, every migration, provider/MCP/native owner, canonical pipeline and unrelated source. Supersede
+only the prior “no guarded Signal runner” readiness classification. Retire/delete nothing and add no
+compatibility path, scheduler, schema, deployment configuration or example containing secrets.
+Focused runner/native tests, strict type/lint/format checks and diff hygiene are the executable gate.
+No device linking, provider call, credential, company data, model/Think, push or merge occurs. Real
+bridge behavior and operationalization remain deferred under TODO-20261104-141.
+
+## 2026-11-04 — Add the guarded Figma known-root qualification runner provider-free
+
+Resolve the Figma tester-interface blocker without contacting Figma. Add one source-local protected
+configuration and one operator runner over the existing known-root connector, shared Streamable
+HTTP client and V3 custody. The exact acknowledgement digest covers authorization, source/install
+generation, approved Design/FigJam roots and exclusions, compartments, selected full
+catalogue/schema/profile and every traversal/call/byte bound. Disabled, missing-acknowledgement,
+changed-scope and repository-output cases stop before credential lookup or client construction.
+Captured exchanges and runs remain mode-`0600` under an external mode-`0700` root; the committed
+receipt contains only counts, fixed limitations and digests, including hashed file keys.
+
+The focused runner plus existing Figma connector gate passes 26 tests. Provider-off replay,
+completed-process restart and post-custody run/receipt recovery forbid provider client construction
+and reproduce the captured run and receipt byte-for-byte. An interrupted restart reuses its first
+custodied exchange without a provider call and fetches only the missing exchanges; full-catalogue
+drift and in-repository configuration stop before tool execution. Existing connector tests retain write rejection, profile drift, exact scope,
+inaccessible dispositions, bounds and custody-before-parse proof. Changed-file Ruff and strict mypy
+pass. No provider/credential/model/Think call, canonical Evidence write, schema/migration,
+deployment/configuration activation, native path or acquisition ownership changed.
+
+Lifecycle: add the guarded runner/config, focused tests and source runbook; modify only the current
+qualification protocol and closeout records. Supersede, retire and delete nothing. Preserve the
+existing connector, shared MCP/OAuth/V3 contracts, raw topic, migrations, canonical writers,
+deployment, historical evidence and all other sources. TODO-20261104-135 remains deferred with the
+live OAuth identity/catalogue/result, permission/lifecycle, partial-interruption, rate/load,
+library/shader, semantic-equivalence and production gates.
+
+## 2026-11-04 — Remove the Miro guarded-runner blocker without making a live claim
+
+Start exactly from local integration commit `9d6786ba52338bc7e8ee2d4d05af8b821ea6c270`
+and add the smallest source-specific qualification shell around the existing Miro V2 connector.
+The runner reads one protected external config, requires an acknowledgement digest over the exact
+team, optional board/space/section exclusions, OAuth scopes, selected catalogue/profile and bounds,
+then uses the shared persistent MCP client and V3 custody. It writes raw provider bytes only to a
+protected external root, stores content-free counts/digests, rejects any write/unknown tool and
+records safe rate/custody dispositions without provider bodies or exception text. Replay removes
+the token, constructs no provider client, re-enters the connector and must reproduce the original
+receipt byte-for-byte. An interruption after confirmed custody now resumes from immutable per-call
+checkpoints: the connector consumes the local prefix first and the provider receives only the
+missing suffix.
+
+Lifecycle accounting is intentionally narrow. Added: one script, disabled example, source runbook
+and focused provider-free runner tests. Modified: the shared playbook maturity row, this current
+position, the governing plan continuation note and TODO-20261104-136 evidence. Superseded, retired
+or deleted: nothing. Deliberately preserved: Miro authority/parsers/Evidence guard, shared MCP/OAuth
+and V3 contracts, raw topic, migrations, historical artifacts, every native path and all deployment/
+canonical ownership. Schemas, migrations, production configuration, frontend, model/Think and
+canonical Evidence paths have no change. The affected 31 checks pass with no provider call; scoped
+Ruff lint/format and diff checks pass. Live identity/scope enforcement, current schemas, real
+visibility, rate/access behavior, real-provider restart, load, lifecycle and production remain
+explicitly unverified.
+
+## 2026-11-04 — Guard native Discord live qualification without making a provider call
+
+Add the smallest source-local operator boundary required to move Discord from provider-free core to
+reviewable live-runner readiness. The config remains disabled by default and binds an official bot
+application/user, one guild, exact nonempty admitted channels, exact intents, hard limits, written
+authorization reference and environment secret reference. The runner rejects unacknowledged,
+disabled, broad-permission, symlinked or in-repository inputs before secret lookup or provider
+construction. Its official REST map is GET-only with `Bot` authentication; Gateway output is limited
+to identify, resume and heartbeat controls, so no self-bot or source mutation path exists. Exact
+mode reads admitted channels/threads directly by ID and does not perform guild-wide channel/thread
+discovery.
+
+Every REST body and Gateway control/dispatch frame enters the existing raw V3 custody boundary
+before strict parsing. A private external journal replays a custodied REST prefix, a post-custody
+cursor resumes Gateway lifecycle, and provider-off replay reproduces the normalized snapshot and
+cursor without constructing either provider client. The receipt contains only hashes, counts,
+dispositions and negative claims. A simulated Gateway interruption proves reuse of completed REST
+custody and exact frame replay before continuation.
+
+Lifecycle: add one qualification contract, runner, protected example config, runbook, focused tests
+and the `websockets` transport dependency; modify native authority with optional exact admitted
+channels and broaden Gateway custody to control frames. Supersede/retire/delete nothing. Preserve
+the native core, V3 custody, Evidence bridge, migrations, historical evidence and all unrelated
+sources. Leave application/CLI/Helm composition, canonical writers, databases, ownership, models and
+Think unchanged. No compatibility path or second scheduler is added. Live bot installation,
+permissions/schemas/rates/reconnect/load, sustained single-owner operation, attachment/media bytes,
+deletion completeness, deployment and canonical promotion remain TODO-20261104-140.
+
+## 2026-11-04 — Integrate the five guarded qualification runners locally
+
+Review five isolated source branches against one shared acceptance contract, require corrections
+for missing interrupted-restart proof, full-catalogue fencing, external configuration and transport
+byte bounds, then cherry-pick the accepted commits onto the coordinator branch. AWS now reuses a
+custodied bootstrap before fetching its missing collector; Figma and Miro reuse immutable exchange
+prefixes; Discord reuses REST custody and Gateway frames while enforcing GET-only bot transport and
+exact REST/Evidence channels; Signal records the honest fail-closed boundary imposed by a stream
+with no durable provider cursor. Provider-off replay reproduces each sealed receipt without secrets
+or provider construction.
+
+Lifecycle accounting: add five source-local runners, focused tests and runbooks; add disabled
+examples for AWS, Miro and Discord; add Figma/Discord qualification contracts; add the Discord
+WebSocket dependency and extend its existing native authority, exact-channel traversal, Evidence
+guard and Gateway custody to control frames. Modify the shared playbook, governing source plans and
+current records. Supersede only the five “no guarded runner” readiness classifications. Retire or
+delete nothing. Preserve raw V3, historical migrations/artifacts, canonical writers, application and
+deployment composition, provider/native ownership, models and Think. Add no compatibility flag,
+dual writer or scheduler. Remaining live and operational gates stay deferred under the existing
+source TODOs; no live-provider or production qualification claim is made.

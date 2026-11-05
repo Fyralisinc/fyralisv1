@@ -79,3 +79,25 @@ def test_authority_drift_stops_before_client_construction() -> None:
             broker=InMemoryRawBroker(),
         )
     assert constructed is False
+
+
+def test_exact_channel_authority_is_unique_and_disjoint() -> None:
+    base = authority().model_dump(mode="python")
+    channel = "300000000000000003"
+    with pytest.raises(ValueError, match="unique"):
+        DiscordNativeAuthorityV1.model_validate(
+            {**base, "admitted_channel_ids": (channel, channel)}, strict=True
+        )
+    with pytest.raises(ValueError, match="disjoint"):
+        DiscordNativeAuthorityV1.model_validate(
+            {
+                **base,
+                "admitted_channel_ids": (channel,),
+                "excluded_channel_ids": (channel,),
+            },
+            strict=True,
+        )
+
+    exact = authority().model_copy(update={"admitted_channel_ids": (channel,)})
+    assert exact.admits_channel(channel) is True
+    assert exact.admits_channel("400000000000000004") is False

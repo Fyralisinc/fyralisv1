@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## 2026-11-04 — A credential reference is safe only when resolution is behind the final read gate
+
+A disabled configuration and secret-free file are insufficient if an SDK session or HTTP client is
+constructed while checking them: ambient credential lookup can consult external sources, and client
+construction can make future refactors accidentally eager. For live qualification, validate file
+permissions, enablement, source authority, exact literal acknowledgement and external artifact root
+first. Only then resolve the reference and construct the client. Make provider-off replay a separate
+branch that imports no optional credential runtime at module load, resolves no auth and reuses the
+same custodied bytes through the real parser. Test the forbidden constructors, not only a missing
+network call.
+
 ## 2026-11-02 — Recovery includes geometry, layering and the state after writing
 
 The earlier offscreen Resume incident recurs in decision review: a correct confirmation can be
@@ -14425,3 +14436,48 @@ tests and snapshots. A byte-identical migration may be archived outside the acti
 typed signal or callback must be reconciled in the current runtime and proved by a focused test.
 Compare broad failures with the parent branch before calling them merge regressions, and keep the
 combined suite non-green when inherited failures remain.
+
+## LRN-20261104-INGESTION-225 — A local checkpoint cannot invent a provider cursor
+
+A receive stream can durably prove every byte captured locally while still being unable to prove
+lossless restart. Signal's unofficial JSON-RPC subscription provides notifications, not a durable
+provider position; daemon memory and the provider's offline horizon can move while a process is
+down. Reusing the last local sequence as a cursor would silently turn custody proof into a false
+coverage claim.
+
+Future guardrail: distinguish captured-byte durability from provider-stream resumability. When no
+provider cursor or replay identifier exists, seal only explicitly bounded captures, replay sealed
+bytes provider-off, and reject interrupted-root reuse before credential/state lookup or client
+construction. Preserve the failed bytes for diagnosis and keep restart/history completeness false
+until a real provider mechanism proves the missing interval. Do not add a scheduler to disguise the
+gap.
+
+## LRN-20261104-INGESTION-226 — Live control frames need custody and exact authority too
+
+A read-only event source can still require bidirectional protocol controls. Discord Gateway HELLO,
+heartbeat requests, reconnects, invalid-session notices and acknowledgements affect whether resume
+and lifecycle claims are valid, even though they are not semantic dispatch events. Parsing HELLO to
+construct an identify payload before custody would leave the live session's controlling provider
+fact outside the evidence boundary. Likewise, guild access is broader than owner-approved channel
+scope; discovery does not authorize ingestion.
+
+Future guardrail: custody every provider frame before interpreting its opcode, restrict outbound
+controls to the protocol minimum, and advance a resume cursor only after exact frame custody and
+strict parsing. Keep provider controls distinct from source mutation. Require live qualification to
+bind a nonempty admitted resource set and use provider-off replay to reconstruct the same snapshot
+and cursor without secret lookup or client construction. A local restart journal is qualification
+evidence, not permission to claim deployed supervision or production durability.
+
+## LRN-20261105-INGESTION-227 — Discovery facts belong inside the replay boundary
+
+A content reader can custody every issue page while leaving the principal, site and resource
+inventory that authorized those reads outside durable evidence. That makes an offline replay depend
+on fresh provider discovery, and it prevents the receipt from proving that the same authority and
+selection produced the replayed content. Catalog validation alone does not close that gap.
+
+Future guardrail: custody identity and admitted-resource discovery with the same installation,
+scope and raw-object discipline as content calls. A guarded qualification restart must replay the
+captured discovery prefix before requesting only missing work, and provider-off replay must require
+all authority and content exchanges without opening the secret store or constructing a client.
+Keep discovery absence non-authoritative for deletion and do not mistake this qualification journal
+for production scheduling or canonical ownership.

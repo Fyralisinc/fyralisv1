@@ -19,6 +19,7 @@ from fyralis.connectors.discord import (
     DiscordNativeRequestV1,
     build_discord_native_connector_v1,
     capture_discord_gateway_dispatch_v1,
+    capture_discord_gateway_frame_v1,
     discord_evidence_candidate_v1,
 )
 from fyralis.connectors.discord.parsing import parse_json_array_v1
@@ -220,6 +221,18 @@ def test_broad_native_snapshot_custodies_every_exchange_before_normalization() -
                 ),
             ),
         )
+    outside = auth.model_copy(update={"admitted_channel_ids": ("400000000000000004",)})
+    with pytest.raises(ValueError, match="outside admitted"):
+        discord_evidence_candidate_v1(
+            outside,
+            first,
+            AccessLabel(
+                tenant_id=auth.tenant_id,
+                required_compartments=frozenset(
+                    {f"discord:guild:{auth.guild_id}:channel:{first.channel_id}"}
+                ),
+            ),
+        )
 
 
 def test_gateway_delete_is_exactly_custodied_and_advances_resume_sequence() -> None:
@@ -276,6 +289,25 @@ def test_gateway_ready_creates_resume_cursor_after_custody() -> None:
     assert result.next_cursor == DiscordGatewayCursorV1(
         session_id="session-ready", sequence=1, resume_gateway_url="wss://resume.discord.gg"
     )
+    assert objects.read(result.custody.object_receipt.object_key) == raw
+
+
+def test_gateway_hello_is_custodied_before_control_parsing() -> None:
+    auth = authority()
+    objects = InMemoryRawObjectStore()
+    raw = _json({"op": 10, "d": {"heartbeat_interval": 45_000}})
+    result = capture_discord_gateway_frame_v1(
+        auth,
+        raw,
+        observed_at=OBSERVED,
+        prior_cursor=None,
+        current_authority=lambda: auth,
+        objects=objects,
+        broker=InMemoryRawBroker(),
+    )
+    assert result.opcode == 10
+    assert result.dispatch is None
+    assert result.heartbeat_interval_milliseconds == 45_000
     assert objects.read(result.custody.object_receipt.object_key) == raw
 
 
@@ -451,6 +483,27 @@ def test_gateway_event_cannot_exceed_granted_intent_authority() -> None:
     assert objects.write_count == 1
 
 
+def test_gateway_message_outside_exact_admitted_channels_fails_after_custody() -> None:
+    auth = authority().model_copy(update={"admitted_channel_ids": ("400000000000000004",)})
+    raw = (FIXTURES / "gateway_delete.json").read_bytes()
+    objects = InMemoryRawObjectStore()
+    with pytest.raises(DiscordNativeIngestionError, match="outside authority"):
+        capture_discord_gateway_dispatch_v1(
+            auth,
+            raw,
+            observed_at=OBSERVED,
+            prior_cursor=DiscordGatewayCursorV1(
+                session_id="session-1",
+                sequence=42,
+                resume_gateway_url="wss://gateway.discord.gg",
+            ),
+            current_authority=lambda: auth,
+            objects=objects,
+            broker=InMemoryRawBroker(),
+        )
+    assert objects.write_count == 1
+
+
 def test_array_parser_rejects_duplicate_keys() -> None:
     with pytest.raises(DiscordNativeIngestionError, match="malformed"):
         parse_json_array_v1(b'[{"id":"1","id":"2"}]')
@@ -537,6 +590,48 @@ def test_optional_private_thread_permission_narrowing_is_an_explicit_disposition
     run = connector.snapshot_guild(observed_at=OBSERVED)
     assert any(
         item.category == "private_archived_threads" and item.disposition.value == "inaccessible"
+        for item in run.coverage.items
+    )
+
+
+def test_exact_admitted_channel_permission_narrowing_is_an_explicit_disposition() -> None:
+    guild = "200000000000000002"
+    channel = "300000000000000003"
+    auth = authority().model_copy(
+        update={
+            "admitted_channel_ids": (channel,),
+            "granted_intents": frozenset({"GUILDS", "GUILD_MESSAGES", "GUILD_MESSAGE_REACTIONS"}),
+        }
+    )
+    scripted = [
+        ("get_current_application", {}, _exchange({"id": "100000000000000001"})),
+        ("get_current_user", {}, _exchange({"id": "110000000000000001", "bot": True})),
+        ("get_guild", {"guild_id": guild}, _exchange({"id": guild})),
+        (
+            "get_channel",
+            {"channel_id": channel},
+            DiscordNativeExchangeV1(status_code=403, body=b'{"message":"Missing Access"}'),
+        ),
+        ("get_guild_roles", {"guild_id": guild}, _exchange([])),
+        (
+            "get_guild_scheduled_events",
+            {"guild_id": guild, "with_user_count": True},
+            _exchange([]),
+        ),
+    ]
+    connector = build_discord_native_connector_v1(
+        auth,
+        lambda: FixtureClient(scripted),
+        current_authority=lambda: auth,
+        objects=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+    )
+    run = connector.snapshot_guild(observed_at=OBSERVED)
+    assert run.records == ()
+    assert any(
+        item.category == "channel"
+        and item.resource_id == channel
+        and item.disposition.value == "inaccessible"
         for item in run.coverage.items
     )
 

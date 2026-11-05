@@ -29,6 +29,7 @@ from .types import (
     DiscordCoverageItemV1,
     DiscordCoverageReceiptV1,
     DiscordGatewayCursorV1,
+    DiscordGatewayFrameV1,
     DiscordGatewayIngestionV1,
     DiscordNativeAuthorityV1,
     DiscordNativeRunV1,
@@ -155,20 +156,45 @@ class DiscordNativeConnectorV1:
             raise DiscordNativeIngestionError("Discord guild identity escaped authority")
 
         coverage: list[DiscordCoverageItemV1] = []
-        channels = session.array(
-            "get_guild_channels",
-            {"guild_id": self._authority.guild_id},
-            "guild_channels",
-            self._authority.guild_id,
-        )
+        if self._authority.admitted_channel_ids:
+            channels: list[object] = []
+            for channel_id in self._authority.admitted_channel_ids:
+                try:
+                    channel = session.object(
+                        "get_channel",
+                        {"channel_id": channel_id},
+                        "channel",
+                        channel_id,
+                    )
+                except DiscordNativeAccessError:
+                    coverage.append(
+                        _coverage(
+                            "channel",
+                            channel_id,
+                            "inaccessible",
+                            "permission_or_visibility",
+                        )
+                    )
+                    continue
+                channels.append(channel)
+        else:
+            channels = session.array(
+                "get_guild_channels",
+                {"guild_id": self._authority.guild_id},
+                "guild_channels",
+                self._authority.guild_id,
+            )
         channel_map: dict[str, tuple[int, str | None]] = {}
         for value in channels:
             channel = _object(value, "channel")
             channel_id = _snowflake(channel.get("id"), "channel")
-            if (
-                channel.get("guild_id") not in {None, self._authority.guild_id}
-                or channel_id in channel_map
-            ):
+            guild_id = channel.get("guild_id")
+            guild_mismatch = (
+                guild_id != self._authority.guild_id
+                if self._authority.admitted_channel_ids
+                else guild_id not in {None, self._authority.guild_id}
+            )
+            if guild_mismatch or channel_id in channel_map:
                 raise DiscordNativeIngestionError(
                     "Discord channel inventory has conflicting authority"
                 )
@@ -180,9 +206,7 @@ class DiscordNativeConnectorV1:
                 continue
             parent = _optional_snowflake(channel.get("parent_id"), "channel parent")
             channel_map[channel_id] = (kind, parent)
-            disposition = (
-                "excluded" if channel_id in self._authority.excluded_channel_ids else "observed"
-            )
+            disposition = "observed" if self._authority.admits_channel(channel_id) else "excluded"
             coverage.append(_coverage("channel", channel_id, disposition, _CHANNEL_KINDS[kind]))
 
         self._bounded_inventory(session, "get_guild_roles", "guild_roles", "role", coverage)
@@ -222,14 +246,14 @@ class DiscordNativeConnectorV1:
             if not any(
                 item.category == "channel" and item.resource_id == thread_id for item in coverage
             ):
-                coverage.append(_coverage("channel", thread_id, "observed", _CHANNEL_KINDS[kind]))
+                disposition = (
+                    "observed" if self._authority.admits_channel(thread_id) else "excluded"
+                )
+                coverage.append(_coverage("channel", thread_id, disposition, _CHANNEL_KINDS[kind]))
 
         records: list[DiscordNormalizedRecordV1] = []
         for channel_id, (kind, parent) in channel_map.items():
-            if (
-                channel_id in self._authority.excluded_channel_ids
-                or kind not in _MESSAGE_CHANNEL_TYPES
-            ):
+            if not self._authority.admits_channel(channel_id) or kind not in _MESSAGE_CHANNEL_TYPES:
                 continue
             if kind in {10, 11, 12}:
                 self._thread_members(session, channel_id, coverage)
@@ -335,6 +359,16 @@ class DiscordNativeConnectorV1:
         channels: dict[str, tuple[int, str | None]],
         coverage: list[DiscordCoverageItemV1],
     ) -> list[dict[str, object]]:
+        if self._authority.admitted_channel_ids:
+            coverage.append(
+                _coverage(
+                    "thread_discovery",
+                    self._authority.guild_id,
+                    "excluded",
+                    "exact admitted channels require explicit thread IDs",
+                )
+            )
+            return []
         active = session.object(
             "list_active_guild_threads",
             {"guild_id": self._authority.guild_id},
@@ -354,7 +388,7 @@ class DiscordNativeConnectorV1:
             )
         )
         for channel_id, (kind, _) in tuple(channels.items()):
-            if kind not in {0, 5, 15, 16} or channel_id in self._authority.excluded_channel_ids:
+            if kind not in {0, 5, 15, 16} or not self._authority.admits_channel(channel_id):
                 continue
             self._archived_threads(
                 session,
@@ -623,6 +657,30 @@ def capture_discord_gateway_dispatch_v1(
     objects: RawObjectStore,
     broker: RawBroker,
 ) -> DiscordGatewayIngestionV1:
+    frame = capture_discord_gateway_frame_v1(
+        authority,
+        raw,
+        observed_at=observed_at,
+        prior_cursor=prior_cursor,
+        current_authority=current_authority,
+        objects=objects,
+        broker=broker,
+    )
+    if frame.dispatch is None:
+        raise DiscordNativeIngestionError("Discord Gateway payload is not a dispatch")
+    return frame.dispatch
+
+
+def capture_discord_gateway_frame_v1(
+    authority: DiscordNativeAuthorityV1,
+    raw: bytes,
+    *,
+    observed_at: datetime,
+    prior_cursor: DiscordGatewayCursorV1 | None,
+    current_authority: Callable[[], DiscordNativeAuthorityV1],
+    objects: RawObjectStore,
+    broker: RawBroker,
+) -> DiscordGatewayFrameV1:
     if not authority.enabled or current_authority() != authority:
         raise DiscordNativeIngestionError("Discord Gateway authority is disabled or stale")
     prior_session = prior_cursor.session_id if prior_cursor else "unbound"
@@ -644,6 +702,29 @@ def capture_discord_gateway_dispatch_v1(
     )
     if current_authority() != authority:
         raise DiscordNativeIngestionError("Discord Gateway authority changed during custody")
+    envelope = parse_json_object_v1(raw)
+    opcode = _integer(envelope.get("op"), "Gateway opcode")
+    if opcode != 0:
+        if opcode == 10:
+            hello_data = _object(envelope.get("d"), "Gateway HELLO")
+            interval = _integer(hello_data.get("heartbeat_interval"), "Gateway heartbeat interval")
+            if interval > 300_000:
+                raise DiscordNativeIngestionError("Discord Gateway heartbeat interval is invalid")
+            return DiscordGatewayFrameV1(
+                opcode=opcode,
+                custody=receipt,
+                heartbeat_interval_milliseconds=interval,
+            )
+        if opcode == 9:
+            resumable = envelope.get("d")
+            if type(resumable) is not bool:
+                raise DiscordNativeIngestionError(
+                    "Discord Gateway invalid-session payload is malformed"
+                )
+            return DiscordGatewayFrameV1(opcode=opcode, custody=receipt, resumable=resumable)
+        if opcode in {1, 7, 11}:
+            return DiscordGatewayFrameV1(opcode=opcode, custody=receipt)
+        raise DiscordNativeIngestionError("Discord Gateway opcode is outside native authority")
     event_type, sequence, record, envelope = parse_gateway_dispatch_v1(
         raw, authority, observed_at=observed_at
     )
@@ -661,13 +742,14 @@ def capture_discord_gateway_dispatch_v1(
         )
     elif prior_cursor is not None:
         next_cursor = prior_cursor.model_copy(update={"sequence": sequence})
-    return DiscordGatewayIngestionV1(
+    dispatch = DiscordGatewayIngestionV1(
         event_type=event_type,
         sequence=sequence,
         custody=receipt,
         record=record,
         next_cursor=next_cursor,
     )
+    return DiscordGatewayFrameV1(opcode=opcode, custody=receipt, dispatch=dispatch)
 
 
 class _Session:

@@ -7,9 +7,17 @@ from .connector import (
     DiscordNativeRequestV1,
     build_discord_native_connector_v1,
     capture_discord_gateway_dispatch_v1,
+    capture_discord_gateway_frame_v1,
 )
 from .evidence import discord_evidence_candidate_v1
 from .parsing import DiscordNativeIngestionError
+from .qualification import (
+    DISCORD_READ_OPERATIONS_V1,
+    DiscordLiveQualificationConfigV1,
+    DiscordLiveQualificationReceiptV1,
+    discord_identity_digest_v1,
+    discord_qualification_profile_digest_v1,
+)
 from .types import (
     DISCORD_API_BASE,
     DISCORD_GATEWAY_VERSION,
@@ -21,6 +29,7 @@ from .types import (
     DiscordCoverageItemV1,
     DiscordCoverageReceiptV1,
     DiscordGatewayCursorV1,
+    DiscordGatewayFrameV1,
     DiscordGatewayIngestionV1,
     DiscordLifecycleRecordV1,
     DiscordMessageRecordV1,
@@ -35,14 +44,18 @@ __all__ = [
     "DISCORD_GATEWAY_VERSION",
     "DISCORD_NATIVE_INTENTS",
     "DISCORD_PRIVILEGED_INTENTS",
+    "DISCORD_READ_OPERATIONS_V1",
     "DiscordAttachmentMetadataV1",
     "DiscordChannelKindV1",
     "DiscordCoverageDispositionV1",
     "DiscordCoverageItemV1",
     "DiscordCoverageReceiptV1",
     "DiscordGatewayCursorV1",
+    "DiscordGatewayFrameV1",
     "DiscordGatewayIngestionV1",
     "DiscordLifecycleRecordV1",
+    "DiscordLiveQualificationConfigV1",
+    "DiscordLiveQualificationReceiptV1",
     "DiscordMessageRecordV1",
     "DiscordNativeAccessError",
     "DiscordNativeAuthorityV1",
@@ -57,5 +70,8 @@ __all__ = [
     "DiscordNormalizedRecordV1",
     "build_discord_native_connector_v1",
     "capture_discord_gateway_dispatch_v1",
+    "capture_discord_gateway_frame_v1",
     "discord_evidence_candidate_v1",
+    "discord_identity_digest_v1",
+    "discord_qualification_profile_digest_v1",
 ]

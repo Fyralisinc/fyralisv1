@@ -14,6 +14,19 @@
 > [`fyralis-v1-native-discord-signal-ingestion-plan.md`](fyralis-v1-native-discord-signal-ingestion-plan.md).
 > AWS, Figma and Miro remain governed by this plan.
 
+> **2026-11-04 AWS qualification continuation:** the provider-free implementation restriction
+> against live scripts is preserved for the original source slice. A later reviewed change adds the
+> guarded, disabled-by-default AWS qualification entry point documented in
+> [`aws-mcp-live-qualification-v1.md`](../runbooks/aws-mcp-live-qualification-v1.md). It reuses the
+> exact V2 fixed scripts and shared V3 custody, makes no live call in implementation, and does not
+> activate or change ownership.
+
+> **2026-11-04 Miro qualification continuation:** A later source-specific qualification branch adds
+> a guarded, disabled-by-default local runner around the existing Miro connector. It does not alter
+> this plan's provider-free source semantics, create a deployed composition path or satisfy the live,
+> deployment or production gates. See
+> [`miro-mcp-live-qualification-v1.md`](../runbooks/miro-mcp-live-qualification-v1.md).
+
 ## 1. Current evidence and governing decisions
 
 The repository already has a disabled shared MCP transport under `fyralis.connectors.mcp`. It

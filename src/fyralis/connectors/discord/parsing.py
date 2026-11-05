@@ -285,14 +285,16 @@ def parse_gateway_dispatch_v1(
         raise DiscordNativeIngestionError("Discord Gateway event escaped guild authority")
     if event_type == "MESSAGE_CREATE":
         message = parse_message_v1(data, authority)
-        if message.channel_id in authority.excluded_channel_ids:
+        if not authority.admits_channel(message.channel_id):
             raise DiscordNativeIngestionError(
-                "Discord Gateway event belongs to an excluded channel"
+                "Discord Gateway event belongs to a channel outside authority"
             )
         return event_type, sequence, message, envelope
     channel_id = _optional_snowflake(data.get("channel_id"), "Gateway channel")
-    if channel_id in authority.excluded_channel_ids:
-        raise DiscordNativeIngestionError("Discord Gateway event belongs to an excluded channel")
+    if channel_id is not None and not authority.admits_channel(channel_id):
+        raise DiscordNativeIngestionError(
+            "Discord Gateway event belongs to a channel outside authority"
+        )
     resource_kind, resource_id = _gateway_identity(event_type, data)
     record = DiscordLifecycleRecordV1(
         event_type=event_type,
