@@ -22,7 +22,7 @@ TELEGRAM_MCP_RELEASE = "2.0.1"
 TELEGRAM_MCP_SDK_VERSION = "1.30.0"
 TELEGRAM_MCP_SOURCE_COMMIT = "0246df8c3c99818d68f50e8591b2d3dda8363f81"
 TELEGRAM_MCP_SELECTED_PROFILE_DIGEST = (
-    "d6662f6a3e4800aaa57667c28afe38bdb12cffa780976df1d36198c069b9268d"
+    "f6b66d51a859624aaef416026c0cfbef3da7a0ae3115e55b8f7d13cbf5127b76"
 )
 TELEGRAM_MCP_REQUIRED_ENVIRONMENT = (
     "TELEGRAM_EXPOSED_TOOLS=read-only",
@@ -47,8 +47,8 @@ def validate_telegram_mcp_local_authority_v1(
         or parsed.password is not None
     ):
         raise ValueError("Telegram MCP qualification requires an exact IPv4 loopback /mcp URL")
-    if authority.mcp.protocol_mode != "modern":
-        raise ValueError("Telegram MCP qualification requires modern discovery")
+    if authority.mcp.protocol_mode != "legacy":
+        raise ValueError("Telegram MCP qualification requires standard MCP initialization")
     if authority.server_source_commit != TELEGRAM_MCP_SOURCE_COMMIT:
         raise ValueError("Telegram MCP server source commit is not the reviewed pin")
 
@@ -59,7 +59,7 @@ def validate_telegram_mcp_catalog_v1(
     expected_profile_digest: str = TELEGRAM_MCP_SELECTED_PROFILE_DIGEST,
 ) -> None:
     if (
-        catalog.protocol_version != "2026-07-28"
+        catalog.protocol_version != "2025-11-25"
         or catalog.server_name != "telegram"
         or catalog.server_version != TELEGRAM_MCP_SDK_VERSION
     ):
@@ -88,22 +88,16 @@ def parse_telegram_mcp_principal_v1(
     user_id = _integer(payload.get("id"), "Telegram MCP principal identity")
     if user_id != expected_user_id:
         raise ValueError("Telegram MCP principal differs from the native authority")
-    first_name = payload.get("first_name")
-    last_name = payload.get("last_name")
-    if type(first_name) is not str or not first_name.strip():
+    name = payload.get("name")
+    if type(name) is not str or not name.strip():
         raise ValueError("Telegram MCP principal display name is malformed")
-    if last_name is not None and type(last_name) is not str:
-        raise ValueError("Telegram MCP principal last name is malformed")
-    bot = payload.get("bot", payload.get("is_bot", False))
-    if type(bot) is not bool:
-        raise ValueError("Telegram MCP principal bot marker is malformed")
-    display_name = " ".join(
-        item for item in (first_name.strip(), (last_name or "").strip()) if item
-    )
+    principal_type = payload.get("type")
+    if principal_type not in {"user", "bot"}:
+        raise ValueError("Telegram MCP principal type is malformed")
     return TelegramMcpPrincipalV1(
         user_id=user_id,
-        display_name=display_name,
-        is_bot=bot,
+        display_name=name.strip(),
+        is_bot=principal_type == "bot",
     )
 
 

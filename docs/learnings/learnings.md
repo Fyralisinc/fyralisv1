@@ -14532,3 +14532,14 @@ administrator-approved DWD scopes, the explicitly allowlisted impersonated subje
 source-specific selected resource/access authority. Cache credentials only under the exact subject
 and scope tuple, and make an authentication retry remint once rather than silently widening scope or
 falling back to a different acquisition identity.
+
+## 2026-11-05 — Live MCP negotiation and provider IDs outrank synthetic fixtures
+
+A reviewed tool catalogue is not proof of the transport handshake or provider projection shape.
+Seal the live-negotiated protocol identity before content reads and replace mock-era fields only with
+the exact server output. When two client libraries expose different encodings of one provider ID,
+normalize at the comparison boundary under a provider-specific invariant; do not weaken the stored
+source contracts or treat equal counts as identity parity. TDLib server message IDs are MTProto IDs
+shifted left by 20 bits, while Telethon returns the unshifted value. Reject non-server TDLib IDs
+rather than guessing. A retry must use a fresh immutable capture root so failed evidence cannot mix
+with a later run.

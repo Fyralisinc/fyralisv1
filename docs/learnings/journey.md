@@ -1,6 +1,6 @@
 # Implementation journey
 
-## Current Telegram MCP position — 2026-11-05 — Pinned shadow qualification is provider-free complete
+## Current Telegram MCP position — 2026-11-05 — Live shadow proves bounded-read parity only
 
 The third-party `chigwell/telegram-mcp` server is now admitted only as a guarded shadow candidate at
 reviewed Git commit `0246df8`. Fyralis pins the exact five-tool read profile, requires an IPv4
@@ -10,12 +10,18 @@ runner captures every exact MCP exchange before interpreting it, exhausts render
 explicit terminal page, records structured incremental and wake-up results, compares message
 coordinates with a same-authority TDLib proof and replays with no provider call.
 
-Provider-free tests pass, including source-lock, write-tool rejection, authority mismatch, event
-gap semantics and provider-off replay. TDLib remains the only active owner: this MCP's paged history
-is rendered text, its incremental feed is bounded, and its process-local event log is not edit,
-delete, revocation or durable restart truth. No canonical Evidence, model, Think, migration,
-deployment or production activation changed. Live comparison now requires a separately authorized
-Telethon session and a fresh same-scope TDLib capture.
+The same disposable account and six selected chats were then qualified live through a separate
+protected Telethon session. Standard MCP initialization, the exact live-negotiated profile and the
+server's `name`/`type` principal shape replace three mock-era assumptions. Explicit TDLib-to-MTProto
+message-ID normalization proves exact parity for all 38 messages and identical per-chat counts.
+Provider-off replay reproduces the 21 sealed exchanges without starting the server.
+
+The live verdict is capability-specific: connection verification, selected-chat discovery, bounded
+history and incremental hydration are `HYBRID_MCP_NATIVE`; edits, deletes and raw custody remain
+`NATIVE_REMAINS_OWNER`; wake-up remains `INCONCLUSIVE`. TDLib therefore remains the only active
+owner and writer. The MCP server is neither deployed nor wired into acquisition. No canonical
+Evidence, model, Think, migration or production activation changed. Failed and superseded local
+qualification bundles remain preserved outside Git; new capture roots are single-run and immutable.
 
 ## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
 

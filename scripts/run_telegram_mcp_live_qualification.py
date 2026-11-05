@@ -225,6 +225,9 @@ def _exchange_text(exchange: McpCapturedExchangeV1) -> str:
 
 def _persist_exchanges(output: Path, exchanges: Sequence[McpCapturedExchangeV1]) -> None:
     directory = output / "custody" / "exchanges"
+    _private_directory(directory)
+    if any(directory.iterdir()):
+        raise ValueError("Telegram MCP capture output already contains a sealed run")
     for index, exchange in enumerate(exchanges):
         raw = exchange.serialize()
         digest = hashlib.sha256(raw).hexdigest()
@@ -407,8 +410,10 @@ def _native_coordinates(
             message_id = message.get("message_id")
             if type(chat_id) is not int or type(message_id) is not int or message_id < 1:
                 raise ValueError("native Telegram normalized message identity is malformed")
+            if message_id & ((1 << 20) - 1):
+                raise ValueError("native TDLib message identity is not a server message")
             chats.add(chat_id)
-            coordinates.add((chat_id, message_id))
+            coordinates.add((chat_id, message_id >> 20))
     return tuple(sorted(chats)), tuple(sorted(coordinates))
 
 
@@ -509,6 +514,9 @@ async def _run(args: argparse.Namespace) -> dict[str, object]:
     if args.stage == "capture":
         if not args.acknowledge_live_read:
             raise ValueError("live Telegram MCP read was not acknowledged")
+        exchange_directory = output / "custody" / "exchanges"
+        if exchange_directory.exists() and any(exchange_directory.iterdir()):
+            raise ValueError("Telegram MCP capture output already contains a sealed run")
         catalog_path, catalog_raw = _protected_file(output / "catalog.json", "Telegram MCP catalog")
         del catalog_path
         sealed_catalog = McpToolCatalogV1.model_validate_json(catalog_raw, strict=True)

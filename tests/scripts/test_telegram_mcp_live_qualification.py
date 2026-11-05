@@ -31,7 +31,7 @@ class _FakeClient:
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
         type(self).calls.append((tool_name, arguments))
         if tool_name == "get_me":
-            text = '{"id":991,"first_name":"Synthetic","bot":false}'
+            text = '{"id":991,"name":"Synthetic","type":"user"}'
         elif tool_name == "list_chats":
             text = (
                 '{"results":['
@@ -72,7 +72,8 @@ def _native_output(path: Path, authority: TelegramMcpInstallationAuthorityV1) ->
     normalized = path / "normalized"
     normalized.mkdir(parents=True)
     normalized.chmod(0o700)
-    for chat_id, message_id in ((-1002001, 10), (-1002002, 20)):
+    for chat_id, server_message_id in ((-1002001, 10), (-1002002, 20)):
+        message_id = server_message_id << 20
         raw = {
             "installation_generation": authority.source.installation_generation,
             "account_user_id": authority.expected_account_user_id,
@@ -150,6 +151,21 @@ def test_runner_discovers_captures_compares_and_replays_provider_off(
     assert receipt["comparison"]["message_coordinates_match"] is True
     assert receipt["comparison"]["active_owner"] == "tdlib"
     assert receipt["claims"]["production_activation"] is False
+
+    live_call_count = len(_FakeClient.calls)
+    assert (
+        run_telegram_mcp_live_qualification.main(
+            [
+                "capture",
+                *common,
+                "--native-output-root",
+                str(native),
+                "--acknowledge-live-read",
+            ]
+        )
+        == 1
+    )
+    assert len(_FakeClient.calls) == live_call_count
 
     call_count = len(_FakeClient.calls)
     assert (

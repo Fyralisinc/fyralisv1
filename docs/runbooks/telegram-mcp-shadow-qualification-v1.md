@@ -9,6 +9,7 @@ qualification. It does not activate MCP, write Telegram, create Evidence or invo
 - Git commit: `0246df8c3c99818d68f50e8591b2d3dda8363f81`
 - Release: `2.0.1`
 - Transport: `http://127.0.0.1:<private-port>/mcp`
+- Protocol: standard MCP `initialize` followed by `tools/list`
 - Tools: `get_me`, `list_chats`, `get_messages`, `get_messages_after`, `wait_for_events`
 - Chat allowlist: exactly the selected chat IDs in the protected native Telegram configuration
 
@@ -64,6 +65,9 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_telegram_mcp_live_qualification.py
   --acknowledge-live-read
 ```
 
+Each capture output root is single-use. If capture fails after custody, preserve that directory as
+failed evidence and choose a fresh output root; never append a retry to sealed exchanges.
+
 6. Stop the MCP server and remove all Telegram/MCP credential variables. Run the same command with
    stage `replay-only` and without `--acknowledge-live-read`. It must reproduce the receipt without
    opening a client.
@@ -72,6 +76,8 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_telegram_mcp_live_qualification.py
 
 The receipt is capability-specific. Matching selected chats and message coordinates can support a
 later bounded-read decision, but cannot transfer raw provider custody or lifecycle ownership.
+The comparison converts only valid TDLib server message IDs to their MTProto representation by
+shifting right 20 bits; a TDLib local/non-server ID fails closed.
 `wait_for_events` remains only a wake-up hint because its sequence log is process-local and contains
 no edit/delete/revocation truth. TDLib stays active until a separate reviewed cutover explicitly
 changes one operation. If the live comparison is incomplete or worse, delete the shadow path and

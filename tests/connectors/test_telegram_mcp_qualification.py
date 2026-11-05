@@ -73,7 +73,7 @@ def _tool(name: str, *, read_only: bool = True) -> McpToolDefinitionV1:
 
 def _catalog() -> McpToolCatalogV1:
     return McpToolCatalogV1(
-        protocol_version="2026-07-28",
+        protocol_version="2025-11-25",
         server_name="telegram",
         server_version="1.30.0",
         tools=tuple(_tool(name) for name in TELEGRAM_MCP_TOOLS),
@@ -99,7 +99,7 @@ def _authority(
             connector_installation_id=source.connector_installation_id,
             installation_generation=source.installation_generation,
             source_type="telegram",
-            protocol_mode="modern",
+            protocol_mode="legacy",
             server_url=server_url,
             credential_reference="secret://environment/FYRALIS_TELEGRAM_MCP_CALLER_TOKEN",
             allowed_tool_names=TELEGRAM_MCP_TOOLS,
@@ -143,6 +143,12 @@ def test_authority_is_loopback_exact_scope_and_source_pinned() -> None:
         validate_telegram_mcp_local_authority_v1(
             _authority(server_url="https://telegram-mcp.example.invalid/mcp")
         )
+    with pytest.raises(ValueError, match="standard MCP initialization"):
+        validate_telegram_mcp_local_authority_v1(
+            _authority().model_copy(
+                update={"mcp": _authority().mcp.model_copy(update={"protocol_mode": "modern"})}
+            )
+        )
 
 
 def test_source_lock_pins_reviewed_git_distribution_not_ambiguous_pypi_name() -> None:
@@ -153,6 +159,7 @@ def test_source_lock_pins_reviewed_git_distribution_not_ambiguous_pypi_name() ->
         ).read_bytes()
     )
     assert lock["source_commit"] == TELEGRAM_MCP_SOURCE_COMMIT
+    assert lock["protocol_version"] == "2025-11-25"
     assert lock["selected_profile_digest"] == TELEGRAM_MCP_SELECTED_PROFILE_DIGEST
     assert tuple(lock["selected_tools"]) == TELEGRAM_MCP_TOOLS
     assert "PyPI" in lock["distribution_note"]
@@ -196,13 +203,15 @@ def test_catalog_rejects_schema_drift_or_non_read_only_selected_tool() -> None:
 
 def test_parsers_fail_closed_on_wrong_principal_chat_or_malformed_incremental_result() -> None:
     principal = parse_telegram_mcp_principal_v1(
-        _exchange("get_me", '{"id": 991, "first_name": "Synthetic", "bot": false}'),
+        _exchange("get_me", '{"id": 991, "name": "Synthetic", "type": "user"}'),
         expected_user_id=991,
     )
     assert principal.user_id == 991
+    assert principal.display_name == "Synthetic"
+    assert principal.is_bot is False
     with pytest.raises(ValueError, match="principal"):
         parse_telegram_mcp_principal_v1(
-            _exchange("get_me", '{"id": 992, "first_name": "Other", "bot": false}'),
+            _exchange("get_me", '{"id": 992, "name": "Other", "type": "user"}'),
             expected_user_id=991,
         )
 

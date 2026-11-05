@@ -723,3 +723,9 @@ preserves TDLib, historical receipts and every canonical/model route. The shadow
 Telegram MCP qualification TODO. Its cleanup gate is a live same-scope verdict: activate only a
 separately reviewed passing capability, otherwise remove the shadow rather than operating two
 accidental architectures.
+
+Live result: the pinned loopback server matched the native selected scope and all 38 bounded message
+coordinates across six chats after explicit TDLib-to-MTProto message-ID normalization. Connection,
+selected-chat discovery, bounded history and incremental hydration are hybrid candidates only.
+Raw custody and edit/delete lifecycle stay native, wake-up is inconclusive, and TDLib remains the
+sole active acquisition owner. No runtime cutover follows from this qualification.
