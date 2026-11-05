@@ -87,7 +87,7 @@ def _catalog(*, event_required: tuple[str, ...] = ("eventId",)) -> McpToolCatalo
             ),
             _tool(
                 "list_calendars",
-                {"pageSize": {"type": "integer"}, "pageToken": {"type": "string"}},
+                {},
             ),
             _tool(
                 "list_events",
@@ -96,6 +96,12 @@ def _catalog(*, event_required: tuple[str, ...] = ("eventId",)) -> McpToolCatalo
                     "pageSize": {"type": "integer"},
                     "pageToken": {"type": "string"},
                     "eventType": {"type": "array"},
+                    "eventTypeFilter": {"type": "array"},
+                    "startTime": {"type": "string"},
+                    "endTime": {"type": "string"},
+                    "timeZone": {"type": "string"},
+                    "orderBy": {"type": "string"},
+                    "fullText": {"type": "string"},
                 },
             ),
             _tool(
@@ -190,14 +196,11 @@ class _Client:
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
         self.calls.append((tool_name, arguments))
         if tool_name == "list_calendars":
-            if "pageToken" not in arguments:
-                structured = _fixture("calendars_page_1.json")
-                if self.repeat_calendar_cursor:
-                    structured = {**structured, "nextPageToken": "page-2"}
-            else:
-                structured = _fixture("calendars_page_2.json")
-                if self.repeat_calendar_cursor:
-                    structured = {**structured, "nextPageToken": "page-2"}
+            first = _fixture("calendars_page_1.json")
+            second = _fixture("calendars_page_2.json")
+            structured = {"calendars": [*first["calendars"], *second["calendars"]]}
+            if self.repeat_calendar_cursor:
+                structured["nextPageToken"] = "page-2"
             if self.malformed_calendars:
                 structured = {"nextPageToken": "page-2"}
         elif tool_name == "list_events":
@@ -264,10 +267,9 @@ def test_calendar_mcp_custodies_bounded_snapshot_without_claiming_lifecycle_comp
         f"{SUBJECT}:event-subject-1",
         f"{TEAM_CALENDAR}:event-team-1",
     )
-    assert objects.write_count == 4
-    assert broker.publish_count == 4
+    assert objects.write_count == 3
+    assert broker.publish_count == 3
     assert [name for name, _ in result.call_receipts] == [
-        "list_calendars",
         "list_calendars",
         "list_events",
         "list_events",
@@ -362,11 +364,11 @@ def test_calendar_mcp_rejects_repeated_cursor_after_preserving_both_exact_pages(
     objects = InMemoryRawObjectStore()
     broker = InMemoryRawBroker()
 
-    with pytest.raises(GoogleCalendarMcpShapeError, match="repeated a calendar cursor"):
+    with pytest.raises(GoogleCalendarMcpShapeError, match="unusable continuation"):
         _run(_authority(catalog=catalog), client, objects=objects, broker=broker)
 
-    assert objects.write_count == 2
-    assert broker.publish_count == 2
+    assert objects.write_count == 1
+    assert broker.publish_count == 1
 
 
 def test_calendar_mcp_rejects_malformed_shape_only_after_exact_custody() -> None:
@@ -379,8 +381,8 @@ def test_calendar_mcp_rejects_malformed_shape_only_after_exact_custody() -> None
     with pytest.raises(GoogleCalendarMcpShapeError, match="event page"):
         _run(_authority(catalog=catalog), client, objects=objects, broker=broker)
 
-    assert objects.write_count == 3
-    assert broker.publish_count == 3
+    assert objects.write_count == 2
+    assert broker.publish_count == 2
 
 
 def test_calendar_mcp_rejects_calendar_page_missing_required_items_after_custody() -> None:
@@ -530,8 +532,8 @@ def test_calendar_mcp_same_snapshot_replays_and_changed_content_conflicts() -> N
     second, _, _ = _run(authority, _Client(catalog), objects=objects, broker=broker)
 
     assert first.manifest == second.manifest
-    assert objects.write_count == 4
-    assert broker.publish_count == 4
+    assert objects.write_count == 3
+    assert broker.publish_count == 3
 
     changed = _Client(catalog)
     original = changed.execute

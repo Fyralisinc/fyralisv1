@@ -281,44 +281,28 @@ class GoogleCalendarMcpIngestionV1:
         receipts: list[tuple[str, McpIngestionReceiptV1]],
     ) -> dict[str, GoogleCalendarMcpCalendarV1]:
         calendars: dict[str, GoogleCalendarMcpCalendarV1] = {}
-        cursor: str | None = None
-        seen_cursors: set[str] = set()
-        pages = 0
-        while True:
-            pages += 1
-            if pages > self._authority.source.limits.max_pages_per_lease:
-                raise McpIngestionError("Google Calendar MCP calendar page bound exceeded")
-            arguments: dict[str, JsonValue] = {
-                "pageSize": self._authority.source.limits.page_size
-            }
-            if cursor is not None:
-                arguments["pageToken"] = cursor
-            exchange, receipt = await self._call(
-                "list_calendars",
-                arguments,
-                resource_kind="google_calendar_mcp_calendar_page",
-                resource_id=_custody_resource_id("calendar-page", cursor),
-                observed_at=observed_at,
+        exchange, receipt = await self._call(
+            "list_calendars",
+            {},
+            resource_kind="google_calendar_mcp_calendar_page",
+            resource_id=_custody_resource_id("calendar-page", None),
+            observed_at=observed_at,
+        )
+        exchanges.append(exchange)
+        receipts.append(("list_calendars", receipt))
+        page, next_cursor = _calendar_page(exchange)
+        if next_cursor is not None:
+            raise GoogleCalendarMcpShapeError(
+                "Google Calendar MCP calendars returned an unusable continuation token"
             )
-            exchanges.append(exchange)
-            receipts.append(("list_calendars", receipt))
-            page, next_cursor = _calendar_page(exchange)
-            self._validate_page_size(page, label="calendar")
-            for calendar in page:
-                previous = calendars.get(calendar.calendar_id)
-                if previous is not None and previous != calendar:
-                    raise GoogleCalendarMcpShapeError(
-                        "Google Calendar MCP repeated a calendar with conflicting metadata"
-                    )
-                calendars[calendar.calendar_id] = calendar
-            if next_cursor is None:
-                return calendars
-            if next_cursor in seen_cursors:
+        for calendar in page:
+            previous = calendars.get(calendar.calendar_id)
+            if previous is not None and previous != calendar:
                 raise GoogleCalendarMcpShapeError(
-                    "Google Calendar MCP repeated a calendar cursor"
+                    "Google Calendar MCP repeated a calendar with conflicting metadata"
                 )
-            seen_cursors.add(next_cursor)
-            cursor = next_cursor
+            calendars[calendar.calendar_id] = calendar
+        return calendars
 
     async def _list_events(
         self,

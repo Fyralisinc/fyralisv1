@@ -146,38 +146,24 @@ class GmailMcpIngestionV1:
             raise McpIngestionError("Gmail MCP selected tool profile changed")
 
     async def _labels(self, observed_at: datetime) -> tuple[GmailMcpLabelV1, ...]:
-        cursor: str | None = None
-        seen_cursors: set[str] = set()
         labels: dict[str, GmailMcpLabelV1] = {}
-        pages = 0
-        while True:
-            pages += 1
-            if pages > self._authority.source.limits.max_pages:
-                raise McpIngestionError("Gmail MCP page bound exceeded")
-            arguments: dict[str, JsonValue] = {
-                "pageSize": min(50, self._authority.source.limits.page_size)
-            }
-            if cursor is not None:
-                arguments["pageToken"] = cursor
-            exchange = await self._call(
-                "list_labels",
-                arguments,
-                resource_kind="gmail_mcp_label_page",
-                resource_id=f"cursor/{cursor or 'first'}",
-                observed_at=observed_at,
+        exchange = await self._call(
+            "list_labels",
+            {},
+            resource_kind="gmail_mcp_label_page",
+            resource_id="all",
+            observed_at=observed_at,
+        )
+        page, next_cursor = _label_page(exchange)
+        if next_cursor is not None:
+            raise GmailMcpShapeError(
+                "Gmail MCP labels returned an unusable continuation token"
             )
-            page, next_cursor = _label_page(exchange)
-            for label in page:
-                previous = labels.get(label.label_id)
-                if previous is not None:
-                    raise GmailMcpShapeError("Gmail MCP repeated a label identity")
-                labels[label.label_id] = label
-            if next_cursor is None:
-                return tuple(labels.values())
-            if next_cursor in seen_cursors:
-                raise GmailMcpShapeError("Gmail MCP repeated a label cursor")
-            seen_cursors.add(next_cursor)
-            cursor = next_cursor
+        for label in page:
+            if label.label_id in labels:
+                raise GmailMcpShapeError("Gmail MCP repeated a label identity")
+            labels[label.label_id] = label
+        return tuple(labels.values())
 
     async def _search(self, observed_at: datetime) -> tuple[GmailMcpThreadV1, ...]:
         cursor: str | None = None

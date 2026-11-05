@@ -69,14 +69,18 @@ def _catalogs(*, changed_drive_schema: bool = False) -> dict[str, McpToolCatalog
         tools=(
             _tool(
                 "get_file_metadata",
-                {"fileId": string, "excludeContentSnippets": boolean},
+                {
+                    "fileId": string,
+                    "excludeContentSnippets": boolean,
+                    "snippetVerbosity": string,
+                },
                 () if changed_drive_schema else ("fileId",),
             ),
             _tool("get_file_permissions", {"fileId": string}, ("fileId",)),
             _tool(
                 "read_file_content",
                 {"fileId": string, "includeComments": boolean},
-                ("fileId", "includeComments"),
+                ("fileId",),
             ),
             _tool(
                 "search_files",
@@ -144,6 +148,7 @@ def _mcp(
         connector_installation_id=source.connector_installation_id,
         installation_generation=source.installation_generation,
         source_type="google_drive",
+        protocol_mode="modern",
         server_url=url,
         credential_reference=f"secret://google/{service}",
         allowed_tool_names=tools,
@@ -362,6 +367,13 @@ def test_google_drive_mcp_rejects_authority_generation_and_scope_drift() -> None
             **{
                 **authority.model_dump(mode="python"),
                 "drive_mcp": authority.drive_mcp.model_copy(update={"installation_generation": 4}),
+            }
+        )
+    with pytest.raises(ValueError, match="modern protocol discovery"):
+        GoogleDriveMcpInstallationAuthorityV1(
+            **{
+                **authority.model_dump(mode="python"),
+                "drive_mcp": authority.drive_mcp.model_copy(update={"protocol_mode": "legacy"}),
             }
         )
     with pytest.raises(ValueError, match="does not match source authority"):

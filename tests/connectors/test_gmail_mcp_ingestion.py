@@ -69,7 +69,14 @@ def _tool(
 def _catalog(*, get_thread_required: tuple[str, ...] = ("threadId",)) -> McpToolCatalogV1:
     format_schema: dict[str, JsonValue] = {
         "type": "string",
-        "enum": ["FULL_CONTENT", "METADATA_ONLY", "MINIMAL"],
+        "enum": [
+            "MESSAGE_FORMAT_UNSPECIFIED",
+            "MINIMAL",
+            "FULL_CONTENT",
+            "METADATA_ONLY",
+            "PLAIN_TEXT",
+            "RAW",
+        ],
     }
     return McpToolCatalogV1(
         protocol_version="2025-11-25",
@@ -88,7 +95,7 @@ def _catalog(*, get_thread_required: tuple[str, ...] = ("threadId",)) -> McpTool
             ),
             _tool(
                 "list_labels",
-                {"pageSize": {"type": "integer"}, "pageToken": {"type": "string"}},
+                {},
             ),
             _tool(
                 "search_threads",
@@ -433,7 +440,7 @@ def test_gmail_mcp_rejects_selected_schema_drift_before_source_calls() -> None:
     assert client.calls == []
 
 
-def test_gmail_mcp_exhausts_label_and_thread_pages_and_rejects_repeated_cursor() -> None:
+def test_gmail_mcp_rejects_unusable_label_continuation_and_repeated_thread_cursor() -> None:
     catalog = _catalog()
     client = _Client(catalog)
     client.overrides["list_labels"] = {
@@ -441,31 +448,9 @@ def test_gmail_mcp_exhausts_label_and_thread_pages_and_rejects_repeated_cursor()
         "nextPageToken": "label-page-2",
     }
 
-    original_execute = client.execute
-
-    async def paginated(tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
-        if tool_name == "list_labels" and arguments.get("pageToken") == "label-page-2":
-            client.calls.append((tool_name, arguments))
-            structured: JsonValue = _fixture("labels_page.json")
-            return McpExecutionV1(
-                catalog=catalog,
-                result={"structuredContent": structured, "isError": False},
-                derived_structured_content=structured,
-            )
-        return await original_execute(tool_name, arguments)
-
-    client.execute = paginated  # type: ignore[method-assign]
-    result, _, _ = _run(_authority(catalog=catalog), client)
-    assert result.manifest.thread_ids == ("thread-001",)
-    assert client.calls[:2] == [
-        ("list_labels", {"pageSize": 10}),
-        ("list_labels", {"pageSize": 10, "pageToken": "label-page-2"}),
-    ]
-
-    repeated = _Client(catalog)
-    repeated.overrides["list_labels"] = {"labels": [], "nextPageToken": "same"}
-    with pytest.raises(GmailMcpShapeError, match="repeated a label cursor"):
-        _run(_authority(catalog=catalog), repeated)
+    with pytest.raises(GmailMcpShapeError, match="unusable continuation"):
+        _run(_authority(catalog=catalog), client)
+    assert client.calls == [("list_labels", {})]
 
     repeated_threads = _Client(catalog)
     search = _fixture("search_threads_page.json")
@@ -587,7 +572,7 @@ def test_gmail_mcp_enforces_page_message_request_and_result_byte_bounds() -> Non
 
     page_client = _Client(catalog)
     page_client.overrides["list_labels"] = {"labels": [], "nextPageToken": "page-2"}
-    with pytest.raises(McpIngestionError, match="page bound"):
+    with pytest.raises(McpIngestionError, match="unusable continuation"):
         _run(
             _authority(
                 catalog=catalog,
