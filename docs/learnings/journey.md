@@ -1,6 +1,6 @@
 # Implementation journey
 
-## Current Google Workspace DWD position — 2026-11-05 — Provider-free core passes
+## Current Google Workspace DWD position — 2026-11-05 — Strict mock qualification passes
 
 Gmail, Google Calendar and Google Drive now share one strict domain-wide-delegation authority and
 memory-only token issuer. The authority names the exact tenant, Workspace domain, service-account
@@ -12,11 +12,34 @@ cross-tenant bindings and unselected subjects; existing static user-OAuth client
 
 Provider-free tests prove strict authority/key/token fields, subject and scope denial, generation
 fencing, cache/invalidation, secret-safe failures, one-time HTTP refresh and Gmail/Calendar/Drive
-composition. No Google provider, administrator console, real service-account key, database,
-canonical Evidence, model or Think path was contacted or changed. Live administrator delegation,
-directory subject selection and production secret delivery remain external qualification gates.
-Changed-file architecture, contract snapshots, scoped Ruff and strict typing pass; the full-tree
-architecture test remains non-green on 111 pre-existing cross-component violations.
+composition. A black-box qualification against the strict spammer now also proves one shared RSA
+authority, Directory discovery of 42 source-grounded users, active selected-subject admission,
+Gmail and Calendar impersonated reads and Drive principal/root/change fencing. The content-free
+receipt records 42 users, 100 first-page messages, one calendar and one selected Drive file.
+
+The qualification writes no canonical Evidence and invokes no model, Think or production path.
+Directory discovery does not authorize acquisition: configured allowlists and each source's
+narrower resource selection remain separate gates. No real Google provider, administrator grant,
+production secret delivery or deployed DWD path is qualified. Changed-file architecture, contract
+snapshots, scoped Ruff and strict typing pass; the full-tree architecture test remains non-green on
+111 pre-existing cross-component violations. See the
+[provider-free qualification report](../reports/google-workspace-dwd-provider-free-qualification-20261105.md).
+
+## 2026-11-05 — Qualify shared Google Workspace DWD against strict mocks
+
+Extend the shared DWD authority with the exact Admin SDK user-readonly scope and add a bounded,
+fail-closed Directory client. Directory supplies source-grounded user identity and active status;
+it does not silently add users to the DWD allowlist or to Gmail, Calendar or Drive selection. Add a
+guarded provider-free runner that loads private configuration/key files, composes Directory plus all
+three native source clients through one issuer and emits only content-free counts and digests.
+
+The black-box run exposed two provider-shape assumptions in Calendar: standard list metadata may be
+present, and a terminal CalendarList page legitimately has no continuation token. Admit and validate
+only those documented shapes while preserving unknown-field rejection and the stricter continuation
+requirements for Events and ACL pages. The strict spammer gained Drive `about` identity and partial
+response behavior so the same production-facing principal/root checks execute unchanged. Preserve
+user OAuth, all canonical writers, persistence, models and Think. Live administrator grant,
+revocation, quota and production secret qualification remain external.
 
 ## Current Fireflies position — 2026-11-05 — MCP onboarding boundary activated locally
 

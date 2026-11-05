@@ -22,8 +22,16 @@ from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV
 from fyralis.foundation import Clock, Contract, SystemClock, TenantId
 
 GOOGLE_DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly"
+GOOGLE_DIRECTORY_USER_READONLY_SCOPE = (
+    "https://www.googleapis.com/auth/admin.directory.user.readonly"
+)
 GOOGLE_WORKSPACE_DWD_READONLY_SCOPES = frozenset(
-    (GMAIL_READONLY_SCOPE, GOOGLE_DRIVE_READONLY_SCOPE, *GOOGLE_CALENDAR_READONLY_SCOPES)
+    (
+        GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
+        GMAIL_READONLY_SCOPE,
+        GOOGLE_DRIVE_READONLY_SCOPE,
+        *GOOGLE_CALENDAR_READONLY_SCOPES,
+    )
 )
 _GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 _JWT_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:jwt-bearer"

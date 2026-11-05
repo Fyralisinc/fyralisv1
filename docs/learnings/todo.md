@@ -3133,12 +3133,19 @@ silently run both automatic architectures. Duplicate automatic Gap/Next launches
 
 ## 2026-11-05 — Live Google Workspace DWD qualification remains external
 
-Provider-free DWD authority, assertion, token-cache/refresh and Gmail/Calendar/Drive composition are
-complete. Live qualification still requires an administrator-controlled Workspace domain, explicit
-DWD client-ID/scope grant, approved user subjects, a real external-secret delivery path and bounded
-read-only provider scope. Prove actual impersonation, revocation/generation behavior, quotas and one
-real expired/rejected-token recovery before enabling DWD in deployed configuration. Do not infer
-this approval from the disposable user-OAuth qualification or the synthetic key tests.
+Provider-free DWD authority, assertion, token-cache/refresh, Directory user discovery and
+Gmail/Calendar/Drive composition are complete. One strict shared-authority spammer run proves the
+black-box token exchange, 42-user discovery, active selected-subject admission and bounded reads
+through all three source clients. This remains provider-free evidence, not a Google administrator
+grant.
+
+Live qualification still requires an administrator-controlled Workspace domain, explicit DWD
+client-ID/scope grant, approved user subjects, a real external-secret delivery path and bounded
+read-only provider scope. Prove actual impersonation, suspended-user and allowlist removal,
+authority-generation revocation, quotas and one real expired/rejected-token recovery before enabling
+DWD in deployed configuration. Also qualify Docs/Sheets content reads under the final approved DWD
+scope set; the current black-box receipt covers Drive inventory, not DWD document hydration. Do not
+infer this approval from disposable user OAuth or the strict spammer.
 
 ## 2026-10-22 — Explicit human deferral during active-system audit
 

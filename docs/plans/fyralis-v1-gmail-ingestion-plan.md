@@ -347,10 +347,12 @@ Implementation status through 2026-11-05: GM-live-runner now composes one exact 
 into restartable local discovery/message custody, deterministic normalization and provider-off
 replay. GM-DWD-local adds one shared, memory-only DWD issuer that loads an opaque service-account
 key reference, signs an exact subject/scopes RS256 assertion, performs a bounded token exchange,
-refreshes five minutes early and retries one source `401` only after invalidation/remint. Gmail,
-Calendar and Drive composition remains bound to explicit selected subjects and the same tenant.
-This is synthetic provider-free proof; it does not claim a real Workspace administrator grant,
-live impersonation, continuous History/watch or production secret delivery. GM1-local provides a closed
+refreshes five minutes early and retries one source `401` only after invalidation/remint. A strict
+black-box spammer run now proves the shared issuer, bounded Admin SDK Directory discovery, active
+selected-subject admission and Gmail/Calendar/Drive reads through one authority. Directory discovery
+does not widen the explicit DWD or source allowlists. This remains provider-free proof; it does not
+claim a real Workspace administrator grant, live impersonation, continuous History/watch or
+production secret delivery. GM1-local provides a closed
 disabled-by-default installation
 contract, exact `gmail.readonly` scope, explicit user-OAuth versus domain-wide-delegation mode and
 sorted selected mailboxes. Every runtime credential is bound to one mailbox subject even when one

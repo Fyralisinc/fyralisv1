@@ -20545,6 +20545,12 @@ key reference and explicitly allowlists the Workspace domain, impersonated subje
 native read-only scopes. Each source installation still selects its own narrower subject/resource
 scope; administrator acquisition never grants Fyralis readers broader access.
 
+Use the same authority to read the Admin SDK Directory under one explicitly approved administrator
+subject. Directory user ID, primary email, domain and suspended/archived status are source-grounded
+inventory facts only. Discovery never expands `allowed_subjects` and never selects a mailbox,
+calendar or Drive root; an operator must change the versioned authority and source selection before
+another user can be impersonated.
+
 Keep service-account key material and access tokens memory-only. Cache tokens by exact subject and
 scope, refresh five minutes before expiry, and permit exactly one invalidation/remint after a source
 `401`; every physical attempt consumes the existing request budget. User OAuth remains a separate

@@ -36,7 +36,9 @@ from fyralis.connectors.google_drive import (
     GoogleDriveTrustedRootV1,
 )
 from fyralis.connectors.google_workspace import (
+    GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
+    GoogleWorkspaceDirectoryClientV1,
     GoogleWorkspaceDwdAuthorityV1,
     GoogleWorkspaceDwdError,
     GoogleWorkspaceDwdKeyReferenceV1,
@@ -44,6 +46,7 @@ from fyralis.connectors.google_workspace import (
     gmail_dwd_client_v1,
     google_calendar_dwd_client_v1,
     google_drive_dwd_client_v1,
+    google_workspace_directory_dwd_client_v1,
 )
 from fyralis.connectors.http import EnvironmentSecretReferenceV1, SourceHttpLimitsV1
 from fyralis.foundation import AccessLabel, PrincipalId, SourceInstanceId, TenantId
@@ -131,6 +134,7 @@ def authority(**changes: object) -> GoogleWorkspaceDwdAuthorityV1:
         "granted_scopes": tuple(
             sorted(
                 (
+                    GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
                     GMAIL_READONLY_SCOPE,
                     GOOGLE_DRIVE_READONLY_SCOPE,
                     *GOOGLE_CALENDAR_READONLY_SCOPES,
@@ -310,6 +314,7 @@ def test_dwd_issuer_rejects_duplicate_token_response_fields() -> None:
 
 def test_dwd_composition_binds_gmail_calendar_and_drive_to_selected_subject() -> None:
     token_responses = [
+        b'{"access_token":"directory-token","expires_in":3600,"token_type":"Bearer"}',
         b'{"access_token":"gmail-token","expires_in":3600,"token_type":"Bearer"}',
         b'{"access_token":"calendar-token","expires_in":3600,"token_type":"Bearer"}',
         b'{"access_token":"drive-token","expires_in":3600,"token_type":"Bearer"}',
@@ -377,6 +382,15 @@ def test_dwd_composition_binds_gmail_calendar_and_drive_to_selected_subject() ->
         http_limits=SourceHttpLimitsV1(max_attempts=1),
     )
 
+    assert isinstance(
+        google_workspace_directory_dwd_client_v1(
+            base_url="https://admin.googleapis.com",
+            customer_id="C-synthetic",
+            administrator_subject="alice@example.com",
+            issuer=issuer,
+        ),
+        GoogleWorkspaceDirectoryClientV1,
+    )
     assert isinstance(
         gmail_dwd_client_v1(gmail, "alice@example.com", issuer), GmailReadOnlyClientV1
     )

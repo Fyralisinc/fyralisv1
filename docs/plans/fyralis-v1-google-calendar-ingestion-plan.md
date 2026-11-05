@@ -428,8 +428,11 @@ Implementation status through 2026-11-05: CAL-DWD-local adds the shared Workspac
 by Calendar, Gmail and Drive. It signs exact subject/scopes assertions from an opaque key reference,
 keeps access tokens only in memory, refreshes early and allows one bounded `401` remint. Calendar
 composition accepts only DWD-mode installations, selected subjects, exact Calendar read-only scopes
-and the same tenant. This is synthetic provider-free proof, not a live administrator grant or
-production secret-delivery qualification.
+and the same tenant. A strict black-box spammer run now proves Directory-grounded active subject
+selection and CalendarList acquisition through that same issuer. It also qualifies documented
+standard CalendarList metadata and terminal pages without continuation tokens; Events and ACL pages
+retain their stricter continuation contract. This is provider-free proof, not a live administrator
+grant or production secret-delivery qualification.
 
 CAL1-local provides a closed disabled-by-default installation
 contract with exact user-OAuth versus domain-wide-delegation mode, sorted selected subjects and

@@ -20,11 +20,37 @@ from fyralis.connectors.google_drive.types import (
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveRootCustodyReceiptV1,
 )
+from fyralis.connectors.google_workspace.directory import GoogleWorkspaceDirectoryClientV1
 from fyralis.connectors.google_workspace.dwd import (
+    GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
     GoogleWorkspaceDwdError,
     GoogleWorkspaceDwdTokenIssuerV1,
 )
+from fyralis.connectors.http import SourceHttpLimitsV1
+
+
+def google_workspace_directory_dwd_client_v1(
+    *,
+    base_url: str,
+    customer_id: str,
+    administrator_subject: str,
+    issuer: GoogleWorkspaceDwdTokenIssuerV1,
+    max_pages: int = 1_000,
+    page_size: int = 500,
+    http_limits: SourceHttpLimitsV1 | None = None,
+) -> GoogleWorkspaceDirectoryClientV1:
+    scopes = (GOOGLE_DIRECTORY_USER_READONLY_SCOPE,)
+    return GoogleWorkspaceDirectoryClientV1(
+        base_url=base_url,
+        credential=issuer.credential(administrator_subject, scopes),
+        credential_refresh=issuer.refreshing_credential(administrator_subject, scopes),
+        customer_id=customer_id,
+        expected_domain=issuer.authority.workspace_domain,
+        max_pages=max_pages,
+        page_size=page_size,
+        http_limits=http_limits or SourceHttpLimitsV1(),
+    )
 
 
 def _same_tenant(tenant_id: str, issuer: GoogleWorkspaceDwdTokenIssuerV1) -> None:

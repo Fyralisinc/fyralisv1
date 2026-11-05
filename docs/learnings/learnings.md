@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261105-DWD-MOCKS-MUST-EXERCISE-THE-REAL-CLIENT — Share authority and honor partial fields
+
+Separate Gmail, Calendar and Drive mock keys can make each source pass while never proving a real
+Workspace installation. A meaningful provider-free DWD gate uses one service-account identity,
+client ID and key, an exact assertion verifier, Directory-grounded subjects and the unchanged source
+clients. It must also implement provider identity and partial-response behavior used by those
+clients. The resulting black-box run found legitimate Calendar standard metadata and terminal-page
+shape assumptions that isolated fixtures had missed. Keep mock-specific accommodations out of the
+V1 runtime; improve the provider boundary and admit only documented response shapes.
+
 ## LRN-20261105-MCP-OWNERSHIP-MUST-MATCH-PROOF-GRANULARITY — Route exact operations, not labels
 
 A live MCP comparison may prove only a narrow operation inside a broad acquisition capability.
