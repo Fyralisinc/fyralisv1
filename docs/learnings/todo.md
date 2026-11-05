@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-11-05 — MCP live comparison and ownership cutover remain deferred
+
+Provider-free implementation has advanced TODO-20261104-126 through `-130`: Fireflies, Grafana,
+Google Drive, Gmail and Google Calendar now have guarded live MCP discovery/capture/provider-off
+replay runners and source runbooks on executable commit `7790b1ce`. This supersedes those rows'
+earlier statements that a guarded runner or current published profile was still missing; their
+`deferred` status and capability-level live gates remain unchanged.
+
+Close these TODOs only after the already authorized testers run native and MCP against the same
+approved account, scope and window, preserve provider-off replay and capability receipts, and the
+change owner separately accepts any ownership cutover. Native acquisition, canonical writing,
+production activation, model egress and Think remain unchanged in the meantime.
+
 ## Human pause — 2026-10-29 — Founder component composition
 
 Completed after explicit resumption. Integrated build, scoped checks, final native app workflows,

@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261105-MCP-MOCKS-ARE-NOT-PROVIDER-CONTRACTS — Pin the real catalog before qualification
+
+A provider-free MCP fixture proves Fyralis custody and parsing only against that fixture. It does
+not prove the provider's tool names, arguments, pagination or result partitioning. Fireflies' old
+fixture used unprefixed tools, cursor pagination and a one-call GraphQL-shaped response; the
+published server instead exposes prefixed tools, offset paging and separate transcript/summary
+reads. Grafana likewise required a pinned official server/catalog, and Google hosted tools changed
+several argument assumptions. Treat live catalog discovery as a guarded, separately reviewed gate;
+remove false compatibility contracts instead of teaching runtime code to accept both.
+
 ## LRN-20261104-GRAFANA-CLOUD-NAMESPACE — Cloud App Platform identity is not the organization ID
 
 Grafana Cloud 13 accepted legacy organization-scoped reads while rejecting App Platform inventory

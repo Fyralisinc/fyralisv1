@@ -1,5 +1,23 @@
 # Implementation journey
 
+## Current MCP qualification position — 2026-11-05 — Missing live runners implemented locally
+
+Google Drive, Gmail, Google Calendar, Fireflies and Grafana now have guarded MCP qualification
+entry points on executable commit `7790b1ce`. Each runner separates discovery, bounded capture and
+provider-off replay; keeps credentials and captures outside Git; verifies trusted principal,
+catalog/profile and source authority; and writes content-free receipts without canonical Evidence,
+model or Think effects. Fireflies now follows the official prefixed four-tool, offset-paginated,
+separate transcript/summary contract. Grafana pins the official v2.2.0 image/catalog and disables
+writes, datasource queries and usage reporting. Google uses source-specific agentic OAuth scopes
+and current hosted tool shapes, including the exact Calendar free/busy read scope.
+
+The integrated provider-free gate passes 109 focused tests, changed-source architecture, contract
+snapshots, scoped Ruff and scoped mypy. The full repository typecheck remains non-green on three
+pre-existing unrelated errors in `connectors/operations/company.py` and `app/grounding.py`; no
+whole-tree green claim is made. No live MCP credential or provider content was used. Native
+acquisition remains authoritative until one same-scope native/MCP live comparison establishes a
+capability verdict and a separate owner-reviewed cutover changes ownership.
+
 ## Current Grafana qualification position — 2026-11-04 — Synthetic Cloud baseline passes
 
 One disposable Grafana Cloud 13.4 stack now proves the guarded native live-read boundary against

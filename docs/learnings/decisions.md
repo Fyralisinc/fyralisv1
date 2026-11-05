@@ -1,5 +1,18 @@
 # Decision record
 
+## DEC-20261105-MCP-LIVE-QUALIFICATION — Correct provider contracts before live ownership evidence
+
+Use source-specific guarded qualification runners for Google Drive, Gmail, Google Calendar,
+Fireflies and Grafana. Discovery must seal the exact provider catalog/profile before content reads;
+capture must bind trusted principal, source authority, bounded scope and exact raw custody; replay
+must work with credentials and provider access removed. Mock-era contracts disproved by published
+provider interfaces are removed rather than retained behind compatibility paths.
+
+Qualification is deliberately non-owning: it cannot write canonical Evidence, invoke models,
+enable Think, retire native acquisition or activate production. A later same-account, same-scope,
+same-window comparison records capability-level verdicts. Only a separate owner-reviewed cutover
+may update ownership and native cleanup gates. Telegram remains on the official TDLib native path.
+
 ## DEC-20261102-FOUNDER-ATTENTION — Recorded personal need before supporting assessment
 
 For overloaded founders/executives, a Goal leads with their explicit recorded request and its

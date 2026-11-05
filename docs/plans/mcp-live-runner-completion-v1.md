@@ -1,10 +1,10 @@
 # MCP live-runner completion plan
 
-Status: proposed for implementation approval
+Status: MCP-L0 through MCP-L2 implemented and provider-free qualified; MCP-Q live comparison pending
 
 Base branch: `codex/company-harness-mcp-integration`
 
-Pinned executable commit: `be3f80caacf94c19390ec46a7498e16ed0c3c132`
+Pinned executable commit: `7790b1ce30b9df6775eca961dab100cff42f8dc0`
 
 Planning commit parent: `10c2f7dd`
 
@@ -17,6 +17,15 @@ decide ownership capability by capability.
 
 This plan does **not** activate MCP ownership, retire native acquisition, write canonical Evidence,
 call a model, enable Think or deploy a production source.
+
+## Implemented result
+
+MCP-L1-G, MCP-L1-F and MCP-L1-R are implemented as separate reviewed commits and integrated at
+`7790b1ce`. The implementation adds the five guarded source runners, exact/provider-pinned
+profiles, external custody and provider-off replay named below. One integration review finding—the
+valid Calendar free/busy read scope being rejected—was fixed with a regression before the gate was
+closed. The provider-free MCP-L2 suite passes; MCP-Q still requires the planned live credentials,
+same-scope native baselines and capability reports. No MCP-C ownership decision is implied.
 
 ## Provider facts established before implementation
 
