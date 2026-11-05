@@ -1,5 +1,22 @@
 # Implementation journey
 
+## Current Telegram MCP position — 2026-11-05 — Pinned shadow qualification is provider-free complete
+
+The third-party `chigwell/telegram-mcp` server is now admitted only as a guarded shadow candidate at
+reviewed Git commit `0246df8`. Fyralis pins the exact five-tool read profile, requires an IPv4
+loopback server whose complete exposed catalog is read-only, binds the existing native account and
+selected-chat authority, and rejects principal, chat, profile or source drift. The qualification
+runner captures every exact MCP exchange before interpreting it, exhausts rendered history to an
+explicit terminal page, records structured incremental and wake-up results, compares message
+coordinates with a same-authority TDLib proof and replays with no provider call.
+
+Provider-free tests pass, including source-lock, write-tool rejection, authority mismatch, event
+gap semantics and provider-off replay. TDLib remains the only active owner: this MCP's paged history
+is rendered text, its incremental feed is bounded, and its process-local event log is not edit,
+delete, revocation or durable restart truth. No canonical Evidence, model, Think, migration,
+deployment or production activation changed. Live comparison now requires a separately authorized
+Telethon session and a fresh same-scope TDLib capture.
+
 ## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
 
 Gmail MCP can now reproduce the native qualification's exact selected-label scope without treating

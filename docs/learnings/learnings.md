@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261105-MCP-PROTOCOL-DOES-NOT-IDENTIFY-THE-PROVIDER — Pin source and compare semantics
+
+An MCP label does not establish provider ownership, distribution identity or acquisition parity.
+The reviewed Telegram server is a third-party Telethon adapter, and the same PyPI project name
+belongs to different code. Pin the Git commit and selected schema, reject write-capable exposure,
+then compare exact source semantics. Rendered history, structured incremental reads and a
+process-local wake-up log can each have different owners; protocol compatibility alone cannot
+transfer raw-custody, edit/delete or restart authority from the official native boundary.
+
 ## LRN-20261105-MCP-COMPARISONS-MUST-PRESERVE-SOURCE-SELECTION — Do not broaden scope to satisfy a tool
 
 A provider tool can operate at a broader unit than the native selection: Gmail search returns whole

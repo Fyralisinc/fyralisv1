@@ -1,5 +1,27 @@
 # Decision record
 
+## DEC-20261105-TELEGRAM-MCP-SHADOW-QUALIFICATION — Test community MCP without weakening TDLib
+
+- Status: accepted for provider-free qualification under the owner's instruction to try the
+  reviewed Telegram MCP and retain native quality. Live login/read, ownership cutover, production
+  activation, model egress and Think remain unapproved.
+- Context: `chigwell/telegram-mcp` is an active third-party Telethon server that can list selected
+  chats, page history, hydrate newer messages and provide a process-local wake-up log. It is not a
+  Telegram-operated boundary; its rendered history is lossy relative to provider responses and its
+  wake-up log has no edit/delete/revocation or durable restart authority. The identically named
+  PyPI project is a different distribution.
+- Decision: preserve the official pinned TDLib path as sole active owner while qualifying the
+  community server as a read-only loopback shadow. Install only the reviewed Git commit, require
+  the exact selected tool-profile digest and a fully read-only exposed catalog, bind the native
+  principal and selected chats, custody exact MCP exchanges before projection and compare against a
+  fresh same-scope TDLib proof. An MCP failure never falls through into a second writer.
+- Consequences: a live result may assign a narrow MCP operation only through a later explicit
+  capability-cutover decision. Historical coordinates alone cannot transfer raw custody or
+  lifecycle ownership. Failed parity removes the shadow candidate rather than leaving an
+  indefinite second Telegram runtime. DEC-20261104-559 remains the active production architecture.
+- Evidence: focused provider-free contract and runner tests prove source/profile fencing,
+  write-surface rejection, selected-scope comparison, gap-as-rehydration and provider-off replay.
+
 ## DEC-20261105-MCP-LIVE-QUALIFICATION — Correct provider contracts before live ownership evidence
 
 Use source-specific guarded qualification runners for Google Drive, Gmail, Google Calendar,

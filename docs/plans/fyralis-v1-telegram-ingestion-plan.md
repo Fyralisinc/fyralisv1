@@ -697,3 +697,29 @@ library-neutral process contract against sanitized fixtures; TG8a qualifies only
 owner/process boundary. TG8b must pin and qualify the exact official TDLib source/build it supports.
 Every live gate must re-check current provider documentation and terms before making compatibility
 or permission claims.
+
+## 19. Community MCP shadow qualification (2026-11-05)
+
+The owner requested an evidence-based trial of `chigwell/telegram-mcp`. This does not replace the
+architecture above. It adds one removable qualification boundary:
+
+- pin Git commit `0246df8c3c99818d68f50e8591b2d3dda8363f81`, release 2.0.1 and the exact
+  five-tool profile (`get_me`, `list_chats`, `get_messages`, `get_messages_after`,
+  `wait_for_events`); never install the unrelated PyPI project by name;
+- expose the server only on IPv4 loopback with its full catalog filtered to read-only and its chat
+  allowlist equal to the native selected dialogs;
+- bind the same tenant, installation generation, account and selected chats as TDLib;
+- custody exact MCP exchanges before parsing, terminate every rendered-history chain explicitly and
+  compare source message coordinates against a fresh provider-off-replayable TDLib capture;
+- treat event-log reset/gap as a command to rehydrate, never as deletion or complete lifecycle; and
+- retain TDLib for exact provider custody, edits, deletes, access/revocation, durable update order
+  and every active writer unless a later capability-specific live decision proves a narrower MCP
+  operation equal or better.
+
+Lifecycle accounting: this boundary adds types, a source lock, a guarded qualification runner,
+focused fixtures/tests and records. It modifies only Telegram exports and plans. It supersedes no
+runtime, schema, migration, configuration or writer; retires/deletes nothing; and deliberately
+preserves TDLib, historical receipts and every canonical/model route. The shadow is owned by the
+Telegram MCP qualification TODO. Its cleanup gate is a live same-scope verdict: activate only a
+separately reviewed passing capability, otherwise remove the shadow rather than operating two
+accidental architectures.

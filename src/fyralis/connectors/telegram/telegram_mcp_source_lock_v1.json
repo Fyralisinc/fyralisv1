@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/chigwell/telegram-mcp",
+  "source_commit": "0246df8c3c99818d68f50e8591b2d3dda8363f81",
+  "package": "telegram-mcp",
+  "package_version": "2.0.1",
+  "mcp_sdk_version": "1.30.0",
+  "selected_profile_digest": "d6662f6a3e4800aaa57667c28afe38bdb12cffa780976df1d36198c069b9268d",
+  "selected_tools": [
+    "get_me",
+    "get_messages",
+    "get_messages_after",
+    "list_chats",
+    "wait_for_events"
+  ],
+  "required_environment": [
+    "TELEGRAM_EXPOSED_TOOLS=read-only",
+    "TELEGRAM_TRANSCRIBE=off",
+    "MCP_TRANSPORT=http",
+    "MCP_HOST=127.0.0.1"
+  ],
+  "distribution_note": "Install the reviewed Git commit. The PyPI project named telegram-mcp is not this repository."
+}
