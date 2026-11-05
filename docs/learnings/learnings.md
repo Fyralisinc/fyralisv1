@@ -14462,3 +14462,12 @@ value. Admit that omission only where the provider contract and structural posit
 For Google Docs, the first top-level section break may omit `startIndex` to mean zero; paragraphs and
 later structural elements may not. This position-aware rule preserves live compatibility without
 turning malformed or incomplete ranges into valid content.
+
+## 2026-11-05 — Service-account identity may require two independent provider proofs
+
+A provider's service-account endpoint may prove the current organization ID while withholding the
+ordinary user's organization-membership list. Do not weaken identity checks or assume the missing
+list means failure. Bind the live ID to an independently protected installation configuration whose
+digest is already sealed in a prior trusted receipt, and compare the exact source scope before reads.
+This admits a documented least-privilege provider shape while still rejecting a token that attempts
+to define its own organization name or widen its resources.

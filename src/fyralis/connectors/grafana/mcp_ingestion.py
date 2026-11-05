@@ -55,6 +55,7 @@ class GrafanaMcpIngestionV1:
         *,
         objects: RawObjectStore,
         broker: RawBroker,
+        verified_organization: tuple[int, str] | None = None,
     ) -> None:
         if not authority.source.enabled:
             raise ValueError("Grafana MCP ingestion requires enabled authority")
@@ -62,6 +63,13 @@ class GrafanaMcpIngestionV1:
         self._client = client
         self._objects = objects
         self._broker = broker
+        expected_organization = (
+            authority.source.expected_organization_id,
+            authority.source.expected_organization_name,
+        )
+        if verified_organization is not None and verified_organization != expected_organization:
+            raise ValueError("Grafana MCP verified organization does not match authority")
+        self._verified_organization = verified_organization
         self._exchanges: list[McpCapturedExchangeV1] = []
         self._receipts: list[tuple[str, McpIngestionReceiptV1]] = []
         self._calls = 0
@@ -95,6 +103,7 @@ class GrafanaMcpIngestionV1:
                 observed_at=observed_at,
             ),
             self._authority,
+            verified_organization=self._verified_organization,
         )
 
         pages: list[GrafanaRawPageV1] = []
@@ -315,6 +324,8 @@ def _object(exchange: McpCapturedExchangeV1, *, label: str) -> dict[str, object]
 def _principal(
     exchange: McpCapturedExchangeV1,
     authority: GrafanaMcpInstallationAuthorityV1,
+    *,
+    verified_organization: tuple[int, str] | None,
 ) -> GrafanaMcpPrincipalV1:
     value = _object(exchange, label="principal")
     required = {"login", "email", "name", "isGrafanaAdmin", "currentOrgId", "orgs"}
@@ -323,16 +334,24 @@ def _principal(
     if value["login"] != authority.expected_principal_login:
         raise McpIngestionError("Grafana MCP authorized an unexpected principal")
     org_id = value["currentOrgId"]
-    if org_id != authority.source.expected_organization_id or type(value["orgs"]) is not list:
+    if org_id != authority.source.expected_organization_id:
         raise McpIngestionError("Grafana MCP authorized an unexpected organization")
-    matches = [
-        org
-        for org in cast(list[object], value["orgs"])
-        if type(org) is dict
-        and org.get("orgId") == org_id
-        and org.get("name") == authority.source.expected_organization_name
-    ]
-    if len(matches) != 1:
+    organizations = value["orgs"]
+    if type(organizations) is list:
+        matches = [
+            org
+            for org in cast(list[object], organizations)
+            if type(org) is dict
+            and org.get("orgId") == org_id
+            and org.get("name") == authority.source.expected_organization_name
+        ]
+        if len(matches) != 1:
+            raise McpIngestionError("Grafana MCP organization identity did not match authority")
+    elif organizations is None:
+        expected = (org_id, authority.source.expected_organization_name)
+        if verified_organization != expected:
+            raise McpIngestionError("Grafana MCP authorized an unexpected organization")
+    else:
         raise McpIngestionError("Grafana MCP organization identity did not match authority")
     try:
         return GrafanaMcpPrincipalV1.model_validate(

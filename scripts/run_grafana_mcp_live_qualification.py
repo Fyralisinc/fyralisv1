@@ -32,6 +32,10 @@ from fyralis.connectors.grafana.mcp_types import (
     GrafanaMcpInstallationAuthorityV1,
     GrafanaMcpRunResultV1,
 )
+from fyralis.connectors.grafana.types import (
+    GrafanaInstallationConfigV1,
+    grafana_authority_digest_v1,
+)
 from fyralis.connectors.mcp import (
     McpCapturedExchangeV1,
     McpExecutionV1,
@@ -61,6 +65,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--configuration", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--native-receipt", type=Path)
+    parser.add_argument("--native-configuration", type=Path)
     parser.add_argument("--annotation-from-milliseconds", type=int)
     parser.add_argument("--annotation-to-milliseconds", type=int)
     parser.add_argument("--poll-revision", type=int)
@@ -83,22 +88,32 @@ def _protected_file(path: Path, label: str) -> Path:
     return resolved
 
 
+def _private_directory(path: Path) -> None:
+    missing: list[Path] = []
+    current = path
+    while not current.exists():
+        missing.append(current)
+        current = current.parent
+    for directory in reversed(missing):
+        directory.mkdir()
+        directory.chmod(0o700)
+    path.chmod(0o700)
+
+
 def _external_directory(path: Path) -> Path:
     if path.is_symlink():
         raise ValueError("Grafana MCP qualification output cannot be a symlink")
     resolved = path.resolve()
     if resolved == _REPOSITORY_ROOT or _REPOSITORY_ROOT in resolved.parents:
         raise ValueError("Grafana MCP qualification output must be outside the repository")
-    resolved.mkdir(parents=True, exist_ok=True)
-    resolved.chmod(0o700)
+    _private_directory(resolved)
     if stat.S_IMODE(resolved.stat().st_mode) & 0o077:
         raise ValueError("Grafana MCP qualification output permissions are too broad")
     return resolved
 
 
 def _write_once(path: Path, raw: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.parent.chmod(0o700)
+    _private_directory(path.parent)
     if path.is_symlink():
         raise RawCustodyConflict("Grafana MCP qualification artifact cannot be a symlink")
     if path.exists():
@@ -146,8 +161,7 @@ def _caller_token(authority: GrafanaMcpInstallationAuthorityV1) -> str:
 class _FileRawObjectStore:
     def __init__(self, root: Path) -> None:
         self.root = root
-        self.root.mkdir(parents=True, exist_ok=True)
-        self.root.chmod(0o700)
+        _private_directory(self.root)
 
     def _path(self, key: str) -> Path:
         if not re.fullmatch(r"raw/v3/[a-f0-9]{64}", key):
@@ -184,8 +198,7 @@ class _FileRawObjectStore:
 class _FileRawBroker:
     def __init__(self, root: Path) -> None:
         self.root = root
-        self.root.mkdir(parents=True, exist_ok=True)
-        self.root.chmod(0o700)
+        _private_directory(self.root)
 
     def publish_confirmed(
         self,
@@ -303,11 +316,27 @@ async def _discover_live(
 
 def _native_receipt(
     path: Path,
+    configuration_path: Path,
     authority: GrafanaMcpInstallationAuthorityV1,
     *,
     annotation_from_milliseconds: int,
     annotation_to_milliseconds: int,
-) -> bytes:
+) -> tuple[bytes, tuple[int, str]]:
+    native_configuration = GrafanaInstallationConfigV1.model_validate_json(
+        _protected_file(
+            configuration_path, "native Grafana qualification configuration"
+        ).read_bytes(),
+        strict=True,
+    )
+    native_basis = native_configuration.model_dump(mode="json")
+    native_basis["selected_folder_uids"] = []
+    native_basis["resource_audiences"] = [
+        audience
+        for audience in cast(list[dict[str, object]], native_basis["resource_audiences"])
+        if audience.get("resource_kind") != "folder"
+    ]
+    if native_basis != authority.source.model_dump(mode="json"):
+        raise ValueError("native and MCP Grafana protected authorities do not match")
     raw = _protected_file(path, "native Grafana qualification receipt").read_bytes()
     try:
         value = json.loads(raw)
@@ -328,12 +357,19 @@ def _native_receipt(
         actual_authority.get(key) != expected for key, expected in expected_authority.items()
     ):
         raise ValueError("native and MCP Grafana authority do not match")
+    if actual_authority.get("authority_digest") != grafana_authority_digest_v1(
+        native_configuration
+    ):
+        raise ValueError("native Grafana authority digest did not match protected configuration")
     if value.get("annotation_window") != {
         "from_milliseconds": annotation_from_milliseconds,
         "to_milliseconds": annotation_to_milliseconds,
     }:
         raise ValueError("native and MCP Grafana annotation windows do not match")
-    return raw
+    return raw, (
+        native_configuration.expected_organization_id,
+        native_configuration.expected_organization_name,
+    )
 
 
 def _plan(
@@ -377,8 +413,15 @@ async def _ingest(
     objects: _FileRawObjectStore,
     broker: _FileRawBroker,
     plan: dict[str, JsonValue],
+    verified_organization: tuple[int, str],
 ) -> GrafanaMcpRunResultV1:
-    return await GrafanaMcpIngestionV1(authority, client, objects=objects, broker=broker).ingest(
+    return await GrafanaMcpIngestionV1(
+        authority,
+        client,
+        objects=objects,
+        broker=broker,
+        verified_organization=verified_organization,
+    ).ingest(
         observed_at=datetime.fromisoformat(cast(str, plan["observed_at"])),
         annotation_from_milliseconds=cast(int, plan["annotation_from_milliseconds"]),
         annotation_to_milliseconds=cast(int, plan["annotation_to_milliseconds"]),
@@ -444,6 +487,8 @@ async def _capture_or_replay(
 ) -> dict[str, object]:
     if args.native_receipt is None:
         raise ValueError("Grafana MCP capture requires the native qualification receipt")
+    if args.native_configuration is None:
+        raise ValueError("Grafana MCP capture requires the native qualification configuration")
     if args.stage == "capture" and not args.acknowledge_live_read:
         raise ValueError("live Grafana MCP read was not acknowledged")
     discovery_raw = _protected_file(
@@ -488,8 +533,9 @@ async def _capture_or_replay(
             raise ValueError("Grafana MCP capture plan has invalid bounds")
     if start < 0 or start >= end or revision < 1:
         raise ValueError("Grafana MCP capture bounds are invalid")
-    native_raw = _native_receipt(
+    native_raw, verified_organization = _native_receipt(
         args.native_receipt,
+        args.native_configuration,
         authority,
         annotation_from_milliseconds=start,
         annotation_to_milliseconds=end,
@@ -525,6 +571,7 @@ async def _capture_or_replay(
                 objects,
                 broker,
                 plan,
+                verified_organization,
             )
     else:
         if not existing:
@@ -535,6 +582,7 @@ async def _capture_or_replay(
             objects,
             broker,
             plan,
+            verified_organization,
         )
     stored = objects.exchanges()
     if len(stored) != len(result.exchanges):

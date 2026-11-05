@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import socket
+import stat
 import subprocess
 import threading
 import time
@@ -20,6 +21,7 @@ from fyralis.connectors.grafana import (
     GrafanaApiProfileV1,
     GrafanaInstallationConfigV1,
     GrafanaMcpInstallationAuthorityV1,
+    grafana_authority_digest_v1,
 )
 from fyralis.connectors.grafana.mcp_qualification import GRAFANA_MCP_IMAGE
 from fyralis.connectors.http import EnvironmentSecretReferenceV1
@@ -85,7 +87,28 @@ def _authority(
     path.chmod(0o600)
 
 
-def _native_receipt(path: Path) -> None:
+def _native_receipt(path: Path) -> Path:
+    configuration_path = path.with_name("native-configuration.json")
+    configuration = GrafanaInstallationConfigV1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="grafana:synthetic",
+        connector_installation_id="grafana-installation-synthetic",
+        installation_generation=3,
+        enabled=True,
+        base_url="https://grafana.example.invalid",
+        credential_reference=EnvironmentSecretReferenceV1(
+            variable_name="FYRALIS_GRAFANA_SERVICE_ACCOUNT_TOKEN"
+        ),
+        expected_organization_id=42,
+        expected_organization_name="Synthetic Operations",
+        api_profile=GrafanaApiProfileV1.APP_PLATFORM_V1,
+        expected_major_version=13,
+        selected_dashboard_uids=("dashboard-checkout",),
+        selected_alert_rule_uids=("rule-checkout-latency",),
+        annotation_scopes=(GrafanaAnnotationScopeV1(dashboard_uid="dashboard-checkout"),),
+    )
+    configuration_path.write_text(configuration.model_dump_json(), encoding="utf-8")
+    configuration_path.chmod(0o600)
     path.write_text(
         json.dumps(
             {
@@ -96,6 +119,7 @@ def _native_receipt(path: Path) -> None:
                     "connector_installation_id": "grafana-installation-synthetic",
                     "installation_generation": 3,
                     "organization_id": 42,
+                    "authority_digest": grafana_authority_digest_v1(configuration),
                 },
                 "annotation_window": {
                     "from_milliseconds": 1_793_699_000_000,
@@ -107,12 +131,14 @@ def _native_receipt(path: Path) -> None:
         encoding="utf-8",
     )
     path.chmod(0o600)
+    return configuration_path
 
 
 class _FakeClient:
     execute_calls: ClassVar[list[str]] = []
     fail_on: ClassVar[str | None] = None
     forbidden: ClassVar[set[str]] = set()
+    principal_organizations: ClassVar[bool | None] = True
 
     def __init__(
         self,
@@ -145,6 +171,8 @@ class _FakeClient:
             "get_annotations": "annotations.json",
         }[tool_name]
         structured = json.loads((FIXTURES / "mcp_v1" / fixture).read_bytes())
+        if tool_name == "user_info" and type(self).principal_organizations is None:
+            structured["orgs"] = None
         return McpExecutionV1(
             catalog=CATALOG,
             result={
@@ -187,6 +215,8 @@ def _capture(configuration: Path, output: Path, native: Path) -> list[str]:
         str(output),
         "--native-receipt",
         str(native),
+        "--native-configuration",
+        str(native.with_name("native-configuration.json")),
         "--annotation-from-milliseconds",
         "1793699000000",
         "--annotation-to-milliseconds",
@@ -212,6 +242,7 @@ def test_runner_discovers_captures_and_replays_without_provider(
     _FakeClient.execute_calls = []
     _FakeClient.fail_on = None
     _FakeClient.forbidden = set()
+    _FakeClient.principal_organizations = True
 
     assert run_grafana_mcp_live_qualification.main(_discover(configuration, output)) == 0
     discovery = json.loads((output / "discovery-receipt.json").read_bytes())
@@ -260,6 +291,11 @@ def test_runner_discovers_captures_and_replays_without_provider(
         "alerting_rules_read",
         "get_annotations",
     ]
+    assert all(
+        stat.S_IMODE(path.stat().st_mode) == 0o700
+        for path in output.rglob("*")
+        if path.is_dir()
+    )
     assert "synthetic-caller-token" not in receipt_bytes.decode()
     assert "Synthetic Operator" not in receipt_bytes.decode()
 
@@ -279,10 +315,55 @@ def test_runner_discovers_captures_and_replays_without_provider(
         str(output),
         "--native-receipt",
         str(native),
+        "--native-configuration",
+        str(native.with_name("native-configuration.json")),
     ]
     assert run_grafana_mcp_live_qualification.main(replay) == 0
     assert (output / "qualification-receipt.json").read_bytes() == receipt_bytes
     assert "credential_logged=false" in capsys.readouterr().out
+
+
+def test_runner_uses_exact_native_authority_for_service_account_organization_proof(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    configuration = tmp_path / "grafana-mcp.json"
+    native = tmp_path / "native-receipt.json"
+    output = tmp_path / "qualification"
+    _authority(configuration)
+    native_configuration = _native_receipt(native)
+    monkeypatch.setenv("FYRALIS_GRAFANA_MCP_CALLER_TOKEN", "synthetic-caller-token")
+    monkeypatch.setattr(
+        run_grafana_mcp_live_qualification, "StreamableHttpMcpClientV1", _FakeClient
+    )
+    _FakeClient.execute_calls = []
+    _FakeClient.fail_on = None
+    _FakeClient.forbidden = set()
+    _FakeClient.principal_organizations = None
+
+    assert run_grafana_mcp_live_qualification.main(_discover(configuration, output)) == 0
+    assert run_grafana_mcp_live_qualification.main(_capture(configuration, output, native)) == 0
+
+    original = GrafanaInstallationConfigV1.model_validate_json(
+        native_configuration.read_bytes(), strict=True
+    )
+    changed = original.model_copy(update={"expected_organization_name": "Other Organization"})
+    native_configuration.write_text(changed.model_dump_json(), encoding="utf-8")
+    native_configuration.chmod(0o600)
+    _FakeClient.execute_calls = []
+    assert run_grafana_mcp_live_qualification.main(_capture(configuration, output, native)) == 1
+    assert _FakeClient.execute_calls == []
+    assert "protected authorities" in capsys.readouterr().err
+
+    native_configuration.write_text(original.model_dump_json(), encoding="utf-8")
+    native_configuration.chmod(0o600)
+    native_receipt = json.loads(native.read_bytes())
+    native_receipt["authority"]["authority_digest"] = "0" * 64
+    native.write_text(json.dumps(native_receipt), encoding="utf-8")
+    native.chmod(0o600)
+    assert run_grafana_mcp_live_qualification.main(_capture(configuration, output, native)) == 1
+    assert _FakeClient.execute_calls == []
+    assert "native Grafana authority digest" in capsys.readouterr().err
+    _FakeClient.principal_organizations = True
 
 
 def test_runner_resumes_exact_custodied_exchanges_without_recalling_tools(

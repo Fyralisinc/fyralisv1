@@ -94,7 +94,7 @@ class _Client:
         self.catalog = catalog
         self.calls: list[tuple[str, dict[str, object]]] = []
         self.principal_login = "fyralis-service-account"
-        self.principal_organizations = True
+        self.principal_organizations: bool | None = True
         self.dashboard_uid: str | None = "dashboard-checkout"
         self.dashboard_is_v2 = False
 
@@ -107,8 +107,8 @@ class _Client:
             structured = _fixture("principal.json")
             assert isinstance(structured, dict)
             structured["login"] = self.principal_login
-            if not self.principal_organizations:
-                structured["orgs"] = []
+            if self.principal_organizations is not True:
+                structured["orgs"] = [] if self.principal_organizations is False else None
         elif tool_name == "get_dashboard_by_uid":
             structured = _fixture("dashboard.json")
             assert isinstance(structured, dict)
@@ -136,11 +136,22 @@ class _Client:
         )
 
 
-def _run(authority: GrafanaMcpInstallationAuthorityV1, client: _Client):
+def _run(
+    authority: GrafanaMcpInstallationAuthorityV1,
+    client: _Client,
+    *,
+    verified_organization: tuple[int, str] | None = None,
+):
     objects = InMemoryRawObjectStore()
     broker = InMemoryRawBroker()
     result = asyncio.run(
-        GrafanaMcpIngestionV1(authority, client, objects=objects, broker=broker).ingest(
+        GrafanaMcpIngestionV1(
+            authority,
+            client,
+            objects=objects,
+            broker=broker,
+            verified_organization=verified_organization,
+        ).ingest(
             observed_at=NOW,
             annotation_from_milliseconds=1_793_699_000_000,
             annotation_to_milliseconds=1_793_701_000_000,
@@ -179,6 +190,33 @@ def test_grafana_mcp_verifies_principal_and_organization_before_source_reads() -
         _run(_authority(catalog=catalog), client)
 
     assert client.calls == [("user_info", {})]
+
+
+def test_grafana_mcp_accepts_missing_service_account_memberships_only_with_native_proof() -> None:
+    catalog = _catalog()
+    client = _Client(catalog)
+    client.principal_organizations = None
+
+    with pytest.raises(McpIngestionError, match="unexpected organization"):
+        _run(_authority(catalog=catalog), client)
+    assert client.calls == [("user_info", {})]
+
+    client = _Client(catalog)
+    client.principal_organizations = None
+    result, _, _ = _run(
+        _authority(catalog=catalog),
+        client,
+        verified_organization=(42, "Synthetic Operations"),
+    )
+    assert result.principal.current_organization_id == 42
+    assert result.principal.current_organization_name == "Synthetic Operations"
+
+    with pytest.raises(ValueError, match="verified organization"):
+        _run(
+            _authority(catalog=catalog),
+            _Client(catalog),
+            verified_organization=(43, "Other Organization"),
+        )
 
     client = _Client(catalog)
     client.principal_organizations = False

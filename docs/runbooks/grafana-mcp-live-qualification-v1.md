@@ -57,8 +57,14 @@ Grafana authority, selected dashboards, selected alert rules and annotation scop
   `secret://environment/FYRALIS_GRAFANA_MCP_CALLER_TOKEN`.
 
 Use the already sealed native `grafana-live-qualification-v1` receipt for the same authority and
-annotation window. It must also be a regular mode-`0600` file. Store MCP output in a new external
-directory; the runner makes it mode `0700` and refuses repository paths or symlinks.
+annotation window and its exact protected native installation configuration. Both must be regular
+mode-`0600` files. The runner verifies the receipt's authority digest against that configuration,
+then verifies that the native and MCP base URL, organization, namespace, selected dashboards,
+rules and annotation scopes match. Native-only folder selection is allowed because the MCP profile
+does not claim folder completeness. This independently verified native authority is required when
+Grafana service-account `user_info` returns `orgs=null`; `currentOrgId` alone never supplies the
+organization name. Store MCP output in a new external directory; the runner makes every created
+directory mode `0700` and refuses repository paths or symlinks.
 
 ## Discover
 
@@ -85,6 +91,7 @@ that tool again.
 python scripts/run_grafana_mcp_live_qualification.py capture \
   --configuration /protected/grafana-mcp-authority.json \
   --output-root /protected/grafana-mcp-qualification \
+  --native-configuration /protected/native-grafana/grafana-installation.json \
   --native-receipt /protected/native-grafana/qualification-receipt.json \
   --annotation-from-milliseconds 1793699000000 \
   --annotation-to-milliseconds 1793701000000 \
@@ -105,6 +112,7 @@ client.
 python scripts/run_grafana_mcp_live_qualification.py replay-only \
   --configuration /protected/grafana-mcp-authority.json \
   --output-root /protected/grafana-mcp-qualification \
+  --native-configuration /protected/native-grafana/grafana-installation.json \
   --native-receipt /protected/native-grafana/qualification-receipt.json
 ```
 

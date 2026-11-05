@@ -1,5 +1,21 @@
 # Implementation journey
 
+## Current Grafana MCP position — 2026-11-05 — Selected-read live parity qualified
+
+The official pinned Grafana MCP v2.2.0 server completed same-scope live capture against the existing
+native qualification. Grafana service-account `user_info` legitimately returned the current
+organization ID with no membership list, so the qualification runner now admits that shape only
+after verifying the exact protected native installation configuration and its sealed authority
+digest. Missing proof, wrong organization identity, mismatched source scope or a bad digest still
+fails before any selected resource read.
+
+MCP captured three dashboards, three alert rules and eight annotations in 37 exact exchanges;
+provider-off replay reproduced its receipt. Native and MCP selected resource identities and safe
+projected fields match, while raw provider-detail parity is not proven. MCP therefore qualifies as
+the connection/read transport for selected metadata, but native retains complete discovery,
+incremental/lifecycle reconciliation, deletion/revocation, webhook and saved-query authority. No
+canonical writer, schema, migration, runtime ownership or production activation changed.
+
 ## Current Google native qualification position — 2026-11-05 — Selected scopes pass
 
 One disposable user-authorized Google account completed guarded native qualification for the
@@ -40803,3 +40819,20 @@ and receipts remain immutable evidence. Domain-wide delegation, MCP parity and p
 remain outside this qualification rather than hidden behind a temporary compatibility path. Focused
 tests and Ruff pass; the configured mypy invocation remains non-green on 20 pre-existing errors in
 unrelated test modules.
+
+## 2026-11-05 — Qualify Grafana MCP selected reads against native authority
+
+Resume the exact existing MCP custody after proving from the official pinned source that Grafana
+service-account tokens may return `currentOrgId` while `/api/user/orgs` is unavailable. Require the
+protected native installation configuration and sealed native receipt, verify their authority digest,
+and compare base URL, organization, namespace, credential reference and selected dashboard, alert and
+annotation scopes before admitting `orgs=null`. Preserve exact membership-list/name validation when
+the provider supplies it. Missing or mismatched proof fails before any selected source read.
+
+The resumed MCP run seals three dashboards, three alert rules and eight annotations across 37 exact
+exchanges and replays byte-for-byte without provider credentials. Native/MCP selected identities and
+safe projected fields match; raw provider-detail digests do not. Preserve native complete inventory,
+incremental and lifecycle reconciliation, deletion/revocation, webhook and saved-query authority.
+Add only the trusted qualification input, strict principal proof, private nested-directory handling,
+tests and runbook update. No schema, migration, dependency, canonical writer, deployment or ownership
+switch is introduced. Twenty-seven focused tests, Ruff and strict affected typing pass.
