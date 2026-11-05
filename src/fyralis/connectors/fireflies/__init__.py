@@ -32,12 +32,20 @@ from fyralis.connectors.fireflies.governed import (
 from fyralis.connectors.fireflies.mcp_ingestion import (
     FirefliesMcpIngestionV1,
     FirefliesMcpShapeError,
-    fireflies_mcp_native_capture_v1,
+    compare_fireflies_native_mcp_v1,
+    fireflies_mcp_observation_v1,
+    fireflies_mcp_principal_v1,
+    fireflies_mcp_transcript_page_v1,
 )
 from fyralis.connectors.fireflies.mcp_types import (
+    FIREFLIES_MCP_QUALIFICATION_FIELDS,
     FIREFLIES_MCP_TOOLS,
+    FirefliesMcpComparisonV1,
     FirefliesMcpCycleManifestV1,
+    FirefliesMcpFieldAvailabilityV1,
+    FirefliesMcpFieldComparisonV1,
     FirefliesMcpInstallationAuthorityV1,
+    FirefliesMcpQualificationConfigV1,
     FirefliesMcpRunResultV1,
     FirefliesMcpTranscriptV1,
 )
@@ -81,6 +89,7 @@ from fyralis.connectors.fireflies.webhooks import (
 )
 
 __all__ = [
+    "FIREFLIES_MCP_QUALIFICATION_FIELDS",
     "FIREFLIES_MCP_TOOLS",
     "FirefliesAccessOrExistenceUnknown",
     "FirefliesAccessPolicyV1",
@@ -95,9 +104,13 @@ __all__ = [
     "FirefliesHydrationPlanItemV1",
     "FirefliesInstallationConfigV1",
     "FirefliesMalformedResponse",
+    "FirefliesMcpComparisonV1",
     "FirefliesMcpCycleManifestV1",
+    "FirefliesMcpFieldAvailabilityV1",
+    "FirefliesMcpFieldComparisonV1",
     "FirefliesMcpIngestionV1",
     "FirefliesMcpInstallationAuthorityV1",
+    "FirefliesMcpQualificationConfigV1",
     "FirefliesMcpRunResultV1",
     "FirefliesMcpShapeError",
     "FirefliesMcpTranscriptV1",
@@ -132,10 +145,13 @@ __all__ = [
     "capture_fireflies_transcript_v1",
     "classify_fireflies_meeting_revision_v1",
     "classify_fireflies_webhook_v2",
+    "compare_fireflies_native_mcp_v1",
     "derive_fireflies_meeting_access_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
-    "fireflies_mcp_native_capture_v1",
+    "fireflies_mcp_observation_v1",
+    "fireflies_mcp_principal_v1",
+    "fireflies_mcp_transcript_page_v1",
     "fireflies_poll_resource_v1",
     "fireflies_transcript_query_digest_v1",
     "fireflies_transcripts_query_digest_v1",

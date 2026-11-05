@@ -127,6 +127,10 @@ class GoogleDriveMcpInstallationAuthorityV1(Contract):
                 raise ValueError(
                     f"Google Drive MCP {service} authority requires the official endpoint"
                 )
+            if authority.protocol_mode != "modern":
+                raise ValueError(
+                    f"Google Drive MCP {service} authority requires modern protocol discovery"
+                )
             if authority.allowed_tool_names != tools:
                 label = "Drive" if service == "drive" else service.title()
                 raise ValueError(f"Google Drive MCP requires the exact read-only {label} tool set")

@@ -511,11 +511,15 @@ class TelegramTDLibProcessAdapterV1:
         if auto_delete < 0:
             raise TelegramTDLibAdapterError("TDLib message auto-delete value is invalid")
         chat = self._chats.get(chat_id)
+        raw_album_id = value.get("media_album_id")
         return (
             {
                 "album_id": None
-                if value.get("media_album_id") is None or value.get("media_album_id") == 0
-                else str(_integer(value.get("media_album_id"), label="media album identity")),
+                if raw_album_id in (None, 0, "0")
+                else _positive_decimal_identifier(
+                    raw_album_id,
+                    label="media album identity",
+                ),
                 "chat_id": chat_id,
                 "edited_at": None if edit_date == 0 else _instant(edit_date),
                 "entities": content["entities"],
@@ -628,6 +632,20 @@ def _text(value: object, *, label: str, allow_blank: bool = False) -> str:
 
 def _integer(value: object, *, label: str, allow_negative: bool = False) -> int:
     if type(value) is not int or (not allow_negative and value < 1) or value == 0:
+        raise TelegramTDLibAdapterError(f"TDLib {label} is malformed")
+    return value
+
+
+def _positive_decimal_identifier(value: object, *, label: str) -> str:
+    if type(value) is int:
+        return str(_integer(value, label=label))
+    if (
+        type(value) is not str
+        or not value.isascii()
+        or not value.isdigit()
+        or value.startswith("0")
+        or int(value) > 2**63 - 1
+    ):
         raise TelegramTDLibAdapterError(f"TDLib {label} is malformed")
     return value
 
@@ -798,7 +816,10 @@ def _message_content(content: dict[str, object]) -> dict[str, object]:
                 "is_anonymous": poll.get("is_anonymous") is True,
                 "is_closed": poll.get("is_closed") is True,
                 "options": options,
-                "poll_id": str(_integer(poll.get("id"), label="poll identity")),
+                "poll_id": _positive_decimal_identifier(
+                    poll.get("id"),
+                    label="poll identity",
+                ),
                 "question": question,
                 "total_voter_count": _nonnegative_integer(
                     poll.get("total_voter_count"), label="poll votes"

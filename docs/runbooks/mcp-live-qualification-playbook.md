@@ -1,7 +1,7 @@
 # MCP and native source live-qualification playbook
 
 - **Pinned integration branch:** `codex/company-harness-mcp-integration`
-- **Pinned starting commit:** `9f68a52057346ccee49e4395ed35fc471428fbd1`
+- **Pinned executable commit:** `7790b1ce30b9df6775eca961dab100cff42f8dc0`
 - **Audience:** the two engineers running real-credential source qualification
 - **Purpose:** collect comparable facts before any MCP capability replaces a native capability
 - **Not authorized by this document:** production activation, production credentials in Git,
@@ -24,11 +24,11 @@ reviewed change.
 | Notion | Friend | [Notion MCP ingestion](notion-mcp-ingestion.md), `run_notion_mcp_ingestion.py`, existing company-trial path | Yes | MCP workspace/root discovery and current accessible content versus selected native roots; workspace completeness and file bytes remain bounded |
 | Jira Cloud | Friend | `fyralis jira-mcp-onboarding`, current MCP runtime, [Jira Cloud trial handoff](jira-cloud-trial-handoff-v1.md), `run_jira_trial_handoff.py` | Partial | Connection/catalog/project discovery can be compared now; use the native trial runner as baseline. Mark any MCP capability without an executable live cycle `INCONCLUSIVE` |
 | GitHub Cloud | Friend | [GitHub MCP ingestion](github-mcp-ingestion.md), `run_github_mcp_ingestion.py`, [GitHub App qualification](github-app-live-qualification-v1.md) | Yes | MCP work/code reads versus GitHub App capture for the same repositories and refs; code indexing/retrieval remains the shared downstream path |
-| Fireflies | Sarthak | [Fireflies qualification](fireflies-live-qualification-v1.md), `run_fireflies_live_qualification.py` | Native baseline only | Native live baseline is runnable; MCP is provider-free only, so MCP ownership remains `INCONCLUSIVE` until a guarded live MCP runner exists |
-| Google Drive | Sarthak | [Drive qualification](google-drive-live-qualification-v1.md), `run_google_drive_live_qualification.py` | Native baseline only | Qualify Drive/Docs/Sheets/PDF native behavior; MCP comparison needs a guarded live MCP runner |
-| Gmail | Sarthak | [Gmail qualification](gmail-live-qualification-v1.md), `run_gmail_live_qualification.py` | Native baseline only | Qualify mailbox native behavior; MCP comparison needs a guarded live MCP runner |
-| Google Calendar | Sarthak | [Calendar qualification](google-calendar-live-qualification-v1.md), `run_google_calendar_live_qualification.py` | Native baseline only | Qualify calendar native behavior; MCP comparison needs a guarded live MCP runner |
-| Grafana | Sarthak | [Grafana qualification](grafana-live-qualification-v1.md), `run_grafana_live_qualification.py` | Native baseline only | Qualify alerts, annotations and selected operational context; MCP comparison needs a guarded live MCP runner |
+| Fireflies | Sarthak | [Native qualification](fireflies-live-qualification-v1.md), [MCP qualification](fireflies-mcp-live-qualification-v1.md), `run_fireflies_live_qualification.py`, `run_fireflies_mcp_live_qualification.py` | Yes | Compare bounded transcript/summary history and field fidelity; native GraphQL/webhook ownership remains unchanged until accepted live evidence |
+| Google Drive | Sarthak | [Native qualification](google-drive-live-qualification-v1.md), [MCP qualification](google-workspace-mcp-live-qualification-v1.md), `run_google_drive_live_qualification.py`, `run_google_drive_mcp_live_qualification.py` | Yes | Compare selected Drive/Docs/Sheets/PDF reads; native inventory/change/export/permission lifecycle remains authoritative unless separately proven |
+| Gmail | Sarthak | [Native qualification](gmail-live-qualification-v1.md), [MCP qualification](google-workspace-mcp-live-qualification-v1.md), `run_gmail_live_qualification.py`, `run_gmail_mcp_live_qualification.py` | Yes | Compare selected mailbox snapshot reads; native History/watch/MIME/attachment lifecycle remains authoritative unless separately proven |
+| Google Calendar | Sarthak | [Native qualification](google-calendar-live-qualification-v1.md), [MCP qualification](google-workspace-mcp-live-qualification-v1.md), `run_google_calendar_live_qualification.py`, `run_google_calendar_mcp_live_qualification.py` | Yes | Compare selected calendar/event reads; native sync-token/ACL/lifecycle remains authoritative unless separately proven |
+| Grafana | Sarthak | [Native qualification](grafana-live-qualification-v1.md), [MCP qualification](grafana-mcp-live-qualification-v1.md), `run_grafana_live_qualification.py`, `run_grafana_mcp_live_qualification.py` | Yes | Compare selected dashboards, rules and bounded annotations with queries/writes disabled; native webhook/inventory/telemetry ownership remains unchanged |
 | Telegram | Sarthak | [Telegram qualification](telegram-live-qualification-v1.md), `fyralis telegram-onboarding`, `run_telegram_live_qualification.py` | Yes, native only | Telegram intentionally uses official TDLib, not an unqualified MCP server; record native results and mark MCP capabilities not applicable/inconclusive |
 | HiBob | Sarthak | provider-free MCP custody core only | No | Live catalog/result schema and a guarded runner are required before credentials |
 | Ashby | Sarthak | provider-free MCP custody core only | No | Live OAuth/catalog/result schema and a guarded runner are required before credentials |
@@ -49,8 +49,8 @@ Both testers must begin from the same bytes:
 git fetch origin
 git switch codex/company-harness-mcp-integration
 git pull --ff-only
-git merge-base --is-ancestor 9f68a52057346ccee49e4395ed35fc471428fbd1 HEAD
-git diff --quiet 9f68a52057346ccee49e4395ed35fc471428fbd1 HEAD -- \
+git merge-base --is-ancestor 7790b1ce30b9df6775eca961dab100cff42f8dc0 HEAD
+git diff --quiet 7790b1ce30b9df6775eca961dab100cff42f8dc0 HEAD -- \
   src scripts migrations deploy architecture pyproject.toml uv.lock
 test -z "$(git status --porcelain)"
 uv sync --frozen
@@ -60,6 +60,10 @@ The branch may contain this documentation-only qualification packet after the pi
 commit; the second check proves that its executable source is unchanged. If a qualification fix is
 required, branch from the current shared branch head and record the new commit in the report. Do not
 silently continue on different source bytes.
+
+The pinned executable commit includes the qualified Grafana Cloud v13 identity compatibility fix.
+Documentation-only qualification commits may follow it, but each report must record the executable
+commit and prove that the executable paths listed above are unchanged.
 
 Create a protected artifact root outside the repository:
 

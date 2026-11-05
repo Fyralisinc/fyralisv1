@@ -131,6 +131,12 @@ def _boolean(value: object, *, label: str) -> bool:
     return value
 
 
+def _optional_boolean(value: object, *, label: str) -> bool | None:
+    if value is None:
+        return None
+    return _boolean(value, label=label)
+
+
 def _timestamp(value: object) -> datetime:
     raw = _text(value, label="meeting dateString")
     assert raw is not None
@@ -351,7 +357,7 @@ def _analysis(
         return None
     return FirefliesProviderAnalysisV1(
         derived_from_transcript_revision_digest=transcript_revision_digest,
-        keywords=_text(item.get("keywords"), label="summary keywords", optional=True),
+        keywords=_texts(item.get("keywords"), label="summary keywords"),
         action_items=_text(item.get("action_items"), label="summary action items", optional=True),
         outline=_text(item.get("outline"), label="summary outline", optional=True),
         overview=_text(item.get("overview"), label="summary overview", optional=True),
@@ -377,7 +383,23 @@ def normalize_fireflies_transcript_capture_v1(
     raw_capture: bytes,
     *,
     limits: FirefliesNormalizationLimitsV1 | None = None,
+    approved_from_date: datetime | None = None,
+    approved_to_date: datetime | None = None,
 ) -> FirefliesMeetingDossierV1:
+    if (approved_from_date is None) != (approved_to_date is None):
+        raise FirefliesNormalizationError("incomplete approved Fireflies window")
+    if (
+        approved_from_date is not None
+        and approved_to_date is not None
+        and (
+            approved_from_date.tzinfo is None
+            or approved_from_date.utcoffset() is None
+            or approved_to_date.tzinfo is None
+            or approved_to_date.utcoffset() is None
+            or approved_from_date >= approved_to_date
+        )
+    ):
+        raise FirefliesNormalizationError("invalid approved Fireflies window")
     limits = limits or FirefliesNormalizationLimitsV1()
     capture = _closed_json(raw_capture, label="Fireflies raw capture")
     if (
@@ -434,12 +456,18 @@ def normalize_fireflies_transcript_capture_v1(
     discovered_date = _integer(
         capture.get("discovered_created_at_milliseconds"), label="discovered created time"
     )
-    if (
-        not provider_date.is_integer()
-        or int(provider_date) != discovered_date
-        or round(meeting_started_at.timestamp() * 1_000) != discovered_date
-    ):
+    if not provider_date.is_integer() or int(provider_date) != discovered_date:
         raise FirefliesNormalizationError("meeting date does not match discovery date")
+    if approved_from_date is None or approved_to_date is None:
+        if round(meeting_started_at.timestamp() * 1_000) != discovered_date:
+            raise FirefliesNormalizationError("meeting date does not match discovery date")
+    else:
+        discovered_at = datetime.fromtimestamp(discovered_date / 1_000, tz=UTC)
+        if not (
+            approved_from_date <= discovered_at < approved_to_date
+            and approved_from_date <= meeting_started_at < approved_to_date
+        ):
+            raise FirefliesNormalizationError("meeting date is outside the approved window")
     header = FirefliesMeetingHeaderV1(
         title=cast(str, _text(transcript.get("title"), label="meeting title")),
         organizer_email=_text(
@@ -477,7 +505,7 @@ def normalize_fireflies_transcript_capture_v1(
         summary_status=cast(
             Literal["processing", "processed", "failed", "skipped"], summary_status
         ),
-        fred_joined=_boolean(meeting_info.get("fred_joined"), label="Fred joined"),
+        fred_joined=_optional_boolean(meeting_info.get("fred_joined"), label="Fred joined"),
         silent_meeting=_boolean(meeting_info.get("silent_meeting"), label="silent meeting"),
         is_live=_boolean(transcript.get("is_live"), label="live meeting state"),
     )

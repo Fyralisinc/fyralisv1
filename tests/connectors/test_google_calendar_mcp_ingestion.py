@@ -87,7 +87,7 @@ def _catalog(*, event_required: tuple[str, ...] = ("eventId",)) -> McpToolCatalo
             ),
             _tool(
                 "list_calendars",
-                {"pageSize": {"type": "integer"}, "pageToken": {"type": "string"}},
+                {},
             ),
             _tool(
                 "list_events",
@@ -96,6 +96,12 @@ def _catalog(*, event_required: tuple[str, ...] = ("eventId",)) -> McpToolCatalo
                     "pageSize": {"type": "integer"},
                     "pageToken": {"type": "string"},
                     "eventType": {"type": "array"},
+                    "eventTypeFilter": {"type": "array"},
+                    "startTime": {"type": "string"},
+                    "endTime": {"type": "string"},
+                    "timeZone": {"type": "string"},
+                    "orderBy": {"type": "string"},
+                    "fullText": {"type": "string"},
                 },
             ),
             _tool(
@@ -190,21 +196,16 @@ class _Client:
     async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
         self.calls.append((tool_name, arguments))
         if tool_name == "list_calendars":
-            if "pageToken" not in arguments:
-                structured = _fixture("calendars_page_1.json")
-                if self.repeat_calendar_cursor:
-                    structured = {**structured, "nextPageToken": "page-2"}
-            else:
-                structured = _fixture("calendars_page_2.json")
-                if self.repeat_calendar_cursor:
-                    structured = {**structured, "nextPageToken": "page-2"}
+            first = _fixture("calendars_page_1.json")
+            second = _fixture("calendars_page_2.json")
+            structured = {"calendars": [*first["calendars"], *second["calendars"]]}
+            if self.repeat_calendar_cursor:
+                structured["nextPageToken"] = "page-2"
             if self.malformed_calendars:
                 structured = {"nextPageToken": "page-2"}
         elif tool_name == "list_events":
             structured = _fixture(
-                "subject_events.json"
-                if arguments["calendarId"] == SUBJECT
-                else "team_events.json"
+                "subject_events.json" if arguments["calendarId"] == SUBJECT else "team_events.json"
             )
             if self.malformed_events:
                 structured = {"items": []}
@@ -264,16 +265,53 @@ def test_calendar_mcp_custodies_bounded_snapshot_without_claiming_lifecycle_comp
         f"{SUBJECT}:event-subject-1",
         f"{TEAM_CALENDAR}:event-team-1",
     )
-    assert objects.write_count == 4
-    assert broker.publish_count == 4
+    assert objects.write_count == 3
+    assert broker.publish_count == 3
     assert [name for name, _ in result.call_receipts] == [
-        "list_calendars",
         "list_calendars",
         "list_events",
         "list_events",
     ]
     raw = objects.read(result.call_receipts[-1][1].custody.object_receipt.object_key)
     assert deserialize_mcp_exchange_v1(raw).tool_definition.name == "list_events"
+
+
+def test_calendar_mcp_snapshots_selected_group_calendar_without_expanding_to_primary() -> None:
+    catalog = _catalog()
+    source = _source()
+    subject = source.selected_subjects[0].model_copy(
+        update={
+            "selected_calendars": (
+                GoogleCalendarSelectedCalendarV1(calendar_id=TEAM_CALENDAR),
+            )
+        }
+    )
+    source = source.model_copy(update={"selected_subjects": (subject,)})
+    authority = _authority(catalog=catalog, source=source)
+    client = _Client(catalog)
+
+    result, _, _ = _run(authority, client)
+
+    assert result.manifest.calendar_ids == (TEAM_CALENDAR,)
+    assert [call for call in client.calls if call[0] == "list_events"] == [
+        (
+            "list_events",
+            {
+                "calendarId": TEAM_CALENDAR,
+                "pageSize": 2,
+                "eventType": ["DEFAULT", "FROM_GMAIL"],
+            },
+        )
+    ]
+    with pytest.raises(McpIngestionError, match="primary calendar is outside source authority"):
+        asyncio.run(
+            GoogleCalendarMcpIngestionV1(
+                authority,
+                _Client(catalog),
+                objects=InMemoryRawObjectStore(),
+                broker=InMemoryRawBroker(),
+            ).search_primary("launch", observed_at=NOW)
+        )
 
 
 def test_calendar_mcp_supports_exact_get_and_primary_search_as_separate_bounded_lookups() -> None:
@@ -362,11 +400,11 @@ def test_calendar_mcp_rejects_repeated_cursor_after_preserving_both_exact_pages(
     objects = InMemoryRawObjectStore()
     broker = InMemoryRawBroker()
 
-    with pytest.raises(GoogleCalendarMcpShapeError, match="repeated a calendar cursor"):
+    with pytest.raises(GoogleCalendarMcpShapeError, match="unusable continuation"):
         _run(_authority(catalog=catalog), client, objects=objects, broker=broker)
 
-    assert objects.write_count == 2
-    assert broker.publish_count == 2
+    assert objects.write_count == 1
+    assert broker.publish_count == 1
 
 
 def test_calendar_mcp_rejects_malformed_shape_only_after_exact_custody() -> None:
@@ -379,8 +417,8 @@ def test_calendar_mcp_rejects_malformed_shape_only_after_exact_custody() -> None
     with pytest.raises(GoogleCalendarMcpShapeError, match="event page"):
         _run(_authority(catalog=catalog), client, objects=objects, broker=broker)
 
-    assert objects.write_count == 3
-    assert broker.publish_count == 3
+    assert objects.write_count == 2
+    assert broker.publish_count == 2
 
 
 def test_calendar_mcp_rejects_calendar_page_missing_required_items_after_custody() -> None:
@@ -530,8 +568,8 @@ def test_calendar_mcp_same_snapshot_replays_and_changed_content_conflicts() -> N
     second, _, _ = _run(authority, _Client(catalog), objects=objects, broker=broker)
 
     assert first.manifest == second.manifest
-    assert objects.write_count == 4
-    assert broker.publish_count == 4
+    assert objects.write_count == 3
+    assert broker.publish_count == 3
 
     changed = _Client(catalog)
     original = changed.execute
@@ -571,9 +609,7 @@ def test_calendar_mcp_propagates_transport_failures_without_custody(
     catalog = _catalog()
 
     class FailingClient(_Client):
-        async def execute(
-            self, tool_name: str, arguments: dict[str, object]
-        ) -> McpExecutionV1:
+        async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
             raise error
 
     objects = InMemoryRawObjectStore()
@@ -594,9 +630,7 @@ def test_calendar_mcp_rejects_oversize_exact_result_before_custody() -> None:
     catalog = _catalog()
 
     class OversizeClient(_Client):
-        async def execute(
-            self, tool_name: str, arguments: dict[str, object]
-        ) -> McpExecutionV1:
+        async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
             execution = await super().execute(tool_name, arguments)
             return execution.model_copy(
                 update={

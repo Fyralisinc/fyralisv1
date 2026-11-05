@@ -1,5 +1,173 @@
 # Implementation journey
 
+## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
+
+Gmail MCP can now reproduce the native qualification's exact selected-label scope without treating
+a matching thread as message-level authority. It resolves trusted label IDs through the custodied
+label inventory, derives the bounded provider query, independently filters and rehydrates only
+messages carrying every selected label and records a content-free query digest in the qualification
+receipt. Arbitrary Gmail queries, missing/unsafe labels and threads with no selected message remain
+fail-closed. Calendar snapshots no longer require or silently add the authenticated user's primary
+calendar; primary semantic search is rejected unless primary is explicitly selected.
+
+This supersedes only the provider-free Gmail unfiltered-only restriction and Calendar's unnecessary
+primary-selection prerequisite. Native Gmail/Calendar acquisition, DWD, lifecycle, MIME,
+attachments, ACL/sync, canonical Evidence, models, Think and production activation are preserved.
+Focused source and runner tests pass; live Google MCP remains blocked on Google's agentic-client
+enrollment propagation and no new provider content was read in this boundary.
+
+## Current Google Workspace DWD position — 2026-11-05 — Strict mock qualification passes
+
+Gmail, Google Calendar and Google Drive now share one strict domain-wide-delegation authority and
+memory-only token issuer. The authority names the exact tenant, Workspace domain, service-account
+identity, opaque key reference, allowed impersonated subjects and approved read-only scopes. The
+issuer lazily loads one closed service-account key, signs a 50-minute RS256 subject assertion,
+performs a bounded no-redirect token exchange, caches by subject and scope, refreshes five minutes
+early and invalidates/remints once after a source `401`. Source composition rejects user-OAuth mode,
+cross-tenant bindings and unselected subjects; existing static user-OAuth clients remain unchanged.
+
+Provider-free tests prove strict authority/key/token fields, subject and scope denial, generation
+fencing, cache/invalidation, secret-safe failures, one-time HTTP refresh and Gmail/Calendar/Drive
+composition. A black-box qualification against the strict spammer now also proves one shared RSA
+authority, Directory discovery of 42 source-grounded users, active selected-subject admission,
+Gmail and Calendar impersonated reads and Drive principal/root/change fencing. The content-free
+receipt records 42 users, 100 first-page messages, one calendar and one selected Drive file.
+
+The qualification writes no canonical Evidence and invokes no model, Think or production path.
+Directory discovery does not authorize acquisition: configured allowlists and each source's
+narrower resource selection remain separate gates. No real Google provider, administrator grant,
+production secret delivery or deployed DWD path is qualified. Changed-file architecture, contract
+snapshots, scoped Ruff and strict typing pass; the full-tree architecture test remains non-green on
+111 pre-existing cross-component violations. See the
+[provider-free qualification report](../reports/google-workspace-dwd-provider-free-qualification-20261105.md).
+
+## 2026-11-05 — Qualify shared Google Workspace DWD against strict mocks
+
+Extend the shared DWD authority with the exact Admin SDK user-readonly scope and add a bounded,
+fail-closed Directory client. Directory supplies source-grounded user identity and active status;
+it does not silently add users to the DWD allowlist or to Gmail, Calendar or Drive selection. Add a
+guarded provider-free runner that loads private configuration/key files, composes Directory plus all
+three native source clients through one issuer and emits only content-free counts and digests.
+
+The black-box run exposed two provider-shape assumptions in Calendar: standard list metadata may be
+present, and a terminal CalendarList page legitimately has no continuation token. Admit and validate
+only those documented shapes while preserving unknown-field rejection and the stricter continuation
+requirements for Events and ACL pages. The strict spammer gained Drive `about` identity and partial
+response behavior so the same production-facing principal/root checks execute unchanged. Preserve
+user OAuth, all canonical writers, persistence, models and Think. Live administrator grant,
+revocation, quota and production secret qualification remain external.
+
+## Current Fireflies position — 2026-11-05 — MCP onboarding boundary activated locally
+
+The owner-attested Fireflies principal and approved half-open UTC window completed bounded native
+qualification. Native discovery found four meetings; three normalized into 116 sentences, three
+transcript sections and three provider-analysis documents, while one exact provider-skipped meeting
+was retained in custody with an explicit unavailable disposition. Credential-free replay reproduced
+the native receipt exactly.
+
+The official MCP server verified the same principal and returned the same four meeting identities,
+but its transcript tool explicitly returned `Partial results` in plaintext. Fyralis does not parse
+that partial text into a dossier or treat it as complete content. Native GraphQL and webhook paths
+therefore remain the sole acquisition-continuity, content and lifecycle owners. MCP is now the local
+owner only for connection verification and a bounded, content-free onboarding inventory preview.
+That preview is structurally ineligible for Evidence and cannot call the canonical writer; partial
+inventory remains visibly incomplete. The ownership manifest binds the exact live proof reference,
+proof digest and selected tool profile, and the generic MCP scheduler still cannot admit Fireflies.
+
+The focused Fireflies ownership, preview, ingestion and live-runner tests pass, as do changed-file
+architecture, Ruff and affected strict typing. The broader source run remains explicitly non-green
+because PostgreSQL-backed tests cannot start without the required test admin DSN/socket. No native
+Fireflies implementation was deleted, no partial MCP content was promoted and no production source
+activation changed.
+
+## Current Grafana MCP position — 2026-11-05 — Qualified selected reads have one local owner
+
+The official pinned Grafana MCP v2.2.0 server completed same-scope live capture against the existing
+native qualification. Grafana service-account `user_info` legitimately returned the current
+organization ID with no membership list, so the qualification runner now admits that shape only
+after verifying the exact protected native installation configuration and its sealed authority
+digest. Missing proof, wrong organization identity, mismatched source scope or a bad digest still
+fails before any selected resource read.
+
+MCP captured three dashboards, three alert rules and eight annotations in 37 exact exchanges;
+provider-off replay reproduced its receipt. Native and MCP selected resource identities and safe
+projected fields match, while raw provider-detail parity is not proven. A fail-closed local routing
+boundary now gives MCP exclusive ownership of connection verification, exact reads of configured
+dashboard and alert-rule IDs, and bounded reads of configured annotation scopes. Native remains the
+exclusive owner of complete discovery, incremental scans, signed webhook wake-up, reconciliation,
+deletion/revocation/access handling and saved-query telemetry. The shared pipeline remains the only
+normalized writer, and an MCP error cannot silently retry native and duplicate acquisition.
+
+The focused Grafana ownership, ingestion and live-runner tests pass, as do changed-file architecture,
+Ruff and affected strict typing. PostgreSQL lifecycle cases remain explicitly non-green in this
+environment because no test admin DSN/socket exists. No native implementation, schema, migration,
+provider content, canonical Evidence or production activation changed.
+
+## Current Google native qualification position — 2026-11-05 — Selected scopes pass
+
+One disposable user-authorized Google account completed guarded native qualification for the
+selected Gmail label, Calendar and Drive root. Gmail sealed 11 messages, two attachments and 11 body
+blocks. Calendar sealed 13 event occurrences plus list and ACL custody. Drive reused its exact sealed
+29-item root inventory and normalized 16 items: 11 Google Docs, three Sheets, two PDFs and one text
+file; one item parked explicitly and one remained explicitly unsupported. Every source completed a
+provider-off replay with all Google credential variables absent and reproduced its receipt exactly.
+
+Live Docs exposed the provider's normal proto-JSON omission of default zero on the first top-level
+section break. The normalizer now interprets only that exact omitted field as zero; a missing range
+on the first paragraph or any later element still fails closed. Focused tests and Ruff pass. The
+configured mypy invocation remains non-green on 20 pre-existing errors in unrelated test modules.
+This proves bounded disposable user-OAuth acquisition and deterministic replay, not domain-wide
+delegation, MCP parity, canonical Evidence, model/Think behavior or production readiness.
+
+## Current Telegram qualification position — 2026-11-05 — Live capture and replay pass
+
+A disposable Telegram account completed the guarded TDLib user-session flow against four selected
+groups and one selected channel. The provider exposed six history resources because one group had
+both its legacy basic-group identity and its migrated supergroup identity; preserving both retained
+the pre/post-migration history. Bounded capture sealed 38 message occurrences across 19 raw pages,
+and a credential-free provider-off replay reproduced the qualification receipt byte-for-byte.
+
+The live provider proved that TDLib's JSON interface serializes some signed 64-bit identifiers as
+canonical decimal strings. The adapter now accepts that exact representation for media-album and
+poll identities while retaining strict positivity, canonical spelling and signed-int64 bounds.
+Focused non-database Telegram tests pass. The broader Telegram run remains explicitly non-green:
+73 tests passed and 11 PostgreSQL-backed tests could not start because this environment has no test
+admin DSN/socket. No canonical Evidence, model egress, Think, Telegram write or production claim was
+made.
+
+## Current MCP qualification position — 2026-11-05 — Missing live runners implemented locally
+
+Google Drive, Gmail, Google Calendar, Fireflies and Grafana now have guarded MCP qualification
+entry points on executable commit `7790b1ce`. Each runner separates discovery, bounded capture and
+provider-off replay; keeps credentials and captures outside Git; verifies trusted principal,
+catalog/profile and source authority; and writes content-free receipts without canonical Evidence,
+model or Think effects. Fireflies now follows the official prefixed four-tool, offset-paginated,
+separate transcript/summary contract. Grafana pins the official v2.2.0 image/catalog and disables
+writes, datasource queries and usage reporting. Google uses source-specific agentic OAuth scopes
+and current hosted tool shapes, including the exact Calendar free/busy read scope.
+
+The integrated provider-free gate passes 109 focused tests, changed-source architecture, contract
+snapshots, scoped Ruff and scoped mypy. The full repository typecheck remains non-green on three
+pre-existing unrelated errors in `connectors/operations/company.py` and `app/grounding.py`; no
+whole-tree green claim is made. No live MCP credential or provider content was used. Native
+acquisition remains authoritative until one same-scope native/MCP live comparison establishes a
+capability verdict and a separate owner-reviewed cutover changes ownership.
+
+## Current Grafana qualification position — 2026-11-04 — Synthetic Cloud baseline passes
+
+One disposable Grafana Cloud 13.4 stack now proves the guarded native live-read boundary against
+one selected folder, three dashboards, three paused alert rules and eight synthetic annotations.
+The read-only Viewer service account captured `1/3/3/8`; provider-off replay reproduced receipt
+SHA-256 `56bf7978d08e1949f1ae773a1578c9d8666c6d23b8509a2cbb00910714ce186c`
+byte-for-byte. The temporary Admin population token was revoked and its local secret removed.
+
+The first live attempt failed closed because current Grafana Cloud adds non-semantic
+`enterpriseCommit` and organization `address` metadata, and App Platform inventory uses the exact
+`stacks-<stack-id>` namespace rather than `default`. The strict client now admits only those two
+additional top-level metadata fields while preserving exact version and organization verification;
+sanitized immutable fixtures cover the current shape. This is a synthetic live-provider baseline,
+not webhook, telemetry-query, MCP parity, production-capacity, Evidence, model or Think proof.
+
 ## Current qualification position — 2026-11-04 — Shared live-source test protocol specified
 
 Real-credential qualification may begin from integration commit `9f68a520` for sources with guarded
@@ -19734,6 +19902,22 @@ rehearsal only; preserve their sealed artifacts as diagnostic evidence. Keep the
 configuration, fixed-count batch size five, canonical segmentation, source-scoped actor grounding,
 access/production gates and paid-Think stop. The customer trial, Slack half, model egress and
 production Kafka/S3 path remain separate.
+
+## 2026-11-05 — Implement provider-free Google Workspace DWD core
+
+Add a closed tenant DWD authority, strict service-account key decoder and memory-only subject-token
+issuer shared by Gmail, Calendar and Drive. Modify only the common HTTP boundary and the three
+existing read-only clients so a DWD credential can be invalidated and reminted once on `401` while
+every physical request still consumes its configured budget. Add source composition that requires
+the same tenant, DWD mode where the source contract has one, an explicitly selected subject and the
+source's exact read-only scopes.
+
+Supersede no user-OAuth or MCP path and retire/delete no code, schema, migration, receipt or fixture.
+Preserve all source clients, normalizers, custody, canonical writer, access and Think behavior.
+Provider-free tests use only generated RSA keys and injected token responses. Live administrator
+grant, Directory discovery, real provider impersonation, production secret delivery and deployment
+remain explicitly unqualified. Seventy-two focused tests pass. Changed-file architecture passes, while
+the full-tree architecture gate remains non-green on 111 pre-existing violations.
 
 ## 2026-09-06 — TRIAL-6F makes the company Slack/Notion handoff executable
 
@@ -40704,3 +40888,75 @@ and strict machine receipt covering ten acquisition capabilities while preservin
 canonical writer. MCP/native ownership remains unchanged until evidence is reviewed and a separate
 cutover is approved. Documentation schema and representative receipt validation pass; no runtime,
 contract, migration, configuration or test code changes.
+
+## 2026-11-05 — Qualify Telegram TDLib against a disposable live account
+
+Use the existing guarded onboarding and live-qualification runners with synthetic credentials and
+selected disposable chats. Preserve the legacy and migrated identities of one Telegram group rather
+than collapsing provider history. A live capture sealed 38 message occurrences from 19 pages across
+six history resources plus the update resource; provider-off replay reproduced the receipt exactly.
+
+Live TDLib 1.8.69 encoded media-album and poll int64 identities as decimal JSON strings. Replace only
+the int-only decoding assumption for those identity fields with a canonical positive signed-int64
+decoder and add regression coverage for both shapes. Preserve all normalized contracts, custody,
+session encryption, source authority, installations and live receipts. Add no dependency, migration,
+configuration path, compatibility flag or alternate runtime; retire no historical evidence. Focused
+non-database tests and Ruff pass. Preserve the broader 73-pass/11-error result as non-green because
+the PostgreSQL-backed cases lacked their required test-admin DSN/socket. No provider write, Evidence
+write, model call, Think run or production activation occurred.
+
+## 2026-11-05 — Qualify selected Google Workspace data through native user OAuth
+
+Keep the disposable account and approved label, calendar and Drive root as the complete provider
+scope. Seal Gmail, Calendar and Drive custody before interpretation, then replay each source with all
+Google credentials absent. Gmail preserves 11 messages, two attachments and 11 body blocks; Calendar
+preserves 13 event occurrences plus list and ACL responses; Drive reuses its 29-item sealed root and
+normalizes 11 Docs, three Sheets, two PDFs and one text file while reporting one parked and one
+unsupported item explicitly. All three provider-off replays reproduce their receipts exactly.
+
+The first live Google Doc omits `startIndex` from its initial top-level `sectionBreak`, representing
+proto default zero. Modify only the Docs structural-range decoder and its regression tests; preserve
+the strict rejection for the first paragraph and all later elements. No contract, migration,
+dependency, configuration, writer, route, Evidence, model or Think behavior changes. Existing custody
+and receipts remain immutable evidence. Domain-wide delegation, MCP parity and production deployment
+remain outside this qualification rather than hidden behind a temporary compatibility path. Focused
+tests and Ruff pass; the configured mypy invocation remains non-green on 20 pre-existing errors in
+unrelated test modules.
+
+## 2026-11-05 — Qualify Grafana MCP selected reads against native authority
+
+Resume the exact existing MCP custody after proving from the official pinned source that Grafana
+service-account tokens may return `currentOrgId` while `/api/user/orgs` is unavailable. Require the
+protected native installation configuration and sealed native receipt, verify their authority digest,
+and compare base URL, organization, namespace, credential reference and selected dashboard, alert and
+annotation scopes before admitting `orgs=null`. Preserve exact membership-list/name validation when
+the provider supplies it. Missing or mismatched proof fails before any selected source read.
+
+The resumed MCP run seals three dashboards, three alert rules and eight annotations across 37 exact
+exchanges and replays byte-for-byte without provider credentials. Native/MCP selected identities and
+safe projected fields match; raw provider-detail digests do not. Preserve native complete inventory,
+incremental and lifecycle reconciliation, deletion/revocation, webhook and saved-query authority.
+Add only the trusted qualification input, strict principal proof, private nested-directory handling,
+tests and runbook update. No schema, migration, dependency, canonical writer, deployment or ownership
+switch is introduced. Twenty-seven focused tests, Ruff and strict affected typing pass.
+
+## 2026-11-05 — Retain native Fireflies after bounded live MCP comparison
+
+Bind the test to the owner-attested Fireflies user ID and approved 2026-11-02 through 2026-11-26 UTC
+window. Native capture discovers four meetings, normalizes three and preserves one provider-skipped
+record as exact custody plus a content-free disposition. Its provider-off replay is byte-stable. The
+official MCP server proves the same principal and four meeting identities, then marks the first full
+transcript hydration as partial plaintext. Seal and replay that negative evidence without creating a
+dossier, observation, Evidence row or provider/model/Think effect.
+
+Replace the unproven MCP inventory wrapper with the official top-level array and exact timezone-aware
+`dateString` planning contract. Accept the official eight-label principal text only under exact,
+closed parsing. Preserve native numeric discovery identity separately from the provider's precise
+meeting-start string; retain nullable `fred_joined` as unknown rather than false; and preserve keyword
+lists rather than flattening them. Add a qualification-only parked outcome for the exact
+`sentences=null`, `summary=null`, `summary_status=skipped` combination without weakening the canonical
+dossier. Supersede the old fixture assumptions; add no compatibility path, migration, dependency,
+deployment or acquisition switch. Native GraphQL/webhook acquisition remains authoritative.
+The complete non-database source regression set passes after updating the immutable fixture digest.
+Preserve the broader run as non-green: ten database-backed cases fail at setup because this
+environment has no PostgreSQL test admin DSN/socket.

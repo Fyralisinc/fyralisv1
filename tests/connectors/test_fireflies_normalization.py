@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -75,6 +76,64 @@ def test_normalization_builds_typed_dossier_and_attributed_analysis() -> None:
     assert len(result.dossier_digest) == 64
     assert result.authority_digest == "a" * 64
     assert result.provider_response_digest != result.raw_capture_digest
+
+
+def test_normalization_accepts_distinct_precise_start_inside_approved_window() -> None:
+    provider = _provider()
+    transcript = provider["data"]["transcript"]  # type: ignore[index]
+    transcript["dateString"] = "2026-10-28T19:02:17.000Z"  # type: ignore[index]
+    start = datetime(2026, 10, 28, tzinfo=UTC)
+    end = datetime(2026, 10, 29, tzinfo=UTC)
+
+    result = normalize_fireflies_transcript_capture_v1(
+        _capture(provider), approved_from_date=start, approved_to_date=end
+    )
+
+    assert result.header.meeting_started_at == datetime(2026, 10, 28, 19, 2, 17, tzinfo=UTC)
+
+    transcript["dateString"] = "2026-10-29T00:00:00.000Z"  # type: ignore[index]
+    with pytest.raises(FirefliesNormalizationError, match="approved window"):
+        normalize_fireflies_transcript_capture_v1(
+            _capture(provider), approved_from_date=start, approved_to_date=end
+        )
+
+
+def test_normalization_preserves_nullable_fred_joined_without_coercion() -> None:
+    present = normalize_fireflies_transcript_capture_v1(_capture(_provider()))
+    provider = _provider()
+    meeting_info = provider["data"]["transcript"]["meeting_info"]  # type: ignore[index]
+    meeting_info["fred_joined"] = None  # type: ignore[index]
+
+    unknown = normalize_fireflies_transcript_capture_v1(_capture(provider))
+
+    assert present.header.fred_joined is True
+    assert unknown.header.fred_joined is None
+    assert unknown.header.model_dump(mode="json")["fred_joined"] is None
+    assert unknown.transcript_revision_digest != present.transcript_revision_digest
+
+    meeting_info["fred_joined"] = "false"  # type: ignore[index]
+    with pytest.raises(FirefliesNormalizationError, match="Fred joined"):
+        normalize_fireflies_transcript_capture_v1(_capture(provider))
+
+
+def test_normalization_preserves_keyword_list_and_rejects_scalar_keyword_shape() -> None:
+    provider = _provider()
+    summary = provider["data"]["transcript"]["summary"]  # type: ignore[index]
+    summary["keywords"] = ["launch", "checkpoint"]  # type: ignore[index]
+
+    listed = normalize_fireflies_transcript_capture_v1(_capture(provider))
+
+    assert listed.provider_analysis is not None
+    assert listed.provider_analysis.keywords == ("launch", "checkpoint")
+
+    summary["keywords"] = None  # type: ignore[index]
+    absent = normalize_fireflies_transcript_capture_v1(_capture(provider))
+    assert absent.provider_analysis is not None
+    assert absent.provider_analysis.keywords == ()
+
+    summary["keywords"] = "launch, checkpoint"  # type: ignore[index]
+    with pytest.raises(FirefliesNormalizationError, match="summary keywords"):
+        normalize_fireflies_transcript_capture_v1(_capture(provider))
 
 
 def test_long_unicode_transcript_sections_are_bounded_ordered_and_replay_stable() -> None:

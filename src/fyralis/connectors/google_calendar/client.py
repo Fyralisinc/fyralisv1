@@ -119,10 +119,16 @@ def _nonnegative_integer(value: object, *, label: str) -> int:
     return value
 
 
-def _continuation(payload: Mapping[str, object]) -> tuple[str | None, str | None]:
+def _continuation(
+    payload: Mapping[str, object], *, allow_terminal: bool = False
+) -> tuple[str | None, str | None]:
     next_page = _optional_string(payload.get("nextPageToken"), label="next page token")
     next_sync = _optional_string(payload.get("nextSyncToken"), label="next sync token")
-    if (next_page is None) == (next_sync is None):
+    if next_page is not None and next_sync is not None:
+        raise GoogleCalendarMalformedResponse(
+            "Google Calendar page must contain exactly one continuation token"
+        )
+    if not allow_terminal and next_page is None and next_sync is None:
         raise GoogleCalendarMalformedResponse(
             "Google Calendar page must contain exactly one continuation token"
         )
@@ -138,6 +144,7 @@ class GoogleCalendarReadOnlyClientV1:
         credential: SourceRuntimeCredentialV1,
         *,
         credential_subject: str,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
         current_configuration: Callable[[], GoogleCalendarInstallationConfigV1] | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -152,6 +159,7 @@ class GoogleCalendarReadOnlyClientV1:
         self._http = SourceHttpClient(
             base_url=configuration.api_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
             request_budget=configuration.limits.max_requests_per_lease,
             sleep=sleep,
@@ -195,9 +203,15 @@ class GoogleCalendarReadOnlyClientV1:
         payload = _exact_fields(
             response.payload,
             required=frozenset(),
-            optional=frozenset({"items", "nextPageToken", "nextSyncToken"}),
+            optional=frozenset({"kind", "etag", "items", "nextPageToken", "nextSyncToken"}),
             label="calendar-list page",
         )
+        if "kind" in payload and payload["kind"] != "calendar#calendarList":
+            raise GoogleCalendarMalformedResponse(
+                "Google Calendar returned malformed calendar-list kind"
+            )
+        if "etag" in payload:
+            _string(payload["etag"], label="calendar-list etag")
         raw_items = payload.get("items", [])
         if type(raw_items) is not list:
             raise GoogleCalendarMalformedResponse(
@@ -215,10 +229,28 @@ class GoogleCalendarReadOnlyClientV1:
                 raw,
                 required=frozenset({"id", "etag"}),
                 optional=frozenset(
-                    {"summary", "timeZone", "accessRole", "primary", "deleted", "hidden"}
+                    {
+                        "kind",
+                        "summary",
+                        "timeZone",
+                        "colorId",
+                        "accessRole",
+                        "primary",
+                        "selected",
+                        "deleted",
+                        "hidden",
+                    }
                 ),
                 label="calendar-list entry",
             )
+            if "kind" in item and item["kind"] != "calendar#calendarListEntry":
+                raise GoogleCalendarMalformedResponse(
+                    "Google Calendar returned malformed calendar-list entry kind"
+                )
+            if "colorId" in item:
+                _string(item["colorId"], label="calendar-list color ID")
+            if "selected" in item:
+                _boolean(item["selected"], label="calendar selected flag")
             calendar_id = _string(item["id"], label="calendar ID")
             if calendar_id in seen:
                 raise GoogleCalendarMalformedResponse(
@@ -266,7 +298,7 @@ class GoogleCalendarReadOnlyClientV1:
             raise GoogleCalendarMalformedResponse(
                 "Google Calendar returned more than one primary calendar"
             )
-        next_page, next_sync = _continuation(payload)
+        next_page, next_sync = _continuation(payload, allow_terminal=True)
         self._assert_current()
         return GoogleCalendarListPageV1(
             installation_generation=self._configuration.installation_generation,

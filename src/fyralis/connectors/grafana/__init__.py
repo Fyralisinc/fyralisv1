@@ -1,3 +1,9 @@
+from fyralis.connectors.grafana.capability_ownership import (
+    GRAFANA_CAPABILITY_ROUTES_V1,
+    GrafanaAcquisitionSurfaceV1,
+    GrafanaCapabilityRouteV1,
+    GrafanaOwnedAcquisitionV1,
+)
 from fyralis.connectors.grafana.client import GrafanaReadOnlyClientV1
 from fyralis.connectors.grafana.context_map import (
     GrafanaAuthorizedContextV1,
@@ -114,10 +120,12 @@ from fyralis.connectors.grafana.webhook import (
 __all__ = [
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
+    "GRAFANA_CAPABILITY_ROUTES_V1",
     "GRAFANA_MCP_TOOLS",
     "GrafanaAccessOrExistenceUnknown",
     "GrafanaAcquisitionError",
     "GrafanaAcquisitionLimitsV1",
+    "GrafanaAcquisitionSurfaceV1",
     "GrafanaAlertLifecycleV1",
     "GrafanaAlertOccurrenceV1",
     "GrafanaAlertRevisionDispositionV1",
@@ -128,6 +136,7 @@ __all__ = [
     "GrafanaApiProfileV1",
     "GrafanaAuthenticationError",
     "GrafanaAuthorizedContextV1",
+    "GrafanaCapabilityRouteV1",
     "GrafanaCapabilityV1",
     "GrafanaContextCustodyReferenceV1",
     "GrafanaContextEdgeKindV1",
@@ -154,6 +163,7 @@ __all__ = [
     "GrafanaMetricSeriesV1",
     "GrafanaOperationalResourceKindV1",
     "GrafanaOperationalResourceRevisionV1",
+    "GrafanaOwnedAcquisitionV1",
     "GrafanaPrometheusTelemetryClientV1",
     "GrafanaRawPageKindV1",
     "GrafanaRawPageV1",

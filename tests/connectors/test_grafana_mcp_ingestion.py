@@ -24,63 +24,23 @@ from fyralis.connectors.mcp import (
     McpIngestionError,
     McpInstallationAuthorityV1,
     McpToolCatalogV1,
-    McpToolDefinitionV1,
     deserialize_mcp_exchange_v1,
 )
 from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 
 NOW = datetime(2026, 11, 4, 12, tzinfo=UTC)
 FIXTURES = Path(__file__).parent / "fixtures" / "grafana" / "mcp_v1"
+CATALOG_FIXTURE = (
+    Path(__file__).parent / "fixtures" / "grafana" / "mcp_v2_2_0" / "selected_tool_catalog.json"
+)
 
 
 def _fixture(name: str) -> object:
     return json.loads((FIXTURES / name).read_bytes())
 
 
-def _tool(
-    name: str, properties: dict[str, object], required: tuple[str, ...] = ()
-) -> McpToolDefinitionV1:
-    return McpToolDefinitionV1(
-        name=name,
-        input_schema={
-            "type": "object",
-            "properties": properties,
-            "required": list(required),
-            "additionalProperties": False,
-        },
-        annotations={"readOnlyHint": True, "destructiveHint": False},
-    )
-
-
-def _catalog(*, dashboard_required: tuple[str, ...] = ("uid",)) -> McpToolCatalogV1:
-    return McpToolCatalogV1(
-        protocol_version="2025-11-25",
-        server_name="mcp-grafana",
-        server_version="fixture-1",
-        tools=(
-            _tool(
-                "alerting_rules_read",
-                {"operation": {"type": "string"}, "rule_uid": {"type": "string"}},
-                ("operation",),
-            ),
-            _tool(
-                "get_annotations",
-                {
-                    "from": {"type": "integer"},
-                    "to": {"type": "integer"},
-                    "limit": {"type": "integer"},
-                    "dashboardUid": {"type": "string"},
-                    "tags": {"type": "array"},
-                },
-            ),
-            _tool(
-                "get_dashboard_by_uid",
-                {"uid": {"type": "string"}},
-                dashboard_required,
-            ),
-            _tool("user_info", {}),
-        ),
-    )
+def _catalog() -> McpToolCatalogV1:
+    return McpToolCatalogV1.model_validate_json(CATALOG_FIXTURE.read_bytes(), strict=True)
 
 
 def _authority(
@@ -134,7 +94,9 @@ class _Client:
         self.catalog = catalog
         self.calls: list[tuple[str, dict[str, object]]] = []
         self.principal_login = "fyralis-service-account"
-        self.dashboard_uid = "dashboard-checkout"
+        self.principal_organizations: bool | None = True
+        self.dashboard_uid: str | None = "dashboard-checkout"
+        self.dashboard_is_v2 = False
 
     async def discover(self) -> McpToolCatalogV1:
         return self.catalog
@@ -145,12 +107,18 @@ class _Client:
             structured = _fixture("principal.json")
             assert isinstance(structured, dict)
             structured["login"] = self.principal_login
+            if self.principal_organizations is not True:
+                structured["orgs"] = [] if self.principal_organizations is False else None
         elif tool_name == "get_dashboard_by_uid":
             structured = _fixture("dashboard.json")
             assert isinstance(structured, dict)
             dashboard = structured["dashboard"]
             assert isinstance(dashboard, dict)
-            dashboard["uid"] = self.dashboard_uid
+            if self.dashboard_uid is None:
+                dashboard.pop("uid", None)
+            else:
+                dashboard["uid"] = self.dashboard_uid
+            structured["isV2"] = self.dashboard_is_v2
         elif tool_name == "alerting_rules_read":
             structured = _fixture("alert_rule.json")
         elif tool_name == "get_annotations":
@@ -168,11 +136,22 @@ class _Client:
         )
 
 
-def _run(authority: GrafanaMcpInstallationAuthorityV1, client: _Client):
+def _run(
+    authority: GrafanaMcpInstallationAuthorityV1,
+    client: _Client,
+    *,
+    verified_organization: tuple[int, str] | None = None,
+):
     objects = InMemoryRawObjectStore()
     broker = InMemoryRawBroker()
     result = asyncio.run(
-        GrafanaMcpIngestionV1(authority, client, objects=objects, broker=broker).ingest(
+        GrafanaMcpIngestionV1(
+            authority,
+            client,
+            objects=objects,
+            broker=broker,
+            verified_organization=verified_organization,
+        ).ingest(
             observed_at=NOW,
             annotation_from_milliseconds=1_793_699_000_000,
             annotation_to_milliseconds=1_793_701_000_000,
@@ -213,6 +192,39 @@ def test_grafana_mcp_verifies_principal_and_organization_before_source_reads() -
     assert client.calls == [("user_info", {})]
 
 
+def test_grafana_mcp_accepts_missing_service_account_memberships_only_with_native_proof() -> None:
+    catalog = _catalog()
+    client = _Client(catalog)
+    client.principal_organizations = None
+
+    with pytest.raises(McpIngestionError, match="unexpected organization"):
+        _run(_authority(catalog=catalog), client)
+    assert client.calls == [("user_info", {})]
+
+    client = _Client(catalog)
+    client.principal_organizations = None
+    result, _, _ = _run(
+        _authority(catalog=catalog),
+        client,
+        verified_organization=(42, "Synthetic Operations"),
+    )
+    assert result.principal.current_organization_id == 42
+    assert result.principal.current_organization_name == "Synthetic Operations"
+
+    with pytest.raises(ValueError, match="verified organization"):
+        _run(
+            _authority(catalog=catalog),
+            _Client(catalog),
+            verified_organization=(43, "Other Organization"),
+        )
+
+    client = _Client(catalog)
+    client.principal_organizations = False
+    with pytest.raises(McpIngestionError, match="organization identity"):
+        _run(_authority(catalog=catalog), client)
+    assert client.calls == [("user_info", {})]
+
+
 def test_grafana_mcp_rejects_selected_resource_mismatch_after_custody() -> None:
     catalog = _catalog()
     client = _Client(catalog)
@@ -238,7 +250,17 @@ def test_grafana_mcp_rejects_selected_resource_mismatch_after_custody() -> None:
 
 def test_grafana_mcp_pins_schema_and_admits_no_query_or_write_tools() -> None:
     approved = _catalog()
-    changed = _catalog(dashboard_required=())
+    dashboard = next(tool for tool in approved.tools if tool.name == "get_dashboard_by_uid")
+    changed = approved.model_copy(
+        update={
+            "tools": tuple(
+                tool.model_copy(update={"input_schema": {**tool.input_schema, "required": []}})
+                if tool.name == dashboard.name
+                else tool
+                for tool in approved.tools
+            )
+        }
+    )
     with pytest.raises(McpIngestionError, match="tool profile changed"):
         _run(_authority(catalog=approved), _Client(changed))
 
@@ -251,6 +273,37 @@ def test_grafana_mcp_pins_schema_and_admits_no_query_or_write_tools() -> None:
                 update={"allowed_tool_names": (*GRAFANA_MCP_TOOLS, "query_prometheus")}
             ),
         )
+
+
+@pytest.mark.parametrize("status", [403, 404])
+def test_grafana_mcp_does_not_treat_forbidden_or_missing_dashboard_as_deletion(
+    status: int,
+) -> None:
+    catalog = _catalog()
+    client = _Client(catalog)
+    original_execute = client.execute
+
+    async def inaccessible(tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
+        if tool_name == "get_dashboard_by_uid":
+            raise McpIngestionError(f"synthetic Grafana {status}")
+        return await original_execute(tool_name, arguments)
+
+    client.execute = inaccessible  # type: ignore[method-assign]
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+    with pytest.raises(McpIngestionError, match=str(status)):
+        asyncio.run(
+            GrafanaMcpIngestionV1(
+                _authority(catalog=catalog), client, objects=objects, broker=broker
+            ).ingest(
+                observed_at=NOW,
+                annotation_from_milliseconds=1_793_699_000_000,
+                annotation_to_milliseconds=1_793_701_000_000,
+                poll_revision=7,
+            )
+        )
+    assert objects.write_count == 1
+    assert broker.publish_count == 1
 
 
 def test_grafana_mcp_rejects_folder_inventory_and_generation_drift() -> None:
@@ -294,7 +347,7 @@ def test_grafana_mcp_splits_saturated_annotation_windows_before_normalization() 
             second = {**item, "id": 502}
             structured: object = {"Payload": [item, second]}
         else:
-            structured = {"Payload": [{**item, "id": int(arguments["from"]) % 10_000}]}
+            structured = {"Payload": [{**item, "id": int(arguments["from"]) // 1_000_000 % 10_000}]}
         return execution.model_copy(
             update={
                 "result": {**execution.result, "structuredContent": structured},
@@ -364,3 +417,80 @@ def test_grafana_mcp_rejects_annotation_outside_requested_scope_after_custody() 
 
     assert objects.write_count == 4
     assert broker.publish_count == 4
+
+
+def test_grafana_mcp_accepts_v2_dashboard_identity_from_selected_uid() -> None:
+    catalog = _catalog()
+    client = _Client(catalog)
+    client.dashboard_is_v2 = True
+    client.dashboard_uid = None
+
+    result, _, _ = _run(_authority(catalog=catalog), client)
+
+    dashboard = next(
+        item for item in result.configuration_resources if item.uid.startswith("dashboard")
+    )
+    assert dashboard.uid == "dashboard-checkout"
+
+
+def test_grafana_mcp_rejects_missing_v1_dashboard_identity_after_custody() -> None:
+    catalog = _catalog()
+    client = _Client(catalog)
+    client.dashboard_uid = None
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+
+    with pytest.raises(GrafanaMcpShapeError, match="selected dashboard"):
+        asyncio.run(
+            GrafanaMcpIngestionV1(
+                _authority(catalog=catalog), client, objects=objects, broker=broker
+            ).ingest(
+                observed_at=NOW,
+                annotation_from_milliseconds=1_793_699_000_000,
+                annotation_to_milliseconds=1_793_701_000_000,
+                poll_revision=7,
+            )
+        )
+
+    assert objects.write_count == 2
+    assert broker.publish_count == 2
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+def test_grafana_mcp_deduplicates_adjacent_annotation_boundaries_or_rejects_conflict(
+    conflict: bool,
+) -> None:
+    catalog = _catalog()
+    authority = _authority(
+        catalog=catalog,
+        limits=GrafanaAcquisitionLimitsV1(max_annotation_slice_milliseconds=1_000_000),
+    )
+    client = _Client(catalog)
+    original_execute = client.execute
+
+    async def boundary_duplicate(tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
+        execution = await original_execute(tool_name, arguments)
+        if tool_name != "get_annotations":
+            return execution
+        fixture = _fixture("annotations.json")
+        assert isinstance(fixture, dict)
+        payload = fixture["Payload"]
+        assert isinstance(payload, list) and isinstance(payload[0], dict)
+        item = {**payload[0], "time": 1_793_700_000_000, "timeEnd": 1_793_700_000_000}
+        if conflict and arguments["from"] == 1_793_700_000_000:
+            item["text"] = "conflicting boundary annotation"
+        structured: object = {"Payload": [item]}
+        return execution.model_copy(
+            update={
+                "result": {**execution.result, "structuredContent": structured},
+                "derived_structured_content": structured,
+            }
+        )
+
+    client.execute = boundary_duplicate  # type: ignore[method-assign]
+    if conflict:
+        with pytest.raises(McpIngestionError, match="annotation identity conflict"):
+            _run(authority, client)
+    else:
+        result, _, _ = _run(authority, client)
+        assert tuple(item.annotation_id for item in result.annotations) == ("501",)

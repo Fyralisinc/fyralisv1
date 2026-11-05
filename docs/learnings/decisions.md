@@ -1,5 +1,18 @@
 # Decision record
 
+## DEC-20261105-MCP-LIVE-QUALIFICATION — Correct provider contracts before live ownership evidence
+
+Use source-specific guarded qualification runners for Google Drive, Gmail, Google Calendar,
+Fireflies and Grafana. Discovery must seal the exact provider catalog/profile before content reads;
+capture must bind trusted principal, source authority, bounded scope and exact raw custody; replay
+must work with credentials and provider access removed. Mock-era contracts disproved by published
+provider interfaces are removed rather than retained behind compatibility paths.
+
+Qualification is deliberately non-owning: it cannot write canonical Evidence, invoke models,
+enable Think, retire native acquisition or activate production. A later same-account, same-scope,
+same-window comparison records capability-level verdicts. Only a separate owner-reviewed cutover
+may update ownership and native cleanup gates. Telegram remains on the official TDLib native path.
+
 ## DEC-20261102-FOUNDER-ATTENTION — Recorded personal need before supporting assessment
 
 For overloaded founders/executives, a Goal leads with their explicit recorded request and its
@@ -16292,6 +16305,57 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   discovery/hydration conflict rejection, native-normalizer reuse and provider-off deterministic
   replay. Ruff and strict mypy pass for the affected implementation.
 
+## DEC-20261105-565 — Retain native Fireflies acquisition after live MCP partial-content proof
+
+- Status: accepted under the requesting project/change owner's authorized live-qualification and
+  capability-ownership sequence on 2026-11-05. This is not external production approval.
+- Context: the official Fireflies MCP server proves the expected principal and the same four bounded
+  meeting identities as native GraphQL, but its transcript hydration explicitly returns plaintext
+  `Partial results`. Parsing that response would not prove complete sentences, speakers, analysis or
+  revision fidelity. Native structured GraphQL captured three complete dossiers and one explicit
+  provider-skipped record with byte-stable provider-off replay.
+- Decision: do not cut Fireflies acquisition over to MCP. Keep native GraphQL polling and signed
+  webhooks authoritative for discovery, hydration, content, revisions, lifecycle and canonical
+  projection. MCP principal/inventory results remain bounded qualification and onboarding evidence,
+  not a second writer or a complete acquisition path. Preserve exact partial MCP custody as negative
+  capability evidence; never convert it into a dossier or Evidence.
+- Consequences: Fyralis keeps one complete Fireflies architecture instead of operating a partial MCP
+  content path beside native ingestion. The official live principal and inventory shapes replace the
+  unproven provider-free fixtures, but no compatibility branch remains. A later reconsideration
+  requires the official MCP transcript tool to remove its partial-result limitation and pass a new
+  same-scope completeness, revision, access and lifecycle comparison.
+- Evidence: the protected native receipt records four discovered, three normalized and one skipped;
+  the MCP failure receipt records matching four identities, four exact exchanges and the terminal
+  partial-results disposition. Both replay without credentials. Focused tests, contract snapshots,
+  Ruff and strict affected typing pass.
+
+## DEC-20261105-566 — Activate MCP only at the exact Fireflies and Grafana surfaces proved live
+
+- Status: accepted under the requesting project/change owner's explicit capability-placement
+  direction on 2026-11-05. This is a local engineering ownership decision, not production approval.
+- Context: live comparison proved useful MCP subsets without proving either source's complete
+  ingestion lifecycle. Fireflies proved principal verification and bounded meeting identities but
+  returned partial transcript content. Grafana proved trusted organization binding and exact reads
+  of configured dashboards, alert rules and bounded annotations, but not complete inventory,
+  incremental lifecycle, deletion/revocation, webhooks or telemetry queries. A source-wide MCP
+  cutover would overstate that evidence; leaving every passing operation native would ignore it.
+- Decision: make MCP the sole local owner for Fireflies connection verification and content-free
+  onboarding inventory preview. Keep all Fireflies scheduled discovery, backfill, hydration,
+  transcript/summary content, revisions, access/deletion and projection input native. Make MCP the
+  sole local owner for Grafana connection verification, exact configured dashboard/alert reads and
+  bounded configured-annotation reads. Keep Grafana complete discovery, incremental scan, signed
+  webhook wake-up, reconciliation, deletion/revocation/access and saved telemetry native. The
+  shared pipeline remains the only normalized writer. Owner failure is surfaced; there is no
+  automatic cross-owner fallback or duplicate acquisition.
+- Consequences: each qualified operation has one executable owner while broader native capability
+  remains intact. Fireflies preview output is explicitly incomplete-capable, content-free and
+  Evidence-ineligible. Grafana routing revalidates organization, source selection and annotation
+  bounds before invoking MCP. Native code is preserved until a later same-scope live parity and
+  explicit retirement approval; production deployment, model egress and Think remain unchanged.
+- Evidence: the live qualification records captured by DEC-20261105-565 and TODO-20261104-127,
+  source-local ownership/preview tests, provider-free ingestion/live-runner regressions,
+  changed-file architecture, Ruff and affected strict typing.
+
 ## DEC-20261104-548 — Keep Grafana MCP metadata-only and preserve native operational authority
 
 - Status: accepted for the provider-free source boundary under the requesting project/change
@@ -16355,16 +16419,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   installation generation, pin the selected tool profile and custody every exact exchange before
   strict parsing. Require a trusted current-authority reader around discovery, calls and custody,
   and keep each ingestion instance single-use. Mark a completed run query-exhausted and
-  lifecycle-incomplete. Reject query/label filters, native spam-plus-trash semantics, domain-wide
+  lifecycle-incomplete. Reject arbitrary queries, native spam-plus-trash semantics, domain-wide
   delegation and multiple mailboxes from this MCP path because thread matches do not prove every
-  hydrated message independently in scope.
+  hydrated message independently in scope. The 2026-11-05 same-scope qualification preparation
+  admits exact source-authorized label IDs: resolve their names from the custodied label list, use
+  those names only to reduce thread discovery, and independently retain/verify only messages that
+  carry every selected label ID.
 - Consequences: MCP can provide a familiar read transport without letting message content choose
   authority or creating a second canonical Gmail architecture. Native History, watch, MIME,
   attachments, multi-mailbox acquisition and lifecycle remain authoritative. TODO-20261104-129
   owns live schema/identity/parity, permission, restart/load and any later capability activation.
 - Evidence: provider-free tests prove trusted mailbox/principal and generation fencing, exact
   read-tool schema pinning, bounded cursor exhaustion and hydration, custody-before-parse,
-  replay/collision behavior, result ceilings and safe transport failures.
+  replay/collision behavior, result ceilings and safe transport failures. The label-selection
+  amendment additionally proves missing/unsafe labels fail before search, nonmatching messages in
+  a matching thread are excluded, and receipts bind the selection without exposing query text.
 ## DEC-20261104-551 — Keep Calendar MCP bounded and preserve native lifecycle authority
 
 - Status: accepted for the provider-free source boundary under the requesting project/change
@@ -16377,9 +16446,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Decision: bind user OAuth, the externally verified principal, selected calendars, official
   endpoint and exact four-tool read profile to the existing Calendar installation generation.
   Custody every exact exchange before strict parsing. Expose bounded selected-calendar snapshots,
-  exact selected-calendar event lookup and primary-calendar semantic search with
-  `complete=false`. Preserve native list/event/ACL acquisition as the only lifecycle and canonical
-  Evidence authority.
+  exact selected-calendar event lookup and primary-calendar semantic search with `complete=false`.
+  A 2026-11-05 same-scope amendment permits group-calendar-only snapshot authority and rejects
+  primary search unless the primary calendar is itself selected. Preserve native list/event/ACL
+  acquisition as the only lifecycle and canonical Evidence authority.
 - Consequences: Calendar receives a familiar MCP read/onboarding option without creating a second
   canonical event history. MCP cannot claim deletions, permission narrowing or route release.
   TODO-20261104-130 owns live schema, identity, parity, restart/load and activation evidence.
@@ -20472,3 +20542,23 @@ active copy and archive the duplicate as historical merge evidence. This produce
 migrations and one runtime, not a feature-flagged or dual-read compatibility architecture. Removal
 or replacement requires a later explicit contract migration; historical migrations, receipts and
 proof artifacts remain preserved.
+
+## DEC-20261105-GOOGLE-WORKSPACE-DWD-AUTHORITY — One tenant authority, explicit subjects
+
+Use one tenant-scoped Google Workspace DWD authority for Gmail, Calendar and Drive rather than a
+separate service-account implementation in each connector. The authority contains only an opaque
+key reference and explicitly allowlists the Workspace domain, impersonated subjects and the exact
+native read-only scopes. Each source installation still selects its own narrower subject/resource
+scope; administrator acquisition never grants Fyralis readers broader access.
+
+Use the same authority to read the Admin SDK Directory under one explicitly approved administrator
+subject. Directory user ID, primary email, domain and suspended/archived status are source-grounded
+inventory facts only. Discovery never expands `allowed_subjects` and never selects a mailbox,
+calendar or Drive root; an operator must change the versioned authority and source selection before
+another user can be impersonated.
+
+Keep service-account key material and access tokens memory-only. Cache tokens by exact subject and
+scope, refresh five minutes before expiry, and permit exactly one invalidation/remint after a source
+`401`; every physical attempt consumes the existing request budget. User OAuth remains a separate
+preserved path. Replacement requires live evidence that another credential mechanism provides the
+same tenant/subject/scope fencing, refresh behavior and secret custody.

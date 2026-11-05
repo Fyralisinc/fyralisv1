@@ -261,6 +261,15 @@ def test_calendar_list_page_is_exact_bounded_and_preserves_raw_response() -> Non
     assert requests[0][1] == "Bearer synthetic"
 
 
+def test_terminal_calendar_list_page_requires_no_continuation_token() -> None:
+    terminal = _fixture("calendar_list_page_standard_metadata.json")
+    with mock_source([(200, {}, terminal)]) as (base_url, _):
+        page = _client(_configuration(base_url)).list_calendar_list_page("operator@example.invalid")
+
+    assert page.next_page_token is None
+    assert page.next_sync_token is None
+
+
 def test_primary_calendar_identity_must_match_credential_subject() -> None:
     substituted = _fixture("calendar_list_page.json").replace(
         b'"operator@example.invalid"', b'"other@example.invalid"', 1
@@ -268,6 +277,47 @@ def test_primary_calendar_identity_must_match_credential_subject() -> None:
     with (
         mock_source([(200, {}, substituted)]) as (base_url, _),
         pytest.raises(GoogleCalendarMalformedResponse, match="primary calendar"),
+    ):
+        _client(_configuration(base_url)).list_calendar_list_page("operator@example.invalid")
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement", "message"),
+    [
+        (b'"calendar#calendarList"', b'"calendar#event"', "calendar-list kind"),
+        (b'"\\"calendar-list-v1\\""', b'""', "calendar-list etag"),
+    ],
+)
+def test_calendar_list_page_rejects_malformed_response_identity(
+    field: bytes,
+    replacement: bytes,
+    message: str,
+) -> None:
+    malformed = _fixture("calendar_list_page_standard_metadata.json").replace(field, replacement, 1)
+    with (
+        mock_source([(200, {}, malformed)]) as (base_url, _),
+        pytest.raises(GoogleCalendarMalformedResponse, match=message),
+    ):
+        _client(_configuration(base_url)).list_calendar_list_page("operator@example.invalid")
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement", "message"),
+    [
+        (b'"calendar#calendarListEntry"', b'"calendar#event"', "calendar-list entry kind"),
+        (b'"colorId":"1"', b'"colorId":""', "calendar-list color ID"),
+        (b'"selected":true', b'"selected":"true"', "calendar selected flag"),
+    ],
+)
+def test_calendar_list_entry_rejects_malformed_standard_metadata(
+    field: bytes,
+    replacement: bytes,
+    message: str,
+) -> None:
+    malformed = _fixture("calendar_list_page_standard_metadata.json").replace(field, replacement, 1)
+    with (
+        mock_source([(200, {}, malformed)]) as (base_url, _),
+        pytest.raises(GoogleCalendarMalformedResponse, match=message),
     ):
         _client(_configuration(base_url)).list_calendar_list_page("operator@example.invalid")
 

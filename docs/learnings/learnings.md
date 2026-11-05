@@ -1,5 +1,55 @@
 # Engineering learnings
 
+## LRN-20261105-MCP-COMPARISONS-MUST-PRESERVE-SOURCE-SELECTION — Do not broaden scope to satisfy a tool
+
+A provider tool can operate at a broader unit than the native selection: Gmail search returns whole
+threads when native qualification selected messages by label, and Calendar semantic search targets
+the primary calendar when the approved baseline selected only a group calendar. A fair MCP/native
+comparison must not broaden authority for tool convenience. Use trusted provider identities to
+reduce discovery, independently verify membership at the native semantic unit, and disable optional
+operations when their resource is not selected. This preserves a same-scope comparison without
+pretending thread search or principal identity grants wider content authority.
+
+## LRN-20261105-DWD-MOCKS-MUST-EXERCISE-THE-REAL-CLIENT — Share authority and honor partial fields
+
+Separate Gmail, Calendar and Drive mock keys can make each source pass while never proving a real
+Workspace installation. A meaningful provider-free DWD gate uses one service-account identity,
+client ID and key, an exact assertion verifier, Directory-grounded subjects and the unchanged source
+clients. It must also implement provider identity and partial-response behavior used by those
+clients. The resulting black-box run found legitimate Calendar standard metadata and terminal-page
+shape assumptions that isolated fixtures had missed. Keep mock-specific accommodations out of the
+V1 runtime; improve the provider boundary and admit only documented response shapes.
+
+## LRN-20261105-MCP-OWNERSHIP-MUST-MATCH-PROOF-GRANULARITY — Route exact operations, not labels
+
+A live MCP comparison may prove only a narrow operation inside a broad acquisition capability.
+Fireflies proved bounded identity preview but not resource discovery suitable for ingestion;
+Grafana proved configured-resource reads but not complete discovery or lifecycle. Record both the
+coarse manifest and the source-specific operation matrix, and let the narrowest proven boundary
+control execution. One operation has one active owner, owner failure never silently invokes the
+other path, and the proof reference/digest/tool profile travel together. This avoids both false
+source-wide cutovers and indefinite duplicate native/MCP acquisition.
+
+## LRN-20261105-MCP-MOCKS-ARE-NOT-PROVIDER-CONTRACTS — Pin the real catalog before qualification
+
+A provider-free MCP fixture proves Fyralis custody and parsing only against that fixture. It does
+not prove the provider's tool names, arguments, pagination or result partitioning. Fireflies' old
+fixture used unprefixed tools, cursor pagination and a one-call GraphQL-shaped response; the
+published server instead exposes prefixed tools, offset paging and separate transcript/summary
+reads. Grafana likewise required a pinned official server/catalog, and Google hosted tools changed
+several argument assumptions. Treat live catalog discovery as a guarded, separately reviewed gate;
+remove false compatibility contracts instead of teaching runtime code to accept both.
+
+## LRN-20261104-GRAFANA-CLOUD-NAMESPACE — Cloud App Platform identity is not the organization ID
+
+Grafana Cloud 13 accepted legacy organization-scoped reads while rejecting App Platform inventory
+under `default` and `org-1`. The authenticated stack identity exposed the actual namespace as
+`stacks-<stack-id>`. Treat that namespace as installation authority: discover it from the trusted
+stack, pin it, and never infer it from the ordinary Grafana organization ID. Current Cloud health
+and organization responses also include non-semantic enterprise/address metadata. A strict parser
+should admit qualified additive metadata without weakening exact server-version or organization
+identity checks. Provider-free fixtures alone did not establish this live response shape.
+
 ## 2026-11-02 — Recovery includes geometry, layering and the state after writing
 
 The earlier offscreen Resume incident recurs in decision review: a correct confirmation can be
@@ -14425,3 +14475,51 @@ tests and snapshots. A byte-identical migration may be archived outside the acti
 typed signal or callback must be reconciled in the current runtime and proved by a focused test.
 Compare broad failures with the parent branch before calling them merge regressions, and keep the
 combined suite non-green when inherited failures remain.
+
+## 2026-11-05 — Qualify provider JSON widths against the real binding
+
+Schema names such as `int64` do not guarantee JSON numbers. TDLib's JSON interface emits some int64
+identifiers as decimal strings so that consumers do not lose precision. Keep ordinary counters and
+timestamps strictly numeric, but decode identity fields according to the live binding: accept only a
+canonical ASCII decimal spelling or a real integer, enforce the signed-int64 ceiling, and normalize
+both to one string representation. A live capture plus provider-off replay is the gate that exposes
+this boundary; broad coercion would hide malformed provider data.
+
+## 2026-11-05 — Proto-JSON may omit a meaningful default zero
+
+An absent numeric field is not always unknown: proto-JSON normally omits fields holding their default
+value. Admit that omission only where the provider contract and structural position prove its meaning.
+For Google Docs, the first top-level section break may omit `startIndex` to mean zero; paragraphs and
+later structural elements may not. This position-aware rule preserves live compatibility without
+turning malformed or incomplete ranges into valid content.
+
+## 2026-11-05 — Service-account identity may require two independent provider proofs
+
+A provider's service-account endpoint may prove the current organization ID while withholding the
+ordinary user's organization-membership list. Do not weaken identity checks or assume the missing
+list means failure. Bind the live ID to an independently protected installation configuration whose
+digest is already sealed in a prior trusted receipt, and compare the exact source scope before reads.
+This admits a documented least-privilege provider shape while still rejecting a token that attempts
+to define its own organization name or widen its resources.
+
+## 2026-11-05 — Provider-generated partial text is evidence of a capability gap
+
+A readable MCP response is not automatically a complete acquisition source. When the official tool
+labels a transcript `Partial results`, preserve the exact exchange and terminal disposition, but do
+not parse its prose into a canonical dossier or claim parity with a native structured API. Principal
+and inventory agreement can still be recorded narrowly; it cannot promote incomplete content.
+
+Live provider qualification should also distinguish identity clocks from descriptive clocks and
+unknown values from false ones. Fireflies numeric discovery and hydration dates remain the exact
+identity gate, while its bounded `dateString` is the precise meeting-start fact. A nullable boolean
+stays nullable, and provider keyword arrays stay ordered arrays. Fix the typed contract at those
+specific fields rather than introducing broad coercion.
+
+## 2026-11-05 — Domain delegation is a token-mint authority, not a visibility grant
+
+A Workspace administrator can authorize a service account to impersonate users, but that does not
+make every user or every acquired record readable in Fyralis. Keep three bounds independent: the
+administrator-approved DWD scopes, the explicitly allowlisted impersonated subject, and the
+source-specific selected resource/access authority. Cache credentials only under the exact subject
+and scope tuple, and make an authentication retry remint once rather than silently widening scope or
+falling back to a different acquisition identity.

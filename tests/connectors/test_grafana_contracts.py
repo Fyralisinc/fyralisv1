@@ -238,6 +238,28 @@ def test_profiles_versions_and_selection_are_explicit() -> None:
         _configuration("http://127.0.0.1:43123", api_namespace="../other-org")
 
 
+def test_cloud_v13_identity_accepts_nonsemantic_provider_metadata() -> None:
+    routes = {
+        "/api/health": [(200, {}, _fixture("health_v13_cloud.json"))],
+        "/api/org/": [(200, {}, _fixture("organization_cloud.json"))],
+    }
+    with _mock_grafana(routes) as (base_url, requests):
+        result = GrafanaReadOnlyClientV1(
+            _configuration(
+                base_url,
+                expected_major_version=13,
+                expected_organization_id=1,
+                expected_organization_name="Main Org.",
+                api_namespace="stacks-1906083",
+            ),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        ).verify_installation()
+
+    assert result.version == "13.4.0-40000000000"
+    assert result.organization_id == 1
+    assert [request[0] for request in requests] == ["/api/health", "/api/org/"]
+
+
 def test_disabled_client_rejects_before_io_and_never_renders_secret() -> None:
     token = "synthetic-grafana-token-never-log"
     credential = SourceRuntimeCredentialV1(secret=SecretStr(token))
@@ -476,7 +498,10 @@ b0e049079721494bc812f0474bb0d1ba4e1d1fc7214594e9c30513eefc613457  folders_app_pa
 9c236de75994518f10f367e2c29500b81b19429d021bdd139be654aa4a352f40  folders_legacy_page_2.json
 7cd13085317f097a8b4c4133057fc822377b01cb12213acdd29e30e2a7e666c6  health_v11.json
 ecb88354a85aaf1116d1afba4cdf4b3f5eac87c3b7097040672a5921945d251a  health_v12.json
-5c810ef98b34284e4d07d65c1bcd7321d22717ca161f6c5b28fee6b911d928e9  organization.json""".splitlines()
+2a5b76fefce39ef49124c79b196e0d0c2248ae10dc5fbf857a603e389166e784  health_v13_cloud.json
+5c810ef98b34284e4d07d65c1bcd7321d22717ca161f6c5b28fee6b911d928e9  organization.json
+ab376a52ac1704d91d0be903e4955a5aba4c5c1d2e463ba25f34920f10a1b4da  organization_cloud.json
+""".splitlines()
     )
     expected = {name: digest for digest, name in expected.items()}
     actual = {

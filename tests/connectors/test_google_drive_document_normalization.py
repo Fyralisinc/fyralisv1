@@ -163,6 +163,35 @@ def test_raw_json_volatility_does_not_change_structural_content_identity() -> No
     assert normalized_compact.normalization_digest != normalized_volatile.normalization_digest
 
 
+def test_normalizer_accepts_only_first_top_level_omitted_zero_start_index() -> None:
+    value = json.loads(FIXTURE.read_bytes())
+    content = value["tabs"][0]["documentTab"]["body"]["content"]
+    del content[0]["startIndex"]
+    receipt, root_receipt, authority, objects = _custody(_raw(value))
+    with pytest.raises(GoogleDriveDocumentNormalizationError, match="structural range"):
+        normalize_google_drive_document_custody_v1(
+            receipt, root_receipt, authority, objects=objects
+        )
+
+    value = json.loads(FIXTURE.read_bytes())
+    content = value["tabs"][0]["documentTab"]["body"]["content"]
+    content.insert(0, {"endIndex": 1, "sectionBreak": {"sectionStyle": {}}})
+    receipt, root_receipt, authority, objects = _custody(_raw(value))
+
+    normalized = normalize_google_drive_document_custody_v1(
+        receipt, root_receipt, authority, objects=objects
+    )
+
+    assert normalized.blocks
+
+    del content[1]["startIndex"]
+    receipt, root_receipt, authority, objects = _custody(_raw(value))
+    with pytest.raises(GoogleDriveDocumentNormalizationError, match="structural range"):
+        normalize_google_drive_document_custody_v1(
+            receipt, root_receipt, authority, objects=objects
+        )
+
+
 def test_normalizer_rejects_unsupported_semantic_elements_instead_of_losing_content() -> None:
     value = json.loads(FIXTURE.read_bytes())
     value["tabs"][0]["documentTab"]["body"]["content"][1]["paragraph"]["elements"].append(

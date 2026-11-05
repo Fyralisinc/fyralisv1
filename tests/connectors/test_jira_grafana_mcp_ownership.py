@@ -38,4 +38,6 @@ def test_jira_and_grafana_provider_free_proof_never_activates_mcp() -> None:
         profile_digest="c" * 64,
         proof_digest="d" * 64,
         proof_reference="proof://grafana/provider-free",
-    ).resolve(AcquisitionCapabilityV1.INCREMENTAL_SCAN).shadow_owner is (AcquisitionOwnerV1.MCP)
+    ).resolve(AcquisitionCapabilityV1.HISTORICAL_BACKFILL).shadow_owner is (
+        AcquisitionOwnerV1.MCP
+    )

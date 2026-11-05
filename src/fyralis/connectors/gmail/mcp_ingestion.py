@@ -69,7 +69,8 @@ class GmailMcpIngestionV1:
         self._validate_catalog(catalog)
 
         labels = await self._labels(observed_at)
-        summaries = await self._search(observed_at)
+        search_query = _selected_label_query(self._authority, labels)
+        summaries = await self._search(observed_at, query=search_query)
         threads: list[GmailMcpThreadV1] = []
         messages: list[GmailMcpMessageV1] = []
         seen_messages: set[str] = set()
@@ -88,9 +89,14 @@ class GmailMcpIngestionV1:
             hydrated_ids = {item.message_id for item in thread.messages}
             if summary_ids != hydrated_ids:
                 raise GmailMcpShapeError("Gmail MCP thread messages changed after discovery")
-            if len(messages) + len(thread.messages) > self._authority.source.limits.max_messages:
+            selected_messages = _selected_messages(self._authority, thread.messages)
+            if self._authority.source.label_ids and not selected_messages:
+                raise GmailMcpShapeError(
+                    "Gmail MCP selected thread contains no message with every selected label"
+                )
+            if len(messages) + len(selected_messages) > self._authority.source.limits.max_messages:
                 raise McpIngestionError("Gmail MCP message bound exceeded")
-            for thread_message in thread.messages:
+            for thread_message in selected_messages:
                 if thread_message.message_id in seen_messages:
                     raise GmailMcpShapeError("Gmail MCP repeated a message across threads")
                 seen_messages.add(thread_message.message_id)
@@ -107,8 +113,10 @@ class GmailMcpIngestionV1:
                 )
                 if message != thread_message:
                     raise GmailMcpShapeError("Gmail MCP message changed after thread hydration")
+                if message not in _selected_messages(self._authority, (message,)):
+                    raise GmailMcpShapeError("Gmail MCP selected message label membership changed")
                 messages.append(message)
-            threads.append(thread)
+            threads.append(thread.model_copy(update={"messages": selected_messages}))
 
         self._assert_current_authority()
         profile_digest = catalog.profile_digest(self._authority.mcp.allowed_tool_names)
@@ -122,6 +130,8 @@ class GmailMcpIngestionV1:
                 gmail_mcp_exchange_digest_v1(exchange) for exchange in self._exchanges
             ),
             label_ids=tuple(item.label_id for item in labels),
+            selected_label_ids=self._authority.source.label_ids,
+            search_query=search_query,
             thread_ids=tuple(item.thread_id for item in threads),
             message_ids=tuple(item.message_id for item in messages),
             query_exhausted=True,
@@ -146,40 +156,26 @@ class GmailMcpIngestionV1:
             raise McpIngestionError("Gmail MCP selected tool profile changed")
 
     async def _labels(self, observed_at: datetime) -> tuple[GmailMcpLabelV1, ...]:
-        cursor: str | None = None
-        seen_cursors: set[str] = set()
         labels: dict[str, GmailMcpLabelV1] = {}
-        pages = 0
-        while True:
-            pages += 1
-            if pages > self._authority.source.limits.max_pages:
-                raise McpIngestionError("Gmail MCP page bound exceeded")
-            arguments: dict[str, JsonValue] = {
-                "pageSize": min(50, self._authority.source.limits.page_size)
-            }
-            if cursor is not None:
-                arguments["pageToken"] = cursor
-            exchange = await self._call(
-                "list_labels",
-                arguments,
-                resource_kind="gmail_mcp_label_page",
-                resource_id=f"cursor/{cursor or 'first'}",
-                observed_at=observed_at,
-            )
-            page, next_cursor = _label_page(exchange)
-            for label in page:
-                previous = labels.get(label.label_id)
-                if previous is not None:
-                    raise GmailMcpShapeError("Gmail MCP repeated a label identity")
-                labels[label.label_id] = label
-            if next_cursor is None:
-                return tuple(labels.values())
-            if next_cursor in seen_cursors:
-                raise GmailMcpShapeError("Gmail MCP repeated a label cursor")
-            seen_cursors.add(next_cursor)
-            cursor = next_cursor
+        exchange = await self._call(
+            "list_labels",
+            {},
+            resource_kind="gmail_mcp_label_page",
+            resource_id="all",
+            observed_at=observed_at,
+        )
+        page, next_cursor = _label_page(exchange)
+        if next_cursor is not None:
+            raise GmailMcpShapeError("Gmail MCP labels returned an unusable continuation token")
+        for label in page:
+            if label.label_id in labels:
+                raise GmailMcpShapeError("Gmail MCP repeated a label identity")
+            labels[label.label_id] = label
+        return tuple(labels.values())
 
-    async def _search(self, observed_at: datetime) -> tuple[GmailMcpThreadV1, ...]:
+    async def _search(
+        self, observed_at: datetime, *, query: str | None
+    ) -> tuple[GmailMcpThreadV1, ...]:
         cursor: str | None = None
         seen_cursors: set[str] = set()
         threads: dict[str, GmailMcpThreadV1] = {}
@@ -195,6 +191,8 @@ class GmailMcpIngestionV1:
             }
             if cursor is not None:
                 arguments["pageToken"] = cursor
+            if query is not None:
+                arguments["query"] = query
             exchange = await self._call(
                 "search_threads",
                 arguments,
@@ -261,6 +259,35 @@ class GmailMcpIngestionV1:
     def _assert_current_authority(self) -> None:
         if self._current_authority() != self._authority:
             raise McpIngestionError("Gmail MCP authority changed during acquisition")
+
+
+def _selected_label_query(
+    authority: GmailMcpInstallationAuthorityV1,
+    labels: tuple[GmailMcpLabelV1, ...],
+) -> str | None:
+    selected = authority.source.label_ids
+    if not selected:
+        return None
+    by_id = {item.label_id: item.name for item in labels}
+    names: list[str] = []
+    for label_id in selected:
+        name = by_id.get(label_id)
+        if name is None:
+            raise GmailMcpShapeError("Gmail MCP selected label is not visible")
+        if '"' in name or "\\" in name or any(ord(character) < 32 for character in name):
+            raise GmailMcpShapeError("Gmail MCP selected label cannot form a trusted query")
+        names.append(name)
+    return " ".join(f'label:"{name}"' for name in names)
+
+
+def _selected_messages(
+    authority: GmailMcpInstallationAuthorityV1,
+    messages: tuple[GmailMcpMessageV1, ...],
+) -> tuple[GmailMcpMessageV1, ...]:
+    selected = set(authority.source.label_ids)
+    if not selected:
+        return messages
+    return tuple(message for message in messages if selected <= set(message.label_ids))
 
 
 def _structured(exchange: McpCapturedExchangeV1, *, label: str) -> dict[str, object]:

@@ -213,9 +213,12 @@ def _append_tab_blocks(
     if type(content) is not list:
         raise GoogleDriveDocumentNormalizationError("Google Docs body content is malformed")
     seen_ranges: set[tuple[int, int]] = set()
-    for element in content:
+    for index, element in enumerate(content):
         structural = _object(element, "structural element")
-        start, end = _range(structural)
+        start, end = _range(
+            structural,
+            allow_omitted_zero_start=index == 0 and "sectionBreak" in structural,
+        )
         native_range = (start, end)
         if native_range in seen_ranges:
             raise GoogleDriveDocumentNormalizationError("Google Docs duplicate structural range")
@@ -382,8 +385,14 @@ def _heading_level(value: object) -> int | None:
     return None
 
 
-def _range(value: dict[str, object]) -> tuple[int, int]:
-    start = value.get("startIndex")
+def _range(
+    value: dict[str, object], *, allow_omitted_zero_start: bool = False
+) -> tuple[int, int]:
+    start = (
+        0
+        if allow_omitted_zero_start and "startIndex" not in value
+        else value.get("startIndex")
+    )
     end = value.get("endIndex")
     if type(start) is not int or type(end) is not int or start < 0 or end <= start:
         raise GoogleDriveDocumentNormalizationError("Google Docs structural range is malformed")

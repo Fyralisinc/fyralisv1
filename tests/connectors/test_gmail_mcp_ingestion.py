@@ -69,7 +69,14 @@ def _tool(
 def _catalog(*, get_thread_required: tuple[str, ...] = ("threadId",)) -> McpToolCatalogV1:
     format_schema: dict[str, JsonValue] = {
         "type": "string",
-        "enum": ["FULL_CONTENT", "METADATA_ONLY", "MINIMAL"],
+        "enum": [
+            "MESSAGE_FORMAT_UNSPECIFIED",
+            "MINIMAL",
+            "FULL_CONTENT",
+            "METADATA_ONLY",
+            "PLAIN_TEXT",
+            "RAW",
+        ],
     }
     return McpToolCatalogV1(
         protocol_version="2025-11-25",
@@ -88,7 +95,7 @@ def _catalog(*, get_thread_required: tuple[str, ...] = ("threadId",)) -> McpTool
             ),
             _tool(
                 "list_labels",
-                {"pageSize": {"type": "integer"}, "pageToken": {"type": "string"}},
+                {},
             ),
             _tool(
                 "search_threads",
@@ -274,8 +281,11 @@ def test_gmail_mcp_authority_binds_exact_mailbox_principal_generation_and_read_t
         _authority(catalog=catalog, source=source, tools=(*GMAIL_MCP_TOOLS, "create_draft"))
     with pytest.raises(ValidationError, match="spam-and-trash"):
         _authority(catalog=catalog, source=_source(include_spam_trash=True))
-    with pytest.raises(ValidationError, match="unfiltered"):
-        _authority(catalog=catalog, source=_source(label_ids=("Label_Atlas",)))
+    label_authority = _authority(
+        catalog=catalog,
+        source=_source(label_ids=("Label_Atlas",)),
+    )
+    assert label_authority.source.label_ids == ("Label_Atlas",)
 
     values = source.model_dump(mode="python")
     values["authorization_mode"] = GmailAuthorizationModeV1.DOMAIN_WIDE_DELEGATION
@@ -325,10 +335,111 @@ def test_gmail_mcp_rejects_thread_query_that_can_include_excluded_messages() -> 
     )
     client.overrides["search_threads"] = search
 
-    with pytest.raises(ValidationError, match="unfiltered"):
+    with pytest.raises(ValidationError, match="arbitrary thread query"):
         _authority(catalog=catalog, source=_source(query="from:sender@example.invalid"))
     assert client.discover_calls == 0
     assert client.calls == []
+
+
+def test_gmail_mcp_uses_trusted_label_selection_and_excludes_other_thread_messages() -> None:
+    catalog = _catalog()
+    source = _source(label_ids=("Label_Atlas",))
+    authority = _authority(catalog=catalog, source=source)
+    client = _Client(catalog)
+    labels = _fixture("labels_page.json")
+    assert isinstance(labels, dict)
+    label_items = labels["labels"]
+    assert isinstance(label_items, list)
+    label = label_items[0]
+    assert isinstance(label, dict)
+    label["name"] = "Fyralis-Qualification"
+    client.overrides["list_labels"] = labels
+
+    for fixture_name in ("search_threads_page.json", "thread.json"):
+        value = _fixture(fixture_name)
+        assert isinstance(value, dict)
+        thread = value["threads"][0] if "threads" in value else value
+        assert isinstance(thread, dict)
+        messages = thread["messages"]
+        assert isinstance(messages, list)
+        selected = messages[0]
+        assert isinstance(selected, dict)
+        selected["labelIds"] = ["INBOX", "Label_Atlas"]
+        messages.append(
+            {
+                "attachmentIds": [],
+                "attachments": [],
+                "ccRecipients": [],
+                "date": "2026-11-03",
+                "htmlBody": None,
+                "id": "message-outside-label",
+                "labelIds": ["INBOX"],
+                "plaintextBody": "Same thread, outside selected label.",
+                "sender": "other@example.invalid",
+                "snippet": "Outside selected label.",
+                "subject": "Different message",
+                "toRecipients": ["operator@example.invalid"],
+            }
+        )
+        client.overrides[
+            "search_threads" if fixture_name == "search_threads_page.json" else "get_thread"
+        ] = value
+
+    message = _fixture("message.json")
+    assert isinstance(message, dict)
+    message["labelIds"] = ["INBOX", "Label_Atlas"]
+    client.overrides["get_message"] = message
+
+    result, _, _ = _run(authority, client)
+
+    assert result.manifest.selected_label_ids == ("Label_Atlas",)
+    assert result.manifest.search_query == 'label:"Fyralis-Qualification"'
+    assert result.manifest.message_ids == ("message-001",)
+    assert result.threads[0].messages == (result.messages[0],)
+    assert client.calls[1] == (
+        "search_threads",
+        {
+            "includeTrash": False,
+            "pageSize": 10,
+            "query": 'label:"Fyralis-Qualification"',
+            "view": "THREAD_VIEW_MINIMAL",
+        },
+    )
+    assert [name for name, _ in client.calls].count("get_message") == 1
+
+
+def test_gmail_mcp_rejects_missing_selected_label_before_search() -> None:
+    catalog = _catalog()
+    authority = _authority(
+        catalog=catalog,
+        source=_source(label_ids=("Label_Missing",)),
+    )
+    client = _Client(catalog)
+
+    with pytest.raises(GmailMcpShapeError, match="selected label is not visible"):
+        _run(authority, client)
+
+    assert [name for name, _ in client.calls] == ["list_labels"]
+
+
+def test_gmail_mcp_rejects_selected_label_that_cannot_form_a_trusted_query() -> None:
+    catalog = _catalog()
+    authority = _authority(
+        catalog=catalog,
+        source=_source(label_ids=("Label_Atlas",)),
+    )
+    client = _Client(catalog)
+    labels = _fixture("labels_page.json")
+    assert isinstance(labels, dict)
+    label = labels["labels"][0]
+    assert isinstance(label, dict)
+    label["name"] = 'Atlas" OR from:other@example.invalid'
+    client.overrides["list_labels"] = labels
+
+    with pytest.raises(GmailMcpShapeError, match="cannot form a trusted query"):
+        _run(authority, client)
+
+    assert [name for name, _ in client.calls] == ["list_labels"]
 
 
 @pytest.mark.parametrize("change", ["disable", "generation", "scope"])
@@ -433,7 +544,7 @@ def test_gmail_mcp_rejects_selected_schema_drift_before_source_calls() -> None:
     assert client.calls == []
 
 
-def test_gmail_mcp_exhausts_label_and_thread_pages_and_rejects_repeated_cursor() -> None:
+def test_gmail_mcp_rejects_unusable_label_continuation_and_repeated_thread_cursor() -> None:
     catalog = _catalog()
     client = _Client(catalog)
     client.overrides["list_labels"] = {
@@ -441,31 +552,9 @@ def test_gmail_mcp_exhausts_label_and_thread_pages_and_rejects_repeated_cursor()
         "nextPageToken": "label-page-2",
     }
 
-    original_execute = client.execute
-
-    async def paginated(tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
-        if tool_name == "list_labels" and arguments.get("pageToken") == "label-page-2":
-            client.calls.append((tool_name, arguments))
-            structured: JsonValue = _fixture("labels_page.json")
-            return McpExecutionV1(
-                catalog=catalog,
-                result={"structuredContent": structured, "isError": False},
-                derived_structured_content=structured,
-            )
-        return await original_execute(tool_name, arguments)
-
-    client.execute = paginated  # type: ignore[method-assign]
-    result, _, _ = _run(_authority(catalog=catalog), client)
-    assert result.manifest.thread_ids == ("thread-001",)
-    assert client.calls[:2] == [
-        ("list_labels", {"pageSize": 10}),
-        ("list_labels", {"pageSize": 10, "pageToken": "label-page-2"}),
-    ]
-
-    repeated = _Client(catalog)
-    repeated.overrides["list_labels"] = {"labels": [], "nextPageToken": "same"}
-    with pytest.raises(GmailMcpShapeError, match="repeated a label cursor"):
-        _run(_authority(catalog=catalog), repeated)
+    with pytest.raises(GmailMcpShapeError, match="unusable continuation"):
+        _run(_authority(catalog=catalog), client)
+    assert client.calls == [("list_labels", {})]
 
     repeated_threads = _Client(catalog)
     search = _fixture("search_threads_page.json")
@@ -587,7 +676,7 @@ def test_gmail_mcp_enforces_page_message_request_and_result_byte_bounds() -> Non
 
     page_client = _Client(catalog)
     page_client.overrides["list_labels"] = {"labels": [], "nextPageToken": "page-2"}
-    with pytest.raises(McpIngestionError, match="page bound"):
+    with pytest.raises(McpIngestionError, match="unusable continuation"):
         _run(
             _authority(
                 catalog=catalog,

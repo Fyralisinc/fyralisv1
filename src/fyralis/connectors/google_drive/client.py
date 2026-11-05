@@ -70,6 +70,7 @@ class GoogleDriveProviderFreeClientV1:
         *,
         current_authority: Callable[[], GoogleDriveInstallationAuthorityV1],
         current_custody: Callable[[str], GoogleDriveRootCustodyReceiptV1 | None] | None = None,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         self._current_authority = current_authority
@@ -78,11 +79,13 @@ class GoogleDriveProviderFreeClientV1:
         self._drive = SourceHttpClient(
             base_url=configuration.drive_base_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
         )
         self._docs = SourceHttpClient(
             base_url=configuration.docs_base_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
         )
         self._sheets = (
@@ -91,6 +94,7 @@ class GoogleDriveProviderFreeClientV1:
             else SourceHttpClient(
                 base_url=configuration.sheets_base_url,
                 credential=credential,
+                credential_refresh=credential_refresh,
                 limits=configuration.http_limits,
             )
         )

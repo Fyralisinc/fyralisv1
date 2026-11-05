@@ -1,0 +1,19 @@
+{
+  "authority_generation": 1,
+  "authority_id": "spammer-workspace-dwd",
+  "calendar_first_page_entries": 1,
+  "canonical_evidence_written": false,
+  "configuration_sha256": "3a43cc980ebd4f4edffe7f9f58f5b4bd1caa2fa4fc4b728ec6960f24c4e2f0a4",
+  "directory_active_users": 42,
+  "directory_pages": 1,
+  "directory_users": 42,
+  "drive_inventory_files": 1,
+  "gmail_first_page_messages": 100,
+  "model_egress": false,
+  "production_activation": false,
+  "schema_version": "google-workspace-dwd-spammer-qualification-v1",
+  "selected_subjects": 1,
+  "selected_subjects_sha256": "fea0a316406d59eecf1214e013f2305f53c4118b89a3a1823821e4caada59490",
+  "tenant_id": "tenant-spammer-dwd",
+  "think_activated": false
+}
