@@ -11,7 +11,7 @@ Google's hosted Gmail MCP server is in Developer Preview. This boundary admits e
 documented read tools from `https://gmailmcp.googleapis.com/mcp/v1`:
 
 1. `list_labels` for a bounded label inventory;
-2. `search_threads` for an unfiltered bounded mailbox snapshot;
+2. `search_threads` for an unfiltered or trusted-label-derived bounded mailbox snapshot;
 3. `get_thread` to hydrate every discovered thread with full content; and
 4. `get_message` to verify every hydrated message independently.
 
@@ -19,9 +19,13 @@ The installation authority binds one existing Gmail `USER_OAUTH` mailbox, its ca
 principal, source identity and installation generation to that exact endpoint and selected tool
 profile. The mailbox/principal pair is verified during trusted OAuth onboarding and is immutable
 input to acquisition; it is never inferred from sender, recipient or body content. Domain-wide
-delegation and multi-mailbox acquisition remain native-only. Query and label filters are rejected:
-Gmail can return a whole thread when only one message matches, so thread search cannot prove that
-every hydrated message satisfies a message-level selection.
+delegation and multi-mailbox acquisition remain native-only. Arbitrary Gmail queries are rejected:
+Gmail can return a whole thread when only one message matches, so a thread match cannot prove that
+every hydrated message satisfies arbitrary query semantics. Exact source-authorized label IDs are
+supported. Fyralis resolves those IDs through the custodied label inventory, derives the provider
+query from the resolved names and retains only hydrated messages that independently carry every
+selected label ID. A missing label, unsafe label name or thread with no independently matching
+message fails closed.
 
 Every exact MCP exchange enters timestamped raw custody V3 before strict result parsing. The run
 returns typed labels, threads and messages plus a manifest and custody receipts. It deliberately
@@ -42,7 +46,7 @@ trusted mailbox/principal + native Gmail installation + pinned MCP read profile
                                   |
                     list_labels page(s) -> V3 custody
                                   |
-                  search_threads page(s) -> V3 custody
+       trusted label IDs -> resolved names -> search_threads page(s) -> V3 custody
                                   |
             get_thread(FULL_CONTENT) each -> V3 custody
                                   |
@@ -69,8 +73,9 @@ Exhausting `search_threads` proves only that the configured MCP query ended for 
 user at that moment. It does not prove mailbox lifecycle completeness, deletion, permission
 revocation or a stable incremental checkpoint. Gmail MCP also exposes `includeTrash`, not the
 native connector's combined spam-and-trash behavior, so installations requesting that selection
-are rejected from this path. Query- or label-filtered installations are also rejected; they remain
-native-only until trusted provider facts can prove every returned message independently in scope.
+are rejected from this path. Arbitrary query-filtered installations remain native-only.
+Label-filtered snapshots are admitted only through exact selected label IDs and per-message
+hydrated label membership; native Gmail remains authoritative for label lifecycle and completeness.
 
 Native Gmail remains authoritative for:
 
@@ -98,7 +103,7 @@ qualification path until a later capability-by-capability gate proves live value
 
 | Gate | Required evidence | State |
 | --- | --- | --- |
-| Provider-free core | Exact profile pin, trusted principal binding, filtered-search refusal, current-authority fencing, V3 custody before parse, bounded pagination/hydration, strict reconciliation, replay/collision and failure tests | Implemented |
+| Provider-free core | Exact profile pin, trusted principal binding, arbitrary-query refusal, trusted label resolution and per-message membership, current-authority fencing, V3 custody before parse, bounded pagination/hydration, strict reconciliation, replay/collision and failure tests | Implemented |
 | Live schema and identity | Explicitly authorized mailbox; current discovered catalog/results; independently verified OAuth subject; credential-safe 401/403/429 behavior | Open |
 | Native comparison | Same authorized content and stable identities; MIME/attachment differences documented; lifecycle gaps measured | Open |
 | Restart and representative load | Resume behavior, rate limits, large threads/messages and deterministic custody under failure | Open |

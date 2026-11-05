@@ -1,5 +1,21 @@
 # Implementation journey
 
+## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
+
+Gmail MCP can now reproduce the native qualification's exact selected-label scope without treating
+a matching thread as message-level authority. It resolves trusted label IDs through the custodied
+label inventory, derives the bounded provider query, independently filters and rehydrates only
+messages carrying every selected label and records a content-free query digest in the qualification
+receipt. Arbitrary Gmail queries, missing/unsafe labels and threads with no selected message remain
+fail-closed. Calendar snapshots no longer require or silently add the authenticated user's primary
+calendar; primary semantic search is rejected unless primary is explicitly selected.
+
+This supersedes only the provider-free Gmail unfiltered-only restriction and Calendar's unnecessary
+primary-selection prerequisite. Native Gmail/Calendar acquisition, DWD, lifecycle, MIME,
+attachments, ACL/sync, canonical Evidence, models, Think and production activation are preserved.
+Focused source and runner tests pass; live Google MCP remains blocked on Google's agentic-client
+enrollment propagation and no new provider content was read in this boundary.
+
 ## Current Google Workspace DWD position — 2026-11-05 — Strict mock qualification passes
 
 Gmail, Google Calendar and Google Drive now share one strict domain-wide-delegation authority and

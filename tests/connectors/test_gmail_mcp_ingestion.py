@@ -281,8 +281,11 @@ def test_gmail_mcp_authority_binds_exact_mailbox_principal_generation_and_read_t
         _authority(catalog=catalog, source=source, tools=(*GMAIL_MCP_TOOLS, "create_draft"))
     with pytest.raises(ValidationError, match="spam-and-trash"):
         _authority(catalog=catalog, source=_source(include_spam_trash=True))
-    with pytest.raises(ValidationError, match="unfiltered"):
-        _authority(catalog=catalog, source=_source(label_ids=("Label_Atlas",)))
+    label_authority = _authority(
+        catalog=catalog,
+        source=_source(label_ids=("Label_Atlas",)),
+    )
+    assert label_authority.source.label_ids == ("Label_Atlas",)
 
     values = source.model_dump(mode="python")
     values["authorization_mode"] = GmailAuthorizationModeV1.DOMAIN_WIDE_DELEGATION
@@ -332,10 +335,111 @@ def test_gmail_mcp_rejects_thread_query_that_can_include_excluded_messages() -> 
     )
     client.overrides["search_threads"] = search
 
-    with pytest.raises(ValidationError, match="unfiltered"):
+    with pytest.raises(ValidationError, match="arbitrary thread query"):
         _authority(catalog=catalog, source=_source(query="from:sender@example.invalid"))
     assert client.discover_calls == 0
     assert client.calls == []
+
+
+def test_gmail_mcp_uses_trusted_label_selection_and_excludes_other_thread_messages() -> None:
+    catalog = _catalog()
+    source = _source(label_ids=("Label_Atlas",))
+    authority = _authority(catalog=catalog, source=source)
+    client = _Client(catalog)
+    labels = _fixture("labels_page.json")
+    assert isinstance(labels, dict)
+    label_items = labels["labels"]
+    assert isinstance(label_items, list)
+    label = label_items[0]
+    assert isinstance(label, dict)
+    label["name"] = "Fyralis-Qualification"
+    client.overrides["list_labels"] = labels
+
+    for fixture_name in ("search_threads_page.json", "thread.json"):
+        value = _fixture(fixture_name)
+        assert isinstance(value, dict)
+        thread = value["threads"][0] if "threads" in value else value
+        assert isinstance(thread, dict)
+        messages = thread["messages"]
+        assert isinstance(messages, list)
+        selected = messages[0]
+        assert isinstance(selected, dict)
+        selected["labelIds"] = ["INBOX", "Label_Atlas"]
+        messages.append(
+            {
+                "attachmentIds": [],
+                "attachments": [],
+                "ccRecipients": [],
+                "date": "2026-11-03",
+                "htmlBody": None,
+                "id": "message-outside-label",
+                "labelIds": ["INBOX"],
+                "plaintextBody": "Same thread, outside selected label.",
+                "sender": "other@example.invalid",
+                "snippet": "Outside selected label.",
+                "subject": "Different message",
+                "toRecipients": ["operator@example.invalid"],
+            }
+        )
+        client.overrides[
+            "search_threads" if fixture_name == "search_threads_page.json" else "get_thread"
+        ] = value
+
+    message = _fixture("message.json")
+    assert isinstance(message, dict)
+    message["labelIds"] = ["INBOX", "Label_Atlas"]
+    client.overrides["get_message"] = message
+
+    result, _, _ = _run(authority, client)
+
+    assert result.manifest.selected_label_ids == ("Label_Atlas",)
+    assert result.manifest.search_query == 'label:"Fyralis-Qualification"'
+    assert result.manifest.message_ids == ("message-001",)
+    assert result.threads[0].messages == (result.messages[0],)
+    assert client.calls[1] == (
+        "search_threads",
+        {
+            "includeTrash": False,
+            "pageSize": 10,
+            "query": 'label:"Fyralis-Qualification"',
+            "view": "THREAD_VIEW_MINIMAL",
+        },
+    )
+    assert [name for name, _ in client.calls].count("get_message") == 1
+
+
+def test_gmail_mcp_rejects_missing_selected_label_before_search() -> None:
+    catalog = _catalog()
+    authority = _authority(
+        catalog=catalog,
+        source=_source(label_ids=("Label_Missing",)),
+    )
+    client = _Client(catalog)
+
+    with pytest.raises(GmailMcpShapeError, match="selected label is not visible"):
+        _run(authority, client)
+
+    assert [name for name, _ in client.calls] == ["list_labels"]
+
+
+def test_gmail_mcp_rejects_selected_label_that_cannot_form_a_trusted_query() -> None:
+    catalog = _catalog()
+    authority = _authority(
+        catalog=catalog,
+        source=_source(label_ids=("Label_Atlas",)),
+    )
+    client = _Client(catalog)
+    labels = _fixture("labels_page.json")
+    assert isinstance(labels, dict)
+    label = labels["labels"][0]
+    assert isinstance(label, dict)
+    label["name"] = 'Atlas" OR from:other@example.invalid'
+    client.overrides["list_labels"] = labels
+
+    with pytest.raises(GmailMcpShapeError, match="cannot form a trusted query"):
+        _run(authority, client)
+
+    assert [name for name, _ in client.calls] == ["list_labels"]
 
 
 @pytest.mark.parametrize("change", ["disable", "generation", "scope"])

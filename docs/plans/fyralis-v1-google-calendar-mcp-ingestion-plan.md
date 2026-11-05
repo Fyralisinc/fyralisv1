@@ -15,8 +15,11 @@ The V1 MCP path uses Google's hosted Calendar MCP endpoint and admits exactly fo
 3. `get_event` for an exact event lookup in a selected calendar; and
 4. `search_events` for a bounded semantic lookup on the verified principal's primary calendar.
 
-The selected tool schemas, event types and installation generation are immutable authority. Every exact MCP
-exchange enters raw custody V3 before source-specific parsing. Authority binds the generic MCP
+The selected tool schemas, calendars, event types and installation generation are immutable
+authority. Snapshot acquisition does not expand a selected group calendar to the authenticated
+user's primary calendar. Primary-calendar semantic search is available only when that calendar is
+itself explicitly selected. Every exact MCP exchange enters raw custody V3 before source-specific
+parsing. Authority binds the generic MCP
 installation to the existing Calendar installation, requires user OAuth, an externally verified
 principal equal to the sole selected subject, the official hosted endpoint and the exact four-tool
 profile. Write tools are never admitted.

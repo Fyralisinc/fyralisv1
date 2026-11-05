@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import sys
 from datetime import UTC, datetime
@@ -75,11 +76,18 @@ def _receipt(
         exchanges=result.exchanges,
         coverage={
             "attachment_bytes": False,
+            "label_filter_applied": bool(manifest.selected_label_ids),
             "label_count": len(manifest.label_ids),
             "lifecycle_complete": False,
             "message_count": len(manifest.message_ids),
             "mime_complete": False,
             "query_exhausted": manifest.query_exhausted,
+            "search_query_sha256": (
+                hashlib.sha256(manifest.search_query.encode()).hexdigest()
+                if manifest.search_query is not None
+                else None
+            ),
+            "selected_label_count": len(manifest.selected_label_ids),
             "thread_count": len(manifest.thread_ids),
         },
     )

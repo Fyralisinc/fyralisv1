@@ -16419,16 +16419,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   installation generation, pin the selected tool profile and custody every exact exchange before
   strict parsing. Require a trusted current-authority reader around discovery, calls and custody,
   and keep each ingestion instance single-use. Mark a completed run query-exhausted and
-  lifecycle-incomplete. Reject query/label filters, native spam-plus-trash semantics, domain-wide
+  lifecycle-incomplete. Reject arbitrary queries, native spam-plus-trash semantics, domain-wide
   delegation and multiple mailboxes from this MCP path because thread matches do not prove every
-  hydrated message independently in scope.
+  hydrated message independently in scope. The 2026-11-05 same-scope qualification preparation
+  admits exact source-authorized label IDs: resolve their names from the custodied label list, use
+  those names only to reduce thread discovery, and independently retain/verify only messages that
+  carry every selected label ID.
 - Consequences: MCP can provide a familiar read transport without letting message content choose
   authority or creating a second canonical Gmail architecture. Native History, watch, MIME,
   attachments, multi-mailbox acquisition and lifecycle remain authoritative. TODO-20261104-129
   owns live schema/identity/parity, permission, restart/load and any later capability activation.
 - Evidence: provider-free tests prove trusted mailbox/principal and generation fencing, exact
   read-tool schema pinning, bounded cursor exhaustion and hydration, custody-before-parse,
-  replay/collision behavior, result ceilings and safe transport failures.
+  replay/collision behavior, result ceilings and safe transport failures. The label-selection
+  amendment additionally proves missing/unsafe labels fail before search, nonmatching messages in
+  a matching thread are excluded, and receipts bind the selection without exposing query text.
 ## DEC-20261104-551 — Keep Calendar MCP bounded and preserve native lifecycle authority
 
 - Status: accepted for the provider-free source boundary under the requesting project/change
@@ -16441,9 +16446,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Decision: bind user OAuth, the externally verified principal, selected calendars, official
   endpoint and exact four-tool read profile to the existing Calendar installation generation.
   Custody every exact exchange before strict parsing. Expose bounded selected-calendar snapshots,
-  exact selected-calendar event lookup and primary-calendar semantic search with
-  `complete=false`. Preserve native list/event/ACL acquisition as the only lifecycle and canonical
-  Evidence authority.
+  exact selected-calendar event lookup and primary-calendar semantic search with `complete=false`.
+  A 2026-11-05 same-scope amendment permits group-calendar-only snapshot authority and rejects
+  primary search unless the primary calendar is itself selected. Preserve native list/event/ACL
+  acquisition as the only lifecycle and canonical Evidence authority.
 - Consequences: Calendar receives a familiar MCP read/onboarding option without creating a second
   canonical event history. MCP cannot claim deletions, permission narrowing or route release.
   TODO-20261104-130 owns live schema, identity, parity, restart/load and activation evidence.

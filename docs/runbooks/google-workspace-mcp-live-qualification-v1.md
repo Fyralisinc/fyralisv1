@@ -103,7 +103,15 @@ exercise the official People, Drive, Docs and Sheets endpoints under one explici
 
 Stop before capture if the principal, scope tuple, endpoint, selected tool set or profile digest is
 wrong; if a selected tool is not read-only; or if discovery returns pagination that the current
-input contract cannot consume. Preserve failed artifacts as private evidence. Compare the sealed
-native and MCP receipts only when their `comparison_join_key`, disposable principal and intended
-scope/window match. A successful comparison is evidence for a later ownership decision, not an
-ownership activation.
+input contract cannot consume. Preserve failed artifacts as private evidence.
+
+For Gmail, copy the native qualification's exact selected label IDs into the MCP source authority.
+The runner resolves those IDs from `list_labels`, searches by the resolved label names and verifies
+label membership independently on each hydrated message. Do not substitute a free-form Gmail
+query. For Calendar, keep exactly the native selected calendar IDs; do not add the principal's
+primary calendar merely to enable MCP search. For Drive, preselect representative resources already
+inside the qualified native root.
+
+Compare the sealed native and MCP receipts only when their `comparison_join_key`, disposable
+principal and intended scope/window match. A successful comparison is evidence for a later
+ownership decision, not an ownership activation.

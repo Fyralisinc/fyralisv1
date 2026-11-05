@@ -276,6 +276,44 @@ def test_calendar_mcp_custodies_bounded_snapshot_without_claiming_lifecycle_comp
     assert deserialize_mcp_exchange_v1(raw).tool_definition.name == "list_events"
 
 
+def test_calendar_mcp_snapshots_selected_group_calendar_without_expanding_to_primary() -> None:
+    catalog = _catalog()
+    source = _source()
+    subject = source.selected_subjects[0].model_copy(
+        update={
+            "selected_calendars": (
+                GoogleCalendarSelectedCalendarV1(calendar_id=TEAM_CALENDAR),
+            )
+        }
+    )
+    source = source.model_copy(update={"selected_subjects": (subject,)})
+    authority = _authority(catalog=catalog, source=source)
+    client = _Client(catalog)
+
+    result, _, _ = _run(authority, client)
+
+    assert result.manifest.calendar_ids == (TEAM_CALENDAR,)
+    assert [call for call in client.calls if call[0] == "list_events"] == [
+        (
+            "list_events",
+            {
+                "calendarId": TEAM_CALENDAR,
+                "pageSize": 2,
+                "eventType": ["DEFAULT", "FROM_GMAIL"],
+            },
+        )
+    ]
+    with pytest.raises(McpIngestionError, match="primary calendar is outside source authority"):
+        asyncio.run(
+            GoogleCalendarMcpIngestionV1(
+                authority,
+                _Client(catalog),
+                objects=InMemoryRawObjectStore(),
+                broker=InMemoryRawBroker(),
+            ).search_primary("launch", observed_at=NOW)
+        )
+
+
 def test_calendar_mcp_supports_exact_get_and_primary_search_as_separate_bounded_lookups() -> None:
     catalog = _catalog()
     authority = _authority(catalog=catalog)

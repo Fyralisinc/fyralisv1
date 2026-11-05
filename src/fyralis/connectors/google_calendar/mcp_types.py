@@ -72,11 +72,6 @@ class GoogleCalendarMcpInstallationAuthorityV1(Contract):
             raise ValueError(
                 "Google Calendar MCP verified principal does not match source authority"
             )
-        if all(
-            calendar.calendar_id != self.verified_principal_email
-            for calendar in subject.selected_calendars
-        ):
-            raise ValueError("Google Calendar MCP principal calendar must be explicitly selected")
         return self
 
 

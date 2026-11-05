@@ -51,8 +51,8 @@ class GmailMcpInstallationAuthorityV1(Contract):
             raise ValueError("Gmail MCP verified mailbox does not match source authority")
         if self.verified_owner_principal_id != mailbox.owner_principal_id:
             raise ValueError("Gmail MCP verified principal does not match source authority")
-        if source.query is not None or source.label_ids:
-            raise ValueError("Gmail MCP thread snapshot requires unfiltered mailbox authority")
+        if source.query is not None:
+            raise ValueError("Gmail MCP cannot prove an arbitrary thread query at message scope")
         if source.include_spam_trash:
             raise ValueError("Gmail MCP cannot reproduce native spam-and-trash selection")
         if mcp.source_type != "gmail":
@@ -130,6 +130,8 @@ class GmailMcpCycleManifestV1(Contract):
     tool_profile_digest: Sha256Hex
     exchange_digests: tuple[Sha256Hex, ...]
     label_ids: tuple[NonBlank, ...]
+    selected_label_ids: tuple[NonBlank, ...]
+    search_query: Annotated[str, Field(max_length=4_096)] | None
     thread_ids: tuple[NonBlank, ...]
     message_ids: tuple[NonBlank, ...]
     query_exhausted: bool

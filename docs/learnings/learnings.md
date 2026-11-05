@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261105-MCP-COMPARISONS-MUST-PRESERVE-SOURCE-SELECTION — Do not broaden scope to satisfy a tool
+
+A provider tool can operate at a broader unit than the native selection: Gmail search returns whole
+threads when native qualification selected messages by label, and Calendar semantic search targets
+the primary calendar when the approved baseline selected only a group calendar. A fair MCP/native
+comparison must not broaden authority for tool convenience. Use trusted provider identities to
+reduce discovery, independently verify membership at the native semantic unit, and disable optional
+operations when their resource is not selected. This preserves a same-scope comparison without
+pretending thread search or principal identity grants wider content authority.
+
 ## LRN-20261105-DWD-MOCKS-MUST-EXERCISE-THE-REAL-CLIENT — Share authority and honor partial fields
 
 Separate Gmail, Calendar and Drive mock keys can make each source pass while never proving a real

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr, ValidationError
 
+from fyralis.connectors.gmail import GmailMcpIngestionV1
 from fyralis.connectors.mcp import (
     McpInstallationAuthorityV1,
     McpRuntimeCredentialV1,
@@ -17,6 +18,7 @@ from fyralis.connectors.mcp import (
 from fyralis.connectors.runtime import RawCustodyConflict
 from scripts.google_mcp_live_common import (
     GoogleMcpLiveSettingsV1,
+    LocalConfirmedBroker,
     LocalRawObjects,
     external_output_root,
     load_protected_config,
@@ -286,3 +288,45 @@ def test_gmail_runner_replays_sealed_local_custody_without_token_or_network(
         == 0
     )
     assert (output / "qualification-receipt.json").read_bytes() == before
+
+
+def test_gmail_receipt_records_label_selection_without_exposing_query_text(tmp_path: Path) -> None:
+    catalog = gmail_catalog()
+    source = gmail_authority(catalog=catalog).source.model_copy(
+        update={"label_ids": ("Label_Atlas",)}
+    )
+    authority = gmail_authority(catalog=catalog, source=source)
+    client = GmailClient(catalog)
+    result = asyncio.run(
+        GmailMcpIngestionV1(
+            authority,
+            client,
+            current_authority=lambda: authority,
+            objects=LocalRawObjects(tmp_path / "raw"),
+            broker=LocalConfirmedBroker(tmp_path / "broker"),
+        ).ingest(observed_at=NOW)
+    )
+    settings = _settings(
+        scopes=(
+            "https://www.googleapis.com/auth/gmail.readonly",
+            "https://www.googleapis.com/auth/userinfo.email",
+        )
+    ).model_copy(
+        update={
+            "credential_variable": "FYRALIS_GOOGLE_GMAIL_MCP_ACCESS_TOKEN",
+            "expected_principal_email": authority.verified_mailbox_address,
+        }
+    )
+
+    receipt = gmail_receipt(
+        GmailMcpLiveConfigV1(authority=authority, live=settings),
+        result,
+        stage="capture",
+    )
+
+    assert receipt.coverage["label_filter_applied"] is True
+    assert receipt.coverage["selected_label_count"] == 1
+    assert receipt.coverage["search_query_sha256"] == hashlib.sha256(
+        b'label:"Atlas"'
+    ).hexdigest()
+    assert "Atlas" not in receipt.model_dump_json()

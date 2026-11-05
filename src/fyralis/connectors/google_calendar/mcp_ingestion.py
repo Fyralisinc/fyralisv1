@@ -211,6 +211,7 @@ class GoogleCalendarMcpIngestionV1:
         query = _bounded_text(query, label="search query", maximum=1024)
         await self._qualified_catalog()
         primary_calendar = self._authority.verified_principal_email
+        self._selected_calendar(primary_calendar, label="primary calendar")
         exchanges: list[McpCapturedExchangeV1] = []
         receipts: list[tuple[str, McpIngestionReceiptV1]] = []
         events: dict[str, GoogleCalendarEventReferenceV1] = {}
@@ -384,11 +385,11 @@ class GoogleCalendarMcpIngestionV1:
         )
         return exchange, receipt
 
-    def _selected_calendar(self, calendar_id: str) -> str:
+    def _selected_calendar(self, calendar_id: str, *, label: str = "calendar") -> str:
         calendar_id = _bounded_text(calendar_id, label="calendar ID", maximum=2048)
         selected = self._authority.source.selected_subjects[0].selected_calendars
         if all(item.calendar_id != calendar_id for item in selected):
-            raise McpIngestionError("Google Calendar MCP calendar is outside source authority")
+            raise McpIngestionError(f"Google Calendar MCP {label} is outside source authority")
         return calendar_id
 
     def _validate_page_size(self, page: tuple[object, ...], *, label: str) -> None:
