@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
-from typing import cast
+from datetime import UTC, datetime
+from typing import Literal, cast
 
 from pydantic import JsonValue
 
@@ -20,25 +20,26 @@ from fyralis.connectors.mcp import (
 )
 from fyralis.connectors.runtime import RawBroker, RawObjectStore
 
-from .client import fireflies_transcript_query_digest_v1
-from .custody import fireflies_transcript_capture_bytes_v1
 from .mcp_types import (
+    FIREFLIES_MCP_QUALIFICATION_FIELDS,
+    FirefliesMcpComparisonV1,
     FirefliesMcpCycleManifestV1,
+    FirefliesMcpFieldAvailabilityV1,
+    FirefliesMcpFieldComparisonV1,
     FirefliesMcpInstallationAuthorityV1,
     FirefliesMcpRunResultV1,
     FirefliesMcpTranscriptV1,
     fireflies_mcp_exchange_digest_v1,
 )
-from .normalization import normalize_fireflies_transcript_capture_v1
 from .types import (
+    FirefliesMeetingDossierV1,
     FirefliesPrincipalV1,
-    FirefliesTranscriptHydrationV1,
     FirefliesTranscriptReferenceV1,
 )
 
 
 class FirefliesMcpShapeError(McpIngestionError):
-    """The custodied Fireflies MCP result is not a qualified machine-readable shape."""
+    """A custodied Fireflies MCP result does not match the qualified machine shape."""
 
 
 class FirefliesMcpIngestionV1:
@@ -60,15 +61,30 @@ class FirefliesMcpIngestionV1:
         self._receipts: list[tuple[str, McpIngestionReceiptV1]] = []
         self._calls = 0
 
-    async def ingest(self, *, observed_at: datetime) -> FirefliesMcpRunResultV1:
-        if observed_at.tzinfo is None or observed_at.utcoffset() is None:
-            raise ValueError("Fireflies MCP observation time must be timezone-aware")
+    async def ingest(
+        self,
+        *,
+        observed_at: datetime,
+        from_date: datetime,
+        to_date: datetime,
+    ) -> FirefliesMcpRunResultV1:
+        for value, label in (
+            (observed_at, "observation time"),
+            (from_date, "from date"),
+            (to_date, "to date"),
+        ):
+            if value.tzinfo is None or value.utcoffset() is None:
+                raise ValueError(f"Fireflies MCP {label} must be timezone-aware")
+        from_date = from_date.astimezone(UTC)
+        to_date = to_date.astimezone(UTC)
+        if from_date >= to_date:
+            raise ValueError("Fireflies MCP dates must define a nonempty half-open window")
+
         catalog = await self._client.discover()
         self._validate_catalog(catalog)
-
-        principal = _principal(
+        principal = fireflies_mcp_principal_v1(
             await self._call(
-                "get_user",
+                "fireflies_get_user",
                 {},
                 resource_kind="fireflies_mcp_principal",
                 resource_id="current",
@@ -78,24 +94,24 @@ class FirefliesMcpIngestionV1:
         if principal.user_id != self._authority.source.expected_user_id:
             raise McpIngestionError("Fireflies MCP authorized an unexpected principal")
 
-        references = await self._discover(observed_at)
+        references = await self._discover(observed_at, from_date, to_date)
         transcripts: list[FirefliesMcpTranscriptV1] = []
         for reference in references:
-            exchange = await self._call(
-                "get_transcript",
+            transcript = await self._call(
+                "fireflies_get_transcript",
                 {"transcriptId": reference.transcript_id},
                 resource_kind="fireflies_mcp_transcript",
                 resource_id=reference.transcript_id,
                 observed_at=observed_at,
             )
-            native_capture = fireflies_mcp_native_capture_v1(exchange, reference, self._authority)
-            transcripts.append(
-                FirefliesMcpTranscriptV1(
-                    reference=reference,
-                    native_capture=native_capture,
-                    dossier=normalize_fireflies_transcript_capture_v1(native_capture),
-                )
+            summary = await self._call(
+                "fireflies_get_summary",
+                {"transcriptId": reference.transcript_id},
+                resource_kind="fireflies_mcp_summary",
+                resource_id=reference.transcript_id,
+                observed_at=observed_at,
             )
+            transcripts.append(fireflies_mcp_observation_v1(transcript, summary, reference))
 
         profile_digest = catalog.profile_digest(self._authority.mcp.allowed_tool_names)
         manifest = FirefliesMcpCycleManifestV1(
@@ -123,45 +139,63 @@ class FirefliesMcpIngestionV1:
             profile = catalog.profile_digest(self._authority.mcp.allowed_tool_names)
         except ValueError as error:
             raise McpIngestionError("Fireflies MCP catalog omitted a required tool") from error
-        expected = self._authority.mcp.expected_tool_profile_digest
-        if expected is not None and profile != expected:
+        if profile != self._authority.mcp.expected_tool_profile_digest:
             raise McpIngestionError("Fireflies MCP selected tool profile changed")
+        selected = {
+            tool.name: tool
+            for tool in catalog.tools
+            if tool.name in self._authority.mcp.allowed_tool_names
+        }
+        for name in self._authority.mcp.allowed_tool_names:
+            annotations = selected[name].annotations
+            if annotations is None or annotations.get("readOnlyHint") is not True:
+                raise McpIngestionError(f"Fireflies MCP tool {name} is not explicitly read-only")
 
-    async def _discover(self, observed_at: datetime) -> tuple[FirefliesTranscriptReferenceV1, ...]:
-        cursor: str | None = None
-        seen_cursors: set[str] = set()
+    async def _discover(
+        self, observed_at: datetime, from_date: datetime, to_date: datetime
+    ) -> tuple[FirefliesTranscriptReferenceV1, ...]:
         references: dict[str, FirefliesTranscriptReferenceV1] = {}
+        skip = 0
         pages = 0
         while True:
             pages += 1
             if pages > self._authority.source.limits.max_pages:
                 raise McpIngestionError("Fireflies MCP page bound exceeded")
-            arguments: dict[str, JsonValue] = {"limit": self._authority.source.limits.page_size}
-            if cursor is not None:
-                arguments["cursor"] = cursor
+            limit = self._authority.source.limits.page_size
+            arguments: dict[str, JsonValue] = {
+                "fromDate": from_date.date().isoformat(),
+                "toDate": to_date.date().isoformat(),
+                "limit": limit,
+                "skip": skip,
+                "format": "json",
+            }
             exchange = await self._call(
-                "get_transcripts",
+                "fireflies_get_transcripts",
                 arguments,
                 resource_kind="fireflies_mcp_transcript_page",
-                resource_id=f"cursor/{cursor or 'first'}",
+                resource_id=f"skip/{skip}",
                 observed_at=observed_at,
             )
-            page, next_cursor = _transcript_page(exchange)
+            page = fireflies_mcp_transcript_page_v1(exchange, from_date=from_date, to_date=to_date)
+            novel = 0
             for reference in page:
                 previous = references.get(reference.transcript_id)
                 if previous is not None and previous != reference:
                     raise FirefliesMcpShapeError(
                         "Fireflies MCP discovery repeated a transcript with conflicting metadata"
                     )
+                if previous is None:
+                    novel += 1
                 references[reference.transcript_id] = reference
                 if len(references) > self._authority.source.limits.max_transcripts:
                     raise McpIngestionError("Fireflies MCP transcript bound exceeded")
-            if next_cursor is None:
+            if len(page) < limit:
                 return tuple(references.values())
-            if next_cursor in seen_cursors:
-                raise FirefliesMcpShapeError("Fireflies MCP repeated a discovery cursor")
-            seen_cursors.add(next_cursor)
-            cursor = next_cursor
+            if novel == 0:
+                raise FirefliesMcpShapeError(
+                    "Fireflies MCP full offset page made no new transcript progress"
+                )
+            skip += len(page)
 
     async def _call(
         self,
@@ -207,91 +241,185 @@ class FirefliesMcpIngestionV1:
 def _structured(exchange: McpCapturedExchangeV1, *, label: str) -> dict[str, object]:
     value = exchange.derived_structured_content
     if type(value) is not dict:
-        raise FirefliesMcpShapeError(f"Fireflies MCP {label} is not a qualified object")
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} is not a qualified JSON object")
     exact = exchange.result.get("structuredContent")
     if exact is not None and exact != value:
         raise FirefliesMcpShapeError(f"Fireflies MCP {label} derived content disagrees with result")
     return cast(dict[str, object], value)
 
 
-def _principal(exchange: McpCapturedExchangeV1) -> FirefliesPrincipalV1:
+def fireflies_mcp_principal_v1(exchange: McpCapturedExchangeV1) -> FirefliesPrincipalV1:
     value = _structured(exchange, label="principal")
-    if set(value) != {"user"} or type(value["user"]) is not dict:
-        raise FirefliesMcpShapeError("Fireflies MCP principal has invalid fields")
-    user = cast(dict[str, object], value["user"])
-    if set(user) != {"user_id", "name", "email", "is_admin"}:
-        raise FirefliesMcpShapeError("Fireflies MCP principal has invalid fields")
+    required = {"user_id", "name", "email", "is_admin"}
+    if not required <= set(value):
+        raise FirefliesMcpShapeError("Fireflies MCP principal omitted required fields")
     try:
-        return FirefliesPrincipalV1.model_validate(user, strict=True)
+        return FirefliesPrincipalV1.model_validate(
+            {name: value[name] for name in required}, strict=True
+        )
     except ValueError as error:
         raise FirefliesMcpShapeError("Fireflies MCP principal has invalid values") from error
 
 
-def _transcript_page(
+def fireflies_mcp_transcript_page_v1(
     exchange: McpCapturedExchangeV1,
-) -> tuple[tuple[FirefliesTranscriptReferenceV1, ...], str | None]:
+    *,
+    from_date: datetime,
+    to_date: datetime,
+) -> tuple[FirefliesTranscriptReferenceV1, ...]:
     value = _structured(exchange, label="transcript list")
-    if set(value) != {"transcripts", "nextCursor"} or type(value["transcripts"]) is not list:
+    if set(value) != {"transcripts"} or type(value["transcripts"]) is not list:
         raise FirefliesMcpShapeError("Fireflies MCP transcript list has invalid fields")
-    cursor = value["nextCursor"]
-    if cursor is not None and (type(cursor) is not str or not cursor):
-        raise FirefliesMcpShapeError("Fireflies MCP transcript list has invalid cursor")
     references: list[FirefliesTranscriptReferenceV1] = []
+    lower = round(from_date.timestamp() * 1000)
+    upper = round(to_date.timestamp() * 1000)
     for raw in cast(list[object], value["transcripts"]):
-        if type(raw) is not dict or set(raw) != {"id", "date"}:
+        if type(raw) is not dict or not {"id", "date"} <= set(raw):
             raise FirefliesMcpShapeError("Fireflies MCP transcript list has invalid item")
         item = cast(dict[str, object], raw)
         try:
-            references.append(
-                FirefliesTranscriptReferenceV1.model_validate(
-                    {
-                        "transcript_id": item["id"],
-                        "created_at_milliseconds": item["date"],
-                    },
-                    strict=True,
-                )
+            reference = FirefliesTranscriptReferenceV1.model_validate(
+                {
+                    "transcript_id": item["id"],
+                    "created_at_milliseconds": item["date"],
+                },
+                strict=True,
             )
         except ValueError as error:
             raise FirefliesMcpShapeError(
                 "Fireflies MCP transcript list has invalid item"
             ) from error
-    return tuple(references), cursor
+        if not lower <= reference.created_at_milliseconds < upper:
+            raise FirefliesMcpShapeError(
+                "Fireflies MCP transcript is outside the approved window"
+            )
+        references.append(reference)
+    return tuple(references)
 
 
-def fireflies_mcp_native_capture_v1(
-    exchange: McpCapturedExchangeV1,
+def _content(exchange: McpCapturedExchangeV1, key: str) -> dict[str, JsonValue]:
+    value = _structured(exchange, label=key)
+    if set(value) != {key} or type(value[key]) is not dict:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {key} has invalid fields")
+    return cast(dict[str, JsonValue], value[key])
+
+
+def _field_paths(value: object, prefix: str) -> set[str]:
+    paths: set[str] = set()
+    if type(value) is dict:
+        for key, child in cast(dict[str, object], value).items():
+            path = f"{prefix}.{key}"
+            paths.add(path)
+            paths.update(_field_paths(child, path))
+    elif type(value) is list:
+        child_prefix = f"{prefix}[]"
+        for child in cast(list[object], value):
+            paths.update(_field_paths(child, child_prefix))
+    return paths
+
+
+def fireflies_mcp_observation_v1(
+    transcript_exchange: McpCapturedExchangeV1,
+    summary_exchange: McpCapturedExchangeV1,
     reference: FirefliesTranscriptReferenceV1,
-    authority: FirefliesMcpInstallationAuthorityV1,
-) -> bytes:
-    value = _structured(exchange, label="transcript")
-    if set(value) != {"transcript"} or type(value["transcript"]) is not dict:
-        raise FirefliesMcpShapeError("Fireflies MCP transcript has invalid fields")
-    transcript = cast(dict[str, object], value["transcript"])
-    if (
-        transcript.get("id") != reference.transcript_id
-        or transcript.get("date") != reference.created_at_milliseconds
-    ):
+) -> FirefliesMcpTranscriptV1:
+    transcript = _content(transcript_exchange, "transcript")
+    summary = _content(summary_exchange, "summary")
+    if transcript.get("id") != reference.transcript_id:
         raise FirefliesMcpShapeError("Fireflies MCP transcript does not match discovery")
-    provider_response = json.dumps(
-        {"data": {"transcript": transcript}},
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode()
-    hydration = FirefliesTranscriptHydrationV1(
-        installation_generation=authority.source.installation_generation,
-        transcript_id=reference.transcript_id,
-        discovered_created_at_milliseconds=reference.created_at_milliseconds,
-        query_digest=fireflies_transcript_query_digest_v1(),
-        variables={"transcriptId": reference.transcript_id},
-        provider_response=provider_response,
-        provider_response_digest=hashlib.sha256(provider_response).hexdigest(),
+    if "date" in transcript and transcript["date"] != reference.created_at_milliseconds:
+        raise FirefliesMcpShapeError("Fireflies MCP transcript date does not match discovery")
+    summary_id = summary.get("transcript_id")
+    if summary_id is not None and summary_id != reference.transcript_id:
+        raise FirefliesMcpShapeError("Fireflies MCP summary does not match discovery")
+    paths = _field_paths(transcript, "transcript") | _field_paths(summary, "summary")
+    expected = set(FIREFLIES_MCP_QUALIFICATION_FIELDS)
+    availability = FirefliesMcpFieldAvailabilityV1(
+        available=tuple(sorted(expected & paths)),
+        unavailable=tuple(sorted(expected - paths)),
     )
-    return fireflies_transcript_capture_bytes_v1(hydration, authority.source)
+    basis = {
+        "reference": reference.model_dump(mode="json"),
+        "summary": summary,
+        "transcript": transcript,
+    }
+    digest = hashlib.sha256(_canonical_json(basis)).hexdigest()
+    return FirefliesMcpTranscriptV1(
+        reference=reference,
+        transcript_content=transcript,
+        summary_content=summary,
+        field_availability=availability,
+        content_digest=digest,
+    )
+
+
+def _canonical_json(value: object) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _digest(value: object | None) -> str | None:
+    return None if value is None else hashlib.sha256(_canonical_json(value)).hexdigest()
+
+
+def _comparison(
+    field: str,
+    native: object | None,
+    mcp: object | None,
+    *,
+    unsupported: bool = False,
+) -> FirefliesMcpFieldComparisonV1:
+    status: Literal["match", "mismatch", "unavailable", "unsupported"]
+    if unsupported:
+        status = "unsupported"
+    elif native is None or mcp is None:
+        status = "unavailable"
+    else:
+        status = "match" if native == mcp else "mismatch"
+    return FirefliesMcpFieldComparisonV1(
+        field=field,
+        status=status,
+        native_digest=_digest(native),
+        mcp_digest=_digest(mcp),
+    )
+
+
+def compare_fireflies_native_mcp_v1(
+    native: FirefliesMeetingDossierV1,
+    mcp: FirefliesMcpTranscriptV1,
+) -> FirefliesMcpComparisonV1:
+    transcript = mcp.transcript_content
+    native_sentences = [item.model_dump(mode="json") for item in native.sentences]
+    native_summary = (
+        None
+        if native.provider_analysis is None
+        else native.provider_analysis.model_dump(mode="json")
+    )
+    fields = (
+        _comparison("meeting_id", native.transcript_id, mcp.reference.transcript_id),
+        _comparison(
+            "meeting_date",
+            native.discovered_created_at_milliseconds,
+            mcp.reference.created_at_milliseconds,
+        ),
+        _comparison("title", native.header.title, transcript.get("title")),
+        _comparison("sentences", native_sentences, transcript.get("sentences")),
+        _comparison("summary", native_summary, mcp.summary_content if native_summary else None),
+        _comparison("access_lifecycle", None, None, unsupported=True),
+        _comparison("webhook_lifecycle", None, None, unsupported=True),
+        _comparison("deletion", None, None, unsupported=True),
+    )
+    return FirefliesMcpComparisonV1(
+        transcript_id=native.transcript_id,
+        fields=fields,
+        parity_proven=False,
+    )
 
 
 __all__ = [
     "FirefliesMcpIngestionV1",
     "FirefliesMcpShapeError",
-    "fireflies_mcp_native_capture_v1",
+    "compare_fireflies_native_mcp_v1",
+    "fireflies_mcp_observation_v1",
+    "fireflies_mcp_principal_v1",
+    "fireflies_mcp_transcript_page_v1",
 ]
