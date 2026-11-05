@@ -14471,3 +14471,16 @@ list means failure. Bind the live ID to an independently protected installation 
 digest is already sealed in a prior trusted receipt, and compare the exact source scope before reads.
 This admits a documented least-privilege provider shape while still rejecting a token that attempts
 to define its own organization name or widen its resources.
+
+## 2026-11-05 — Provider-generated partial text is evidence of a capability gap
+
+A readable MCP response is not automatically a complete acquisition source. When the official tool
+labels a transcript `Partial results`, preserve the exact exchange and terminal disposition, but do
+not parse its prose into a canonical dossier or claim parity with a native structured API. Principal
+and inventory agreement can still be recorded narrowly; it cannot promote incomplete content.
+
+Live provider qualification should also distinguish identity clocks from descriptive clocks and
+unknown values from false ones. Fireflies numeric discovery and hydration dates remain the exact
+identity gate, while its bounded `dateString` is the precise meeting-start fact. A nullable boolean
+stays nullable, and provider keyword arrays stay ordered arrays. Fix the typed contract at those
+specific fields rather than introducing broad coercion.

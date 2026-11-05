@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import UTC, datetime
 from typing import Literal, cast
 
@@ -248,8 +249,36 @@ def _structured(exchange: McpCapturedExchangeV1, *, label: str) -> dict[str, obj
     return cast(dict[str, object], value)
 
 
+def _structured_array(exchange: McpCapturedExchangeV1, *, label: str) -> list[object]:
+    value = exchange.derived_structured_content
+    if type(value) is not list:
+        raise FirefliesMcpShapeError(
+            f"Fireflies MCP {label} is not the qualified top-level array"
+        )
+    exact = exchange.result.get("structuredContent")
+    if exact is not None and exact != value:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} derived content disagrees with result")
+    return cast(list[object], value)
+
+
+def _date_string_milliseconds(value: object, *, label: str) -> tuple[datetime, int]:
+    if type(value) is not str or not value or value != value.strip():
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} is invalid")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} is invalid") from error
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} is invalid")
+    normalized = parsed.astimezone(UTC)
+    return normalized, round(normalized.timestamp() * 1_000)
+
+
 def fireflies_mcp_principal_v1(exchange: McpCapturedExchangeV1) -> FirefliesPrincipalV1:
-    value = _structured(exchange, label="principal")
+    if exchange.derived_structured_content is None:
+        value = _plaintext_principal(exchange)
+    else:
+        value = _structured(exchange, label="principal")
     required = {"user_id", "name", "email", "is_admin"}
     if not required <= set(value):
         raise FirefliesMcpShapeError("Fireflies MCP principal omitted required fields")
@@ -261,27 +290,104 @@ def fireflies_mcp_principal_v1(exchange: McpCapturedExchangeV1) -> FirefliesPrin
         raise FirefliesMcpShapeError("Fireflies MCP principal has invalid values") from error
 
 
+def _plaintext_principal(exchange: McpCapturedExchangeV1) -> dict[str, object]:
+    if exchange.result.get("structuredContent") is not None:
+        raise FirefliesMcpShapeError(
+            "Fireflies MCP plaintext principal conflicts with structured content"
+        )
+    content = exchange.result.get("content")
+    if type(content) is not list or len(content) != 1 or type(content[0]) is not dict:
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid content")
+    block = cast(dict[str, object], content[0])
+    if set(block) - {"type", "text", "annotations", "_meta"} or block.get("type") != "text":
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid content")
+    text = block.get("text")
+    if type(text) is not str:
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid content")
+
+    expected_labels = (
+        "User Id",
+        "Email",
+        "Name",
+        "Recent Meeting",
+        "Recent Transcript",
+        "Minutes Consumed",
+        "Is Admin",
+        "Integrations",
+    )
+    lines = text.splitlines()
+    if len(lines) != len(expected_labels):
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid lines")
+    fields: dict[str, str] = {}
+    for line in lines:
+        if line.count(": ") != 1:
+            raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid lines")
+        label, value = line.split(": ", 1)
+        if label not in expected_labels or label in fields or not value or value != value.strip():
+            raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid fields")
+        fields[label] = value
+    if set(fields) != set(expected_labels):
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal omitted required fields")
+
+    user_id = fields["User Id"]
+    email = fields["Email"]
+    if any(character.isspace() for character in user_id):
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid user ID")
+    if (
+        email.count("@") != 1
+        or any(character.isspace() for character in email)
+        or not all(email.split("@", 1))
+    ):
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid email")
+    try:
+        minutes = float(fields["Minutes Consumed"])
+    except ValueError as error:
+        raise FirefliesMcpShapeError(
+            "Fireflies MCP plaintext principal has invalid minutes"
+        ) from error
+    if not math.isfinite(minutes) or minutes < 0:
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid minutes")
+    is_admin_text = fields["Is Admin"]
+    if is_admin_text not in {"true", "false"}:
+        raise FirefliesMcpShapeError("Fireflies MCP plaintext principal has invalid admin flag")
+    return {
+        "user_id": user_id,
+        "email": email,
+        "name": fields["Name"],
+        "is_admin": is_admin_text == "true",
+    }
+
+
 def fireflies_mcp_transcript_page_v1(
     exchange: McpCapturedExchangeV1,
     *,
     from_date: datetime,
     to_date: datetime,
 ) -> tuple[FirefliesTranscriptReferenceV1, ...]:
-    value = _structured(exchange, label="transcript list")
-    if set(value) != {"transcripts"} or type(value["transcripts"]) is not list:
-        raise FirefliesMcpShapeError("Fireflies MCP transcript list has invalid fields")
+    value = _structured_array(exchange, label="transcript list")
     references: list[FirefliesTranscriptReferenceV1] = []
-    lower = round(from_date.timestamp() * 1000)
-    upper = round(to_date.timestamp() * 1000)
-    for raw in cast(list[object], value["transcripts"]):
-        if type(raw) is not dict or not {"id", "date"} <= set(raw):
+    for raw in value:
+        if type(raw) is not dict or not {"id", "dateString"} <= set(raw):
             raise FirefliesMcpShapeError("Fireflies MCP transcript list has invalid item")
         item = cast(dict[str, object], raw)
+        transcript_id = item["id"]
+        if (
+            type(transcript_id) is not str
+            or not transcript_id
+            or transcript_id != transcript_id.strip()
+            or any(character.isspace() for character in transcript_id)
+        ):
+            raise FirefliesMcpShapeError("Fireflies MCP transcript list has invalid item")
+        created_at, created_at_milliseconds = _date_string_milliseconds(
+            item["dateString"], label="transcript list dateString"
+        )
+        if not from_date <= created_at < to_date:
+            raise FirefliesMcpShapeError("Fireflies MCP transcript is outside the approved window")
         try:
             reference = FirefliesTranscriptReferenceV1.model_validate(
                 {
-                    "transcript_id": item["id"],
-                    "created_at_milliseconds": item["date"],
+                    "transcript_id": transcript_id,
+                    "created_at_milliseconds": created_at_milliseconds,
                 },
                 strict=True,
             )
@@ -289,8 +395,6 @@ def fireflies_mcp_transcript_page_v1(
             raise FirefliesMcpShapeError(
                 "Fireflies MCP transcript list has invalid item"
             ) from error
-        if not lower <= reference.created_at_milliseconds < upper:
-            raise FirefliesMcpShapeError("Fireflies MCP transcript is outside the approved window")
         references.append(reference)
     return tuple(references)
 
@@ -325,8 +429,13 @@ def fireflies_mcp_observation_v1(
     summary = _content(summary_exchange, "summary")
     if transcript.get("id") != reference.transcript_id:
         raise FirefliesMcpShapeError("Fireflies MCP transcript does not match discovery")
-    if "date" in transcript and transcript["date"] != reference.created_at_milliseconds:
-        raise FirefliesMcpShapeError("Fireflies MCP transcript date does not match discovery")
+    _, transcript_date_milliseconds = _date_string_milliseconds(
+        transcript.get("dateString"), label="transcript dateString"
+    )
+    if transcript_date_milliseconds != reference.created_at_milliseconds:
+        raise FirefliesMcpShapeError(
+            "Fireflies MCP transcript dateString does not match discovery"
+        )
     summary_id = summary.get("transcript_id")
     if summary_id is not None and summary_id != reference.transcript_id:
         raise FirefliesMcpShapeError("Fireflies MCP summary does not match discovery")
@@ -396,8 +505,8 @@ def compare_fireflies_native_mcp_v1(
         _comparison("meeting_id", native.transcript_id, mcp.reference.transcript_id),
         _comparison(
             "meeting_date",
-            native.discovered_created_at_milliseconds,
-            mcp.reference.created_at_milliseconds,
+            None,
+            None,
         ),
         _comparison("title", native.header.title, transcript.get("title")),
         _comparison("sentences", native_sentences, transcript.get("sentences")),

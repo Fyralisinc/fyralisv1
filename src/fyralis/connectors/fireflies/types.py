@@ -234,7 +234,7 @@ class FirefliesMeetingHeaderV1(Contract):
     channel_ids: tuple[str, ...]
     privacy: str | None
     summary_status: Literal["processing", "processed", "failed", "skipped"]
-    fred_joined: bool
+    fred_joined: bool | None
     silent_meeting: bool
     is_live: bool
 
@@ -258,7 +258,7 @@ class FirefliesProviderAnalysisV1(Contract):
     content_authority: Literal["provider_generated_analysis"] = "provider_generated_analysis"
     generated_by: Literal["fireflies"] = "fireflies"
     derived_from_transcript_revision_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-    keywords: str | None
+    keywords: tuple[str, ...]
     action_items: str | None
     outline: str | None
     overview: str | None

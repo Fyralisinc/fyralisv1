@@ -37,6 +37,21 @@ def test_provider_analysis_is_a_separate_attributed_document_bound_to_transcript
     assert all(block.kind.value != "quote" for block in adapted.occurrence.blocks)
 
 
+def test_provider_keyword_list_renders_as_distinct_analysis_items() -> None:
+    provider = _provider()
+    provider["data"]["transcript"]["summary"]["keywords"] = [  # type: ignore[index]
+        "launch",
+        "checkpoint",
+    ]
+    dossier = _dossier(provider)
+
+    adapted = adapt_fireflies_analysis_v1(dossier, _configuration(), revision_order=1)
+
+    assert adapted is not None
+    text = "\n".join(block.text for block in adapted.occurrence.blocks)
+    assert "Keywords:\n- launch\n- checkpoint" in text
+
+
 def test_summary_only_change_updates_analysis_but_not_human_transcript() -> None:
     first = _dossier()
     provider = _provider()

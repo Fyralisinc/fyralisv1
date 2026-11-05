@@ -73201,8 +73201,15 @@
             "type": "array"
           },
           "fred_joined": {
-            "title": "Fred Joined",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fred Joined"
           },
           "is_live": {
             "title": "Is Live",
@@ -73506,15 +73513,11 @@
             "title": "Gist"
           },
           "keywords": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Keywords"
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
           },
           "meeting_type": {
             "anyOf": [
@@ -74018,8 +74021,15 @@
         "type": "array"
       },
       "fred_joined": {
-        "title": "Fred Joined",
-        "type": "boolean"
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Fred Joined"
       },
       "is_live": {
         "title": "Is Live",
@@ -74387,15 +74397,11 @@
         "title": "Gist"
       },
       "keywords": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Keywords"
+        "items": {
+          "type": "string"
+        },
+        "title": "Keywords",
+        "type": "array"
       },
       "meeting_type": {
         "anyOf": [

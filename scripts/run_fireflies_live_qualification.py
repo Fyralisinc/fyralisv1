@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import hashlib
 import json
 import os
@@ -22,6 +24,7 @@ from fyralis.connectors.fireflies import (
     FirefliesNormalizationError,
     FirefliesTranscriptReferenceV1,
     fireflies_authority_digest_v1,
+    fireflies_transcript_query_digest_v1,
     normalize_fireflies_transcript_capture_v1,
 )
 from fyralis.connectors.fireflies.custody import (
@@ -39,6 +42,20 @@ from fyralis.connectors.runtime import (
 _SOURCE = "fireflies"
 _INDEX_RESOURCE = "transcript-index"
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+_TRANSCRIPT_CAPTURE_FIELDS = frozenset(
+    {
+        "authority_sha256",
+        "discovered_created_at_milliseconds",
+        "installation_generation",
+        "operation_name",
+        "provider_response_base64",
+        "provider_response_sha256",
+        "query_sha256",
+        "schema_version",
+        "transcript_id",
+        "variables",
+    }
+)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -129,6 +146,102 @@ def _write_once(path: Path, content: bytes) -> None:
 def _transcript_resource(reference: FirefliesTranscriptReferenceV1) -> str:
     digest = hashlib.sha256(reference.transcript_id.encode()).hexdigest()
     return f"transcript-{digest}"
+
+
+def _closed_json(raw: bytes, label: str) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise FirefliesNormalizationError(f"invalid {label} JSON") from error
+    if type(value) is not dict:
+        raise FirefliesNormalizationError(f"invalid {label} object")
+    return value
+
+
+def _skipped_unavailable_disposition(
+    raw_capture: bytes,
+    reference: FirefliesTranscriptReferenceV1,
+    configuration: FirefliesInstallationConfigV1,
+    *,
+    from_date: datetime,
+    to_date: datetime,
+) -> dict[str, str] | None:
+    capture = _closed_json(raw_capture, "Fireflies raw capture")
+    if frozenset(capture) != _TRANSCRIPT_CAPTURE_FIELDS:
+        raise FirefliesNormalizationError("invalid Fireflies raw capture fields")
+    transcript_id = capture.get("transcript_id")
+    if (
+        capture.get("schema_version") != "fireflies-raw-transcript-capture-v1"
+        or capture.get("operation_name") != "FyralisFirefliesTranscriptV1"
+        or capture.get("query_sha256") != fireflies_transcript_query_digest_v1()
+        or capture.get("authority_sha256") != fireflies_authority_digest_v1(configuration)
+        or capture.get("installation_generation") != configuration.installation_generation
+        or type(transcript_id) is not str
+        or transcript_id != reference.transcript_id
+        or capture.get("variables") != {"transcriptId": transcript_id}
+        or type(capture.get("discovered_created_at_milliseconds")) is not int
+        or capture.get("discovered_created_at_milliseconds")
+        != reference.created_at_milliseconds
+        or type(capture.get("provider_response_base64")) is not str
+        or type(capture.get("provider_response_sha256")) is not str
+    ):
+        raise FirefliesNormalizationError("invalid Fireflies skipped capture authority")
+    try:
+        provider_raw = base64.b64decode(
+            cast(str, capture["provider_response_base64"]), validate=True
+        )
+    except (binascii.Error, ValueError) as error:
+        raise FirefliesNormalizationError("invalid provider response encoding") from error
+    if hashlib.sha256(provider_raw).hexdigest() != capture["provider_response_sha256"]:
+        raise FirefliesNormalizationError("Fireflies provider response digest mismatch")
+
+    provider = _closed_json(provider_raw, "Fireflies provider response")
+    if frozenset(provider) != {"data"} or type(provider.get("data")) is not dict:
+        raise FirefliesNormalizationError("invalid Fireflies provider response fields")
+    data = cast(dict[str, object], provider["data"])
+    if frozenset(data) != {"transcript"} or type(data.get("transcript")) is not dict:
+        raise FirefliesNormalizationError("invalid Fireflies provider data")
+    transcript = cast(dict[str, object], data["transcript"])
+    if transcript.get("sentences") is not None:
+        return None
+    meeting_info = transcript.get("meeting_info")
+    if (
+        transcript.get("id") != transcript_id
+        or type(transcript.get("date")) is not int
+        or transcript.get("date") != reference.created_at_milliseconds
+        or type(transcript.get("dateString")) is not str
+        or type(meeting_info) is not dict
+        or meeting_info.get("summary_status") != "skipped"
+        or transcript.get("summary") is not None
+    ):
+        raise FirefliesNormalizationError("invalid unavailable Fireflies transcript disposition")
+    try:
+        meeting_started_at = datetime.fromisoformat(
+            cast(str, transcript["dateString"]).replace("Z", "+00:00")
+        )
+    except ValueError as error:
+        raise FirefliesNormalizationError("invalid meeting dateString") from error
+    discovered_at = datetime.fromtimestamp(reference.created_at_milliseconds / 1_000, tz=UTC)
+    if (
+        meeting_started_at.tzinfo is None
+        or meeting_started_at.utcoffset() is None
+        or not from_date <= meeting_started_at.astimezone(UTC) < to_date
+        or not from_date <= discovered_at < to_date
+    ):
+        raise FirefliesNormalizationError("meeting date is outside the approved window")
+    return {
+        "reason": "sentences_unavailable_summary_skipped",
+        "resource_digest": hashlib.sha256(transcript_id.encode()).hexdigest(),
+        "status": "skipped",
+    }
 
 
 def _capture_index(
@@ -223,19 +336,36 @@ def _capture_transcripts(
 
 def _normalize(
     custody: TrialFileCustody,
+    configuration: FirefliesInstallationConfigV1,
     references: tuple[FirefliesTranscriptReferenceV1, ...],
     output: Path,
-) -> tuple[list[str], int, int, int]:
+    *,
+    from_date: datetime,
+    to_date: datetime,
+) -> tuple[list[str], int, int, int, list[dict[str, str]]]:
     digests: list[str] = []
     sentences = 0
     sections = 0
     analyses = 0
-    expected_resources = {_transcript_resource(reference) for reference in references}
-    for resource in sorted(expected_resources):
+    dispositions: list[dict[str, str]] = []
+    for reference in sorted(references, key=lambda item: item.transcript_id):
+        resource = _transcript_resource(reference)
         pages = custody.read_resource_pages(_SOURCE, resource)
         if len(pages) != 1 or not pages[0][0].complete:
             raise ValueError("Fireflies transcript custody is incomplete")
-        dossier = normalize_fireflies_transcript_capture_v1(pages[0][1])
+        disposition = _skipped_unavailable_disposition(
+            pages[0][1],
+            reference,
+            configuration,
+            from_date=from_date,
+            to_date=to_date,
+        )
+        if disposition is not None:
+            dispositions.append(disposition)
+            continue
+        dossier = normalize_fireflies_transcript_capture_v1(
+            pages[0][1], approved_from_date=from_date, approved_to_date=to_date
+        )
         raw = _canonical_bytes(dossier.model_dump(mode="json"))
         digest = hashlib.sha256(raw).hexdigest()
         _write_once(output / "normalized" / f"{digest}.json", raw)
@@ -246,7 +376,9 @@ def _normalize(
     stored = {path.stem for path in (output / "normalized").glob("*.json")}
     if stored != set(digests):
         raise ValueError("Fireflies normalized directory contains unexpected artifacts")
-    return sorted(digests), sentences, sections, analyses
+    return sorted(digests), sentences, sections, analyses, sorted(
+        dispositions, key=lambda item: item["resource_digest"]
+    )
 
 
 def _run(args: argparse.Namespace) -> dict[str, object]:
@@ -301,7 +433,14 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
     expected_resources = (_INDEX_RESOURCE, *(_transcript_resource(item) for item in references))
     if tuple(sorted(expected_resources)) != manifest.resource_ids:
         raise ValueError("Fireflies sealed resources do not match discovery")
-    digests, sentences, sections, analyses = _normalize(custody, references, output)
+    digests, sentences, sections, analyses, dispositions = _normalize(
+        custody,
+        configuration,
+        references,
+        output,
+        from_date=from_date,
+        to_date=to_date,
+    )
     receipt: dict[str, object] = {
         "schema_version": "fireflies-live-qualification-v1",
         "authority": {
@@ -324,11 +463,13 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         "capture_digest": manifest.capture_digest,
         "normalized": {
             "meetings": len(digests),
+            "skipped": len(dispositions),
             "normalized_digests": digests,
             "sentences": sentences,
             "transcript_sections": sections,
             "provider_analysis_documents": analyses,
         },
+        "normalization_dispositions": dispositions,
         "claims": {
             "database_write": False,
             "fireflies_write": False,
@@ -359,7 +500,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     print(
         "Fireflies live qualification sealed: "
-        f"meetings={cast(dict[str, object], receipt['normalized'])['meetings']} "
+        f"discovered={cast(dict[str, object], receipt['capture'])['transcripts']} "
+        f"normalized={cast(dict[str, object], receipt['normalized'])['meetings']} "
+        f"skipped={cast(dict[str, object], receipt['normalized'])['skipped']} "
         "credential_logged=false"
     )
     return 0

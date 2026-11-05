@@ -123,6 +123,68 @@ class _FakeClient:
         )
 
 
+def _provider_response_with_unavailable_sentences(
+    *, transcript_id: str, summary_status: str = "skipped", summary: object = None
+) -> bytes:
+    value = json.loads((FIXTURES / "transcript_full.json").read_bytes())
+    transcript = value["data"]["transcript"]
+    transcript["id"] = transcript_id
+    transcript["sentences"] = None
+    transcript["summary"] = summary
+    transcript["meeting_info"]["summary_status"] = summary_status
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+class _OneAvailableOneSkippedClient(_FakeClient):
+    def fetch_transcript_page(
+        self, *, from_date: datetime, to_date: datetime, skip: int
+    ) -> FirefliesTranscriptPageV1:
+        type(self).fetches += 1
+        assert (from_date, to_date, skip) == (FROM, TO, 0)
+        raw = (
+            b'{"data":{"transcripts":['
+            b'{"date":1793214000000,"id":"meeting-synthetic-001"},'
+            b'{"date":1793214000000,"id":"meeting-synthetic-002"}]}}'
+        )
+        return FirefliesTranscriptPageV1(
+            installation_generation=2,
+            from_date=from_date,
+            to_date=to_date,
+            request_skip=skip,
+            next_skip=None,
+            complete=True,
+            transcripts=tuple(
+                FirefliesTranscriptReferenceV1(
+                    transcript_id=transcript_id,
+                    created_at_milliseconds=1793214000000,
+                )
+                for transcript_id in ("meeting-synthetic-001", "meeting-synthetic-002")
+            ),
+            raw_response=raw,
+            raw_digest=hashlib.sha256(raw).hexdigest(),
+        )
+
+    def hydrate_transcript(
+        self, reference: FirefliesTranscriptReferenceV1
+    ) -> FirefliesTranscriptHydrationV1:
+        type(self).hydrations += 1
+        if reference.transcript_id == "meeting-synthetic-001":
+            raw = (FIXTURES / "transcript_full.json").read_bytes()
+        else:
+            raw = _provider_response_with_unavailable_sentences(
+                transcript_id=reference.transcript_id
+            )
+        return FirefliesTranscriptHydrationV1(
+            installation_generation=2,
+            transcript_id=reference.transcript_id,
+            discovered_created_at_milliseconds=reference.created_at_milliseconds,
+            query_digest=fireflies_transcript_query_digest_v1(),
+            variables={"transcriptId": reference.transcript_id},
+            provider_response=raw,
+            provider_response_digest=hashlib.sha256(raw).hexdigest(),
+        )
+
+
 def test_runner_custodies_normalizes_and_replays_without_provider(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:
@@ -151,6 +213,8 @@ def test_runner_custodies_normalizes_and_replays_without_provider(
     assert receipt["normalized"]["sentences"] > 0
     assert receipt["normalized"]["transcript_sections"] > 0
     assert receipt["normalized"]["provider_analysis_documents"] == 1
+    assert receipt["normalized"]["skipped"] == 0
+    assert receipt["normalization_dispositions"] == []
     assert receipt["claims"] == {
         "database_write": False,
         "fireflies_write": False,
@@ -188,6 +252,93 @@ def test_runner_custodies_normalizes_and_replays_without_provider(
     ]
     assert run_fireflies_live_qualification.main(replay) == 0
     assert (output / "qualification-receipt.json").read_bytes() == receipt_bytes
+
+
+def test_runner_parks_exact_skipped_unavailable_record_and_replays_disposition(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    configuration = tmp_path / "fireflies.json"
+    _configuration(configuration)
+    output = tmp_path / "qualification"
+    monkeypatch.setenv("FYRALIS_FIREFLIES_API_TOKEN", "synthetic-fireflies-token")
+    monkeypatch.setattr(
+        run_fireflies_live_qualification,
+        "FirefliesGraphQLClientV1",
+        _OneAvailableOneSkippedClient,
+    )
+    _OneAvailableOneSkippedClient.fetches = 0
+    _OneAvailableOneSkippedClient.hydrations = 0
+
+    assert run_fireflies_live_qualification.main(_arguments(configuration, output)) == 0
+    receipt_bytes = (output / "qualification-receipt.json").read_bytes()
+    receipt = json.loads(receipt_bytes)
+    assert receipt["capture"]["transcripts"] == 2
+    assert receipt["normalized"]["meetings"] == 1
+    assert receipt["normalized"]["skipped"] == 1
+    assert receipt["normalization_dispositions"] == [
+        {
+            "reason": "sentences_unavailable_summary_skipped",
+            "resource_digest": hashlib.sha256(b"meeting-synthetic-002").hexdigest(),
+            "status": "skipped",
+        }
+    ]
+    assert len(tuple((output / "normalized").glob("*.json"))) == 1
+    assert "meeting-synthetic-002" not in receipt_bytes.decode()
+    assert "Synthetic Meeting" not in receipt_bytes.decode()
+    assert _OneAvailableOneSkippedClient.fetches == 1
+    assert _OneAvailableOneSkippedClient.hydrations == 2
+    assert "discovered=2 normalized=1 skipped=1" in capsys.readouterr().out
+
+    class _ForbiddenClient:
+        def __init__(self, *args, **kwargs) -> None:  # type: ignore[no-untyped-def]
+            raise AssertionError("provider client constructed during replay")
+
+    monkeypatch.setattr(
+        run_fireflies_live_qualification,
+        "FirefliesGraphQLClientV1",
+        _ForbiddenClient,
+    )
+    monkeypatch.delenv("FYRALIS_FIREFLIES_API_TOKEN")
+    replay = _arguments(configuration, output)
+    replay.remove("--acknowledge-live-read")
+    replay.append("--replay-only")
+    assert run_fireflies_live_qualification.main(replay) == 0
+    assert (output / "qualification-receipt.json").read_bytes() == receipt_bytes
+
+
+def test_runner_rejects_other_null_sentences_combinations(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    configuration = tmp_path / "fireflies.json"
+    _configuration(configuration)
+    output = tmp_path / "qualification"
+    monkeypatch.setenv("FYRALIS_FIREFLIES_API_TOKEN", "synthetic-fireflies-token")
+
+    class _ProcessedNullSentencesClient(_FakeClient):
+        def hydrate_transcript(
+            self, reference: FirefliesTranscriptReferenceV1
+        ) -> FirefliesTranscriptHydrationV1:
+            raw = _provider_response_with_unavailable_sentences(
+                transcript_id=reference.transcript_id,
+                summary_status="processed",
+            )
+            return FirefliesTranscriptHydrationV1(
+                installation_generation=2,
+                transcript_id=reference.transcript_id,
+                discovered_created_at_milliseconds=reference.created_at_milliseconds,
+                query_digest=fireflies_transcript_query_digest_v1(),
+                variables={"transcriptId": reference.transcript_id},
+                provider_response=raw,
+                provider_response_digest=hashlib.sha256(raw).hexdigest(),
+            )
+
+    monkeypatch.setattr(
+        run_fireflies_live_qualification,
+        "FirefliesGraphQLClientV1",
+        _ProcessedNullSentencesClient,
+    )
+    assert run_fireflies_live_qualification.main(_arguments(configuration, output)) == 1
+    assert "invalid unavailable Fireflies transcript disposition" in capsys.readouterr().err
 
 
 def test_runner_fails_before_provider_without_acknowledgement_or_credential(

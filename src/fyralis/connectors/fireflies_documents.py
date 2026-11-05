@@ -384,7 +384,7 @@ def _analysis_fields(
     result: list[tuple[str, str, str]] = []
     for key, label in labels.items():
         value = values.get(key)
-        if isinstance(value, tuple):
+        if isinstance(value, (list, tuple)):
             rendered = "\n".join(f"- {item}" for item in value if str(item).strip())
         else:
             rendered = "" if value is None else str(value).strip()

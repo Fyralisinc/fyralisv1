@@ -67,6 +67,7 @@ class _FakeClient:
     forbidden: ClassVar[set[str]] = set()
     malformed_list = False
     oversized_result = False
+    partial_plaintext = False
 
     def __init__(self, authority, credential, **kwargs) -> None:  # type: ignore[no-untyped-def]
         assert authority.server_url == "https://api.fireflies.ai/mcp"
@@ -97,10 +98,44 @@ class _FakeClient:
                 "transcript_count": 12,
             }
         elif tool_name == "fireflies_get_transcripts":
-            value = {"items": []} if self.malformed_list else {"transcripts": [_reference()]}
+            value = {"items": []} if self.malformed_list else [_reference()]
         elif tool_name == "fireflies_get_transcript":
+            if self.partial_plaintext:
+                return McpExecutionV1(
+                    catalog=self.catalog,
+                    result={
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": (
+                                    f"Id: {arguments['transcriptId']}\n"
+                                    "DateString: 2026-10-02T00:00:00.000Z\n\n"
+                                    "⚠️ Partial results: provider response was truncated"
+                                ),
+                            }
+                        ],
+                        "structuredContent": None,
+                        "isError": False,
+                    },
+                    derived_structured_content=None,
+                )
             value = {"transcript": _transcript(str(arguments["transcriptId"]))}
         elif tool_name == "fireflies_get_summary":
+            if self.partial_plaintext:
+                return McpExecutionV1(
+                    catalog=self.catalog,
+                    result={
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": f"Id: {arguments['transcriptId']}\nSummary: unavailable",
+                            }
+                        ],
+                        "structuredContent": None,
+                        "isError": False,
+                    },
+                    derived_structured_content=None,
+                )
             value = {
                 "summary": {
                     "transcript_id": arguments["transcriptId"],
@@ -130,7 +165,7 @@ def _args(config: Path, output: Path, stage: str) -> list[str]:
         "--stage",
         stage,
     ]
-    if stage in {"capture", "replay-only"}:
+    if stage in {"capture", "replay-only", "failure-replay"}:
         result.extend(
             [
                 "--from-date",
@@ -149,6 +184,7 @@ def _prepare(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     _FakeClient.forbidden = set()
     _FakeClient.malformed_list = False
     _FakeClient.oversized_result = False
+    _FakeClient.partial_plaintext = False
     _FakeClient.catalog = _catalog()
     monkeypatch.setenv("FYRALIS_FIREFLIES_MCP_TOKEN", "synthetic-fireflies-secret")
     monkeypatch.setattr(
@@ -205,6 +241,9 @@ def test_capture_custodies_split_reads_and_replays_without_credential_or_client(
         "webhook_lifecycle_complete": False,
         "workspace_complete": False,
     }
+    assert receipt["limitations"] == {
+        "inventory_numeric_timestamp_parity": "unavailable"
+    }
     rendered = receipt_bytes.decode()
     for secret in (
         "synthetic-fireflies-secret",
@@ -236,6 +275,59 @@ def test_capture_custodies_split_reads_and_replays_without_credential_or_client(
     monkeypatch.delenv("FYRALIS_FIREFLIES_MCP_TOKEN")
     assert run_fireflies_mcp_live_qualification.main(_args(config, output, "replay-only")) == 0
     assert (output / "qualification-receipt.json").read_bytes() == receipt_bytes
+
+
+def test_failure_replay_seals_explicit_partial_result_without_provider_or_dossier(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    _prepare(monkeypatch)
+    config = tmp_path / "fireflies-mcp.json"
+    _configuration(config, pinned=True)
+    output = tmp_path / "capture"
+    _FakeClient.partial_plaintext = True
+
+    assert run_fireflies_mcp_live_qualification.main(_args(config, output, "capture")) == 1
+    assert "qualified JSON object" in capsys.readouterr().err
+
+    class _ForbiddenClient:
+        def __init__(self, *args, **kwargs) -> None:  # type: ignore[no-untyped-def]
+            raise AssertionError("failure replay constructed a provider client")
+
+    monkeypatch.setattr(
+        run_fireflies_mcp_live_qualification,
+        "StreamableHttpMcpClientV1",
+        _ForbiddenClient,
+    )
+    monkeypatch.delenv("FYRALIS_FIREFLIES_MCP_TOKEN")
+    replay = _args(config, output, "failure-replay")
+    assert run_fireflies_mcp_live_qualification.main(replay) == 0
+    receipt_bytes = (output / "qualification-failure-receipt.json").read_bytes()
+    receipt = json.loads(receipt_bytes)
+    assert receipt["capture"] == {
+        "discovery_items": 1,
+        "exchange_count": 4,
+        "hydration_attempts": 1,
+    }
+    assert receipt["terminal_disposition"] == {
+        "reason": "official_transcript_explicit_partial_results",
+        "status": "incomplete",
+    }
+    assert receipt["capabilities"] == {
+        "analyses_summary": "inconclusive",
+        "bounded_discovery": "pass",
+        "canonical_content": "inconclusive",
+        "deletion_revocation": "inconclusive",
+        "full_transcript_hydration": "fail",
+        "incremental_access_lifecycle": "inconclusive",
+        "principal_identity": "pass",
+        "webhook_lifecycle": "unsupported",
+    }
+    assert tuple((output / "observations").glob("*.json")) == ()
+    assert "meeting-synthetic-001" not in receipt_bytes.decode()
+    assert "provider response was truncated" not in receipt_bytes.decode()
+
+    assert run_fireflies_mcp_live_qualification.main(replay) == 0
+    assert (output / "qualification-failure-receipt.json").read_bytes() == receipt_bytes
 
 
 def test_capture_resumes_custodied_exchanges_after_interruption(

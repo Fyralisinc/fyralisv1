@@ -1,5 +1,24 @@
 # Implementation journey
 
+## Current Fireflies position — 2026-11-05 — Native retained after live MCP comparison
+
+The owner-attested Fireflies principal and approved half-open UTC window completed bounded native
+qualification. Native discovery found four meetings; three normalized into 116 sentences, three
+transcript sections and three provider-analysis documents, while one exact provider-skipped meeting
+was retained in custody with an explicit unavailable disposition. Credential-free replay reproduced
+the native receipt exactly.
+
+The official MCP server verified the same principal and returned the same four meeting identities,
+but its transcript tool explicitly returned `Partial results` in plaintext. Fyralis does not parse
+that partial text into a dossier or treat it as complete content. The four exact MCP exchanges and
+terminal failure receipt replay without credentials. Native GraphQL and webhook paths therefore
+remain the acquisition, content and lifecycle owners; MCP receives no cutover. Live qualification
+also corrected four provider-contract assumptions: the official MCP principal and inventory shapes,
+independent numeric/discrete meeting clocks, nullable `fred_joined`, and list-valued keywords.
+The complete non-database Fireflies regression set, contract snapshot, architecture, Ruff and strict
+affected typing pass. The broader source run remains explicitly non-green because ten PostgreSQL-
+backed tests cannot start without the required test admin DSN/socket.
+
 ## Current Grafana MCP position — 2026-11-05 — Selected-read live parity qualified
 
 The official pinned Grafana MCP v2.2.0 server completed same-scope live capture against the existing
@@ -40836,3 +40855,24 @@ incremental and lifecycle reconciliation, deletion/revocation, webhook and saved
 Add only the trusted qualification input, strict principal proof, private nested-directory handling,
 tests and runbook update. No schema, migration, dependency, canonical writer, deployment or ownership
 switch is introduced. Twenty-seven focused tests, Ruff and strict affected typing pass.
+
+## 2026-11-05 — Retain native Fireflies after bounded live MCP comparison
+
+Bind the test to the owner-attested Fireflies user ID and approved 2026-11-02 through 2026-11-26 UTC
+window. Native capture discovers four meetings, normalizes three and preserves one provider-skipped
+record as exact custody plus a content-free disposition. Its provider-off replay is byte-stable. The
+official MCP server proves the same principal and four meeting identities, then marks the first full
+transcript hydration as partial plaintext. Seal and replay that negative evidence without creating a
+dossier, observation, Evidence row or provider/model/Think effect.
+
+Replace the unproven MCP inventory wrapper with the official top-level array and exact timezone-aware
+`dateString` planning contract. Accept the official eight-label principal text only under exact,
+closed parsing. Preserve native numeric discovery identity separately from the provider's precise
+meeting-start string; retain nullable `fred_joined` as unknown rather than false; and preserve keyword
+lists rather than flattening them. Add a qualification-only parked outcome for the exact
+`sentences=null`, `summary=null`, `summary_status=skipped` combination without weakening the canonical
+dossier. Supersede the old fixture assumptions; add no compatibility path, migration, dependency,
+deployment or acquisition switch. Native GraphQL/webhook acquisition remains authoritative.
+The complete non-database source regression set passes after updating the immutable fixture digest.
+Preserve the broader run as non-green: ten database-backed cases fail at setup because this
+environment has no PostgreSQL test admin DSN/socket.

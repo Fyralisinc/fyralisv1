@@ -16305,6 +16305,30 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   discovery/hydration conflict rejection, native-normalizer reuse and provider-off deterministic
   replay. Ruff and strict mypy pass for the affected implementation.
 
+## DEC-20261105-565 — Retain native Fireflies acquisition after live MCP partial-content proof
+
+- Status: accepted under the requesting project/change owner's authorized live-qualification and
+  capability-ownership sequence on 2026-11-05. This is not external production approval.
+- Context: the official Fireflies MCP server proves the expected principal and the same four bounded
+  meeting identities as native GraphQL, but its transcript hydration explicitly returns plaintext
+  `Partial results`. Parsing that response would not prove complete sentences, speakers, analysis or
+  revision fidelity. Native structured GraphQL captured three complete dossiers and one explicit
+  provider-skipped record with byte-stable provider-off replay.
+- Decision: do not cut Fireflies acquisition over to MCP. Keep native GraphQL polling and signed
+  webhooks authoritative for discovery, hydration, content, revisions, lifecycle and canonical
+  projection. MCP principal/inventory results remain bounded qualification and onboarding evidence,
+  not a second writer or a complete acquisition path. Preserve exact partial MCP custody as negative
+  capability evidence; never convert it into a dossier or Evidence.
+- Consequences: Fyralis keeps one complete Fireflies architecture instead of operating a partial MCP
+  content path beside native ingestion. The official live principal and inventory shapes replace the
+  unproven provider-free fixtures, but no compatibility branch remains. A later reconsideration
+  requires the official MCP transcript tool to remove its partial-result limitation and pass a new
+  same-scope completeness, revision, access and lifecycle comparison.
+- Evidence: the protected native receipt records four discovered, three normalized and one skipped;
+  the MCP failure receipt records matching four identities, four exact exchanges and the terminal
+  partial-results disposition. Both replay without credentials. Focused tests, contract snapshots,
+  Ruff and strict affected typing pass.
+
 ## DEC-20261104-548 — Keep Grafana MCP metadata-only and preserve native operational authority
 
 - Status: accepted for the provider-free source boundary under the requesting project/change

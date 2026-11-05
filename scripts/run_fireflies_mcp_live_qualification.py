@@ -11,7 +11,7 @@ import tempfile
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import httpx2
 from pydantic import JsonValue, SecretStr, ValidationError
@@ -55,7 +55,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--configuration", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument(
-        "--stage", choices=("discover", "preflight", "capture", "replay-only"), required=True
+        "--stage",
+        choices=("discover", "preflight", "capture", "replay-only", "failure-replay"),
+        required=True,
     )
     parser.add_argument("--from-date")
     parser.add_argument("--to-date")
@@ -493,6 +495,125 @@ def _exchange_for(custody: TrialFileCustody, resource_id: str) -> McpCapturedExc
     return exchange
 
 
+def _plaintext_result(exchange: McpCapturedExchangeV1, *, label: str) -> str:
+    if exchange.derived_structured_content is not None:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} unexpectedly became structured")
+    if exchange.result.get("structuredContent") is not None:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} has conflicting structured content")
+    if exchange.result.get("isError") is not False:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} returned an error")
+    content = exchange.result.get("content")
+    if type(content) is not list or len(content) != 1 or type(content[0]) is not dict:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} plaintext is malformed")
+    block = content[0]
+    if block.get("type") != "text" or type(block.get("text")) is not str:
+        raise FirefliesMcpShapeError(f"Fireflies MCP {label} plaintext is malformed")
+    return cast(str, block["text"])
+
+
+def _failure_replay(
+    config: FirefliesMcpQualificationConfigV1,
+    configuration_raw: bytes,
+    output: Path,
+    start: datetime,
+    end: datetime,
+) -> None:
+    config.pinned_authority()
+    custody = _custody(output, config, configuration_raw, "capture")
+    principal_resource = "principal-current"
+    page_resource = "transcript-page-0"
+    principal_exchange = _exchange_for(custody, principal_resource)
+    principal = fireflies_mcp_principal_v1(principal_exchange)
+    if principal.user_id != config.source.expected_user_id:
+        raise McpIngestionError("Fireflies MCP failure replay authorized an unexpected principal")
+    page_exchange = _exchange_for(custody, page_resource)
+    if page_exchange.arguments != _list_arguments(config, start, end, 0):
+        raise TrialCustodyError("Fireflies MCP failure replay window changed")
+    references = fireflies_mcp_transcript_page_v1(
+        page_exchange, from_date=start, to_date=end
+    )
+    if not references:
+        raise TrialCustodyError("Fireflies MCP failure replay has no discovery item")
+    attempted = references[0]
+    transcript_resource = _resource("transcript", attempted.transcript_id)
+    summary_resource = _resource("summary", attempted.transcript_id)
+    transcript_exchange = _exchange_for(custody, transcript_resource)
+    summary_exchange = _exchange_for(custody, summary_resource)
+    if (
+        transcript_exchange.tool_definition.name != "fireflies_get_transcript"
+        or transcript_exchange.arguments != {"transcriptId": attempted.transcript_id}
+        or summary_exchange.tool_definition.name != "fireflies_get_summary"
+        or summary_exchange.arguments != {"transcriptId": attempted.transcript_id}
+    ):
+        raise TrialCustodyError("Fireflies MCP incomplete hydration request changed")
+    transcript_text = _plaintext_result(transcript_exchange, label="transcript")
+    _plaintext_result(summary_exchange, label="summary")
+    partial_markers = [
+        line for line in transcript_text.splitlines() if line.startswith("⚠️ Partial results: ")
+    ]
+    if len(partial_markers) != 1 or not partial_markers[0].removeprefix(
+        "⚠️ Partial results: "
+    ).strip():
+        raise FirefliesMcpShapeError(
+            "Fireflies MCP transcript lacks the exact partial-results disposition"
+        )
+
+    resources = (
+        principal_resource,
+        page_resource,
+        transcript_resource,
+        summary_resource,
+    )
+    captured_resources = tuple(
+        sorted(receipt.resource_id for receipt, _ in custody.iter_all_pages(_SOURCE))
+    )
+    if captured_resources != tuple(sorted(resources)):
+        raise TrialCustodyError("Fireflies MCP failure replay contains unexpected exchanges")
+    manifest = custody.seal(_SOURCE, resources)
+    exchanges = tuple(
+        deserialize_mcp_exchange_v1(raw) for _, raw in custody.iter_all_pages(_SOURCE)
+    )
+    receipt = {
+        "schema_version": "fireflies-mcp-live-qualification-failure-v1",
+        "capture": {
+            "discovery_items": len(references),
+            "exchange_count": len(exchanges),
+            "hydration_attempts": 1,
+        },
+        "capture_digest": manifest.capture_digest,
+        "capabilities": {
+            "analyses_summary": "inconclusive",
+            "bounded_discovery": "pass",
+            "canonical_content": "inconclusive",
+            "deletion_revocation": "inconclusive",
+            "full_transcript_hydration": "fail",
+            "incremental_access_lifecycle": "inconclusive",
+            "principal_identity": "pass",
+            "webhook_lifecycle": "unsupported",
+        },
+        "claims": {
+            "cutover_authorized": False,
+            "database_write": False,
+            "evidence_write": False,
+            "fireflies_write": False,
+            "model_egress": False,
+            "production_qualified": False,
+            "think_enabled": False,
+        },
+        "exchange_digests": sorted(
+            hashlib.sha256(exchange.serialize()).hexdigest() for exchange in exchanges
+        ),
+        "limitations": {"inventory_numeric_timestamp_parity": "unavailable"},
+        "replay_without_provider_ready": True,
+        "terminal_disposition": {
+            "reason": "official_transcript_explicit_partial_results",
+            "status": "incomplete",
+        },
+        "window": {"from": start.isoformat(), "to": end.isoformat()},
+    }
+    _write_once(output / "qualification-failure-receipt.json", _canonical_bytes(receipt))
+
+
 def _replay(
     config: FirefliesMcpQualificationConfigV1,
     configuration_raw: bytes,
@@ -606,6 +727,7 @@ def _write_capture_outputs(
             "workspace_complete": False,
         },
         "field_availability_counts": dict(sorted(available_counts.items())),
+        "limitations": {"inventory_numeric_timestamp_parity": "unavailable"},
         "observation_digests": sorted(item.content_digest for item in observations),
         "profile_digest": profile_digest,
         "replay_without_provider_ready": True,
@@ -623,6 +745,13 @@ def _run(args: argparse.Namespace) -> None:
         if start >= end:
             raise ValueError("Fireflies MCP dates must be strictly ordered")
         _replay(config, raw, output, start, end)
+        return
+    if args.stage == "failure-replay":
+        start = _date(args.from_date, "from date")
+        end = _date(args.to_date, "to date")
+        if start >= end:
+            raise ValueError("Fireflies MCP dates must be strictly ordered")
+        _failure_replay(config, raw, output, start, end)
         return
     if args.stage == "capture" and not args.acknowledge_live_read:
         raise ValueError("Fireflies MCP live content read was not acknowledged")
