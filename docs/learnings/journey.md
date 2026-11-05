@@ -1,5 +1,21 @@
 # Implementation journey
 
+## Current Telegram qualification position — 2026-11-05 — Live capture and replay pass
+
+A disposable Telegram account completed the guarded TDLib user-session flow against four selected
+groups and one selected channel. The provider exposed six history resources because one group had
+both its legacy basic-group identity and its migrated supergroup identity; preserving both retained
+the pre/post-migration history. Bounded capture sealed 38 message occurrences across 19 raw pages,
+and a credential-free provider-off replay reproduced the qualification receipt byte-for-byte.
+
+The live provider proved that TDLib's JSON interface serializes some signed 64-bit identifiers as
+canonical decimal strings. The adapter now accepts that exact representation for media-album and
+poll identities while retaining strict positivity, canonical spelling and signed-int64 bounds.
+Focused non-database Telegram tests pass. The broader Telegram run remains explicitly non-green:
+73 tests passed and 11 PostgreSQL-backed tests could not start because this environment has no test
+admin DSN/socket. No canonical Evidence, model egress, Think, Telegram write or production claim was
+made.
+
 ## Current MCP qualification position — 2026-11-05 — Missing live runners implemented locally
 
 Google Drive, Gmail, Google Calendar, Fireflies and Grafana now have guarded MCP qualification
@@ -40737,3 +40753,19 @@ and strict machine receipt covering ten acquisition capabilities while preservin
 canonical writer. MCP/native ownership remains unchanged until evidence is reviewed and a separate
 cutover is approved. Documentation schema and representative receipt validation pass; no runtime,
 contract, migration, configuration or test code changes.
+
+## 2026-11-05 — Qualify Telegram TDLib against a disposable live account
+
+Use the existing guarded onboarding and live-qualification runners with synthetic credentials and
+selected disposable chats. Preserve the legacy and migrated identities of one Telegram group rather
+than collapsing provider history. A live capture sealed 38 message occurrences from 19 pages across
+six history resources plus the update resource; provider-off replay reproduced the receipt exactly.
+
+Live TDLib 1.8.69 encoded media-album and poll int64 identities as decimal JSON strings. Replace only
+the int-only decoding assumption for those identity fields with a canonical positive signed-int64
+decoder and add regression coverage for both shapes. Preserve all normalized contracts, custody,
+session encryption, source authority, installations and live receipts. Add no dependency, migration,
+configuration path, compatibility flag or alternate runtime; retire no historical evidence. Focused
+non-database tests and Ruff pass. Preserve the broader 73-pass/11-error result as non-green because
+the PostgreSQL-backed cases lacked their required test-admin DSN/socket. No provider write, Evidence
+write, model call, Think run or production activation occurred.

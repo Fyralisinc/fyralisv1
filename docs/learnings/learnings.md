@@ -14445,3 +14445,12 @@ tests and snapshots. A byte-identical migration may be archived outside the acti
 typed signal or callback must be reconciled in the current runtime and proved by a focused test.
 Compare broad failures with the parent branch before calling them merge regressions, and keep the
 combined suite non-green when inherited failures remain.
+
+## 2026-11-05 — Qualify provider JSON widths against the real binding
+
+Schema names such as `int64` do not guarantee JSON numbers. TDLib's JSON interface emits some int64
+identifiers as decimal strings so that consumers do not lose precision. Keep ordinary counters and
+timestamps strictly numeric, but decode identity fields according to the live binding: accept only a
+canonical ASCII decimal spelling or a real integer, enforce the signed-int64 ceiling, and normalize
+both to one string representation. A live capture plus provider-off replay is the gate that exposes
+this boundary; broad coercion would hide malformed provider data.

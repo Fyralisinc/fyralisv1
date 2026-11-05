@@ -448,6 +448,48 @@ def test_tdlib_adapter_preserves_rich_message_semantics() -> None:
             "messages": [
                 {
                     "@type": "message",
+                    "auto_delete_in": 0,
+                    "chat_id": -100103,
+                    "content": {
+                        "@type": "messagePoll",
+                        "poll": {
+                            "id": "9223372036854775000",
+                            "is_anonymous": False,
+                            "is_closed": False,
+                            "options": [
+                                {
+                                    "id": "approve",
+                                    "is_chosen": True,
+                                    "text": {
+                                        "@type": "formattedText",
+                                        "entities": [],
+                                        "text": "Approve",
+                                    },
+                                    "voter_count": 1,
+                                }
+                            ],
+                            "question": {
+                                "@type": "formattedText",
+                                "entities": [],
+                                "text": "Launch?",
+                            },
+                            "total_voter_count": 1,
+                        },
+                    },
+                    "date": 1793265680,
+                    "edit_date": 0,
+                    "forward_info": None,
+                    "id": 7003,
+                    "interaction_info": None,
+                    "media_album_id": "0",
+                    "reply_markup": None,
+                    "reply_to": None,
+                    "sender_id": {"@type": "messageSenderUser", "user_id": 501},
+                    "self_destruct_type": None,
+                    "topic_id": None,
+                },
+                {
+                    "@type": "message",
                     "auto_delete_in": 3600.0,
                     "chat_id": -100103,
                     "content": {
@@ -505,7 +547,8 @@ def test_tdlib_adapter_preserves_rich_message_semantics() -> None:
                             ],
                         },
                     },
-                    "media_album_id": 44,
+                    # TDLib's JSON interface serializes int64 identifiers as decimal strings.
+                    "media_album_id": "44",
                     "reply_markup": {"@type": "replyMarkupInlineKeyboard"},
                     "reply_to": {
                         "@type": "messageReplyToMessage",
@@ -531,7 +574,7 @@ def test_tdlib_adapter_preserves_rich_message_semantics() -> None:
                     "date": 1793265700,
                     "edit_date": 0,
                     "forward_info": None,
-                    "id": 7003,
+                    "id": 7004,
                     "interaction_info": None,
                     "media_album_id": 0,
                     "reply_markup": None,
@@ -541,7 +584,7 @@ def test_tdlib_adapter_preserves_rich_message_semantics() -> None:
                     "topic_id": None,
                 },
             ],
-            "total_count": 2,
+            "total_count": 3,
         }
     )
     client = ScriptedTDLib(chat, history, _exact(_user()))
@@ -569,6 +612,8 @@ def test_tdlib_adapter_preserves_rich_message_semantics() -> None:
     assert message.album_id == "44"
     assert message.ttl_seconds == 3600
     assert message.reply_markup_present is True
-    assert dossier.messages[1].service is not None
-    assert dossier.messages[1].service.kind == "other"
-    assert dossier.messages[1].service.title == "messageUnsupportedProviderContent"
+    assert dossier.messages[1].poll is not None
+    assert dossier.messages[1].poll.poll_id == "9223372036854775000"
+    assert dossier.messages[2].service is not None
+    assert dossier.messages[2].service.kind == "other"
+    assert dossier.messages[2].service.title == "messageUnsupportedProviderContent"
