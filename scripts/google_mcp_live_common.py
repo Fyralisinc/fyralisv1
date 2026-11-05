@@ -390,6 +390,7 @@ def _read_only_scope(scope: str) -> bool:
         "openid",
         "email",
         "profile",
+        "https://www.googleapis.com/auth/calendar.events.freebusy",
         "https://www.googleapis.com/auth/userinfo.email",
         "https://www.googleapis.com/auth/userinfo.profile",
     } or scope.endswith(".readonly")

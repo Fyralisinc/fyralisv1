@@ -32,6 +32,9 @@ from scripts.run_gmail_mcp_live_qualification import (
 from scripts.run_gmail_mcp_live_qualification import (
     main as gmail_main,
 )
+from scripts.run_google_calendar_mcp_live_qualification import (
+    GoogleCalendarMcpLiveConfigV1,
+)
 from tests.connectors.test_gmail_mcp_ingestion import (
     NOW,
 )
@@ -43,6 +46,9 @@ from tests.connectors.test_gmail_mcp_ingestion import (
 )
 from tests.connectors.test_gmail_mcp_ingestion import (
     _Client as GmailClient,
+)
+from tests.connectors.test_google_calendar_mcp_ingestion import (
+    _authority as calendar_authority,
 )
 
 
@@ -98,6 +104,24 @@ def test_live_settings_reject_non_agentic_or_write_capable_scope() -> None:
         )
     with pytest.raises(ValidationError, match="read-only"):
         _settings(scopes=("https://www.googleapis.com/auth/gmail.modify",))
+
+
+def test_exact_calendar_live_configuration_accepts_freebusy_scope() -> None:
+    authority = calendar_authority()
+    live = GoogleMcpLiveSettingsV1(
+        agentic_oauth_client=True,
+        credential_variable="FYRALIS_GOOGLE_CALENDAR_MCP_ACCESS_TOKEN",
+        expected_principal_email=authority.verified_principal_email,
+        expected_scopes=(
+            "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+            "https://www.googleapis.com/auth/calendar.events.freebusy",
+            "https://www.googleapis.com/auth/calendar.events.readonly",
+            "https://www.googleapis.com/auth/userinfo.email",
+        ),
+        comparison_join_key="a" * 64,
+    )
+
+    assert GoogleCalendarMcpLiveConfigV1(authority=authority, live=live).live == live
 
 
 def test_selected_profile_requires_pinned_digest_and_read_only_annotations() -> None:
