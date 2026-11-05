@@ -3131,6 +3131,15 @@ The integration/root owns that compatibility. Remove a seam only after its activ
 native conversation and historical pinned recovery no longer needs it; do not delete evidence or
 silently run both automatic architectures. Duplicate automatic Gap/Next launches are removed now.
 
+## 2026-11-05 — Live Google Workspace DWD qualification remains external
+
+Provider-free DWD authority, assertion, token-cache/refresh and Gmail/Calendar/Drive composition are
+complete. Live qualification still requires an administrator-controlled Workspace domain, explicit
+DWD client-ID/scope grant, approved user subjects, a real external-secret delivery path and bounded
+read-only provider scope. Prove actual impersonation, revocation/generation behavior, quotas and one
+real expired/rejected-token recovery before enabling DWD in deployed configuration. Do not infer
+this approval from the disposable user-OAuth qualification or the synthetic key tests.
+
 ## 2026-10-22 — Explicit human deferral during active-system audit
 
 The human explicitly says to skip the remaining listed answer-accuracy issues and latency work.

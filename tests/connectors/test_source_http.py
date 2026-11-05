@@ -203,6 +203,74 @@ def test_auth_malformed_json_and_retry_after_fail_safely() -> None:
             client.get("/me")
 
 
+def test_authentication_failure_refreshes_once_and_rebuilds_authorization() -> None:
+    refreshed: list[bool] = []
+    with mock_source(
+        [(401, {}, b"expired"), (200, {}, b'{"ok":true}')]
+    ) as (base_url, requests):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
+            credential_refresh=lambda: (
+                refreshed.append(True)
+                or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
+            ),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+            request_budget=2,
+        )
+
+        assert client.get("/me").payload == {"ok": True}
+
+    assert refreshed == [True]
+    assert requests == [
+        ("/me", "Bearer expired-token"),
+        ("/me", "Bearer fresh-token"),
+    ]
+    assert "fresh-token" not in repr(client)
+
+
+def test_authentication_refresh_is_bounded_to_one_attempt() -> None:
+    refreshes: list[bool] = []
+    with mock_source([(401, {}, b"expired"), (401, {}, b"rejected")]) as (
+        base_url,
+        requests,
+    ):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
+            credential_refresh=lambda: (
+                refreshes.append(True)
+                or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
+            ),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+            request_budget=2,
+        )
+
+        with pytest.raises(SourceAuthenticationError, match="authentication failed"):
+            client.get("/me")
+
+    assert refreshes == [True]
+    assert len(requests) == 2
+
+
+def test_authentication_refresh_consumes_the_shared_request_budget() -> None:
+    with mock_source([(401, {}, b"expired")]) as (base_url, requests):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
+            credential_refresh=lambda: SourceRuntimeCredentialV1(
+                secret=SecretStr("fresh-token")
+            ),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+            request_budget=1,
+        )
+
+        with pytest.raises(SourceHttpError, match="request budget"):
+            client.get("/me")
+
+    assert len(requests) == 1
+
+
 def test_transport_failure_retries_are_bounded() -> None:
     class FailingOpener:
         def open(self, request: object, timeout: int) -> None:

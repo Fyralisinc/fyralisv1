@@ -20536,3 +20536,17 @@ active copy and archive the duplicate as historical merge evidence. This produce
 migrations and one runtime, not a feature-flagged or dual-read compatibility architecture. Removal
 or replacement requires a later explicit contract migration; historical migrations, receipts and
 proof artifacts remain preserved.
+
+## DEC-20261105-GOOGLE-WORKSPACE-DWD-AUTHORITY — One tenant authority, explicit subjects
+
+Use one tenant-scoped Google Workspace DWD authority for Gmail, Calendar and Drive rather than a
+separate service-account implementation in each connector. The authority contains only an opaque
+key reference and explicitly allowlists the Workspace domain, impersonated subjects and the exact
+native read-only scopes. Each source installation still selects its own narrower subject/resource
+scope; administrator acquisition never grants Fyralis readers broader access.
+
+Keep service-account key material and access tokens memory-only. Cache tokens by exact subject and
+scope, refresh five minutes before expiry, and permit exactly one invalidation/remint after a source
+`401`; every physical attempt consumes the existing request budget. User OAuth remains a separate
+preserved path. Replacement requires live evidence that another credential mechanism provides the
+same tenant/subject/scope fencing, refresh behavior and secret custody.

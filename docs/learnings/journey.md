@@ -1,5 +1,23 @@
 # Implementation journey
 
+## Current Google Workspace DWD position — 2026-11-05 — Provider-free core passes
+
+Gmail, Google Calendar and Google Drive now share one strict domain-wide-delegation authority and
+memory-only token issuer. The authority names the exact tenant, Workspace domain, service-account
+identity, opaque key reference, allowed impersonated subjects and approved read-only scopes. The
+issuer lazily loads one closed service-account key, signs a 50-minute RS256 subject assertion,
+performs a bounded no-redirect token exchange, caches by subject and scope, refreshes five minutes
+early and invalidates/remints once after a source `401`. Source composition rejects user-OAuth mode,
+cross-tenant bindings and unselected subjects; existing static user-OAuth clients remain unchanged.
+
+Provider-free tests prove strict authority/key/token fields, subject and scope denial, generation
+fencing, cache/invalidation, secret-safe failures, one-time HTTP refresh and Gmail/Calendar/Drive
+composition. No Google provider, administrator console, real service-account key, database,
+canonical Evidence, model or Think path was contacted or changed. Live administrator delegation,
+directory subject selection and production secret delivery remain external qualification gates.
+Changed-file architecture, contract snapshots, scoped Ruff and strict typing pass; the full-tree
+architecture test remains non-green on 111 pre-existing cross-component violations.
+
 ## Current Fireflies position — 2026-11-05 — MCP onboarding boundary activated locally
 
 The owner-attested Fireflies principal and approved half-open UTC window completed bounded native
@@ -19845,6 +19863,22 @@ rehearsal only; preserve their sealed artifacts as diagnostic evidence. Keep the
 configuration, fixed-count batch size five, canonical segmentation, source-scoped actor grounding,
 access/production gates and paid-Think stop. The customer trial, Slack half, model egress and
 production Kafka/S3 path remain separate.
+
+## 2026-11-05 — Implement provider-free Google Workspace DWD core
+
+Add a closed tenant DWD authority, strict service-account key decoder and memory-only subject-token
+issuer shared by Gmail, Calendar and Drive. Modify only the common HTTP boundary and the three
+existing read-only clients so a DWD credential can be invalidated and reminted once on `401` while
+every physical request still consumes its configured budget. Add source composition that requires
+the same tenant, DWD mode where the source contract has one, an explicitly selected subject and the
+source's exact read-only scopes.
+
+Supersede no user-OAuth or MCP path and retire/delete no code, schema, migration, receipt or fixture.
+Preserve all source clients, normalizers, custody, canonical writer, access and Think behavior.
+Provider-free tests use only generated RSA keys and injected token responses. Live administrator
+grant, Directory discovery, real provider impersonation, production secret delivery and deployment
+remain explicitly unqualified. Seventy-two focused tests pass. Changed-file architecture passes, while
+the full-tree architecture gate remains non-green on 111 pre-existing violations.
 
 ## 2026-09-06 — TRIAL-6F makes the company Slack/Notion handoff executable
 

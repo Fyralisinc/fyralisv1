@@ -335,6 +335,7 @@ lag. Parser throughput is not deployed or provider capacity.
 | GM7-local — locally complete | Attachment document projection and contextual retrieval | Bounded text/PDF interpretation, typed parked children, parent/thread context, owner-only visibility and prompt-injection isolation |
 | GM8-local — locally complete | Governed lifecycle and representative scale | Credential-bound mailbox fairness, full-sync/history recovery, authenticated-boundary push wake-ups, representative load receipt and zero Think routes |
 | GM-live-runner — locally complete | Protected one-command snapshot for one user-OAuth mailbox | Exact discovery/message/attachment custody, restart and provider-off replay pass against an injected provider; no live-provider claim |
+| GM-DWD-local — locally complete | Shared Workspace DWD authority and subject-token issuer | Synthetic service-account JWT, exact subject/scope binding, cache/refresh/401 recovery and Gmail composition pass without Google access |
 | GM-live | Approved live Gmail shadow | Exact organization, mailboxes, OAuth/DWD mode, scope verification, retention, quotas and lifecycle with Think off |
 | GM-think | Separately approved bounded model qualification | Exact mailbox/message scope, egress/model/cost ceiling and quality comparison |
 
@@ -342,10 +343,14 @@ Every boundary is a separate local commit. Live access does not authorize model 
 route is production-claimable before C19/C20 qualifies deployed identities, transport, retention,
 recovery and Google restricted-scope obligations.
 
-Implementation status through 2026-11-03: GM-live-runner now composes one exact user-OAuth mailbox
+Implementation status through 2026-11-05: GM-live-runner now composes one exact user-OAuth mailbox
 into restartable local discovery/message custody, deterministic normalization and provider-off
-replay. It intentionally does not mint/refresh tokens or impersonate DWD subjects and does not
-claim continuous History/watch or production behavior. GM1-local provides a closed
+replay. GM-DWD-local adds one shared, memory-only DWD issuer that loads an opaque service-account
+key reference, signs an exact subject/scopes RS256 assertion, performs a bounded token exchange,
+refreshes five minutes early and retries one source `401` only after invalidation/remint. Gmail,
+Calendar and Drive composition remains bound to explicit selected subjects and the same tenant.
+This is synthetic provider-free proof; it does not claim a real Workspace administrator grant,
+live impersonation, continuous History/watch or production secret delivery. GM1-local provides a closed
 disabled-by-default installation
 contract, exact `gmail.readonly` scope, explicit user-OAuth versus domain-wide-delegation mode and
 sorted selected mailboxes. Every runtime credential is bound to one mailbox subject even when one

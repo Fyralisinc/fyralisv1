@@ -138,6 +138,7 @@ class GoogleCalendarReadOnlyClientV1:
         credential: SourceRuntimeCredentialV1,
         *,
         credential_subject: str,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
         current_configuration: Callable[[], GoogleCalendarInstallationConfigV1] | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -152,6 +153,7 @@ class GoogleCalendarReadOnlyClientV1:
         self._http = SourceHttpClient(
             base_url=configuration.api_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
             request_budget=configuration.limits.max_requests_per_lease,
             sleep=sleep,

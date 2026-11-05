@@ -138,6 +138,7 @@ class SourceHttpClient:
         base_url: str,
         credential: SourceRuntimeCredentialV1,
         limits: SourceHttpLimitsV1,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
         default_headers: Mapping[str, str] | None = None,
         authorization_scheme: Literal["Bearer", "Basic"] = "Bearer",
         request_budget: int | None = None,
@@ -146,6 +147,7 @@ class SourceHttpClient:
     ) -> None:
         self._base_url = validate_trial_base_url(base_url)
         self._credential = credential
+        self._credential_refresh = credential_refresh
         self._limits = limits
         self._default_headers = dict(default_headers or {})
         if authorization_scheme not in {"Bearer", "Basic"}:
@@ -254,16 +256,18 @@ class SourceHttpClient:
         url = f"{self._base_url}{path}"
         if query:
             url = f"{url}?{urlencode(query, doseq=True)}"
-        headers = {
-            "Accept": accept,
-            "Authorization": (
-                f"{self._authorization_scheme} {self._credential.secret.get_secret_value()}"
-            ),
-            **self._default_headers,
-            **dict(extra_headers or {}),
-        }
-        request = Request(url, data=body, method=method, headers=headers)
-        for attempt in range(1, self._limits.max_attempts + 1):
+        attempt = 1
+        authentication_refreshed = False
+        while True:
+            headers = {
+                "Accept": accept,
+                "Authorization": (
+                    f"{self._authorization_scheme} {self._credential.secret.get_secret_value()}"
+                ),
+                **self._default_headers,
+                **dict(extra_headers or {}),
+            }
+            request = Request(url, data=body, method=method, headers=headers)
             with self._request_lock:
                 if self._request_budget is not None and self._requests >= self._request_budget:
                     raise SourceHttpError("source request budget exhausted")
@@ -292,6 +296,10 @@ class SourceHttpClient:
                     )
             except HTTPError as error:
                 if error.code == 401:
+                    if self._credential_refresh is not None and not authentication_refreshed:
+                        self._credential = self._credential_refresh()
+                        authentication_refreshed = True
+                        continue
                     raise SourceAuthenticationError("source authentication failed") from error
                 if error.code in {403, 404}:
                     raise SourceAccessOrExistenceUnknown(error.code) from error
@@ -322,4 +330,4 @@ class SourceHttpClient:
             if attempt == self._limits.max_attempts:
                 raise SourceHttpError("source HTTP retry limit exhausted")
             self._sleep(delay)
-        raise AssertionError("unreachable")
+            attempt += 1

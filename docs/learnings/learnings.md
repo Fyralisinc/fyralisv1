@@ -14494,3 +14494,12 @@ unknown values from false ones. Fireflies numeric discovery and hydration dates 
 identity gate, while its bounded `dateString` is the precise meeting-start fact. A nullable boolean
 stays nullable, and provider keyword arrays stay ordered arrays. Fix the typed contract at those
 specific fields rather than introducing broad coercion.
+
+## 2026-11-05 — Domain delegation is a token-mint authority, not a visibility grant
+
+A Workspace administrator can authorize a service account to impersonate users, but that does not
+make every user or every acquired record readable in Fyralis. Keep three bounds independent: the
+administrator-approved DWD scopes, the explicitly allowlisted impersonated subject, and the
+source-specific selected resource/access authority. Cache credentials only under the exact subject
+and scope tuple, and make an authentication retry remint once rather than silently widening scope or
+falling back to a different acquisition identity.

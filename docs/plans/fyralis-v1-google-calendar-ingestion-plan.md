@@ -416,6 +416,7 @@ claim.
 | CAL7-local — locally complete | Bounded recurring occurrence and cross-source context retrieval | Exact master/exception view, independently authorized Drive attachment and meeting context, no secret leakage |
 | CAL8-local — locally complete | Governed lifecycle, watch wake-ups and representative scale | Subject-bound fairness, cursor-preserving notifications, provider-free complete path, load receipt and zero Think routes |
 | CAL-live-runner — locally complete | Protected one-subject user-OAuth snapshot, exact local custody and provider-off replay | Injected-provider CalendarList/Events/ACL capture and byte-identical replay without token/client |
+| CAL-DWD-local — locally complete | Shared Workspace DWD authority and subject-token issuer | Synthetic service-account JWT, exact subject/scope binding, cache/refresh/401 recovery and Calendar composition pass without Google access |
 | CAL-live | Approved live Google Calendar shadow | Exact organization, subjects, selected calendars, OAuth/DWD, scopes, ACL limits, quotas, event types and lifecycle with Think off |
 | CAL-think | Separately approved bounded model qualification | Exact subject/calendar/event scope, egress/model/cost ceiling and quality comparison |
 
@@ -423,7 +424,14 @@ Every boundary is a separate local commit. Live Calendar access does not authori
 No Calendar route is production-claimable before C19/C20 qualifies deployed identities, transport,
 retention, recovery, notification authentication and Google OAuth obligations.
 
-Implementation status on 2026-10-29: CAL1-local provides a closed disabled-by-default installation
+Implementation status through 2026-11-05: CAL-DWD-local adds the shared Workspace DWD issuer used
+by Calendar, Gmail and Drive. It signs exact subject/scopes assertions from an opaque key reference,
+keeps access tokens only in memory, refreshes early and allows one bounded `401` remint. Calendar
+composition accepts only DWD-mode installations, selected subjects, exact Calendar read-only scopes
+and the same tenant. This is synthetic provider-free proof, not a live administrator grant or
+production secret-delivery qualification.
+
+CAL1-local provides a closed disabled-by-default installation
 contract with exact user-OAuth versus domain-wide-delegation mode, sorted selected subjects and
 calendars, and the exact three read-only Events, CalendarList and ACL scopes. User OAuth selects one
 subject; a domain-wide installation may select several, while every runtime credential remains
