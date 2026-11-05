@@ -176,9 +176,7 @@ def _selected_tools(catalog: McpToolCatalogV1) -> tuple[object, ...]:
     return selected
 
 
-def _validate_catalog(
-    catalog: McpToolCatalogV1, config: FirefliesMcpQualificationConfigV1
-) -> str:
+def _validate_catalog(catalog: McpToolCatalogV1, config: FirefliesMcpQualificationConfigV1) -> str:
     _selected_tools(catalog)
     digest = catalog.profile_digest(FIREFLIES_MCP_TOOLS)
     expected = config.mcp.expected_tool_profile_digest
@@ -192,9 +190,7 @@ def _catalog_artifacts(
 ) -> dict[str, object]:
     profile_digest = _validate_catalog(catalog, config)
     selected = tuple(
-        tool.model_dump(mode="json")
-        for tool in catalog.tools
-        if tool.name in FIREFLIES_MCP_TOOLS
+        tool.model_dump(mode="json") for tool in catalog.tools if tool.name in FIREFLIES_MCP_TOOLS
     )
     profile = {
         "protocol_version": catalog.protocol_version,
@@ -485,9 +481,7 @@ async def _capture_live(
                 request_counter=request_counter,
             )
             resources.append(summary_resource)
-            observations.append(
-                fireflies_mcp_observation_v1(transcript, summary, reference)
-            )
+            observations.append(fireflies_mcp_observation_v1(transcript, summary, reference))
     custody.seal(_SOURCE, tuple(resources))
     _write_capture_outputs(output, custody, config, start, end, tuple(observations), pages)
 
@@ -568,10 +562,7 @@ def _write_capture_outputs(
             output / "observations" / f"{name}.json",
             _canonical_bytes(observation.model_dump(mode="json")),
         )
-    exchanges = [
-        deserialize_mcp_exchange_v1(raw)
-        for _, raw in custody.iter_all_pages(_SOURCE)
-    ]
+    exchanges = [deserialize_mcp_exchange_v1(raw) for _, raw in custody.iter_all_pages(_SOURCE)]
     if not exchanges:
         raise TrialCustodyError("Fireflies MCP capture contains no exchanges")
     catalog_digest = exchanges[0].tool_catalog_digest

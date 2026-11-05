@@ -290,9 +290,7 @@ def fireflies_mcp_transcript_page_v1(
                 "Fireflies MCP transcript list has invalid item"
             ) from error
         if not lower <= reference.created_at_milliseconds < upper:
-            raise FirefliesMcpShapeError(
-                "Fireflies MCP transcript is outside the approved window"
-            )
+            raise FirefliesMcpShapeError("Fireflies MCP transcript is outside the approved window")
         references.append(reference)
     return tuple(references)
 

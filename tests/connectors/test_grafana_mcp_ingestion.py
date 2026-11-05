@@ -31,11 +31,7 @@ from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 NOW = datetime(2026, 11, 4, 12, tzinfo=UTC)
 FIXTURES = Path(__file__).parent / "fixtures" / "grafana" / "mcp_v1"
 CATALOG_FIXTURE = (
-    Path(__file__).parent
-    / "fixtures"
-    / "grafana"
-    / "mcp_v2_2_0"
-    / "selected_tool_catalog.json"
+    Path(__file__).parent / "fixtures" / "grafana" / "mcp_v2_2_0" / "selected_tool_catalog.json"
 )
 
 
@@ -220,9 +216,7 @@ def test_grafana_mcp_pins_schema_and_admits_no_query_or_write_tools() -> None:
     changed = approved.model_copy(
         update={
             "tools": tuple(
-                tool.model_copy(
-                    update={"input_schema": {**tool.input_schema, "required": []}}
-                )
+                tool.model_copy(update={"input_schema": {**tool.input_schema, "required": []}})
                 if tool.name == dashboard.name
                 else tool
                 for tool in approved.tools
@@ -315,11 +309,7 @@ def test_grafana_mcp_splits_saturated_annotation_windows_before_normalization() 
             second = {**item, "id": 502}
             structured: object = {"Payload": [item, second]}
         else:
-            structured = {
-                "Payload": [
-                    {**item, "id": int(arguments["from"]) // 1_000_000 % 10_000}
-                ]
-            }
+            structured = {"Payload": [{**item, "id": int(arguments["from"]) // 1_000_000 % 10_000}]}
         return execution.model_copy(
             update={
                 "result": {**execution.result, "structuredContent": structured},
@@ -440,9 +430,7 @@ def test_grafana_mcp_deduplicates_adjacent_annotation_boundaries_or_rejects_conf
     client = _Client(catalog)
     original_execute = client.execute
 
-    async def boundary_duplicate(
-        tool_name: str, arguments: dict[str, object]
-    ) -> McpExecutionV1:
+    async def boundary_duplicate(tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
         execution = await original_execute(tool_name, arguments)
         if tool_name != "get_annotations":
             return execution

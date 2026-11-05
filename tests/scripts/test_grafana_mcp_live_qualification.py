@@ -38,6 +38,8 @@ CATALOG = McpToolCatalogV1.model_validate_json(
 SELECTED_CATALOG = McpToolCatalogV1.model_validate_json(
     (FIXTURES / "mcp_v2_2_0" / "selected_tool_catalog.json").read_bytes(), strict=True
 )
+
+
 def _authority(
     path: Path,
     *,
@@ -306,9 +308,12 @@ def test_runner_resumes_exact_custodied_exchanges_without_recalling_tools(
     _FakeClient.fail_on = None
     _FakeClient.forbidden = {"user_info", "get_dashboard_by_uid"}
     assert run_grafana_mcp_live_qualification.main(_capture(configuration, output, native)) == 0
-    assert json.loads((output / "qualification-receipt.json").read_bytes())["capture"][
-        "exchange_count"
-    ] == 4
+    assert (
+        json.loads((output / "qualification-receipt.json").read_bytes())["capture"][
+            "exchange_count"
+        ]
+        == 4
+    )
 
 
 def test_runner_rejects_unpinned_catalog_and_missing_ack_before_tool_call(
@@ -401,9 +406,7 @@ def test_runner_rejects_non_loopback_or_broadly_readable_configuration(
     configuration.write_text(value.model_dump_json(), encoding="utf-8")
     configuration.chmod(0o600)
     assert (
-        run_grafana_mcp_live_qualification.main(
-            _discover(configuration, tmp_path / "non-loopback")
-        )
+        run_grafana_mcp_live_qualification.main(_discover(configuration, tmp_path / "non-loopback"))
         == 1
     )
     assert "loopback" in capsys.readouterr().err
@@ -432,9 +435,7 @@ class _GrafanaBackend(BaseHTTPRequestHandler):
                 "isGrafanaAdmin": False,
                 "orgId": 42,
             },
-            "/api/user/orgs": [
-                {"orgId": 42, "name": "Synthetic Operations", "role": "Viewer"}
-            ],
+            "/api/user/orgs": [{"orgId": 42, "name": "Synthetic Operations", "role": "Viewer"}],
             "/api/dashboards/uid/dashboard-checkout": {
                 "dashboard": {"title": "Checkout Overview", "uid": "dashboard-checkout"},
                 "meta": {"folderUid": "folder-ops"},
@@ -564,10 +565,7 @@ def test_pinned_real_server_protocol_against_fake_grafana_backend(
         monkeypatch.setenv("FYRALIS_GRAFANA_MCP_CALLER_TOKEN", "synthetic-caller-token")
 
         assert run_grafana_mcp_live_qualification.main(_discover(configuration, output)) == 0
-        assert (
-            run_grafana_mcp_live_qualification.main(_capture(configuration, output, native))
-            == 0
-        )
+        assert run_grafana_mcp_live_qualification.main(_capture(configuration, output, native)) == 0
         receipt = json.loads((output / "qualification-receipt.json").read_bytes())
         assert receipt["capture"]["exchange_count"] == 4
         assert {method for method, _ in _GrafanaBackend.requests} == {"GET"}
@@ -576,9 +574,7 @@ def test_pinned_real_server_protocol_against_fake_grafana_backend(
             for _, path in _GrafanaBackend.requests
         )
     finally:
-        subprocess.run(
-            [docker, "rm", "-f", name], check=False, capture_output=True, text=True
-        )
+        subprocess.run([docker, "rm", "-f", name], check=False, capture_output=True, text=True)
         backend.shutdown()
         backend.server_close()
         thread.join(timeout=2)

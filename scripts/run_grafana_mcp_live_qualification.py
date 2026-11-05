@@ -154,9 +154,7 @@ class _FileRawObjectStore:
             raise RawCustodyConflict("Grafana MCP raw object key is invalid")
         return self.root / key
 
-    def put_if_absent(
-        self, key: str, content: bytes, content_digest: str
-    ) -> RawObjectReceiptV3:
+    def put_if_absent(self, key: str, content: bytes, content_digest: str) -> RawObjectReceiptV3:
         if hashlib.sha256(content).hexdigest() != content_digest:
             raise RawCustodyConflict("Grafana MCP raw object digest changed")
         _write_once(self._path(key), content)
@@ -380,9 +378,7 @@ async def _ingest(
     broker: _FileRawBroker,
     plan: dict[str, JsonValue],
 ) -> GrafanaMcpRunResultV1:
-    return await GrafanaMcpIngestionV1(
-        authority, client, objects=objects, broker=broker
-    ).ingest(
+    return await GrafanaMcpIngestionV1(authority, client, objects=objects, broker=broker).ingest(
         observed_at=datetime.fromisoformat(cast(str, plan["observed_at"])),
         annotation_from_milliseconds=cast(int, plan["annotation_from_milliseconds"]),
         annotation_to_milliseconds=cast(int, plan["annotation_to_milliseconds"]),

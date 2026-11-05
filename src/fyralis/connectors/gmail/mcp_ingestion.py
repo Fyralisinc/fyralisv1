@@ -156,9 +156,7 @@ class GmailMcpIngestionV1:
         )
         page, next_cursor = _label_page(exchange)
         if next_cursor is not None:
-            raise GmailMcpShapeError(
-                "Gmail MCP labels returned an unusable continuation token"
-            )
+            raise GmailMcpShapeError("Gmail MCP labels returned an unusable continuation token")
         for label in page:
             if label.label_id in labels:
                 raise GmailMcpShapeError("Gmail MCP repeated a label identity")

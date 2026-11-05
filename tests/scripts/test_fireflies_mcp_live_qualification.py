@@ -109,9 +109,7 @@ class _FakeClient:
             }
         else:  # pragma: no cover
             raise AssertionError(tool_name)
-        result_text = (
-            "x" * 2_048 if self.oversized_result else "confidential provider content"
-        )
+        result_text = "x" * 2_048 if self.oversized_result else "confidential provider content"
         return McpExecutionV1(
             catalog=self.catalog,
             result={
@@ -236,9 +234,7 @@ def test_capture_custodies_split_reads_and_replays_without_credential_or_client(
         _ForbiddenClient,
     )
     monkeypatch.delenv("FYRALIS_FIREFLIES_MCP_TOKEN")
-    assert run_fireflies_mcp_live_qualification.main(
-        _args(config, output, "replay-only")
-    ) == 0
+    assert run_fireflies_mcp_live_qualification.main(_args(config, output, "replay-only")) == 0
     assert (output / "qualification-receipt.json").read_bytes() == receipt_bytes
 
 
@@ -345,9 +341,7 @@ def test_capture_retries_one_rate_limit_within_the_configured_bound(
     assert _RateLimited.attempts == 2
 
 
-def test_capture_stops_at_the_source_request_bound(
-    tmp_path: Path, monkeypatch, capsys
-) -> None:
+def test_capture_stops_at_the_source_request_bound(tmp_path: Path, monkeypatch, capsys) -> None:
     _prepare(monkeypatch)
     config = tmp_path / "fireflies-mcp.json"
     value = _configuration(config, pinned=True)
@@ -355,11 +349,7 @@ def test_capture_stops_at_the_source_request_bound(
         value.model_copy(
             update={
                 "source": value.source.model_copy(
-                    update={
-                        "limits": value.source.limits.model_copy(
-                            update={"max_requests": 1}
-                        )
-                    }
+                    update={"limits": value.source.limits.model_copy(update={"max_requests": 1})}
                 )
             }
         ).model_dump_json(),
@@ -382,9 +372,7 @@ def test_preflight_rejects_wrong_principal_after_exact_custody(
     config.write_text(
         value.model_copy(
             update={
-                "source": value.source.model_copy(
-                    update={"expected_user_id": "expected-other"}
-                )
+                "source": value.source.model_copy(update={"expected_user_id": "expected-other"})
             }
         ).model_dump_json(),
         encoding="utf-8",
@@ -436,9 +424,10 @@ def test_runner_rejects_unpinned_capture_unsafe_profile_and_repository_output(
     _prepare(monkeypatch)
     config = tmp_path / "fireflies-mcp.json"
     _configuration(config, pinned=False)
-    assert run_fireflies_mcp_live_qualification.main(
-        _args(config, tmp_path / "unpinned", "capture")
-    ) == 1
+    assert (
+        run_fireflies_mcp_live_qualification.main(_args(config, tmp_path / "unpinned", "capture"))
+        == 1
+    )
     assert "pinned" in capsys.readouterr().err
 
     _configuration(config, pinned=False)
@@ -449,17 +438,18 @@ def test_runner_rejects_unpinned_capture_unsafe_profile_and_repository_output(
         for tool in _catalog().tools
     )
     _FakeClient.catalog = _catalog().model_copy(update={"tools": tools})
-    assert run_fireflies_mcp_live_qualification.main(
-        _args(config, tmp_path / "unsafe", "discover")
-    ) == 1
+    assert (
+        run_fireflies_mcp_live_qualification.main(_args(config, tmp_path / "unsafe", "discover"))
+        == 1
+    )
     assert "read-only" in capsys.readouterr().err
 
     _FakeClient.catalog = _catalog()
     repository_output = (
         Path(run_fireflies_mcp_live_qualification.__file__).resolve().parents[1] / ".bad"
     )
-    assert run_fireflies_mcp_live_qualification.main(
-        _args(config, repository_output, "discover")
-    ) == 1
+    assert (
+        run_fireflies_mcp_live_qualification.main(_args(config, repository_output, "discover")) == 1
+    )
     assert "outside the repository" in capsys.readouterr().err
     assert not repository_output.exists()

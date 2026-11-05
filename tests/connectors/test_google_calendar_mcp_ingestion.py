@@ -205,9 +205,7 @@ class _Client:
                 structured = {"nextPageToken": "page-2"}
         elif tool_name == "list_events":
             structured = _fixture(
-                "subject_events.json"
-                if arguments["calendarId"] == SUBJECT
-                else "team_events.json"
+                "subject_events.json" if arguments["calendarId"] == SUBJECT else "team_events.json"
             )
             if self.malformed_events:
                 structured = {"items": []}
@@ -573,9 +571,7 @@ def test_calendar_mcp_propagates_transport_failures_without_custody(
     catalog = _catalog()
 
     class FailingClient(_Client):
-        async def execute(
-            self, tool_name: str, arguments: dict[str, object]
-        ) -> McpExecutionV1:
+        async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
             raise error
 
     objects = InMemoryRawObjectStore()
@@ -596,9 +592,7 @@ def test_calendar_mcp_rejects_oversize_exact_result_before_custody() -> None:
     catalog = _catalog()
 
     class OversizeClient(_Client):
-        async def execute(
-            self, tool_name: str, arguments: dict[str, object]
-        ) -> McpExecutionV1:
+        async def execute(self, tool_name: str, arguments: dict[str, object]) -> McpExecutionV1:
             execution = await super().execute(tool_name, arguments)
             return execution.model_copy(
                 update={

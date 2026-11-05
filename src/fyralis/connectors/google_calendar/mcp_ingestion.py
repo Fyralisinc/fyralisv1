@@ -147,17 +147,13 @@ class GoogleCalendarMcpIngestionV1:
                     events=events,
                 )
             )
-            event_identities.extend(
-                f"{selection.calendar_id}:{event.event_id}" for event in events
-            )
+            event_identities.extend(f"{selection.calendar_id}:{event.event_id}" for event in events)
 
         manifest = GoogleCalendarMcpCycleManifestV1(
             installation_generation=self._authority.source.installation_generation,
             principal_email=self._authority.verified_principal_email,
             tool_catalog_digest=catalog.digest,
-            tool_profile_digest=catalog.profile_digest(
-                self._authority.mcp.allowed_tool_names
-            ),
+            tool_profile_digest=catalog.profile_digest(self._authority.mcp.allowed_tool_names),
             exchange_digests=tuple(
                 google_calendar_mcp_exchange_digest_v1(exchange) for exchange in exchanges
             ),
@@ -249,9 +245,7 @@ class GoogleCalendarMcpIngestionV1:
             if next_cursor is None:
                 break
             if next_cursor in seen_cursors:
-                raise GoogleCalendarMcpShapeError(
-                    "Google Calendar MCP repeated a search cursor"
-                )
+                raise GoogleCalendarMcpShapeError("Google Calendar MCP repeated a search cursor")
             seen_cursors.add(next_cursor)
             cursor = next_cursor
         return GoogleCalendarMcpLookupResultV1(
@@ -348,9 +342,7 @@ class GoogleCalendarMcpIngestionV1:
             if next_cursor is None:
                 return tuple(sorted(events.values(), key=lambda item: item.event_id))
             if next_cursor in seen_cursors:
-                raise GoogleCalendarMcpShapeError(
-                    "Google Calendar MCP repeated an event cursor"
-                )
+                raise GoogleCalendarMcpShapeError("Google Calendar MCP repeated an event cursor")
             seen_cursors.add(next_cursor)
             cursor = next_cursor
 
@@ -423,9 +415,7 @@ class GoogleCalendarMcpIngestionV1:
 def _structured(exchange: McpCapturedExchangeV1, *, label: str) -> dict[str, object]:
     value = exchange.derived_structured_content
     if type(value) is not dict:
-        raise GoogleCalendarMcpShapeError(
-            f"Google Calendar MCP {label} is not a qualified object"
-        )
+        raise GoogleCalendarMcpShapeError(f"Google Calendar MCP {label} is not a qualified object")
     exact = exchange.result.get("structuredContent")
     if exact is not None and exact != value:
         raise GoogleCalendarMcpShapeError(
@@ -477,9 +467,7 @@ def _event_page(
     raw_events = value["events"]
     if type(raw_events) is not list:
         raise GoogleCalendarMcpShapeError("Google Calendar MCP event page is malformed")
-    return tuple(_event_reference(raw) for raw in raw_events), _cursor(
-        value.get("nextPageToken")
-    )
+    return tuple(_event_reference(raw) for raw in raw_events), _cursor(value.get("nextPageToken"))
 
 
 def _search_page(
@@ -491,9 +479,7 @@ def _search_page(
     raw_events = value["events"]
     if type(raw_events) is not list:
         raise GoogleCalendarMcpShapeError("Google Calendar MCP search page is malformed")
-    return tuple(_event_reference(raw) for raw in raw_events), _cursor(
-        value.get("nextPageToken")
-    )
+    return tuple(_event_reference(raw) for raw in raw_events), _cursor(value.get("nextPageToken"))
 
 
 def _event_reference(raw: object) -> GoogleCalendarEventReferenceV1:

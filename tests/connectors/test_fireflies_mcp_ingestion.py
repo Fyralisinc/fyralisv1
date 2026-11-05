@@ -244,12 +244,18 @@ def test_fireflies_mcp_custodies_split_transcript_and_summary_without_graphql_fa
 
     transcript_receipt = result.call_receipts[2][1]
     summary_receipt = result.call_receipts[3][1]
-    assert deserialize_mcp_exchange_v1(
-        objects.read(transcript_receipt.custody.object_receipt.object_key)
-    ).tool_definition.name == "fireflies_get_transcript"
-    assert deserialize_mcp_exchange_v1(
-        objects.read(summary_receipt.custody.object_receipt.object_key)
-    ).tool_definition.name == "fireflies_get_summary"
+    assert (
+        deserialize_mcp_exchange_v1(
+            objects.read(transcript_receipt.custody.object_receipt.object_key)
+        ).tool_definition.name
+        == "fireflies_get_transcript"
+    )
+    assert (
+        deserialize_mcp_exchange_v1(
+            objects.read(summary_receipt.custody.object_receipt.object_key)
+        ).tool_definition.name
+        == "fireflies_get_summary"
+    )
 
 
 def test_fireflies_mcp_rejects_unexpected_principal_before_listing_transcripts() -> None:
