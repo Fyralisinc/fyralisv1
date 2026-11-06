@@ -14,6 +14,59 @@
 
 ## 1. Purpose
 
+### Native restoration lifecycle — 2026-11-06
+
+The approved native-ingestion restoration supersedes Fireflies source MCP, including connection
+verification and onboarding preview. GraphQL principal verification and bounded discovery, exact
+raw custody, signed webhook wake-ups and native meeting-dossier normalization are the sole active
+Fireflies acquisition path. No native/MCP fallback or compatibility flag is retained.
+
+Before implementation, the affected producer/consumer inventory is:
+
+- **Added:** a source-local import-boundary regression gate for native-only Fireflies acquisition.
+- **Modified:** Fireflies package exports, this plan and the native qualification runbook; the
+  historical MCP plan/runbook receive an explicit superseded notice.
+- **Superseded:** MCP qualification, capability ownership, connection verification and bounded
+  onboarding-preview contracts, including their public source-local exports.
+- **Retired/deleted:** `fireflies/mcp_{types,ingestion,adoption,onboarding_preview}.py`,
+  `run_fireflies_mcp_live_qualification.py`, their four active test modules and unused sanitized
+  MCP contract fixtures. Git history and the preserved reference branch retain implementation
+  history; no failed-run bundles or qualification receipts are deleted.
+- **Preserved:** native client, types, normalization, access, governed acquisition, custody,
+  webhooks, document adaptation/composition and native capture/replay runner/tests. This includes
+  exact numeric discovery/hydration identity dates versus descriptive `dateString`, nullable
+  `fred_joined`, ordered keyword lists, independent transcript/analysis revisions, explicit parked
+  outcomes, custody-before-progress and access/lifecycle fencing learned during qualification.
+- **No change:** canonical Evidence contracts/writer, schemas, migrations, raw topics, deployment
+  configuration, model/provider MCP Search, Think, live credentials and production activation.
+  No active Fireflies source-MCP configuration exists outside the removed runner contracts.
+
+Shared-seam owner: the native-ingestion integration owner. No shared runtime edit is required:
+the global connector exports already expose only native Fireflies contracts and the generic MCP
+scheduler does not admit Fireflies. Remaining integration cleanup is:
+
+- `docs/runbooks/mcp-live-qualification-playbook.md`: retire the Fireflies MCP runner command/row.
+- `docs/plans/fyralis-v1-mcp-source-migration-plan.md` and
+  `docs/plans/mcp-live-runner-completion-v1.md`: label Fireflies MCP direction historical.
+- `tests/connectors/test_acquisition_ownership.py` and its
+  `fixtures/mcp/source-capability-ownership-v1.json`: reconcile the generic ownership fixture's
+  hypothetical Fireflies MCP takeover with the final shared ownership-contract cleanup.
+- Shared learning/current-position records: integrate this source result once the lanes merge.
+
+These are outside this source commit and do not retain a Fireflies runtime acquisition path.
+Schemas, migrations, release manifests and public snapshots require no Fireflies-local change.
+
+Closeout proof on 2026-11-06: the focused provider-free run, including the native injected-client
+capture/credential-free replay tests, passed **70 tests** with two optional gates skipped
+(disposable S3/Kafka and opt-in representative load) and ten PostgreSQL tests deselected. The
+preceding full focused run attempted those ten and failed during setup because the local PostgreSQL
+socket/admin DSN was unavailable; no assertion failed. Scoped Ruff, strict mypy over eleven affected
+source/test files, source-local architecture checks and diff whitespace checks pass. Source-local
+runtime search has no `fyralis.connectors.mcp` dependency. Removed now: the MCP runtime/runner,
+exports, active tests and unused fixtures listed above. Preserved now: every native implementation,
+native test, historical plan/runbook/receipt and migration. Shared-seam integration and existing
+live/deployment gates remain with their named owners; no new live or production claim is made.
+
 Fireflies is not merely a transcript endpoint. It is a meeting information system containing
 human speech, participant and attendance facts, meeting identity, provider-generated analysis,
 access policy and a processing history that may continue after the call ends.

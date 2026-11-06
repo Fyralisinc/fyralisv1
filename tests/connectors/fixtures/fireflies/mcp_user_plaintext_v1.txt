@@ -1,8 +1,0 @@
-User Id: user-synthetic
-Email: operator@example.invalid
-Name: Synthetic Operator
-Recent Meeting: meeting-synthetic-recent
-Recent Transcript: transcript-synthetic-recent
-Minutes Consumed: 120
-Is Admin: false
-Integrations: calendar

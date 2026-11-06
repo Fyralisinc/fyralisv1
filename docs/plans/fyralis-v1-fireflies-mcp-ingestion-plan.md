@@ -1,5 +1,11 @@
 # Fireflies MCP ingestion plan
 
+> Superseded on 2026-11-06 by the
+> [native ingestion restoration](fyralis-v1-native-ingestion-restoration-plan.md).
+> The MCP modules, qualification runner and onboarding preview are retired. This document retains
+> the historical qualification contract and failed completeness assumptions as evidence; the gates
+> and implementation status below describe the pre-restoration state, not an active runtime.
+
 Status: corrected provider-free core and guarded live-qualification runner implemented; live
 provider comparison, activation and ownership transfer remain open.
 
