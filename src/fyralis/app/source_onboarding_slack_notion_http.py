@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
 from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthError,
@@ -107,6 +108,12 @@ class SlackNotionSourceOnboardingHttpApp:
                 installation_generation=self._generation,
                 state=state,
                 code=self._one(values, "code"),
+            )
+        except SourceCredentialProjectionPendingError:
+            return self._text(
+                409,
+                "credential projection pending; return to setup and restart provider authorization "
+                "after propagation\n",
             )
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
             return self._text(400, "source callback failed safely\n")

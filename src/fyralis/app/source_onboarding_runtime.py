@@ -1,15 +1,16 @@
-"""Concrete single-tenant Jira Sources hub; deployment supplies existing dependencies."""
+"""Concrete single-tenant Sources hub; deployment supplies existing dependencies."""
 
 from __future__ import annotations
 
 import ipaddress
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Protocol, Self
 from urllib.parse import urlsplit
 
 import psycopg
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
@@ -20,7 +21,10 @@ from fyralis.app.source_onboarding_admin import (
     SourceOnboardingAdminService,
     SourceOnboardingBinding,
 )
-from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpApp
+from fyralis.app.source_onboarding_admin_http import (
+    SourceOnboardingAdminHttpApp,
+    SourceOnboardingMountedApp,
+)
 from fyralis.app.source_onboarding_credential_custody import (
     InClusterKubernetesSecretPatchV1,
     KubernetesSecretTargetV1,
@@ -30,6 +34,14 @@ from fyralis.app.source_onboarding_credential_custody import (
 )
 from fyralis.app.source_onboarding_jira import JiraSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_jira_http import JiraSourceOnboardingHttpApp
+from fyralis.app.source_onboarding_slack_notion_runtime import (
+    SlackNotionSourceOnboardingRuntimeConfigV1,
+    SlackNotionSourceOnboardingRuntimeV1,
+)
+from fyralis.app.source_onboarding_telegram_runtime import (
+    TelegramSourceOnboardingRuntimeConfigV1,
+    compose_telegram_source_onboarding_runtime_v1,
+)
 from fyralis.foundation import Contract
 
 _Identifier = Annotated[
@@ -61,7 +73,9 @@ class JiraSourceOnboardingRuntimeConfigV1(Contract):
 class SourceOnboardingRuntimeConfigV1(Contract):
     tenant_id: _Identifier
     origin: str
-    jira: JiraSourceOnboardingRuntimeConfigV1
+    jira: JiraSourceOnboardingRuntimeConfigV1 | None = None
+    slack_notion: SlackNotionSourceOnboardingRuntimeConfigV1 | None = None
+    telegram: TelegramSourceOnboardingRuntimeConfigV1 | None = None
 
     @field_validator("origin")
     @classmethod
@@ -80,6 +94,28 @@ class SourceOnboardingRuntimeConfigV1(Contract):
             raise ValueError("source onboarding requires an exact HTTPS origin")
         _ = parsed.port
         return value.rstrip("/")
+
+    @model_validator(mode="after")
+    def configured_sources_are_disjoint(self) -> Self:
+        if self.jira is None and self.slack_notion is None and self.telegram is None:
+            raise ValueError("source onboarding requires at least one configured source")
+        targets: list[tuple[str, str, str]] = []
+        mounts: list[Path] = []
+        if self.jira is not None:
+            targets.append(
+                (self.jira.secret_namespace, self.jira.secret_name, self.jira.secret_key)
+            )
+            mounts.append((self.jira.secret_mount_root / self.jira.secret_key).resolve())
+        if self.slack_notion is not None:
+            for token in (self.slack_notion.slack_token, self.slack_notion.notion_token):
+                target = token.target()
+                targets.append((target.namespace, target.secret_name, target.secret_key))
+                mounts.append((token.secret_mount_root / target.secret_key).resolve())
+        if len(targets) != len(set(targets)):
+            raise ValueError("configured sources must not share a Kubernetes Secret key")
+        if len(mounts) != len(set(mounts)):
+            raise ValueError("configured sources must not share a credential mount file")
+        return self
 
 
 def load_source_onboarding_runtime_config_v1(path: Path) -> SourceOnboardingRuntimeConfigV1:
@@ -106,16 +142,32 @@ class _MountedJiraActions:
         raise ValueError("use the mounted Jira setup route")
 
 
-def compose_source_onboarding_runtime_v1(
+class _Closeable(Protocol):
+    def close(self) -> None: ...
+
+
+@dataclass(slots=True)
+class SourceOnboardingExecutableRuntimeV1:
+    """The HTTP application plus source-owned resources that require shutdown."""
+
+    application: SourceOnboardingAdminHttpApp
+    _close_callbacks: tuple[_Closeable, ...] = ()
+    _closed: bool = False
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        for closeable in reversed(self._close_callbacks):
+            closeable.close()
+
+
+def _compose_jira(
     config: SourceOnboardingRuntimeConfigV1,
+    jira: JiraSourceOnboardingRuntimeConfigV1,
     *,
-    environment: Mapping[str, str],
-) -> SourceOnboardingAdminHttpApp:
-    database_url = environment.get("FYRALIS_DATABASE_URL", "")
-    bootstrap = environment.get("FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN", "")
-    if not database_url.strip() or not bootstrap.strip():
-        raise ValueError("source onboarding database and bootstrap credentials are required")
-    jira = config.jira
+    store: PostgresSourceConnectionStoreV1,
+) -> tuple[SourceOnboardingBinding, JiraSourceOnboardingHttpApp]:
     if not jira.secret_mount_root.is_dir():
         raise ValueError("source onboarding credential mount directory is unavailable")
     target = KubernetesSecretTargetV1(
@@ -123,9 +175,6 @@ def compose_source_onboarding_runtime_v1(
     )
     resolver = MountedKubernetesSourceCredentialResolverV1(
         targets={"jira": target}, mount_roots={"jira": jira.secret_mount_root}
-    )
-    store = PostgresSourceConnectionStoreV1(
-        lambda: psycopg.connect(database_url, connect_timeout=10), tenant_id=config.tenant_id
     )
     lifecycle = store.load(
         connector_installation_id=jira.connector_installation_id,
@@ -160,16 +209,75 @@ def compose_source_onboarding_runtime_v1(
         persist_setup_context=store.save_jira_setup_context,
         load_setup_context=store.load_jira_setup_context,
     )
-    return SourceOnboardingAdminHttpApp(
-        SourceOnboardingAdminService(
-            bindings={"jira": SourceOnboardingBinding(lifecycle, _MountedJiraActions())}
+    return (
+        SourceOnboardingBinding(lifecycle, _MountedJiraActions()),
+        JiraSourceOnboardingHttpApp(
+            bridge, installation_generation=jira.installation_generation, origin=config.origin
         ),
-        bootstrap_token=SecretStr(bootstrap),
-        origin=config.origin,
-        secure_cookie=True,
-        mounted_apps={
-            "jira": JiraSourceOnboardingHttpApp(
-                bridge, installation_generation=jira.installation_generation, origin=config.origin
-            )
-        },
     )
+
+
+def compose_source_onboarding_runtime_v1(
+    config: SourceOnboardingRuntimeConfigV1,
+    *,
+    environment: Mapping[str, str],
+) -> SourceOnboardingExecutableRuntimeV1:
+    database_url = environment.get("FYRALIS_DATABASE_URL", "")
+    bootstrap = environment.get("FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN", "")
+    if not database_url.strip() or not bootstrap.strip():
+        raise ValueError("source onboarding database and bootstrap credentials are required")
+    store = PostgresSourceConnectionStoreV1(
+        lambda: psycopg.connect(database_url, connect_timeout=10), tenant_id=config.tenant_id
+    )
+    bindings: dict[str, SourceOnboardingBinding] = {}
+    mounted_apps: dict[str, SourceOnboardingMountedApp] = {}
+    closeables: list[_Closeable] = []
+    if config.jira is not None:
+        binding, mounted = _compose_jira(config, config.jira, store=store)
+        bindings["jira"] = binding
+        mounted_apps["jira"] = mounted
+    if config.slack_notion is not None:
+        oauth_runtime = SlackNotionSourceOnboardingRuntimeV1(
+            config.slack_notion,
+            tenant_id=config.tenant_id,
+            origin=config.origin,
+            environment=environment,
+            store=store,
+        )
+        for source_key, binding in oauth_runtime.bindings.items():
+            bindings[source_key] = binding
+        for source_key, oauth_mounted in oauth_runtime.mounted_apps.items():
+            mounted_apps[source_key] = oauth_mounted
+    if config.telegram is not None:
+        telegram_runtime = compose_telegram_source_onboarding_runtime_v1(
+            config.telegram,
+            tenant_id=config.tenant_id,
+            origin=config.origin,
+            store=store,
+            environment=environment,
+        )
+        bindings["telegram"] = telegram_runtime.binding
+        mounted_apps["telegram"] = telegram_runtime.mounted_app
+        closeables.append(telegram_runtime)
+    try:
+        identities = [
+            (
+                binding.lifecycle.snapshot.connector_installation_id,
+                binding.lifecycle.snapshot.installation_generation,
+            )
+            for binding in bindings.values()
+        ]
+        if len(identities) != len(set(identities)):
+            raise ValueError("configured sources must not share an installation generation")
+        application = SourceOnboardingAdminHttpApp(
+            SourceOnboardingAdminService(bindings=bindings),
+            bootstrap_token=SecretStr(bootstrap),
+            origin=config.origin,
+            secure_cookie=True,
+            mounted_apps=mounted_apps,
+        )
+    except Exception:
+        for closeable in reversed(closeables):
+            closeable.close()
+        raise
+    return SourceOnboardingExecutableRuntimeV1(application, tuple(closeables))

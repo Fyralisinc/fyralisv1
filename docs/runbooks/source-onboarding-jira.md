@@ -1,12 +1,14 @@
-# Jira Sources hub composition
+# Native Sources hub composition
 
-The `source-onboarding` command composes the existing authenticated Sources hub, Jira native
-onboarding, PostgreSQL lifecycle and Kubernetes Secret custody. Jira is the only mounted adapter;
-other sources remain visible with their prerequisites. This command does not provision deployment
-infrastructure or start acquisition workers.
+The `source-onboarding` command composes the authenticated Sources hub with any configured subset
+of Jira, Slack, Notion and Telegram. It uses the shared PostgreSQL lifecycle; Jira/Slack/Notion use
+exact Kubernetes Secret custody, and Telegram retains its official TDLib owner. Other sources remain
+visible with their prerequisites but unavailable. This command does not provision infrastructure,
+start acquisition workers, write canonical Evidence or run Think.
 
 Prepare the existing database migrations using the normal release migration procedure. Adapt
-`docs/examples/source-onboarding-jira.json` to one tenant and installation generation. Configuration
+`docs/examples/source-onboarding-native.json` to one tenant and the exact source generations being
+connected. `docs/examples/source-onboarding-jira.json` remains the smallest Jira-only example. Configuration
 contains identities, paths and the exact Secret target; provider tokens do not belong in it.
 
 Supply `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN` through the deployment's
@@ -14,12 +16,27 @@ secret delivery. The bootstrap token authenticates one operator session through 
 never appear in a command argument, URL or log. A process restart invalidates sessions; provide a
 fresh bootstrap token when restarting.
 
-The process needs an exact pre-created Kubernetes Secret key, PATCH authority restricted to that
-Secret name, its read-only projected Secret directory, and the standard in-cluster service-account
-token and CA files. The custody client cannot create, list, read or delete Secrets. Secret mount
-updates may lag a successful PATCH; preserve the disabled generation and retry only after the
-submitted credential is visible through its mount. Writable disabled/active configuration paths
-must survive process replacement. Run one control-plane process for this installation.
+For Jira, Slack and Notion, the process needs an exact pre-created Kubernetes Secret key, PATCH
+authority restricted to that Secret name, its read-only projected Secret directory, and the
+standard in-cluster service-account token and CA files. The custody client cannot create, list,
+read or delete Secrets. Secret mount updates may lag a successful PATCH; preserve the disabled
+generation and retry only after the submitted credential is visible through its mount. A delayed
+Slack/Notion OAuth token projection requires starting a fresh OAuth attempt because authorization
+state and provider codes are one-use.
+
+Slack and Notion client IDs are non-secret configuration. Resolve their client-secret references
+from `FYRALIS_SLACK_CLIENT_SECRET` and `FYRALIS_NOTION_CLIENT_SECRET` (or the exact variable names
+selected in the configuration). Their provider redirect URIs remain
+`<origin>/oauth/slack/callback` and `<origin>/oauth/notion/callback`.
+
+Telegram requires its protected onboarding-authority file, pinned TDLib native library metadata,
+session directory, exact prepared/enabled installation paths and the three environment references
+named by the authority file. It launches the packaged `fyralis.connectors.telegram.tdlib_owner_cli`
+module lazily; shutdown closes that owner. The bounded canary reads at most one selected chat page
+from an exact disabled installation. It does not run the activated acquisition worker.
+
+Writable disabled/active configuration paths and Telegram session state must survive process
+replacement. Run one control-plane process for this installation.
 
 ```sh
 fyralis source-onboarding --config /etc/fyralis/source-onboarding-jira.json \
@@ -35,11 +52,15 @@ provider or acquisition readiness probe.
 
 The Jira route verifies provider account authority, discovers visible projects, saves an explicitly
 selected disabled configuration, runs a bounded canary, requires review and writes a separate
-enabled artifact. Hand that artifact to the existing authorized acquisition composition separately;
+enabled artifact. Slack/Notion perform the same lifecycle using verified OAuth workspaces and exact
+resource selection. Telegram verifies the current account, discovers dialogs, records the audience
+mapping and applies the same disabled-canary-review-activation sequence. Hand enabled artifacts to
+the existing authorized acquisition composition separately;
 the web request does not start ingestion, write Evidence or enable Think. Missing migrations,
 inconsistent saved artifacts and provider recovery failures stop startup with a secret-safe error.
 
-Provider-free tests cover the executable composition. Real Kubernetes Secret propagation/RBAC,
-proxy/TLS, persistent-volume replacement, live Jira and worker uptake require separate deployment
-qualification. The Helm chart and source-local onboarding pages are preserved until their existing
-deployment and route-equivalence gates pass.
+Provider-free PostgreSQL tests cover the executable composition and exact restart recovery for all
+four mounted sources. Real Kubernetes Secret propagation/RBAC, proxy/TLS, persistent-volume
+replacement, live providers, installed-wheel TDLib execution and worker uptake require separate
+deployment qualification. The Helm chart and source-local onboarding pages are preserved until
+their existing deployment and route-equivalence gates pass.

@@ -3249,16 +3249,22 @@ infer this approval from disposable user OAuth or the strict spammer.
 
 ## 2026-11-06 — Deploy the source-onboarding control plane and credential custody
 
-Provider-free credential custody and the mounted Jira route are complete. Deployment remains
-explicitly open because the current Helm chart has no onboarding control-plane role and all existing
-roles disable service-account token mounting.
+Provider-free credential custody and the Jira, Slack, Notion and Telegram executable routes are
+complete. Deployment remains explicitly open because the current Helm chart has no onboarding
+control-plane role and all existing roles disable service-account token mounting.
 
 Owner: deployment/integration. Add one isolated control-plane Deployment, pre-created per-source
 Secret targets, exact-name `patch` RBAC and read-only Secret-volume mounts. Prove fresh install,
 credential replacement before authority, provider verification, pod restart, Secret rotation
-propagation, revoked RBAC and backup/restore. Do not give existing acquisition or model pods this
-write authority, do not permit Secret create/list/delete, and do not call provider-free Jira proof
-live or production qualification.
+propagation, Telegram native-library/session persistence, OAuth callback routing, revoked RBAC and
+backup/restore. Prove that each enabled artifact is consumed by exactly one authorized native
+worker. Do not give existing acquisition or model pods this write authority, do not permit Secret
+create/list/delete, and do not call provider-free source proof live or production qualification.
+
+Owner: source-onboarding integration. Inventory external references to
+`scripts/run_telegram_tdlib_owner.py` after the packaged module is deployed. Remove the compatibility
+wrapper only when installed-wheel and operator-runbook proof shows every active caller uses
+`python -m fyralis.connectors.telegram.tdlib_owner_cli`. Preserve the wrapper until that cleanup gate.
 
 ## 2026-10-22 — Explicit human deferral during active-system audit
 

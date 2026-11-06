@@ -324,10 +324,13 @@ class TrialOAuthCoordinator:
         settings: TrialOAuthSettingsV1,
         states: TrialOAuthStateStore,
         secrets_store: TrialSecretStore,
+        *,
+        resolve_client_secret: Callable[[EnvironmentSecretReferenceV1], str] | None = None,
     ) -> None:
         self._settings = settings
         self._states = states
         self._secrets = secrets_store
+        self._resolve_client_secret = resolve_client_secret or self._environment_secret
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
     def begin(self, provider: TrialOAuthProvider) -> str:
@@ -372,7 +375,7 @@ class TrialOAuthCoordinator:
         raise TrialOAuthError("provider authorization was denied")
 
     def _complete_slack(self, code: str) -> TrialOAuthConnectionV1:
-        secret = self._environment_secret(self._settings.slack_client_secret_reference)
+        secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
         payload = self._post(
             f"{self._settings.slack_api_origin}/api/oauth.v2.access",
             urlencode(
@@ -416,7 +419,7 @@ class TrialOAuthCoordinator:
         )
 
     def _complete_notion(self, code: str) -> TrialOAuthConnectionV1:
-        secret = self._environment_secret(self._settings.notion_client_secret_reference)
+        secret = self._resolve_client_secret(self._settings.notion_client_secret_reference)
         authorization = base64.b64encode(
             f"{self._settings.notion_client_id}:{secret}".encode()
         ).decode()

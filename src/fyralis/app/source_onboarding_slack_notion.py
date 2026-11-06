@@ -47,6 +47,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         run_bounded_canary: RunSlackNotionBoundedCanary | None = None,
         activate_installation: ActivateSlackNotionInstallation | None = None,
         validate_active_installation: ValidateSlackNotionActiveInstallation | None = None,
+        create_lifecycle: Callable[[str], SourceConnectionLifecycleV1] | None = None,
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("source onboarding installation generation is invalid")
@@ -64,6 +65,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         self._run_bounded_canary = run_bounded_canary
         self._activate_installation = activate_installation
         self._validate_active_installation = validate_active_installation
+        self._create_lifecycle = create_lifecycle
 
     @property
     def lifecycle_callbacks_bound(self) -> bool:
@@ -90,15 +92,36 @@ class SlackNotionSourceOnboardingBridgeV1:
             raise TrialOnboardingError("source OAuth installation already exists")
         snapshot = self._service.complete(provider, state=state, code=code)
         workspace_identity = self._workspace_identity(provider, snapshot)
-        lifecycle = SourceConnectionLifecycleV1(
-            connector_installation_id=f"trial-{provider}-{workspace_identity}",
-            installation_generation=self._generation,
-            canary_item_limit=self._canary_item_limit,
+        installation_id = f"trial-{provider}-{workspace_identity}"
+        lifecycle = (
+            self._create_lifecycle(installation_id)
+            if self._create_lifecycle is not None
+            else SourceConnectionLifecycleV1(
+                connector_installation_id=installation_id,
+                installation_generation=self._generation,
+                canary_item_limit=self._canary_item_limit,
+            )
         )
-        lifecycle.record_authorization_ready(
-            installation_generation=self._generation,
-            secret_reference=self._secret_references[provider],
-        )
+        current = lifecycle.snapshot
+        if (
+            current.connector_installation_id != installation_id
+            or current.installation_generation != self._generation
+            or current.canary_item_limit != self._canary_item_limit
+            or current.state not in {
+                SourceConnectionStateV1.SETUP,
+                SourceConnectionStateV1.AUTHORIZATION_READY,
+            }
+            or (
+                current.state is SourceConnectionStateV1.AUTHORIZATION_READY
+                and current.secret_reference != self._secret_references[provider]
+            )
+        ):
+            raise TrialOnboardingError("source OAuth lifecycle does not match configured authority")
+        if current.state is SourceConnectionStateV1.SETUP:
+            lifecycle.record_authorization_ready(
+                installation_generation=self._generation,
+                secret_reference=self._secret_references[provider],
+            )
         lifecycle.record_authority_verified(
             installation_generation=self._generation,
             authority_reference=workspace_identity,

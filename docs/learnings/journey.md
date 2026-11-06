@@ -1,6 +1,6 @@
 # Implementation journey
 
-## Current source onboarding position — 2026-11-06 — Core and first bridges pass
+## Current source onboarding position — 2026-11-06 — Native four-source executable passes
 
 Fyralis now has one provider-neutral Sources catalog and an authenticated operator web boundary.
 The catalog covers all fifteen implemented source families and truthfully separates OAuth/app
@@ -31,8 +31,8 @@ source-local Telegram activation remains a compatibility wrapper until the mount
 equivalence evidence. Existing source-local onboarding remains green and has not been retired. No
 acquisition path, schema, migration, canonical writer, model or Think behavior changed. The focused
 onboarding/Telegram contract, custody and native-canary suite passes. Deployed admin
-identity/session persistence, production credential storage and concrete live source callback
-bindings remain separate gates in the onboarding plan.
+identity/session persistence and deployed credential storage remain separate gates in the
+onboarding plan.
 
 The provider-neutral lifecycle now has a durable PostgreSQL commit boundary. Exact snapshots and
 content-free receipts are fenced by tenant, connector installation and generation. Transitions
@@ -41,8 +41,9 @@ without mutating local state. Mounted source recovery is also proved provider-fr
 rediscover provider authority and exact-check disabled and enabled artifacts; Telegram refreshes
 TDLib authority and exact-checks its prepared and enabled artifacts; Jira persists non-secret setup
 context before credential advancement and exact-checks the configuration appropriate to its state.
-Operator sessions, in-progress OAuth/device exchanges and deployed HTTP composition remain explicit
-gates rather than inferred production readiness.
+Operator sessions and in-progress OAuth/device exchanges remain intentionally process-local.
+Deployed Kubernetes, HTTPS proxy, persistent-volume and worker-uptake behavior remain explicit gates
+rather than inferred production readiness.
 
 Slack and Notion now also use the shared operator session for setup start and selection while
 preserving their existing OAuth coordinator, provider callback URLs, one-use state, verified
@@ -58,6 +59,29 @@ unbound callbacks leave the lifecycle unchanged, and the UI does not render thos
 both callbacks are present. The concrete operations resolve secrets through the existing vault
 boundary, reject broad or changed disabled contracts, use no custody/canonical writer, and write
 activation separately.
+
+The `fyralis source-onboarding` executable now composes any configured subset of Jira,
+Slack/Notion and Telegram through that same hub. It restores exact PostgreSQL lifecycle generations,
+rejects cross-source Secret/mount/installation collisions and closes Telegram's lazy native owner on
+shutdown. Slack/Notion client secrets resolve only from the supplied deployment environment; OAuth
+tokens must be visible at their exact projected Secret file before discovery. Telegram's owner is
+now a packaged module rather than a repository-script dependency. PostgreSQL-backed provider-free
+tests prove all source-specific routes, restart recovery and combined runtime mounting. No enabled
+artifact is consumed by a worker in this web process, and no deployed or live-provider claim is
+made.
+
+## 2026-11-06 — Compose the proved native onboarding routes in one executable
+
+Generalize only the executable selection boundary, not provider behavior. Jira retains machine
+credential custody, Slack/Notion retain one-use OAuth plus native canaries, and Telegram retains
+TDLib session ownership. Make each section optional but require at least one source, validate exact
+cross-source custody and installation identities, and close native subprocess resources explicitly.
+
+Move the Telegram owner into the installed package after the executable audit found that both the
+onboarding runtime and qualification script invoked a repository-local script. Keep the old script
+as a thin compatibility entry point until existing operator references are migrated. Focused
+PostgreSQL-backed tests, source regressions, Ruff and affected typing pass; installed-wheel live
+TDLib and deployed Kubernetes/proxy/worker uptake remain open gates.
 
 ## 2026-11-06 — Establish one truthful Sources control plane
 

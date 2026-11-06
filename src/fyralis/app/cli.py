@@ -88,14 +88,17 @@ def main(
             validate_source_onboarding_listen_v1,
         )
 
+        runtime = None
         try:
             validate_source_onboarding_listen_v1(args.host, args.port)
             config = load_source_onboarding_runtime_config_v1(args.config)
-            application = compose_source_onboarding_runtime_v1(config, environment=environment)
+            runtime = compose_source_onboarding_runtime_v1(config, environment=environment)
             server = build_source_onboarding_admin_server(
-                application, host=args.host, port=args.port
+                runtime.application, host=args.host, port=args.port
             )
         except Exception:
+            if runtime is not None:
+                runtime.close()
             error_output.write(
                 "Source onboarding startup failed; check configuration and dependencies\n"
             )
@@ -112,6 +115,7 @@ def main(
             pass
         finally:
             server.server_close()
+            runtime.close()
             signal.signal(signal.SIGTERM, previous_handler)
         return 0
     if args.command == "telegram-onboarding":

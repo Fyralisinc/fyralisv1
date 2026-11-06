@@ -1,0 +1,322 @@
+"""Strict Slack/Notion composition for the deployed Sources executable."""
+
+from __future__ import annotations
+
+import hashlib
+import secrets
+from collections.abc import Mapping
+from pathlib import Path
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+    SourceSecretReferenceV1,
+)
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
+from fyralis.app.source_onboarding_credential_custody import (
+    InClusterKubernetesSecretPatchV1,
+    KubernetesSecretPatch,
+    KubernetesSecretTargetV1,
+    KubernetesSourceCredentialStoreV1,
+    MountedKubernetesSourceCredentialResolverV1,
+    SourceCredentialProjectionPendingError,
+)
+from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_slack_notion_http import SlackNotionSourceOnboardingHttpApp
+from fyralis.app.source_onboarding_slack_notion_native import (
+    SlackNotionNativeOnboardingOperationsV1,
+)
+from fyralis.app.trial_onboarding import TrialOnboardingConfigV1, TrialOnboardingService
+from fyralis.app.trial_onboarding_oauth import (
+    NOTION_TOKEN_VARIABLE,
+    SLACK_TOKEN_VARIABLE,
+    TrialOAuthCoordinator,
+    TrialOAuthError,
+    TrialOAuthProvider,
+    TrialOAuthSettingsV1,
+    TrialOAuthStateStore,
+    TrialSecretStore,
+)
+from fyralis.connectors import EnvironmentSecretReferenceV1
+from fyralis.foundation import Contract, TenantId
+
+
+class SlackNotionTokenTargetV1(Contract):
+    secret_namespace: str
+    secret_name: str
+    secret_key: str = "credential"
+    secret_mount_root: Path
+
+    @field_validator("secret_mount_root")
+    @classmethod
+    def absolute_mount(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("OAuth token mount must be absolute")
+        return value
+
+    def target(self) -> KubernetesSecretTargetV1:
+        return KubernetesSecretTargetV1(
+            namespace=self.secret_namespace,
+            secret_name=self.secret_name,
+            secret_key=self.secret_key,
+        )
+
+
+class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
+    installation_generation: int = Field(ge=1)
+    canary_item_limit: int = Field(ge=1, le=100)
+    expected_slack_workspace_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    )
+    expected_notion_workspace_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    )
+    slack_client_id: str
+    notion_client_id: str
+    slack_client_secret_reference: EnvironmentSecretReferenceV1
+    notion_client_secret_reference: EnvironmentSecretReferenceV1
+    slack_token: SlackNotionTokenTargetV1
+    notion_token: SlackNotionTokenTargetV1
+    disabled_configuration_directory: Path
+    activation_directory: Path
+    slack_oldest_timestamp: str
+
+    @field_validator("disabled_configuration_directory", "activation_directory")
+    @classmethod
+    def absolute_directory(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("OAuth configuration directories must be absolute")
+        return value
+
+    @model_validator(mode="after")
+    def validate_authority(self) -> SlackNotionSourceOnboardingRuntimeConfigV1:
+        if self.disabled_configuration_directory.resolve() == self.activation_directory.resolve():
+            raise ValueError("disabled and enabled OAuth configurations must be separate")
+        # Validate the existing source contracts rather than duplicating their field grammar.
+        self.oauth_settings("https://onboarding.invalid")
+        self.trial_configuration("validation", "https://onboarding.invalid")
+        for token in (self.slack_token, self.notion_token):
+            token.target()
+        if self.slack_token.target() == self.notion_token.target():
+            raise ValueError("OAuth sources must not share a Secret key")
+        if (
+            self.slack_token.secret_mount_root.resolve() / self.slack_token.secret_key
+            == self.notion_token.secret_mount_root.resolve() / self.notion_token.secret_key
+        ):
+            raise ValueError("OAuth sources must not share a projected token file")
+        return self
+
+    def oauth_settings(self, origin: str) -> TrialOAuthSettingsV1:
+        return TrialOAuthSettingsV1(
+            public_base_url=origin,
+            slack_client_id=self.slack_client_id,
+            notion_client_id=self.notion_client_id,
+            slack_client_secret_reference=self.slack_client_secret_reference,
+            notion_client_secret_reference=self.notion_client_secret_reference,
+            expected_slack_workspace_id=self.expected_slack_workspace_id,
+            expected_notion_workspace_id=self.expected_notion_workspace_id,
+        )
+
+    def trial_configuration(self, tenant_id: str, origin: str) -> TrialOnboardingConfigV1:
+        return TrialOnboardingConfigV1(
+            oauth=self.oauth_settings(origin),
+            tenant_id=TenantId(tenant_id),
+            output_directory=self.disabled_configuration_directory,
+            installation_generation=self.installation_generation,
+            slack_oldest_timestamp=self.slack_oldest_timestamp,
+        )
+
+
+class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
+    """Existing OAuth vault interface backed by two exact Secret PATCH/mount targets."""
+
+    def __init__(
+        self,
+        *,
+        configuration: SlackNotionSourceOnboardingRuntimeConfigV1,
+        patch_secret: KubernetesSecretPatch,
+    ) -> None:
+        self._generation = configuration.installation_generation
+        self._providers: dict[str, TrialOAuthProvider] = {
+            SLACK_TOKEN_VARIABLE: "slack",
+            NOTION_TOKEN_VARIABLE: "notion",
+        }
+        self._installation_ids = {
+            "slack": f"trial-slack-{configuration.expected_slack_workspace_id}",
+            "notion": f"trial-notion-{configuration.expected_notion_workspace_id}",
+        }
+        targets = {
+            "slack": configuration.slack_token.target(),
+            "notion": configuration.notion_token.target(),
+        }
+        self._store = KubernetesSourceCredentialStoreV1(targets=targets, patch_secret=patch_secret)
+        self._resolver = MountedKubernetesSourceCredentialResolverV1(
+            targets=targets,
+            mount_roots={
+                "slack": configuration.slack_token.secret_mount_root,
+                "notion": configuration.notion_token.secret_mount_root,
+            },
+        )
+        self.references = {
+            provider: SourceSecretReferenceV1(
+                secret_id=f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+            for provider, target in targets.items()
+        }
+
+    def put(self, variable_name: str, value: SecretStr) -> None:
+        provider = self._provider(variable_name)
+        self._store.put(
+            source_key=provider,
+            connector_installation_id=self._installation_ids[provider],
+            installation_generation=self._generation,
+            credential=value,
+        )
+        try:
+            resolved = self.resolve(variable_name)
+            matches = secrets.compare_digest(
+                hashlib.sha256(value.get_secret_value().encode()).digest(),
+                hashlib.sha256(resolved.get_secret_value().encode()).digest(),
+            )
+        except Exception:
+            raise SourceCredentialProjectionPendingError(
+                "OAuth token projection is pending; restart provider authorization "
+                "after propagation"
+            ) from None
+        if not matches:
+            raise SourceCredentialProjectionPendingError(
+                "OAuth token projection is pending; restart provider authorization "
+                "after propagation"
+            )
+
+    def resolve(self, variable_name: str) -> SecretStr:
+        return self._resolver.resolve(self.references[self._provider(variable_name)])
+
+    def variable_names(self) -> tuple[str, ...]:
+        return tuple(sorted(self._providers))
+
+    def _provider(self, variable_name: str) -> TrialOAuthProvider:
+        try:
+            return self._providers[variable_name]
+        except KeyError:
+            raise TrialOAuthError("OAuth token reference is not configured") from None
+
+
+class _MountedOAuthActions:
+    def available_actions(self, snapshot: object) -> tuple[str, ...]:
+        return ()
+
+    def apply_action(self, *, action: str, lifecycle: SourceConnectionLifecycleV1) -> None:
+        raise ValueError("use the mounted OAuth setup route")
+
+
+class SlackNotionSourceOnboardingRuntimeV1:
+    """Compose the existing provider-owned bridges without acquiring content or enabling workers."""
+
+    def __init__(
+        self,
+        configuration: SlackNotionSourceOnboardingRuntimeConfigV1,
+        *,
+        tenant_id: str,
+        origin: str,
+        environment: Mapping[str, str],
+        store: PostgresSourceConnectionStoreV1,
+        patch_secret: KubernetesSecretPatch | None = None,
+    ) -> None:
+        settings = configuration.oauth_settings(origin)
+
+        def resolve_client_secret(reference: EnvironmentSecretReferenceV1) -> str:
+            value = environment.get(reference.variable_name, "")
+            if not value or len(value) > 4096:
+                raise TrialOAuthError("OAuth client secret reference is not available")
+            return value
+
+        resolve_client_secret(settings.slack_client_secret_reference)
+        resolve_client_secret(settings.notion_client_secret_reference)
+        for target in (configuration.slack_token, configuration.notion_token):
+            if not target.secret_mount_root.is_dir():
+                raise ValueError("OAuth token mount directory is unavailable")
+        tokens = KubernetesSlackNotionTokenStoreV1(
+            configuration=configuration,
+            patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+        )
+        operations = SlackNotionNativeOnboardingOperationsV1(
+            resolve_secret=tokens.resolve,
+            activation_directory=configuration.activation_directory,
+        )
+        service = TrialOnboardingService(
+            configuration.trial_configuration(tenant_id, origin),
+            TrialOAuthCoordinator(
+                settings,
+                TrialOAuthStateStore(),
+                tokens,
+                resolve_client_secret=resolve_client_secret,
+            ),
+            tokens,
+        )
+        self._lifecycles: dict[TrialOAuthProvider, SourceConnectionLifecycleV1] = {}
+        workspaces: tuple[tuple[TrialOAuthProvider, str], ...] = (
+            ("slack", configuration.expected_slack_workspace_id),
+            ("notion", configuration.expected_notion_workspace_id),
+        )
+        for provider, workspace in workspaces:
+            installation_id = f"trial-{provider}-{workspace}"
+            lifecycle = store.load(
+                connector_installation_id=installation_id,
+                installation_generation=configuration.installation_generation,
+            )
+            if lifecycle is None:
+                lifecycle = SourceConnectionLifecycleV1(
+                    connector_installation_id=installation_id,
+                    installation_generation=configuration.installation_generation,
+                    canary_item_limit=configuration.canary_item_limit,
+                    commit_transition=store.commit_transition,
+                )
+            elif lifecycle.snapshot.canary_item_limit != configuration.canary_item_limit:
+                raise ValueError("OAuth canary bound changed for the saved generation")
+            if (
+                lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+                and lifecycle.snapshot.secret_reference != tokens.references[provider]
+            ):
+                raise ValueError("OAuth token target changed for the saved generation")
+            self._lifecycles[provider] = lifecycle
+
+        def create_lifecycle(installation_id: str) -> SourceConnectionLifecycleV1:
+            for lifecycle in self._lifecycles.values():
+                if lifecycle.snapshot.connector_installation_id == installation_id:
+                    return lifecycle
+            raise TrialOAuthError("OAuth workspace does not match configured installation")
+
+        self.bridge = SlackNotionSourceOnboardingBridgeV1(
+            service,
+            installation_generation=configuration.installation_generation,
+            canary_item_limit=configuration.canary_item_limit,
+            slack_secret_reference=tokens.references["slack"],
+            notion_secret_reference=tokens.references["notion"],
+            run_bounded_canary=operations.run_bounded_canary,
+            activate_installation=operations.activate_installation,
+            validate_active_installation=operations.validate_active_installation,
+            create_lifecycle=create_lifecycle,
+        )
+        for provider, lifecycle in self._lifecycles.items():
+            if lifecycle.snapshot.state not in {
+                SourceConnectionStateV1.SETUP,
+                SourceConnectionStateV1.AUTHORIZATION_READY,
+            }:
+                self.bridge.recompose(provider, lifecycle=lifecycle)
+        self.bindings = {
+            provider: SourceOnboardingBinding(lifecycle, _MountedOAuthActions())
+            for provider, lifecycle in self._lifecycles.items()
+        }
+        self.mounted_apps = {
+            provider: SlackNotionSourceOnboardingHttpApp(
+                self.bridge,
+                provider=provider,
+                installation_generation=configuration.installation_generation,
+                origin=origin,
+            )
+            for provider in self._lifecycles
+        }

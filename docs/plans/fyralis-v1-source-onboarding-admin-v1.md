@@ -1,8 +1,8 @@
 # Fyralis V1 source onboarding admin
 
 - **Status:** control-plane core plus Telegram, Slack/Notion and Jira mounted routes, native
-  canaries and restart recovery complete provider-free; a Jira-only executable composition now
-  proves the production seams, while Helm/proxy/live deployment remains open
+  canaries, durable restart recovery and one selectable multi-source executable composition pass
+  provider-free; Helm/proxy/live deployment remains open
 - **Date:** 2026-11-06
 - **Base:** `origin/codex/native-ingestion-integration-v1` at `80943455`
 
@@ -133,6 +133,22 @@ can be resubmitted after propagation. Mounted requests are serialized per source
 side effects precede lifecycle compare-and-swap. This slice adds no Helm workload, RBAC, network
 policy, worker activation or second acquisition path.
 
+### Multi-source executable slice (2026-11-06)
+
+The same command now accepts an explicit subset of Jira, Slack/Notion and Telegram instead of
+requiring Jira. It merges only those already-proved source-owned routes. Slack/Notion keep their
+one-use OAuth exchange and exact expected workspace IDs, write tokens to separate pre-created
+Secret keys and confirm projected bytes before discovery. Telegram keeps one lazy official TDLib
+owner, closes it before changing from onboarding authority to disabled canary authority, and closes
+it on process shutdown. The Telegram owner entry point is now packaged so an installed wheel does
+not depend on a repository `scripts/` path.
+
+Cross-source Secret targets, mounted credential files and installation generations must be
+distinct. The control plane still writes only disabled/enabled installation artifacts; worker
+uptake remains separate. Existing source-local pages remain until live and deployed equivalence
+permits their deletion. No universal provider registry, second acquisition path, Helm workload or
+production claim is added.
+
 ## Security and truthfulness rules
 
 - The bootstrap operator token is accepted only in a POST body and is exchanged once for an
@@ -158,10 +174,10 @@ policy, worker activation or second acquisition path.
    scope, canary and activation result. The integration owner must then delete the superseded route
    and test in the same change rather than keep two operator experiences indefinitely.
 
-The first executable composition is now complete provider-free for Jira. The next gate is deployed
-qualification of its existing Kubernetes and proxy dependencies, followed by source-by-source
-composition of already proved adapters. Do not generalize the Jira configuration into a universal
-provider schema.
+The executable composition is now complete provider-free for Jira, Slack, Notion and Telegram.
+The next gate is deployed qualification of Kubernetes/proxy/persistent-volume dependencies and
+enabled-artifact worker uptake. Do not generalize the four source-specific configurations into a
+universal provider schema.
 
 The first bridge slice now reuses the existing Slack/Notion OAuth service through exact discovered
 workspace identity, reflects Telegram TDLib account and dialog evidence through exact generation,

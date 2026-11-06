@@ -9,6 +9,9 @@ import pytest
 
 from fyralis.app import source_onboarding_runtime as runtime
 from fyralis.app.cli import main
+from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
+from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
+from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
 
 
 def _config(tmp_path: Path) -> dict[str, object]:
@@ -56,6 +59,29 @@ def test_config_rejects_unknown_fields_relative_paths_and_coercion(tmp_path: Pat
     ):
         with pytest.raises(ValueError):
             _parse({**values, "jira": {**jira, **change}})
+
+
+def test_config_requires_a_source_and_rejects_cross_source_credential_collisions(
+    tmp_path: Path,
+) -> None:
+    from tests.app.test_source_onboarding_slack_notion_runtime import configuration
+
+    with pytest.raises(ValueError, match="at least one"):
+        _parse({"tenant_id": "tenant-acme", "origin": "https://fyralis.example"})
+    values = _config(tmp_path)
+    oauth = configuration(tmp_path).model_dump(mode="json")
+    jira = dict(values["jira"])  # type: ignore[arg-type]
+    jira.update({"secret_name": "slack-token", "secret_key": "credential"})
+    with pytest.raises(ValueError, match="Secret key"):
+        _parse({**values, "jira": jira, "slack_notion": oauth})
+    jira.update(
+        {
+            "secret_name": "different-secret",
+            "secret_mount_root": oauth["slack_token"]["secret_mount_root"],
+        }
+    )
+    with pytest.raises(ValueError, match="mount file"):
+        _parse({**values, "jira": jira, "slack_notion": oauth})
 
 
 def test_missing_credentials_and_non_loopback_cli_fail_without_database_work(
@@ -115,7 +141,8 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
             "FYRALIS_DATABASE_URL": postgres_database_url,
             "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN": "bootstrap-secret",
         }
-        app = runtime.compose_source_onboarding_runtime_v1(config, environment=environment)
+        executable = runtime.compose_source_onboarding_runtime_v1(config, environment=environment)
+        app = executable.application
         headers = {"content-type": "application/x-www-form-urlencoded", "origin": config.origin}
         assert app.handle("GET", "/sources/jira/setup", {}, b"").status == 401
         login = app.handle("POST", "/session", headers, b"token=bootstrap-secret")
@@ -166,7 +193,9 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
         assert (tmp_path / "active/jira-installation.json").is_file()
         # ACTIVE recovery reads authority from the exact artifact; no provider call is needed.
         restarted = runtime.compose_source_onboarding_runtime_v1(config, environment=environment)
-        assert restarted.handle("GET", "/sources", headers, b"").status == 401
+        assert restarted.application.handle("GET", "/sources", headers, b"").status == 401
+        executable.close()
+        restarted.close()
 
 
 def test_cli_closes_server_on_interrupt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -183,7 +212,13 @@ def test_cli_closes_server_on_interrupt(tmp_path: Path, monkeypatch: pytest.Monk
 
     config_path = tmp_path / "config.json"
     config_path.write_text(json.dumps(_config(tmp_path)))
-    monkeypatch.setattr(runtime, "compose_source_onboarding_runtime_v1", lambda *a, **k: object())
+    class Runtime:
+        application = object()
+
+        def close(self) -> None:
+            events.append("runtime-closed")
+
+    monkeypatch.setattr(runtime, "compose_source_onboarding_runtime_v1", lambda *a, **k: Runtime())
     monkeypatch.setattr(
         source_onboarding_admin_http,
         "build_source_onboarding_admin_server",
@@ -191,8 +226,104 @@ def test_cli_closes_server_on_interrupt(tmp_path: Path, monkeypatch: pytest.Monk
     )
     output = io.StringIO()
     assert main(["source-onboarding", "--config", str(config_path)], stdout=output, environ={}) == 0
-    assert events == ["closed"]
+    assert events == ["closed", "runtime-closed"]
     assert "bootstrap" not in output.getvalue()
+
+
+def test_runtime_merges_selected_source_compositions_and_closes_telegram(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.app.test_source_onboarding_slack_notion_runtime import configuration
+
+    oauth = configuration(tmp_path).model_dump(mode="json")
+    telegram = {
+        "authority_path": str(tmp_path / "telegram-authority.json"),
+        "library_path": str(tmp_path / "libtdjson.so"),
+        "native_pin_path": str(tmp_path / "native-pin.json"),
+        "session_root": str(tmp_path / "telegram-session"),
+        "application_version": "test-v1",
+        "session_secret_reference": {"secret_id": "vault://telegram/session"},
+        "prepared_installation_path": str(tmp_path / "telegram-prepared.json"),
+        "active_installation_path": str(tmp_path / "telegram-active.json"),
+        "canary_item_limit": 5,
+    }
+    config = _parse(
+        {
+            "tenant_id": "tenant-acme",
+            "origin": "https://fyralis.example",
+            "slack_notion": oauth,
+            "telegram": telegram,
+        }
+    )
+    closed: list[str] = []
+
+    class Actions:
+        def available_actions(self, snapshot: object) -> tuple[str, ...]:
+            return ()
+
+        def apply_action(self, **kwargs: object) -> None:
+            raise ValueError
+
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return False
+
+        def handle(self, *args: object, **kwargs: object) -> SourceOnboardingAdminHttpResponse:
+            return SourceOnboardingAdminHttpResponse(200, {}, b"mounted")
+
+    def binding(name: str) -> SourceOnboardingBinding:
+        return SourceOnboardingBinding(
+            SourceConnectionLifecycleV1(
+                connector_installation_id=f"installation-{name}",
+                installation_generation=1,
+                canary_item_limit=5,
+            ),
+            Actions(),
+        )
+
+    class OAuthRuntime:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            self.bindings = {"slack": binding("slack"), "notion": binding("notion")}
+            self.mounted_apps = {"slack": Mounted(), "notion": Mounted()}
+
+    telegram_binding = binding("telegram")
+
+    class TelegramRuntime:
+        binding = telegram_binding
+        mounted_app = Mounted()
+
+        def close(self) -> None:
+            closed.append("telegram")
+
+    monkeypatch.setattr(runtime, "SlackNotionSourceOnboardingRuntimeV1", OAuthRuntime)
+    monkeypatch.setattr(
+        runtime,
+        "compose_telegram_source_onboarding_runtime_v1",
+        lambda *args, **kwargs: TelegramRuntime(),
+    )
+    executable = runtime.compose_source_onboarding_runtime_v1(
+        config,
+        environment={
+            "FYRALIS_DATABASE_URL": "postgresql://not-contacted.invalid/database",
+            "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN": "bootstrap-secret",
+        },
+    )
+    login = executable.application.handle(
+        "POST",
+        "/session",
+        {"content-type": "application/x-www-form-urlencoded"},
+        b"token=bootstrap-secret",
+    )
+    cookie = login.headers["Set-Cookie"].split(";", 1)[0]
+    for source in ("slack", "notion", "telegram"):
+        response = executable.application.handle(
+            "GET", f"/sources/{source}/setup", {"cookie": cookie}, b""
+        )
+        assert response.status == 200
+        assert response.body == b"mounted"
+    executable.close()
+    executable.close()
+    assert closed == ["telegram"]
 
 
 def test_projection_pending_browser_guidance_is_fixed_and_secret_safe(

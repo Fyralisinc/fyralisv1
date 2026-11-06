@@ -14640,6 +14640,19 @@ operator server must serialize requests for one mounted source unless those side
 have an idempotent distributed fence. PostgreSQL lifecycle CAS alone does not serialize the work
 that happens before it.
 
+## LRN-20261106-ONBOARDING-PACKAGING — A subprocess owner must ship with the executable
+
+A source runtime that launches `scripts/...` can pass from a repository checkout and still fail
+from an installed wheel because operator scripts are not package modules. Long-lived native owners
+such as TDLib must have a package entry point invoked with `python -m`; repository scripts may be
+thin compatibility wrappers only while external references are migrated. Test package construction
+and module startup separately from provider behavior.
+
+OAuth token custody has a related recovery boundary: if the callback writes a Secret but its volume
+projection is stale, the authorization state and provider code have already been consumed. Keep the
+lifecycle disabled and require a fresh OAuth attempt after propagation; never suggest replaying the
+callback or silently discovering authority with an unconfirmed token.
+
 ## 2026-11-06 — Bind semantic replay context at composition, not in universal raw custody
 
 Different sources need checkpoint or read-plan context to interpret the same exact provider bytes.

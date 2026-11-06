@@ -20688,3 +20688,23 @@ stronger coordination boundary.
 This decision does not qualify Kubernetes projection timing, RBAC, proxy/TLS, live Jira, worker
 uptake, multi-user login, multiple replicas or any other source composition. Activation still means
 an enabled artifact was written; it does not by itself prove ingestion started.
+
+## DEC-20261106-ONBOARDING-NATIVE-COMPOSITION — Select sources without unifying providers
+
+- Status: accepted; Jira/Slack/Notion/Telegram executable passes provider-free
+
+Extend the proved executable with optional, source-specific Jira, Slack/Notion and Telegram
+configuration sections. Require at least one section and reject shared Kubernetes Secret keys,
+mounted credential files or installation generations. Merge only the existing source-owned routes;
+do not add a universal provider adapter, generic credential DTO or alternate acquisition path.
+
+Slack/Notion keep one-use OAuth, expected workspace fencing, Kubernetes token projection and their
+native bounded canaries. A projection delay consumes the OAuth attempt, so recovery starts a fresh
+authorization rather than replaying a code. Telegram keeps one lazy official TDLib owner and closes
+it before authority changes and on process shutdown. Its owner entry point belongs in the installed
+package; the repository script remains only a compatibility wrapper until operator references are
+inventoried and migrated.
+
+This decision does not activate an acquisition worker or qualify live providers, installed-wheel
+TDLib, Kubernetes RBAC/projection, proxy/TLS, persistent volumes, multi-replica coordination or
+production operation. Existing source-local pages remain until those route-equivalence gates pass.

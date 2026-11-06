@@ -15,8 +15,6 @@ from fyralis.connectors import (
     load_tdlib_native_pin_v1,
 )
 
-_REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
-
 
 def compose_live_telegram_onboarding_v1(
     *,
@@ -47,7 +45,8 @@ def compose_live_telegram_onboarding_v1(
         owner_environment["PYTHONPATH"] = python_path
     command = (
         sys.executable,
-        str(_REPOSITORY_ROOT / "scripts" / "run_telegram_tdlib_owner.py"),
+        "-m",
+        "fyralis.connectors.telegram.tdlib_owner_cli",
         "--library",
         str(Path(library_path).resolve()),
         "--native-pin",
