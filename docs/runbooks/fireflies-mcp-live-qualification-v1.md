@@ -1,4 +1,10 @@
-# Fireflies MCP live qualification
+# Fireflies MCP live qualification (historical)
+
+> Superseded on 2026-11-06. The source-MCP runner referenced below has been retired under the
+> [native ingestion restoration](../plans/fyralis-v1-native-ingestion-restoration-plan.md).
+> Use the [native Fireflies qualification runner](fireflies-live-qualification-v1.md).
+> Commands and configuration below retain the historical qualification contract and are no longer
+> executable instructions for the current runtime.
 
 This command performs a bounded read-only qualification against the official Fireflies MCP server.
 It does not write Fireflies, canonical Evidence or a database, and it does not invoke a model or

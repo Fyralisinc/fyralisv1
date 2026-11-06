@@ -1,0 +1,6 @@
+{
+  "employees": [
+    {"/root/id":{"value":"102"},"/root/firstName":{"value":"Mira"},"/work/department":{"value":"dept-2"}},
+    {"/root/id":{"value":"101"},"/root/firstName":{"value":"Asha"},"/work/department":{"value":"dept-1"}}
+  ]
+}

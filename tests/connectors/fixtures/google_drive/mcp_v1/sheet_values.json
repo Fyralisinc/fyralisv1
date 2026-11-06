@@ -1,8 +1,0 @@
-{
-  "range": "Roadmap!A1:B3",
-  "values": [
-    ["Milestone", "Owner"],
-    ["Canary", "Synthetic Operator"],
-    ["Launch", "Engineering"]
-  ]
-}

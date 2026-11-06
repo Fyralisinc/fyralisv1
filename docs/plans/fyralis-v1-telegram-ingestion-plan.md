@@ -1,6 +1,9 @@
 # Fyralis V1 Telegram ingestion plan
 
 - **Date:** 2026-10-29
+- **Native restoration verification:** 2026-11-06; see section 19 for the current executed
+  provider-free proof and its deployment/database limits. The milestone status below records the
+  original local implementation boundary; historical live qualification remains separate evidence.
 - **Status:** TG0 accepted, TG1–TG8a-local provider-free work, TG8b1's exact official TDLib
   supply-chain/ABI qualification, TG8b2a's native adapter/session core and TG8b2b's executable
   owner/interactive authorization implementation, TG8b2c's loopback operator lifecycle and the
@@ -697,3 +700,75 @@ library-neutral process contract against sanitized fixtures; TG8a qualifies only
 owner/process boundary. TG8b must pin and qualify the exact official TDLib source/build it supports.
 Every live gate must re-check current provider documentation and terms before making compatibility
 or permission claims.
+
+## 19. Native restoration verification — 2026-11-06
+
+The frozen restoration checkout (`9dbd7967795ab5fd59be9bb61db3f5bf5c2c3aa6`, runtime baseline
+`cc3508c0ea1eb271d9248585a090ef1e9107219f`) already has one official TDLib source boundary.
+No connector rewrite or runtime cutover is needed. Auditing Telegram source modules, source-local
+application adapters, scripts, tests, deployment pins, global exports and CLI found no Telegram
+source-MCP implementation, qualification runner or active acquisition configuration to remove.
+The shared MCP qualification playbook's Telegram row already states native-only and is preserved.
+The experiment on `codex/telegram-mcp-qualification-v1` remains historical reference evidence.
+
+### Lifecycle inventory
+
+- Added: `tests/connectors/test_telegram_native_boundary.py`, checking Telegram source/app/scripts
+  and source-local tests for source-MCP imports, literal dynamic imports, MCP filenames and alternate
+  Telethon/Pyrogram client imports. Model-side private MCP Search is outside that guard.
+- Modified: native adapter tests now exercise both `updateMessageContent` and `updateMessageEdited`
+  through selected-dialog acquisition, exact update and `getMessage` byte custody and deterministic
+  normalization. The qualification runner test removes all referenced credential variables and
+  forbids credential lookup and owner construction during byte-identical replay. This plan and the
+  Telegram runbook record executed proof and limits.
+- Superseded, retired and deleted in this boundary: nothing; the frozen source is already native.
+  No compatibility path, fallback, feature flag or dual writer is introduced.
+- Preserved: existing TDLib/process/onboarding/custody/normalization/governed/lifecycle/media/access
+  runtime, global CLI and exports, historical fixtures/readers, migrations, reports, receipts,
+  failed-run bundles and the separate MCP reference branch.
+- No change: runtime contracts, schemas, migrations, configuration/deployment pins, dependencies,
+  release manifests, canonical writer, retrieval/model behavior or production activation.
+- SHARED-SEAM: integration owner consolidates the global native-only architecture guard and shared
+  current-position/learning records. No Telegram shared runtime edit is required. The source-local
+  boundary deliberately does not edit those files or the shared source-MCP package.
+
+### Requirement → paths → executed proof
+
+| Requirement | Active paths | Executed source-local proof |
+|---|---|---|
+| Exact account and authorization/onboarding | `types.py`, `client.py`, `tdlib_session.py`, `tdlib_owner.py`, `app/telegram_onboarding*.py` | Contract/onboarding/session/owner tests cover QR/code/password states, exact human identity, private persistent directories, DM consent, audiences, generation fences and loopback secret omission |
+| Bounded discovery/history and exact custody | `tdlib_adapter.py`, `client.py`, `custody.py` | Dialog/history paging, response limits, selected-dialog filtering, exact native bytes/digests, duplicate/partial publish recovery and authority substitution tests pass |
+| New/edit/delete and reconciliation | `tdlib_adapter.py`, `normalization.py`, `lifecycle.py`, `governed.py` | Native new/delete tests and both new edit regressions pass; semantic history/live overlap and independent revision tests pass. Governed periodic history/update reconciliation and durable lifecycle heads require PostgreSQL and could not execute here |
+| Credential-off replay/restart | `process.py`, `tdlib_session.py`, `tdlib_owner.py`, `scripts/run_telegram_live_qualification.py` | Provider-free long-lived process/crash/restart and private path reuse pass; replay reproduces the receipt with credential variables absent and lookup/owner forbidden |
+| Media identity and access boundaries | `telegram_media.py`, `telegram_documents.py`, `app/telegram_access.py`, `app/telegram_documents.py` | Exact parent/file lineage and protected/unavailable/unsupported/over-limit parking pass; durable entitlement narrowing, multi-account fusion and parent/child retrieval checks could not execute without PostgreSQL |
+| Qualified deployment target | `deploy/telegram/tdlib/{Dockerfile,lock.json,native-pin-linux-amd64.json}`, `tdlib.py` | Three build-contract tests pass for exact official source, digest-pinned Debian recipe, Linux AMD64 target, artifact SHA-256 and TDLib 1.8.69. ABI/transport tests use controlled bindings; no new Docker build or real-library execution was performed |
+| Native-only regression | `test_telegram_native_boundary.py` | Telegram-local static boundary guard passes; shared MCP Search and historical reference artifacts are preserved |
+
+Executed from the source worktree using the existing workspace virtual environment:
+
+```bash
+python -m pytest -o addopts='' -q tests/connectors/test_telegram*.py \
+  tests/app/test_telegram*.py tests/scripts/test_telegram_live_qualification.py \
+  tests/deployment/test_telegram_tdlib_build.py
+```
+
+Result: **81 passed, 11 setup errors, zero assertion failures**. All 11 errors are the missing
+PostgreSQL socket (`/var/run/postgresql/.s.PGSQL.5432`) / `FYRALIS_TEST_ADMIN_DSN` prerequisite:
+four governed recovery/fairness cases, two durable lifecycle cases, two access cases, two context
+cases and one document projection case. They are open environment proof, not passing checks.
+The final changed-test plus build-contract rerun passes 16 tests. Scoped Ruff passes for Telegram
+runtime, source-local app/scripts/tests and the build-contract test; changed-test formatting passes.
+
+Affected strict typing passes 27 files with `MYPYPATH=src:.`, `--explicit-package-bases` and
+`--follow-imports=silent`, including the Telegram package, document/media adapters, source-local app
+modules, both scripts and the three changed test modules. Ordinary import traversal also checks
+unmodified shared app/semantic-loop/operations code and helper fixtures; it remains non-green on
+existing errors and missing `docx` stubs. These were not repaired by the source-local change.
+
+The 2026-11-02 native build/ELF/ABI result and 2026-11-05 bounded live capture/provider-off replay
+recorded in `journey.md` remain historical evidence. This boundary uses no live credentials,
+provider content or models, and does not requalify real session restart, rate behavior, production
+operation or deployment execution. Multi-OS packaging is outside the authorized Linux AMD64 scope.
+Shared learning records are intentionally unchanged under the restoration ownership contract;
+this section is the integration owner's source-local closeout input, with existing external gates
+preserved rather than newly deferred.

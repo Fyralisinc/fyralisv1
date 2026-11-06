@@ -1,5 +1,10 @@
 # Fireflies live qualification runner
 
+Native GraphQL principal verification, bounded discovery and transcript hydration are the sole
+Fireflies acquisition path after the 2026-11-06 restoration. The native signed-webhook and poll
+recovery contracts remain unchanged. Source-MCP qualification and onboarding preview are retired;
+historical MCP receipts and failed completeness evidence remain preserved.
+
 This runbook executes one bounded, read-only Fireflies capture and deterministic replay. It is a
 qualification tool, not a deployed connector or production-readiness claim. It does not write to
 Fireflies, a database, canonical Evidence or Think, and it makes no model call.

@@ -1,5 +1,11 @@
 # Fyralis V1 Google Calendar MCP ingestion plan
 
+> Retired on 2026-11-06 by the native ingestion restoration plan. The design below is historical
+> evidence; its executable modules, fixtures, tests and runner are removed. Native CalendarList,
+> Events, ACL, user OAuth and shared Workspace DWD remain authoritative. Do not run the superseded
+> MCP qualification or activation gates. See the native Calendar plan for lifecycle accounting
+> and current proof limits.
+
 - **Date:** 2026-11-04
 - **Status:** Provider-free bounded snapshot/lookup core implemented; live provider and deployment
   remain open

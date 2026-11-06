@@ -1,5 +1,33 @@
 # Fyralis V1 Google Calendar ingestion plan
 
+## 2026-11-06 — Native acquisition restoration
+
+Native CalendarList, Events and ACL acquisition is the sole active source architecture. The
+source-local MCP snapshot/lookup experiment is retired under the native restoration plan. The
+replacement gate exercises the three native collections, exact custody, recurrence/cancellation,
+sync expiry, authority fencing, shared Workspace DWD and provider-off native snapshot replay.
+No live Google access or administrator grant is claimed.
+
+Lifecycle inventory before implementation:
+
+- Added: no runtime, schema, migration, configuration, credential, topic or compatibility flag.
+- Modified: Calendar package exports and native/source-MCP plan status.
+- Superseded and deleted: Calendar MCP adoption, ingestion, types, qualification runner,
+  synthetic MCP-only fixtures and tests; the Google-only qualification helper/test retire with
+  Gmail and Drive.
+- Preserved: CalendarList/Events/ACL clients and independent sync cursors, terminal CalendarList
+  metadata compatibility, custody, normalization, recurrence, cancellation/access semantics,
+  governed subject workers, authenticated wake-up contracts, user-OAuth native runner/replay and
+  shared Workspace DWD. Existing canonical writers, schemas, migrations and historical proof
+  artifacts remain unchanged.
+- SHARED-SEAM: integration owner retires the cross-source Google/Slack/Notion adoption test and
+  updates the shared playbook, registries and learning records. Preserve its historical proof JSON.
+
+No dual acquisition path remains in this package. Existing deployed/live qualification gates stay
+explicit; source-MCP live comparison is superseded, not a requirement for native activation.
+Executed proof and integration seams are recorded in
+`../reports/google-workspace-native-restoration-20261106.md`.
+
 - **Date:** 2026-10-29
 - **Status:** CAL8-local is implemented and provider-free qualified; later boundaries remain
   disabled until their own local, live and release gates pass

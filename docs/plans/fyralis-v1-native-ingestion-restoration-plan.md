@@ -1,6 +1,6 @@
 # Fyralis V1 native ingestion restoration and parallel delivery plan
 
-- **Status:** approved direction; implementation pending
+- **Status:** implementation in progress; Lane A source-local work complete
 - **Date:** 2026-11-06
 - **Frozen implementation base:** `codex/native-ingestion-restoration-base-v1`
 - **Runtime baseline before this plan:** `cc3508c0ea1eb271d9248585a090ef1e9107219f`
@@ -103,8 +103,8 @@ Rules:
 | Telegram | Native TDLib path is current; MCP experiment exists only on the preserved reference branch | No connector rewrite; keep TDLib and remove stale MCP documentation/config references if present | Native history + new/edit/delete lifecycle qualified on supported deployment image |
 | Discord | Native official REST/Gateway implementation exists | Verify wiring/onboarding and retain; remove stale MCP shim references | Native guild/channel history + Gateway lifecycle qualified |
 | Signal | Native local `signal-cli` linked-device implementation exists | Verify wiring/onboarding and retain; remove stale unsupported/MCP references | Native explicitly bounded unofficial-client profile qualified |
-| HiBob | MCP-only/provider-free | Build a native official-API connector and available webhook/reconciliation path from official contracts; do not infer schemas from MCP | Provider-free native complete; live remains unqualified until a tenant is available |
-| Ashby | MCP-only/provider-free | Build a native official API/webhook connector from official contracts; do not infer completeness from search results | Provider-free native complete; live remains unqualified until a tenant is available |
+| HiBob | Native bounded selected-profile core; historical MCP evidence only | Integrate the native core, then add broader lifecycle/history only from official contracts and proven need | Provider-free selected-profile core complete; canonical, complete-lifecycle and live gates remain open |
+| Ashby | Native bounded jobs core; historical MCP evidence only | Integrate the native core, then add other recruiting surfaces only from official contracts and proven need | Provider-free jobs core complete; broader recruiting, canonical and live gates remain open |
 | AWS | MCP-only/provider-free fixed-script acquisition | Replace with AWS SDK/API acquisition under least-privilege cross-account role/STS; use CloudTrail/EventBridge/Config/CloudWatch only for their proven scopes | Native bounded account/region capability set, not “all AWS” |
 | Figma | MCP-only, configured known roots | Build native official REST API + webhook connector for configured files/projects supported by the provider | Native configured-root coverage; no false workspace-completeness claim |
 | Miro | MCP-only, team/board reads | Build native official REST API + webhook connector for authorized teams/boards | Native configured-team/board coverage; no false deletion claim from search absence |
@@ -373,3 +373,19 @@ Stop and return to this plan before coding if anyone proposes:
 
 Any necessary deviation must be written as a plan amendment agreed by both implementers before code
 lands. This document, current code and executable proof—not chat memory—are the shared contract.
+
+## 12. Implementation ledger
+
+### 2026-11-06 — Lane A source-local implementation complete
+
+Fireflies, Grafana and Google Workspace source-MCP runtime paths were removed while their native
+provider fixes and qualification paths were preserved. Telegram remains native TDLib and gained
+explicit lifecycle/replay boundary tests. HiBob gained a bounded native selected-profile core and
+Ashby gained a bounded native jobs core; both stop at typed controls until shared canonical semantics
+are reviewed. The closeout and exact remaining gates are recorded in
+`docs/reports/native-ingestion-lane-a-20261106.md`.
+
+Shared registries, application composition, cross-source MCP tests and common MCP runtime are not
+edited by Lane A. Their cleanup gate remains the merge of both source lanes followed by a global
+producer/consumer scan. Live Google DWD and HiBob/Ashby qualification, plus deployed PostgreSQL,
+broker and object-store recovery, remain external/integration gates.

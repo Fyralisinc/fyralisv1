@@ -1,5 +1,11 @@
 # Fyralis V1 Gmail MCP ingestion plan
 
+> Retired on 2026-11-06 by the native ingestion restoration plan. The design below is historical
+> evidence; its executable modules, fixtures, tests and runner are removed. Native Gmail API,
+> History, MIME/attachments, user OAuth and shared Workspace DWD remain authoritative. Do not run
+> the superseded MCP qualification or activation gates. See the native Gmail plan for lifecycle
+> accounting and current proof limits.
+
 - **Date:** 2026-11-04
 - **Status:** Provider-free executable core implemented; live provider and deployment remain open
 - **Relationship:** Additive authenticated-user snapshot transport for the existing Gmail connector,

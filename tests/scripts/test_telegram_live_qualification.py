@@ -3,12 +3,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from fyralis.connectors.telegram import (
     TelegramAuthorizationStateKindV1,
     TelegramDialogAudienceV1,
     TelegramInstallationConfigV1,
     TelegramProcessMethodV1,
 )
+from fyralis.foundation import PrincipalId
 from scripts import run_telegram_live_qualification
 from tests.connectors.test_telegram_governed import _process_response
 from tests.connectors.test_telegram_normalization import _configuration
@@ -19,7 +22,7 @@ def _config(path: Path) -> TelegramInstallationConfigV1:
         dialog_audiences=(
             TelegramDialogAudienceV1(
                 chat_id=-100103,
-                allowed_principal_ids=("principal:telegram-reader",),
+                allowed_principal_ids=(PrincipalId("principal:telegram-reader"),),
             ),
         )
     )
@@ -74,10 +77,10 @@ class _OfficialTransport:
 
 
 def test_runner_captures_normalizes_and_replays_without_owner(
-    tmp_path: Path, monkeypatch, capsys
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     configuration_path = tmp_path / "telegram.json"
-    _config(configuration_path)
+    configuration = _config(configuration_path)
     output = tmp_path / "qualification"
     session = tmp_path / "session"
     monkeypatch.setattr(run_telegram_live_qualification, "_live_transport", _OfficialTransport)
@@ -111,6 +114,19 @@ def test_runner_captures_normalizes_and_replays_without_owner(
             raise AssertionError("owner constructed during replay")
 
     monkeypatch.setattr(run_telegram_live_qualification, "_live_transport", _ForbiddenTransport)
+    for reference in (
+        configuration.api_id_reference,
+        configuration.api_hash_reference,
+        configuration.session_encryption_key_reference,
+    ):
+        monkeypatch.delenv(reference.variable_name, raising=False)
+
+    def forbidden_secret_lookup(*args, **kwargs):  # type: ignore[no-untyped-def]
+        raise AssertionError("credential lookup during replay")
+
+    monkeypatch.setattr(
+        run_telegram_live_qualification, "_secret_environment", forbidden_secret_lookup
+    )
     replay = _arguments(configuration_path, output, session)
     replay = [
         item
@@ -123,7 +139,7 @@ def test_runner_captures_normalizes_and_replays_without_owner(
 
 
 def test_runner_requires_both_external_acknowledgements_before_owner(
-    tmp_path: Path, monkeypatch, capsys
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     configuration = tmp_path / "telegram.json"
     _config(configuration)

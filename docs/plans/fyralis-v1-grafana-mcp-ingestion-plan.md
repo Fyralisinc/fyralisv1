@@ -1,5 +1,9 @@
 # Fyralis V1 Grafana MCP ingestion plan
 
+> Superseded 2026-11-06 by native source restoration. This document records the historical MCP
+> qualification boundary; its runtime modules and runner have been retired. Use the native Grafana
+> ingestion plan and native qualification runbook for current operation. Historical evidence remains.
+
 - **Date:** 2026-11-04
 - **Status:** Provider-free executable core implemented; live provider and deployment remain open
 - **Relationship:** Additive read transport for the existing Grafana architecture, not a replacement
