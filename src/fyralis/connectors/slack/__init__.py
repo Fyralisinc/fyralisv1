@@ -33,26 +33,6 @@ from fyralis.connectors.slack.inventory import (
     SlackPublicCaptureInventoryV1,
     build_slack_public_capture_inventory_v1,
 )
-from fyralis.connectors.slack.mcp_ingestion import (
-    PostgresSlackMcpObservationStore,
-    SlackMcpCycleCoverageV1,
-    SlackMcpCycleResourceV1,
-    SlackMcpObservationV1,
-    SlackMcpShapeError,
-    SlackMcpToolBindingsV1,
-    slack_mcp_channel_plan_v1,
-    slack_mcp_cycle_coverage_v1,
-    slack_mcp_native_page_v1,
-    slack_mcp_observation_v1,
-    slack_mcp_thread_plan_v1,
-    slack_thread_roots_v1,
-)
-from fyralis.connectors.slack.mcp_projection import (
-    PostgresSlackThreadProjectionStore,
-    SlackThreadMemberV1,
-    SlackThreadProjectionV1,
-    slack_thread_projection_v1,
-)
 from fyralis.connectors.slack.normalizer import normalize_slack_capture_v1
 from fyralis.connectors.slack.types import (
     SlackCaptureSummaryV1,
@@ -70,8 +50,6 @@ from fyralis.connectors.slack.types import (
 )
 
 __all__ = [
-    "PostgresSlackMcpObservationStore",
-    "PostgresSlackThreadProjectionStore",
     "SlackAcquisitionError",
     "SlackCaptureSummaryV1",
     "SlackClientV1",
@@ -85,19 +63,12 @@ __all__ = [
     "SlackGovernedAcquisitionWorker",
     "SlackInstallationAuthorityV1",
     "SlackInstallationConfigV1",
-    "SlackMcpCycleCoverageV1",
-    "SlackMcpCycleResourceV1",
-    "SlackMcpObservationV1",
-    "SlackMcpShapeError",
-    "SlackMcpToolBindingsV1",
     "SlackNormalizationSummaryV1",
     "SlackProviderFreeAcquisitionConfigV1",
     "SlackPublicCaptureInventoryV1",
     "SlackResourceClientV1",
     "SlackResourcePageV1",
     "SlackRuntimeCredentialV1",
-    "SlackThreadMemberV1",
-    "SlackThreadProjectionV1",
     "SlackTrialLimitsV1",
     "SlackTrustedChannelV1",
     "SlackVerifiedEventV1",
@@ -113,13 +84,6 @@ __all__ = [
     "slack_export_selection_digest_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
-    "slack_mcp_channel_plan_v1",
-    "slack_mcp_cycle_coverage_v1",
-    "slack_mcp_native_page_v1",
-    "slack_mcp_observation_v1",
-    "slack_mcp_thread_plan_v1",
     "slack_restricted_resources_v1",
-    "slack_thread_projection_v1",
-    "slack_thread_roots_v1",
     "verify_slack_event_v1",
 ]

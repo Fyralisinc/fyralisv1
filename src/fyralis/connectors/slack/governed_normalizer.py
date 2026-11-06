@@ -38,7 +38,6 @@ from fyralis.ingestion import (
     serialize_normalized_envelope_v1,
 )
 
-from .mcp_ingestion import slack_mcp_native_page_v1
 from .types import SlackInstallationAuthorityV1, SlackTrustedChannelV1
 
 _TIMESTAMP = re.compile(r"^[0-9]{1,20}\.[0-9]{1,10}$")
@@ -60,7 +59,6 @@ def normalize_slack_raw_v1(
         raise ValueError("governed Slack normalization requires resource-bound raw custody")
     parser_version = {
         "slack_poll": "slack-json-v1",
-        "mcp_tool_call": "slack-mcp-v1",
         "slack_event": "slack-event-v1",
         "slack_file": "slack-file-v1",
     }.get(message.ingress_kind)
@@ -71,7 +69,7 @@ def normalize_slack_raw_v1(
         parser_version=parser_version,
         normalizer_version="slack-governed-v1",
     )
-    if message.ingress_kind in {"slack_poll", "mcp_tool_call"}:
+    if message.ingress_kind == "slack_poll":
         return normalize_slack_resource_page_v1(
             message,
             raw,
@@ -247,7 +245,7 @@ def normalize_slack_resource_page_v1(
         or message.source_instance_id != authority.source_instance_id
         or message.connector_installation_id != authority.connector_installation_id
         or message.installation_generation != authority.installation_generation
-        or message.ingress_kind not in {"slack_poll", "mcp_tool_call"}
+        or message.ingress_kind != "slack_poll"
         or message.stream_name != "fyralis.v1.raw.slack"
         or delivery.stream_name != message.stream_name
         or hashlib.sha256(raw_page).hexdigest() != message.object_content_digest
@@ -258,18 +256,7 @@ def normalize_slack_resource_page_v1(
     channel = _trusted_conversation(authority, channel_id)
     if channel is None:
         raise ValueError("Slack resource is outside trusted channel authority")
-    if message.ingress_kind == "mcp_tool_call":
-        from fyralis.connectors.mcp import deserialize_mcp_exchange_v1
-
-        exchange = deserialize_mcp_exchange_v1(raw_page)
-        provider_page = slack_mcp_native_page_v1(
-            exchange,
-            expected_channel_id=channel_id,
-            expected_thread_timestamp=thread_parent,
-        )
-        payload = _closed_object(provider_page)
-    else:
-        payload = _closed_object(raw_page)
+    payload = _closed_object(raw_page)
     if payload.get("ok") is not True or type(payload.get("messages")) is not list:
         raise ValueError("malformed Slack message page")
     outputs: list[NormalizationOutputV1] = []
@@ -546,9 +533,7 @@ def _authority_assertion(authority: SlackInstallationAuthorityV1) -> AuthorityAs
     )
 
 
-def _raw_lineage(
-    message: SlackResourceCaptureMessage, delivery: RawDeliveryV1
-) -> RawLineageV1:
+def _raw_lineage(message: SlackResourceCaptureMessage, delivery: RawDeliveryV1) -> RawLineageV1:
     return RawLineageV1(
         raw_object_key=message.object_key,
         raw_content_digest_algorithm="sha256",
@@ -573,21 +558,6 @@ def _normalized_output(envelope: NormalizedEnvelopeV1) -> NormalizationOutputV1:
 
 def _resource(message: SlackResourceCaptureMessage) -> tuple[str, str | None]:
     parts = message.resource_id.split("/")
-    if (
-        message.resource_kind == "slack_mcp_channel_history"
-        and len(parts) == 4
-        and parts[0] == "channel"
-        and parts[2:] == ["mcp", "history"]
-    ):
-        return parts[1], None
-    if (
-        message.resource_kind == "slack_mcp_thread_replies"
-        and len(parts) == 5
-        and parts[0] == "channel"
-        and parts[2:4] == ["mcp", "thread"]
-        and _TIMESTAMP.fullmatch(parts[4]) is not None
-    ):
-        return parts[1], parts[4]
     if (
         message.resource_kind == "slack_channel_history"
         and len(parts) == 3
