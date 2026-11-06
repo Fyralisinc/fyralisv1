@@ -1648,6 +1648,7 @@ class PostgresRetrieval:
         source_locator: str,
         *,
         historical: bool = False,
+        _cursor: Any = None,
     ) -> tuple[str, tuple[EvidenceId, ...]]:
         """Resolve exact frozen membership; historical callers recheck current source access."""
         _same_tenant(tenant_id, principal)
@@ -1657,6 +1658,19 @@ class PostgresRetrieval:
             snapshot=snapshot,
             anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
         )
+        def resolve(cursor: Any) -> tuple[str, tuple[EvidenceId, ...]]:
+            source_scopes: dict[str, str] = {}
+            source_members: dict[str, tuple[EvidenceId, ...]] = {}
+            _exact_source_reads(
+                cursor, tenant_id, principal, request, complete=True,
+                source_scopes=source_scopes, source_members=source_members,
+            )
+            return source_scopes[source_locator], source_members[source_locator]
+
+        # Only the fresh page batch supplies a cursor, after validating its exact
+        # tenant/principal/snapshot. Ordinary acquisition still owns its transaction.
+        if _cursor is not None:
+            return resolve(_cursor)
         with (
             self._connect() as connection,
             connection.transaction(),
@@ -1664,15 +1678,7 @@ class PostgresRetrieval:
         ):
             self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, snapshot, historical=historical)
-            source_scopes: dict[str, str] = {}
-            source_members: dict[str, tuple[EvidenceId, ...]] = {}
-            _exact_source_reads(
-                cursor, tenant_id, principal, request, complete=True,
-                source_scopes=source_scopes, source_members=source_members,
-            )
-        # The canonical resolver has already selected and authorized these exact IDs.
-        # Do not discover them again by hashing every visible Evidence row into handles.
-        return source_scopes[source_locator], source_members[source_locator]
+            return resolve(cursor)
 
     def read_source_page(
         self,
@@ -1714,21 +1720,33 @@ class PostgresRetrieval:
         every original member still requires current access. New acquisition stays strict.
         """
         _same_tenant(tenant_id, principal)
+        if not pages:
+            return
         resolved: dict[str, tuple[str, tuple[EvidenceId, ...]]] = {}
         for page in pages:
             if page.snapshot != snapshot:
                 raise RetrievalStaleSnapshot("Source page belongs to another snapshot")
-            if page.source_locator not in resolved:
-                resolved[page.source_locator] = self._resolve_source_read(
-                    tenant_id, principal, snapshot, page.source_locator, historical=historical,
-                )
-                if historical:
-                    members = resolved[page.source_locator][1]
-                    visible = EvidenceLedger(self._connect).visible_ids(
-                        tenant_id, members, principal
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor)
+            _validate_snapshot(cursor, tenant_id, principal, snapshot, historical=historical)
+            for page in pages:
+                if page.source_locator not in resolved:
+                    resolved[page.source_locator] = self._resolve_source_read(
+                        tenant_id, principal, snapshot, page.source_locator,
+                        historical=historical, _cursor=cursor,
                     )
-                    if visible != frozenset(members):
-                        raise RetrievalNotFound("Saved source membership is no longer authorized")
+        if historical:
+            members = tuple(dict.fromkeys(
+                member for _, ordered in resolved.values() for member in ordered
+            ))
+            visible = EvidenceLedger(self._connect).visible_ids(tenant_id, members, principal)
+            if visible != frozenset(members):
+                raise RetrievalNotFound("Saved source membership is no longer authorized")
+        for page in pages:
             source_scope_id, ordered = resolved[page.source_locator]
             # Yield incrementally so the caller rejects the first changed page before
             # attempting a later offset that may no longer exist after withdrawal.

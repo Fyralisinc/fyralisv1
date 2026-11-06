@@ -5,6 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
+import fyralis.retrieval.postgres as retrieval_postgres
+from fyralis.evidence import EvidenceLedger
 from fyralis.semantic_loop import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import (
     NativeLearningQuestion,
@@ -21,6 +23,25 @@ from tests.support.semantic_loop_scientific_learning import ScientificModel
 class NoProvider(ScientificModel):
     def run_learning_pass_with_tools(self, *args, **kwargs):
         raise AssertionError("Cold replay cannot call a provider")
+
+
+def test_many_source_pages_use_one_fresh_snapshot_and_membership_check(published_graph):
+    loop, _, request, _, originals = published_graph
+    pages = tuple(loop._retrieval.read_source_page(
+        request.tenant_id, request.principal, request.snapshot, f"jira://offline/BATCH-{index}",
+    ) for index, _ in enumerate(originals, 1))
+    with (
+        patch.object(retrieval_postgres, "_validate_snapshot",
+                     wraps=retrieval_postgres._validate_snapshot) as snapshots,
+        patch.object(EvidenceLedger, "visible_ids", autospec=True,
+                     side_effect=EvidenceLedger.visible_ids) as membership,
+    ):
+        current = tuple(loop._retrieval.reauthorize_source_pages(
+            request.tenant_id, request.principal, request.snapshot, pages, historical=True,
+        ))
+    assert current == pages
+    assert snapshots.call_count == 1
+    assert membership.call_count == 1
 
 
 @pytest.fixture

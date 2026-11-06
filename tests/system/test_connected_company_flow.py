@@ -146,6 +146,15 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
     env = journey.environment(
         connection_factory, tenant, instant, runtime_settings=settings, ledger=ledger,
     )
+    from fyralis.evidence import resolve_native_signal_type
+    from fyralis.foundation import EvidenceId
+
+    initial_source = env.runtime.evidence.get(
+        tenant, EvidenceId(env.saved["source_id"]), env.viewer,
+    )
+    assert resolve_native_signal_type(
+        initial_source.candidate.source_instance_id, initial_source.candidate.attributes,
+    ) == "rook_fixture.slack.content"
     actors.extend((env.model, env.identity))
     app, safe = _session(env)
     records = []

@@ -13,6 +13,7 @@ from psycopg import sql
 from fyralis.app.goal_reasoning import GoalReasoningSession, goal_update_steps
 from scripts.migrate import apply_migrations
 from tests.goals.test_goal_next_maintenance import maintained as maintained
+from tests.support.answer_basis import authored_answer
 
 
 @pytest.fixture
@@ -183,7 +184,7 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         nonlocal calls
         calls += 1
-        assert timeout == 2 * CodexCliConfig().timeout_seconds
+        assert 0 < timeout <= 2 * CodexCliConfig().timeout_seconds
         prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(next(c[len(prefix) :] for c in command if c.startswith(prefix)))
         for name in (
@@ -205,15 +206,27 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                 await session.initialize()
                 listed = (await session.list_tools()).tools
                 submit_tool = next(tool for tool in listed if tool.name == "submit_goal_reasoning")
-                segment = submit_tool.input_schema["properties"]["result"]["properties"]["calls"][
-                    "items"
-                ]["properties"]["segments"]["items"]["properties"]
-                assert segment["factual"]["type"] == "boolean"
-                assert segment["citation_handles"]["items"]["type"] == "string"
+                assert "result" in submit_tool.input_schema["properties"]
                 names = {tool.name for tool in listed}
                 assert {"read_goal_reasoning", "submit_goal_reasoning"} <= names
                 first = await session.call_tool("read_goal_reasoning", {})
                 assert first.structured_content["status"] == "pending"
+                active_schema = first.structured_content["response_schema"]
+                variants = active_schema["properties"]["calls"]["items"]
+                segment = next(
+                    row["properties"]["segments"]["items"]["properties"]
+                    for row in variants.get("anyOf", [variants])
+                    if row["properties"]["tool"].get("const") == "answer"
+                )
+                citation_field = "basis" if "basis" in segment else "citation_handles"
+                assert segment["factual"]["type"] == "boolean"
+                assert segment[citation_field]["items"]["type"] == "string"
+
+                async def submit_answer(value):
+                    return await session.call_tool(
+                        "submit_goal_reasoning",
+                        {"result": authored_answer(value, active_schema)},
+                    )
                 repeated = await session.call_tool("read_goal_reasoning", {})
                 assert repeated.structured_content["context_delta"] == {}
                 assert repeated.structured_content["record_catalog_delta"] == {}
@@ -263,6 +276,9 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                     ):
                         restored = await session.call_tool("read_goal_reasoning", {"view": "restore"})
                         again = await session.call_tool("read_goal_reasoning", {"view": "restore"})
+                        active_schema = restored.structured_content[
+                            "response_schema"
+                        ]
                         context = restored.structured_content["context_delta"]
                         assert context["goal_next_context"]["replace"]["gap_assessment_id"] == (
                             native.turn.current_turn().goal_next_context.gap_assessment_id
@@ -373,9 +389,7 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                         ]
                     if not unread_checked:
                         before = native.turn.current_turn()
-                        rejected = await session.call_tool(
-                            "submit_goal_reasoning", {"result": output}
-                        )
+                        rejected = await submit_answer(output)
                         assert rejected.structured_content["status"] == "rejected"
                         assert "read_goal_source" in rejected.structured_content["reason"]
                         assert native.turn.current_turn() == before
@@ -455,9 +469,7 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                     else "focus_objects"
                                 ] = [source]
                             before = native.turn.current_turn()
-                            rejected = await session.call_tool(
-                                "submit_goal_reasoning", {"result": mistaken_output}
-                            )
+                            rejected = await submit_answer(mistaken_output)
                             assert rejected.structured_content["status"] == "rejected"
                             if gap is not None and correct_native_mistake in {
                                 "gap_reference", "reworded_reference", "citation_reference"
@@ -466,7 +478,7 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                 issue = rejected.structured_content["reference_issue"]
                                 assert issue["kind"] == "Evidence"
                                 assert issue["field"] == (
-                                    "segments.citation_handles"
+                                    "segments." + citation_field
                                     if correct_native_mistake == "citation_reference"
                                     else "goal_gap.conditions[0].basis_evidence"
                                 )
@@ -516,9 +528,7 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                             missing = copy.deepcopy(output)
                             missing["calls"][0]["goal_gap"] = None
                             before = native.turn.current_turn()
-                            rejected = await session.call_tool(
-                                "submit_goal_reasoning", {"result": missing}
-                            )
+                            rejected = await submit_answer(missing)
                             assert rejected.structured_content["status"] == "rejected"
                             assert "brief" in rejected.structured_content["reason"]
                             assert native.turn.current_turn() == before
@@ -537,12 +547,13 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                                     "basis_evidence": gap["conditions"][0]["basis_evidence"],
                                 }
                             ]
-                            rejected = await session.call_tool(
-                                "submit_goal_reasoning", {"result": mistaken_output}
-                            )
+                            rejected = await submit_answer(mistaken_output)
                             assert rejected.structured_content["status"] == "rejected"
-                            assert "issued Person" in rejected.structured_content["reason"]
-                    result = await session.call_tool("submit_goal_reasoning", {"result": output})
+                            assert (
+                                "goal_gap_interventions_host_owned_without_people"
+                                in rejected.structured_content["reason"]
+                            )
+                    result = await submit_answer(output)
                     assert not result.is_error, (
                         result,
                         [
@@ -551,7 +562,9 @@ def test_same_provider_session_exposes_native_goal_tools_and_publishes_both(
                             if r.get("result", {}).get("status") == "rejected"
                         ],
                     )
-                    assert result.structured_content["status"] != "rejected", result
+                    assert result.structured_content["status"] != "rejected", (
+                        result.structured_content.get("reason", result)
+                    )
                 assert result.structured_content["status"] == "completed"
                 assert exact_read_verified
                 assert unread_checked and revoked_checked
@@ -684,14 +697,14 @@ def test_unified_cycle_keeps_goal_updates_when_research_not_due_and_shares_due_p
         # Learning-only context is a full input even when it is not cited by the Goal.
         from unittest.mock import patch
 
-        from fyralis.semantic_loop import SemanticRunConflict
+        from fyralis.answering import QuestionNotAnswered
 
         with (
             patch(
                 "fyralis.semantic_loop.scientific_learning._current_evidence_visible",
                 return_value=False,
             ),
-            pytest.raises(SemanticRunConflict, match="no longer authorized"),
+            pytest.raises(QuestionNotAnswered, match="no longer authorized"),
         ):
             app.answering.reauthorize(reader, saved.released)
         app.answering.reauthorize(reader, saved.released)
@@ -902,8 +915,14 @@ def test_completed_research_preserves_goal_failure_then_explicit_reassessment_co
                     "SELECT status,failure_code FROM semantic_runs.goal_next_runs"
                 ).fetchone() == ("failed", "CodexCliTimeout")
     else:
-        result = loop.run_pass_with_tools(frontier, seed, goal_reasoning=session)
+        # A real transport failure remains a failed physical contact, even when
+        # native effects completed. Recover those effects without another dispatch.
+        with pytest.raises(CodexCliTimeout) as failure:
+            loop.run_pass_with_tools(frontier, seed, goal_reasoning=session)
+        assert failure.value is original_error
+        result = loop.run_pass_with_tools(frontier, seed)
         assert result.status == "completed"
+        assert result.replayed
         assert session.completed
         session.close()
 

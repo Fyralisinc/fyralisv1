@@ -1,5 +1,6 @@
 """Complete feedback access is ID-only, batched and fresh at the native boundary."""
 
+from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -9,7 +10,13 @@ from fyralis.answering import QuestionAnsweringService, QuestionNotAnswered, Que
 from fyralis.answering.types import GoalFeedbackInput
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, PrincipalId
 from fyralis.retrieval import CanonicalExposure
-from fyralis.semantic_loop import PostgresCapabilityStore, QuestionInputClosure
+from fyralis.semantic_loop import (
+    PostgresCapabilityStore,
+    QuestionInputClosure,
+    SemanticHostDefect,
+    SemanticInputDenied,
+    SemanticRunConflict,
+)
 from tests.providers.test_native_goal_hardening import saved_next
 
 
@@ -103,6 +110,46 @@ def test_failed_input_verification_cannot_authorize_a_later_correction():
         service.reauthorize_feedback(request)
         service.reauthorize_feedback(request)
     assert verifier.call_count == 2
+
+
+@pytest.mark.parametrize("deferred", [False, True])
+def test_learning_denial_translates_after_native_cleanup_and_restores(deferred):
+    service, request, _, _, verifier = case()
+    native = service.capability_reader.authorization_boundary
+
+    @contextmanager
+    def denied_at_exit():
+        with native() as checked:
+            yield checked
+            raise SemanticInputDenied("Saved Learning research is no longer authorized")
+
+    if deferred:
+        service.capability_reader.authorization_boundary = denied_at_exit
+    else:
+        verifier.side_effect = SemanticInputDenied(
+            "Saved Learning research is no longer authorized"
+        )
+    with pytest.raises(QuestionNotAnswered, match="no longer authorized"):
+        service.reauthorize_feedback(request)
+    assert service.capability_reader._authorized.get() is None
+    service.capability_reader.authorization_boundary = native
+    verifier.side_effect = None
+    service.reauthorize_feedback(request)
+    assert service.capability_reader._authorized.get() is None
+
+
+@pytest.mark.parametrize("error", [
+    SemanticRunConflict("Saved receipt changed"),
+    SemanticHostDefect("invalid native input"),
+    ValueError("changed receipt"),
+])
+def test_question_authorization_preserves_actual_faults(error):
+    service, request, _, _, verifier = case()
+    verifier.side_effect = error
+    with pytest.raises(type(error)) as caught:
+        service.reauthorize_feedback(request)
+    assert caught.value is error
+    assert service.capability_reader._authorized.get() is None
 
 
 @pytest.mark.parametrize("kind", ["evidence", "object"])

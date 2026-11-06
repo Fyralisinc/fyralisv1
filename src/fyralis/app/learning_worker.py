@@ -17,6 +17,7 @@ from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, Ru
 from fyralis.retrieval import PostgresRetrieval, RetrievalNotFound, RetrievalSnapshot
 from fyralis.semantic_loop import (
     IdentityReviewTask,
+    LearningBudgetPaused,
     PostgresScientificLearningLoop,
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
@@ -26,6 +27,12 @@ from fyralis.workflows import workflow_digest
 
 BATCHES_PER_LEARNING = 5
 LEARNING_SCOPE = "background-learning-v1"
+# Failure history is loaded only for explicit inspection, never for worker control.
+_JOB_FIELDS = (
+    "tenant_id,access_scope_digest,principal_digest,job_id,batch_ids,through_batch_count,"
+    "observed_through_sequence,snapshot,status,result,created_at,completed_at,"
+    "fallback_owner_object_id,execution_profile"
+)
 
 
 class BackgroundLearningWorker:
@@ -111,12 +118,27 @@ class BackgroundLearningWorker:
                     review = {"status": "failed", "error": type(error).__name__}
             job = self._claim(principal, scope, digest, fallback_owner_object_id,
                               hold_on_failure=hold_on_failure)
+            if job is not None and not self._profile_matches(job):
+                return {
+                    "status": "settings_mismatch", "job_id": job["job_id"],
+                    "message": "Restart with this job's original execution settings to recover it",
+                }
+            if job is not None and job["status"] == "budget_paused":
+                native = self._last_pass_state(job)
+                if (native and native[0] == "budget_paused"
+                        and (native[1] or {}).get("reason") in {"time_budget", "question_yield"}):
+                    inspection = self._inspect_job(principal, job)
+                    if inspection["resumable"]:
+                        resumed = self._resume_locked(
+                            principal, job, inspection, max_passes=max_passes,
+                            goal_reasoning=goal_reasoning, record_failure=False,
+                        )
+                        if review is not None:
+                            resumed["goal_review"] = review
+                        return resumed
             if job is not None and job["status"] not in {"running", "completed"}:
                 return {"status": job["status"], "job_id": job["job_id"],
                         "message": "Explicit native recovery is required before automatic Learning"}
-            if job is not None and not self._profile_matches(job):
-                return {"status": "settings_mismatch", "job_id": job["job_id"],
-                        "message": "Restart with this job's original execution settings to recover it"}
             result: dict[str, Any] = (
                 {"status": "not_due"}
                 if job is None
@@ -145,10 +167,13 @@ class BackgroundLearningWorker:
                 if acquired:
                     lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (lock_key,))
 
-    def _scoped_job(self, principal: PrincipalContext, job_id: str) -> dict[str, Any]:
+    def _scoped_job(
+        self, principal: PrincipalContext, job_id: str, *, include_history: bool = True,
+    ) -> dict[str, Any]:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                "SELECT * FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s "
+                f"SELECT {_JOB_FIELDS}{',recovery_history' if include_history else ''} "
+                "FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s "
                 "AND job_id=%s AND access_scope_digest=%s AND principal_digest=%s",
                 (
                     str(principal.tenant_id),
@@ -164,6 +189,10 @@ class BackgroundLearningWorker:
 
     def inspect_job(self, principal: PrincipalContext, job_id: str) -> dict[str, Any]:
         job = self._scoped_job(principal, job_id)
+        return {**self._inspect_job(principal, job), "previous_failures": job["recovery_history"]}
+
+    def _inspect_job(self, principal: PrincipalContext, job: dict[str, Any]) -> dict[str, Any]:
+        job_id = job["job_id"]
         run_ids = tuple(
             dict.fromkeys(
                 RunId(item["learning_run_id"]) for item in (job["result"] or {}).get("passes", [])
@@ -182,7 +211,6 @@ class BackgroundLearningWorker:
             "resumable": not blockers,
             "blockers": blockers,
             "result": job["result"],
-            "previous_failures": job["recovery_history"],
         }
 
     def resume_failed(
@@ -193,58 +221,93 @@ class BackgroundLearningWorker:
         with self._worker_lock(principal) as acquired:
             if not acquired:
                 return {"status": "busy"}
-            inspection = self.inspect_job(principal, job_id)
-            if not inspection["resumable"]:
-                raise ValueError("Learning recovery refused: " + "; ".join(inspection["blockers"]))
-            passes = (inspection["result"] or {}).get("passes", [])
-            # Pending registration can belong to an earlier, fully researched
-            # interval. Explicit recovery revisits that saved prefix, then cold-
-            # replays retained later passes instead of rediscovering their work.
-            resume_index = len(passes) - 1
-            if inspection["status"] == "publication_pending":
-                resume_index = next(
-                    (index for index, item in enumerate(passes)
-                     if item.get("learning_pass", {}).get("pending_publication_seed_ids")),
-                    resume_index,
-                )
-            progress = (
-                {
-                    "status": "running",
-                    # Retain a nonempty acknowledged receipt list in the durable
-                    # running row. The existing bounded-yield contract requires it.
-                    "passes": passes,
-                    "recovery_prefix_length": resume_index,
-                    "next_learning_run_id": passes[resume_index]["learning_run_id"],
-                    "recovery_pass_ids": list(dict.fromkeys([
-                        *(item["learning_run_id"] for item in passes[resume_index + 1:]),
-                        *(inspection["result"] or {}).get("recovery_pass_ids", []),
-                    ])),
-                }
-                if passes
-                else None
+            return self._resume_failed_locked(principal, job_id, max_passes=max_passes)
+
+    def _last_pass_state(self, job: dict[str, Any]) -> Any:
+        passes = (job.get("result") or {}).get("passes", [])
+        if not passes:
+            return None
+        with self._connect() as connection:
+            return connection.execute(
+                "SELECT status,budget_checkpoint FROM semantic_runs.learning_passes "
+                "WHERE tenant_id=%s AND learning_run_id=%s",
+                (job["tenant_id"], passes[-1]["learning_run_id"]),
+            ).fetchone()
+
+    def _resume_failed_locked(
+        self, principal: PrincipalContext, job_id: str, *, max_passes: int | None,
+        goal_reasoning: Any = None,
+    ) -> dict[str, Any]:
+        job = self._scoped_job(principal, job_id, include_history=False)
+        return self._resume_locked(
+            principal, job, self._inspect_job(principal, job), max_passes=max_passes,
+            goal_reasoning=goal_reasoning, record_failure=True,
+        )
+
+    def _resume_locked(
+        self, principal: PrincipalContext, job: dict[str, Any], inspection: dict[str, Any], *,
+        max_passes: int | None, goal_reasoning: Any, record_failure: bool,
+    ) -> dict[str, Any]:
+        if not inspection["resumable"]:
+            raise ValueError("Learning recovery refused: " + "; ".join(inspection["blockers"]))
+        job_id = job["job_id"]
+        native = self._last_pass_state(job)
+        if native is None or native[0] not in {"completed", "publication_pending"}:
+            # Admission is checked BEFORE changing the saved job/history. This never
+            # refills a held allowance; the provider owns the unchanged budget.
+            self._loop.preflight_pass()
+        passes = (inspection["result"] or {}).get("passes", [])
+        # Pending registration can belong to an earlier, fully researched
+        # interval. Explicit recovery revisits that saved prefix, then cold-
+        # replays retained later passes instead of rediscovering their work.
+        resume_index = len(passes) - 1
+        if inspection["status"] == "publication_pending":
+            resume_index = next(
+                (index for index, item in enumerate(passes)
+                 if item.get("learning_pass", {}).get("pending_publication_seed_ids")),
+                resume_index,
             )
-            with self._connect() as connection:
-                changed = connection.execute(
-                    "UPDATE semantic_runs.background_learning_jobs SET "
-                    "recovery_history=recovery_history || jsonb_build_array(result), "
-                    "status='running',result=%s,completed_at=NULL "
-                    "WHERE tenant_id=%s AND job_id=%s "
-                    "AND status IN ('failed','budget_paused','publication_pending')",
-                    (
-                        Jsonb(progress) if progress is not None else None,
-                        str(principal.tenant_id),
-                        job_id,
-                    ),
-                ).rowcount
-                if changed != 1:
-                    raise RuntimeError("Learning job changed before recovery")
-            return self._execute(
-                principal,
-                self._scoped_job(principal, job_id),
-                resume_budget_paused=inspection["status"] == "budget_paused",
-                resume_publication_review=inspection["status"] == "publication_pending",
-                max_passes=max_passes,
+        progress = (
+            {
+                "status": "running",
+                # Retain a nonempty acknowledged receipt list in the durable
+                # running row. The existing bounded-yield contract requires it.
+                "passes": passes,
+                "recovery_prefix_length": resume_index,
+                "next_learning_run_id": passes[resume_index]["learning_run_id"],
+                "recovery_pass_ids": list(dict.fromkeys([
+                    *(item["learning_run_id"] for item in passes[resume_index + 1:]),
+                    *(inspection["result"] or {}).get("recovery_pass_ids", []),
+                ])),
+            }
+            if passes
+            else None
+        )
+        with self._connect() as connection:
+            history_update = (
+                "recovery_history=recovery_history || jsonb_build_array(result), "
+                if record_failure else ""
             )
+            changed = connection.execute(
+                "UPDATE semantic_runs.background_learning_jobs SET " + history_update +
+                "status='running',result=%s,completed_at=NULL "
+                "WHERE tenant_id=%s AND job_id=%s "
+                "AND status IN ('failed','budget_paused','publication_pending')",
+                (
+                    Jsonb(progress) if progress is not None else None,
+                    str(principal.tenant_id),
+                    job_id,
+                ),
+            ).rowcount
+            if changed != 1:
+                raise RuntimeError("Learning job changed before recovery")
+        return self._execute(
+            principal,
+            self._scoped_job(principal, job_id, include_history=False),
+            resume_budget_paused=inspection["status"] == "budget_paused",
+            resume_publication_review=inspection["status"] == "publication_pending",
+            max_passes=max_passes, goal_reasoning=goal_reasoning,
+        )
 
     def _claim(
         self,
@@ -257,14 +320,14 @@ class BackgroundLearningWorker:
     ) -> dict[str, Any] | None:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                """SELECT * FROM semantic_runs.background_learning_jobs
+                f"""SELECT {_JOB_FIELDS} FROM semantic_runs.background_learning_jobs
                    WHERE tenant_id=%s AND access_scope_digest=%s AND principal_digest=%s
                    ORDER BY through_batch_count DESC LIMIT 1""",
                 (str(principal.tenant_id), scope, digest),
             )
             previous = cursor.fetchone()
-            if (hold_on_failure and previous is not None
-                    and previous["status"] in {"failed", "budget_paused"}):
+            if (previous is not None and (previous["status"] == "budget_paused"
+                    or (hold_on_failure and previous["status"] == "failed"))):
                 return dict(previous)
             if previous is not None and previous["status"] == "running":
                 return dict(previous)
@@ -367,7 +430,7 @@ class BackgroundLearningWorker:
                    (tenant_id,access_scope_digest,principal_digest,job_id,batch_ids,
                     through_batch_count,observed_through_sequence,snapshot,status,created_at,
                     fallback_owner_object_id,execution_profile)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'running',%s,%s,%s) RETURNING *""",
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'running',%s,%s,%s) RETURNING """ + _JOB_FIELDS,
                 (
                     str(principal.tenant_id),
                     scope,
@@ -436,7 +499,21 @@ class BackgroundLearningWorker:
                 )
                 pass_result: dict[str, Any] = {"learning_run_id": pass_id}
                 result["passes"].append(pass_result)
+                frontier_bounds: dict[str, Any] = {}
+                if self.min_transitions is not None:
+                    frontier_bounds["min_meaningful_transitions"] = self.min_transitions
+                if self.max_transitions is not None:
+                    frontier_bounds["max_meaningful_transitions"] = self.max_transitions
                 try:
+                    with self._connect() as connection:
+                        completed = connection.execute(
+                            "SELECT status FROM semantic_runs.learning_passes "
+                            "WHERE tenant_id=%s AND learning_run_id=%s",
+                            (str(principal.tenant_id), pass_id),
+                        ).fetchone()
+                    if (completed is None
+                            or completed[0] not in {"completed", "publication_pending"}):
+                        self._loop.preflight_pass()
                     self._run_learning_pass(
                         ScientificLearningFrontierRequest(
                             tenant_id=principal.tenant_id,
@@ -444,10 +521,7 @@ class BackgroundLearningWorker:
                             learning_scope=LEARNING_SCOPE,
                             principal=principal,
                             observed_through_sequence=job["observed_through_sequence"],
-                            **({"min_meaningful_transitions": self.min_transitions}
-                               if self.min_transitions is not None else {}),
-                            **({"max_meaningful_transitions": self.max_transitions}
-                               if self.max_transitions is not None else {}),
+                            **frontier_bounds,
                         ),
                         ScientificLearningSeedRequest(
                             tenant_id=principal.tenant_id,
@@ -483,6 +557,10 @@ class BackgroundLearningWorker:
                 pause_status = pass_result.get("learning_pass", {}).get("status")
                 if pause_status == "budget_paused":
                     result["status"] = pause_status
+                    native = self._last_pass_state({**job, "result": result})
+                    result["checkpoint_reason"] = (
+                        (native[1] or {}).get("reason") if native else None
+                    )
                     break
                 # Use this pass's receipt, not the global checkpoint: discovery may advance
                 # that checkpoint before its selected questions have finished.
@@ -573,7 +651,6 @@ class BackgroundLearningWorker:
             result["learning_pass"] = outcome.model_dump(mode="json")
         except BaseException as error:
             failure = error
-            raise
         finally:
             # Durable receipts also expose accepted siblings when another question fails.
             # Never fall back to standalone calls or restart unacknowledged reasoning.
@@ -611,6 +688,29 @@ class BackgroundLearningWorker:
                 failure.add_note(
                     "Learning worker receipt read also failed: " + type(recovery_error).__name__
                 )
+        if failure is not None:
+            recoverable = isinstance(failure, LearningBudgetPaused) or (
+                getattr(failure, "failure_category", None) == "transport_timeout"
+            )
+            goal = goal_reasoning
+            if (recoverable and result.get("learning_pass", {}).get("status", "completed")
+                    == "completed" and "learning_pass" in result
+                    and (goal is None or goal.completed)):
+                # Preserve physical failure/accounting; the native pass already owns
+                # its committed results. Its normal completed replay reauthorizes the
+                # entire saved input before acknowledging progress, without inference.
+                result["contact_failure"] = {
+                    "error_type": type(failure).__name__, "error": str(failure),
+                    "failure_category": getattr(failure, "failure_category", None),
+                }
+                replay = self._loop.run_pass_with_tools(
+                    frontier_request, seed_request,
+                    **({"goal_reasoning": goal_reasoning} if goal_reasoning is not None else {}),
+                )
+                if replay.status == "completed":
+                    result["learning_pass"] = replay.model_dump(mode="json")
+                    return
+            raise failure
 
     def _pending_work_count(self, principal: PrincipalContext, frozen_through: int) -> int:
         with self._connect() as connection:

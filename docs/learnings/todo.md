@@ -1,5 +1,92 @@
 # Explicitly deferred work
 
+## 2026-11-05 — Existing integrated pilot status after authorized committed source proof
+
+Completed: two source repairs, provider-free retained committed publication/save/handoff, full
+record/support/source parity, correction/authorization/cold controls and sole proof-copy retirement.
+Still open: reliable complete-operation latency (40.557s candidate versus39.778s control), candidate
+promotion, safe native recovery of033capacity hold, old10393, fresh111through10504 and live Goal/Ask.
+ACK2880/unknown1, all99ledger files and1255+pause remain exact. No retry or extra copy authorized by
+this proof. [Proof and failed gate](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## 2026-11-05 — Cleanup repair promoted; finish native continuation and integrated proof
+
+Runtime27/032 resumes only after verified031post-terminal cleanup failure. All31ledgers and
+originalfailure/prefix/profile/snapshot remain exact. Complete live Q3/Q4 and actual usage/native
+ACK, then old10393, fresh111/10504 and Goal/Ask/source/cold gates. Underlying OS-denial policy and
+generic startup-label classification remain unqualified. No later Alpen, reviewer or latency work.
+
+## Current position — 2026-11-05 — Repaired26 promoted; original Learning explicitly resumed
+
+Latest human authorizes promotion/resumption, live settlement and complete retained flow. Full
+frozen26 changes one provider method from25; five fresh frozen cases,147 exact-source native
+cases and100preservation mappings qualify mechanics. Source-bound verify_gate26 precedes dispatch.
+Fresh native preflight authorizes completed after2304Q1/publication and ONLY queuedQ2/Q3/Q4, original
+profile/snapshot/principal/prefix, all30ledgers and no blockers. NEW03164call/50Mtoken/200MB uses the
+existing native worker/controller;030unknown stays held. Historical stop archived byte-exact;
+new operator-stop means stop. LIVE UPDATE: first031call accepted Q2 at186.7s, checkpointed Q3/Q4 before receipt, emitted
+reported terminal usage and automatically continued contact2 with0unknown. Original Q1, profile/
+snapshot and30old ledgers exact. Full backlog/new111/GoalAsk proof remains unfinished.
+Prepared fresh26/app26 remain gated on old10393 and fresh111versions10504. No later Alpen batches,
+reviewer, company copy, frontend, Work or latency work. Private full-flow/current PID wins.
+
+## 2026-11-05 — Terminal handoff repaired; promotion/live proof explicitly paused
+
+Current-source native mechanics and read-only retained-data proof cover the deadline/accounting
+handoff. Human pause stays active at2304; all30ledgers and frozen25 remain exact. Do not promote,
+create a grant, recover or resume until explicit resumption. Then qualify a fresh frozen runtime
+and demonstrate live final/usage settlement before continuing old10393, new111versions10504 and
+Goal/Ask proof. Earlier resumed entries below are historical. No reviewer or later Alpen batches.
+[Proof and remaining gaps](../reports/learning-deadline-accounting-handoff-20261105.md).
+
+## 2026-11-05 — Repaired25 promotion/live continuation explicitly resumed
+
+Human authorizes current-source promotion and existing Learning resumption through complete
+retained Assimilation→Learning→Goal/Ask proof. Runtime25 is qualified/promoted; NEW028 continues
+exact pending research with all previous accounting held. Complete native10393, then actual
+fresh ten-unit/111version consumption through10504, relevant live GoalNext/product Ask/source
+review and independent cold replay. No additional Alpen batches, reviewer, company copy or
+latency work. See current.md/private full-flow continuation for actual PID/ledger/gates.
+
+## 2026-11-05 — Deadline/recovery repair awaits explicit live resumption
+
+Source/native mechanics and retained read-only replay are qualified; runtime24 is not promoted.
+The human explicitly keeps processing paused. Defer current-source live Learning/drain measurement
+and retained committed ACK until resumption. Existing backlog/fresh cohort/GoalAsk gates below
+remain open; no new grant, automation or Alpen1255+ processing is authorized by these proofs.
+See [repair and remaining gaps](../reports/learning-deadline-recovery-20261105.md).
+
+## 2026-11-05 — Full retained integrated proof paused by human
+
+Latest "pause the run for now" supersedes earlier resume entries. Operator-stop present;
+continuation heartbeat deleted.027's already in-flight bounded contact may settle only; no
+new dispatch/recovery/grant/controller without explicit resumption. LastACK2112. Preserve all
+accounting/effects and1255+pause. Old backlog10393, fresh111versions10504 and live Goal/Ask/source/
+cold gates remain unfinished. See current.md and private human-pause-20261105-02 receipt.
+
+## 2026-11-05 — Existing backlog and retained integrated proof explicitly resumed
+
+Latest instruction supersedes the historical no-resume entry below. Promoted24 recovered ACK1856;019preserves one completed question at an ordinary phase
+checkpoint, and fresh020resumes only queuedQ2with all19prior ledgers and1255+pause intact. Old10393,
+fresh111versions through10504 and live Goal/Ask/source/cold proof remain open; current.md
+and the private full-flow-continuation.md name the exact active gates.
+
+## 2026-11-04 — Latest human instruction forbids resumption
+
+Operator-stop is present and continuation automation deleted. No new dispatch/recovery/grant
+or driver until explicit human resumption.018was already active; its bounded contact may settle,
+with accounting/effects preserved. LastACK1792; full integrated proof remains unfinished.
+1255+stays paused. Earlier active-run entries below do not authorize continuation.
+
+## 2026-11-04 — Human resumes local Learning and sets cloud aside
+
+The latest instruction supersedes the stop-for-cloud pause below. Existing backlog resumes on
+unchanged23with fresh017and the original quiet heartbeat. Completed after1664Q1/publication
+remain; only queuedQ2/Q3resume after fresh native no-blocker authorization. All16held ledgers
+and historical stops are preserved. Cloud waiter/monitor stopped, remote creation never confirmed;
+do not launch or poll cloud. Finish original10393then previously authorized fresh111version→
+Learning→Goal/Ask/source/cold proof.1255+paused; no reviewer, new copy or latency work.
+
 ## 2026-11-04 — Human stops backlog for independent cloud qualification
 
 Retained Learning and live Alpen integrated proof are stopped again by explicit instruction;

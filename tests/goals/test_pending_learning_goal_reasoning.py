@@ -5,12 +5,13 @@ from unittest.mock import patch
 
 import pytest
 
-from fyralis.answering import PostgresGoalGapStore
+from fyralis.answering import PostgresGoalGapStore, QuestionNotAnswered
 from fyralis.app.goal_feedback import release_inputs
+from fyralis.app.goal_next import GoalNextDenied
 from fyralis.app.goal_reasoning import GoalReasoningCoordinator
 from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.foundation import RunId
-from fyralis.semantic_loop import SemanticExecutionConfig, SemanticRunConflict
+from fyralis.semantic_loop import SemanticExecutionConfig
 from fyralis.semantic_loop.capabilities import (
     CapabilityChange,
     CapabilityDefinition,
@@ -226,7 +227,7 @@ def test_two_pending_results_publish_gap_and_next_in_one_shared_conversation(
             "fyralis.semantic_loop.scientific_learning._current_evidence_visible",
             return_value=False,
         ),
-        pytest.raises(SemanticRunConflict, match="no longer authorized"),
+        pytest.raises(QuestionNotAnswered, match="no longer authorized"),
     ):
         app.answering.reauthorize(reader, saved.released)
     app.answering.reauthorize(reader, saved.released)
@@ -235,7 +236,7 @@ def test_two_pending_results_publish_gap_and_next_in_one_shared_conversation(
             "fyralis.semantic_loop.scientific_learning._current_evidence_visible",
             return_value=False,
         ),
-        pytest.raises(SemanticRunConflict, match="no longer authorized"),
+        pytest.raises(GoalNextDenied, match="no longer accessible"),
     ):
         app.goal_next.read(reader, goal.goal_id, next_id)
     with (
@@ -243,7 +244,7 @@ def test_two_pending_results_publish_gap_and_next_in_one_shared_conversation(
             "fyralis.semantic_loop.scientific_learning._current_evidence_visible",
             return_value=False,
         ),
-        pytest.raises(SemanticRunConflict, match="no longer authorized"),
+        pytest.raises(QuestionNotAnswered, match="no longer authorized"),
     ):
         app.answering.reauthorize(reader, next_released)
     assert app.goal_next.read(reader, goal.goal_id, next_id).status == "completed"

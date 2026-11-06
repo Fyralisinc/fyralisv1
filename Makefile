@@ -30,6 +30,24 @@ active-paths-check:
 consolidation-check: active-paths-check
 	python3 scripts/check_consolidation_preservation.py
 
+# Provider-free deadline/ordinary continuation and genuine fault/budget holds.
+.PHONY: test-learning-deadline-recovery
+test-learning-deadline-recovery: consolidation-check
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	  tests/app/test_learning_continuation_work.py \
+	  tests/providers/test_learning_accounting_handoff.py \
+	  tests/providers/test_learning_question_contacts.py \
+	  tests/providers/test_learning_phase_deadlines.py \
+	  tests/providers/test_learning_graceful_budget_stop.py \
+	  tests/providers/test_learning_contact_control.py \
+	  tests/app/test_learning_deadline_continuation.py \
+	  tests/app/test_learning_pending_recovery_contract.py::test_earlier_pending_pass_recovers_once_after_later_research_and_cold_replays \
+	  tests/app/test_learning_worker_backlog.py \
+	  tests/app/test_pilot_automation.py \
+	  tests/semantic_loop/test_native_learning_pass.py::test_actual_mcp_question_contacts_preserve_whole_pass \
+	  tests/providers/test_learning_native_host_fault_contract.py \
+	  tests/providers/test_conversation_usage.py
+
 # Functional measurement controls are separate from retained-data performance acceptance.
 .PHONY: test-learning-host-measurement qualify-learning-host
 LEARNING_HOST_EVIDENCE ?= artifacts/complete-learning-host-gate-20261103/qualification.json
@@ -179,6 +197,7 @@ test-learning-model-contract: consolidation-check
 .PHONY: test-active-company-flow
 test-active-company-flow: consolidation-check
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	  tests/product/test_ask_qualification_stream.py \
 	  tests/system/test_connected_company_flow.py \
 	  tests/providers/test_local_observation_choices.py \
 	  tests/providers/test_learning_semantic_support.py \
@@ -218,6 +237,11 @@ test-learning-audit: consolidation-check architecture contracts
 	  src/fyralis/providers/question_quotes.py \
 	  src/fyralis/providers/goal_next_wire.py
 	PYTHONPATH=src:. uv run pytest --tb=short \
+	  tests/providers/test_terminal_process_completion.py \
+	  tests/answering/test_feedback_visibility_work.py \
+	  tests/semantic_loop/test_learning_authorization_work.py \
+	  tests/semantic_loop/test_learning_authorization_batching.py \
+	  tests/product/test_saved_goal_assessment_ask.py \
 	  tests/capabilities/test_learning_semantic_contract.py \
 	  tests/providers/test_learning_semantic_publication.py \
 	  tests/providers/test_learning_semantic_transport.py \
@@ -1175,6 +1199,9 @@ test-assimilation-learning-handoff: consolidation-check
 # Current entry-point lifecycle plus complete native Learning wire/recovery proof; no inference.
 test-learning-delivery-active: consolidation-check
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	  tests/providers/test_process_cleanup_permissions.py \
+	  tests/providers/test_terminal_process_completion.py \
+	  tests/providers/test_learning_contact_control.py \
 	  tests/providers/test_interaction_path_coverage.py \
 	  tests/providers/test_learning_delivery_budget.py \
 	  tests/providers/test_learning_delivery_invariants.py \

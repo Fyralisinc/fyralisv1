@@ -101,7 +101,7 @@ def test_pass_recovers_acknowledged_second_question(pass_runtime):
 @pytest.mark.parametrize(
     "reject_second", [False, "reference", "reference_corrected", "format", "capacity", "deadline"]
 )
-def test_actual_mcp_whole_pass_uses_one_session(
+def test_actual_mcp_question_contacts_preserve_whole_pass(
     pass_runtime, connection_factory, reject_second, object_registry, evidence_ledger
 ):
     import asyncio
@@ -133,7 +133,8 @@ def test_actual_mcp_whole_pass_uses_one_session(
         from fyralis.semantic_loop.prompts import INQUIRY_SELECTION_GUIDANCE
 
         full_policy = learning_effect_instructions()
-        assert INQUIRY_SELECTION_GUIDANCE in prompt
+        if sessions == 1:
+            assert INQUIRY_SELECTION_GUIDANCE in prompt
         assert "CONTINUOUS LEARNING PASS" in prompt
         assert "INVESTIGATION FIRST" in prompt
         assert prompt.count(full_policy) == 1
@@ -216,17 +217,32 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     assert "index" in schemas[name]["properties"]
                     assert "result" not in schemas[name]["properties"]
                 assert "entries" in schemas["read_learning_material"]["properties"]
-                selected = await session.call_tool(
-                    "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        ),
-                    }),
-                )
-                assert not selected.is_error, selected
-                assert selected.content[0].text == "Learning result is in structuredContent."
-                seed_ids = selected.structured_content["seed_ids"]
+                if sessions == 1:
+                    selected = await session.call_tool(
+                        "select_learning_questions",
+                        current_authored_arguments("select_learning_questions", {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            ),
+                        }),
+                    )
+                    assert not selected.is_error, selected
+                    assert selected.content[0].text == "Learning result is in structuredContent."
+                    seed_ids = selected.structured_content["seed_ids"]
+                    assert len(seed_ids) == 2
+                else:
+                    from types import SimpleNamespace
+                    seed_ids = json.JSONDecoder().raw_decode(prompt.split(
+                        "Prepare and continue only these unfinished seed IDs: ", 1
+                    )[1])[0]
+                    prepared = await session.call_tool(
+                        "prepare_learning_question", {"seed_id": seed_ids[0], "view": "restore"}
+                    )
+                    assert not prepared.is_error, prepared
+                    assert prepared.content[0].text == "Learning result is in structuredContent."
+                    selected = SimpleNamespace(structured_content={
+                        "prepared_question": prepared.structured_content,
+                    })
                 initial_material = selected.structured_content["prepared_question"]
                 mistaken_lookup = await session.call_tool(
                     "lookup_investigations",
@@ -271,7 +287,9 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     )
                     expected_index = {e["entry_version_id"]: e for e in expected.pop("index")}
                     expected.pop("index_update")
-                    expected["source_searches_update"] = "append"
+                    expected["source_searches_update"] = (
+                        "replace" if delivered["index_update"] == "replace" else "append"
+                    )
                     sources = source_catalog.setdefault(delivered["seed_id"], [])
                     sources.extend(delivered["source_searches"])
                     assert sources == expected.pop("source_searches")
@@ -282,7 +300,16 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     else:
                         assert "goal_context" not in delivered
                     assert goal_orientation == expected.pop("goal_context", None)
-                    assert delivered["index_update"] == "merge"
+                    assert delivered["index_update"] in {"merge", "replace"}
+                    if delivered["index_update"] == "replace":
+                        catalog.clear()
+                    else:
+                        assert delivered["index_update"] == "merge"
+                    # Resumed questions can include complete selected records inline;
+                    # their index metadata is deliberately not resent in the delta.
+                    for entry in delivered.get("selected_entries", []):
+                        identifier = entry["entry_version_id"]
+                        catalog[identifier] = expected_index[identifier]
                     assert delivered["eligible_entry_version_ids"] == list(expected_index)
                     assert delivered["index"] == [
                         e for key, e in expected_index.items() if catalog.get(key) != e
@@ -293,20 +320,10 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     } == expected_index
                     assert {key: delivered[key] for key in expected} == expected
 
-                assert len(seed_ids) == 2
-                for index, seed_id in enumerate(seed_ids):
-                    if index == 0:
-                        prepared_context = selected.structured_content["prepared_question"]
-                        assert prepared_context["seed_id"] == seed_id
-                    else:
-                        prepared = await session.call_tool(
-                            "prepare_learning_question", {"seed_id": seed_id}
-                        )
-                        assert not prepared.is_error, prepared
-                        assert prepared.content[0].text == (
-                            "Learning result is in structuredContent."
-                        )
-                        prepared_context = prepared.structured_content
+                assert len(seed_ids) == (2 if sessions == 1 else 1)
+                for index, seed_id in enumerate(seed_ids[:1], start=sessions - 1):
+                    prepared_context = selected.structured_content["prepared_question"]
+                    assert prepared_context["seed_id"] == seed_id
                     assert "submission_schema" in prepared_context
                     assert full_policy not in prepared_context["publication_instructions"]
                     assert (
@@ -558,7 +575,7 @@ def test_actual_mcp_whole_pass_uses_one_session(
         CodexCliConfig(), tool_runner=runner, mcp_tool_result_sink=tool_results.append
     )
 
-    def drive(req, select, prepare):
+    def drive(req, select, prepare, *, resume_seed_ids=None):
         nonlocal discovery
         discovery = req
 
@@ -567,11 +584,22 @@ def test_actual_mcp_whole_pass_uses_one_session(
             prepared_questions[canonical_seed_id] = question
             return question
 
-        return provider.run_learning_pass_with_tools(req, select, prepare_selected)
+        return provider.run_learning_pass_with_tools(
+            req, select, prepare_selected, resume_seed_ids=resume_seed_ids
+        )
 
     with patch.object(model, "run_learning_pass_with_tools", side_effect=drive):
         result = loop.run_pass_with_tools(frontier, request)
         assert result.provider_sessions == sessions == 1
+        assert result.status == "budget_paused" and len(result.outcomes) == 1
+        first_outcome = result.outcomes[0]
+        result = loop.run_pass_with_tools(frontier, request, resume_budget_paused=True)
+        assert result.provider_sessions == sessions == 2
+        assert result.outcomes[0].model_dump(exclude={"replayed"}) == first_outcome.model_dump(
+            exclude={"replayed"}
+        )
+        if reject_second != "capacity":
+            assert result.outcomes[0].replayed
         if reject_second == "deadline":
             assert result.status == "budget_paused" and len(result.outcomes) == 1
             accepted = result.outcomes[0]
@@ -586,7 +614,7 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 request.principal, request.learning_scope, (frontier.learning_run_id,)
             )
             assert loop.run_pass_with_tools(frontier, request).status == "budget_paused"
-            assert sessions == 1
+            assert sessions == 2
 
             def resume(req, select, prepare, *, resume_seed_ids):
                 assert resume_seed_ids == result.paused_seed_ids
@@ -601,7 +629,7 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 completed = loop.run_pass_with_tools(frontier, request, resume_budget_paused=True)
             assert completed.status == "completed"
             assert completed.outcomes[0] == accepted.model_copy(update={"replayed": True})
-            assert len(completed.outcomes) == 2 and completed.provider_sessions == 2
+            assert len(completed.outcomes) == 2 and completed.provider_sessions == 3
             return
         assert len(result.outcomes) == 2
         assert result.outcomes[1].disposition == (
@@ -625,8 +653,8 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 (result.outcomes[1].seed_id,),
             ).fetchone()
         assert row == ("completed", "learning_submission_rejected", True)
-    assert sessions == 1
-    assert completed_native_drivers == [True]
+    assert sessions == 2
+    assert completed_native_drivers == [True, True]
     results = [item for item in tool_results if item.get("event") == "learning_tool_result"]
     assert sum(item.get("tool") == "prepare_learning_question" for item in results) == 1
     checkpoints = [

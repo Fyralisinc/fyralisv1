@@ -13,6 +13,7 @@ from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.learning_handles import LearningHandles
 from fyralis.providers.learning_material import material_context
 from tests.goals.test_pending_learning_goal_reasoning import PendingSharedModel
+from tests.support.answer_basis import authored_answer
 from tests.support.learning_authored_replay import current_authored_arguments
 from tests.support.semantic_loop_native_learning_effect import native_effect
 
@@ -97,7 +98,8 @@ class SdkPendingSharedModel(PendingSharedModel):
                         "prepare_learning_question", {"seed_id": seed_id}
                     )
                     assert not prepared.is_error, prepared
-                    question = self.questions[seed_id]
+                    assert len(self.questions) == index + 1
+                    question = tuple(self.questions.values())[index]
                     context = question.current()
                     handles.issue(material_context(context).model_dump(mode="json"))
                     explained = await sdk.call_tool(
@@ -147,6 +149,7 @@ class SdkPendingSharedModel(PendingSharedModel):
                 # A repeated read is a current snapshot, not another failed sealing attempt.
                 again = await sdk.call_tool("read_goal_reasoning", {})
                 assert again.structured_content["status"] == "pending"
+                goal_schema = goal.structured_content["response_schema"]
                 while self.native_goal.turn is not None:
                     turn = self.native_goal.turn.current_turn()
                     response = self.answer_model.deliberate(turn)
@@ -199,11 +202,19 @@ class SdkPendingSharedModel(PendingSharedModel):
                                 "interventions": [],
                             }
                         ]
-                    accepted = await sdk.call_tool("submit_goal_reasoning", {"result": output})
+                    if gap is not None and turn.capability_context:
+                        # Reported review paths do not establish certificate issuance.
+                        for condition in gap["conditions"]:
+                            condition["capability_uses"] = []
+                    accepted = await sdk.call_tool(
+                        "submit_goal_reasoning",
+                        {"result": authored_answer(output, goal_schema)},
+                    )
                     assert not accepted.is_error, accepted
                     assert accepted.structured_content["status"] != "rejected", (
-                        accepted.structured_content
+                        accepted.structured_content.get("reason", accepted.structured_content)
                     )
+                    goal_schema = accepted.structured_content.get("response_schema", goal_schema)
                 assert accepted.structured_content["status"] == "completed"
 
         try:

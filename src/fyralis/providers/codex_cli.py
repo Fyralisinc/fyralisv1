@@ -115,6 +115,7 @@ from fyralis.semantic_loop import (
     InvestigationDisposition,
     InvestigationDurability,
     JointResponsePathError,
+    LearningBudgetPaused,
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
     LearningHistoryReadReceipt,
@@ -4550,7 +4551,7 @@ treat an existing Object as new.
         goal_reasoning: Any = None,
         authorize_discovery: Callable[[], None] | None = None,
     ) -> None:
-        """One provider session for discovery and up to four independently submitted questions."""
+        """Discover queued questions; standalone contacts settle one pending question at a time."""
         session_timeout = (
             self.config.learning_goal_timeout_seconds
             if goal_reasoning is not None else self.config.timeout_seconds
@@ -4559,16 +4560,25 @@ treat an existing Object as new.
         # Never restart this clock when transport or a later phase begins.
         session_started = monotonic()
         research_seconds = min(self.config.timeout_seconds, session_timeout / 3)
-        learning_seconds = 2 * research_seconds
+        # A completed tool call is not a completed CLI turn: the provider must still
+        # emit its final response and usage. Keep that handoff inside the same hard
+        # deadline, rather than killing an otherwise ordinary checkpoint immediately.
+        learning_seconds = (
+            2 * research_seconds if goal_reasoning is not None else session_timeout * 0.9
+        )
         phase_checkpoint: dict[str, object] | None = None
 
         def session_time_budget() -> dict[str, float]:
             elapsed = max(0.0, monotonic() - session_started)
-            return {
+            budget = {
                 "limit_seconds": session_timeout,
                 "elapsed_seconds": round(elapsed, 1),
                 "remaining_seconds": round(max(0.0, session_timeout - elapsed), 1),
             }
+            if goal_reasoning is None:
+                budget["work_remaining_seconds"] = round(max(0.0, learning_seconds - elapsed), 1)
+                budget["terminal_handoff_seconds"] = session_timeout - learning_seconds
+            return budget
 
         selected: tuple[str, ...] | None = resume_seed_ids
         selection: LearningDiscoveryOutput | None = None
@@ -4743,6 +4753,9 @@ treat an existing Object as new.
             restore = view_mode == "restore"
             if selected is None or seed_id not in selected:
                 raise ValueError("Prepare only a selected question")
+            if goal_reasoning is None and prepared and seed_id not in prepared:
+                raise ValueError("Finish the current question before preparing another; "
+                                 "remaining selected questions are saved for the next contact")
             if seed_id not in prepared:
                 question = preview_questions.pop(seed_id, None)
                 if question is None:
@@ -5127,7 +5140,9 @@ treat an existing Object as new.
                 seed in prepared and prepared[seed].outcome() is not None for seed in selected
             )
 
-        def checkpoint_learning_phase(name: str, payload: dict[str, Any]) -> dict[str, Any]:
+        def checkpoint_learning_phase(
+            name: str, payload: dict[str, Any], *, question_yield: bool = False
+        ) -> dict[str, Any]:
             nonlocal phase_checkpoint
             if not prepared and not preview_questions:
                 return {
@@ -5141,20 +5156,22 @@ treat an existing Object as new.
                 }
             if phase_checkpoint is None:
                 phase_checkpoint = checkpoint_budget(
-                    "provider_deadline",
+                    "question_completed" if question_yield else "provider_deadline",
                     {"phase": "learning", "limit_seconds": learning_seconds,
                      "pending_tool": {"tool": name, "arguments": payload}},
                 )
-            return {
+            from fyralis.providers.learning_material import LearningPhaseControl
+            return LearningPhaseControl.model_validate({
                 **phase_checkpoint,
                 "session_time_budget": session_time_budget(),
-                "instruction": "Unfinished Learning is durably budget-paused, not completed. "
+                "instruction": "Unfinished Learning is durably checkpointed, not completed. "
                 "Do not publish or repeat research. "
                 + ("Read Goal reasoning to record its deferral, then finish this contact. "
-                   if goal_reasoning is not None else "Finish this contact now. ")
+                   if goal_reasoning is not None else
+                   "Finish this contact now with an empty object {}. ")
                 + "A later explicitly authorized session can resume "
                 "the saved work; this does not reset any allowance.",
-            }
+            }).model_dump(mode="json")
 
         from fyralis.semantic_loop import (
             learning_discovery_instructions,
@@ -5510,13 +5527,18 @@ treat an existing Object as new.
             )
         else:
             prompt += (
-                f"\nSTANDALONE ACKNOWLEDGEMENT RESERVE: after {learning_seconds:g} seconds "
-                "elapsed, do not start another question, Search, inquiry lookup or capability "
-                "catalog query. The next such native boundary durably checkpoints unfinished "
-                "Learning; finish this contact immediately after that acknowledgement. "
-                "Necessary exact reads, correction and atomic publication already in progress "
-                "may finish within the unchanged total deadline. A pause never completes "
-                "unfinished questions or permits another provider contact.\n"
+                "\nSTANDALONE QUESTION CONTACT: discover the full bounded set of useful "
+                "questions, then work on only the first unfinished question in this contact. "
+                "After its ordinary result is accepted, finish with an empty object. The host "
+                "journals all other selected questions for the next authorized contact. "
+                f"Native work has {learning_seconds:g} seconds of the unchanged "
+                f"{session_timeout:g}-second hard contact deadline. The remaining "
+                f"{session_timeout - learning_seconds:g} seconds are for the terminal response "
+                "and provider usage. A callback already in flight may finish atomically. "
+                "When the host checkpoints or accepts this question, return the empty object "
+                "immediately; no further research or acknowledgement reasoning is needed. "
+                "A checkpoint does not complete unfinished questions "
+                "or grant another call. Do not repeat accepted work.\n"
             )
 
         def learning_tool(name: str, callback: Any) -> Any:
@@ -5531,12 +5553,25 @@ treat an existing Object as new.
                     and payload.get("result", {}).get("seeds") == []
                     and not request.required_challenges and request.capability_need is None
                 )
+                acknowledged_submission = (
+                    name == "submit_learning_result" and payload.get("seed_id") in prepared
+                    and prepared[payload["seed_id"]].outcome() is not None
+                )
                 if (
-                    phase_checkpoint is not None
+                    (phase_checkpoint is not None and not acknowledged_submission)
                     or (goal_reasoning is not None and elapsed >= learning_seconds
                         and not learning_settled() and not empty_selection)
                 ):
                     return checkpoint_learning_phase(name, payload)
+                if (goal_reasoning is None and elapsed >= learning_seconds
+                        and not learning_settled() and not empty_selection):
+                    return checkpoint_learning_phase(name, payload)
+                if (goal_reasoning is None and not learning_settled()
+                        and any(question.outcome() is not None for question in prepared.values())
+                        and not (name == "submit_learning_result"
+                                 and payload.get("seed_id") in prepared
+                                 and prepared[payload["seed_id"]].outcome() is not None)):
+                    return checkpoint_learning_phase(name, payload, question_yield=True)
                 discretionary = (
                     name in {"search_state_history", "lookup_investigations"}
                     or (name == "select_learning_questions"
@@ -5546,9 +5581,6 @@ treat an existing Object as new.
                     or (name == "read_learning_capabilities"
                         and not payload.get("query", {}).get("references"))
                 )
-                if (goal_reasoning is None and elapsed >= learning_seconds
-                        and discretionary and not learning_settled()):
-                    return checkpoint_learning_phase(name, payload)
                 if goal_reasoning is not None and elapsed >= research_seconds and discretionary:
                     return {
                         "status": "research_time_reserved_for_goals",
@@ -5562,6 +5594,24 @@ treat an existing Object as new.
                         "a conclusion or omit consequential uncertainty to meet a deadline.",
                     }
                 result = cast(dict[str, Any], callback(payload))
+                if (goal_reasoning is None and name == "submit_learning_result"
+                        and prepared[payload["seed_id"]].outcome() is not None):
+                    if not learning_settled():
+                        # The accepted native outcome owns this boundary. Save the
+                        # remainder before replying; do not wait for another tool or
+                        # model terminal message to establish continuation custody.
+                        checkpoint_learning_phase(
+                            name, {"seed_id": payload["seed_id"]}, question_yield=True
+                        )
+                        # Preserve the exact durable receipt on authorized duplicate
+                        # acknowledgement; the outer session clock remains fresh.
+                        result["learning_checkpoint"] = phase_checkpoint
+                    result["instruction"] = (
+                        "This standalone Learning contact is finished; its native result is "
+                        "retained, including any pending publication. Return an empty object "
+                        "{} now. Do not repeat acknowledged work or call another tool. "
+                        "The host retains all remaining questions; this grants no new call."
+                    )
                 if (
                     goal_reasoning is not None
                     and monotonic() - session_started >= learning_seconds
@@ -5709,6 +5759,15 @@ treat an existing Object as new.
                         "Learning initial delivery exceeds its configured budget"
                     )
 
+            def check_learning_contact() -> None:
+                server.raise_if_host_defect()
+                if (phase_checkpoint is not None and goal_reasoning is None
+                        and monotonic() - session_started >= session_timeout):
+                    # Ordinary checkpoints get the bounded terminal handoff so usage
+                    # can settle. A nonfinishing provider still stops at the hard limit;
+                    # missing usage remains held by the existing accounting owner.
+                    raise LearningBudgetPaused("Learning checkpoint saved; contact ended")
+
             def run(
                 command: tuple[str, ...], text: str, workspace: Path, timeout: float
             ) -> subprocess.CompletedProcess[str]:
@@ -5721,7 +5780,7 @@ treat an existing Object as new.
                     workspace,
                     min(timeout, remaining),
                     environment,
-                    server.raise_if_host_defect,
+                    check_learning_contact,
                 )
 
             try:
@@ -5735,19 +5794,29 @@ treat an existing Object as new.
                     timeout_seconds=session_timeout,
                 )
                 _validate_native_completion(raw, "Learning pass")
+            except LearningBudgetPaused:
+                if phase_checkpoint is None or goal_reasoning is not None:
+                    raise
+                # Transport has terminated/reaped the process. Server close still waits
+                # for callbacks; unreported provider usage remains unknown, never refunded.
             except CodexCliTimeout:
                 if not prepared and not preview_questions:
                     raise
                 # The transport has killed and reaped the CLI. The server lock waits
                 # for any host callback, then freezes the exact durable research.
                 server.checkpoint_learning_timeout(session_timeout)
+        if (goal_reasoning is None and phase_checkpoint is None and not learning_settled()
+                and any(question.outcome() is not None for question in prepared.values())):
+            # The model turn ended normally, so reported usage can settle normally too.
+            # The same native pass retains every remaining selected obligation.
+            checkpoint_learning_phase("final_status", {"status": "completed"}, question_yield=True)
         if (
             goal_reasoning is None and phase_checkpoint is None
             and (prepared or preview_questions)
             and monotonic() - session_started >= learning_seconds
             and not learning_settled()
         ):
-            # A valid final acknowledgement can stop at the reserve without another tool.
+            # A valid final acknowledgement can checkpoint at the hard deadline.
             # Server shutdown has settled atomic callbacks; checkpoint only the remainder.
             checkpoint_learning_phase("final_status", {"status": "completed"})
         if phase_checkpoint is None and (selected is None or any(

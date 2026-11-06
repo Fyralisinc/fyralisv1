@@ -18,20 +18,22 @@ from tests.semantic_loop.conftest import object_registry as object_registry
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
+@pytest.mark.parametrize("cold", [False, True])
 def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
-    maintained, instant, record_property
+    maintained, instant, record_property, cold
 ):
     app, model, principal, goal = maintained
     source = "jira://offline/OPERATION-17"
+    originals = []
     for index in range(9):
-        commit_evidence(
+        originals.append(commit_evidence(
             app.evidence,
             principal.tenant_id,
             source="operation-source",
             item=str(index),
             locator=source if index == 0 else f"{source}/comment/{index:03}",
             content=f"Read-only readiness observation {index}; execution is unverified.",
-        )
+        ))
     research = PersistedResearch(source)
     _, frontier, seed = _runtime(
         app.connect,
@@ -41,18 +43,21 @@ def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
         principal.tenant_id,
         research,
     )
-    app = compose_runtime(
-        app.connect,
-        model,
-        scientific_learning_model=research,
-        goal_gap_config=app.goal_gaps._config.model_copy(
-            update={"bootstrap_max_characters": 60_000, "max_semantic_repairs": 1}
-        ),
-        goal_gap_authorizer=lambda p, g: True,
-        goal_graph_reader_authorizer=lambda p, g: True,
-        goal_next_authorizer=lambda p, g: True,
-        goal_gap_worker_authorizer=lambda p: True,
-    )
+    def compose():
+        return compose_runtime(
+            app.connect,
+            model,
+            scientific_learning_model=research,
+            goal_gap_config=app.goal_gaps._config.model_copy(
+                update={"bootstrap_max_characters": 60_000, "max_semantic_repairs": 1}
+            ),
+            goal_gap_authorizer=lambda p, g: True,
+            goal_graph_reader_authorizer=lambda p, g: True,
+            goal_next_authorizer=lambda p, g: True,
+            goal_gap_worker_authorizer=lambda p: True,
+        )
+
+    app = compose()
     loop = app.scientific_learning_loop
     assert loop is not None and loop.capabilities is app.answering.capability_reader
     owner = app.objects.get(principal.tenant_id, goal.owner_object_id, principal)
@@ -77,17 +82,82 @@ def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
         assert loop.run_pass_with_tools(current, request).status == "completed"
         reference = loop.completed_input(current, request)
         run_goals(app, model, principal, goal, reference, f"operation-goals-{index}")
-    basis = loop.capabilities._authorize_basis
-    with patch.object(loop.capabilities, "_authorize_basis", wraps=basis) as checks:
+    expected = loop._goal_reader.load(principal, (goal.owner_object_id,))
+    if cold:
+        app = compose()
+        loop = app.scientific_learning_loop
+        assert not loop.capabilities._receipts
+    calls = len(model.requests)
+    with (
+        patch.object(
+            loop.capabilities, "_authorize_basis", wraps=loop.capabilities._authorize_basis
+        ) as preparation,
+        patch.object(
+            loop, "_authorize_learning_contexts", wraps=loop._authorize_learning_contexts
+        ) as authorizations,
+        patch.object(
+            loop, "_check_learning_state_versions", wraps=loop._check_learning_state_versions
+        ) as state_checks,
+    ):
         first = loop._goal_reader.load(principal, (goal.owner_object_id,))
-    identifiers = [call.args[2]["seed_id"] for call in checks.call_args_list]
+    # Immutable plan construction can be reused. Count its actual native
+    # authorization on every fresh read, including the prepared warm path.
+    identifiers = [
+        call.args[0].seed_id for call in authorizations.call_args_list
+        if call.args[0].seed_id is not None
+    ]
     assert len(set(identifiers)) >= 2
+    assert set(identifiers) == {context.seed_id for context in research.contexts}
     assert max(Counter(identifiers).values()) == 1, identifiers
+    assert preparation.call_count == (len(set(identifiers)) if cold else 0)
+    state_ids = [identifier for call in state_checks.call_args_list for identifier in call.args[1]]
+    assert state_ids and len(state_ids) == len(set(state_ids))
+    assert first == expected
     assert loop._goal_reader.load(principal, (goal.owner_object_id,)) == first
     assert first is not None and first.authorization_inputs
     assert loop.capabilities._authorized.get() is None
     assert loop.capabilities._records.get() is None
     record_property("acquisition_unique_original_bases", identifiers)
+    record_property("acquisition_plan_constructions", preparation.call_count)
+
+    # A source seen only by Learning still authorizes the derived Goal input.
+    from fyralis.answering import PostgresGoalGapStore
+
+    assessment = PostgresGoalGapStore(app.connect).get_assessment(
+        principal, first.goals[0].gap_assessment_id
+    )
+    source_id = originals[-1].evidence_id
+    assert source_id not in {
+        citation.evidence_id for segment in assessment.released.answer.segments
+        for citation in segment.citations
+    }
+    with app.connect() as connection:
+        compartments = connection.execute(
+            "SELECT access_compartments FROM evidence.items WHERE evidence_id=%s", (source_id,)
+        ).fetchone()[0]
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['withdrawn'] WHERE evidence_id=%s",
+            (source_id,),
+        )
+    try:
+        with pytest.raises(
+            (PermissionError, SemanticRunConflict), match=r"accessible|visibility"
+        ):
+            loop._goal_reader.authorize_completed(principal, first)
+        hidden = loop._goal_reader.load(principal, (goal.owner_object_id,))
+        assert hidden is not None and not hidden.authorization_inputs
+        assert all(lead.gap is None and lead.next_proposal is None for lead in hidden.goals)
+        assert loop.capabilities._authorized.get() is None
+        assert loop.capabilities._records.get() is None
+    finally:
+        with app.connect() as connection:
+            connection.execute(
+                "UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
+                (compartments, source_id),
+            )
+    loop._goal_reader.authorize_completed(principal, first)
+    assert loop._goal_reader.load(principal, (goal.owner_object_id,)) == first
+    assert len(model.requests) == calls
 
 
 def test_current_state_support_is_shared_across_seed_snapshots_but_not_fresh_operations(

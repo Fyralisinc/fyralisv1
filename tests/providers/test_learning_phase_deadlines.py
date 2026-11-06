@@ -44,7 +44,7 @@ def _page(locator, offset):
 
 
 def _native(clock, question, actor, *, config=None, goal=None, preparation_seconds=0,
-            select=None, resume_seed_ids=None):
+            select=None, resume_seed_ids=None, prepare=None):
     def forbidden(*args, **kwargs):
         raise AssertionError("No paid model or company transport")
 
@@ -84,7 +84,7 @@ def _native(clock, question, actor, *, config=None, goal=None, preparation_secon
                     statement="Ownership remains qualified.",
                 ),
             )),
-            select or (lambda output: ("seed",)), lambda seed: question, goal_reasoning=goal,
+            select or (lambda output: ("seed",)), prepare or (lambda seed: question), goal_reasoning=goal,
             resume_seed_ids=resume_seed_ids,
         )
 

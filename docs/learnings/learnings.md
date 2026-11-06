@@ -1,5 +1,54 @@
 # Engineering learnings
 
+## 2026-11-05 — A raw-data snapshot does not freeze later derived lookup namespaces
+
+Replaying an old issued context on a newer copy can change fresh Inquiry lookup results even
+when sources and snapshot are exact. Inspect all lookup namespaces before expensive replay;
+restore only the owned fixture's observed derived tail and prove ordered memberships through the
+actual native read API. Never relax basis/output parity. Fewer SQL statements also did not prove
+consistent whole-operation speedup in the matched control. [Evidence](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## 2026-11-05 — Healthy yields can accidentally become historical payload growth
+
+A shared recovery implementation must distinguish ordinary journal continuation from failure
+archiving. Prove unchanged existing history and inspect actual hot SQL projections. Batch fresh
+checks at their native owner, but keep real wall-time gates: fewer queries did not ensure a
+faster first retained run. [Evidence](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## 2026-11-05 — Signal denial is not proof of either completion or a live child
+
+A terminal response and known usage do not authorize suppressing cleanup failure. Reap normal
+exit and independently prove the whole group absent; otherwise retain the original denial.
+Record tracebacks across transport cleanup, not only startup labels. Reading architecture and
+recovering native results did not close this boundary. [Proof](../reports/terminal-cleanup-permission-20261105.md).
+
+## 2026-11-05 — Native completion is not a settled physical invocation
+
+Saving the result and having a recovery journal do not finish a CLI turn or report its token
+usage. Checkpoint remaining obligations before the receipt and leave bounded terminal time inside
+the same aggregate deadline. Prove process exit → actual usage → cold allowance → fresh-authorized
+continuation, while a nonfinishing provider still creates a hold. Never repair unknown historical
+usage by assuming native completion implies a known charge. Preserve exact duplicate receipts.
+[Focused handoff repair](../reports/learning-deadline-accounting-handoff-20261105.md).
+
+## 2026-11-05 — Align contact units, deadlines and durable progress
+
+A fixed reserve plus immediate checkpoint abort can waste allowed research time and turn normal
+incremental work into repeated physical failures. Keep every obligation but settle a bounded unit
+per contact using the existing journal. Distinguish a clean question yield from a hard resource
+stop, and distinguish native committed completion from provider transport completion. Only fresh
+authorized native replay can justify ACK after a physical deadline; never refund unknown usage or
+hide genuine host/permission faults. Prove continuation and committed cold readback, not rejection
+alone; read-only retained replay does not prove a resumed live drain is faster.
+
+## 2026-11-04 — Measure prepared authorization execution separately from construction
+
+A zero plan-factory count can be correct after immutable preparation reuse. Watch actual native
+checks per distinct publication, retain warm/cold preparation bounds, and test uncited source
+withdrawal→denial→exact restoration. Keep the boundary-disabled counterexample and cold replay;
+changing a spy alone cannot prove permissions. The same stale counter existed in acquisition,
+Next and capability-request reads; all three witnesses now execute the appropriate checks.
+
 ## 2026-11-04 — Follow executed code and measured pressure, not version labels
 
 A stored/test prompt version is provenance, not proof of a distinct runtime path. The remaining
@@ -13664,3 +13713,29 @@ caching only “inquiry ID is visible” would hide newly attached private input
 across model waits, next operations or canonical publication. Native changed-input, withdrawal,
 restoration/publication/cold and failed-boundary checks bind this lesson. Exact-data host-operation
 timings and full model-driven drain throughput remain separate evidence.
+## 2026-11-04 — A saved checkpoint and a stopped provider are separate assertions
+
+A fake author that always supplies final JSON cannot prove host-owned termination. Exercise an
+actual process that stays alive after its checkpoint, verify termination/reaping and held unknown
+usage, then prove pending-only native resume and authorization. Bound response sizes separately
+from cumulative repeated delivery; preserve explicit lossless restore while making ordinary page
+retries compact. [Executed scope](../../artifacts/learning-contact-control-20261104/proof.json).
+
+## 2026-11-04 — Exercise uncooperative lifecycle boundaries and the actual current contract
+
+A scripted author that writes its final JSON and returns cannot test a CLI that completes inference
+but never exits. Use actual children that linger/hold pipes, then preserve fault/schema/accounting
+controls and successful native recovery. Static fingerprints do not prove current fixtures reach
+those boundaries: issued local Q choices differ from canonical storage IDs; generic MCP envelopes
+do not replace dynamic response schemas. Preserve every semantic assertion when migrating the
+fixture. A true transport fault remains separate from successful durable replay.
+[Failure witnesses and current proof](../reports/generalization-audit-20261104.md).
+
+## 2026-11-04 — Expected denial must cross the actual saved-answer boundary
+
+Native rejection tests correctly proved containment while missing the product500 caused by
+an untyped authorization conflict. A live-published capability exposed this; scripted
+investigation-only output had not. Distinguish access loss from receipt faults, let deferred
+native checks unwind/clear caches, then translate at Question delivery. Prove the same saved
+answer through withdrawal→restoration→cold read with providers forbidden, preserving genuine
+transport failure and its separate no-inference recovery.

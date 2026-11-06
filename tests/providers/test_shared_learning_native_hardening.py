@@ -644,6 +644,7 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
     account = saved["steps"][3]["arguments"]["explanation"]
     clock, contacts, paused_packets, held_fingerprints = [0.0], [], [], []
     chosen = []
+    held_observation = []
 
     def forbidden(*args, **kwargs):
         raise AssertionError("No paid model, company API or implicit repair contact")
@@ -694,13 +695,22 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
                         prompt.split("FROZEN FRONTIER\n", 1)[1]
                     )[0]
                     payload = remap(
-                        saved["steps"][0]["arguments"], references(discovery["frontier_entries"])
+                        current_authored_arguments(
+                            "select_learning_questions", saved["steps"][0]["arguments"]
+                        ),
+                        references(discovery["frontier_entries"]),
                     )
                     selected = (
                         await sdk.call_tool("select_learning_questions", payload)
                     ).structured_content
                     chosen.extend(selected["seed_ids"])
                     assert len(chosen) == 1 and selected["prepared_question"]
+                    observation = next(
+                        row for row in discovery["frontier_entries"]
+                        if row["entry_version_id"]
+                        == payload["result"]["seeds"][0]["source_entry_version_ids"][0]
+                    )
+                    held_observation.append(observation["statement"])
                     explained = (
                         await sdk.call_tool(
                             "finish_learning_explanation",
@@ -718,9 +728,21 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
                                 "submit_learning_result",
                                 {
                                     "seed_id": chosen[0],
+                                    "explanation": "Must remain queued.",
                                     "result": {
                                         "decision": "no_candidate",
                                         "reason": "Must remain queued.",
+                                        "capability_review": {
+                                            "disposition": "not_supported",
+                                            "reason": "Must remain queued.",
+                                            "observations": [
+                                                {
+                                                    "entry_version_id": observation[
+                                                        "entry_version_id"
+                                                    ],
+                                                }
+                                            ],
+                                        },
                                     },
                                 },
                             )
@@ -749,10 +771,6 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
                     )
                 ).structured_content
                 assert restored["working_explanation"] == account
-                assert restored["budget_checkpoint"] == {
-                    "reason": "time_budget",
-                    "pending_tool": paused_packets[0]["checkpoint"]["pending_tool"],
-                }
                 entries = list(restored.get("selected_entries", []))
                 delivered = {row["entry_version_id"] for row in entries}
                 remaining = [
@@ -770,6 +788,34 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
                     )
                     assert not material.is_error, material
                     entries.extend(material.structured_content["entries"])
+                assert restored["budget_checkpoint"] == {
+                    "reason": "time_budget",
+                    "pending_tool": {
+                        "tool": "provider_deadline",
+                        "arguments": {
+                            "phase": "learning", "limit_seconds": 400,
+                            "pending_tool": {
+                                "tool": "submit_learning_result",
+                                "arguments": {
+                                    "seed_id": chosen[0],
+                                    "explanation": "Must remain queued.",
+                                    "result": {
+                                        "decision": "no_candidate",
+                                        "reason": "Must remain queued.",
+                                        "capability_review": {
+                                            "disposition": "not_supported",
+                                            "reason": "Must remain queued.",
+                                            "observations": [{"entry_version_id": next(
+                                                row["entry_version_id"] for row in entries
+                                                if row["statement"] == held_observation[0]
+                                            )}],
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                }
                 mapping = references(entries)
                 mapping[saved["steps"][1]["arguments"]["seed_id"]] = chosen[0]
                 for step in saved["steps"][2:]:
@@ -816,7 +862,26 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
     try:
         with patch("fyralis.providers.codex_cli.monotonic", side_effect=lambda: clock[0]):
             paused = loop.run_pass_with_tools(frontier, seed, goal_reasoning=session)
-        assert paused.status == "budget_paused" and paused.paused_seed_ids == tuple(chosen)
+        # The actor keeps only its issued Q choices. Independent durable assertions
+        # compare canonical IDs; those private IDs never feed the author actions.
+        with app.connect() as connection:
+            canonical_chosen = [
+                row[0]
+                for row in connection.execute(
+                    "SELECT seed_id FROM semantic_runs.learning_seeds "
+                    "WHERE tenant_id=%s AND learning_run_id=%s ORDER BY seed_ordinal",
+                    (reader.tenant_id, frontier.learning_run_id),
+                ).fetchall()
+            ]
+            canonical_observation = connection.execute(
+                "SELECT entry_version_id FROM semantic_runs.object_local_state_entry_versions "
+                "WHERE tenant_id=%s AND statement=%s",
+                (reader.tenant_id, held_observation[0]),
+            ).fetchone()[0]
+        assert len(canonical_chosen) == len(chosen) == 1
+        assert paused.status == "budget_paused" and paused.paused_seed_ids == tuple(
+            canonical_chosen
+        )
         assert not paused.outcomes and paused.provider_sessions == 1
         assert not session.completed and session.turn is None and session.deferred
         assert not session.learning_run_inputs
@@ -827,7 +892,7 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
     checkpoint = paused_packets[0]["checkpoint"]
     assert paused_packets[1]["checkpoint"] == checkpoint
     assert checkpoint["reason"] == "time_budget"
-    assert checkpoint["paused_seed_ids"] == chosen
+    assert checkpoint["paused_seed_ids"] == canonical_chosen
     assert checkpoint["pending_tool"] == {
         "tool": "provider_deadline",
         "arguments": {
@@ -836,10 +901,16 @@ def test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays(
             "pending_tool": {
                 "tool": "submit_learning_result",
                 "arguments": {
-                    "seed_id": chosen[0],
+                    "seed_id": canonical_chosen[0],
+                    "explanation": "Must remain queued.",
                     "result": {
                         "decision": "no_candidate",
                         "reason": "Must remain queued.",
+                        "capability_review": {
+                            "disposition": "not_supported",
+                            "reason": "Must remain queued.",
+                            "observations": [{"entry_version_id": canonical_observation}],
+                        },
                     },
                 },
             },

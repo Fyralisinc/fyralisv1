@@ -1,4 +1,4 @@
-"""Standalone Learning leaves time for a normal CLI acknowledgement after a pause."""
+"""Question contacts settle normally; native checkpoints preserve every remaining question."""
 
 import asyncio
 import json
@@ -28,9 +28,9 @@ from tests.support.native_mcp import client
     [
         (209.532, {"status": "completed"}, True),
         (160.0, {"status": "completed"}, True),
-        (159.9, {"status": "completed"}, False),
+        (159.9, {"status": "completed"}, True),
         (160.0, {}, True),
-        (159.9, {}, False),
+        (159.9, {}, True),
         (209.532, "not JSON", False),
         (209.532, {"status": "wrong"}, False),
         (209.532, {"status": "completed", "extra": True}, False),
@@ -46,6 +46,7 @@ def test_standalone_terminal_acknowledgement_settles_reserve(elapsed, terminal, 
         receipt = {
             "status": "budget_paused",
             "checkpoint": {
+                "reason": "question_yield",
                 "paused_seed_ids": [seed for seed in seeds if seed not in completions],
                 "completed_seed_ids": list(completions),
             },
@@ -87,7 +88,7 @@ def test_standalone_terminal_acknowledgement_settles_reserve(elapsed, terminal, 
                     },
                 )
                 assert not selected.is_error
-                for index, seed in enumerate(seeds[:2]):
+                for index, seed in enumerate(seeds[:1]):
                     clock[0] = 20 + 40 * index
                     if index:
                         prepared = await sdk.call_tool(
@@ -148,32 +149,33 @@ def test_standalone_terminal_acknowledgement_settles_reserve(elapsed, terminal, 
         if paused:
             invoke()
         else:
-            expected = "unacknowledged questions" if elapsed < 160 else "final status"
+            expected = "final status"
             with pytest.raises(CodexCliProtocolError, match=expected):
                 invoke()
 
-    assert preparations == list(seeds[:2])
-    assert list(completions) == list(seeds[:2])
+    assert preparations == list(seeds[:1])
+    assert list(completions) == list(seeds[:1])
+    # Native progress is checkpointed before the receipt, even if the model's
+    # later terminal message is malformed. That message still fails validation.
+    assert len(checkpoints) == 1
+    assert checkpoints[0]["tool"] == "question_completed"
+    assert checkpoints[0]["arguments"]["phase"] == "learning"
+    assert checkpoints[0]["arguments"]["limit_seconds"] == 216
+    assert checkpoints[0]["arguments"]["pending_tool"] == {
+        "tool": "submit_learning_result",
+        "arguments": {"seed_id": seeds[0]},
+    }
     if paused:
-        assert len(checkpoints) == 1
-        assert checkpoints[0]["tool"] == "provider_deadline"
-        assert checkpoints[0]["arguments"]["phase"] == "learning"
-        assert checkpoints[0]["arguments"]["limit_seconds"] == 160
-        assert checkpoints[0]["arguments"]["pending_tool"] == {
-            "tool": "final_status",
-            "arguments": {"status": "completed"},
-        }
         assert receipts == [
             {
                 "status": "budget_paused",
                 "checkpoint": {
-                    "paused_seed_ids": list(seeds[2:]),
-                    "completed_seed_ids": list(seeds[:2]),
+                    "reason": "question_yield",
+                    "paused_seed_ids": list(seeds[1:]),
+                    "completed_seed_ids": list(seeds[:1]),
                 },
             }
         ]
-    else:
-        assert not checkpoints
     native_runner.assert_called_once()
     forbidden.assert_not_called()
 
@@ -189,7 +191,7 @@ def test_standalone_terminal_settlement_requires_acknowledged_context(resumed):
     question = replace(_question(), checkpoint_budget=checkpoint)
 
     async def actor(sdk):
-        clock[0] = 190
+        clock[0] = 240
 
     def invoke():
         _native(
@@ -209,8 +211,9 @@ def test_standalone_terminal_settlement_requires_acknowledged_context(resumed):
         assert not checkpoints
 
 
+@pytest.mark.parametrize("native_checkpoint", [False, True])
 def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_authority(
-    connection_factory, instant, evidence_ledger, object_registry, tenant
+    connection_factory, instant, evidence_ledger, object_registry, tenant, native_checkpoint
 ):
     from fyralis.foundation import FrozenClock
     from fyralis.semantic_loop import PostgresInvestigationStore, PostgresObjectLocalStateStore
@@ -262,14 +265,16 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
                     )
                     assert not response.is_error, response
                     chosen.extend(response.structured_content["seed_ids"])
-                    pending = chosen[:2]
+                    pending = chosen[:1]
                 else:
-                    assert len(contacts) == 2 and "RESUME CHECKPOINTED RESEARCH" in prompt
+                    assert 2 <= len(contacts) <= 4 and "RESUME CHECKPOINTED RESEARCH" in prompt
                     pending = json.JSONDecoder().raw_decode(
                         prompt.split("Prepare and continue only these unfinished seed IDs: ", 1)[1]
                     )[0]
-                    resumed_choices.extend(pending)
-                    assert len(pending) == len(chosen[2:])
+                    # Short handles are issued afresh for each physical contact.
+                    assert len(pending) == len(chosen[len(contacts) - 1:])
+                    pending = pending[:1]
+                    resumed_choices.append(chosen[len(contacts) - 1])
                 for number, seed_id in enumerate(pending):
                     clock[0] = 20 + 40 * number
                     response = await sdk.call_tool(
@@ -301,9 +306,15 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
                         },
                     })
                     assert response.structured_content["status"] == "accepted", response
-                    submitted.append((len(contacts), seed_id))
-                # End without requesting another tool: the missing boundary in the incident.
+                    submitted.append((len(contacts), chosen[len(contacts) - 1]))
+                # Preserve terminal-ACK recovery, and also exercise host-owned stopping
+                # before an ACK through the same durable native resume/replay boundaries.
                 clock[0] = 209.532
+                if native_checkpoint and len(contacts) == 1:
+                    stopped = await sdk.call_tool("prepare_learning_question", {
+                        "seed_id": chosen[1],
+                    })
+                    assert stopped.structured_content["status"] == "budget_paused"
 
         asyncio.run(actor())
         abort()
@@ -336,9 +347,9 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
         ]
     assert len(canonical_chosen) == len(chosen) == 4
     assert paused.status == "budget_paused" and paused.paused_seed_ids == tuple(
-        canonical_chosen[2:]
+        canonical_chosen[1:]
     )
-    assert tuple(item.seed_id for item in paused.outcomes) == tuple(canonical_chosen[:2])
+    assert tuple(item.seed_id for item in paused.outcomes) == tuple(canonical_chosen[:1])
     with connection_factory() as connection:
         prefix = connection.execute(
             "SELECT seed_id,terminal_outcome FROM semantic_runs.learning_seeds "
@@ -347,8 +358,11 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
         checkpoint = connection.execute(
             "SELECT budget_checkpoint FROM semantic_runs.learning_passes"
         ).fetchone()[0]
-    assert checkpoint["pending_tool"]["arguments"]["pending_tool"]["tool"] == "final_status"
-    assert checkpoint["paused_seed_ids"] == canonical_chosen[2:]
+    assert checkpoint["pending_tool"]["arguments"]["pending_tool"] == {
+        "tool": "submit_learning_result", "arguments": {"seed_id": canonical_chosen[0]}
+    }
+    assert checkpoint["reason"] == "question_yield"
+    assert checkpoint["paused_seed_ids"] == canonical_chosen[1:]
 
     frozen_clock = FrozenClock(instant)
     states = PostgresObjectLocalStateStore(connection_factory, clock=frozen_clock)
@@ -367,32 +381,33 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
     assert len(contacts) == 1
     with connection_factory() as connection:
         connection.execute("UPDATE evidence.items SET access_compartments=ARRAY[]::text[]")
-    clock[0] = 0
-    with patch("fyralis.providers.codex_cli.monotonic", side_effect=lambda: clock[0]):
-        completed = restarted.run_pass_with_tools(frontier, seed, resume_budget_paused=True)
-    assert completed.status == "completed" and completed.provider_sessions == 2
-    assert submitted == [(1, value) for value in chosen[:2]] + [
-        (2, value) for value in resumed_choices
-    ]
-    assert len(set(submitted)) == 4 and len(contacts) == 2
+    for expected_contacts in range(2, 5):
+        clock[0] = 0
+        with patch("fyralis.providers.codex_cli.monotonic", side_effect=lambda: clock[0]):
+            completed = restarted.run_pass_with_tools(frontier, seed, resume_budget_paused=True)
+        assert len(contacts) == expected_contacts
+    assert completed.status == "completed" and completed.provider_sessions == 4
+    assert submitted == list(enumerate(chosen, start=1))
+    assert resumed_choices == chosen[1:]
+    assert len(set(submitted)) == 4 and len(contacts) == 4
     assert tuple(item.seed_id for item in completed.outcomes) == tuple(canonical_chosen)
     assert restarted.run_pass_with_tools(frontier, seed).replayed
-    assert len(contacts) == 2
+    assert len(contacts) == 4
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT seed_id,terminal_outcome FROM semantic_runs.learning_seeds "
-            "WHERE seed_id=ANY(%s) ORDER BY seed_ordinal", (canonical_chosen[:2],)
+            "WHERE seed_id=ANY(%s) ORDER BY seed_ordinal", (canonical_chosen[:1],)
         ).fetchall() == prefix
         assert connection.execute("SELECT count(*) FROM semantic_runs.attempts").fetchone() == (4,)
 
 
 @pytest.mark.parametrize("tool,completed_count,elapsed", [
-    ("prepare_learning_question", 3, 190),
-    ("search_state_history", 3, 190),
-    ("lookup_investigations", 3, 190),
-    ("read_learning_capabilities", 3, 190),
+    ("prepare_learning_question", 1, 190),
+    ("search_state_history", 1, 190),
+    ("lookup_investigations", 1, 190),
+    ("read_learning_capabilities", 1, 190),
     # First discretionary boundary after the reserve in the retained actual CLI timeline.
-    ("prepare_learning_question", 2, 184.326),
+    ("prepare_learning_question", 1, 184.326),
 ])
 def test_standalone_reserve_checkpoints_before_more_research(tool, completed_count, elapsed):
     clock, checkpoints, completions, preparations = [0.0], [], {}, []
@@ -404,6 +419,7 @@ def test_standalone_reserve_checkpoints_before_more_research(tool, completed_cou
         return {
             "status": "budget_paused",
             "checkpoint": {
+                "reason": "question_yield",
                 "paused_seed_ids": [seed for seed in seeds if seed not in completions],
                 "completed_seed_ids": list(completions),
             },
@@ -506,7 +522,7 @@ def test_standalone_reserve_checkpoints_before_more_research(tool, completed_cou
     assert preparations == list(seeds[:completed_count])
     assert list(completions) == list(seeds[:completed_count])
     assert len(checkpoints) == 1
-    assert checkpoints[0]["tool"] == "provider_deadline"
+    assert checkpoints[0]["tool"] == "question_completed"
     assert clock[0] < provider.config.timeout_seconds
     forbidden.assert_not_called()
 

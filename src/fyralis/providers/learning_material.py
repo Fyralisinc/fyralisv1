@@ -86,8 +86,10 @@ class MaterialPage(BaseModel):
     pending_material: tuple[dict[str, Any], ...] = ()
     instruction: str = (
         "Read these complete fields and records directly for this question; the host retains "
-        "the current view, support scope and accepted state. A repeated page has the same "
-        "contents. Complete records are never cut. A partial array is not a complete catalog "
+        "the current view, support scope and accepted state. Ordinary page retries reuse "
+        "delivered fields; view='restore' with the same page choice rereads a lost response "
+        "without rebuilding the question. Complete records are never cut. A partial array "
+        "is not a complete catalog "
         "or proof of absence. The page envelope has the current session_time_budget. "
         "remaining_fields names omitted material. Read needed pages with "
         "prepare_learning_question(seed_id, continuation), never by repeating Search, publication "

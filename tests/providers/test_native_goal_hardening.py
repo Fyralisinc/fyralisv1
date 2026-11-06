@@ -27,6 +27,7 @@ from tests.goals.test_goal_next_maintenance import maintained as maintained
 from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.providers.test_learning_selection_preparation import _drive
 from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
+from tests.support.answer_basis import authored_answer
 from tests.support.goal_context_pages import respects_page_target
 from tests.support.providers_learning_material import request_with_entries
 
@@ -537,13 +538,14 @@ def test_blackbox_goal_correction_publishes_gap_next_and_cold_replays(
                     mistaken["segments"][0]["citation_handles"] = ["unissued-source"]
                     denied = (
                         await sdk.call_tool(
-                            "submit_goal_reasoning", {"result": {"calls": [mistaken]}}
+                            "submit_goal_reasoning",
+                            {"result": authored_answer({"calls": [mistaken]}, view.schema)},
                         )
                     ).structured_content
                     denied = await collect(sdk, denied, view)
                     assert denied["status"] == "rejected", denied
                     assert denied["reference_issue"]["kind"] == "Evidence"
-                    assert "citation_handles" in denied["reference_issue"]["field"]
+                    assert "basis" in denied["reference_issue"]["field"]
                     unchanged = (await sdk.call_tool("read_goal_reasoning", {})).structured_content
                     assert unchanged["context_delta"] == {}
                     assert unchanged["record_catalog_delta"] == {}
@@ -561,16 +563,18 @@ def test_blackbox_goal_correction_publishes_gap_next_and_cold_replays(
                             "resolution_need": "An original issuer confirmation of timing.",
                             "focus_objects": [focus],
                             "basis_evidence": [basis],
-                            "reviewed_investigation_ids": [],
                             "reuse_investigation_id": None,
                             "novelty_reason": "No equivalent inquiry was supplied.",
                             "decision_request": None,
                         },
                     }
                 packet = (
-                    await sdk.call_tool("submit_goal_reasoning", {"result": {"calls": [call]}})
+                    await sdk.call_tool(
+                        "submit_goal_reasoning",
+                        {"result": authored_answer({"calls": [call]}, view.schema)},
+                    )
                 ).structured_content
-                assert packet["status"] != "rejected", packet
+                assert packet["status"] != "rejected", packet.get("reason", packet)
                 actor_trace.append((stage, packet["status"]))
             assert packet["status"] == "completed", packet
 

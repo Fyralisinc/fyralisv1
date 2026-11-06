@@ -204,14 +204,15 @@ def learning_effect_schema(
     text = {"type": "string", "minLength": 1}
     clause = {**text, "maxLength": 2_000}
     reference = {**text, "maxLength": 500}
+    observation_fields = _object_schema({"entry_version_id": reference, "quote": clause})
     observations = {
         "type": "array",
         "minItems": 1,
-        "items": _object_schema({"entry_version_id": reference, "quote": clause}),
+        "items": observation_fields,
     }
     # Selecting an issued, completely read record means its full statement.
     # An explicit quotation remains a semantic choice of a narrower clause.
-    observations["items"]["required"].remove("quote")
+    observation_fields["required"] = ["entry_version_id"]
     related = {"type": "array", "maxItems": 64, "items": reference}
     branches = []
 

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
+from fyralis.answering import QuestionNotAnswered
 from fyralis.semantic_loop import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import LearningDiscoveryRequest
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
@@ -181,7 +182,7 @@ def test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources(
                   (["revoked-uncited-input"], source))
     with pytest.raises(SemanticRunConflict, match="no longer authorized"):
         loop.capabilities.get_many(request.principal, refs)
-    with pytest.raises(SemanticRunConflict, match="no longer authorized"):
+    with pytest.raises(QuestionNotAnswered, match="no longer authorized"):
         answering.reauthorize_feedback(check)
     with connection_factory() as c:
         c.execute("UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",

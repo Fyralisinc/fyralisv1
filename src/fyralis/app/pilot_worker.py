@@ -86,7 +86,11 @@ class PilotAutomationLoop:
                     hold_on_failure=True,
                 )
                 result["learning"] = learning
-                if learning["status"] not in {
+                ordinary_checkpoint = (
+                    learning["status"] == "budget_paused"
+                    and learning.get("checkpoint_reason") in {"question_yield", "time_budget"}
+                )
+                if not ordinary_checkpoint and learning["status"] not in {
                     "completed", "not_due", "busy", "running", "publication_pending"
                 }:
                     result["status"] = "needs_attention"

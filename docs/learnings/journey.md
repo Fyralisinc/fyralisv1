@@ -1,5 +1,298 @@
 # Implementation journey
 
+## 2026-11-05 — Committed latency proof complete; performance gate fails, copy retired
+
+One explicitly approved provider-free proof copy ran exact retained13call publication/save/worker
+handoff on27→28-proof→27 in41.426/40.557/39.778s. Full records/support/51sources, fresh withdrawal/
+restore, SDK correction/completion and independent cold replay pass. Fixed full-host gate fails
+only because candidate is not faster than control; no promotion or reliable-speedup claim. Sole
+copy/dump retired,99ledger files/seven apps intact. Original033capacity hold/ACK2880/unknown1 and
+1255+pause remain. [Evidence and remaining gaps](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## 2026-11-05 — Preserve033provider-capacity failure
+
+Provider rejects call8 at capacity before admitted output/usage. Native research remains at2880
+with two completed siblings, one testing and one queued; unknown usage stays held. Controller
+exited cleanly with previous ledger/hold pins exact. Read-only inspection only; no retry, switch,
+grant or recovery. Private provider-capacity-033-20261106-01/failure.json binds current evidence.
+
+## 2026-11-05 — Repair ordinary continuation and physical source batching
+
+Native regressions reproduce full-result history growth and redundant snapshot checks. Two
+production files now separate ordinary journal continuation from failure history and batch
+fresh source checks without reusing permissions.45affected native/SDK checks and exact retained
+control/page probes pass; performance variability and the missing legacy corpus fixture remain
+recorded. No candidate promotion; full committed proof needs the requested copy exception.
+[Changes and remaining gates](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## 2026-11-05 — Separate recurring host costs from serial research latency
+
+Passive21-contact timings plus provider-forbidden retained native/SDK profiling isolate growing
+recovery-history reads and repeated full-graph page authorization. Same-row ABA fetch is1.13–1.27s
+with history versus0.032s without. No implementation, promotion, grant or run change. Remaining
+CLI time includes unmeasured host work and cannot be called pure model time.
+[Investigation and unproved gates](../reports/learning-live-latency-investigation-20261105.md).
+
+## 2026-11-05 — Exact031failed pass completes and cold-replays on27
+
+All four after2368questions complete; native worker ACK2432 and new research continue. Original
+031failure/history, Q1/Q2/profile/snapshot and31ledgers exact. Independent provider-forbidden
+native completed-pass replay freshly authorizes inputs with0calls/0writes. Private promotion-27/
+completed-failed-pass-proof.json. This proves the failed pass recovery, not live OS-denial
+reproduction or whole-backlog/GoalAsk semantics. Later Alpen stays paused; current PID/usage wins.
+
+## 2026-11-05 — Guard post-terminal group cleanup before explicit recovery
+
+The saved traceback localizes031/earlier022 PermissionError to process-group termination after
+final output and reported usage. One-helper repair proves actual normal parent reap plus whole-
+group absence; genuine permission faults remain failures.49current/13frozen cases pass. Full
+backlog/fresh111/GoalAsk proof is still open. [Report](../reports/terminal-cleanup-permission-20261105.md).
+
+## Current position — 2026-11-05 — Repaired26 promoted; original Learning explicitly resumed
+
+Latest human authorizes promotion/resumption, live settlement and complete retained flow. Full
+frozen26 changes one provider method from25; five fresh frozen cases,147 exact-source native
+cases and100preservation mappings qualify mechanics. Source-bound verify_gate26 precedes dispatch.
+Fresh native preflight authorizes completed after2304Q1/publication and ONLY queuedQ2/Q3/Q4, original
+profile/snapshot/principal/prefix, all30ledgers and no blockers. NEW03164call/50Mtoken/200MB uses the
+existing native worker/controller;030unknown stays held. Historical stop archived byte-exact;
+new operator-stop means stop. LIVE UPDATE: first031call accepted Q2 at186.7s, checkpointed Q3/Q4 before receipt, emitted
+reported terminal usage and automatically continued contact2 with0unknown. Original Q1, profile/
+snapshot and30old ledgers exact. Full backlog/new111/GoalAsk proof remains unfinished.
+Prepared fresh26/app26 remain gated on old10393 and fresh111versions10504. No later Alpen batches,
+reviewer, company copy, frontend, Work or latency work. Private full-flow/current PID wins.
+
+## Current position — 2026-11-05 — Deadline/accounting handoff repaired; run paused
+
+The map identified separate native-progress, provider-turn and usage-accounting owners. Retained030
+accepted at227.2s but missed terminal usage at240s. One provider method now reserves the closing
+interval within the unchanged hard deadline and checkpoints remaining questions before replying.
+Actual SDK/process/accounting and native continuation/withdrawal/replay gates cover mechanics;
+retained proof is read-only. The native duplicate-ack regression found by the gate was fixed with
+its prior assertion retained. No model, grant, promotion or run recovery. Current2304/pause and
+all30ledgers preserved. [Change, proof and gaps](../reports/learning-deadline-accounting-handoff-20261105.md).
+
+## Current position — 2026-11-05 — Preserve029deadline; fresh030 continues sole queuedQ4
+
+029completes Q2normally and commits Q3research/publication before ordinary CLI deadline. Native
+readonly preflight authorizes exact three completed siblings/publications and sole unissuedQ4,
+original scope/profile/snapshot, no blockers/effects and29immutable ledgers. NEW030 privately binds
+that inspected entry; unchanged runtime25/worker continues Q4without replaying accepted effects.
+No production/policy/limit/effort change. Full retained integrated proof remains unfinished.
+
+## Current position — 2026-11-05 — Preserve028deadline; resume only queued2240siblings
+
+028 advances normally through2176's four questions to ACK2240. Sixth contact saves after2240Q1
+and its capability, then hits the unchanged CLI deadline; unknown usage remains held. Fresh
+readonly native preflight proves exact completed research/publication/current authority, three
+unissued queued siblings, no blockers/ambiguous effects and28ledger pins. New bounded029 on private
+`drain_learning_v25r2.py` continues only remaining questions via the existing worker. Production25,
+scope/profile/snapshot/effort/deadlines unchanged; no hostrepair/ACK/cursor edit or accepted-effect
+retry. Original failure/history/ledgers and1255+pause preserved. Full integrated proof unfinished.
+
+## Current position — 2026-11-05 — Promote25 and resume exact retained Learning work
+
+Explicit human resumption supersedes the historical pause below. Qualified full25 differs in4
+production files, preserving all100guarantees and36fresh frozen native cases. Exact same-data
+preflight preserves three completed after2112questions and verifies pending Q4's committed
+capabilities/context/checkpoint/current authority. NEW028 on single `drain_learning_v25r1.py`
+continues only remaining research with original profile/snapshot and all27held ledgers exact.
+Historical stop bytes/initial private-entry failure stay preserved; entry failed before any
+ledger/provider and r1's complete read-only smoke passes. No product/runtime repair followed.
+Quiet continuation is restored. Old10393/fresh111versions10504/live GoalNext+Ask/source/cold
+gates remain unfinished. Later1255+, original data, seven apps, Work/global settings stay held.
+
+First live repaired contact completes saved after2112Q4 and worker ACK2176 with known reported
+usage/0unknown. Exact three completed siblings, both prior capabilities and all27old ledgers
+survive; next after2176research starts normally. This proves native forward progress, not the
+full backlog/new111/GoalAsk semantic gate. Private live-forward2176.json is the receipt.
+
+## Current position — 2026-11-05 — Incremental Learning deadline/recovery repair, processing paused
+
+The fixed standalone160sreserve is removed; the original240scontact/allowance limits remain.
+One pending question per contact yields remaining obligations through the native checkpoint.
+The existing worker handles ordinary continuation/admission and verified committed-result ACK;
+genuine faults, ambiguous effects and unknown accounting remain held. Native scripted lifecycle
+and read-only retained after2048replay pass. No runtime promotion/model/grant/resumption; current
+ACK2112, stop, all27ledgers, seven apps and1255+pause remain. Live drain/full integrated proof is
+unfinished. [Requirement → change → proof → gaps](../reports/learning-deadline-recovery-20261105.md).
+
+## Current position — 2026-11-05 — Human pauses further processing
+
+Latest human says "pause the run for now". Wrote operator-stop and deleted the continuation
+heartbeat.027already had one bounded call in flight; it may settle safely, after which no
+further cycle, recovery, grant or controller is authorized until explicit human resumption.
+LastACK2112. Actual native PID/lock/usage determine whether that call has settled; no forced
+publication interruption, status/cursor edit or retry. All accounting/checkpoints/history,
+original/pilot data, seven apps and1255+pause remain preserved. Full integrated proof remains
+unfinished. Private human-pause-20261105-02/pause.json/progress.json bind this stop; all older
+active-stage entries below are historical.
+
+## 2026-11-05 — Continue checkpoint-bound issued research without replaying its sibling
+
+025 intentionally checkpoints after2112Q1completed, Q2issued/testing without accepted response
+or publication, Q3/Q4queued/unissued. Separate narrow read-only preflight checks Q2checkpoint
+digest, completed and pending authorization, no blockers/effects and all25ledger pins. Existing
+queued-only helper guards stay unchanged. NEW026 native resume preserves Q1 and exact025result
+in recovery_history while continuing saved Q2and queuedQ3/Q4. No runtime/policy/limit/latency
+change, extra ACK or host repair; full integrated proof and022OS-error origin remain open.
+
+## 2026-11-05 — Acknowledge completed after2048pass; start fresh025
+
+All four questions and two publications are committed despite024's ordinary deadline. Fresh
+native authorization/readback has no blockers. Provider-forbidden worker ACK2048→2112 preserves
+exact outcomes/contexts/prefix/profile/snapshot/history and all24ledgers; unknown024 stays held.
+NEW025 starts new after2112research on unchanged24. Full integrated proof and022OS-error origin
+remain open; no runtime/policy/limit/latency change or later Alpen resumption.
+
+## 2026-11-05 — Continue two unissued questions after ordinary deadline
+
+023 checkpoints with two completed after2048questions and Q3/Q4queued/unissued. Fresh native
+read-only authorization/effect checks preserve all23ledgers and find no blockers. NEW024
+native resume preserves exact siblings/profile/snapshot and original023result in recovery_history.
+No source/policy/limit/latency change;022OS-error origin remains open. Full integrated proof pending.
+
+## Current position — 2026-11-05 — Native ACK2048; post-completion transport fault retained
+
+022 completes all three after1984questions and two publications. After recorded CLI start,
+provider terminal usage and final{}, PermissionError Errno1 surfaces as misleading startup
+failure. Exact OS-fault location is not proved. Fresh completed-context authorization and
+publication readback show no native blockers or ambiguous effects. Provider-forbidden native
+ACK1984→2048 uses0inference; original error stays in recovery_history with exact research,
+prefix/profile/snapshot/principal and all22ledgers. No effect/model retry or fault reclassification.
+
+Single `drain_learning_v24r4.py` NEW023 starts only after2048research on unchanged qualified24.
+Its private diagnostic wrapper records full original tracebacks and rethrows unchanged; success,
+exact failure, no-retry and diagnostic-failure controls pass without providers. No production,
+policy/limit/latency change. Current native PID/lock/usage and remaining10393→fresh111versions10504
+→actual GoalNext/Ask/source/cold gates are in the private continuation. All seven apps, original
+data, authority, historical ledgers and1255+pause remain. No reviewer. Exact fault/proof/gaps:
+private promotion-24/transport022-investigation.json and continuation-023-preflight/readiness.json.
+
+## 2026-11-05 — Preserve completed siblings at ordinary after1984 checkpoint
+
+021 advances normally to1984, then its second contact checkpoints after two completed questions
+and one committed publication; Q3remains queued/unissued. Fresh read-only native preflight
+checks original profile/snapshot/principal, both completed contexts, publication readback and
+all21ledger pins, with no blockers or ambiguous effects.021unknown1/inflight0 remains held.
+NEW022 uses existing native resume_failed for Q3only; exact completed siblings and original021
+result in recovery_history are independently verified. Unchanged24, no runtime/policy/limit or
+latency changes. Full old10393/fresh111versions10504/live GoalAsk/source/cold gates stay open;
+quiet continuation active; later Alpen and all other exclusions preserved.
+
+## Current position — 2026-11-05 — Historical Learning ACK1920; fresh021 active
+
+Latest human reaffirms finishing the backlog and full retained integrated proof. On unchanged
+qualified24,020commits both after1856questions and one capability, then reaches the existing
+CLI deadline. Fresh server-read-only inspection, native context authorization and publication
+readback prove no blockers/ambiguity. Provider-forbidden worker ACK1856→1920 uses0inference;
+original020failure is appended exactly to recovery_history, and research/context/publication/
+prefix/profile/snapshot/principal and all20ledgers remain exact. Never repeat that applied ACK.
+
+Single `drain_learning_v24r2.py` NEW021 starts only after1920research; actual PID/lock/usage are
+in private progress/status. Original cutoff10393/frontier64/passcap1/effort/deadlines unchanged.
+Quiet continuation remains active. Current24 app is prepared/check-only with fresh12call ledger
+absent; native old10393+fresh10504 completion is required before launch. No frontend rebuild,
+reviewer, Work, settings/automation change, cloud/copy/connector or latency work. Seven old apps,
+original data, all prior ledgers and1255+pause remain. Full backlog/fresh111version Learning/
+live GoalNext+product Ask/primary-source semantic/cold replay proof remains open. Private
+continuation-021-preflight/readiness.json and full-flow-continuation.md bind the active stage.
+
+## — 2026-11-05 — Prepared consolidated24 promoted; retained Learning resumed
+
+Latest human explicitly resumes the existing pilot. Prepared final356Python pins match;
+full current backend is frozen24,2003files. Current100preservation mappings pass and the live
+runner rejects missing/failed/foreign/stale source-bound proof before allowance creation.
+Fresh native inspection finds after1792's two questions/pass already completed. Provider-forbidden
+native ACK1792→1856 uses0inference and preserves original failure/history, exact contexts,
+publications/completed prefix/profile/snapshot/principal and all18ledgers. Do not rerun that ACK.
+
+Single `drain_learning_v24r1.py` uses NEW02064calls/50Mtokens/200MB for the original cutoff10393;
+read actual private PID/lock/usage before acting. Historical stop bytes archived under the new
+explicit authority.019held at the ordinary160s Learning phase checkpoint with Q1completed
+and Q2queued/unissued. Fresh read-only inspection proves no blockers or pending effects.020
+native resume preserves exact Q1/history/profile/snapshot and all19ledgers; Q2is testing.
+Quiet continuation active; all seven apps/settings/original data and1255+pause preserved. No reviewer, cloud, frontend/browser, Work, connector/copy, scheduling or latency
+work. Reused synthetic/native proof does not qualify retained full-flow semantics or production.
+Backlog completion, native fresh ten-unit/111version Learning through10504 and live Goal/Ask/
+primary-source/cold replay remain pending. Private root's native-gate-24.json,
+continuation-019-preflight/readiness.json and full-flow-continuation.md bind the active handoff.
+
+## 2026-11-04 — Close the acquisition work-counter gap
+
+The old spy counted immutable plan construction. Fresh native authorization still checked both
+publication seeds. Updated the acquisition, persisted Next and capability-request test spies;
+five native scenarios pass, including warm/cold preparation, uncited withdrawal/denial/safe
+omission/exact restoration and provider-forbidden cold replay.100 preservation mappings retain
+the original controls through explicit measurement mappings. No production code, paid call,
+retained-data write or pause changed. [Scoped proof](../reports/generalization-audit-20261104.md).
+
+## 2026-11-04 — Side audit: qualify protocol completion independently of process shutdown
+
+A real subprocess witness reproduces valid final output/terminal usage followed by a lingering
+process. Shared transport now reaps it without requiring cooperative exit, while native fault,
+invalid/stale output, known failed exits and held usage controls remain. Settlement also surfaces
+an unreported callback fault. Current qualification fixtures are migrated explicitly to issued Q
+choices/schema and native read prerequisites; no semantic admission is relaxed. Genuine post-commit
+transport errors remain errors, with zero-dispatch native replay tested separately.
+
+Required pre-live Learning audit passes324 cases and100 preservation mappings; the connected
+scripted two-cycle native flow also passes. Two bounded live synthetic cycles now complete,
+including automatic Learning/capability1→2, corrected Goal/Next/Ask and independent primary-source
+and cold replay. A genuine provider-capacity failure remains held; completed Goal replay needs
+zero inference. Live withdrawal correctly denied but surfaced500; typed native input denial now
+maps to422 after native cleanup. Same-data denial→restoration preserves all three saved answers
+and usage.356 declared cases (353 distinct) pass across same-source receipts, plus
+type/contracts/architecture and100 preservation mappings. Both owned toy
+databases are retired after compact custody, exact OID/client and final absence checks.
+Retained main run/data/runtime23/ledgers/pauses remain unchanged. No promotion, reviewer, frontend,
+Work or connector. [Scoped report](../reports/generalization-audit-20261104.md). Bounded synthetic
+live meaning is reviewed; retained-data qualification, complete latency and sustained operation
+remain distinct and unqualified. No extra paid cycle followed the final denial-only repair.
+
+## 2026-11-04 — Honor the latest no-resume instruction
+
+Wrote operator-stop and deleted the Learning continuation heartbeat immediately.018had already
+launched; at stop receipt it has2physical calls,1inflight,0unknown, lastACK1792. The existing
+bounded contact may settle; no subsequent iteration, recovery, grant or driver is authorized.
+Preserved all accounting/checkpoints/effects and earlier failed evidence; no forced publication
+interrupt or retry. Current/Journey/TODO/private continuation record this stop, without claiming
+the active contact has already exited or the integrated flow is complete.
+
+## 2026-11-04 — Side repair: own standalone checkpoint stopping and page retries
+
+Reproduced a nonfinishing provider process after the native reserve checkpoint, and a repeated
+large material page. Reused the existing transport abort/cleanup and delivery cursors: standalone
+checkpointing no longer needs a model terminal ACK, ordinary retries return references, and explicit
+same-page restore returns exact fields under fresh authority. A reissued full view restarts its
+delivery so full recovery still reconstructs every page; existing inquiry assertions remain. Native recovery covers
+both terminal-ACK and host-stop paths, unchanged completed siblings, withdrawal/restore, remaining
+questions and saved replay. Unknown usage remains held under its original reservation.
+
+The actual retained016packet reconstructs exactly; one ordinary retry falls94,181→919characters.
+These are scripted mechanics and serialization measurements, not live-model or complete latency
+qualification. [Proof and lifecycle](../../artifacts/learning-contact-control-20261104/proof.json).
+Current/Journey/Decisions/Learnings and preservation mappings change. No migration, durable schema,
+configuration, temporary compatibility path, runtime promotion, active-run control or retained-data
+write. No new explicit deferral: TODO stays unchanged. Historical failures, runtime23 and pauses stay.
+The separate shared-phase recovery fixture fails on untouched23too (stale selection ABI). A trial
+use of its existing adapter then exposed canonical/local-ID assumptions; that unrelated test-only
+trial was reverted exactly. Both receipts remain; no claim that this fixture or every flow passes.
+
+## 2026-11-04 — Set cloud aside and resume the saved ordinary Learning checkpoint
+
+Latest explicit instruction resumes local Learning. Terminated only the unconfirmed cloud launch
+waiter and deleted its monitor; no cloud task was confirmed or claimed canceled remotely.
+Fresh native read-only inspection/fresh authorization proves after1664Q1and its publication are
+complete, Q2/Q3queued, original snapshot/profile/principal/prefix exact, and ordinary time_budget
+checkpoint has no recovery blockers or ambiguous effects. All16held ledgers remain unchanged.
+Archived the operational stop and started one fresh017/v23r1controller on unchanged qualified23;
+ordinary native resume only, no host repair, direct status/cursor write, grant refill or quality/
+resource-policy reduction. Actual first contact is active. Restored the original quiet heartbeat.
+Current/Journey/TODO and private readiness/authority/continuation records changed; no production
+code, migration, new architecture decision or reusable repair lesson.1255+paused, seven apps/data
+preserved, no reviewer/cloud/latency work. Full integrated live proof remains unfinished.
+
 ## 2026-11-04 — Stop retained backlog and hand independent readiness work to cloud
 
 Explicit human stop writes operator-stop and pauses the local continuation heartbeat. The active

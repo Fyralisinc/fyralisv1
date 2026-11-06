@@ -435,6 +435,7 @@ def environment(
             item="initial",
             content="Rook: Atlas scope confirmation is pending. "
             "Mara must confirm scope; no launch recorded.",
+            attributes=(("native_signal_type", "rook_fixture.slack.content"),),
         )
         bind_objects(runtime.objects, source, (owner, project, actor), viewer)
         goal = runtime.goal_declarations.create(

@@ -49,6 +49,7 @@ from fyralis.retrieval import (
 from fyralis.semantic_loop.api import InvestigationLookupModel
 from fyralis.semantic_loop.errors import (
     LearningSourceUnavailable,
+    SemanticInputDenied,
     SemanticJournalError,
     SemanticRunConflict,
 )
@@ -1479,7 +1480,7 @@ class PostgresScientificLearningLoop:
                 cutoff=request.snapshot.object_cutoff_version,
             )
         if visible != frozenset(providers):
-            raise SemanticRunConflict("Saved capability provider is no longer authorized")
+            raise SemanticInputDenied("Saved capability provider is no longer authorized")
 
     def run_pass_with_tools(
         self,
@@ -1833,6 +1834,8 @@ class PostgresScientificLearningLoop:
                 "reason": (
                     "host_repair"
                     if pending_tool.get("tool") == "verified_host_repair"
+                    else "question_yield"
+                    if pending_tool.get("tool") == "question_completed"
                     else "time_budget"
                     if pending_tool.get("tool") == "provider_deadline"
                     else "tool_budget"
@@ -3573,7 +3576,7 @@ class PostgresScientificLearningLoop:
                     }
                     if any(eligible.get(r.object_id) != r
                            for r in c.question_recipients or ()):
-                        raise SemanticRunConflict(
+                        raise SemanticInputDenied(
                             "Saved question recipient is no longer authorized"
                         )
             self._authorize_source_searches_many(request, pending, historical=completed)
@@ -3669,7 +3672,7 @@ class PostgresScientificLearningLoop:
                 (str(request.tenant_id), sorted(ids)),
             ).fetchall()
             if len(rows) != len(ids):
-                raise SemanticRunConflict("Saved Learning research is no longer authorized")
+                raise SemanticInputDenied("Saved Learning research is no longer authorized")
             ancestors = _support_ancestors(cursor, request.tenant_id, rows)
             evidence_ids = tuple(
                 sorted(
@@ -3686,7 +3689,7 @@ class PostgresScientificLearningLoop:
             if not _current_evidence_visible(
                 cursor, request.tenant_id, request.principal, evidence_ids
             ):
-                raise SemanticRunConflict("Saved Learning research is no longer authorized")
+                raise SemanticInputDenied("Saved Learning research is no longer authorized")
 
     def _load_learning_conversation(
         self,
@@ -5086,6 +5089,12 @@ class PostgresScientificLearningLoop:
         if changed != 1:
             raise SemanticRunConflict("Learning checkpoint changed")
 
+    def preflight_pass(self) -> None:
+        """Admission only; never charge a call or alter a native checkpoint."""
+        preflight = getattr(self._model, "preflight_stage", None)
+        if callable(preflight):
+            preflight("learning-pass")
+
     def recovery_blockers(
         self,
         principal: PrincipalContext,
@@ -5966,7 +5975,7 @@ class PostgresScientificLearningLoop:
                 r.object_id: r for r in self._question_recipients(request, context.trajectories)
             }
             if any(available.get(r.object_id) != r for r in context.question_recipients):
-                raise SemanticRunConflict("Saved question recipient is no longer authorized")
+                raise SemanticInputDenied("Saved question recipient is no longer authorized")
 
     def _question_recipients(
         self,
@@ -7320,7 +7329,7 @@ class PostgresScientificLearningLoop:
                         )
                     checked.add(key)
             except RetrievalNotFound as error:
-                raise SemanticRunConflict(
+                raise SemanticInputDenied(
                     "Learning source page is no longer authorized"
                 ) from error
 
@@ -7412,7 +7421,7 @@ class PostgresScientificLearningLoop:
                         cursor, request.tenant_id, request.principal,
                         tuple(item.evidence_id for item in exposure.evidence),
                     ):
-                        raise SemanticRunConflict("Learning source Search is no longer authorized")
+                        raise SemanticInputDenied("Learning source Search is no longer authorized")
             else:
                 self._retrieval.expose(request.tenant_id, request.principal, union)
             checked.update(pending)

@@ -51,6 +51,8 @@ def authored_answer(result, response_schema):
                            if node.get("properties", {}).get("type", {}).get("const")
                            == recommendation.get("type")), {})
             if branch:
+                if "reviewed_investigation_ids" not in branch:
+                    recommendation.pop("reviewed_investigation_ids", None)
                 for field in ("execution", "decision_request"):
                     if field not in branch and recommendation.get(field) is None:
                         recommendation.pop(field, None)

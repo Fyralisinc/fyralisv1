@@ -85,6 +85,10 @@ class SemanticRunConflict(SemanticRunError):
     pass
 
 
+class SemanticInputDenied(SemanticRunConflict):
+    """A saved semantic dependency is no longer available to its principal."""
+
+
 class SemanticJournalError(SemanticRunError):
     pass
 

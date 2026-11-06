@@ -156,6 +156,11 @@ def test_earlier_pending_pass_recovers_once_after_later_research_and_cold_replay
 
     model.free_slot()  # supported semantic closure in this owned fixture only
     fresh_model = ScientificModel()
+    # Completed research can register/replay without fresh model authority.
+    def no_model_admission(stage):
+        raise AssertionError("Acknowledged publication recovery needs no model admission")
+
+    fresh_model.preflight_stage = no_model_admission
     fresh_worker, fresh = _fresh(connection_factory, loop, fresh_model)
     if interruption:
         complete = fresh._complete_seed

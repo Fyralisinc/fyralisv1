@@ -225,31 +225,38 @@ def test_persisted_learning_callbacks_check_unique_provenance_correct_publish_an
     store = app.answering.capability_reader
     resolver = PostgresRetrieval._resolve_source_read
     with (
-        patch.object(store, "_authorize_basis", wraps=store._authorize_basis) as bases,
+        patch.object(
+            loop, "_authorize_learning_contexts", wraps=loop._authorize_learning_contexts
+        ) as bases,
         patch.object(
             PostgresRetrieval, "_resolve_source_read", autospec=True, side_effect=resolver
         ) as sources,
     ):
         ready = app.goal_next.read(reader, goal.goal_id, latest["run_id"])
     assert ready.status == "completed" and ready.freshness == "current"
-    assert bases.call_count == 2
+    publication_bases = [c for c in bases.call_args_list if c.args[0].seed_id is not None]
+    assert len(publication_bases) == 2
     assert sources.call_count == 2  # one scope at each of the two pinned snapshots, not four pages
-    assert len({json.dumps(c.args[2], sort_keys=True) for c in bases.call_args_list}) == 2
+    assert len({c.args[0].seed_id for c in publication_bases}) == 2
     assert store._authorized.get() is None
     with (
         patch.object(app.answering, "authorization_boundary", side_effect=nullcontext),
-        patch.object(store, "_authorize_basis", wraps=store._authorize_basis) as repeated,
+        patch.object(
+            loop, "_authorize_learning_contexts", wraps=loop._authorize_learning_contexts
+        ) as repeated,
     ):
         assert app.goal_next.read(reader, goal.goal_id, latest["run_id"]) == ready
     with pytest.raises(AssertionError):
-        assert repeated.call_count <= 2
+        assert sum(c.args[0].seed_id is not None for c in repeated.call_args_list) <= 2
     record_property(
         "callback_work_bound",
         json.dumps(
             {
-                "unique_publication_bases": bases.call_count,
+                "unique_publication_bases": len(publication_bases),
                 "source_scope_resolutions": sources.call_count,
-                "counterfactual_repeated_bases": repeated.call_count,
+                "counterfactual_repeated_bases": sum(
+                    c.args[0].seed_id is not None for c in repeated.call_args_list
+                ),
             }
         ),
     )

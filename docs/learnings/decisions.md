@@ -1,5 +1,50 @@
 # Decision record
 
+## DEC-20261105-ORDINARY-CONTINUATION — Journal progress does not expand failure history
+
+Automatic question_yield/time_budget continuation uses the same native checkpoint, admission,
+scope and recovery gates without archiving another full result. Explicit failure recovery keeps
+its original result/history behavior. Control reads omit history; operator inspection retains it.
+Fresh source batches share transaction/snapshot work, never permission results across deliveries.
+[Proof and promotion limit](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## DEC-20261105-VERIFIED-GROUP-REAP — Denied signals require independent completion proof
+
+After a denied cleanup signal, accept only normal parent exit0/reap plus independently absent
+whole group. Otherwise raise the original denial. Existing protocol, fault and accounting
+owners still decide their results; normal process exit does not infer usage or clear a native
+fault. No permission fallback or provider retry. See [proof](../reports/terminal-cleanup-permission-20261105.md).
+
+## DEC-20261105-LEARNING-TERMINAL-HANDOFF — Separate work completion from usage settlement
+
+Standalone native work closes at90% of the existing contact limit, leaving10% for the empty final
+response and reported usage; an admitted callback finishes atomically. The native journal saves
+remaining questions before delivering an accepted result. Ordinary checkpoints allow normal
+terminal completion until the unchanged hard limit, retaining unknown usage on failure. This
+supersedes only the earlier full240s native-work allocation and immediate ordinary phase abort.
+Shared Goal timing, fresh authorization, existing worker/journals and accounting ownership remain.
+No new queue/config/schema. [Evidence and limits](../reports/learning-deadline-accounting-handoff-20261105.md).
+
+## DEC-20261105-LEARNING-QUESTION-CONTACT — Incremental progress uses existing native journals
+
+Standalone Learning settles one pending question within its full unchanged hard deadline, then
+journals the remaining selection as `question_yield`. Discovery coverage and effort stay unchanged;
+shared Goal phase timing stays intact. Clean question yields finish normally; hard resource stops
+still reap the process and hold unknown accounting. Existing worker/profile/admission/recovery
+boundaries own continuation and fresh authorized committed-result ACK. No second scheduler/queue,
+new allowance policy or reviewer. This supersedes only the earlier standalone fixed reserve and
+immediate abort for a clean question boundary; genuine faults/hard stops retain their controls.
+[Proof and limits](../reports/learning-deadline-recovery-20261105.md).
+
+## DEC-20261104-LEARNING-CONTACT-CONTROL — End a checkpointed standalone contact in the host
+
+The standalone phase checkpoint already names durable pending work. Feed that state to the
+existing transport abort callback; do not wait for a model terminal ACK or turn unknown usage into
+a refund. Shared Goal work retains its existing handoff. Ordinary material-page retries reuse
+issued fields after current authorization; explicit restore with the same page choice rereads the
+exact page without rebuilding the question. Full question restore remains available for receiver
+loss. No new response DTO, policy limit, persisted cache or migration. [Proof and limits](../../artifacts/learning-contact-control-20261104/proof.json).
+
 ## DEC-20261104-ACTIVE-SEMANTIC-HANDOFF — Preserve decisions, compile known support
 
 For local Learning effects, omission of quote selects the complete current observed statement;
@@ -15038,3 +15083,20 @@ then existing protectedGETs8/page. Cursor is an already-issued scoped nativeID, 
 Keep pendingrecovery/RAMdrafts and allnativefullinputreauthorization; no browserprosepersistence,
 schema/migration, compatibility guess forunboundoldversions or inference during discovery. Actual
 lostreply proof and crossGoal reload recover successfully. [Proof](../reports/pilot-final-check-20261102.md).
+
+## 2026-11-04 — Shared CLI completion uses terminal inference plus exact final artifact
+
+Use the existing process owner/cleanup, with a fresh schema-valid artifact and completed provider
+turn as the narrow early-completion predicate. Native callers still own semantic/authorization/
+publication acceptance. Keep genuine physical faults and unknown usage visible even after durable
+work; native replay is separate. Surface late native faults after callback settlement. No second
+response channel, new dispatcher, timeout increase or compatibility flag is introduced.
+[Exact scope and qualification](../reports/generalization-audit-20261104.md).
+
+## 2026-11-04 — Distinguish expected semantic input denial from native faults
+
+Use `SemanticInputDenied` as a `SemanticRunConflict` subtype for explicit Learning access loss.
+Question read boundaries translate only that type after native cleanup; receipt conflicts,
+journal corruption and host faults remain errors. This preserves native conflict consumers and
+avoids string-matching or blanket HTTP exception recovery. Same saved live data proves denied
+read, exact restoration and provider-forbidden replay. No inference or authorization is bypassed.

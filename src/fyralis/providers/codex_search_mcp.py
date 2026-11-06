@@ -856,6 +856,7 @@ class CodexSearchMcpServer:
         self._event_context = dict(event_context or {})
         self._execution_lock = Lock()
         self._host_defect: SemanticHostDefect | None = None
+        self._host_defect_reported = False
         self._learning_budget_checkpoint = learning_budget_checkpoint
         self._learning_budget_receipt: dict[str, object] | None = None
         self._closed = Event()
@@ -896,6 +897,7 @@ class CodexSearchMcpServer:
             )
         strict_arguments.tool_contracts = self._mcp.list_tools
         if state_review_tools is not None and "refresh" in state_review_tools:
+
             def refresh_state_draft() -> dict[str, Any]:
                 with self._execution_lock:
                     try:
@@ -1080,10 +1082,13 @@ class CodexSearchMcpServer:
                     return receipt
 
         self._register_identity_batch(
-            identity_batch_tools, strict_arguments,
-            state_read_enabled=(state_review_tools is not None
-                                and identity_batch_tools is not None
-                                and "apply" not in identity_batch_tools),
+            identity_batch_tools,
+            strict_arguments,
+            state_read_enabled=(
+                state_review_tools is not None
+                and identity_batch_tools is not None
+                and "apply" not in identity_batch_tools
+            ),
         )
 
         if (
@@ -1137,7 +1142,8 @@ class CodexSearchMcpServer:
                 list[dict[str, Any]], WithJsonSchema(evidence_navigation.selection_schema())
             ]
             self._mcp.tool(
-                name="read_evidence", structured_output=True,
+                name="read_evidence",
+                structured_output=True,
                 description="Read issued Evidence with start/full or a passage choice. "
                 "Batch offered State beliefs, each with up to eight originals and its own "
                 "opaque continuation. Original source access is rechecked.",
@@ -1184,9 +1190,8 @@ class CodexSearchMcpServer:
         self._register_investigations(
             lookup_investigations,
             strict_arguments,
-            host_owned_page_size=state_review_schema is not None or bool(
-                learning_pass_tools and "learning_submission_schema" in learning_pass_tools
-            ),
+            host_owned_page_size=state_review_schema is not None
+            or bool(learning_pass_tools and "learning_submission_schema" in learning_pass_tools),
         )
         self._register_goals(lookup_goals, strict_arguments, goal_lookup_batch_enabled)
 
@@ -1195,12 +1200,18 @@ class CodexSearchMcpServer:
         self._register_identity_submission(apply_identity)
 
         self._register_learning_hypothesis(
-            learning_search, submit_learning, strict_arguments, learning_submission_schema,
-            learning_read_history, learning_read_source,
+            learning_search,
+            submit_learning,
+            strict_arguments,
+            learning_submission_schema,
+            learning_read_history,
+            learning_read_source,
         )
 
         self._register_learning_pass(
-            learning_pass_tools, discovery_schema, strict_arguments,
+            learning_pass_tools,
+            discovery_schema,
+            strict_arguments,
             learning_pass_publication_review,
         )
         self._register_goal_reasoning(goal_reasoning_tools)
@@ -1279,7 +1290,13 @@ class CodexSearchMcpServer:
         ]
 
     def _material_page(
-        self, scope: str, offset: int, limit: int, budget: dict[str, float] | None = None
+        self,
+        scope: str,
+        offset: int,
+        limit: int,
+        budget: dict[str, float] | None = None,
+        *,
+        replay: bool = True,
     ) -> dict[str, Any]:
         view = self._material_views[scope]
         resource = (view["seed"], scope, str(limit))
@@ -1291,9 +1308,15 @@ class CodexSearchMcpServer:
                 source_tool=view["tool"],
                 source_is_error=response.is_error,
                 fields=fields,
-                page=cast(str, self._read_continuations.issue(
-                    "material", resource, offset, commit=False,
-                )),
+                page=cast(
+                    str,
+                    self._read_continuations.issue(
+                        "material",
+                        resource,
+                        offset,
+                        commit=False,
+                    ),
+                ),
                 continuation=self._read_continuations.issue(
                     "material",
                     (view["seed"], scope, str(self._material_limit)),
@@ -1305,6 +1328,16 @@ class CodexSearchMcpServer:
                 pending_material=tuple(self._pending_material(excluding=scope)),
                 session_time_budget=budget,
             ).model_dump(mode="json", exclude_none=False)
+
+        if not replay and offset < view["position"] and not response.is_error:
+            page = frame({}, view["position"])
+            page["instruction"] = (
+                "This exact page was already delivered. Reuse its earlier fields; "
+                "continuation points to the first unfinished material. If the response was "
+                "lost, call prepare_learning_question with this same page choice and "
+                "view='restore' to reread it losslessly with fresh authorization."
+            )
+            return page
 
         page, end = fit_material_page(
             view["units"],
@@ -1342,7 +1375,13 @@ class CodexSearchMcpServer:
         view["position"] = max(view["position"], end)
         return page
 
-    def _read_material_page(self, seed_id: str, choice: str) -> dict[str, Any]:
+    def _read_material_page(
+        self,
+        seed_id: str,
+        choice: str,
+        *,
+        restore: bool = False,
+    ) -> dict[str, Any]:
         selected = self._read_continuations._choices.get(choice)
         if selected is None or selected[0] != "material" or selected[1][0] != seed_id:
             raise ToolError("Choose the material continuation issued for this exact seed")
@@ -1362,13 +1401,20 @@ class CodexSearchMcpServer:
         if checked.get("binding") != view["binding"]:
             raise ToolError("Material snapshot changed; prepare the current question")
         return self._material_page(
-            resource[1], offset, int(resource[2]),
+            resource[1],
+            offset,
+            int(resource[2]),
             cast(dict[str, float] | None, checked.get("session_time_budget")),
+            replay=restore,
         )
 
     def _finalize_learning_response(
-        self, response: CallToolResult, tool: str, *,
-        seed_id: str | None = None, limit: int | None = None,
+        self,
+        response: CallToolResult,
+        tool: str,
+        *,
+        seed_id: str | None = None,
+        limit: int | None = None,
     ) -> CallToolResult:
         limit = self._material_limit if limit is None else limit
         packet = response.structured_content
@@ -1432,11 +1478,17 @@ class CodexSearchMcpServer:
                     "position": 0,
                 },
             )
+            # Reissuing a complete producer view (including explicit full restore)
+            # starts its delivery again. An ordinary page retry never reissues it.
+            previous_position = self._material_views[scope]["position"]
+            self._material_views[scope]["position"] = 0
             try:
                 page = self._material_page(scope, 0, limit, packet.get("session_time_budget"))
             except BaseException:
                 if created:
                     self._material_views.pop(scope)
+                else:
+                    self._material_views[scope]["position"] = previous_position
                 raise
             return response.model_copy(
                 update={
@@ -2367,7 +2419,9 @@ class CodexSearchMcpServer:
                             # The native callback has resolved/authorized this question.
                             owner = payload.get("seed_id")
                         if owner and result.get("status") not in {
-                            "accepted", "budget_paused", "research_time_reserved_for_goals",
+                            "accepted",
+                            "budget_paused",
+                            "research_time_reserved_for_goals",
                         }:
                             result = {"seed_id": owner, **result}
                         result = self._read_continuations.pending(
@@ -2448,8 +2502,7 @@ class CodexSearchMcpServer:
                     return None
                 # A full MaterialContext may already carry the existing reserve
                 # orientation. It remains an ordinary strictly validated context.
-                if (view.get("status") == "research_time_reserved_for_goals"
-                        and "seed_id" in view):
+                if view.get("status") == "research_time_reserved_for_goals" and "seed_id" in view:
                     return None
                 try:
                     return LearningPhaseControl.model_validate_json(json.dumps(view))
@@ -2459,7 +2512,8 @@ class CodexSearchMcpServer:
                     )
 
             def prepare_learning_question(
-                seed_id: str, view: Literal["changes", "restore"] = "changes",
+                seed_id: str,
+                view: Literal["changes", "restore"] = "changes",
                 continuation: str | None = None,
             ) -> MaterialContext | PublicationReviewView | MaterialPage | LearningPhaseControl:
                 """Prepare a question: merge changed index rows into the conversation catalog.
@@ -2471,7 +2525,11 @@ class CodexSearchMcpServer:
                 authority. Restore does not reset acquired reads, correction or publication.
                 """
                 if continuation is not None:
-                    page = self._read_material_page(seed_id, continuation)
+                    page = self._read_material_page(
+                        seed_id,
+                        continuation,
+                        restore=view == "restore",
+                    )
                     return phase_control(page) or MaterialPage.model_validate(page)
                 # Callbacks emit JSON-shaped material, including strict nested contracts.
                 payload: dict[str, Any] = {"seed_id": seed_id}
@@ -2512,15 +2570,19 @@ class CodexSearchMcpServer:
             )
 
             def material_read(
-                seed_id: str, entry_version_ids: list[str], bind_support: bool = False,
+                seed_id: str,
+                entry_version_ids: list[str],
+                bind_support: bool = False,
             ) -> MaterialRead | LearningPhaseControl:
                 payload: dict[str, Any] = {
-                    "seed_id": seed_id, "entry_version_ids": entry_version_ids
+                    "seed_id": seed_id,
+                    "entry_version_ids": entry_version_ids,
                 }
                 if bind_support:
                     payload["bind_support"] = True
                 view = material_call(
-                    "read_learning_material", payload,
+                    "read_learning_material",
+                    payload,
                 )
                 control = phase_control(view)
                 if control is not None:
@@ -2566,9 +2628,7 @@ class CodexSearchMcpServer:
             material_reader.__annotations__["return"] = RootModel[
                 MaterialRead | LearningPhaseControl
             ]
-            self._mcp.tool(name="read_learning_material", structured_output=True)(
-                material_reader
-            )
+            self._mcp.tool(name="read_learning_material", structured_output=True)(material_reader)
 
             @self._mcp.tool(name="read_learning_history", structured_output=True)
             def read_learning_history(
@@ -2972,6 +3032,7 @@ class CodexSearchMcpServer:
 
     def raise_if_host_defect(self) -> None:
         if self._host_defect is not None:
+            self._host_defect_reported = True
             raise self._host_defect
         if self._learning_budget_receipt is not None:
             raise LearningBudgetPaused(
@@ -3045,6 +3106,11 @@ class CodexSearchMcpServer:
             # Preserve the provider failure's retry classification and traceback. Cleanup
             # failure is additional evidence, not a replacement for the original timeout.
             exc_value.add_note(f"MCP cleanup also failed: {error}")
+        if self._host_defect is not None and not self._host_defect_reported:
+            if isinstance(exc_value, BaseException):
+                exc_value.add_note("Native callback also failed: " + str(self._host_defect))
+            else:
+                self.raise_if_host_defect()
 
     def _reject(self, code: str) -> None:
         self._emit("tool_call_rejected", error_code=code[:160])

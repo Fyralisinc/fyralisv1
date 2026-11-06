@@ -20,7 +20,8 @@ async def request(app, headers, path, method="GET", body=None):
     async def send(message): sent.append(message)
     await app({"type":"http","method":method,"path":path,"headers":list(headers)}, receive, send)
     raw=b"".join(m.get("body",b"") for m in sent[1:])
-    if raw.startswith(b"data: "): raw=raw[6:].strip()
+    data=[line[5:].lstrip() for line in raw.splitlines() if line.startswith(b"data:")]
+    if data: raw=b"\n".join(data)
     return sent[0]["status"], json.loads(raw)
 
 

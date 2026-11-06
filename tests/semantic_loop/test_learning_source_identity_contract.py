@@ -76,6 +76,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                 with CodexSearchMcpServer(None, learning_pass_tools=tools) as server:
 
                     async def drive():
+                        seed_choice = seed_id
                         async with (
                             httpx2.AsyncClient(
                                 headers={"Authorization": f"Bearer {server.token}"}
@@ -85,13 +86,14 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                         ):
                             await sdk.initialize()
                             prepared = await sdk.call_tool(
-                                "prepare_learning_question", {"seed_id": seed_id}
+                                "prepare_learning_question", {"seed_id": seed_choice}
                             )
                             assert not prepared.is_error, prepared
+                            seed_choice = prepared.structured_content["seed_id"]
                             searched = await sdk.call_tool(
                                 "search_state_history",
                                 {
-                                    "seed_id": seed_id,
+                                    "seed_id": seed_choice,
                                     "questions": ["rollback ownership"],
                                     "source_reads": [source_key],
                                 },
@@ -110,7 +112,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                 result = await sdk.call_tool(
                                     "read_learning_source",
                                     {
-                                        "seed_id": seed_id,
+                                        "seed_id": seed_choice,
                                         "source_locator": locator,
                                         "continuation": continuation,
                                     },
@@ -148,7 +150,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                     question.read_source(source_uri, offset=7)
                                 wrong = await sdk.call_tool(
                                     "read_learning_source",
-                                    {"seed_id": seed_id, "source_locator": source_uri,
+                                    {"seed_id": seed_choice, "source_locator": source_uri,
                                      "continuation": "unissued-page"},
                                 )
                                 assert wrong.is_error, wrong
@@ -173,7 +175,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                     repeated = await sdk.call_tool(
                                         "search_state_history",
                                         {
-                                            "seed_id": seed_id,
+                                            "seed_id": seed_choice,
                                             "questions": ["rollback ownership"],
                                             "source_reads": [source_uri],
                                         },
@@ -207,9 +209,11 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                 } == {
                                     k: v for k, v in page.items()
                                     if k not in {
-                                        "source_locator", "continuation", "session_time_budget"
+                                        "source_locator", "continuation", "session_time_budget",
+                                        "seed_id",
                                     }
                                 }
+                                assert page["seed_id"] == seed_choice
                                 # Tool time metadata is a live envelope, not part of the
                                 # frozen source page; its clock must still be monotonic.
                                 budget = page["session_time_budget"]
@@ -230,7 +234,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                 material = await sdk.call_tool(
                                     "read_learning_material",
                                     {
-                                        "seed_id": seed_id,
+                                        "seed_id": seed_choice,
                                         "entry_version_ids": ids[start : start + 6],
                                     },
                                 )
@@ -241,7 +245,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                 result = await sdk.call_tool(
                                     "finish_learning_explanation",
                                     {
-                                        "seed_id": seed_id,
+                                        "seed_id": seed_choice,
                                         "explanation": "Retain the source-qualified account; "
                                         "no source record proves deployment readiness.",
                                     },
@@ -253,7 +257,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                             wire = handles.display(authored_capability_publication(publication))
                             first = await sdk.call_tool(
                                 "publish_learning_capabilities",
-                                {"seed_id": seed_id, "publication": wire},
+                                {"seed_id": seed_choice, "publication": wire},
                             )
                             assert not first.is_error, first
                             self.first_publication = first.structured_content
@@ -276,7 +280,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                                 await explain()
                                 retried = await sdk.call_tool(
                                     "publish_learning_capabilities",
-                                    {"seed_id": seed_id, "publication": wire},
+                                    {"seed_id": seed_choice, "publication": wire},
                                 )
                                 assert not retried.is_error, retried
                                 self.corrected_publication = retried.structured_content
@@ -288,7 +292,7 @@ def test_source_scope_identity_survives_native_read_publication_and_cold_replay(
                             settled = await sdk.call_tool(
                                 "submit_learning_result",
                                 {
-                                    "seed_id": seed_id,
+                                    "seed_id": seed_choice,
                                     "result": handles.display(
                                         native_effect(output, question.current())
                                     ),

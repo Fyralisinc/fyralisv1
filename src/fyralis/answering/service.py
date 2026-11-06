@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Generator
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import contextmanager, nullcontext
 from typing import TYPE_CHECKING, cast
 
 from fyralis.answering.errors import (
@@ -64,6 +64,7 @@ from fyralis.semantic_loop import (
     RunMode,
     SemanticDisposition,
     SemanticExecutionConfig,
+    SemanticInputDenied,
     SemanticRunOutcome,
     SemanticRunRequest,
     strip_citations,
@@ -153,18 +154,26 @@ class QuestionAnsweringService:
         self.product_requests = product_requests
         self.product_config = product_config or SemanticExecutionConfig()
 
-    def authorization_boundary(self) -> AbstractContextManager[object]:
+    @contextmanager
+    def authorization_boundary(self) -> Generator[object, None, None]:
         """Share existing input checks within one read-only host segment.
 
         Callers must close this scope before yielding to a model or saving canonical
         changes. A new segment gets fresh permissions; failed nested checks discard
         tentative results through the capability reader's existing boundary.
         """
-        return (
+        boundary = (
             self.capability_reader.authorization_boundary()
             if self.capability_reader is not None
             else nullcontext()
         )
+        try:
+            with boundary as authorized:
+                yield authorized
+        except SemanticInputDenied as error:
+            # Let the native boundary discard tentative grants before translating
+            # expected denial. Receipt corruption and host faults remain faults.
+            raise QuestionNotAnswered(str(error)) from error
 
     def _reauthorize_inputs(
         self, request: SemanticRunRequest, inputs: QuestionInputClosure, *, historical: bool

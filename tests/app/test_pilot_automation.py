@@ -351,6 +351,23 @@ def test_automatic_outcome_matrix_prevents_unapproved_redispatch(tenant, status,
     assert original["acknowledged_answer"] == "Exact research remains pending registration."
 
 
+@pytest.mark.parametrize("reason,continues", [
+    ("question_yield", True), ("time_budget", True),
+    ("tool_budget", False), ("host_repair", False), (None, False),
+])
+def test_only_ordinary_learning_checkpoints_keep_the_existing_poller_running(tenant, reason, continues):
+    principal = PrincipalContext(tenant_id=tenant, principal_id="pilot", policy_version=1)
+    worker = SimpleNamespace(run_once=lambda *a, **k: {
+        "status": "budget_paused", "checkpoint_reason": reason,
+    })
+    loop = PilotAutomationLoop(
+        SimpleNamespace(learning_worker=worker, work_installation=None), principal,
+        AutomationSettings(enabled=True, run_work=False), authorized=True, record=lambda _: None,
+    )
+    assert loop.run_once()["status"] == ("running" if continues else "needs_attention")
+    assert loop.stopping.is_set() is not continues
+
+
 def test_automatic_status_storage_failure_holds_next_dispatch(tenant):
     principal = PrincipalContext(tenant_id=tenant, principal_id="pilot", policy_version=1)
     calls = []

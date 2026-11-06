@@ -14,6 +14,8 @@ from pathlib import Path
 from tempfile import TemporaryFile
 from uuid import UUID, uuid4
 
+from jsonschema import Draft202012Validator
+
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
 
@@ -207,6 +209,44 @@ def _run_process(
     last_heartbeat = started
     conversation_id: str | None = None
     terminal_emitted = False
+    turn_completed, turn_failed = False, False
+    completion_returncode: int | None = None
+    response_path: Path | None = None
+    response_validator: Draft202012Validator | None = None
+    initial_response_stamp: tuple[int, int, int] | None = None
+
+    def response_stamp() -> tuple[int, int, int] | None:
+        try:
+            assert response_path is not None
+            stat = response_path.stat()
+            return stat.st_ino, stat.st_mtime_ns, stat.st_size
+        except OSError:
+            return None
+
+    if "--output-schema" in command and "--output-last-message" in command:
+        response_path = workspace / command[command.index("--output-last-message") + 1]
+        schema_path = workspace / command[command.index("--output-schema") + 1]
+        response_validator = Draft202012Validator(json.loads(schema_path.read_text()))
+        initial_response_stamp = response_stamp()
+
+    def completed_response() -> bytes | None:
+        # Provider completion and a fresh, schema-valid artifact are both required.
+        # Native admission/authority and unknown-usage accounting remain with callers.
+        if (
+            not turn_completed
+            or turn_failed
+            or response_validator is None
+            or response_path is None
+            or response_stamp() == initial_response_stamp
+        ):
+            return None
+        try:
+            raw = response_path.read_bytes()
+            if response_validator.is_valid(json.loads(raw)):
+                return raw
+        except (OSError, ValueError):
+            pass
+        return None
 
     def emit(kind: str, **fields: object) -> None:
         if diagnostic_sink is not None:
@@ -237,7 +277,7 @@ def _run_process(
     record_interaction("native_request", prompt=prompt)
 
     def observe(output: str | bytes | None) -> None:
-        nonlocal offset, event_count, conversation_id
+        nonlocal offset, event_count, conversation_id, turn_completed, turn_failed
         raw = _output_bytes(output)
         end = raw.rfind(b"\n") + 1
         for line in raw[offset:end].splitlines():
@@ -256,6 +296,12 @@ def _run_process(
             event = _safe_progress_event(line)
             if event is None:
                 continue
+            if event["cli_event"] == "turn.started":
+                turn_completed, turn_failed = False, False
+            elif event["cli_event"] == "turn.failed":
+                turn_failed = True
+            elif event["cli_event"] == "turn.completed":
+                turn_completed = True
             if event.get("cli_event") == "thread.started":
                 with suppress(ValueError, TypeError, KeyError):
                     conversation_id = str(UUID(str(event["thread_id"])))
@@ -307,6 +353,36 @@ def _run_process(
                 break
             except subprocess.TimeoutExpired as error:
                 observe(error.output)
+                final = completed_response()
+                if (
+                    final is not None
+                    and process.poll() in (None, 0)
+                    and time.monotonic() - started < timeout_seconds
+                ):
+                    if abort is not None:
+                        abort()
+                    # Inference ended. Reap this process group even if CLI shutdown or
+                    # an inherited output pipe is lingering; do not repeat the request.
+                    stdout, stderr = _terminate_process_group(process)
+                    observe(stdout)
+                    if abort is not None:
+                        abort()
+                    if completed_response() != final:
+                        raise CodexCliProtocolError(
+                            "Codex CLI final response changed during terminal cleanup"
+                        ) from None
+                    completion_returncode = 0
+                    emit(
+                        "process_completed",
+                        returncode=0,
+                        cleanup_returncode=process.returncode,
+                        completion_source="validated_terminal_response",
+                        cli_event_count=event_count,
+                        cli_event_tail=list(tail),
+                        **_output_diagnostics(stdout, stderr),
+                    )
+                    terminal_emitted = True
+                    break
                 now = time.monotonic()
                 if now - started >= timeout_seconds:
                     stdout, stderr = _terminate_process_group(process)
@@ -345,8 +421,12 @@ def _run_process(
                 observe(stdout)
         if not terminal_emitted:
             with suppress(Exception):
-                emit("process_interrupted", error_type=type(error).__name__,
-                     cli_event_count=event_count, cli_event_tail=list(tail))
+                emit(
+                    "process_interrupted",
+                    error_type=type(error).__name__,
+                    cli_event_count=event_count,
+                    cli_event_tail=list(tail),
+                )
         raise
     # The caller needs only session routing metadata for an exact continuation.
     # Do not return buffered model/tool text as a second response channel.
@@ -355,20 +435,48 @@ def _run_process(
         if conversation_id
         else None
     )
-    return subprocess.CompletedProcess(command, process.returncode, stdout=routing, stderr=stderr)
+    return subprocess.CompletedProcess(
+        command,
+        process.returncode if completion_returncode is None else completion_returncode,
+        stdout=routing,
+        stderr=stderr,
+    )
 
 
 def _terminate_process_group(process: subprocess.Popen[str]) -> tuple[str, str]:
     """Terminate the wrapper and every provider child before reporting a timeout."""
 
-    with suppress(ProcessLookupError):
-        os.killpg(process.pid, signal.SIGTERM)
+    def signal_group(number: int) -> tuple[str, str] | None:
+        try:
+            os.killpg(process.pid, number)
+        except ProcessLookupError:
+            pass
+        except PermissionError as denied:
+            # The CLI can finish while its group signal is being issued. A denied
+            # signal is not permission to leave a live or unverified group behind.
+            # Accept only an independently reaped normal exit AND an absent group.
+            try:
+                output = process.communicate(timeout=1)
+            except subprocess.TimeoutExpired:
+                raise denied from None
+            if process.returncode == 0:
+                try:
+                    os.killpg(process.pid, 0)
+                except ProcessLookupError:
+                    return output
+                except OSError:
+                    pass
+            raise denied
+        return None
+
+    if (reaped := signal_group(signal.SIGTERM)) is not None:
+        return reaped
     try:
         return process.communicate(timeout=1)
     except subprocess.TimeoutExpired:
         pass
-    with suppress(ProcessLookupError):
-        os.killpg(process.pid, signal.SIGKILL)
+    if (reaped := signal_group(signal.SIGKILL)) is not None:
+        return reaped
     return process.communicate()
 
 

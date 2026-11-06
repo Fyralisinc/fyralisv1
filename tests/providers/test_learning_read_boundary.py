@@ -250,16 +250,21 @@ def test_actual_mcp_read_feedback_can_be_followed_after_fresh_preparation():
                         for row in context["index"]
                         if row["kind"] == "observed"
                     )
+                    material = await session.call_tool(
+                        "read_learning_material",
+                        {"seed_id": context["seed_id"], "entry_version_ids": [observed]},
+                    )
+                    assert not material.is_error, material
                     envelope = native_effect(output, current)
                     envelope["observations"][0]["entry_version_id"] = observed
-                    packet = {"seed_id": "review", "result": envelope}
+                    packet = {"seed_id": context["seed_id"], "result": envelope}
                     needs = await session.call_tool("submit_learning_result", packet)
                     assert needs.structured_content["status"] == "needs_material", needs
                     cursor = needs.structured_content["pending_reads"][0]
                     page = await session.call_tool(
                         "read_learning_history",
                         {
-                            "seed_id": "review",
+                            "seed_id": context["seed_id"],
                             "entry_version_id": cursor["entry_version_id"],
                             "continuation": cursor["continuation"],
                         },
