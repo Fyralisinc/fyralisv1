@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import hmac
 import io
 import json
@@ -46,11 +47,17 @@ from fyralis.connectors.runtime.normalization import (
 )
 from fyralis.connectors.runtime.types import RawDeliveryV1
 from fyralis.foundation import SourceInstanceId, TenantId
+from fyralis.ingestion import ProducerVersionsV1, deserialize_normalized_envelope
 
 FIXTURE = Path(__file__).parent / "fixtures/hibob/native_v1"
 NOW = datetime(2026, 11, 6, tzinfo=UTC)
 METADATA = (FIXTURE / "metadata.json").read_bytes()
 PEOPLE = (FIXTURE / "people.json").read_bytes()
+VERSIONS = ProducerVersionsV1(
+    connector_version="hibob-native-v1",
+    parser_version="hibob-profile-v1",
+    normalizer_version="hibob-envelope-v1",
+)
 
 
 def authority(*, enabled: bool = False, batch_size: int = 50) -> HiBobInstallationV1:
@@ -237,7 +244,7 @@ def test_metadata_category_change_stops_before_people_read() -> None:
 
 
 def test_shared_delivery_controls_dlq_and_duplicate_delivery() -> None:
-    run = Run(authority())
+    run = Run(authority(enabled=True))
     run.step()
     checkpoint = run.checkpoints.current
     run.step()
@@ -247,7 +254,7 @@ def test_shared_delivery_controls_dlq_and_duplicate_delivery() -> None:
         offset=1,
         message=run.broker.messages[1],
     )
-    normalizer = HiBobRawNormalizerV1(run.config, checkpoint)
+    normalizer = HiBobRawNormalizerV1(run.config, checkpoint, producer_versions=VERSIONS)
     broker = InMemoryNormalizationBroker()
     offsets = InMemoryRawOffsetStore()
     for _ in range(2):
@@ -258,9 +265,19 @@ def test_shared_delivery_controls_dlq_and_duplicate_delivery() -> None:
             offsets=offsets,
             normalizer=normalizer,
         )
-        assert receipt.outcome == "control"
-    assert broker.publish_count == 1
-    mismatch = HiBobRawNormalizerV1(run.config, run.initial)
+        assert receipt.outcome == "normalized"
+    assert broker.publish_count == 2
+    envelope = deserialize_normalized_envelope(broker.messages[0].payload).root
+    assert envelope.payload.access_assertion.required_compartments == frozenset({"hr-private"})
+    assert envelope.payload.primary_object_claim.reference_namespace == "hibob.employee.id"
+    assert (
+        envelope.raw_lineage.raw_content_digest
+        == hashlib.sha256(run.objects.read(envelope.raw_lineage.raw_object_key)).hexdigest()
+    )
+    assert dict(envelope.payload.attributes)["hibob_authority_digest"] == authority_digest(
+        run.config
+    )
+    mismatch = HiBobRawNormalizerV1(run.config, run.initial, producer_versions=VERSIONS)
     receipt = deliver_raw_message_v1(
         delivery,
         objects=run.objects,
@@ -288,7 +305,7 @@ def test_control_delivery_failure_cannot_commit_raw_offset() -> None:
             objects=run.objects,
             broker=broker,
             offsets=offsets,
-            normalizer=HiBobRawNormalizerV1(run.config, run.initial),
+            normalizer=HiBobRawNormalizerV1(run.config, run.initial, producer_versions=VERSIONS),
         )
     assert offsets.committed(delivery.stream_name, 0) is None
     broker.fail_publishes = False
@@ -297,7 +314,7 @@ def test_control_delivery_failure_cannot_commit_raw_offset() -> None:
         objects=run.objects,
         broker=broker,
         offsets=offsets,
-        normalizer=HiBobRawNormalizerV1(run.config, run.initial),
+        normalizer=HiBobRawNormalizerV1(run.config, run.initial, producer_versions=VERSIONS),
     )
     assert receipt.outcome == "control"
     assert offsets.committed(delivery.stream_name, 0) == 0

@@ -1,4 +1,4 @@
-"""Bounded native Bob reads. Controls are deliberately not canonical Evidence."""
+"""Bounded native Bob reads and replay-derived candidates; never a canonical writer."""
 
 from __future__ import annotations
 
@@ -36,6 +36,23 @@ from fyralis.connectors.runtime.types import (
     raw_object_key_v3,
 )
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.ingestion import (
+    APPEND_COMMAND_DOMAIN_V1,
+    DOCUMENT_EVIDENCE_KIND_V1,
+    FULL_SNAPSHOT_TOTAL_ORDER_V1,
+    AccessAssertionV1,
+    AuthorityAssertionV1,
+    EvidenceSnapshotEnvelopeV1,
+    EvidenceSnapshotPayloadV1,
+    NormalizedEnvelopeV1,
+    NormalizedRecordKindV1,
+    ProducerVersionsV1,
+    RawLineageV1,
+    SourceGroundedPrimaryObjectClaimV1,
+    TrustedSourceAuthorityV1,
+    derive_evidence_append_command_assertion_v1,
+    serialize_normalized_envelope_v1,
+)
 
 Text = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
 EmployeeId = Annotated[str, Field(pattern=r"^[0-9]{1,40}$")]
@@ -437,9 +454,16 @@ def control_output(control: HiBobControlV1) -> NormalizationOutputV1:
 class HiBobRawNormalizerV1:
     """Exact trusted-run adapter for the shared custody -> control/DLQ delivery seam."""
 
-    def __init__(self, authority: HiBobInstallationV1, checkpoint: HiBobCheckpointV1) -> None:
+    def __init__(
+        self,
+        authority: HiBobInstallationV1,
+        checkpoint: HiBobCheckpointV1,
+        *,
+        producer_versions: ProducerVersionsV1,
+    ) -> None:
         self.authority = authority
         self.checkpoint = checkpoint
+        self.producer_versions = producer_versions
 
     def __call__(
         self, message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
@@ -459,4 +483,107 @@ class HiBobRawNormalizerV1:
         )
         if control.raw_object_key != message.object_key:
             raise HiBobRejected("HiBob raw object identity mismatch")
-        return (control_output(control),)
+        if not control.people:
+            return (control_output(control),)
+        return tuple(
+            _profile_snapshot_output(
+                self.authority,
+                person,
+                message,
+                delivery,
+                producer_versions=self.producer_versions,
+            )
+            for person in control.people
+        )
+
+
+def _profile_snapshot_output(
+    authority: HiBobInstallationV1,
+    person: HiBobPersonV1,
+    message: RawCaptureMessageV3,
+    delivery: RawDeliveryV1,
+    *,
+    producer_versions: ProducerVersionsV1,
+) -> NormalizationOutputV1:
+    if not authority.enabled:
+        raise HiBobRejected("disabled HiBob authority cannot produce canonical candidates")
+    if person.employee_id not in authority.selected_employee_ids:
+        raise HiBobRejected("HiBob profile escaped selected canonical scope")
+    content = _canonical({"fields": dict(person.fields)}).decode("utf-8")
+    revision_key = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    trusted = TrustedSourceAuthorityV1(
+        active=True,
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="hibob",
+    )
+    command = derive_evidence_append_command_assertion_v1(
+        trusted,
+        source_item_key=person.employee_id,
+        revision_key=revision_key,
+    )
+    envelope = NormalizedEnvelopeV1(
+        EvidenceSnapshotEnvelopeV1(
+            schema_version=1,
+            record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
+            authority_assertion=AuthorityAssertionV1(
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                source_type="hibob",
+            ),
+            raw_lineage=RawLineageV1(
+                raw_object_key=message.object_key,
+                raw_content_digest_algorithm="sha256",
+                raw_content_digest=message.object_content_digest,
+                raw_topic=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                ingress_kind=message.ingress_kind,
+                delivery_id=f"{delivery.stream_name}:{delivery.partition}:{delivery.offset}",
+            ),
+            producer_versions=producer_versions,
+            command_domain=APPEND_COMMAND_DOMAIN_V1,
+            command_id_assertion=str(command.command_id),
+            normalized_at=message.captured_at,
+            payload=EvidenceSnapshotPayloadV1(
+                operation="upsert_snapshot",
+                source_item_key=person.employee_id,
+                revision_key=revision_key,
+                predecessor_revision_key=None,
+                revision_order=None,
+                revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
+                kind=DOCUMENT_EVIDENCE_KIND_V1,
+                content=content,
+                source_created_at=None,
+                source_updated_at=None,
+                author_locator=None,
+                source_locator=f"hibob:employee:{person.employee_id}",
+                access_assertion=AccessAssertionV1(
+                    tenant_id=authority.tenant_id,
+                    required_compartments=authority.required_compartments,
+                ),
+                attributes=(
+                    ("hibob_authority_digest", authority_digest(authority)),
+                    ("hibob_company_id", str(authority.company_id)),
+                ),
+                primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+                    claim_kind="source_grounded_primary_object",
+                    relationship="document_is_hibob_employee_profile",
+                    object_kind="document",
+                    reference_namespace="hibob.employee.id",
+                    reference_value=person.employee_id,
+                ),
+            ),
+        )
+    )
+    payload = serialize_normalized_envelope_v1(envelope)
+    return NormalizationOutputV1(
+        stream_name="fyralis.v1.normalized.hibob",
+        kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
+        message_key=command.command_basis_digest,
+        payload=payload,
+    )

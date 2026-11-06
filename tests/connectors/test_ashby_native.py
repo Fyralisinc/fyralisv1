@@ -20,6 +20,7 @@ from fyralis.connectors.ashby.native import (
     AshbyError,
     AshbyFullSyncRequired,
     AshbyPositionV1,
+    AshbyRawNormalizerV1,
     AshbyRetryLater,
     AshbySchemaError,
     activate_ashby_v1,
@@ -34,9 +35,21 @@ from fyralis.connectors.ashby.native import (
 )
 from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 from fyralis.connectors.runtime.custody import RawCustodyError, capture_raw_page_v3
+from fyralis.connectors.runtime.fakes import (
+    InMemoryNormalizationBroker,
+    InMemoryRawOffsetStore,
+)
+from fyralis.connectors.runtime.normalization import deliver_raw_message_v1
+from fyralis.connectors.runtime.types import RawDeliveryV1
+from fyralis.ingestion import ProducerVersionsV1, deserialize_normalized_envelope
 
 NOW = datetime(2026, 11, 6, tzinfo=UTC)
 RAW = (Path(__file__).parent / "fixtures/ashby/native_v1/jobs_terminal.json").read_bytes()
+VERSIONS = ProducerVersionsV1(
+    connector_version="ashby-native-v1",
+    parser_version="ashby-job-v1",
+    normalizer_version="ashby-envelope-v1",
+)
 
 
 def authority(*, enabled: bool = False, **changes: object) -> AshbyAuthorityV1:
@@ -49,6 +62,7 @@ def authority(*, enabled: bool = False, **changes: object) -> AshbyAuthorityV1:
             "organization_id": "organization-synthetic",
             "organization_attestation_reference": "attestation://admin-approved-key-organization",
             "credential_reference": "secret://ashby/synthetic",
+            "required_compartments": frozenset({"recruiting-private"}),
             "enabled": enabled,
             **changes,
         }
@@ -73,6 +87,7 @@ def test_disabled_authority_loads_no_secret_and_closed_read_scope() -> None:
         {"selected_scopes": ["jobs:write"]},
         {"selected_surface": "candidates"},
         {"api_version": "latest"},
+        {"required_compartments": frozenset()},
     ):
         with pytest.raises(ValidationError):
             authority(**changes)
@@ -101,6 +116,87 @@ def test_official_fixture_canary_activation_custody_and_credential_off_replay() 
     assert repeated == receipt and objects.write_count == broker.publish_count == 1
     with pytest.raises(AshbyError):
         activate_ashby_v1(authority(organization_id="another-org"), receipt, operator_id="operator")
+
+
+def test_active_raw_replay_emits_strict_job_snapshot_with_exact_access_and_lineage() -> None:
+    auth = authority(enabled=True)
+    page = decode_jobs_page(auth, position(), RAW)
+    command = capture_command(auth, page, captured_at=NOW)
+    objects, raw_broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    capture_raw_page_v3(command, page, objects=objects, broker=raw_broker)
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.ashby",
+        partition=0,
+        offset=0,
+        message=raw_broker.messages[0],
+    )
+    broker = InMemoryNormalizationBroker()
+    receipt = deliver_raw_message_v1(
+        delivery,
+        objects=objects,
+        broker=broker,
+        offsets=InMemoryRawOffsetStore(),
+        normalizer=AshbyRawNormalizerV1(auth, position(), producer_versions=VERSIONS),
+    )
+    assert receipt.outcome == "normalized"
+    envelope = deserialize_normalized_envelope(broker.messages[0].payload).root
+    assert envelope.payload.access_assertion.required_compartments == frozenset(
+        {"recruiting-private"}
+    )
+    assert envelope.payload.primary_object_claim.reference_namespace == "ashby.job.id"
+    assert envelope.raw_lineage.raw_content_digest == hashlib.sha256(RAW).hexdigest()
+    assert envelope.normalized_at == NOW
+    assert dict(envelope.payload.attributes)["ashby_organization_id"] == auth.organization_id
+
+
+def test_disabled_or_scope_changed_ashby_raw_replay_fails_closed() -> None:
+    active = authority(enabled=True)
+    page = decode_jobs_page(active, position(), RAW)
+    command = capture_command(active, page, captured_at=NOW)
+    objects, raw_broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    capture_raw_page_v3(command, page, objects=objects, broker=raw_broker)
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.ashby",
+        partition=0,
+        offset=0,
+        message=raw_broker.messages[0],
+    )
+    for changed in (
+        active.model_copy(update={"enabled": False}),
+        active.model_copy(update={"required_compartments": frozenset({"other"})}),
+    ):
+        receipt = deliver_raw_message_v1(
+            delivery,
+            objects=objects,
+            broker=InMemoryNormalizationBroker(),
+            offsets=InMemoryRawOffsetStore(),
+            normalizer=AshbyRawNormalizerV1(changed, position(), producer_versions=VERSIONS),
+        )
+        assert receipt.outcome == "dlq"
+
+
+def test_empty_ashby_raw_replay_remains_a_noncanonical_control() -> None:
+    auth = authority(enabled=True)
+    raw = encoded(results=[])
+    page = decode_jobs_page(auth, position(), raw)
+    command = capture_command(auth, page, captured_at=NOW)
+    objects, raw_broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    capture_raw_page_v3(command, page, objects=objects, broker=raw_broker)
+    broker = InMemoryNormalizationBroker()
+    receipt = deliver_raw_message_v1(
+        RawDeliveryV1(
+            stream_name="fyralis.v1.raw.ashby",
+            partition=0,
+            offset=0,
+            message=raw_broker.messages[0],
+        ),
+        objects=objects,
+        broker=broker,
+        offsets=InMemoryRawOffsetStore(),
+        normalizer=AshbyRawNormalizerV1(auth, position(), producer_versions=VERSIONS),
+    )
+    assert receipt.outcome == "control"
+    assert json.loads(broker.messages[0].payload)["disposition"] == "empty_page"
 
 
 def test_empty_nonterminal_pages_and_incremental_tokens_restart() -> None:

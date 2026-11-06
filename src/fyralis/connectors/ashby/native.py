@@ -1,4 +1,4 @@
-"""Bounded official Ashby jobs API core; no canonical writer or implied visibility grant."""
+"""Bounded Ashby jobs reads and replay-derived candidates; no canonical writer."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import json
 import math
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -28,9 +28,30 @@ from fyralis.connectors.runtime.types import (
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawCaptureCommandV3,
+    RawCaptureMessage,
+    RawCaptureMessageV3,
     RawCustodyReceiptV3,
+    RawDeliveryV1,
+    raw_object_key_v3,
 )
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.ingestion import (
+    APPEND_COMMAND_DOMAIN_V1,
+    DOCUMENT_EVIDENCE_KIND_V1,
+    FULL_SNAPSHOT_TOTAL_ORDER_V1,
+    AccessAssertionV1,
+    AuthorityAssertionV1,
+    EvidenceSnapshotEnvelopeV1,
+    EvidenceSnapshotPayloadV1,
+    NormalizedEnvelopeV1,
+    NormalizedRecordKindV1,
+    ProducerVersionsV1,
+    RawLineageV1,
+    SourceGroundedPrimaryObjectClaimV1,
+    TrustedSourceAuthorityV1,
+    derive_evidence_append_command_assertion_v1,
+    serialize_normalized_envelope_v1,
+)
 
 Text = Annotated[str, Field(min_length=1, max_length=4096)]
 Identifier = Annotated[
@@ -48,7 +69,7 @@ Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 Token = Annotated[str, Field(min_length=1, max_length=512)]
 
 
-class AshbyError(Exception):
+class AshbyError(ValueError):
     """Safe failures intentionally exclude provider bodies and credentials."""
 
 
@@ -83,6 +104,7 @@ class AshbyAuthorityV1(Contract):
     page_size: Annotated[int, Field(ge=1, le=100)] = 100
     max_pages: Annotated[int, Field(ge=1, le=20)] = 20
     max_response_bytes: Annotated[int, Field(ge=1024, le=8_388_608)] = 1_048_576
+    required_compartments: Annotated[frozenset[Text], Field(min_length=1)]
 
     @model_validator(mode="after")
     def selected_scope_is_exact(self) -> AshbyAuthorityV1:
@@ -104,7 +126,9 @@ class AshbyAuthorityV1(Contract):
 
 
 def authority_digest(authority: AshbyAuthorityV1) -> str:
-    body = json.dumps(authority.model_dump(mode="json", exclude={"enabled"}), sort_keys=True)
+    value = authority.model_dump(mode="json", exclude={"enabled"})
+    value["required_compartments"] = sorted(authority.required_compartments)
+    body = json.dumps(value, sort_keys=True)
     return hashlib.sha256(body.encode()).hexdigest()
 
 
@@ -577,6 +601,159 @@ def normalize_ashby_page_v1(
         )
         for control in controls
     )
+
+
+class AshbyRawNormalizerV1:
+    """Credential-free exact replay from one trusted raw jobs-page position."""
+
+    def __init__(
+        self,
+        authority: AshbyAuthorityV1,
+        position: AshbyPositionV1,
+        *,
+        producer_versions: ProducerVersionsV1,
+    ) -> None:
+        self.authority = authority
+        self.position = position
+        self.producer_versions = producer_versions
+
+    def __call__(
+        self, message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
+    ) -> tuple[NormalizationOutputV1, ...]:
+        if not isinstance(message, RawCaptureMessageV3):
+            raise AshbySchemaError("Ashby raw replay requires V3 custody")
+        page = decode_jobs_page(self.authority, self.position, raw_page)
+        expected = capture_command(self.authority, page, captured_at=message.captured_at)
+        if (
+            any(getattr(message, name) != value for name, value in expected.model_dump().items())
+            or message.object_key != raw_object_key_v3(expected)
+            or message.object_content_digest != page.raw_digest
+            or message.object_content_length != len(raw_page)
+        ):
+            raise AshbySchemaError("Ashby raw normalization authority or position mismatch")
+        if delivery.stream_name != message.stream_name:
+            raise AshbySchemaError("Ashby raw delivery stream mismatch")
+        if not page.response.results:
+            return normalize_ashby_page_v1(self.authority, page, expected)
+        return tuple(
+            _job_snapshot_output(
+                self.authority,
+                job,
+                message,
+                delivery,
+                producer_versions=self.producer_versions,
+            )
+            for job in sorted(page.response.results, key=lambda item: item.id)
+        )
+
+
+def _job_snapshot_output(
+    authority: AshbyAuthorityV1,
+    job: AshbyJobV1,
+    message: RawCaptureMessageV3,
+    delivery: RawDeliveryV1,
+    *,
+    producer_versions: ProducerVersionsV1,
+) -> NormalizationOutputV1:
+    if not authority.enabled:
+        raise AshbyError("disabled Ashby authority cannot produce canonical candidates")
+    revision_key = job.updatedAt.astimezone(UTC).isoformat(timespec="microseconds")
+    trusted = TrustedSourceAuthorityV1(
+        active=True,
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="ashby",
+    )
+    command = derive_evidence_append_command_assertion_v1(
+        trusted,
+        source_item_key=job.id,
+        revision_key=revision_key,
+    )
+    content = json.dumps(
+        {
+            "confidential": job.confidential,
+            "department_id": job.departmentId,
+            "employment_type": job.employmentType,
+            "location_id": job.locationId,
+            "status": job.status,
+            "title": job.title,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+    envelope = NormalizedEnvelopeV1(
+        EvidenceSnapshotEnvelopeV1(
+            schema_version=1,
+            record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
+            authority_assertion=AuthorityAssertionV1(
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                source_type="ashby",
+            ),
+            raw_lineage=RawLineageV1(
+                raw_object_key=message.object_key,
+                raw_content_digest_algorithm="sha256",
+                raw_content_digest=message.object_content_digest,
+                raw_topic=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                ingress_kind=message.ingress_kind,
+                delivery_id=f"{delivery.stream_name}:{delivery.partition}:{delivery.offset}",
+            ),
+            producer_versions=producer_versions,
+            command_domain=APPEND_COMMAND_DOMAIN_V1,
+            command_id_assertion=str(command.command_id),
+            normalized_at=message.captured_at,
+            payload=EvidenceSnapshotPayloadV1(
+                operation="upsert_snapshot",
+                source_item_key=job.id,
+                revision_key=revision_key,
+                predecessor_revision_key=None,
+                revision_order=_unix_microseconds(job.updatedAt),
+                revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
+                kind=DOCUMENT_EVIDENCE_KIND_V1,
+                content=content,
+                source_created_at=job.createdAt,
+                source_updated_at=job.updatedAt,
+                author_locator=None if job.author is None else f"ashby:user:{job.author.id}",
+                source_locator=f"ashby:job:{job.id}",
+                access_assertion=AccessAssertionV1(
+                    tenant_id=authority.tenant_id,
+                    required_compartments=authority.required_compartments,
+                ),
+                attributes=(
+                    ("ashby_authority_digest", authority_digest(authority)),
+                    ("ashby_brand_id", job.brandId),
+                    ("ashby_confidential", str(job.confidential).lower()),
+                    ("ashby_organization_id", authority.organization_id),
+                    ("ashby_status", job.status),
+                ),
+                primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+                    claim_kind="source_grounded_primary_object",
+                    relationship="document_is_ashby_job_record",
+                    object_kind="document",
+                    reference_namespace="ashby.job.id",
+                    reference_value=job.id,
+                ),
+            ),
+        )
+    )
+    payload = serialize_normalized_envelope_v1(envelope)
+    return NormalizationOutputV1(
+        stream_name="fyralis.v1.normalized.ashby",
+        kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
+        message_key=command.command_basis_digest,
+        payload=payload,
+    )
+
+
+def _unix_microseconds(value: datetime) -> int:
+    return int(value.astimezone(UTC).timestamp() * 1_000_000)
 
 
 class AshbyCanaryReceiptV1(Contract):
