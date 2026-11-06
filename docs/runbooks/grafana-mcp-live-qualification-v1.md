@@ -1,5 +1,9 @@
 # Grafana MCP live qualification v1
 
+> Historical, superseded 2026-11-06. The source MCP runner has been retired and the commands below
+> must not be used for current acquisition. Use `grafana-live-qualification-v1.md` and the native
+> Grafana client instead. This runbook remains as qualification evidence.
+
 This runbook qualifies Grafana Labs `mcp-grafana` v2.2.0 as a metadata-only shadow of the
 existing native Grafana capture. It does not activate MCP ownership, write Grafana, execute a
 datasource query, write Fyralis Evidence, invoke a model or qualify production.

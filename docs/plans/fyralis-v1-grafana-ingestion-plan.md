@@ -1,5 +1,47 @@
 # Fyralis V1 Grafana ingestion plan
 
+## Native restoration — 2026-11-06
+
+The native client and guarded native capture/replay runner are the sole acquisition path for
+connection verification, dashboard and alert-rule pages, annotations, complete inventory, polling,
+signed webhooks and reconciliation. Selected resources are interpreted by the existing native
+normalizers under the installation authority. The shared pipeline remains the only normalized and
+canonical writer. Source MCP acquisition and its hybrid ownership router are superseded.
+
+Lifecycle inventory for this restoration:
+
+- Added: a source-local regression gate against source-MCP imports and exports.
+- Modified: this plan and Grafana package exports; the historical MCP plan/runbook are labelled
+  superseded so their old commands cannot be mistaken for current operation.
+- Retired/deleted: Grafana MCP ingestion/types/qualification/adoption modules, the hybrid ownership
+  router, executable MCP qualification runner and their active source-local tests. Sanitized MCP
+  fixtures remain historical comparison evidence; no current runtime reads them.
+- Preserved: native Cloud v13 and organization identity fixes, exact raw bytes and replay,
+  native dashboard/rule inventory and annotation splitting, webhook signature/replay fences,
+  operational context, saved-query ceilings, current access/deletion/revocation semantics,
+  historical fixtures, receipts, reports and all migrations.
+- No change: schemas, migrations, dependencies, production activation, native authority/config,
+  canonical Evidence/Think contracts, telemetry/query policy or global app composition.
+- Shared seam: the integration owner removes the Grafana branch of the cross-source
+  `test_jira_grafana_mcp_ownership.py` test and updates shared learning records. Shared MCP runtime
+  retirement waits for the other sources; Grafana has no dependency on it after this change.
+
+There is no compatibility path, dual acquisition, fallback or temporary feature flag. The removal
+gate is passing native provider-free acquisition/custody/replay/lifecycle/context/telemetry tests
+and zero source-MCP imports in the active Grafana package. Database setup failures and unavailable
+live/deployment qualification are reported separately from executable provider-free proof.
+
+Closeout proof: the focused Grafana connector, ingestion adapter, application authorization/context
+and native qualification-runner tests passed on 2026-11-06: 68 passed, one optional representative
+load test skipped, 28 PostgreSQL tests deselected. The separately attempted PostgreSQL lifecycle
+test failed at setup because `/var/run/postgresql/.s.PGSQL.5432` is unavailable and no test admin
+DSN is configured; no database-backed lifecycle pass is claimed. Scoped Ruff and strict mypy pass
+for all 13 remaining Grafana modules, and whitespace/diff checks pass. The active Grafana package
+has zero MCP imports or exports; the repository-wide executable-reference scan finds only the
+explicit shared cross-source test seam and the new removal assertions. No live provider/model
+call was performed. Shared journey/decision/TODO/learning updates remain with the integration
+owner; this source-local change introduces no additional deferral or engineering policy.
+
 - **Date:** 2026-11-03
 - **Status:** GF0 accepted for local/provider-free implementation direction; GF1-local through
   GF8b-local implemented; live provider access, deployed workers, model route, Think and
