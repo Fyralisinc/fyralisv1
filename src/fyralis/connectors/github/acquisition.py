@@ -53,12 +53,6 @@ class GitHubCollectionV1(StrEnum):
     ISSUE_COMMENTS = "issue_comments"
     REVIEW_COMMENTS = "review_comments"
     PULL_REVIEWS = "pull_reviews"
-    MCP_ISSUES = "mcp_issues"
-    MCP_OPEN_ISSUES = "mcp_open_issues"
-    MCP_CLOSED_ISSUES = "mcp_closed_issues"
-    MCP_PULL_REQUESTS = "mcp_pull_requests"
-    MCP_OPEN_PULL_REQUESTS = "mcp_open_pull_requests"
-    MCP_CLOSED_PULL_REQUESTS = "mcp_closed_pull_requests"
 
 
 @dataclass(frozen=True)
