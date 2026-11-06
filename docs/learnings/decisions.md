@@ -20562,3 +20562,23 @@ scope, refresh five minutes before expiry, and permit exactly one invalidation/r
 `401`; every physical attempt consumes the existing request budget. User OAuth remains a separate
 preserved path. Replacement requires live evidence that another credential mechanism provides the
 same tenant/subject/scope fencing, refresh behavior and secret custody.
+
+## DEC-20261106-NATIVE-SOURCE-INGESTION — Retire MCP as a source acquisition architecture
+
+- Status: accepted; implementation pending
+
+Use each provider's official API, webhook, event/export surface or supported client library for
+source acquisition. Signal retains its separately bounded unofficial local `signal-cli` exception
+because no official enterprise ingestion API exists. Remove source-MCP routing after the
+corresponding native path passes its exact
+authority, custody, backfill, lifecycle, replay and onboarding gates. Do not keep a fallback,
+feature flag, dual write or second canonical writer. Sources that were implemented MCP-first—HiBob,
+Ashby, AWS, Figma and Miro—require a real native connector from official provider contracts rather
+than an MCP DTO rename or translation.
+
+Restore selectively from `cc3508c0ea1eb271d9248585a090ef1e9107219f`; do not roll the repository
+back wholesale because later model, retrieval, Google DWD, GitHub code-search and native live-fix
+work must survive. Preserve historical migrations, reports, receipts and the MCP reference branch.
+The private loopback MCP transport used by the model for trusted Fyralis Search/code context is a
+different subsystem and remains. The shared execution, ownership, cleanup and proof contract is
+`docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`.

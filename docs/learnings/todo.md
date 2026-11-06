@@ -1,5 +1,22 @@
 # Explicitly deferred work
 
+## 2026-11-06 — Native source restoration replaces MCP acquisition cutover work
+
+The project/change owner selected native provider acquisition for every source and retired the
+planned MCP ownership/cutover sequence. TODO-20261104-126 through `-130` and any other open
+source-MCP live comparison remain preserved as historical qualification evidence but are
+superseded as product-direction work. No further MCP comparison is required to decide source
+ownership.
+
+Open execution is now governed by
+`docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`: restore existing native paths; build
+native HiBob, Ashby, AWS, Figma and Miro connectors; remove source-MCP runtime only after its last
+consumer passes the replacement gate; then qualify integrated onboarding and acquisition. Live DWD
+still requires an administrator-controlled Google Workspace tenant, and HiBob/Ashby still require
+real tenants. Those missing live environments are explicit external gates, not permission to invent
+provider schemas or call provider-free tests live-qualified. Historical migrations, receipts and
+the model-side MCP Search transport remain outside the cleanup.
+
 ## 2026-11-05 — MCP live comparison and ownership cutover status
 
 Provider-free implementation advanced TODO-20261104-126 through `-130`: Fireflies, Grafana, Google

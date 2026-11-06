@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current native source restoration position — 2026-11-06 — Plan frozen, implementation pending
+
+Source acquisition will use provider-native APIs, webhooks, events, exports or supported clients;
+source MCP acquisition is superseded. The preserved working base is exact commit `cc3508c0`, with
+one lane owning Fireflies/Grafana/Google/Telegram/HiBob/Ashby and the other owning
+Slack/Notion/Jira/GitHub/Discord/Signal/AWS/Figma/Miro. Mature native paths will be selectively
+restored; MCP-first sources require genuine native implementations. Shared source-MCP infrastructure
+is removed only after both lanes pass replacement gates and merge. Model-side private MCP Search,
+historical migrations, receipts and the reference branch remain. No runtime change is implemented by
+the plan alone. See `docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`.
+
 ## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
 
 Gmail MCP can now reproduce the native qualification's exact selected-label scope without treating
@@ -40960,3 +40971,18 @@ deployment or acquisition switch. Native GraphQL/webhook acquisition remains aut
 The complete non-database source regression set passes after updating the immutable fixture digest.
 Preserve the broader run as non-green: ten database-backed cases fail at setup because this
 environment has no PostgreSQL test admin DSN/socket.
+
+## 2026-11-06 — Freeze the native-source restoration contract
+
+The project/change owner rejected source MCP as the long-term acquisition architecture and chose
+native provider APIs, webhooks, events, exports or supported clients. Audit of the consolidated
+branch shows that mature native connectors remain, with targeted MCP coupling in Slack and GitHub;
+HiBob, Ashby, AWS, Figma and Miro are MCP-first and need real native implementations. A wholesale
+rollback would discard later model, retrieval, Google DWD, GitHub code-search and live native fixes,
+so the accepted plan uses source-by-source restoration from exact commit `cc3508c0`.
+
+The plan freezes two non-overlapping implementation lanes, one integration owner for shared seams,
+explicit replacement/removal gates, one native canonical path and honest provider-free/live status.
+It preserves model-side private MCP Search, historical migrations and proof artifacts. No runtime,
+schema, configuration, acquisition owner or production deployment changes in this planning step.
+See `docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`.
