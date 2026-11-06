@@ -217,27 +217,33 @@ def test_kafka_configuration_is_strict_and_security_is_fail_closed() -> None:
 
 def test_topic_catalog_is_exact_source_isolated_and_rejects_unknown_values() -> None:
     topics = all_ingestion_topics_v1()
-    assert len(topics) == len(set(topics)) == 50
+    assert len(topics) == len(set(topics)) == 68
     assert RAW_TOPIC in topics
     assert ingestion_topic_v1("raw", "aws") == "fyralis.v1.raw.aws"
     assert ingestion_topic_v1("raw", "discord") == "fyralis.v1.raw.discord"
+    assert ingestion_topic_v1("normalized", "discord") == "fyralis.v1.normalized.discord"
     assert ingestion_topic_v1("raw", "figma") == "fyralis.v1.raw.figma"
     assert ingestion_topic_v1("normalized", "github") == "fyralis.v1.normalized.github"
     assert ingestion_topic_v1("normalized", "grafana") == "fyralis.v1.normalized.grafana"
     assert ingestion_topic_v1("raw", "google_drive") == "fyralis.v1.raw.google_drive"
     assert ingestion_topic_v1("raw", "fireflies") == "fyralis.v1.raw.fireflies"
+    assert ingestion_topic_v1("normalized", "fireflies") == "fyralis.v1.normalized.fireflies"
     assert ingestion_topic_v1("raw", "gmail") == "fyralis.v1.raw.gmail"
+    assert ingestion_topic_v1("normalized", "gmail") == "fyralis.v1.normalized.gmail"
     assert ingestion_topic_v1("raw", "google_calendar") == "fyralis.v1.raw.google_calendar"
+    assert ingestion_topic_v1("normalized", "google_calendar") == (
+        "fyralis.v1.normalized.google_calendar"
+    )
     assert ingestion_topic_v1("raw", "telegram") == "fyralis.v1.raw.telegram"
+    assert ingestion_topic_v1("normalized", "telegram") == "fyralis.v1.normalized.telegram"
     assert ingestion_topic_v1("raw", "miro") == "fyralis.v1.raw.miro"
     assert ingestion_topic_v1("raw", "signal") == "fyralis.v1.raw.signal"
+    assert ingestion_topic_v1("normalized", "signal") == "fyralis.v1.normalized.signal"
     assert ingestion_topic_v1("normalized", "aws") == "fyralis.v1.normalized.aws"
     assert ingestion_topic_v1("normalized", "ashby") == "fyralis.v1.normalized.ashby"
     assert ingestion_topic_v1("normalized", "figma") == "fyralis.v1.normalized.figma"
     assert ingestion_topic_v1("normalized", "hibob") == "fyralis.v1.normalized.hibob"
     assert ingestion_topic_v1("normalized", "miro") == "fyralis.v1.normalized.miro"
-    with pytest.raises(ValueError, match="stage"):
-        ingestion_topic_v1("normalized", "fireflies")
     with pytest.raises(ValueError, match="stage"):
         ingestion_topic_v1("embedding", "jira")
     with pytest.raises(ValueError, match="source"):

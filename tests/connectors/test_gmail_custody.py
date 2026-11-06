@@ -159,10 +159,8 @@ def test_generation_change_fails_closed_after_provider_reads() -> None:
             )
 
 
-def test_gmail_topic_catalog_activates_only_raw() -> None:
+def test_gmail_topic_catalog_activates_full_native_pipeline() -> None:
     from fyralis.connectors.runtime import ingestion_topic_v1
 
-    assert ingestion_topic_v1("raw", "gmail") == "fyralis.v1.raw.gmail"
-    for stage in ("normalized", "control", "dlq"):
-        with pytest.raises(ValueError, match="not active"):
-            ingestion_topic_v1(stage, "gmail")
+    for stage in ("raw", "normalized", "control", "dlq"):
+        assert ingestion_topic_v1(stage, "gmail") == f"fyralis.v1.{stage}.gmail"

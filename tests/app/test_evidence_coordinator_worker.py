@@ -20,6 +20,7 @@ from fyralis.connectors import (
     DurableDeliveryReceiptV1,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
+    NormalizationRedriveAuditV1,
     RawDeliveryV1,
     ingestion_topic_v1,
 )
@@ -29,6 +30,7 @@ from fyralis.connectors.runtime import (
     KafkaManualConsumer,
     KafkaRuntimeConfig,
     provision_ingestion_topics_v1,
+    serialize_normalization_redrive_audit_v1,
 )
 from fyralis.evidence import EvidenceLedger, SourceDescriptor
 from fyralis.foundation import EvidenceId, FrozenClock
@@ -239,6 +241,60 @@ def test_bounded_source_control_does_not_require_an_evidence_registration() -> N
         registry=registry,
         non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
         cluster_id="cluster-a",
+    )
+
+    outcome = worker.process_one()
+
+    assert outcome is not None and outcome.outcome == "CONTROL_COMPLETE"
+    assert consumer.commits[0].outcome == "CONTROL_COMPLETE"
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["ashby", "fireflies", "telegram"],
+)
+def test_shared_redrive_audit_is_valid_on_strict_source_control_topics(source: str) -> None:
+    payload = serialize_normalization_redrive_audit_v1(
+        NormalizationRedriveAuditV1(
+            raw_stream_name=ingestion_topic_v1("raw", source),
+            raw_partition=0,
+            raw_offset=4,
+            raw_message_digest="a" * 64,
+            prior_attempt_generation=1,
+            attempt_generation=2,
+            operator_id="provider-free-qualification",
+            operator_reason="prove shared redrive routing",
+            outcome="parked",
+            delivery_receipt_digest="b" * 64,
+        )
+    )
+    consumer = FakeConsumer(
+        [
+            RawDeliveryV1(
+                stream_name=ingestion_topic_v1("control", source),
+                partition=0,
+                offset=3,
+                message=payload,
+            )
+        ]
+    )
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=StaticEvidenceCapabilityRegistry(
+            (
+                EvidenceCapabilityRegistrationV1(
+                    source="jira",
+                    accepted_normalizer_version="jira-normalizer-v1",
+                    authority_loader=lambda _assertion: _authority(),
+                    descriptor_loader=lambda _authority_value: _descriptor(),
+                    coordinator=lambda *_args: (_ for _ in ()).throw(
+                        AssertionError("control cannot invoke Evidence")
+                    ),
+                ),
+            )
+        ),
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="mixed-source-redrive",
     )
 
     outcome = worker.process_one()

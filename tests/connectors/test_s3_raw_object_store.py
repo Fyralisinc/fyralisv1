@@ -248,10 +248,14 @@ def test_missing_permissions_and_timeout_have_typed_content_free_failures() -> N
 
 
 @pytest.mark.skipif(
-    os.environ.get("FYRALIS_MINIO_INTEGRATION") != "1",
-    reason="set FYRALIS_MINIO_INTEGRATION=1 with the disposable local stack",
+    os.environ.get("FYRALIS_S3_INTEGRATION") != "1",
+    reason="set FYRALIS_S3_INTEGRATION=1 with the disposable local stack",
 )
-def test_disposable_minio_create_duplicate_conflict_and_verified_read() -> None:
+def test_disposable_s3_create_duplicate_conflict_and_verified_read() -> None:
+    import boto3
+
+    client = boto3.client("s3", endpoint_url="http://127.0.0.1:9000", region_name="us-east-1")
+    assert client.get_bucket_versioning(Bucket="fyralis-v1-raw")["Status"] == "Enabled"
     store = S3RawObjectStore(_configuration())
     try:
         store.check_ready()
@@ -288,5 +292,11 @@ def test_disposable_minio_create_duplicate_conflict_and_verified_read() -> None:
         custody = capture_raw_page_v1(command, page, objects=store, broker=broker)
         assert store.read(custody.object_receipt.object_key) == BODY
         assert capture_raw_page_v1(command, page, objects=store, broker=broker) == custody
+        for key in (KEY, KEY_V3, custody.object_receipt.object_key):
+            versions = client.list_object_versions(Bucket="fyralis-v1-raw", Prefix=key)
+            assert len(versions["Versions"]) == 1
+            assert versions["Versions"][0]["VersionId"] not in ("", "null")
+            assert versions["Versions"][0]["IsLatest"]
     finally:
         store.close()
+        client.close()

@@ -1,3 +1,5 @@
+import hashlib
+import json
 import unicodedata
 from enum import StrEnum
 from typing import Annotated, Final, Literal
@@ -40,10 +42,12 @@ MESSAGE_EVIDENCE_KIND_V1: Final = EvidenceKind.MESSAGE
 DOCUMENT_EVIDENCE_KIND_V1: Final = EvidenceKind.DOCUMENT
 EVENT_EVIDENCE_KIND_V1: Final = EvidenceKind.EVENT
 FULL_SNAPSHOT_TOTAL_ORDER_V1: Final = RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
+DOCUMENT_PROJECTION_COMMAND_DOMAIN_V1: Final = "fyralis.document.project.v1"
 
 
 class NormalizedRecordKindV1(StrEnum):
     EVIDENCE_SNAPSHOT = "evidence_snapshot"
+    DOCUMENT_PROJECTION = "document_projection"
     ACCESS_TRANSITION = "access_transition"
     ITEM_LIFECYCLE_TRANSITION = "item_lifecycle_transition"
     PROJECT_LIFECYCLE_TRANSITION = "project_lifecycle_transition"
@@ -150,6 +154,8 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "document_is_google_calendar_event_copy",
         "message_belongs_to_telegram_dialog",
         "document_is_telegram_media_occurrence",
+        "message_belongs_to_discord_channel",
+        "message_belongs_to_signal_conversation",
         "alert_is_grafana_occurrence",
         "annotation_is_grafana_occurrence",
         "document_is_hibob_employee_profile",
@@ -172,6 +178,8 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "google_calendar.event_copy.identity.v1",
         "telegram.dialog.identity.v1",
         "telegram.media.identity.v1",
+        "discord.channel.identity.v1",
+        "signal.conversation.identity.v1",
         "grafana.alert.occurrence.identity.v1",
         "grafana.annotation.identity.v1",
         "hibob.employee.id",
@@ -247,6 +255,20 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 or self.relationship != "document_is_telegram_media_occurrence"
             ):
                 raise ValueError("Telegram media primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "discord.channel.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "message_belongs_to_discord_channel"
+            ):
+                raise ValueError("Discord primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "signal.conversation.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "message_belongs_to_signal_conversation"
+            ):
+                raise ValueError("Signal primary Object claim fields do not match")
             return self
         if self.reference_namespace == "grafana.alert.occurrence.identity.v1":
             if self.object_kind != "other" or self.relationship != "alert_is_grafana_occurrence":
@@ -325,6 +347,57 @@ class TrustedSourceAuthorityV1(Contract):
         if not value.strip():
             raise ValueError("trusted identity cannot be blank")
         return value
+
+
+class TrustedNativeChatReferenceV1(Contract):
+    """Reloaded access for one selected Telegram, Discord, or Signal conversation."""
+
+    reference_namespace: Literal[
+        "telegram.dialog.identity.v1",
+        "discord.channel.identity.v1",
+        "signal.conversation.identity.v1",
+    ]
+    reference_value: NonBlank
+    access: AccessLabel
+
+
+class TrustedNativeChatAuthorityV1(Contract):
+    """Trusted selected-conversation scope for the three native chat transports."""
+
+    installation: TrustedSourceAuthorityV1
+    authority_digest: Sha256Hex
+    accepted_references: tuple[TrustedNativeChatReferenceV1, ...]
+
+    @field_validator("accepted_references")
+    @classmethod
+    def references_are_unique_and_sorted(
+        cls, values: tuple[TrustedNativeChatReferenceV1, ...]
+    ) -> tuple[TrustedNativeChatReferenceV1, ...]:
+        keys = tuple((value.reference_namespace, value.reference_value) for value in values)
+        if len(keys) != len(set(keys)):
+            raise ValueError("native chat references must be unique")
+        return tuple(
+            sorted(values, key=lambda value: (value.reference_namespace, value.reference_value))
+        )
+
+    @model_validator(mode="after")
+    def scope_matches_source_and_tenant(self) -> "TrustedNativeChatAuthorityV1":
+        expected_namespace = {
+            "telegram": "telegram.dialog.identity.v1",
+            "discord": "discord.channel.identity.v1",
+            "signal": "signal.conversation.identity.v1",
+        }.get(self.installation.source_type)
+        if expected_namespace is None:
+            raise ValueError("unsupported native chat source authority")
+        if not self.accepted_references:
+            raise ValueError("native chat authority requires a selected conversation")
+        for reference in self.accepted_references:
+            if (
+                reference.reference_namespace != expected_namespace
+                or reference.access.tenant_id != self.installation.tenant_id
+            ):
+                raise ValueError("native chat reference differs from installation authority")
+        return self
 
 
 class TrustedBoundedSourceAuthorityV1(Contract):
@@ -704,6 +777,46 @@ class ProjectLifecycleTransitionPayloadV1(Contract):
     authority_version: PositiveInteger
 
 
+DocumentProjectionContractV1 = Literal[
+    "fireflies.transcript.document.v1",
+    "gmail.message.document.v1",
+    "google_calendar.event.document.v1",
+]
+
+
+class DocumentProjectionPayloadV1(Contract):
+    """Canonical transport for one already-normalized source document adaptation."""
+
+    projection_contract: DocumentProjectionContractV1
+    projection_json: Annotated[str, Field(min_length=2, max_length=20_000_000)]
+    projection_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def projection_is_canonical_and_digest_bound(self) -> "DocumentProjectionPayloadV1":
+        try:
+            value = json.loads(
+                self.projection_json,
+                object_pairs_hook=_reject_projection_duplicate_keys,
+                parse_constant=_reject_projection_non_finite,
+            )
+        except json.JSONDecodeError as error:
+            raise ValueError("document projection payload must be JSON") from error
+        if not isinstance(value, dict):
+            raise ValueError("document projection payload must be a JSON object")
+        canonical = json.dumps(
+            value,
+            allow_nan=False,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        if canonical != self.projection_json:
+            raise ValueError("document projection payload must use canonical JSON")
+        if hashlib.sha256(canonical.encode("utf-8")).hexdigest() != self.projection_digest:
+            raise ValueError("document projection payload digest does not match")
+        return self
+
+
 class AdaptedEvidenceCommandV1(Contract):
     """Pure verified handoff; the Evidence ledger still recomputes the candidate digest."""
 
@@ -725,6 +838,7 @@ class AdaptedEvidenceCommandV1(Contract):
 
 NormalizedPayloadV1 = (
     EvidenceSnapshotPayloadV1
+    | DocumentProjectionPayloadV1
     | AccessTransitionPayloadV1
     | ItemLifecycleTransitionPayloadV1
     | ProjectLifecycleTransitionPayloadV1
@@ -752,6 +866,11 @@ class EvidenceSnapshotEnvelopeV1(_NormalizedEnvelopeHeaderV1):
         return self
 
 
+class DocumentProjectionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
+    record_kind: Literal[NormalizedRecordKindV1.DOCUMENT_PROJECTION]
+    payload: DocumentProjectionPayloadV1
+
+
 class AccessTransitionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
     record_kind: Literal[NormalizedRecordKindV1.ACCESS_TRANSITION]
     payload: AccessTransitionPayloadV1
@@ -769,6 +888,7 @@ class ProjectLifecycleTransitionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
 
 NormalizedEnvelopeVariantV1 = Annotated[
     EvidenceSnapshotEnvelopeV1
+    | DocumentProjectionEnvelopeV1
     | AccessTransitionEnvelopeV1
     | ItemLifecycleTransitionEnvelopeV1
     | ProjectLifecycleTransitionEnvelopeV1,
@@ -816,3 +936,16 @@ class NormalizedEnvelopeV1(RootModel[NormalizedEnvelopeVariantV1]):
     @property
     def payload(self) -> NormalizedPayloadV1:
         return self.root.payload
+
+
+def _reject_projection_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value: dict[str, object] = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError(f"duplicate document projection field: {key}")
+        value[key] = item
+    return value
+
+
+def _reject_projection_non_finite(value: str) -> None:
+    raise ValueError(f"non-finite document projection number is forbidden: {value}")

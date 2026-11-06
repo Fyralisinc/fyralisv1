@@ -1,0 +1,65 @@
+{
+  "canonical_receipt_restart_passed": true,
+  "canonical_semantics_proven_by": "individual_source_provider_free_gates",
+  "cluster_id": "provider-free-mixed-e2c2bd8d7d7341e8ab5c2d0921867e45",
+  "concurrent_publish_workers": 8,
+  "control_receipts_by_source": {
+    "ashby": 20,
+    "aws": 20,
+    "discord": 20,
+    "figma": 20,
+    "fireflies": 20,
+    "github": 20,
+    "gmail": 20,
+    "google_calendar": 20,
+    "google_drive": 20,
+    "grafana": 20,
+    "hibob": 20,
+    "jira": 20,
+    "miro": 20,
+    "notion": 20,
+    "signal": 20,
+    "slack": 20,
+    "telegram": 20
+  },
+  "mixed_shared_backbone_status": "passed",
+  "object_custody_records": 340,
+  "raw_offset_restart_passed": true,
+  "records_per_source": 20,
+  "schema_version": "provider-free-mixed-source-backbone-v1",
+  "source_count": 17,
+  "telemetry": {
+    "control_consumer": {
+      "assignment_events": 1,
+      "commit_attempts": 340,
+      "commit_failures": 0,
+      "commits": 340,
+      "deliveries": 340,
+      "delivery_failures": 0,
+      "pending_deliveries": 0,
+      "poll_attempts": 340,
+      "revocation_events": 0,
+      "schema_version": "kafka-consumer-metrics-v1"
+    },
+    "publisher": {
+      "confirmed_deliveries": 1021,
+      "failed_deliveries": 0,
+      "publish_attempts": 1021,
+      "queue_full_retries": 0,
+      "schema_version": "kafka-publisher-metrics-v1"
+    },
+    "raw_consumer": {
+      "assignment_events": 1,
+      "commit_attempts": 340,
+      "commit_failures": 0,
+      "commits": 340,
+      "deliveries": 340,
+      "delivery_failures": 0,
+      "pending_deliveries": 0,
+      "poll_attempts": 340,
+      "revocation_events": 0,
+      "schema_version": "kafka-consumer-metrics-v1"
+    }
+  },
+  "total_records": 340
+}

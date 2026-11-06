@@ -1,0 +1,23 @@
+{
+  "schema_version": "native-configurable-source-load-observation-v1",
+  "run_date": "2026-11-06",
+  "spammer_run_id": "8634deeb-dedd-57ab-92f8-eed335cc40da",
+  "qualification": "provider-free native HTTP acquisition, memory custody, deterministic normalization/replay",
+  "result": "5 passed",
+  "spammer_regression_result": "66 passed",
+  "sources": {
+    "gmail": {"inventory_records": 2000, "normalized_records": 2000, "listing_pages": 20, "custody_objects": 2000},
+    "google_calendar": {"inventory_records": 2000, "normalized_records": 2000, "event_pages": 20, "custody_objects": 20},
+    "fireflies": {"inventory_records": 268, "normalized_records": 268, "discovery_pages": 6, "custody_objects": 268},
+    "google_drive": {"inventory_files_excluding_root": 2000, "normalized_files": 25, "captured_root_pages": 24, "custody_objects": 99},
+    "grafana": {"unique_normalized_annotations": 741, "scoped_window_pages": 516, "custody_objects": 516}
+  },
+  "limits": [
+    "Google credentials are synthetic mock tokens; no DWD assertion or live-provider authority qualification.",
+    "Memory custody only; shared Kafka/object-store backbone is qualified by a separate test.",
+    "No canonical Evidence, grounding, authorization, Think, webhook or production-operation claim.",
+    "Drive content hydration is bounded to 25 of 2000 inventoried files because each custody replay validates the complete inventory.",
+    "Grafana scoped windows overlap; exact unique annotation count is de-duplicated by annotation ID.",
+    "Calendar acquisition responses contain volatile collection updated timestamps; deterministic replay is asserted on each captured raw bundle."
+  ]
+}

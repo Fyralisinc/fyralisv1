@@ -326,8 +326,8 @@ def test_provider_request_rejects_mixed_cursor_forms_before_http() -> None:
     assert requests == []
 
 
-def test_google_calendar_topic_catalog_activates_only_raw() -> None:
-    assert ingestion_topic_v1("raw", "google_calendar") == "fyralis.v1.raw.google_calendar"
-    for stage in ("normalized", "control", "dlq"):
-        with pytest.raises(ValueError, match="not active"):
-            ingestion_topic_v1(stage, "google_calendar")
+def test_google_calendar_topic_catalog_activates_full_native_pipeline() -> None:
+    for stage in ("raw", "normalized", "control", "dlq"):
+        assert ingestion_topic_v1(stage, "google_calendar") == (
+            f"fyralis.v1.{stage}.google_calendar"
+        )

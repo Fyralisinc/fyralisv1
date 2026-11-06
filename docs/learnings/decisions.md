@@ -20602,3 +20602,18 @@ shared adapter to revalidate authority digest, access compartments, provider sco
 reference and append-command assertion. Non-semantic records remain controls and may complete
 without a canonical capability lookup. This is one writer architecture, not a temporary dual path;
 removal requires replacement proof for the same exact checks.
+
+## DEC-20261106-NATIVE-CANONICAL-SHAPES — Preserve each source's existing canonical owner
+
+- Status: accepted; individual provider-free source gates pass
+
+Use generic Evidence snapshots only for source records whose current canonical form is an Evidence
+item. Telegram, Discord and Signal messages therefore enter the existing Evidence coordinator only
+after a trusted selected-conversation authority revalidates their access and source-grounded claim.
+Their lifecycle controls update the existing item/lifecycle authority before broker acknowledgment.
+
+Do not flatten Fireflies, Gmail or Google Calendar into generic Evidence snapshots. Their native
+adapters already produce richer document/access contracts, so shared transport carries a sealed,
+typed document-projection command to those existing sole writers. This adds no alternate store,
+dual write or compatibility flag. Replacing either shape requires proof that the replacement
+preserves the same source semantics, authority, lifecycle and retrieval behavior.
