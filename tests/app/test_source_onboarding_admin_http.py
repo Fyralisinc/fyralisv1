@@ -1,5 +1,6 @@
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from dataclasses import replace
 from threading import Event
 from urllib.parse import urlencode
 
@@ -35,7 +36,7 @@ class FakeController:
             SourceCardView(
                 key="slack",
                 name="Slack <primary>",
-                status="needs setup",
+                status=self.detail.status,
                 summary="No workspace authority yet.",
             ),
             SourceCardView(
@@ -133,6 +134,13 @@ def test_bootstrap_token_is_accepted_only_as_exact_post_body_and_never_rendered(
     assert "session-secret" not in text
     assert "csrf-secret" not in text
     assert "bootstrap-secret" not in repr(sources)
+    assert "Status: needs setup" in text
+    assert "Workspace admin approval" in text
+    assert "A &amp; B" in text
+    assert "Setup is unavailable in this server." in text
+    assert "/setup" not in text
+    assert "<main>" in text
+    assert "<script" not in text
 
 
 def test_source_detail_is_accessible_escaped_and_carries_csrf_action_fields() -> None:
@@ -200,7 +208,23 @@ def test_source_action_requires_session_origin_csrf_and_exact_form() -> None:
     assert controller.actions == [("slack", 7, "start canary")]
 
 
-def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it() -> None:
+@pytest.mark.parametrize(
+    ("status", "action"),
+    [
+        ("Needs setup", "Connect"),
+        ("Authority verified", "Continue setup"),
+        ("Scope selected", "Continue setup"),
+        ("Ready to activate", "Continue setup"),
+        ("Initial sync", "View connection"),
+        ("Healthy", "View connection"),
+        ("Paused", "Review connection"),
+        ("Action required", "Review connection"),
+        ("Disconnected", "Review connection"),
+    ],
+)
+def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it(
+    status: str, action: str,
+) -> None:
     class Mounted:
         def __init__(self) -> None:
             self.calls: list[tuple[str, str, str]] = []
@@ -226,7 +250,9 @@ def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it() -
             )
 
     mounted = Mounted()
-    app = _app(FakeController(), mounted_apps={"slack": mounted})
+    controller = FakeController()
+    controller.detail = replace(controller.detail, status=status)
+    app = _app(controller, mounted_apps={"slack": mounted})
 
     assert app.handle("GET", "/sources/slack/setup", {}, b"").status == 401
     assert (
@@ -236,6 +262,20 @@ def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it() -
     public_callback = app.handle("GET", "/oauth/slack/callback?state=valid", {}, b"")
     assert public_callback.status == 200
     cookie, _csrf = _login(app)
+    hub = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
+    assert hub.status == 200
+    hub_html = hub.body.decode()
+    assert (
+        f'href="/sources/slack/setup" aria-label="{action}: Slack &lt;primary&gt;">'
+        f"{action}</a>"
+    ) in hub_html
+    assert f"Status: {status}" in hub_html
+    assert "Workspace admin approval" in hub_html
+    assert "/sources/notion/setup" not in hub_html
+    assert all(secret not in hub_html for secret in ("session-secret", "csrf-secret"))
+    setup = app.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
+    assert setup.status == 200
+    assert setup.body == b"mounted source setup\n"
     detail = app.handle("GET", "/sources/slack", {"Cookie": cookie}, b"")
     assert '/sources/slack/setup">Continue setup</a>' in detail.body.decode()
 
@@ -244,6 +284,7 @@ def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it() -
     assert response.body == b"mounted source setup\n"
     assert mounted.calls == [
         ("GET", "/oauth/callback?state=valid", ""),
+        ("GET", "/", "csrf-secret"),
         ("GET", "/authorize", "csrf-secret"),
     ]
     assert app.handle("GET", "/sources/notion/setup", {"Cookie": cookie}, b"").status == 404

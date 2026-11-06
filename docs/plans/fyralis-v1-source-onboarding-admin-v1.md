@@ -149,6 +149,12 @@ uptake remains separate. Existing source-local pages remain until live and deplo
 permits their deletion. No universal provider registry, second acquisition path, Helm workload or
 production claim is added.
 
+The hub now exposes each mounted source's truthful next action directly on its catalog card, so a
+new connection does not require an intermediate detail-page click. Cards render escaped operator
+prerequisites and distinguish connect, continue, view and review states. Unmounted sources stay
+visible but explicitly unavailable and receive no setup link. This is server-rendered, responsive
+and keyboard-focusable; it adds no JavaScript, external assets or provider-side behavior.
+
 ## Security and truthfulness rules
 
 - The bootstrap operator token is accepted only in a POST body and is exchanged once for an

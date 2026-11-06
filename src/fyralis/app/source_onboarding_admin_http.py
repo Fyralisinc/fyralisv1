@@ -387,20 +387,53 @@ class SourceOnboardingAdminHttpApp:
             return None
         return values[0]
 
-    @staticmethod
-    def _sources_page(sources: tuple[SourceCardView, ...]) -> str:
+    def _sources_page(self, sources: tuple[SourceCardView, ...]) -> str:
         cards = []
         for source in sources:
             key = html.escape(quote(source.key, safe=""), quote=True)
+            name = html.escape(source.name, quote=True)
+            detail = self._controller.get_source(source.key)
+            prerequisites = ""
+            if detail is not None:
+                items = "".join(
+                    f"<li>{html.escape(item)}</li>" for item in detail.prerequisites
+                ) or "<li>None</li>"
+                prerequisites = f"<h3>Prerequisites</h3><ul>{items}</ul>"
+            if source.key in self._mounted_apps and detail is not None:
+                status = source.status.casefold()
+                if status == "needs setup":
+                    action = "Connect"
+                elif status in {"initial sync", "healthy"}:
+                    action = "View connection"
+                elif status in {"paused", "action required", "disconnected"}:
+                    action = "Review connection"
+                else:
+                    action = "Continue setup"
+                setup = (
+                    f'<a class="button" href="/sources/{key}/setup" '
+                    f'aria-label="{action}: {name}">{action}</a>'
+                )
+            else:
+                setup = '<p class="availability">Setup is unavailable in this server.</p>'
             cards.append(
                 '<article class="card">'
-                f'<h2><a href="/sources/{key}">{html.escape(source.name)}</a></h2>'
-                f'<p class="status">{html.escape(source.status)}</p>'
+                f'<h2><a href="/sources/{key}">{name}</a></h2>'
+                f'<p class="status">Status: {html.escape(source.status)}</p>'
                 f"<p>{html.escape(source.summary)}</p>"
+                f"{prerequisites}{setup}"
                 "</article>"
             )
-        content = "".join(cards) or "<p>No sources are configured.</p>"
-        return SourceOnboardingAdminHttpApp._page("Sources", f"<h1>Sources</h1>{content}")
+        content = (
+            '<div class="source-grid">' + "".join(cards) + "</div>"
+            if cards else "<p>No sources are configured.</p>"
+        )
+        return self._page(
+            "Sources",
+            "<h1>Sources</h1>"
+            "<p>Connect a source or continue its setup. Each connection requires verified "
+            "authority, explicit scope, a bounded canary and explicit activation.</p>"
+            f"{content}",
+        )
 
     @staticmethod
     def _login_page() -> str:
@@ -459,11 +492,21 @@ class SourceOnboardingAdminHttpApp:
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>Fyralis · {html.escape(title)}</title>"
-            "<style>body{font:16px system-ui;max-width:800px;margin:40px auto;padding:0 20px}"
-            ".card{border:1px solid #ccc;border-radius:8px;padding:16px;margin:16px 0}"
+            "<style>body{font:16px/1.5 system-ui;max-width:1040px;margin:40px auto;"
+            "padding:0 20px;color:#172333;background:#f8fafc;overflow-wrap:anywhere}"
+            "a{color:#174ca0}h1,h2,h3{line-height:1.25}h3{font-size:1rem}"
+            ".source-grid{display:grid;grid-template-columns:repeat(auto-fit,"
+            "minmax(min(100%,300px),1fr));gap:20px}"
+            ".card{border:1px solid #cbd5e1;border-radius:12px;padding:20px;background:#fff}"
+            ".card h2{margin-top:0}.card ul{padding-left:20px}"
             ".status{font-weight:700}form{display:inline-block;margin:8px 8px 8px 0}"
-            "button,.button{padding:8px 12px}</style></head>"
-            f"<body>{content}</body></html>"
+            "button,.button{display:inline-block;padding:10px 16px;min-height:24px;"
+            "border:1px solid #174ca0;border-radius:6px;font:inherit}"
+            ".button{background:#174ca0;color:#fff;text-decoration:none}"
+            ":focus-visible{outline:3px solid #a64b00;outline-offset:4px}"
+            "input{max-width:100%;box-sizing:border-box;font:inherit}"
+            "</style></head>"
+            f"<body><main>{content}</main></body></html>"
         )
 
     @classmethod

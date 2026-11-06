@@ -83,6 +83,15 @@ as a thin compatibility entry point until existing operator references are migra
 PostgreSQL-backed tests, source regressions, Ruff and affected typing pass; installed-wheel live
 TDLib and deployed Kubernetes/proxy/worker uptake remain open gates.
 
+## 2026-11-06 — Remove the unnecessary hub-to-setup navigation step
+
+Keep the source detail page for explanation and audit context, but put the truthful next setup link
+on each mounted catalog card. Show static prerequisites before the operator starts, distinguish
+connect/continue/view/review states and explicitly label unmounted sources unavailable. Preserve
+the existing operator session, CSRF boundary, source serialization, CSP and provider-owned forms;
+add no client JavaScript or provider calls to catalog rendering. Focused hub tests prove escaping,
+secret absence, direct routing, responsive markup and keyboard focus behavior.
+
 ## 2026-11-06 — Establish one truthful Sources control plane
 
 Add the smallest common operator core before attempting provider-specific page consolidation. Keep
