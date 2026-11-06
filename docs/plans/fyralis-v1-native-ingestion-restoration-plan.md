@@ -2,8 +2,9 @@
 
 - **Status:** approved direction; implementation pending
 - **Date:** 2026-11-06
-- **Shared starting branch:** `codex/native-ingestion-integration-v1`
-- **Pinned starting commit:** `cc3508c0ea1eb271d9248585a090ef1e9107219f`
+- **Frozen implementation base:** `codex/native-ingestion-restoration-base-v1`
+- **Runtime baseline before this plan:** `cc3508c0ea1eb271d9248585a090ef1e9107219f`
+- **Shared integration target:** `codex/native-ingestion-integration-v1`
 - **Preserved MCP reference branch:** `codex/telegram-mcp-qualification-v1`
 
 ## 1. One decision for both implementers
@@ -40,8 +41,9 @@ The code audit found:
   careful restoration rather than simple file deletion; and
 - the model's `src/fyralis/providers/codex_search_mcp.py` remains required.
 
-Therefore the fastest safe route is to start from the pinned integration commit, restore source by
-source, and perform shared cleanup only after both lanes merge.
+Therefore the fastest safe route is to fork both lanes from the frozen restoration base, restore
+source by source, and perform shared cleanup only after both lanes merge. That base contains the
+runtime baseline plus this documentation-only restoration contract.
 
 ## 3. Fixed architecture every source must follow
 
@@ -143,11 +145,12 @@ the other lane, but it must not start editing the other lane's source files.
 
 ## 6. Branch and file-ownership contract
 
-Both lanes fork the exact pinned starting commit.
+Both lanes fork the same frozen remote base. Record its exact commit in both PRs.
 
 ```bash
 git fetch origin
-git switch --detach cc3508c0ea1eb271d9248585a090ef1e9107219f
+git switch --detach origin/codex/native-ingestion-restoration-base-v1
+git rev-parse HEAD
 
 # Lane A
 git switch -c codex/native-ingestion-lane-a

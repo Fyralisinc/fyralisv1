@@ -3,7 +3,8 @@
 ## Current native source restoration position — 2026-11-06 — Plan frozen, implementation pending
 
 Source acquisition will use provider-native APIs, webhooks, events, exports or supported clients;
-source MCP acquisition is superseded. The preserved working base is exact commit `cc3508c0`, with
+source MCP acquisition is superseded. Both lanes fork the frozen
+`codex/native-ingestion-restoration-base-v1`, whose runtime baseline is exact commit `cc3508c0`, with
 one lane owning Fireflies/Grafana/Google/Telegram/HiBob/Ashby and the other owning
 Slack/Notion/Jira/GitHub/Discord/Signal/AWS/Figma/Miro. Mature native paths will be selectively
 restored; MCP-first sources require genuine native implementations. Shared source-MCP infrastructure
