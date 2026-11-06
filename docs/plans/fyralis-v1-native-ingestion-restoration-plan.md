@@ -404,3 +404,12 @@ their focused tests pass. Historical migrations, qualification fixtures, reports
 also preserved as evidence. AWS, Figma, Miro, HiBob and Ashby remain typed-control native cores;
 canonical Evidence/access mapping and shared control-topic activation stay closed until reviewed.
 Live/deployed gates remain exactly those listed in the integration closeout.
+
+### 2026-11-06 — Provider-free Phase 4 handoff complete
+
+The full non-PostgreSQL connector suite and the shared provider-free onboarding/authority-store
+selection pass on the merged integration bytes. The source qualification matrix now distinguishes
+current-build provider-free proof, historical live evidence, current-build live qualification,
+deployed qualification and production qualification. No source is described as deployment- or
+production-qualified. Further progress requires either an external provider tenant/credential or
+the reviewed canonical/access mapping and shared composition for the five bounded new cores.
