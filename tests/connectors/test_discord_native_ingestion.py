@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import ast
 import json
 from collections.abc import Mapping
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -23,7 +25,12 @@ from fyralis.connectors.discord import (
 )
 from fyralis.connectors.discord.parsing import parse_json_array_v1
 from fyralis.connectors.http import EnvironmentSecretReferenceV1
-from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore, RawCustodyConflict
+from fyralis.connectors.runtime import (
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
+    RawCustodyConflict,
+    RawCustodyError,
+)
 from fyralis.foundation import AccessLabel
 
 FIXTURES = Path(__file__).parents[1] / "ingestion" / "fixtures" / "discord"
@@ -642,3 +649,132 @@ def test_gateway_resume_host_and_resumed_session_fail_closed() -> None:
             objects=InMemoryRawObjectStore(),
             broker=InMemoryRawBroker(),
         )
+
+
+def test_history_pages_use_oldest_snowflake_and_reject_repeated_items() -> None:
+    auth = authority().model_copy(
+        update={"limits": authority().limits.model_copy(update={"page_size": 2})}
+    )
+    for repeat in (False, True):
+        scripted = script()
+        scripted = [
+            (
+                operation,
+                {
+                    **arguments,
+                    **({"limit": 2} if operation == "get_channel_messages" else {}),
+                },
+                exchange,
+            )
+            for operation, arguments, exchange in scripted
+        ]
+        message = json.loads((FIXTURES / "native_message.json").read_bytes())
+        older = {**message, "id": "700000000000000005"}
+        oldest = {**message, "id": "700000000000000004"}
+        operation, arguments, _ = scripted[12]
+        scripted[12] = operation, arguments, _exchange([message, older])
+        scripted.insert(
+            13,
+            (
+                operation,
+                {**arguments, "before": older["id"]},
+                _exchange([older if repeat else oldest]),
+            ),
+        )
+        objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+        connector = build_discord_native_connector_v1(
+            auth,
+            partial(FixtureClient, scripted),
+            current_authority=lambda: auth,
+            objects=objects,
+            broker=broker,
+        )
+        if repeat:
+            with pytest.raises(DiscordNativeIngestionError, match="pagination repeated"):
+                connector.snapshot_guild(observed_at=OBSERVED)
+            assert objects.write_count == broker.publish_count == 14
+        else:
+            run = connector.snapshot_guild(observed_at=OBSERVED)
+            assert [
+                record.message_id
+                for record in run.records
+                if isinstance(record, DiscordMessageRecordV1)
+            ][:3] == [message["id"], older["id"], oldest["id"]]
+            assert run.coverage.history_complete is False
+            assert len(run.custody) == 16
+
+
+@pytest.mark.parametrize("surface", ["rest", "gateway"])
+def test_failed_broker_handoff_retries_exact_custody_before_returning_progress(
+    surface: str,
+) -> None:
+    auth = authority()
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker(fail_publishes=True)
+    prior = DiscordGatewayCursorV1(
+        session_id="session-1", sequence=42, resume_gateway_url="wss://gateway.discord.gg"
+    )
+    event = (FIXTURES / "gateway_delete.json").read_bytes()
+
+    def capture() -> object:
+        if surface == "gateway":
+            return capture_discord_gateway_dispatch_v1(
+                auth,
+                event,
+                observed_at=OBSERVED,
+                prior_cursor=prior,
+                current_authority=lambda: auth,
+                objects=objects,
+                broker=broker,
+            )
+        return build_discord_native_connector_v1(
+            auth,
+            lambda: FixtureClient(script()),
+            current_authority=lambda: auth,
+            objects=objects,
+            broker=broker,
+        ).snapshot_guild(observed_at=OBSERVED)
+
+    with pytest.raises(RawCustodyError, match="broker publish failed"):
+        capture()
+    assert objects.write_count == 1 and broker.publish_count == 0
+    assert prior.sequence == 42
+    broker.fail_publishes = False
+    result = capture()
+    assert broker.publish_count == objects.write_count == (1 if surface == "gateway" else 15)
+    if surface == "gateway":
+        from fyralis.connectors.discord import DiscordGatewayIngestionV1
+
+        assert isinstance(result, DiscordGatewayIngestionV1)
+        assert result.next_cursor is not None and result.next_cursor.sequence == 43
+        assert objects.read(result.custody.object_receipt.object_key) == event
+
+
+def test_gateway_revocation_during_custody_withholds_next_cursor() -> None:
+    auth = authority()
+    revoked = auth.model_copy(update={"enabled": False, "installation_generation": 8})
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    with pytest.raises(DiscordNativeIngestionError, match="changed during custody"):
+        capture_discord_gateway_dispatch_v1(
+            auth,
+            (FIXTURES / "gateway_delete.json").read_bytes(),
+            observed_at=OBSERVED,
+            prior_cursor=DiscordGatewayCursorV1(
+                session_id="session-1", sequence=42, resume_gateway_url="wss://gateway.discord.gg"
+            ),
+            current_authority=lambda: revoked if broker.publish_count else auth,
+            objects=objects,
+            broker=broker,
+        )
+    assert broker.publish_count == objects.write_count == 1
+
+
+def test_discord_source_has_no_source_mcp_import() -> None:
+    package = Path(__file__).parents[2] / "src/fyralis/connectors/discord"
+    for path in package.glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                assert not (node.module or "").startswith("fyralis.connectors.mcp"), path
+            elif isinstance(node, ast.Import):
+                assert all(
+                    not alias.name.startswith("fyralis.connectors.mcp") for alias in node.names
+                ), path

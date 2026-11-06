@@ -1,26 +1,35 @@
-from .connector import MiroMcpConnectorV2, build_miro_mcp_connector_v2
-from .evidence import miro_evidence_candidate_v2
-from .types import (
-    MIRO_COVERAGE_GAPS,
-    MIRO_ENDPOINT,
-    MIRO_READ_TOOLS,
-    MiroCoverageReceiptV2,
-    MiroDiscoveryGapV2,
-    MiroMcpAuthorityV2,
-    MiroMcpRunV2,
-    MiroResourceSnapshotV2,
+"""Miro native REST acquisition; canonical mapping is an explicit integration gate."""
+
+from .native import (
+    MiroCanaryReceiptV1,
+    MiroCheckpointV1,
+    MiroControlV1,
+    MiroInstallationV1,
+    MiroRawNormalizerV1,
+    MiroReadOnlyClientV1,
+    MiroRejected,
+    activate,
+    authority_digest,
+    build_runtime_client,
+    capture_next,
+    reject_webhook,
+    replay_control,
+    run_canary,
 )
 
 __all__ = [
-    "MIRO_COVERAGE_GAPS",
-    "MIRO_ENDPOINT",
-    "MIRO_READ_TOOLS",
-    "MiroCoverageReceiptV2",
-    "MiroDiscoveryGapV2",
-    "MiroMcpAuthorityV2",
-    "MiroMcpConnectorV2",
-    "MiroMcpRunV2",
-    "MiroResourceSnapshotV2",
-    "build_miro_mcp_connector_v2",
-    "miro_evidence_candidate_v2",
+    "MiroCanaryReceiptV1",
+    "MiroCheckpointV1",
+    "MiroControlV1",
+    "MiroInstallationV1",
+    "MiroRawNormalizerV1",
+    "MiroReadOnlyClientV1",
+    "MiroRejected",
+    "activate",
+    "authority_digest",
+    "build_runtime_client",
+    "capture_next",
+    "reject_webhook",
+    "replay_control",
+    "run_canary",
 ]

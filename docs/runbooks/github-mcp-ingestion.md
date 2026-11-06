@@ -1,4 +1,8 @@
-# GitHub ingestion through stock MCP
+# GitHub ingestion through stock MCP (historical, superseded)
+
+> Superseded on 2026-11-06 by the restored native GitHub App/API/webhook acquisition path.
+> This runbook is retained only as historical qualification evidence. Do not use it to activate
+> ingestion; the source-MCP runner and acquisition modules no longer exist.
 
 This runbook is disabled by default. It uses the unmodified official GitHub MCP server v2.0.2,
 pinned to OCI index digest

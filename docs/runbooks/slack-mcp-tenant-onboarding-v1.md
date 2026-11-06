@@ -1,5 +1,9 @@
 # Slack MCP tenant onboarding V1
 
+> Superseded on 2026-11-06 by native source restoration. This document preserves historical
+> qualification evidence; its MCP commands and onboarding instructions are no longer an active
+> operating procedure. See [native Slack restoration](../reports/native-ingestion-slack-20261106.md).
+
 - Date: 2026-11-04
 - Runtime: local qualification on `integration/v1-mcp-v3`
 - Audience: Fyralis operators, frontend/backend engineers and live-source testers

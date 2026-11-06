@@ -1,5 +1,9 @@
 # Fyralis V1 Slack MCP ingestion
 
+> Superseded on 2026-11-06 by the native ingestion restoration plan. Historical results below
+> remain evidence for their original bounded scope; they do not authorize an active MCP path.
+> See [native Slack restoration](../reports/native-ingestion-slack-20261106.md).
+
 - Date: 2026-11-03
 - Branch: forward-ported onto `integration/v1-mcp-v3`.
 - Status: live OAuth, catalog discovery, public/private inventory, raw channel custody and
