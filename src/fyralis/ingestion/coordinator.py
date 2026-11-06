@@ -23,6 +23,7 @@ from fyralis.evidence import (
 from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
 from fyralis.ingestion.bounded_sources import adapt_bounded_source_snapshot_v1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
+from fyralis.ingestion.discord import adapt_discord_snapshot_v1
 from fyralis.ingestion.github import adapt_github_snapshot_v1
 from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
@@ -37,6 +38,7 @@ from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
     TrustedBoundedSourceAuthorityV1,
+    TrustedDiscordAuthorityV1,
     TrustedGitHubAuthorityV1,
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
@@ -51,6 +53,7 @@ type TrustedCoordinatorAuthorityV1 = (
     | TrustedSlackAuthorityV1
     | TrustedGrafanaAuthorityV1
     | TrustedBoundedSourceAuthorityV1
+    | TrustedDiscordAuthorityV1
 )
 
 
@@ -102,6 +105,20 @@ class IngestionCoordinator:
             authority=authority,
             active_descriptor=active_descriptor,
             source_type="jira",
+        )
+
+    def coordinate_discord_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedDiscordAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="discord",
         )
 
     def coordinate_github_v1(
@@ -170,7 +187,16 @@ class IngestionCoordinator:
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
         source_type: Literal[
-            "jira", "github", "slack", "grafana", "ashby", "aws", "figma", "hibob", "miro"
+            "jira",
+            "github",
+            "slack",
+            "grafana",
+            "discord",
+            "ashby",
+            "aws",
+            "figma",
+            "hibob",
+            "miro",
         ],
     ) -> IngestionDeliveryOutcomeV1:
         try:
@@ -212,6 +238,12 @@ class IngestionCoordinator:
             adapted = adapt_grafana_snapshot_v1(
                 envelope,
                 authority=cast(TrustedGrafanaAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type == "discord":
+            adapted = adapt_discord_snapshot_v1(
+                envelope,
+                authority=cast(TrustedDiscordAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
         else:

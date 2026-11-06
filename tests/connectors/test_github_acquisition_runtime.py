@@ -35,6 +35,7 @@ from fyralis.connectors.github.types import (
     GitHubAccountTypeV1,
     GitHubCapabilityV1,
     GitHubInstallationAuthorityV1,
+    GitHubRepositorySelectionV1,
     GitHubSecretReferenceV1,
 )
 from fyralis.connectors.http import SourceHttpLimitsV1
@@ -168,6 +169,36 @@ def test_discovery_intersects_exact_allowlist_and_uses_read_only_headers() -> No
         "page": ["1"],
         "per_page": ["2"],
     }
+
+
+def test_all_repositories_discovery_requires_the_complete_frozen_inventory() -> None:
+    all_authority = authority(
+        repository_selection=GitHubRepositorySelectionV1.ALL,
+        allowed_repository_ids=(501, 777, 902),
+    )
+    with mock_github(
+        [
+            (200, {}, fixture("repositories_page_1.json")),
+            (200, {}, fixture("repositories_page_2.json")),
+        ]
+    ) as (base_url, _server):
+        result = discover_github_repositories_v1(
+            config(base_url, authority=all_authority), credential()
+        )
+    assert [repository.repository_id for repository in result.repositories] == [501, 777, 902]
+    assert result.ignored_repository_ids == ()
+
+    narrowed = all_authority.model_copy(update={"allowed_repository_ids": (501, 902)})
+    with (
+        mock_github(
+            [
+                (200, {}, fixture("repositories_page_1.json")),
+                (200, {}, fixture("repositories_page_2.json")),
+            ]
+        ) as (base_url, _server),
+        pytest.raises(GitHubAcquisitionConflict, match="inventory changed"),
+    ):
+        discover_github_repositories_v1(config(base_url, authority=narrowed), credential())
 
 
 def test_default_branch_and_rate_limit_inspection_are_bounded_and_exact() -> None:

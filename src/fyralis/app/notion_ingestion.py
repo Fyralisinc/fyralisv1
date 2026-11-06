@@ -12,6 +12,7 @@ from fyralis.app.notion_documents import (
 )
 from fyralis.connectors import (
     AcquisitionInstallationV1,
+    AcquisitionWindowUnavailable,
     NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     PostgresAcquisitionState,
@@ -23,6 +24,10 @@ from fyralis.connectors import (
     load_notion_v3_capture_receipts,
     prepare_notion_data_source_capture_from_v3,
     prepare_notion_document_capture_from_v3_receipts,
+)
+from fyralis.connectors.notion_documents import (
+    NotionDocumentNoContent,
+    NotionUnsupportedRowProperty,
 )
 from fyralis.evidence import DocumentEntitlement, DocumentEvidenceWriter
 from fyralis.foundation import PrincipalContext
@@ -75,12 +80,19 @@ class NotionPageIngestionService:
             if not isinstance(attempt.receipt, RawCustodyReceiptV3):
                 raise ValueError("Notion page ingestion requires complete V3 custody receipts")
             receipts.append(attempt.receipt)
-        prepared = prepare_notion_document_capture_from_v3_receipts(
-            tuple(receipts),
-            objects=self.objects,
-            authority=trusted,
-            page_id=canonical_page_id,
-        )
+        try:
+            prepared = prepare_notion_document_capture_from_v3_receipts(
+                tuple(receipts),
+                objects=self.objects,
+                authority=trusted,
+                page_id=canonical_page_id,
+            )
+        except ValueError as error:
+            if str(error) != "Notion block resource lacks a terminal page chain":
+                raise
+            raise AcquisitionWindowUnavailable(
+                "Notion page family lacks complete accessible block custody"
+            ) from error
         document_key = f"notion:page:{canonical_page_id}"
         lineage = self.evidence.current_document_lineage(
             trusted.tenant_id,
@@ -193,6 +205,8 @@ class NotionDataSourceIngestionService:
         projected: list[NotionDocumentProjectionReceiptV1] = []
         for row_id in sorted(expected_rows):
             row = prepared.row_capture(row_id)
+            if row.unsupported_paginated_property:
+                continue
             if row.property_capture is None:
                 raise ValueError("Notion row lacks complete required property custody")
             document_key = f"notion:page:{row_id}"
@@ -208,17 +222,20 @@ class NotionDataSourceIngestionService:
                 if lineage.current_revision_key == row.inventory.revision_key
                 else lineage.current_revision_key
             )
-            adaptation = adapt_notion_data_source_row_capture_v1(
-                row.inventory,
-                prepared.inventory,
-                prepared.query,
-                row.block_pages,
-                row.closing_metadata,
-                authority=trusted,
-                entitlement=supplied_entitlements[row_id],
-                property_capture=row.property_capture,
-                predecessor_revision_key=predecessor_revision_key,
-            )
+            try:
+                adaptation = adapt_notion_data_source_row_capture_v1(
+                    row.inventory,
+                    prepared.inventory,
+                    prepared.query,
+                    row.block_pages,
+                    row.closing_metadata,
+                    authority=trusted,
+                    entitlement=supplied_entitlements[row_id],
+                    property_capture=row.property_capture,
+                    predecessor_revision_key=predecessor_revision_key,
+                )
+            except (NotionDocumentNoContent, NotionUnsupportedRowProperty):
+                continue
             projected.append(
                 self.projection.project(
                     adaptation,

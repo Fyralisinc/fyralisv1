@@ -20,9 +20,12 @@ from fyralis.connectors.github.acquisition import (
     poll_github_initial_history_v1,
 )
 from fyralis.connectors.github.auth import (
+    GitHubAllRepositoriesDiscoveryConfigV1,
+    GitHubAllRepositoriesDiscoveryV1,
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
     GitHubInstallationTokenV1,
+    discover_github_all_repositories_v1,
     mint_github_installation_token_v1,
 )
 from fyralis.connectors.github.errors import (
@@ -63,6 +66,7 @@ from fyralis.connectors.github.types import (
     GitHubPullCommitReferenceV1,
     GitHubPullFileStatusV1,
     GitHubRepositoryRelationshipV1,
+    GitHubRepositorySelectionV1,
     GitHubResourceKindV1,
     GitHubSecretReferenceV1,
     GitHubWorkRecordModeV1,
@@ -84,6 +88,8 @@ __all__ = [
     "GitHubAcquisitionError",
     "GitHubActorKindV1",
     "GitHubActorReferenceV1",
+    "GitHubAllRepositoriesDiscoveryConfigV1",
+    "GitHubAllRepositoriesDiscoveryV1",
     "GitHubAppPrivateKeyV1",
     "GitHubAppTokenExchangeConfigV1",
     "GitHubCapabilityV1",
@@ -108,6 +114,7 @@ __all__ = [
     "GitHubRateLimitSnapshotV1",
     "GitHubRawPageV1",
     "GitHubRepositoryRelationshipV1",
+    "GitHubRepositorySelectionV1",
     "GitHubResourceClientV1",
     "GitHubResourceKindV1",
     "GitHubResourcePageV1",
@@ -118,6 +125,7 @@ __all__ = [
     "GitHubWorkRecordModeV1",
     "GitHubWorkRecordV1",
     "derive_github_pull_code_context_digest_v1",
+    "discover_github_all_repositories_v1",
     "discover_github_repositories_v1",
     "github_acquisition_installation_v1",
     "github_capture_configuration_digest_v1",

@@ -179,7 +179,7 @@ class JiraAcquisitionLimitsV1(Contract):
 
 
 class JiraInstallationConfigV1(Contract):
-    """Provider-free Jira acquisition configuration, restricted to literal loopback IPs."""
+    """Governed Jira acquisition configuration for one exact Cloud or loopback origin."""
 
     tenant_id: TenantId
     source_instance_id: SourceInstanceId
@@ -188,9 +188,10 @@ class JiraInstallationConfigV1(Contract):
     enabled: bool = False
     base_url: NonBlank
     account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")]
+    expected_account_id: NonBlank | None = None
     auth_mode: JiraAuthModeV1
     credential_reference: JiraSecretReferenceV1
-    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=100)]
+    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=10_000)]
     limits: JiraAcquisitionLimitsV1
 
     @field_validator("tenant_id", "source_instance_id", "connector_installation_id")
@@ -203,7 +204,11 @@ class JiraInstallationConfigV1(Contract):
 
     @field_validator("base_url")
     @classmethod
-    def local_base_url_only(cls, value: str) -> str:
+    def exact_cloud_or_loopback_base_url(cls, value: str) -> str:
+        try:
+            return validate_jira_cloud_site_url(value)
+        except ValueError:
+            pass
         parsed = urlsplit(value)
         if (
             parsed.scheme not in {"http", "https"}
@@ -223,6 +228,12 @@ class JiraInstallationConfigV1(Contract):
         if not address.is_loopback:
             raise ValueError("local Jira base URL must use a loopback address")
         return value.rstrip("/")
+
+    @model_validator(mode="after")
+    def live_cloud_requires_discovered_account(self) -> "JiraInstallationConfigV1":
+        if self.base_url.endswith(".atlassian.net") and self.expected_account_id is None:
+            raise ValueError("live Jira Cloud acquisition requires the discovered account ID")
+        return self
 
     def validate_backfill_start(self, value: datetime, *, now: datetime) -> datetime:
         if value.tzinfo is None or now.tzinfo is None:

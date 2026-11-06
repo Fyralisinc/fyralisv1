@@ -54,6 +54,10 @@ class NotionRawCustody(RawObjectStore, Protocol):
     def read(self, key: str) -> bytes: ...
 
 
+class NotionResourceInaccessible(NotionAcquisitionError):
+    """One selected resource is inaccessible or absent without implying deletion."""
+
+
 class NotionGovernedResourceClient(Protocol):
     @property
     def max_pages(self) -> int: ...
@@ -68,6 +72,32 @@ class NotionGovernedResourceClient(Protocol):
     ) -> NotionResourcePageV1: ...
 
 
+def _validate_notion_api_origin(base_url: str) -> str:
+    parsed = urlsplit(base_url)
+    common_invalid = (
+        parsed.hostname is None
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in {"", "/"}
+        or bool(parsed.query)
+        or bool(parsed.fragment)
+    )
+    if common_invalid:
+        raise ValueError("Notion base URL must be an exact API origin")
+    if parsed.scheme == "https" and parsed.hostname == "api.notion.com" and parsed.port is None:
+        return base_url.rstrip("/")
+    if parsed.scheme != "http" or parsed.port is None:
+        raise ValueError("Notion base URL must be the official API or a loopback HTTP origin")
+    assert parsed.hostname is not None
+    try:
+        address = ipaddress.ip_address(parsed.hostname)
+    except ValueError as error:
+        raise ValueError("provider-free Notion base URL must use a literal loopback IP") from error
+    if not address.is_loopback:
+        raise ValueError("provider-free Notion base URL must use a literal loopback IP")
+    return base_url.rstrip("/")
+
+
 @dataclass(frozen=True)
 class NotionProviderFreeAcquisitionConfigV1:
     authority: NotionInstallationAuthorityV1
@@ -80,26 +110,7 @@ class NotionProviderFreeAcquisitionConfigV1:
     max_depth: int = 32
 
     def __post_init__(self) -> None:
-        parsed = urlsplit(self.base_url)
-        if (
-            parsed.scheme != "http"
-            or parsed.hostname is None
-            or parsed.port is None
-            or parsed.username is not None
-            or parsed.password is not None
-            or parsed.path not in {"", "/"}
-            or parsed.query
-            or parsed.fragment
-        ):
-            raise ValueError("provider-free Notion base URL must be a literal loopback HTTP origin")
-        try:
-            address = ipaddress.ip_address(parsed.hostname)
-        except ValueError as error:
-            raise ValueError(
-                "provider-free Notion base URL must use a literal loopback IP"
-            ) from error
-        if not address.is_loopback:
-            raise ValueError("provider-free Notion base URL must use a literal loopback IP")
+        validated_base_url = _validate_notion_api_origin(self.base_url)
         if not 1 <= self.page_size <= 100 or not 1 <= self.max_blocks_per_page <= 100:
             raise ValueError("Notion page bounds must be between 1 and 100")
         if not 1 <= self.max_pages_per_resource <= 100_000:
@@ -108,7 +119,7 @@ class NotionProviderFreeAcquisitionConfigV1:
             raise ValueError("Notion block depth bound is invalid")
         if _NOTION_VERSION.fullmatch(self.notion_version) is None:
             raise ValueError("Notion version must be an ISO date")
-        object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
+        object.__setattr__(self, "base_url", validated_base_url)
 
 
 class NotionResourcePageV1(Contract):
@@ -137,26 +148,7 @@ class NotionProviderFreeDataSourceConfigV1:
     max_depth: int = 32
 
     def __post_init__(self) -> None:
-        parsed = urlsplit(self.base_url)
-        if (
-            parsed.scheme != "http"
-            or parsed.hostname is None
-            or parsed.port is None
-            or parsed.username is not None
-            or parsed.password is not None
-            or parsed.path not in {"", "/"}
-            or parsed.query
-            or parsed.fragment
-        ):
-            raise ValueError("provider-free Notion base URL must be a literal loopback HTTP origin")
-        try:
-            address = ipaddress.ip_address(parsed.hostname)
-        except ValueError as error:
-            raise ValueError(
-                "provider-free Notion base URL must use a literal loopback IP"
-            ) from error
-        if not address.is_loopback:
-            raise ValueError("provider-free Notion base URL must use a literal loopback IP")
+        validated_base_url = _validate_notion_api_origin(self.base_url)
         if not 1 <= self.page_size <= 100 or not 1 <= self.max_blocks_per_page <= 100:
             raise ValueError("Notion page bounds must be between 1 and 100")
         if not 1 <= self.max_pages_per_resource <= 100_000:
@@ -167,7 +159,7 @@ class NotionProviderFreeDataSourceConfigV1:
             raise ValueError("Notion version must be an ISO date")
         if self.notion_version != "2025-09-03":
             raise ValueError("Notion data-source acquisition requires version 2025-09-03")
-        object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
+        object.__setattr__(self, "base_url", validated_base_url)
 
 
 class NotionDataSourceResourceClientV1:
@@ -397,7 +389,7 @@ class NotionDataSourceResourceClientV1:
                     response.raw,
                 )
         except SourceAccessOrExistenceUnknown as error:
-            raise NotionAcquisitionError("Notion access or existence is unknown") from error
+            raise NotionResourceInaccessible("Notion access or existence is unknown") from error
         except SourceAuthenticationError as error:
             raise NotionAcquisitionError("Notion authentication failed") from error
         except (SourceHttpError, SourceMalformedResponse) as error:
@@ -526,7 +518,7 @@ class NotionResourceClientV1:
                     response.raw,
                 )
         except SourceAccessOrExistenceUnknown as error:
-            raise NotionAcquisitionError("Notion access or existence is unknown") from error
+            raise NotionResourceInaccessible("Notion access or existence is unknown") from error
         except SourceAuthenticationError as error:
             raise NotionAcquisitionError("Notion authentication failed") from error
         except (SourceHttpError, SourceMalformedResponse) as error:
@@ -540,7 +532,7 @@ class NotionResourceClientV1:
         try:
             response = self._http.get(f"/v1/blocks/{block_id}")
         except SourceAccessOrExistenceUnknown as error:
-            raise NotionAcquisitionError(
+            raise NotionResourceInaccessible(
                 "Notion attachment access or existence is unknown"
             ) from error
         except SourceAuthenticationError as error:
@@ -620,6 +612,7 @@ class NotionGovernedAcquisitionWorker:
     lease_ttl: timedelta = timedelta(minutes=5)
     live_poll_interval: timedelta = timedelta(minutes=5)
     after_stage: Callable[[str], None] | None = None
+    on_inaccessible: Callable[[AcquisitionResourceV1], None] | None = None
 
     def process_one(self, *, now: datetime) -> AcquisitionCaptureResultV1 | None:
         try:
@@ -655,7 +648,12 @@ class NotionGovernedAcquisitionWorker:
                 captured_at = prior_command.captured_at
             resumed = self._resume_page(resource, capture_id)
             if resumed is None:
-                page = self.client.fetch(resource, cursor=cursor.cursor_value)
+                try:
+                    page = self.client.fetch(resource, cursor=cursor.cursor_value)
+                except NotionResourceInaccessible:
+                    if self.on_inaccessible is not None:
+                        self.on_inaccessible(resource)
+                    raise
                 next_eligible = (
                     prior_attempt.next_eligible_at
                     if prior_attempt is not None

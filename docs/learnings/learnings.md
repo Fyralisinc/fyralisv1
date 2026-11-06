@@ -14558,3 +14558,18 @@ One source can truthfully produce both Evidence snapshots and controls. The Evid
 must durably finish a typed control before requiring a canonical source registration, while every
 snapshot must still pass the current authority/access adapter and sole writer. This keeps honest
 non-Evidence outcomes from forcing either a fake candidate or a second ingestion architecture.
+
+## 2026-11-06 — Published controls are not complete until the durable consumer accepts them
+
+A source may correctly classify an empty, inaccessible or unsupported provider record and still
+fail the user-visible correction path if the shared coordinator does not recognize that exact
+control schema. Inventory the producer, broker topic, validator, durable receipt and replay path.
+Then prove the original rejected record completes after a closed correction while malformed and
+unauthorized variants still quarantine. A rejection-only test proves containment, not successful
+native operation.
+
+Provider volatility also needs the narrowest semantic fence. Notion request IDs and hosted
+cover/icon URLs may change while the content revision does not; ignore only those exact volatile
+fields when comparing a same-revision semantic snapshot and retain the original bytes in raw
+custody. Unsupported relation/formula semantics stay row-local and non-projecting rather than
+failing unrelated siblings or inventing incomplete Evidence.

@@ -68,6 +68,7 @@ class JiraResourceClientV1:
         credential: JiraRuntimeCredentialV1,
     ) -> None:
         self._configuration = configuration
+        self._authority_verified = False
         token = base64.b64encode(
             f"{configuration.account_email}:{credential.secret.get_secret_value()}".encode()
         ).decode()
@@ -96,6 +97,7 @@ class JiraResourceClientV1:
     ) -> JiraResourcePageV1:
         if not self._configuration.enabled:
             raise JiraAcquisitionError("Jira connector is disabled")
+        self._verify_account()
         expected = (
             self._configuration.tenant_id,
             self._configuration.source_instance_id,
@@ -127,6 +129,20 @@ class JiraResourceClientV1:
             raise JiraMalformedResponse(str(error)) from error
         except SourceHttpError as error:
             raise JiraAcquisitionError(str(error)) from error
+
+    def _verify_account(self) -> None:
+        expected = self._configuration.expected_account_id
+        if expected is None or self._authority_verified:
+            return
+        try:
+            identity = self._http.get("/rest/api/3/myself").payload
+        except SourceAuthenticationError as error:
+            raise JiraAuthenticationError("Jira authentication failed") from error
+        except (SourceHttpError, SourceMalformedResponse) as error:
+            raise JiraAcquisitionError(str(error)) from error
+        if identity.get("accountId") != expected:
+            raise JiraAuthenticationError("Jira account identity did not match discovery")
+        self._authority_verified = True
 
     def _fetch_issues(
         self, resource: AcquisitionResourceV1, *, cursor: str | None
@@ -328,9 +344,7 @@ class JiraGovernedAcquisitionWorker:
             or len(raw) != attempt.receipt.object_receipt.content_length
         ):
             raise JiraAcquisitionError("durable Jira raw custody failed integrity verification")
-        kind = (
-            "jira_issue_comments" if "/issue/" in resource.resource_id else "jira_project_issues"
-        )
+        kind = "jira_issue_comments" if "/issue/" in resource.resource_id else "jira_project_issues"
         return (
             _page(
                 self.installation.installation_generation,

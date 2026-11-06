@@ -310,9 +310,11 @@ def test_trusted_policy_can_explicitly_omit_the_unapproved_native_signal() -> No
     )
 
 
-def test_jira_snapshot_adapter_rejects_non_ticket_evidence() -> None:
+def test_jira_snapshot_adapter_accepts_comments_and_rejects_other_evidence_kinds() -> None:
+    comment = _replace_snapshot_payload(_envelope(), kind=EvidenceKind.MESSAGE)
     changed = _replace_snapshot_payload(_envelope(), kind=EvidenceKind.EVENT)
 
+    assert _success(comment).candidate.kind is EvidenceKind.MESSAGE
     assert _rejection(changed) == AdapterRejectionReasonV1.UNSUPPORTED_EVIDENCE_KIND
 
 

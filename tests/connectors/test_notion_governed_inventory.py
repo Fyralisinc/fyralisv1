@@ -240,6 +240,38 @@ def test_notion_inventory_rejects_same_revision_content_conflict_and_unrelated_p
         )
 
 
+def test_notion_inventory_accepts_volatile_response_and_hosted_file_fields() -> None:
+    opening, blocks, closing = _complete_input()
+    opening_value = json.loads(opening.raw_response)
+    closing_value = json.loads(closing.raw_response)
+    opening_value["request_id"] = "request-opening"
+    closing_value["request_id"] = "request-closing"
+    opening_value["cover"] = {
+        "type": "file",
+        "file": {"url": "https://files.example/open", "expiry_time": "2026-11-06T01:00:00Z"},
+    }
+    closing_value["cover"] = {
+        "type": "file",
+        "file": {"url": "https://files.example/close", "expiry_time": "2026-11-06T02:00:00Z"},
+    }
+
+    def replaced(page: NotionResourcePageV1, value: object) -> NotionResourcePageV1:
+        raw = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+        return page.model_copy(
+            update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+        )
+
+    inventory = build_notion_document_capture_inventory_v1(
+        replaced(opening, opening_value),
+        blocks,
+        replaced(closing, closing_value),
+        installation_generation=2,
+        page_id="page-root",
+    )
+
+    assert inventory.page_id == "page-root"
+
+
 def test_notion_inventory_rejects_generation_and_raw_digest_drift() -> None:
     opening, blocks, closing = _complete_input()
     with pytest.raises(ValueError, match="generation drift"):

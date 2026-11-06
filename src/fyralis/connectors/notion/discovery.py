@@ -9,7 +9,12 @@ from fyralis.connectors.http import (
 )
 
 from .client import NotionAcquisitionError, _list, _object, _object_id, _string
-from .types import NotionDiscoveredPageV1, NotionDiscoveryConfigV1, NotionDiscoveryResultV1
+from .types import (
+    NotionDiscoveredDataSourceV1,
+    NotionDiscoveredPageV1,
+    NotionDiscoveryConfigV1,
+    NotionDiscoveryResultV1,
+)
 
 
 def _canonical_page_id(value: object) -> str:
@@ -44,6 +49,19 @@ def _page_title(page: dict[str, object]) -> str:
     return "Untitled Notion page"
 
 
+def _data_source_title(data_source: dict[str, object]) -> str:
+    fragments = _list(data_source.get("title"), "data-source title")
+    parts: list[str] = []
+    for raw_fragment in fragments:
+        fragment = _object(raw_fragment, "data-source title fragment")
+        plain_text = fragment.get("plain_text")
+        if type(plain_text) is not str:
+            raise NotionAcquisitionError("Notion returned malformed data-source title")
+        parts.append(plain_text)
+    title = unicodedata.normalize("NFC", "".join(parts)).strip()
+    return title[:1024] if title else "Untitled Notion data source"
+
+
 class NotionDiscoveryClientV1:
     def __init__(
         self,
@@ -72,6 +90,7 @@ class NotionDiscoveryClientV1:
                 else None
             )
             pages: dict[str, NotionDiscoveredPageV1] = {}
+            data_sources: dict[str, NotionDiscoveredDataSourceV1] = {}
             cursor: str | None = None
             seen: set[str] = set()
             for _ in range(self._configuration.max_search_pages):
@@ -81,16 +100,28 @@ class NotionDiscoveryClientV1:
                 payload = self._http.post_json("/v1/search", request).payload
                 for raw in _list(payload.get("results"), "search results"):
                     item = _object(raw, "search result")
-                    if item.get("object") != "page":
+                    object_type = item.get("object")
+                    if object_type not in {"page", "data_source"}:
                         continue
-                    page_id = _canonical_page_id(item.get("id"))
-                    if page_id in pages:
-                        raise NotionAcquisitionError("Notion repeated a page during discovery")
-                    pages[page_id] = NotionDiscoveredPageV1(
-                        page_id=page_id,
-                        display_name=_page_title(item),
-                        url=_string(item.get("url"), "page URL"),
-                    )
+                    object_id = _canonical_page_id(item.get("id"))
+                    if object_type == "page":
+                        if object_id in pages:
+                            raise NotionAcquisitionError("Notion repeated a page during discovery")
+                        pages[object_id] = NotionDiscoveredPageV1(
+                            page_id=object_id,
+                            display_name=_page_title(item),
+                            url=_string(item.get("url"), "page URL"),
+                        )
+                    else:
+                        if object_id in data_sources:
+                            raise NotionAcquisitionError(
+                                "Notion repeated a data source during discovery"
+                            )
+                        data_sources[object_id] = NotionDiscoveredDataSourceV1(
+                            data_source_id=object_id,
+                            display_name=_data_source_title(item),
+                            url=_string(item.get("url"), "data-source URL"),
+                        )
                 has_more = payload.get("has_more")
                 if type(has_more) is not bool:
                     raise NotionAcquisitionError("Notion returned malformed pagination")
@@ -111,4 +142,5 @@ class NotionDiscoveryClientV1:
             workspace_identity=workspace_identity,
             workspace_name=workspace_name,
             pages=tuple(pages[key] for key in sorted(pages)),
+            data_sources=tuple(data_sources[key] for key in sorted(data_sources)),
         )

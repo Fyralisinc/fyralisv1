@@ -87,6 +87,10 @@ def _config(base_url: str) -> NotionProviderFreeDataSourceConfigV1:
     )
 
 
+def test_governed_data_source_config_accepts_official_https_origin() -> None:
+    assert _config("https://api.notion.com").base_url == "https://api.notion.com"
+
+
 def _credential() -> NotionRuntimeCredentialV1:
     return NotionRuntimeCredentialV1(secret=SecretStr("synthetic-notion-token"))
 

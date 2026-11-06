@@ -226,7 +226,14 @@ class NotionDiscoveredPageV1(Contract):
     url: NonBlank
 
 
+class NotionDiscoveredDataSourceV1(Contract):
+    data_source_id: NotionObjectId
+    display_name: NonBlank
+    url: NonBlank
+
+
 class NotionDiscoveryResultV1(Contract):
     workspace_identity: NonBlank
     workspace_name: NonBlank | None
     pages: tuple[NotionDiscoveredPageV1, ...]
+    data_sources: tuple[NotionDiscoveredDataSourceV1, ...] = ()

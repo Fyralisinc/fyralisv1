@@ -225,7 +225,7 @@ def build_notion_document_capture_inventory_v1(
     closing_revision = _revision(closing)
     if opening_revision != closing_revision:
         raise ValueError("Notion page revision changed during capture")
-    if _canonical(opening) != _canonical(closing):
+    if _canonical(_stable_page_metadata(opening)) != _canonical(_stable_page_metadata(closing)):
         raise ValueError("Notion same-revision metadata conflict")
     if opening.get("archived") is not False or opening.get("in_trash") is not False:
         raise ValueError("Notion inventory cannot complete an archived or trashed page")
@@ -613,6 +613,27 @@ def _inventory_digest(value: NotionDocumentCaptureInventoryV1) -> str:
     return hashlib.sha256(
         _canonical(value.model_dump(mode="json", exclude={"inventory_digest"}))
     ).hexdigest()
+
+
+def _stable_page_metadata(value: dict[str, object]) -> dict[str, object]:
+    """Remove only provider-volatile response/file delivery fields from fence comparison."""
+
+    stable = dict(value)
+    stable.pop("request_id", None)
+    for field in ("cover", "icon"):
+        raw = stable.get(field)
+        if type(raw) is not dict or raw.get("type") != "file":
+            continue
+        hosted = raw.get("file")
+        if type(hosted) is not dict:
+            continue
+        stable_hosted = dict(hosted)
+        stable_hosted.pop("url", None)
+        stable_hosted.pop("expiry_time", None)
+        stable_raw = dict(raw)
+        stable_raw["file"] = stable_hosted
+        stable[field] = stable_raw
+    return stable
 
 
 def _canonical(value: object) -> bytes:

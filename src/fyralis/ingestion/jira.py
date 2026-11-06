@@ -65,7 +65,7 @@ def adapt_jira_snapshot_v1(
         or descriptor.revision_capability != payload.revision_capability
     ):
         return _rejected(AdapterRejectionReasonV1.SOURCE_DESCRIPTOR_MISMATCH)
-    if payload.kind != EvidenceKind.TICKET:
+    if payload.kind not in {EvidenceKind.TICKET, EvidenceKind.MESSAGE}:
         return _rejected(AdapterRejectionReasonV1.UNSUPPORTED_EVIDENCE_KIND)
 
     claim = payload.primary_object_claim

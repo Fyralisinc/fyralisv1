@@ -64,24 +64,29 @@ class SlackProviderFreeAcquisitionConfigV1:
     def __post_init__(self) -> None:
         parsed = urlsplit(self.base_url)
         if (
-            parsed.scheme != "http"
-            or parsed.hostname is None
-            or parsed.port is None
+            parsed.hostname is None
             or parsed.username is not None
             or parsed.password is not None
             or parsed.path not in {"", "/"}
             or parsed.query
             or parsed.fragment
         ):
-            raise ValueError("provider-free Slack base URL must be a literal loopback HTTP origin")
-        try:
-            address = ipaddress.ip_address(parsed.hostname)
-        except ValueError as error:
-            raise ValueError(
-                "provider-free Slack base URL must use a literal loopback IP"
-            ) from error
-        if not address.is_loopback:
-            raise ValueError("provider-free Slack base URL must use a literal loopback IP")
+            raise ValueError("Slack acquisition base URL must be an approved origin")
+        if parsed.scheme == "http":
+            try:
+                address = ipaddress.ip_address(parsed.hostname)
+            except ValueError as error:
+                raise ValueError(
+                    "plain HTTP Slack base URL must use a literal loopback IP"
+                ) from error
+            if not address.is_loopback or parsed.port is None:
+                raise ValueError("plain HTTP Slack base URL must use a literal loopback IP")
+        elif not (
+            parsed.scheme == "https"
+            and parsed.hostname == "slack.com"
+            and parsed.port in {None, 443}
+        ):
+            raise ValueError("live Slack acquisition requires the official HTTPS API origin")
         if not 1 <= self.page_size <= 200 or not 1 <= self.max_messages_per_page <= 200:
             raise ValueError("Slack page bounds must be between 1 and 200")
         if not 1 <= self.max_pages <= 100_000:
@@ -110,6 +115,7 @@ class SlackResourceClientV1:
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._configuration = configuration
+        self._credential = credential
         self._current_authority = current_authority
         self._workspace_verified = False
         self._verified_restricted_conversations: set[str] = set()
@@ -236,6 +242,17 @@ class SlackResourceClientV1:
             raise SlackAcquisitionError("Slack authentication failed") from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
+        if response.payload.get("ok") is False and response.payload.get("error") == "missing_scope":
+            return SlackResourcePageV1(
+                installation_generation=self._configuration.authority.installation_generation,
+                resource_kind="slack_message_file_inaccessible",
+                resource_id=resource.resource_id,
+                request_cursor=None,
+                next_cursor=None,
+                complete=True,
+                raw_response=response.raw,
+                raw_digest=hashlib.sha256(response.raw).hexdigest(),
+            )
         file = response.payload.get("file")
         if response.payload.get("ok") is not True or type(file) is not dict:
             raise SlackAcquisitionError("Slack returned malformed file metadata")
@@ -251,8 +268,25 @@ class SlackResourceClientV1:
             raise SlackAcquisitionError("Slack returned malformed or oversized file metadata")
         parsed = urlsplit(url)
         base = urlsplit(self._configuration.base_url)
+        live_file_origin = (
+            parsed.scheme == "https"
+            and parsed.hostname == "files.slack.com"
+            and parsed.port in {None, 443}
+            and base.scheme == "https"
+            and base.hostname == "slack.com"
+            and base.port in {None, 443}
+        )
+        provider_free_origin = (
+            parsed.scheme,
+            parsed.hostname,
+            parsed.port or (443 if parsed.scheme == "https" else 80),
+        ) == (
+            base.scheme,
+            base.hostname,
+            base.port or (443 if base.scheme == "https" else 80),
+        )
         if (
-            (parsed.scheme, parsed.hostname, parsed.port) != (base.scheme, base.hostname, base.port)
+            not (provider_free_origin or live_file_origin)
             or parsed.username is not None
             or parsed.password is not None
             or not parsed.path.startswith("/")
@@ -261,7 +295,14 @@ class SlackResourceClientV1:
         ):
             raise SlackAcquisitionError("Slack file download origin is not trusted")
         try:
-            downloaded = self._http.get_bytes(parsed.path)
+            file_http = self._http
+            if live_file_origin:
+                file_http = SourceHttpClient(
+                    base_url="https://files.slack.com",
+                    credential=SourceRuntimeCredentialV1(secret=self._credential.secret),
+                    limits=self._configuration.http_limits,
+                )
+            downloaded = file_http.get_bytes(parsed.path)
         except SourceAccessOrExistenceUnknown as error:
             raise SlackAcquisitionError("Slack file access or existence is unknown") from error
         except SourceAuthenticationError as error:
@@ -450,21 +491,18 @@ class SlackGovernedAcquisitionWorker:
             raise
         if attempt.receipt is None:
             return None
+        command = self.state.capture_command(self.installation, capture_id)
+        if not isinstance(command, RawCaptureCommandV3):
+            raise SlackAcquisitionError(
+                "current Slack capture cannot resume a pre-V3 prepared attempt"
+            )
         raw = self.objects.read(attempt.receipt.object_receipt.object_key)
         if hashlib.sha256(raw).hexdigest() != attempt.page_digest:
             raise SlackAcquisitionError("durable Slack raw custody failed integrity verification")
-        file_identity = _parse_file_resource(resource.resource_id)
-        parent = None if file_identity is not None else _parse_resource(resource.resource_id)[1]
         return (
             SlackResourcePageV1(
                 installation_generation=self.installation.installation_generation,
-                resource_kind=(
-                    "slack_message_file"
-                    if file_identity is not None
-                    else "slack_channel_history"
-                    if parent is None
-                    else "slack_thread_replies"
-                ),
+                resource_kind=command.resource_kind,
                 resource_id=resource.resource_id,
                 request_cursor=attempt.cursor_before,
                 next_cursor=attempt.cursor_after,

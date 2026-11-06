@@ -29,6 +29,11 @@ class GitHubAccountTypeV1(StrEnum):
     USER = "user"
 
 
+class GitHubRepositorySelectionV1(StrEnum):
+    SELECTED = "selected"
+    ALL = "all"
+
+
 class GitHubSecretReferenceV1(Contract):
     """Opaque external-secret locator. It never contains resolved secret bytes."""
 
@@ -48,6 +53,7 @@ class GitHubInstallationAuthorityV1(Contract):
     provider_installation_id: PositiveInteger
     provider_account_id: PositiveInteger
     provider_account_type: GitHubAccountTypeV1
+    repository_selection: GitHubRepositorySelectionV1 = GitHubRepositorySelectionV1.SELECTED
     allowed_repository_ids: Annotated[
         tuple[PositiveInteger, ...], Field(min_length=1, max_length=10_000)
     ]

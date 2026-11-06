@@ -28,6 +28,7 @@ from fyralis.ingestion.coordinator import (
     IngestionCoordinator,
     IngestionCoordinatorError,
 )
+from fyralis.ingestion.discord import adapt_discord_snapshot_v1
 from fyralis.ingestion.github import adapt_github_snapshot_v1
 from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
 from fyralis.ingestion.jira import (
@@ -111,6 +112,8 @@ from fyralis.ingestion.types import (
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
     TrustedBoundedSourceAuthorityV1,
+    TrustedDiscordAuthorityV1,
+    TrustedDiscordChannelAccessV1,
     TrustedGitHubAuthorityV1,
     TrustedGitHubRepositoryAccessV1,
     TrustedGrafanaAuthorityV1,
@@ -197,6 +200,8 @@ __all__ = [
     "SourceGroundedPrimaryObjectClaimV1",
     "TrialSourceAuthorityAssertionV1",
     "TrustedBoundedSourceAuthorityV1",
+    "TrustedDiscordAuthorityV1",
+    "TrustedDiscordChannelAccessV1",
     "TrustedGitHubAuthorityV1",
     "TrustedGitHubRepositoryAccessV1",
     "TrustedGrafanaAuthorityV1",
@@ -210,6 +215,7 @@ __all__ = [
     "UnboundQuarantinedDeliveryV1",
     "WebDocumentObservationPayloadV1",
     "adapt_bounded_source_snapshot_v1",
+    "adapt_discord_snapshot_v1",
     "adapt_github_snapshot_v1",
     "adapt_grafana_snapshot_v1",
     "adapt_jira_snapshot_v1",

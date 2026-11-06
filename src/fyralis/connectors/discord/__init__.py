@@ -1,3 +1,4 @@
+from .client import DiscordReadOnlyClientV1
 from .connector import (
     DiscordNativeAccessError,
     DiscordNativeClientV1,
@@ -9,6 +10,7 @@ from .connector import (
     capture_discord_gateway_dispatch_v1,
 )
 from .evidence import discord_evidence_candidate_v1
+from .normalizer import DISCORD_NORMALIZER_VERSION_V1, DiscordRawNormalizerV1
 from .parsing import DiscordNativeIngestionError
 from .types import (
     DISCORD_API_BASE,
@@ -34,6 +36,7 @@ __all__ = [
     "DISCORD_API_BASE",
     "DISCORD_GATEWAY_VERSION",
     "DISCORD_NATIVE_INTENTS",
+    "DISCORD_NORMALIZER_VERSION_V1",
     "DISCORD_PRIVILEGED_INTENTS",
     "DiscordAttachmentMetadataV1",
     "DiscordChannelKindV1",
@@ -55,6 +58,8 @@ __all__ = [
     "DiscordNativeRequestV1",
     "DiscordNativeRunV1",
     "DiscordNormalizedRecordV1",
+    "DiscordRawNormalizerV1",
+    "DiscordReadOnlyClientV1",
     "build_discord_native_connector_v1",
     "capture_discord_gateway_dispatch_v1",
     "discord_evidence_candidate_v1",

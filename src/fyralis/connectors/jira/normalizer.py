@@ -269,9 +269,19 @@ def _normalize_rich_issues(
     page = _decode_page(raw_page)
     outputs: list[NormalizationOutputV1] = []
     for raw_issue in cast(list[object], page["issues"]):
-        issue = _exact_object(raw_issue, {"id", "key", "fields"}, "issue")
+        issue = _bounded_object(
+            raw_issue,
+            {"id", "key", "fields"},
+            {"expand", "self"},
+            "issue",
+        )
         fields = _exact_object(issue["fields"], _RICH_ISSUE_FIELDS, "fields")
-        project = _exact_object(fields["project"], {"id", "key", "name"}, "project")
+        project = _bounded_object(
+            fields["project"],
+            {"id", "key", "name"},
+            {"avatarUrls", "projectTypeKey", "self", "simplified"},
+            "project",
+        )
         project_id = _nonblank(project["id"], "project ID")
         if project_id != _issue_resource(message.resource_id):
             raise ValueError("Jira issue escaped its resource context")
@@ -324,15 +334,16 @@ def _normalize_comments(
     page = _decode_comment_page(raw_page)
     outputs: list[NormalizationOutputV1] = []
     for raw_comment in cast(list[object], page["comments"]):
-        comment = _exact_object(
+        comment = _bounded_object(
             raw_comment,
-            {"author", "body", "created", "id", "updated", "visibility"},
+            {"author", "body", "created", "id", "updated"},
+            {"jsdPublic", "self", "updateAuthor", "visibility"},
             "comment",
         )
         comment_id = _nonblank(comment["id"], "comment ID")
         updated_at = _timestamp(comment["updated"], "comment updated timestamp")
         revision_key = updated_at.astimezone(UTC).isoformat(timespec="microseconds")
-        if comment["visibility"] is not None:
+        if comment.get("visibility") is not None:
             outputs.append(
                 _resource_control(message, f"comment:{comment_id}", revision_key, "restricted")
             )
@@ -346,7 +357,19 @@ def _normalize_comments(
         author = comment["author"]
         author_locator = None
         if author is not None:
-            author_object = _exact_object(author, {"accountId", "displayName"}, "comment author")
+            author_object = _bounded_object(
+                author,
+                {"accountId", "displayName"},
+                {
+                    "accountType",
+                    "active",
+                    "avatarUrls",
+                    "emailAddress",
+                    "self",
+                    "timeZone",
+                },
+                "comment author",
+            )
             author_locator = f"jira:user:{_nonblank(author_object['accountId'], 'account ID')}"
         outputs.append(
             _snapshot_output(
@@ -473,9 +496,7 @@ def _comment_resource(value: str) -> tuple[str, str]:
     parts = value.split("/")
     if len(parts) != 4 or parts[0] != "project" or parts[2] != "issue":
         raise ValueError("malformed Jira comment resource context")
-    return _nonblank(parts[1], "resource project ID"), _nonblank(
-        parts[3], "resource issue ID"
-    )
+    return _nonblank(parts[1], "resource project ID"), _nonblank(parts[3], "resource issue ID")
 
 
 def _issue_resource(value: str) -> str:
@@ -586,6 +607,20 @@ def _decode_page(raw: bytes) -> dict[str, object]:
 
 def _exact_object(value: object, fields: set[str], label: str) -> dict[str, object]:
     if type(value) is not dict or set(value) != fields:
+        raise ValueError(f"malformed Jira {label}")
+    return value
+
+
+def _bounded_object(
+    value: object,
+    required: set[str],
+    optional: set[str],
+    label: str,
+) -> dict[str, object]:
+    if type(value) is not dict:
+        raise ValueError(f"malformed Jira {label}")
+    fields = set(value)
+    if not required <= fields or fields - required - optional:
         raise ValueError(f"malformed Jira {label}")
     return value
 

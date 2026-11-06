@@ -1,23 +1,35 @@
 # Implementation journey
 
-## Current native source restoration position — 2026-11-06 — Provider-free canonical seam complete
+## Current native source restoration position — 2026-11-06 — Six bounded live lanes qualified
 
-Both native source lanes are merged. PR #15 supplied Slack, Notion, Jira, GitHub, Discord, Signal,
-AWS, Figma and Miro after independent review and focused proof. Fireflies, Grafana, Google
-Workspace, Telegram, HiBob and Ashby came from Lane A. The subsequent global consumer scan removed
-the shared source-MCP client/OAuth/policy/pipeline/runtime, hybrid ownership registry, Slack/Jira MCP
-onboarding, source CLI/config surfaces and obsolete active tests. The public contract snapshot and a
-new architecture guard now enforce the single native acquisition direction.
+Both native source lanes remain merged and the source-MCP acquisition architecture remains retired.
+On the current native build, authorized bounded live runs now qualify Slack, GitHub, Notion, Jira,
+Discord REST and Miro through raw custody and their approved canonical boundary. Figma was
+explicitly skipped. The qualifying tenants contain 1,258 canonical Evidence rows and zero semantic
+or model runs; failed and superseded attempts remain preserved as evidence.
 
-This cleanup does not remove MCP from the product: the private model Search/code-context server and
-the approved-operation MCP bridge remain separate, tested transports. Historical migrations,
-fixtures, reports and receipts remain evidence. Provider-free native source gates pass; real
-provider, deployed PostgreSQL/Kafka/object-store recovery, Google administrator DWD and
-HiBob/Ashby/AWS/Figma/Miro tenant gates remain open. The five bounded sources now emit strict
-snapshots for semantically admitted records, retain controls for non-semantic records and enter the
-existing canonical coordinator only after current authority, access, provider scope and command
-assertions pass. See the
-[bounded canonical integration report](../reports/native-ingestion-bounded-canonical-integration-20261106.md).
+The private model Search/code-context server and approved-operation MCP bridge remain separate,
+tested transports. Provider-free native gates still pass; live account visibility is not a
+completeness or production claim. Deployed PostgreSQL/Kafka/object-store recovery, sustained
+lifecycle behavior, Google administrator DWD, HiBob/Ashby/AWS/Figma live qualification and
+production operation remain open. See the
+[bounded live closeout](../reports/native-ingestion-live-testing-20261106.md).
+
+## 2026-11-06 — Qualify six native sources without invoking Think
+
+Run the existing authorized source lanes in parallel, then reconcile their receipts against the
+shared durable database. Slack, GitHub, Notion, Jira, Discord REST and Miro each completed their
+bounded live path. Live response shapes required narrow source corrections, and Slack/GitHub
+exposed a shared control-admission gap: exact non-semantic controls were published but rejected by
+the coordinator. Closed validators plus provider-off correction replay now prove terminal control
+completion while malformed and unauthorized records still quarantine.
+
+Discord now uses a first-class normalized/control coordinator capability rather than the earlier
+direct-ledger shortcut. Notion applies the exact three missing versioned object migrations and
+retains its first-attempt database. All failed attempts, old receipt clusters, raw objects and
+service volumes remain preserved. No provider write, model, Think, deployment activation or
+production change occurred. The final inventory, affected paths and remaining gaps are in the
+[closeout](../reports/native-ingestion-live-testing-20261106.md).
 
 ## 2026-11-06 — Complete bounded native raw-to-canonical integration
 

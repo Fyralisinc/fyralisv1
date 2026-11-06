@@ -14,10 +14,12 @@ from pydantic import SecretStr
 from fyralis.connectors.github import (
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
+    GitHubAllRepositoriesDiscoveryConfigV1,
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
     GitHubCloudAcquisitionConfigV1,
     GitHubRuntimeCredentialV1,
+    discover_github_all_repositories_v1,
     discover_github_repositories_v1,
     mint_github_installation_token_v1,
 )
@@ -25,6 +27,7 @@ from fyralis.connectors.github.types import (
     GitHubAccountTypeV1,
     GitHubCapabilityV1,
     GitHubInstallationAuthorityV1,
+    GitHubRepositorySelectionV1,
     GitHubSecretReferenceV1,
 )
 from fyralis.connectors.http import SourceHttpLimitsV1
@@ -206,6 +209,101 @@ def test_mints_generation_bound_selected_repository_token(
         "iat": int((NOW - timedelta(seconds=60)).timestamp()),
         "iss": "2001",
     }
+
+
+def test_mints_and_discovers_all_repositories_without_per_object_selection(
+    key_pair: tuple[SecretStr, bytes],
+) -> None:
+    all_token = json.dumps(
+        {
+            "token": "ghs_synthetic-installation-token",
+            "expires_at": (NOW + timedelta(minutes=60)).isoformat().replace("+00:00", "Z"),
+            "permissions": {
+                "contents": "read",
+                "issues": "read",
+                "metadata": "read",
+                "pull_requests": "read",
+            },
+            "repository_selection": "all",
+        }
+    ).encode()
+    installation = json.dumps(
+        [
+            {
+                "id": 3001,
+                "account": {"id": 7001, "type": "Organization"},
+                "repository_selection": "all",
+                "permissions": {
+                    "contents": "read",
+                    "issues": "read",
+                    "metadata": "read",
+                    "pull_requests": "read",
+                },
+                "suspended_at": None,
+            }
+        ]
+    ).encode()
+    repositories = json.dumps(
+        {
+            "total_count": 2,
+            "repositories": [
+                {
+                    "id": 902,
+                    "name": "beacon",
+                    "full_name": "synthetic-org/beacon",
+                    "owner": {"id": 7001, "type": "Organization"},
+                },
+                {
+                    "id": 501,
+                    "name": "atlas-api",
+                    "full_name": "synthetic-org/atlas-api",
+                    "owner": {"id": 7001, "type": "Organization"},
+                },
+            ],
+        }
+    ).encode()
+    opener = RecordingOpener([installation, all_token, repositories])
+    config = GitHubAllRepositoriesDiscoveryConfigV1(
+        github_app_id=2001,
+        enabled_capabilities=authority().enabled_capabilities,
+        http_limits=configuration().http_limits,
+    )
+
+    result = discover_github_all_repositories_v1(
+        config,
+        GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+        clock=FrozenClock(NOW),
+        opener=opener,
+    )
+
+    assert result.provider_installation_id == 3001
+    assert [item.repository_id for item in result.repositories] == [501, 902]
+    assert result.credential.secret.get_secret_value().startswith("ghs_")
+    assert json.loads(opener.requests[1].data or b"") == {
+        "permissions": {
+            "contents": "read",
+            "issues": "read",
+            "metadata": "read",
+            "pull_requests": "read",
+        }
+    }
+    assert all(
+        request.get_method() == "GET" for request in (opener.requests[0], opener.requests[2])
+    )
+
+    resolved = authority(
+        repository_selection=GitHubRepositorySelectionV1.ALL,
+        allowed_repository_ids=(501, 902),
+    )
+    minted = mint_github_installation_token_v1(
+        configuration(authority=resolved),
+        GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+        current_authority=lambda: resolved,
+        clock=FrozenClock(NOW),
+        opener=RecordingOpener([all_token]),
+    )
+    assert minted.repository_selection is GitHubRepositorySelectionV1.ALL
+    assert minted.repository_ids == ()
 
 
 def test_cloud_configuration_uses_exact_origin_and_existing_discovery_client() -> None:

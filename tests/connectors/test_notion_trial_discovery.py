@@ -10,7 +10,7 @@ from fyralis.connectors.notion import (
 from tests.connectors.test_source_http import mock_source
 
 
-def test_notion_discovers_only_shared_pages_with_stable_order() -> None:
+def test_notion_discovers_all_shared_pages_and_data_sources_with_stable_order() -> None:
     me = json.dumps(
         {
             "object": "user",
@@ -33,7 +33,12 @@ def test_notion_discovers_only_shared_pages_with_stable_order() -> None:
                         }
                     },
                 },
-                {"object": "data_source", "id": "ignored"},
+                {
+                    "object": "data_source",
+                    "id": "49770bc4-6e41-8044-866e-d8d161a51864",
+                    "url": "https://notion.example/risks",
+                    "title": [{"plain_text": "Risk register"}],
+                },
             ],
             "has_more": True,
             "next_cursor": "next",
@@ -76,5 +81,9 @@ def test_notion_discovers_only_shared_pages_with_stable_order() -> None:
     ]
     assert result.pages[0].display_name == "Project Atlas"
     assert result.pages[1].display_name == "Untitled Notion page"
+    assert [item.data_source_id for item in result.data_sources] == [
+        "49770bc4-6e41-8044-866e-d8d161a51864"
+    ]
+    assert result.data_sources[0].display_name == "Risk register"
     assert [request[0] for request in requests] == ["/v1/users/me", "/v1/search", "/v1/search"]
     assert "synthetic-notion-token" not in result.model_dump_json()

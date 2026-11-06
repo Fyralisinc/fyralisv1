@@ -30,6 +30,7 @@ from fyralis.ingestion import (
     NormalizedRecordKindV1,
     PipelineDeliveryOutcomeV1,
     TrustedBoundedSourceAuthorityV1,
+    TrustedDiscordAuthorityV1,
     TrustedGitHubAuthorityV1,
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
@@ -46,6 +47,7 @@ type TrustedAuthorityV1 = (
     | TrustedGrafanaAuthorityV1
     | TrustedSlackAuthorityV1
     | TrustedBoundedSourceAuthorityV1
+    | TrustedDiscordAuthorityV1
 )
 
 
@@ -402,6 +404,76 @@ def _validate_control(payload: bytes, *, source: str) -> str:
     schema = str(value["schema_version"])
     if source in {"ashby", "aws", "figma", "hibob", "miro"}:
         validate_bounded_native_control_v1(source, schema, payload)
+        return schema
+    if source == "discord" and schema == "discord-native-control-v1":
+        expected = {
+            "capture_id",
+            "non_semantic_count",
+            "reason",
+            "resource_id",
+            "resource_kind",
+            "schema_version",
+            "semantic_count",
+        }
+        if (
+            set(value) != expected
+            or type(value.get("capture_id")) is not str
+            or len(str(value["capture_id"])) != 32
+            or not set(str(value["capture_id"])) <= set("0123456789abcdef")
+            or type(value.get("resource_id")) is not str
+            or not str(value["resource_id"]).strip()
+            or type(value.get("resource_kind")) is not str
+            or not str(value["resource_kind"]).strip()
+            or value.get("reason") not in {"non_semantic_resource", "message_page_accounted"}
+            or type(value.get("semantic_count")) is not int
+            or int(value["semantic_count"]) < 0
+            or type(value.get("non_semantic_count")) is not int
+            or int(value["non_semantic_count"]) < 0
+        ):
+            raise ValueError("invalid Discord control record")
+        return schema
+    if source == "github" and schema == "github-resource-normalization-control-v1":
+        expected = {"capture_id", "reason", "resource_id", "schema_version"}
+        if (
+            set(value) != expected
+            or type(value.get("capture_id")) is not str
+            or len(str(value["capture_id"])) != 32
+            or not set(str(value["capture_id"])) <= set("0123456789abcdef")
+            or value.get("reason") != "empty_provider_page"
+            or type(value.get("resource_id")) is not str
+            or not str(value["resource_id"]).strip()
+        ):
+            raise ValueError("invalid GitHub control record")
+        return schema
+    if source == "slack" and schema == "slack-resource-normalization-control-v1":
+        expected = {
+            "capture_id",
+            "reason",
+            "resource_id",
+            "schema_version",
+            "source_item_key",
+        }
+        if (
+            set(value) != expected
+            or type(value.get("capture_id")) is not str
+            or len(str(value["capture_id"])) != 32
+            or not set(str(value["capture_id"])) <= set("0123456789abcdef")
+            or value.get("reason")
+            not in {
+                "empty_file",
+                "empty_message",
+                "empty_page",
+                "file_read_scope_unavailable",
+                "file_too_large_for_text",
+                "unsupported_binary_file",
+                "unsupported_message",
+            }
+            or any(
+                type(value.get(field)) is not str or not str(value[field]).strip()
+                for field in ("resource_id", "source_item_key")
+            )
+        ):
+            raise ValueError("invalid Slack control record")
         return schema
     if schema == "normalization-redrive-audit-v1":
         try:

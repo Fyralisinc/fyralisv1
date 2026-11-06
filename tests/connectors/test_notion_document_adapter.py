@@ -286,6 +286,43 @@ def test_adapter_rejects_unsupported_content_instead_of_silently_losing_it() -> 
         )
 
 
+def test_adapter_skips_breadcrumb_navigation_without_losing_other_content() -> None:
+    opening, pages, closing = _capture()
+    value = json.loads(pages[0].raw_response)
+    value["results"][0] = {
+        "object": "block",
+        "id": "block-a",
+        "type": "breadcrumb",
+        "has_children": False,
+        "breadcrumb": {},
+    }
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    changed = pages[0].model_copy(
+        update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+    )
+    block_pages = (changed, *pages[1:])
+    inventory = build_notion_document_capture_inventory_v1(
+        opening,
+        block_pages,
+        closing,
+        installation_generation=2,
+        page_id="page-root",
+    )
+
+    adapted = adapt_notion_document_capture_v1(
+        inventory,
+        opening,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        entitlement=_entitlement(),
+    )
+
+    native_ids = {block.native_block_id for block in adapted.occurrence.blocks}
+    assert "block-a" not in native_ids
+    assert "block-child" in native_ids
+
+
 def test_text_attachment_is_digest_bound_and_promoted_without_ephemeral_url() -> None:
     opening, pages, _closing = _capture()
     payload = json.loads(pages[0].raw_response)

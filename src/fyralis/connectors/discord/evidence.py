@@ -35,6 +35,7 @@ def discord_evidence_candidate_v1(
         source_instance_id=authority.source_instance_id,
         source_item_key=f"guild:{record.guild_id}:channel:{record.channel_id}:message:{record.message_id}",
         revision_key=record.revision_key,
+        revision_order=int((record.edited_at or record.created_at).timestamp() * 1_000_000),
         kind=EvidenceKind.MESSAGE,
         content=body,
         source_created_at=record.created_at,

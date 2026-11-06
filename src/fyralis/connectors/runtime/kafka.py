@@ -41,7 +41,7 @@ _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
     "ashby": frozenset(_STAGES),
     "aws": frozenset(_STAGES),
-    "discord": frozenset({"raw"}),
+    "discord": frozenset(_STAGES),
     "figma": frozenset(_STAGES),
     "fireflies": frozenset({"raw"}),
     "grafana": frozenset(_STAGES),

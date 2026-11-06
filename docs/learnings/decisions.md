@@ -20602,3 +20602,19 @@ shared adapter to revalidate authority digest, access compartments, provider sco
 reference and append-command assertion. Non-semantic records remain controls and may complete
 without a canonical capability lookup. This is one writer architecture, not a temporary dual path;
 removal requires replacement proof for the same exact checks.
+
+## DEC-20261106-NATIVE-LIVE-CONTROLS — Admit exact source controls through the shared coordinator
+
+- Status: accepted after bounded live qualification
+
+Treat an official native source's non-semantic outcome as complete only after its exact closed
+control schema passes the shared coordinator and leaves a durable `CONTROL_COMPLETE` receipt.
+Publication alone is insufficient. Slack and GitHub therefore receive source-specific validators
+with exact field sets and reason vocabularies; malformed, extra-field, unknown and unauthorized
+records remain quarantined. Discord is a first-class normalized/control coordinator capability,
+and its earlier direct-ledger run is preserved but superseded for completeness claims.
+
+Keep one canonical writer and no fallback or dual-write path. Notion remains on its existing
+aggregate document projection because its source contract is document-oriented; Jira and Miro keep
+their already-approved bounded adapters. Removal or widening requires live evidence for the exact
+source schema plus provider-off correction/replay through the native durable boundary.

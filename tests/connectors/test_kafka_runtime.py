@@ -217,10 +217,11 @@ def test_kafka_configuration_is_strict_and_security_is_fail_closed() -> None:
 
 def test_topic_catalog_is_exact_source_isolated_and_rejects_unknown_values() -> None:
     topics = all_ingestion_topics_v1()
-    assert len(topics) == len(set(topics)) == 50
+    assert len(topics) == len(set(topics)) == 53
     assert RAW_TOPIC in topics
     assert ingestion_topic_v1("raw", "aws") == "fyralis.v1.raw.aws"
     assert ingestion_topic_v1("raw", "discord") == "fyralis.v1.raw.discord"
+    assert ingestion_topic_v1("normalized", "discord") == "fyralis.v1.normalized.discord"
     assert ingestion_topic_v1("raw", "figma") == "fyralis.v1.raw.figma"
     assert ingestion_topic_v1("normalized", "github") == "fyralis.v1.normalized.github"
     assert ingestion_topic_v1("normalized", "grafana") == "fyralis.v1.normalized.grafana"

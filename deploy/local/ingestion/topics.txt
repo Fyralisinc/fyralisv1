@@ -1,6 +1,9 @@
 fyralis.v1.raw.ashby
 fyralis.v1.raw.aws
 fyralis.v1.raw.discord
+fyralis.v1.normalized.discord
+fyralis.v1.control.discord
+fyralis.v1.dlq.discord
 fyralis.v1.raw.figma
 fyralis.v1.raw.fireflies
 fyralis.v1.raw.grafana

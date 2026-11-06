@@ -46,6 +46,14 @@ from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
 
+class NotionDocumentNoContent(ValueError):
+    """A complete Notion document has no supported nonempty canonical content."""
+
+
+class NotionUnsupportedRowProperty(ValueError):
+    """A complete Notion row has property semantics not qualified for Evidence."""
+
+
 class NotionDocumentAdaptationV1(Contract):
     occurrence: DocumentOccurrence
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
@@ -425,7 +433,7 @@ def adapt_notion_document_capture_v1(
         ),
     )
     if len(blocks) == 1:
-        raise ValueError("Notion page has no supported nonempty document content")
+        raise NotionDocumentNoContent("Notion page has no supported nonempty document content")
     claim = SourceGroundedPrimaryObjectClaimV1(
         claim_kind="source_grounded_primary_object",
         relationship="document_is_notion_page",
@@ -854,7 +862,9 @@ def _stable_row_properties(
             raise ValueError("Notion row property is malformed")
         property_type = raw.get("type")
         if type(property_type) is not str or property_type not in _SUPPORTED_ROW_PROPERTY_TYPES:
-            raise ValueError(f"unsupported Notion row property type: {property_type}")
+            raise NotionUnsupportedRowProperty(
+                f"unsupported Notion row property type: {property_type}"
+            )
         if property_type in {"people", "rich_text", "title"}:
             property_id = raw.get("id")
             if type(property_id) is not str:
@@ -919,9 +929,9 @@ def _render_block(
     elif block_type in {"paragraph", "toggle"}:
         kind = DocumentBlockKind.PARAGRAPH
         text = _rich_text(payload.get("rich_text"))
-    elif block_type == "child_page":
+    elif block_type in {"child_page", "child_database"}:
         kind = DocumentBlockKind.PARAGRAPH
-        text = _string(payload.get("title"), "child-page title")
+        text = _string(payload.get("title"), "child document title")
     elif block_type in {"bulleted_list_item", "numbered_list_item", "to_do"}:
         kind = DocumentBlockKind.LIST_ITEM
         text = _rich_text(payload.get("rich_text"))
@@ -952,7 +962,14 @@ def _render_block(
         except UnicodeDecodeError as error:
             raise ValueError("Notion promoted attachment is not UTF-8") from error
         kind = DocumentBlockKind.CODE
-    elif block_type in {"table", "column_list", "column", "synced_block"}:
+    elif block_type in {
+        "breadcrumb",
+        "column",
+        "column_list",
+        "image",
+        "synced_block",
+        "table",
+    }:
         return None
     else:
         raise ValueError(f"unsupported Notion block type: {block_type}")

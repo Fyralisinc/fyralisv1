@@ -91,6 +91,12 @@ def _config(base_url: str, *, max_depth: int = 32) -> NotionProviderFreeAcquisit
     )
 
 
+def test_governed_page_config_accepts_only_official_https_or_loopback_origin() -> None:
+    assert _config("https://api.notion.com").base_url == "https://api.notion.com"
+    with pytest.raises(ValueError, match="official API or a loopback"):
+        _config("https://notion.example")
+
+
 def _credential() -> NotionRuntimeCredentialV1:
     return NotionRuntimeCredentialV1(secret=SecretStr("synthetic-notion-token"))
 

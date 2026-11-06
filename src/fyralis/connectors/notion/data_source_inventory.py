@@ -32,6 +32,10 @@ PaginatedPropertyType = Literal["people", "relation", "rich_text", "rollup", "ti
 _PAGINATED_PROPERTY_TYPES = frozenset({"people", "relation", "rich_text", "rollup", "title"})
 
 
+class NotionUnsupportedPaginatedProperty(ValueError):
+    """A complete property capture whose semantics are not qualified for Evidence."""
+
+
 class NotionDataSourceCaptureInventoryV1(Contract):
     schema_version: Literal["notion-data-source-capture-inventory-v1"] = (
         "notion-data-source-capture-inventory-v1"
@@ -486,7 +490,7 @@ def build_notion_data_source_row_capture_inventory_v1(
     opening_revision = _revision(opening)
     if _revision(closing) != opening_revision:
         raise ValueError("Notion row revision changed during capture")
-    if _canonical(opening) != _canonical(closing):
+    if _canonical(_stable_page_metadata(opening)) != _canonical(_stable_page_metadata(closing)):
         raise ValueError("Notion same-revision row conflict")
 
     query_orders = [value[1] for value in verified.query_page_digests]
@@ -666,7 +670,7 @@ def build_notion_data_source_property_capture_inventory_v1(
     opening_revision = _revision(opening)
     if _revision(closing) != opening_revision:
         raise ValueError("Notion row revision changed during property capture")
-    if _canonical(opening) != _canonical(closing):
+    if _canonical(_stable_page_metadata(opening)) != _canonical(_stable_page_metadata(closing)):
         raise ValueError("Notion same-revision row conflict")
 
     query_terminal_order = max(value[1] for value in verified.query_page_digests)
@@ -800,7 +804,9 @@ def prepare_notion_data_source_property_capture_v1(
         if property_type not in {"people", "rich_text", "title"}
     )
     if unsupported:
-        raise ValueError(f"unsupported Notion paginated property semantics: {unsupported[0]}")
+        raise NotionUnsupportedPaginatedProperty(
+            f"unsupported Notion paginated property semantics: {unsupported[0]}"
+        )
 
     grouped: dict[str, list[NotionResourcePageV1]] = {}
     for page in property_pages:
@@ -1098,6 +1104,27 @@ def _digest(value: Contract, excluded: str) -> str:
 
 def _canonical(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _stable_page_metadata(value: dict[str, object]) -> dict[str, object]:
+    """Remove only provider-volatile response/file delivery fields from fence comparison."""
+
+    stable = dict(value)
+    stable.pop("request_id", None)
+    for field in ("cover", "icon"):
+        raw = stable.get(field)
+        if type(raw) is not dict or raw.get("type") != "file":
+            continue
+        hosted = raw.get("file")
+        if type(hosted) is not dict:
+            continue
+        stable_hosted = dict(hosted)
+        stable_hosted.pop("url", None)
+        stable_hosted.pop("expiry_time", None)
+        stable_raw = dict(raw)
+        stable_raw["file"] = stable_hosted
+        stable[field] = stable_raw
+    return stable
 
 
 def _reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:

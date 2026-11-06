@@ -52,6 +52,7 @@ Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9_=-]{1,200}$")]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 Text = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
 Kind = Literal["context", "discovery", "board", "items", "done"]
+MiroScope = Literal["boards:read", "boards:write"]
 
 
 class MiroRejected(ValueError):
@@ -66,7 +67,7 @@ class MiroInstallationV1(Contract):
     team_id: Id
     user_id: Id
     credential_reference: Annotated[str, Field(pattern=r"^secret-ref:[A-Za-z0-9/_.-]{1,200}$")]
-    scopes: tuple[Literal["boards:read"], ...] = ("boards:read",)
+    scopes: tuple[MiroScope, ...] = ("boards:read",)
     selected_board_ids: Annotated[tuple[Id, ...], Field(max_length=100)] = ()
     required_compartments: Annotated[frozenset[Text], Field(min_length=1)]
     enabled: bool = False
@@ -81,8 +82,8 @@ class MiroInstallationV1(Contract):
     def scope(self) -> MiroInstallationV1:
         if self.selected_board_ids != tuple(sorted(set(self.selected_board_ids))):
             raise ValueError("Miro selected boards must be sorted and unique")
-        if self.scopes != ("boards:read",):
-            raise ValueError("Miro requires exactly boards:read")
+        if self.scopes != tuple(sorted(set(self.scopes))) or "boards:read" not in self.scopes:
+            raise ValueError("Miro requires a unique sorted grant containing boards:read")
         if not self.tenant_id.strip() or not self.source_instance_id.strip():
             raise ValueError("Miro authority identities cannot be blank")
         if self.http_limits.minimum_request_interval_milliseconds < 1000:
@@ -180,7 +181,7 @@ class MiroReadOnlyClientV1:
                 query = {"limit": self.authority.page_size}
                 if checkpoint.cursor is not None:
                     query["cursor"] = checkpoint.cursor
-        return self._http.get_bytes(path, query=query).raw
+        return self._http.get(path, query=query).raw
 
 
 def build_runtime_client(
@@ -240,14 +241,61 @@ def _id(value: object) -> str:
     return value
 
 
+class MiroTokenContextV1(Contract):
+    team_id: Id
+    user_id: Id
+    scopes: tuple[MiroScope, ...]
+
+
+def read_miro_token_context_v1(
+    token: SecretStr,
+    *,
+    limits: SourceHttpLimitsV1 | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> MiroTokenContextV1:
+    """Bootstrap credential-owned identity through Miro's fixed token-context GET."""
+    if not token.get_secret_value() or any(c.isspace() for c in token.get_secret_value()):
+        raise MiroRejected("Miro token is malformed")
+    selected_limits = limits or SourceHttpLimitsV1(minimum_request_interval_milliseconds=1000)
+    raw = (
+        SourceHttpClient(
+            base_url="https://api.miro.com",
+            credential=SourceRuntimeCredentialV1(secret=token),
+            limits=selected_limits,
+            request_budget=selected_limits.max_attempts,
+            sleep=sleep,
+        )
+        .get("/v1/oauth-token")
+        .raw
+    )
+    payload = _json(raw)
+    granted = payload.get("scopes")
+    if not isinstance(granted, list) or any(
+        scope not in {"boards:read", "boards:write"} for scope in granted
+    ):
+        raise MiroRejected("Miro token returned unsupported scopes")
+    scopes = tuple(sorted(set(granted)))
+    if "boards:read" not in scopes:
+        raise MiroRejected("Miro token requires boards:read; correct the grant")
+    return MiroTokenContextV1(
+        team_id=_id(_object(payload.get("team")).get("id")),
+        user_id=_id(_object(payload.get("user")).get("id")),
+        scopes=scopes,
+    )
+
+
 def verify_context(authority: MiroInstallationV1, raw: bytes) -> None:
     payload = _json(raw)
+    granted = payload.get("scopes")
     if (
         _object(payload.get("team")).get("id") != authority.team_id
         or _object(payload.get("user")).get("id") != authority.user_id
-        or payload.get("scopes") != ["boards:read"]
+        or not isinstance(granted, list)
+        or any(not isinstance(scope, str) for scope in granted)
+        or "boards:read" not in granted
+        or set(granted) != set(authority.scopes)
     ):
-        raise MiroRejected("Miro token team/user/read-only scope mismatch; correct the grant")
+        raise MiroRejected("Miro token team/user/required read scope mismatch; correct the grant")
 
 
 class MiroControlV1(Contract):

@@ -28,10 +28,12 @@ from fyralis.connectors.miro.native import (
     authority_digest,
     build_runtime_client,
     capture_next,
+    read_miro_token_context_v1,
     reject_webhook,
     replay_control,
     run_canary,
     trusted_miro_authority_v1,
+    verify_context,
 )
 from fyralis.connectors.runtime.custody import RawCustodyError
 from fyralis.connectors.runtime.fakes import (
@@ -287,6 +289,37 @@ def test_wrong_grant_actionable_correction_completes_new_generation() -> None:
     )
     assert corrected.checkpoints.current.kind == "done"
     assert run.checkpoints.current == run.initial
+
+
+def test_read_scope_with_unused_write_scope_is_admitted_through_get_only_client() -> None:
+    config = authority(enabled=True).model_copy(update={"scopes": ("boards:read", "boards:write")})
+    context = CONTEXT.replace(b'"boards:read"', b'"boards:read","boards:write"')
+    verify_context(config, context)
+    client = MiroReadOnlyClientV1(config, SecretStr("broader-grant"), sleep=lambda _: None)
+    opener = Opener([context])
+    client._http._opener = opener  # type: ignore[assignment]
+    checkpoint = MiroCheckpointV1(
+        authority_digest=authority_digest(config), run_id="scope-superset", captured_at=NOW
+    )
+    assert client.read(checkpoint) == context
+    assert [request.method for request in opener.requests] == ["GET"]
+    assert [request.get_header("Accept") for request in opener.requests] == ["application/json"]
+
+
+def test_token_context_bootstraps_broader_grant_without_selection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    context = CONTEXT.replace(b'"boards:read"', b'"boards:write","boards:read"')
+    opener = Opener([context])
+    monkeypatch.setattr("fyralis.connectors.http.build_opener", lambda *_args: opener)
+    limits = authority().http_limits.model_copy(update={"minimum_request_interval_milliseconds": 0})
+    result = read_miro_token_context_v1(
+        SecretStr("broader-grant"), limits=limits, sleep=lambda _: None
+    )
+    assert result.team_id == "10" and result.user_id == "20"
+    assert result.scopes == ("boards:read", "boards:write")
+    assert [request.method for request in opener.requests] == ["GET"]
+    assert [request.get_header("Accept") for request in opener.requests] == ["application/json"]
 
 
 def test_board_team_denial_cursor_loop_and_bounds() -> None:

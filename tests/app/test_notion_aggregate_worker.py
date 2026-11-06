@@ -15,6 +15,7 @@ from fyralis.app.notion_aggregate_worker import (
     PostgresNotionAcquisitionInstallationLoader,
     compose_notion_aggregate_role_process,
 )
+from fyralis.connectors.notion_documents import NotionDocumentNoContent
 from fyralis.connectors.runtime import (
     AcquisitionInstallationV1,
     AcquisitionWindowUnavailable,
@@ -225,6 +226,20 @@ def test_empty_closed_data_source_cycle_is_durable_without_claiming_stored_evide
             resource_id="data_source/data-source-root/query",
         ),
         _Capability(data_source_projection_count=0),
+    )
+
+    outcome = worker.process_one()
+
+    assert outcome is not None
+    assert outcome.status is NotionAggregateDeliveryStatusV1.PROJECTED
+    assert outcome.projection_count == 0
+    assert [receipt.outcome for receipt in consumer.commits] == ["NO_ROUTE_COMPLETE"]
+
+
+def test_complete_empty_page_is_durable_without_claiming_stored_evidence() -> None:
+    worker, consumer = _worker(
+        _delivery(resource_kind="notion_page_metadata", resource_id="page/page-root/metadata"),
+        _Capability(failure=NotionDocumentNoContent("complete page is empty")),
     )
 
     outcome = worker.process_one()

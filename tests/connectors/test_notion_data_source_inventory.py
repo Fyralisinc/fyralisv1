@@ -324,6 +324,55 @@ def test_data_source_inventory_rejects_partial_query_and_row_revision_conflicts(
         )
 
 
+def test_row_inventory_ignores_only_provider_volatile_same_revision_metadata() -> None:
+    query_pages, block_pages, closing = _capture()
+    opening_value = _row()
+    opening_value["request_id"] = "request-opening"
+    opening_value["cover"] = {
+        "type": "file",
+        "file": {"url": "https://files.example/open", "expiry_time": "2026-11-06T01:00:00Z"},
+    }
+    closing_value = _row()
+    closing_value["request_id"] = "request-closing"
+    closing_value["cover"] = {
+        "type": "file",
+        "file": {"url": "https://files.example/close", "expiry_time": "2026-11-06T02:00:00Z"},
+    }
+    opening_raw = _list([opening_value], next_cursor="query-next")
+    query_pages = (
+        query_pages[0].model_copy(
+            update={
+                "raw_response": opening_raw,
+                "raw_digest": hashlib.sha256(opening_raw).hexdigest(),
+            }
+        ),
+        query_pages[1],
+    )
+    closing_raw = json.dumps(closing_value, sort_keys=True, separators=(",", ":")).encode()
+    closing = closing.model_copy(
+        update={
+            "raw_response": closing_raw,
+            "raw_digest": hashlib.sha256(closing_raw).hexdigest(),
+        }
+    )
+    inventory = build_notion_data_source_capture_inventory_v1(
+        query_pages,
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+
+    row = build_notion_data_source_row_capture_inventory_v1(
+        inventory,
+        query_pages,
+        block_pages,
+        closing,
+        authority=AUTHORITY,
+        row_page_id="row-one",
+    )
+
+    assert row.revision_key == "2026-09-02T00:00:00.000000+00:00"
+
+
 def test_row_inventory_rejects_unfenced_or_unrelated_blocks() -> None:
     query_pages, block_pages, closing = _capture()
     inventory = build_notion_data_source_capture_inventory_v1(

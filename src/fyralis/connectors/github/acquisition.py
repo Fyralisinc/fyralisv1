@@ -30,6 +30,7 @@ from .types import (
     GitHubPullCodeContextV1,
     GitHubPullCommitReferenceV1,
     GitHubPullFileStatusV1,
+    GitHubRepositorySelectionV1,
 )
 
 
@@ -433,6 +434,13 @@ def discover_github_repositories_v1(
     missing = allowed - discovered.keys()
     if missing:
         raise GitHubAcquisitionError("GitHub allowlisted repositories are missing from discovery")
+    if (
+        configuration.authority.repository_selection is GitHubRepositorySelectionV1.ALL
+        and discovered.keys() - allowed
+    ):
+        raise GitHubAcquisitionConflict(
+            "GitHub all-repositories installation inventory changed from authority"
+        )
     return GitHubDiscoveryResultV1(
         installation_generation=configuration.authority.installation_generation,
         repositories=tuple(discovered[item] for item in sorted(allowed)),

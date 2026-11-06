@@ -23,6 +23,7 @@ from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
+    NormalizationOutputKindV1,
     PostgresAcquisitionState,
     RawCaptureMessageV2,
     RawCaptureMessageV3,
@@ -130,6 +131,28 @@ def test_current_governed_page_derives_normalization_time_only_from_v3_custody()
             authority=trusted(),
             producer_versions=versions(),
         )
+
+
+def test_current_empty_page_completes_as_a_control_instead_of_dlq() -> None:
+    raw = b"[]"
+
+    outputs = normalize_github_resource_page_v3(
+        _message_v3(raw),
+        raw,
+        _delivery(),
+        authority=trusted(),
+        producer_versions=versions(),
+    )
+
+    assert len(outputs) == 1
+    assert outputs[0].kind is NormalizationOutputKindV1.CONTROL
+    assert outputs[0].stream_name == "fyralis.v1.control.github"
+    assert json.loads(outputs[0].payload) == {
+        "capture_id": "1" * 32,
+        "reason": "empty_provider_page",
+        "resource_id": "repository/501/work_items/none",
+        "schema_version": "github-resource-normalization-control-v1",
+    }
 
 
 def test_governed_normalizer_rejects_resource_context_mismatch() -> None:

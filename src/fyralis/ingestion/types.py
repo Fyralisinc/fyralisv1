@@ -141,6 +141,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "review_belongs_to_repository",
         "review_comment_belongs_to_repository",
         "message_belongs_to_channel",
+        "message_belongs_to_discord_channel",
         "file_shared_in_channel",
         "document_is_notion_page",
         "document_is_google_drive_file",
@@ -164,6 +165,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "jira.project.id",
         "github.repository.id",
         "slack.channel.id",
+        "discord.channel.id",
         "notion.page.id",
         "google_drive.file.id",
         "fireflies.transcript.id",
@@ -194,6 +196,13 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
                 "file_shared_in_channel",
             }:
                 raise ValueError("Slack primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "discord.channel.id":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "message_belongs_to_discord_channel"
+            ):
+                raise ValueError("Discord primary Object claim fields do not match")
             return self
         if self.reference_namespace == "notion.page.id":
             if self.object_kind != "document" or self.relationship != "document_is_notion_page":
@@ -538,6 +547,59 @@ class TrustedSlackAuthorityV1(Contract):
                 raise ValueError("trusted Slack channel access must match installation tenant")
             if item.conversation_kind != "public_channel" and not item.access.required_compartments:
                 raise ValueError("trusted restricted Slack access must be non-empty")
+        return self
+
+
+class TrustedDiscordChannelAccessV1(Contract):
+    channel_id: NonBlank
+    access: AccessLabel
+
+    @field_validator("channel_id")
+    @classmethod
+    def normalize_channel_id(cls, value: str) -> str:
+        return unicodedata.normalize("NFC", value)
+
+
+class TrustedDiscordAuthorityV1(Contract):
+    """Reloaded Discord guild scope and accepted per-channel access."""
+
+    installation: TrustedSourceAuthorityV1
+    application_id: NonBlank
+    guild_id: NonBlank
+    allowed_channel_ids: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
+    accepted_channel_access: tuple[TrustedDiscordChannelAccessV1, ...]
+
+    @field_validator("allowed_channel_ids")
+    @classmethod
+    def channels_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("trusted Discord channel IDs must be unique")
+        return tuple(sorted(normalized))
+
+    @field_validator("accepted_channel_access")
+    @classmethod
+    def accepted_channels_are_unique_and_sorted(
+        cls, values: tuple[TrustedDiscordChannelAccessV1, ...]
+    ) -> tuple[TrustedDiscordChannelAccessV1, ...]:
+        identifiers = [value.channel_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("accepted Discord channel access must be unique")
+        return tuple(sorted(values, key=lambda value: value.channel_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_installation(self) -> "TrustedDiscordAuthorityV1":
+        if self.installation.source_type != "discord":
+            raise ValueError("trusted Discord authority requires Discord source type")
+        for item in self.accepted_channel_access:
+            if item.channel_id not in self.allowed_channel_ids:
+                raise ValueError("accepted Discord channel access must be allowlisted")
+            expected = f"discord:guild:{self.guild_id}:channel:{item.channel_id}"
+            if (
+                item.access.tenant_id != self.installation.tenant_id
+                or item.access.required_compartments != frozenset({expected})
+            ):
+                raise ValueError("trusted Discord access must exactly match the channel")
         return self
 
 

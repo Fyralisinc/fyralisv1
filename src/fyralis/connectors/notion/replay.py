@@ -21,6 +21,7 @@ from .data_source_inventory import (
     NotionDataSourceRowCaptureInventoryV1,
     NotionPreparedDataSourceCaptureV1,
     NotionPreparedDataSourcePropertyCaptureV1,
+    NotionUnsupportedPaginatedProperty,
     bind_notion_data_source_resource_delivery_v1,
     build_notion_data_source_property_capture_inventory_v1,
     build_notion_data_source_row_capture_inventory_v1,
@@ -200,6 +201,7 @@ class NotionPreparedDataSourceRowV1:
     property_inventory: NotionDataSourcePropertyCaptureInventoryV1 | None
     property_capture: NotionPreparedDataSourcePropertyCaptureV1 | None
     property_pages: tuple[NotionResourcePageV1, ...]
+    unsupported_paginated_property: bool = False
 
 
 @dataclass(frozen=True, slots=True, repr=False, eq=False)
@@ -391,12 +393,17 @@ def prepare_notion_data_source_capture_from_v3(
             next_cursor_by_resource[message.resource_id] = next_cursor
             if complete:
                 completed_resources.add(message.resource_id)
-        elif message.resource_kind == "notion_data_source_page_metadata":
+        elif message.resource_kind == "notion_data_source_page_metadata" or (
+            message.resource_kind == "notion_data_source_schema"
+            and message.resource_id == f"data_source/{canonical_data_source_id}/schema"
+        ):
             request_cursor = None
             next_cursor = None
             complete = True
         else:
             raise ValueError("Notion V3 data-source capture contains an unsupported resource")
+        if message.resource_kind == "notion_data_source_schema":
+            continue
         page = NotionResourcePageV1(
             installation_generation=message.installation_generation,
             resource_kind=message.resource_kind,
@@ -465,16 +472,23 @@ def prepare_notion_data_source_capture_from_v3(
                 authority=authority,
                 row_page_id=row_id,
             )
-            property_capture = prepare_notion_data_source_property_capture_v1(
-                property_inventory,
-                prepared_query.inventory,
-                prepared_query,
-                property_pages,
-                closing,
-                authority=authority,
-            )
+            try:
+                property_capture = prepare_notion_data_source_property_capture_v1(
+                    property_inventory,
+                    prepared_query.inventory,
+                    prepared_query,
+                    property_pages,
+                    closing,
+                    authority=authority,
+                )
+            except NotionUnsupportedPaginatedProperty:
+                unsupported_paginated_property = True
+            else:
+                unsupported_paginated_property = False
         elif property_pages:
             raise ValueError("Notion V3 row has undeclared property-item custody")
+        else:
+            unsupported_paginated_property = False
         rows[row_id] = NotionPreparedDataSourceRowV1(
             inventory,
             block_pages,
@@ -482,6 +496,7 @@ def prepare_notion_data_source_capture_from_v3(
             property_inventory,
             property_capture,
             property_pages,
+            unsupported_paginated_property,
         )
     return NotionPreparedDataSourceWindowV1(
         prepared_query.inventory,

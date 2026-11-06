@@ -58,7 +58,6 @@ def test_connector_is_disabled_by_default_and_contracts_are_strict() -> None:
 @pytest.mark.parametrize(
     "base_url",
     [
-        "https://example.atlassian.net",
         "http://10.0.0.4:8080",
         "http://localhost.evil.invalid",
         "http://user:password@127.0.0.1:8080",
@@ -70,6 +69,18 @@ def test_connector_is_disabled_by_default_and_contracts_are_strict() -> None:
 def test_local_subphase_rejects_non_loopback_or_ambiguous_endpoints(base_url: str) -> None:
     with pytest.raises(ValidationError, match=r"loopback|base URL"):
         installation(base_url=base_url)
+
+
+def test_live_cloud_origin_requires_discovered_account_identity() -> None:
+    with pytest.raises(ValidationError, match="discovered account ID"):
+        installation(base_url="https://example.atlassian.net")
+
+    config = installation(
+        base_url="https://example.atlassian.net", expected_account_id="account-123"
+    )
+
+    assert config.base_url == "https://example.atlassian.net"
+    assert config.expected_account_id == "account-123"
 
 
 def test_allowlist_and_bounds_reject_ambiguous_or_unbounded_values() -> None:

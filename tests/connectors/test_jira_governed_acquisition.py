@@ -10,6 +10,7 @@ from pydantic import SecretStr
 from fyralis.connectors.jira import (
     JiraAccessOrExistenceUnknown,
     JiraAcquisitionError,
+    JiraAuthenticationError,
     JiraGovernedAcquisitionWorker,
     JiraResourceClientV1,
     JiraRuntimeCredentialV1,
@@ -42,14 +43,10 @@ def test_issue_custody_registers_comments_before_cursor_and_resumes(connection_f
         ]
     ) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="a" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="a" * 64)
         state = PostgresAcquisitionState(connection_factory)
         state.register_installation(installation, now=NOW)
-        state.register_resource(
-            jira_project_resource_v1(installation, project_id="10001"), now=NOW
-        )
+        state.register_resource(jira_project_resource_v1(installation, project_id="10001"), now=NOW)
         objects = InMemoryRawObjectStore()
         broker = InMemoryRawBroker()
         worker = JiraGovernedAcquisitionWorker(
@@ -82,12 +79,70 @@ def test_issue_custody_registers_comments_before_cursor_and_resumes(connection_f
     assert restarted.capture_attempt(installation, comment.attempt.capture_id) == comment.attempt
 
 
+def test_live_account_identity_is_verified_before_resource_reads(connection_factory) -> None:
+    identity = b'{"accountId":"account-live"}'
+    with mock_jira([(200, {}, identity), (200, {}, _fixture("issues_page_1.json"))]) as (
+        base_url,
+        server,
+    ):
+        configuration = config(base_url, expected_account_id="account-live")
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="f" * 64)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        state.register_resource(jira_project_resource_v1(installation, project_id="10001"), now=NOW)
+        worker = JiraGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=JiraResourceClientV1(
+                configuration, JiraRuntimeCredentialV1(secret=SecretStr("synthetic-token"))
+            ),
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="jira-live-account",
+        )
+
+        result = worker.process_one(now=NOW)
+
+    assert result is not None
+    assert [request["path"].split("?", 1)[0] for request in server.requests] == [
+        "/rest/api/3/myself",
+        "/rest/api/3/search/jql",
+    ]
+
+
+def test_live_account_mismatch_fails_before_resource_read(connection_factory) -> None:
+    with mock_jira([(200, {}, b'{"accountId":"different-account"}')]) as (
+        base_url,
+        server,
+    ):
+        configuration = config(base_url, expected_account_id="account-live")
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="0" * 64)
+        state = PostgresAcquisitionState(connection_factory)
+        project = jira_project_resource_v1(installation, project_id="10001")
+        state.register_installation(installation, now=NOW)
+        state.register_resource(project, now=NOW)
+        worker = JiraGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=JiraResourceClientV1(
+                configuration, JiraRuntimeCredentialV1(secret=SecretStr("synthetic-token"))
+            ),
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="jira-live-account-mismatch",
+        )
+
+        with pytest.raises(JiraAuthenticationError, match="did not match discovery"):
+            worker.process_one(now=NOW)
+
+    assert len(server.requests) == 1
+    assert state.cursor(installation, project).cursor_version == 0
+
+
 def test_ambiguous_404_never_advances_or_emits_deletion(connection_factory) -> None:
     with mock_jira([(404, {}, b'{"errorMessages":["hidden"]}')]) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="b" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="b" * 64)
         state = PostgresAcquisitionState(connection_factory)
         project = jira_project_resource_v1(installation, project_id="10001")
         state.register_installation(installation, now=NOW)
@@ -114,9 +169,7 @@ def test_ambiguous_404_never_advances_or_emits_deletion(connection_factory) -> N
 def test_restart_after_custody_discovers_comments_without_refetch(connection_factory) -> None:
     with mock_jira([(200, {}, _fixture("issues_page_1.json"))]) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="c" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="c" * 64)
         state = PostgresAcquisitionState(connection_factory)
         project = jira_project_resource_v1(installation, project_id="10001")
         state.register_installation(installation, now=NOW)
@@ -164,9 +217,7 @@ def test_restart_after_prepare_reuses_the_original_capture_time(connection_facto
     page = _fixture("issues_page_1.json")
     with mock_jira([(200, {}, page), (200, {}, page)]) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="e" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="e" * 64)
         state = PostgresAcquisitionState(connection_factory)
         project = jira_project_resource_v1(installation, project_id="10001")
         state.register_installation(installation, now=NOW)
@@ -220,14 +271,10 @@ def test_nonfinal_pagination_stops_at_configured_cycle_bound(connection_factory)
         configuration = config(base_url).model_copy(
             update={"limits": config(base_url).limits.model_copy(update={"max_pages": 1})}
         )
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="d" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="d" * 64)
         state = PostgresAcquisitionState(connection_factory)
         state.register_installation(installation, now=NOW)
-        state.register_resource(
-            jira_project_resource_v1(installation, project_id="10001"), now=NOW
-        )
+        state.register_resource(jira_project_resource_v1(installation, project_id="10001"), now=NOW)
         worker = JiraGovernedAcquisitionWorker(
             state=state,
             installation=installation,

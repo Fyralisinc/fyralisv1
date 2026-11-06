@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -47,9 +48,7 @@ def _delivery(
     fixture: str, *, resource_kind: str, resource_id: str
 ) -> tuple[RawCaptureMessageV2, bytes, RawDeliveryV1]:
     raw = (FIXTURES / fixture).read_bytes().rstrip(b"\n")
-    return _raw_delivery(
-        raw, seed=fixture, resource_kind=resource_kind, resource_id=resource_id
-    )
+    return _raw_delivery(raw, seed=fixture, resource_kind=resource_kind, resource_id=resource_id)
 
 
 def _raw_delivery(
@@ -162,3 +161,87 @@ def test_valid_empty_poll_page_is_a_control_not_a_dlq() -> None:
     assert outputs[0].kind is NormalizationOutputKindV1.CONTROL
     assert b'"reason":"empty_page"' in outputs[0].payload
     assert outputs[0].stream_name == "fyralis.v1.control.jira"
+
+
+def test_live_jira_response_metadata_does_not_change_semantic_normalization() -> None:
+    issue_page = json.loads((FIXTURES / "issues_page_1.json").read_bytes())
+    issue = issue_page["issues"][0]
+    issue.update(expand="fields", self="https://example.invalid/issue/20001")
+    issue["fields"]["project"].update(
+        avatarUrls={},
+        projectTypeKey="software",
+        self="https://example.invalid/project/10001",
+        simplified=False,
+    )
+    comment_page = json.loads((FIXTURES / "comments_20001_page_1.json").read_bytes())
+    comment = comment_page["comments"][0]
+    comment.pop("visibility")
+    comment.update(
+        jsdPublic=True,
+        self="https://example.invalid/comment/30001",
+        updateAuthor=comment["author"],
+    )
+    comment["author"].update(
+        accountType="atlassian",
+        active=True,
+        avatarUrls={},
+        emailAddress="redacted@example.invalid",
+        self="https://example.invalid/user/account-commenter",
+        timeZone="UTC",
+    )
+    issue_raw = json.dumps(issue_page, separators=(",", ":")).encode()
+    comment_raw = json.dumps(comment_page, separators=(",", ":")).encode()
+    issue_message, issue_raw, issue_delivery = _raw_delivery(
+        issue_raw,
+        seed="live-issue-shape",
+        resource_kind="jira_project_issues",
+        resource_id="project/10001",
+    )
+    comment_message, comment_raw, comment_delivery = _raw_delivery(
+        comment_raw,
+        seed="live-comment-shape",
+        resource_kind="jira_issue_comments",
+        resource_id="project/10001/issue/20001",
+    )
+
+    issue_outputs = normalize_jira_resource_page_v1(
+        issue_message,
+        issue_raw,
+        issue_delivery,
+        authority=_authority(),
+        producer_versions=VERSIONS,
+        normalized_at=NOW,
+    )
+    comment_outputs = normalize_jira_resource_page_v1(
+        comment_message,
+        comment_raw,
+        comment_delivery,
+        authority=_authority(),
+        producer_versions=VERSIONS,
+        normalized_at=NOW,
+    )
+
+    assert issue_outputs[0].kind is NormalizationOutputKindV1.NORMALIZED_ENVELOPE
+    assert comment_outputs[0].kind is NormalizationOutputKindV1.NORMALIZED_ENVELOPE
+
+
+def test_unknown_live_jira_metadata_remains_rejected() -> None:
+    page = json.loads((FIXTURES / "issues_page_1.json").read_bytes())
+    page["issues"][0]["unreviewed"] = True
+    raw = json.dumps(page, separators=(",", ":")).encode()
+    message, raw, delivery = _raw_delivery(
+        raw,
+        seed="unknown-live-issue-shape",
+        resource_kind="jira_project_issues",
+        resource_id="project/10001",
+    )
+
+    with pytest.raises(ValueError, match="malformed Jira issue"):
+        normalize_jira_resource_page_v1(
+            message,
+            raw,
+            delivery,
+            authority=_authority(),
+            producer_versions=VERSIONS,
+            normalized_at=NOW,
+        )

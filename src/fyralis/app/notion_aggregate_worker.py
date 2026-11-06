@@ -20,6 +20,7 @@ from fyralis.connectors import (
     RawDeliveryV1,
     deserialize_raw_capture_message,
 )
+from fyralis.connectors.notion_documents import NotionDocumentNoContent
 from fyralis.ingestion import AuthorityAssertionV1
 
 InstallationLoader = Callable[[AuthorityAssertionV1], AcquisitionInstallationV1]
@@ -183,6 +184,8 @@ class NotionAggregateWorker:
             )
             self._commit(delivery, "NO_ROUTE_COMPLETE")
             return outcome
+        except NotionDocumentNoContent:
+            projection_count = 0
 
         outcome = NotionAggregateDeliveryOutcomeV1(
             status=NotionAggregateDeliveryStatusV1.PROJECTED,

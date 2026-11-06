@@ -215,6 +215,9 @@ def test_broad_native_snapshot_custodies_every_exchange_before_normalization() -
     )
     assert candidate.source_item_key.endswith(first.message_id)
     assert "Attachment: plan.pdf" in candidate.content
+    assert candidate.revision_order == int(
+        (first.edited_at or first.created_at).timestamp() * 1_000_000
+    )
     excluded = auth.model_copy(update={"excluded_channel_ids": (first.channel_id,)})
     with pytest.raises(ValueError, match="excluded channel"):
         discord_evidence_candidate_v1(
