@@ -29,6 +29,23 @@ from fyralis.connectors.runtime.types import (
     raw_object_key_v3,
 )
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.ingestion import (
+    APPEND_COMMAND_DOMAIN_V1,
+    DOCUMENT_EVIDENCE_KIND_V1,
+    FULL_SNAPSHOT_TOTAL_ORDER_V1,
+    AccessAssertionV1,
+    AuthorityAssertionV1,
+    EvidenceSnapshotEnvelopeV1,
+    EvidenceSnapshotPayloadV1,
+    NormalizedEnvelopeV1,
+    NormalizedRecordKindV1,
+    ProducerVersionsV1,
+    RawLineageV1,
+    SourceGroundedPrimaryObjectClaimV1,
+    TrustedSourceAuthorityV1,
+    derive_evidence_append_command_assertion_v1,
+    serialize_normalized_envelope_v1,
+)
 
 Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9_=-]{1,200}$")]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -444,6 +461,157 @@ def control_output(control: MiroControlV1) -> NormalizationOutputV1:
     )
 
 
+def _candidate_records(
+    checkpoint: MiroCheckpointV1,
+    raw: bytes,
+    *,
+    board_id: str,
+) -> tuple[tuple[str, str, str], ...]:
+    payload = _json(raw)
+    if checkpoint.kind == "board":
+        board_id = _id(payload.get("id"))
+        name = payload.get("name")
+        if not isinstance(name, str) or not name.strip() or len(name) > 4096:
+            return ()
+        return ((f"miro:board:{board_id}", board_id, f"Miro board\nName: {name}"),)
+    if checkpoint.kind != "items":
+        return ()
+    data = payload.get("data")
+    if not isinstance(data, list):
+        return ()
+    records: dict[str, tuple[str, str, str]] = {}
+    for value in data:
+        item = _object(value)
+        item_id = _id(item.get("id"))
+        item_type = item.get("type")
+        item_data = item.get("data")
+        if (
+            not isinstance(item_type, str)
+            or not item_type.strip()
+            or len(item_type) > 200
+            or not isinstance(item_data, dict)
+        ):
+            continue
+        content = f"Miro board item\nType: {item_type}\nData: {_canonical(item_data).decode()}"
+        record = (f"miro:board:{board_id}:item:{item_id}", item_id, content)
+        if item_id in records and records[item_id] != record:
+            raise MiroRejected("Miro conflicting duplicate item")
+        records[item_id] = record
+    return tuple(records[item_id] for item_id in sorted(records))
+
+
+def _evidence_output(
+    authority: MiroInstallationV1,
+    checkpoint: MiroCheckpointV1,
+    source_item_key: str,
+    resource_id: str,
+    content: str,
+    *,
+    message: RawCaptureMessageV3,
+    delivery: RawDeliveryV1,
+) -> NormalizationOutputV1:
+    if not authority.enabled or checkpoint.kind not in {"board", "items"}:
+        raise MiroRejected("Miro canonical candidates require active selected-board authority")
+    board_id = authority.selected_board_ids[checkpoint.board_index]
+    semantic_digest = hashlib.sha256(
+        _canonical(
+            {
+                "board_id": board_id,
+                "content": content,
+                "resource_id": resource_id,
+                "source_item_key": source_item_key,
+            }
+        )
+    ).hexdigest()
+    revision_key = f"miro-native-v1:{semantic_digest}"
+    installation = TrustedSourceAuthorityV1(
+        active=True,
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="miro",
+    )
+    command = derive_evidence_append_command_assertion_v1(
+        installation,
+        source_item_key=source_item_key,
+        revision_key=revision_key,
+    )
+    is_board = checkpoint.kind == "board"
+    envelope = NormalizedEnvelopeV1(
+        EvidenceSnapshotEnvelopeV1(
+            schema_version=1,
+            record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
+            authority_assertion=AuthorityAssertionV1(
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                source_type="miro",
+            ),
+            raw_lineage=RawLineageV1(
+                raw_object_key=message.object_key,
+                raw_content_digest_algorithm="sha256",
+                raw_content_digest=message.object_content_digest,
+                raw_topic=message.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                ingress_kind=message.ingress_kind,
+                delivery_id=None,
+            ),
+            producer_versions=ProducerVersionsV1(
+                connector_version="miro-native-v1",
+                parser_version="miro-rest-v1",
+                normalizer_version="miro-evidence-v1",
+            ),
+            command_domain=APPEND_COMMAND_DOMAIN_V1,
+            command_id_assertion=str(command.command_id),
+            normalized_at=message.captured_at,
+            payload=EvidenceSnapshotPayloadV1(
+                operation="upsert_snapshot",
+                source_item_key=source_item_key,
+                revision_key=revision_key,
+                predecessor_revision_key=None,
+                revision_order=None,
+                revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
+                kind=DOCUMENT_EVIDENCE_KIND_V1,
+                content=content,
+                source_created_at=None,
+                source_updated_at=None,
+                author_locator=None,
+                source_locator=f"https://miro.com/app/board/{board_id}/",
+                access_assertion=AccessAssertionV1(
+                    tenant_id=authority.tenant_id,
+                    required_compartments=authority.required_compartments,
+                ),
+                attributes=(
+                    ("ingestion_access_mode", "miro_installation_compartments_v1"),
+                    ("miro_authority_digest", authority_digest(authority)),
+                    ("miro_board_id", board_id),
+                    ("miro_resource_id", resource_id),
+                    ("miro_team_id", authority.team_id),
+                ),
+                primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+                    claim_kind="source_grounded_primary_object",
+                    relationship=(
+                        "board_is_miro_board" if is_board else "item_belongs_to_miro_board"
+                    ),
+                    object_kind="other",
+                    reference_namespace="miro.board.id",
+                    reference_value=board_id,
+                ),
+            ),
+        )
+    )
+    payload = serialize_normalized_envelope_v1(envelope)
+    return NormalizationOutputV1(
+        stream_name="fyralis.v1.normalized.miro",
+        kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
+        message_key=hashlib.sha256(payload).hexdigest(),
+        payload=payload,
+    )
+
+
 class MiroRawNormalizerV1:
     def __init__(self, authority: MiroInstallationV1, checkpoint: MiroCheckpointV1) -> None:
         self.authority = authority
@@ -467,7 +635,27 @@ class MiroRawNormalizerV1:
         )
         if result.control.raw_object_key != message.object_key:
             raise MiroRejected("Miro normalization object mismatch")
-        return (control_output(result.control),)
+        candidates = (
+            tuple(
+                _evidence_output(
+                    self.authority,
+                    self.checkpoint,
+                    source_item_key,
+                    resource_id,
+                    content,
+                    message=message,
+                    delivery=delivery,
+                )
+                for source_item_key, resource_id, content in _candidate_records(
+                    self.checkpoint,
+                    raw_page,
+                    board_id=self.authority.selected_board_ids[self.checkpoint.board_index],
+                )
+            )
+            if self.authority.enabled and self.checkpoint.kind in {"board", "items"}
+            else ()
+        )
+        return (*candidates, control_output(result.control))
 
 
 class MiroCanaryReceiptV1(Contract):

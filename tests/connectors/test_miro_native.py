@@ -42,6 +42,7 @@ from fyralis.connectors.runtime.fakes import (
 from fyralis.connectors.runtime.normalization import deliver_raw_message_v1
 from fyralis.connectors.runtime.types import RawDeliveryV1
 from fyralis.foundation import SourceInstanceId, TenantId
+from fyralis.ingestion import deserialize_normalized_envelope
 
 NOW = datetime(2026, 11, 6, tzinfo=UTC)
 CONTEXT = b'{"type":"token","team":{"id":"10"},"user":{"id":"20"},"scopes":["boards:read"]}'
@@ -360,6 +361,82 @@ def test_raw_control_delivery_and_duplicate_offset_are_deterministic() -> None:
     assert broker.publish_count == 1
     assert broker.messages[0].kind.value == "control"
     assert b"pending_canonical" not in broker.messages[0].payload
+
+
+def test_enabled_board_and_item_replay_emit_access_fenced_candidates() -> None:
+    run = Run(authority(enabled=True))
+    checkpoints: list[MiroCheckpointV1] = []
+    steps: list[MiroStepV1] = []
+    while run.checkpoints.current.kind != "done":
+        checkpoints.append(run.checkpoints.current)
+        steps.append(run.step(canary=False))
+    assert [checkpoint.kind for checkpoint in checkpoints] == [
+        "context",
+        "discovery",
+        "board",
+        "items",
+    ]
+    envelopes = []
+    for offset, (checkpoint, step, message) in enumerate(
+        zip(checkpoints, steps, run.broker.messages, strict=True)
+    ):
+        broker = InMemoryNormalizationBroker()
+        receipt = deliver_raw_message_v1(
+            RawDeliveryV1(
+                stream_name="fyralis.v1.raw.miro",
+                partition=2,
+                offset=offset,
+                message=message,
+            ),
+            objects=run.objects,
+            broker=broker,
+            offsets=InMemoryRawOffsetStore(),
+            normalizer=MiroRawNormalizerV1(run.config, checkpoint),
+        )
+        if checkpoint.kind in {"context", "discovery"}:
+            assert receipt.outcome == "control"
+            continue
+        assert receipt.outcome == "normalized"
+        normalized = [item for item in broker.messages if item.kind.value == "normalized_envelope"]
+        assert len(normalized) == 1
+        envelope = deserialize_normalized_envelope(normalized[0].payload)
+        assert envelope.payload.access_assertion.required_compartments == frozenset(
+            {"miro-private"}
+        )
+        assert envelope.payload.primary_object_claim.reference_value == "board="
+        assert envelope.raw_lineage.raw_object_key == step.control.raw_object_key
+        assert envelope.raw_lineage.partition == 2 and envelope.raw_lineage.offset == offset
+        assert envelope.normalized_at == NOW
+        envelopes.append(envelope)
+    assert [envelope.payload.source_item_key for envelope in envelopes] == [
+        "miro:board:board=",
+        "miro:board:board=:item:item1",
+    ]
+    assert [envelope.payload.primary_object_claim.relationship for envelope in envelopes] == [
+        "board_is_miro_board",
+        "item_belongs_to_miro_board",
+    ]
+
+
+def test_disabled_miro_canary_replay_remains_control_only() -> None:
+    run = Run()
+    for _ in range(3):
+        before = run.checkpoints.current
+        step = run.step()
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.miro", partition=0, offset=0, message=run.broker.messages[-1]
+    )
+    broker = InMemoryNormalizationBroker()
+    receipt = deliver_raw_message_v1(
+        delivery,
+        objects=run.objects,
+        broker=broker,
+        offsets=InMemoryRawOffsetStore(),
+        normalizer=MiroRawNormalizerV1(run.config, before),
+    )
+    assert step.control.disposition == "pending_canonical_mapping"
+    assert receipt.outcome == "control"
+    assert [message.kind.value for message in broker.messages] == ["control"]
 
 
 @pytest.mark.parametrize(

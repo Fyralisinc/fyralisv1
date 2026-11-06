@@ -23,6 +23,23 @@ from fyralis.connectors.runtime.types import (
     raw_object_key_v3,
 )
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.ingestion import (
+    APPEND_COMMAND_DOMAIN_V1,
+    DOCUMENT_EVIDENCE_KIND_V1,
+    FULL_SNAPSHOT_TOTAL_ORDER_V1,
+    AccessAssertionV1,
+    AuthorityAssertionV1,
+    EvidenceSnapshotEnvelopeV1,
+    EvidenceSnapshotPayloadV1,
+    NormalizedEnvelopeV1,
+    NormalizedRecordKindV1,
+    ProducerVersionsV1,
+    RawLineageV1,
+    SourceGroundedPrimaryObjectClaimV1,
+    TrustedSourceAuthorityV1,
+    derive_evidence_append_command_assertion_v1,
+    serialize_normalized_envelope_v1,
+)
 
 Text = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -546,8 +563,110 @@ def control_output(control: AwsControlV1) -> NormalizationOutputV1:
     )
 
 
+def _evidence_output(
+    authority: AwsInstallationV1,
+    resource: AwsTaggedResourceV1,
+    *,
+    message: RawCaptureMessageV3,
+    delivery: RawDeliveryV1,
+) -> NormalizationOutputV1:
+    if not authority.enabled:
+        raise AwsRejected("AWS canonical candidates require an active current authority")
+    installation = TrustedSourceAuthorityV1(
+        active=True,
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="aws",
+    )
+    resource_bytes = _canonical(resource.model_dump(mode="json"))
+    resource_digest = hashlib.sha256(resource_bytes).hexdigest()
+    source_item_key = f"aws:tagged-resource:{resource.arn}"
+    revision_key = f"aws-tagged-resource-v1:{resource_digest}"
+    command = derive_evidence_append_command_assertion_v1(
+        installation,
+        source_item_key=source_item_key,
+        revision_key=revision_key,
+    )
+    tags = "\n".join(f"Tag {key}: {value}" for key, value in resource.tags)
+    content = f"AWS tagged resource\nARN: {resource.arn}"
+    if tags:
+        content = f"{content}\n{tags}"
+    envelope = NormalizedEnvelopeV1(
+        EvidenceSnapshotEnvelopeV1(
+            schema_version=1,
+            record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
+            authority_assertion=AuthorityAssertionV1(
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                source_type="aws",
+            ),
+            raw_lineage=RawLineageV1(
+                raw_object_key=message.object_key,
+                raw_content_digest_algorithm="sha256",
+                raw_content_digest=message.object_content_digest,
+                raw_topic=message.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                ingress_kind=message.ingress_kind,
+                delivery_id=None,
+            ),
+            producer_versions=ProducerVersionsV1(
+                connector_version="aws-native-v1",
+                parser_version="aws-tagged-resource-v1",
+                normalizer_version="aws-evidence-v1",
+            ),
+            command_domain=APPEND_COMMAND_DOMAIN_V1,
+            command_id_assertion=str(command.command_id),
+            normalized_at=message.captured_at,
+            payload=EvidenceSnapshotPayloadV1(
+                operation="upsert_snapshot",
+                source_item_key=source_item_key,
+                revision_key=revision_key,
+                predecessor_revision_key=None,
+                revision_order=None,
+                revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
+                kind=DOCUMENT_EVIDENCE_KIND_V1,
+                content=content,
+                source_created_at=None,
+                source_updated_at=None,
+                author_locator=None,
+                source_locator=resource.arn,
+                access_assertion=AccessAssertionV1(
+                    tenant_id=authority.tenant_id,
+                    required_compartments=authority.required_compartments,
+                ),
+                attributes=(
+                    ("aws_account_id", authority.account_id),
+                    ("aws_authority_digest", authority_digest(authority)),
+                    ("aws_region", resource.arn.split(":", 5)[3]),
+                    ("aws_resource_arn", resource.arn),
+                    ("ingestion_access_mode", "aws_installation_compartments_v1"),
+                ),
+                primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+                    claim_kind="source_grounded_primary_object",
+                    relationship="resource_is_aws_tagged_resource",
+                    object_kind="other",
+                    reference_namespace="aws.resource.arn",
+                    reference_value=resource.arn,
+                ),
+            ),
+        )
+    )
+    payload = serialize_normalized_envelope_v1(envelope)
+    return NormalizationOutputV1(
+        stream_name="fyralis.v1.normalized.aws",
+        kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
+        message_key=hashlib.sha256(payload).hexdigest(),
+        payload=payload,
+    )
+
+
 class AwsRawNormalizerV1:
-    """Trusted run binding for the shared control/DLQ boundary, never canonical Evidence."""
+    """Trusted raw replay into controls and active-authority canonical candidates."""
 
     def __init__(self, authority: AwsInstallationV1, checkpoint: AwsCheckpointV1) -> None:
         self.authority = authority
@@ -574,4 +693,12 @@ class AwsRawNormalizerV1:
         )
         if control.raw_object_key != message.object_key:
             raise AwsRejected("AWS raw object identity mismatch")
-        return (control_output(control),)
+        candidates = (
+            tuple(
+                _evidence_output(self.authority, resource, message=message, delivery=delivery)
+                for resource in control.resources
+            )
+            if self.authority.enabled
+            else ()
+        )
+        return (*candidates, control_output(control))

@@ -35,6 +35,7 @@ from fyralis.connectors.runtime.fakes import (
 from fyralis.connectors.runtime.normalization import deliver_raw_message_v1
 from fyralis.connectors.runtime.types import RawDeliveryV1
 from fyralis.foundation import SourceInstanceId, TenantId
+from fyralis.ingestion import deserialize_normalized_envelope
 
 NOW = datetime(2026, 11, 6, tzinfo=UTC)
 ARN = "arn:aws:ec2:us-east-1:123456789012:instance/i-123"
@@ -301,6 +302,57 @@ def test_shared_delivery_control_and_dlq() -> None:
         normalizer=AwsRawNormalizerV1(authority(installation_generation=2), run.initial),
     )
     assert rejected.outcome == "dlq"
+
+
+def test_enabled_raw_replay_emits_deterministic_access_fenced_candidate() -> None:
+    run = Run(authority(enabled=True))
+    result = run.step(canary=False)
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.aws", partition=3, offset=7, message=run.broker.messages[0]
+    )
+    broker = InMemoryNormalizationBroker()
+    receipt = deliver_raw_message_v1(
+        delivery,
+        objects=run.objects,
+        broker=broker,
+        offsets=InMemoryRawOffsetStore(),
+        normalizer=AwsRawNormalizerV1(run.config, run.initial),
+    )
+    assert receipt.outcome == "normalized"
+    assert [output.kind.value for output in broker.messages] == ["normalized_envelope", "control"]
+    envelope = deserialize_normalized_envelope(broker.messages[0].payload)
+    assert envelope.payload.source_item_key == f"aws:tagged-resource:{ARN}"
+    assert envelope.payload.access_assertion.required_compartments == frozenset({"infra"})
+    assert envelope.payload.primary_object_claim.reference_value == ARN
+    assert envelope.raw_lineage.raw_object_key == result.control.raw_object_key
+    assert envelope.raw_lineage.partition == 3 and envelope.raw_lineage.offset == 7
+    assert envelope.normalized_at == NOW
+    again = deliver_raw_message_v1(
+        delivery,
+        objects=run.objects,
+        broker=InMemoryNormalizationBroker(),
+        offsets=InMemoryRawOffsetStore(),
+        normalizer=AwsRawNormalizerV1(run.config, run.initial),
+    )
+    assert again.publish_receipts == receipt.publish_receipts
+
+
+def test_disabled_canary_raw_replay_remains_control_only() -> None:
+    run = Run()
+    run.step()
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.aws", partition=0, offset=0, message=run.broker.messages[0]
+    )
+    broker = InMemoryNormalizationBroker()
+    receipt = deliver_raw_message_v1(
+        delivery,
+        objects=run.objects,
+        broker=broker,
+        offsets=InMemoryRawOffsetStore(),
+        normalizer=AwsRawNormalizerV1(run.config, run.initial),
+    )
+    assert receipt.outcome == "control"
+    assert [message.kind.value for message in broker.messages] == ["control"]
 
 
 def test_authority_rejects_role_account_and_duplicate_selection() -> None:
