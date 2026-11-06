@@ -49,6 +49,7 @@ from fyralis.ingestion import (
     ProducerVersionsV1,
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
+    TrustedBoundedSourceAuthorityV1,
     TrustedSourceAuthorityV1,
     derive_evidence_append_command_assertion_v1,
     serialize_normalized_envelope_v1,
@@ -113,6 +114,25 @@ def authority_digest(authority: HiBobInstallationV1) -> str:
     value = authority.model_dump(mode="json")
     value["required_compartments"] = sorted(authority.required_compartments)
     return hashlib.sha256(_canonical(value)).hexdigest()
+
+
+def trusted_hibob_authority_v1(
+    authority: HiBobInstallationV1,
+) -> TrustedBoundedSourceAuthorityV1:
+    return TrustedBoundedSourceAuthorityV1(
+        installation=TrustedSourceAuthorityV1(
+            active=authority.enabled,
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            source_type="hibob",
+        ),
+        authority_digest=authority_digest(authority),
+        required_compartments=authority.required_compartments,
+        allowed_primary_references=authority.selected_employee_ids,
+        scope_attributes=(("hibob_company_id", str(authority.company_id)),),
+    )
 
 
 def _canonical(value: object) -> bytes:

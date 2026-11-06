@@ -13,6 +13,7 @@ from fyralis.connectors.hibob.native import (
     control_output,
     normalize_people,
     replay_control,
+    trusted_hibob_authority_v1,
 )
 from fyralis.connectors.hibob.webhook import (
     HiBobWakeupV1,
@@ -36,4 +37,5 @@ __all__ = [
     "control_output",
     "normalize_people",
     "replay_control",
+    "trusted_hibob_authority_v1",
 ]

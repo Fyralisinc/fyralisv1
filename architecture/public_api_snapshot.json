@@ -75628,7 +75628,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -75659,7 +75664,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -76141,7 +76152,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -76172,7 +76188,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -79730,7 +79752,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -79761,7 +79788,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -80328,7 +80361,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -80359,7 +80397,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -84360,7 +84404,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -84391,7 +84440,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -84874,7 +84929,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -84905,7 +84965,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -86046,7 +86112,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -86077,7 +86148,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -99235,7 +99312,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -99266,7 +99348,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -99719,7 +99807,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -99750,7 +99843,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -106285,7 +106384,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -106316,7 +106420,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -107118,7 +107228,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -107149,7 +107264,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -124210,7 +124331,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -124241,7 +124367,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -124693,7 +124825,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -124724,7 +124861,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -124857,7 +125000,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -124888,7 +125036,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -125277,7 +125431,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -125308,7 +125467,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -125424,7 +125589,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -125455,7 +125625,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -126239,7 +126415,12 @@
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
               "grafana.alert.occurrence.identity.v1",
-              "grafana.annotation.identity.v1"
+              "grafana.annotation.identity.v1",
+              "hibob.employee.id",
+              "ashby.job.id",
+              "aws.resource.arn",
+              "figma.file.key",
+              "miro.board.id"
             ],
             "title": "Reference Namespace",
             "type": "string"
@@ -126270,7 +126451,13 @@
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
               "alert_is_grafana_occurrence",
-              "annotation_is_grafana_occurrence"
+              "annotation_is_grafana_occurrence",
+              "document_is_hibob_employee_profile",
+              "document_is_ashby_job_record",
+              "resource_is_aws_tagged_resource",
+              "document_is_figma_file",
+              "board_is_miro_board",
+              "item_belongs_to_miro_board"
             ],
             "title": "Relationship",
             "type": "string"
@@ -126718,7 +126905,12 @@
           "telegram.dialog.identity.v1",
           "telegram.media.identity.v1",
           "grafana.alert.occurrence.identity.v1",
-          "grafana.annotation.identity.v1"
+          "grafana.annotation.identity.v1",
+          "hibob.employee.id",
+          "ashby.job.id",
+          "aws.resource.arn",
+          "figma.file.key",
+          "miro.board.id"
         ],
         "title": "Reference Namespace",
         "type": "string"
@@ -126749,7 +126941,13 @@
           "message_belongs_to_telegram_dialog",
           "document_is_telegram_media_occurrence",
           "alert_is_grafana_occurrence",
-          "annotation_is_grafana_occurrence"
+          "annotation_is_grafana_occurrence",
+          "document_is_hibob_employee_profile",
+          "document_is_ashby_job_record",
+          "resource_is_aws_tagged_resource",
+          "document_is_figma_file",
+          "board_is_miro_board",
+          "item_belongs_to_miro_board"
         ],
         "title": "Relationship",
         "type": "string"
@@ -126761,6 +126959,113 @@
       "object_kind",
       "reference_namespace",
       "reference_value"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedBoundedSourceAuthorityV1": {
+    "$defs": {
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_primary_references": {
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Allowed Primary References",
+        "type": "array"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "required_compartments": {
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "scope_attributes": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Scope Attributes",
+        "type": "array"
+      }
+    },
+    "required": [
+      "installation",
+      "authority_digest",
+      "required_compartments",
+      "allowed_primary_references",
+      "scope_attributes"
     ]
   },
   "fyralis.ingestion.types.TrustedGitHubAuthorityV1": {

@@ -48,6 +48,7 @@ from fyralis.ingestion import (
     ProducerVersionsV1,
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
+    TrustedBoundedSourceAuthorityV1,
     TrustedSourceAuthorityV1,
     derive_evidence_append_command_assertion_v1,
     serialize_normalized_envelope_v1,
@@ -130,6 +131,23 @@ def authority_digest(authority: AshbyAuthorityV1) -> str:
     value["required_compartments"] = sorted(authority.required_compartments)
     body = json.dumps(value, sort_keys=True)
     return hashlib.sha256(body.encode()).hexdigest()
+
+
+def trusted_ashby_authority_v1(authority: AshbyAuthorityV1) -> TrustedBoundedSourceAuthorityV1:
+    return TrustedBoundedSourceAuthorityV1(
+        installation=TrustedSourceAuthorityV1(
+            active=authority.enabled,
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            source_type="ashby",
+        ),
+        authority_digest=authority_digest(authority),
+        required_compartments=authority.required_compartments,
+        allowed_primary_references=(),
+        scope_attributes=(("ashby_organization_id", authority.organization_id),),
+    )
 
 
 class AshbyHiringTeamRoleV1(Contract):

@@ -1,6 +1,6 @@
 # Implementation journey
 
-## Current native source restoration position — 2026-11-06 — Source-MCP cleanup complete
+## Current native source restoration position — 2026-11-06 — Provider-free canonical seam complete
 
 Both native source lanes are merged. PR #15 supplied Slack, Notion, Jira, GitHub, Discord, Signal,
 AWS, Figma and Miro after independent review and focused proof. Fireflies, Grafana, Google
@@ -12,10 +12,28 @@ new architecture guard now enforce the single native acquisition direction.
 This cleanup does not remove MCP from the product: the private model Search/code-context server and
 the approved-operation MCP bridge remain separate, tested transports. Historical migrations,
 fixtures, reports and receipts remain evidence. Provider-free native source gates pass; real
-provider, deployed PostgreSQL/Kafka/object-store recovery, Google administrator DWD and HiBob/Ashby
-tenant gates remain open. AWS/Figma/Miro/HiBob/Ashby typed controls remain non-canonical until their
-access and Evidence mappings are reviewed. See the
-[integration closeout](../reports/native-ingestion-integration-20261106.md).
+provider, deployed PostgreSQL/Kafka/object-store recovery, Google administrator DWD and
+HiBob/Ashby/AWS/Figma/Miro tenant gates remain open. The five bounded sources now emit strict
+snapshots for semantically admitted records, retain controls for non-semantic records and enter the
+existing canonical coordinator only after current authority, access, provider scope and command
+assertions pass. See the
+[bounded canonical integration report](../reports/native-ingestion-bounded-canonical-integration-20261106.md).
+
+## 2026-11-06 — Complete bounded native raw-to-canonical integration
+
+Promote only the source shapes already proved by the official-provider native cores: selected HiBob
+employee profiles, Ashby jobs, selected tagged AWS resources, configured Figma files and selected
+Miro boards/items. Each source-local replay now emits a strict normalized snapshot carrying exact raw
+lineage and its authority digest. A shared bounded adapter reloads current installation, access and
+provider scope, rejects drift or forgery and hands the candidate to the existing sole Evidence
+coordinator. Empty, metadata-only, inventory and unsupported records remain durable controls.
+
+Activate normalized/control/DLQ topics for the five sources and let controls complete without an
+Evidence capability registration. Add no migration, alternate writer, feature flag, source-MCP
+fallback, model or Think change. Parallel source suites plus shared adapter/capability/topic tests
+pass; PostgreSQL-backed deployment proof remains open because the required service is unavailable.
+Live provider, deployed recovery and production gates are unchanged. See the
+[report](../reports/native-ingestion-bounded-canonical-integration-20261106.md).
 
 ## 2026-11-06 — Merged Lane B and retired shared source acquisition MCP
 

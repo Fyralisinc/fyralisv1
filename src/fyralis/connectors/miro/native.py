@@ -42,6 +42,7 @@ from fyralis.ingestion import (
     ProducerVersionsV1,
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
+    TrustedBoundedSourceAuthorityV1,
     TrustedSourceAuthorityV1,
     derive_evidence_append_command_assertion_v1,
     serialize_normalized_envelope_v1,
@@ -97,6 +98,25 @@ def authority_digest(authority: MiroInstallationV1) -> str:
     value = authority.model_dump(mode="json")
     value["required_compartments"] = sorted(authority.required_compartments)
     return hashlib.sha256(_canonical(value)).hexdigest()
+
+
+def trusted_miro_authority_v1(authority: MiroInstallationV1) -> TrustedBoundedSourceAuthorityV1:
+    if not authority.selected_board_ids:
+        raise ValueError("Miro canonical authority requires selected boards")
+    return TrustedBoundedSourceAuthorityV1(
+        installation=TrustedSourceAuthorityV1(
+            active=authority.enabled,
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            source_type="miro",
+        ),
+        authority_digest=authority_digest(authority),
+        required_compartments=authority.required_compartments,
+        allowed_primary_references=authority.selected_board_ids,
+        scope_attributes=(("miro_team_id", authority.team_id),),
+    )
 
 
 class MiroCheckpointV1(Contract):

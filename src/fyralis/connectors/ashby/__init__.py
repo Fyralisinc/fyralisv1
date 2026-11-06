@@ -15,6 +15,7 @@ from fyralis.connectors.ashby.native import (
     AshbyRetryLater,
     AshbySchemaError,
     activate_ashby_v1,
+    authority_digest,
     capture_and_advance_ashby_page_v1,
     capture_command,
     custody_ashby_canary_v1,
@@ -23,6 +24,7 @@ from fyralis.connectors.ashby.native import (
     next_position,
     normalize_ashby_page_v1,
     read_ashby_canary_v1,
+    trusted_ashby_authority_v1,
 )
 
 __all__ = [
@@ -42,6 +44,7 @@ __all__ = [
     "AshbyRetryLater",
     "AshbySchemaError",
     "activate_ashby_v1",
+    "authority_digest",
     "capture_and_advance_ashby_page_v1",
     "capture_command",
     "custody_ashby_canary_v1",
@@ -50,4 +53,5 @@ __all__ = [
     "next_position",
     "normalize_ashby_page_v1",
     "read_ashby_canary_v1",
+    "trusted_ashby_authority_v1",
 ]

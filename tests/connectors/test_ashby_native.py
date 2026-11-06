@@ -32,6 +32,7 @@ from fyralis.connectors.ashby.native import (
     next_position,
     normalize_ashby_page_v1,
     read_ashby_canary_v1,
+    trusted_ashby_authority_v1,
 )
 from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
 from fyralis.connectors.runtime.custody import RawCustodyError, capture_raw_page_v3
@@ -67,6 +68,13 @@ def authority(*, enabled: bool = False, **changes: object) -> AshbyAuthorityV1:
             **changes,
         }
     )
+
+
+def test_trusted_ashby_authority_preserves_organization_and_access_scope() -> None:
+    trusted = trusted_ashby_authority_v1(authority(enabled=True))
+    assert trusted.installation.active
+    assert dict(trusted.scope_attributes)["ashby_organization_id"] == "organization-synthetic"
+    assert trusted.required_compartments == frozenset({"recruiting-private"})
 
 
 def position(**changes: object) -> AshbyPositionV1:

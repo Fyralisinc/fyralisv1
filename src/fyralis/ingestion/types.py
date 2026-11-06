@@ -152,6 +152,12 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "document_is_telegram_media_occurrence",
         "alert_is_grafana_occurrence",
         "annotation_is_grafana_occurrence",
+        "document_is_hibob_employee_profile",
+        "document_is_ashby_job_record",
+        "resource_is_aws_tagged_resource",
+        "document_is_figma_file",
+        "board_is_miro_board",
+        "item_belongs_to_miro_board",
     ]
     object_kind: Literal["project", "repository", "document", "meeting", "other"]
     reference_namespace: Literal[
@@ -168,6 +174,11 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "telegram.media.identity.v1",
         "grafana.alert.occurrence.identity.v1",
         "grafana.annotation.identity.v1",
+        "hibob.employee.id",
+        "ashby.job.id",
+        "aws.resource.arn",
+        "figma.file.key",
+        "miro.board.id",
     ]
     reference_value: NonBlank
 
@@ -248,6 +259,38 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
             ):
                 raise ValueError("Grafana annotation primary Object claim fields do not match")
             return self
+        if self.reference_namespace == "hibob.employee.id":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_hibob_employee_profile"
+            ):
+                raise ValueError("HiBob employee primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "ashby.job.id":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_ashby_job_record"
+            ):
+                raise ValueError("Ashby job primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "aws.resource.arn":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "resource_is_aws_tagged_resource"
+            ):
+                raise ValueError("AWS resource primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "figma.file.key":
+            if self.object_kind != "document" or self.relationship != "document_is_figma_file":
+                raise ValueError("Figma file primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "miro.board.id":
+            if self.object_kind != "other" or self.relationship not in {
+                "board_is_miro_board",
+                "item_belongs_to_miro_board",
+            }:
+                raise ValueError("Miro board primary Object claim fields do not match")
+            return self
         if self.object_kind != "repository" or self.relationship not in {
             "repository_is_primary_subject",
             "issue_belongs_to_repository",
@@ -282,6 +325,66 @@ class TrustedSourceAuthorityV1(Contract):
         if not value.strip():
             raise ValueError("trusted identity cannot be blank")
         return value
+
+
+class TrustedBoundedSourceAuthorityV1(Contract):
+    """Reloaded scope for the five bounded native V1 source capabilities."""
+
+    installation: TrustedSourceAuthorityV1
+    authority_digest: Sha256Hex
+    required_compartments: frozenset[NonBlank]
+    allowed_primary_references: tuple[NonBlank, ...]
+    scope_attributes: tuple[tuple[NonBlank, NonBlank], ...]
+
+    @field_validator("required_compartments", mode="before")
+    @classmethod
+    def reject_normalized_compartment_collisions(
+        cls, value: object, info: ValidationInfo
+    ) -> object:
+        if isinstance(value, (list, tuple, set, frozenset)) and all(
+            isinstance(item, str) for item in value
+        ):
+            normalized = [unicodedata.normalize("NFC", item) for item in value]
+            if len(normalized) != len(set(normalized)):
+                raise ValueError("bounded source compartments collide after normalization")
+            if info.mode == "json" and isinstance(value, list):
+                return frozenset(normalized)
+        return value
+
+    @field_validator("required_compartments")
+    @classmethod
+    def compartments_are_nonempty(cls, values: frozenset[str]) -> frozenset[str]:
+        if not values:
+            raise ValueError("bounded source authority requires an access compartment")
+        return frozenset(unicodedata.normalize("NFC", value) for value in values)
+
+    @field_validator("allowed_primary_references")
+    @classmethod
+    def references_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("bounded source references must be unique")
+        return tuple(sorted(normalized))
+
+    @field_validator("scope_attributes")
+    @classmethod
+    def scope_is_unique_and_sorted(
+        cls, values: tuple[tuple[str, str], ...]
+    ) -> tuple[tuple[str, str], ...]:
+        normalized = tuple(
+            (unicodedata.normalize("NFC", key), unicodedata.normalize("NFC", value))
+            for key, value in values
+        )
+        keys = [key for key, _value in normalized]
+        if len(keys) != len(set(keys)):
+            raise ValueError("bounded source scope keys must be unique")
+        return tuple(sorted(normalized))
+
+    @model_validator(mode="after")
+    def source_is_one_of_the_bounded_native_set(self) -> "TrustedBoundedSourceAuthorityV1":
+        if self.installation.source_type not in {"ashby", "aws", "figma", "hibob", "miro"}:
+            raise ValueError("unsupported bounded native source authority")
+        return self
 
 
 class TrustedJiraProjectAccessV1(Contract):

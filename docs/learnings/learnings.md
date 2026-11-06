@@ -14546,3 +14546,15 @@ reviewed. This lets acquisition become real without creating a false production 
 The reusable gate is: implement the smallest official read, prove exact custody/replay and lifecycle
 limits, make every unsupported completeness claim visible in the contract, and defer canonical
 promotion rather than translating an unqualified provider shape into Evidence.
+
+## 2026-11-06 — Bind semantic replay context at composition, not in universal raw custody
+
+Different sources need checkpoint or read-plan context to interpret the same exact provider bytes.
+That does not justify expanding the universal raw message with opaque source-specific fields. Bind a
+source-local normalizer to its trusted authority and replay position, preserve the raw message as the
+custody fact, and put only the resulting strict semantic snapshot on the normalized topic.
+
+One source can truthfully produce both Evidence snapshots and controls. The Evidence coordinator
+must durably finish a typed control before requiring a canonical source registration, while every
+snapshot must still pass the current authority/access adapter and sole writer. This keeps honest
+non-Evidence outcomes from forcing either a fake candidate or a second ingestion architecture.

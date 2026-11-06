@@ -31,6 +31,7 @@ from fyralis.connectors.miro.native import (
     reject_webhook,
     replay_control,
     run_canary,
+    trusted_miro_authority_v1,
 )
 from fyralis.connectors.runtime.custody import RawCustodyError
 from fyralis.connectors.runtime.fakes import (
@@ -68,6 +69,13 @@ def authority(*, enabled: bool = False, maximum_pages: int = 10) -> MiroInstalla
         maximum_pages=maximum_pages,
         page_size=10,
     )
+
+
+def test_trusted_miro_authority_preserves_selected_boards_and_access_scope() -> None:
+    trusted = trusted_miro_authority_v1(authority(enabled=True))
+    assert trusted.installation.active
+    assert trusted.allowed_primary_references == ("board=",)
+    assert trusted.required_compartments == frozenset({"miro-private"})
 
 
 class Checkpoints:

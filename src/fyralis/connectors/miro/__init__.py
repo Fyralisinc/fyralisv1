@@ -15,6 +15,7 @@ from .native import (
     reject_webhook,
     replay_control,
     run_canary,
+    trusted_miro_authority_v1,
 )
 
 __all__ = [
@@ -32,4 +33,5 @@ __all__ = [
     "reject_webhook",
     "replay_control",
     "run_canary",
+    "trusted_miro_authority_v1",
 ]

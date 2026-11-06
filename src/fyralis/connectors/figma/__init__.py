@@ -14,12 +14,14 @@ from .native import (
     FigmaRetryLater,
     FigmaWebhookWakeupV1,
     activate_figma_v1,
+    authority_digest,
     capture_and_advance_figma_page_v1,
     custody_figma_webhook_v1,
     decode_page,
     normalize_figma_page_v1,
     read_figma_canary_v1,
     reconcile_figma_roots_v1,
+    trusted_figma_authority_v1,
 )
 
 __all__ = [
@@ -36,10 +38,12 @@ __all__ = [
     "FigmaRetryLater",
     "FigmaWebhookWakeupV1",
     "activate_figma_v1",
+    "authority_digest",
     "capture_and_advance_figma_page_v1",
     "custody_figma_webhook_v1",
     "decode_page",
     "normalize_figma_page_v1",
     "read_figma_canary_v1",
     "reconcile_figma_roots_v1",
+    "trusted_figma_authority_v1",
 ]

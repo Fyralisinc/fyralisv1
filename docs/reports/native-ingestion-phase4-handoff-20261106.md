@@ -31,11 +31,11 @@
 | Telegram | Pass | TDLib disposable account receipt preserved | Not rerun | Open | Open | Current-build selected chats plus new/edit/delete/recovery rerun on deployment image |
 | Discord | Pass | None | Not run | Open | Open | Authorized bot install, REST history, Gateway lifecycle and recovery |
 | Signal | Pass | None | Not run | Open | Open | Authorized linked-device `signal-cli` state, daemon and lifecycle recovery |
-| HiBob | Pass, bounded selected profiles | None | Not run | Open | Open | Real service-user tenant; canonical/access review before shared topic activation |
-| Ashby | Pass, bounded jobs | None | Not run | Open | Open | Real tenant; replay-position and canonical/access review before shared composition |
-| AWS | Pass, bounded selected tags | None | Not run | Open | Open | Approved cross-account role/account/regions; canonical/access review |
-| Figma | Pass, configured roots | None | Not run | Open | Open | Real PAT/root/webhook; replay-context and canonical/access review |
-| Miro | Pass, selected boards | None | Not run | Open | Open | Real team/board token; canonical/access review |
+| HiBob | Pass, bounded selected profiles through canonical seam | None | Not run | Open | Open | Real service-user tenant and selected-profile lifecycle rerun |
+| Ashby | Pass, bounded jobs through canonical seam | None | Not run | Open | Open | Real tenant jobs pagination, replay and lifecycle rerun |
+| AWS | Pass, bounded selected tags through canonical seam | None | Not run | Open | Open | Approved cross-account role/account/regions live rerun |
+| Figma | Pass, configured files through canonical seam | None | Not run | Open | Open | Real PAT/root/webhook live rerun |
+| Miro | Pass, selected boards/items through canonical seam | None | Not run | Open | Open | Real team/board token live rerun |
 
 No row is deployment- or production-qualified. “Historical live” never upgrades another column.
 
@@ -53,9 +53,10 @@ No row is deployment- or production-qualified. “Historical live” never upgra
 
 The established sources have provider-free application onboarding/authority-store coverage, and
 Telegram has its native loopback browser flow. AWS, Figma, Miro, HiBob and Ashby prove disabled
-authority, correction, bounded canary and explicit source-local activation. They do not yet have a
-single shared operator UI or canonical writer route. Adding presentation before access/canonical
-semantics are reviewed would create an activation path with nowhere truthful to publish.
+authority, correction, bounded canary and explicit source-local activation. Their semantically
+admitted records now share the existing canonical writer route; inventory, empty and unsupported
+records remain controls. A unified presentation UI is not added because source-local onboarding is
+already the proved operator boundary and another UI would not change acquisition correctness.
 
 ## Stop point
 
@@ -64,7 +65,7 @@ No remaining provider-free action can close the live or deployment columns. Resu
 1. explicitly authorized disposable/live provider credentials for a current-build rerun;
 2. an administrator-controlled Workspace for DWD;
 3. the deployed PostgreSQL/Kafka/object-store test environment; or
-4. an approved canonical/access design for the bounded HiBob/Ashby/AWS/Figma/Miro controls.
+4. an authorized live tenant for bounded HiBob/Ashby/AWS/Figma/Miro qualification.
 
 Do not reactivate source MCP, invent canonical mappings or label a historical receipt as a current
 qualification to bypass these gates.

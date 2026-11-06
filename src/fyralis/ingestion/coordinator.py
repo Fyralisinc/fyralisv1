@@ -21,6 +21,7 @@ from fyralis.evidence import (
     stable_payload_digest,
 )
 from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
+from fyralis.ingestion.bounded_sources import adapt_bounded_source_snapshot_v1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
 from fyralis.ingestion.github import adapt_github_snapshot_v1
 from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
@@ -35,6 +36,7 @@ from fyralis.ingestion.outcomes import (
 from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
+    TrustedBoundedSourceAuthorityV1,
     TrustedGitHubAuthorityV1,
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
@@ -43,11 +45,12 @@ from fyralis.ingestion.types import (
 from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_wire_digest
 
 ConnectionFactory = Callable[[], Connection[Any]]
-TrustedCoordinatorAuthorityV1 = (
+type TrustedCoordinatorAuthorityV1 = (
     TrustedJiraAuthorityV1
     | TrustedGitHubAuthorityV1
     | TrustedSlackAuthorityV1
     | TrustedGrafanaAuthorityV1
+    | TrustedBoundedSourceAuthorityV1
 )
 
 
@@ -143,13 +146,32 @@ class IngestionCoordinator:
             source_type="grafana",
         )
 
+    def coordinate_bounded_source_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedBoundedSourceAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        source_type = authority.installation.source_type
+        if source_type not in {"ashby", "aws", "figma", "hibob", "miro"}:
+            raise ValueError("unsupported bounded source coordinator authority")
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type=cast(Any, source_type),
+        )
+
     def _coordinate_v1(
         self,
         delivery: NormalizedDeliveryV1,
         *,
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
-        source_type: Literal["jira", "github", "slack", "grafana"],
+        source_type: Literal[
+            "jira", "github", "slack", "grafana", "ashby", "aws", "figma", "hibob", "miro"
+        ],
     ) -> IngestionDeliveryOutcomeV1:
         try:
             envelope = deserialize_normalized_envelope(delivery.envelope_bytes)
@@ -186,10 +208,16 @@ class IngestionCoordinator:
                 authority=cast(TrustedSlackAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
-        else:
+        elif source_type == "grafana":
             adapted = adapt_grafana_snapshot_v1(
                 envelope,
                 authority=cast(TrustedGrafanaAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        else:
+            adapted = adapt_bounded_source_snapshot_v1(
+                envelope,
+                authority=cast(TrustedBoundedSourceAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
         if isinstance(adapted, RejectedNormalizedEnvelopeV1):

@@ -23,6 +23,7 @@ from fyralis.connectors import (
     RawDeliveryV1,
     ingestion_topic_v1,
 )
+from fyralis.connectors.ashby.native import AshbyJobControlV1
 from fyralis.connectors.runtime import (
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
@@ -77,6 +78,21 @@ class FakeConsumer:
 
     def commit_durable(self, receipt: DurableDeliveryReceiptV1) -> None:
         self.commits.append(receipt)
+
+
+class FakeNonEvidenceStore:
+    def complete_control(
+        self, delivery: RawDeliveryV1, *, cluster_id: str, schema_version: str
+    ) -> object:
+        del delivery, cluster_id
+        return type(
+            "ControlOutcome",
+            (),
+            {"outcome": "CONTROL_COMPLETE", "schema_version": schema_version},
+        )()
+
+    def quarantine(self, *_args: object, **_kwargs: object) -> object:
+        return type("QuarantineOutcome", (), {"outcome": "QUARANTINED"})()
 
 
 def _delivery(
@@ -188,6 +204,47 @@ def test_worker_does_not_commit_when_authority_reload_fails() -> None:
         worker.process_one()
 
     assert consumer.commits == []
+
+
+def test_bounded_source_control_does_not_require_an_evidence_registration() -> None:
+    control = AshbyJobControlV1(
+        authority_digest="a" * 64,
+        capture_id="capture-a",
+        raw_digest="b" * 64,
+        job_id="00000000-0000-0000-0000-000000000000",
+        revision=NOW,
+        status="Open",
+        disposition="custodied_job_metadata",
+    )
+    delivery = RawDeliveryV1(
+        stream_name=ingestion_topic_v1("control", "ashby"),
+        partition=0,
+        offset=0,
+        message=control.model_dump_json().encode(),
+    )
+    consumer = FakeConsumer([delivery])
+    registry = StaticEvidenceCapabilityRegistry(
+        (
+            EvidenceCapabilityRegistrationV1(
+                source="jira",
+                accepted_normalizer_version="jira-normalizer-v1",
+                authority_loader=lambda _assertion: _authority(),
+                descriptor_loader=lambda _authority_value: _descriptor(),
+                coordinator=lambda *_args: pytest.fail("coordinator must not run"),
+            ),
+        )
+    )
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=registry,
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="cluster-a",
+    )
+
+    outcome = worker.process_one()
+
+    assert outcome is not None and outcome.outcome == "CONTROL_COMPLETE"
+    assert consumer.commits[0].outcome == "CONTROL_COMPLETE"
 
 
 def test_quarantined_snapshot_does_not_change_current_authority() -> None:

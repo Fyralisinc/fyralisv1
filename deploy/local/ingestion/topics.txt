@@ -1,3 +1,4 @@
+fyralis.v1.raw.ashby
 fyralis.v1.raw.aws
 fyralis.v1.raw.discord
 fyralis.v1.raw.figma
@@ -7,6 +8,7 @@ fyralis.v1.normalized.grafana
 fyralis.v1.control.grafana
 fyralis.v1.dlq.grafana
 fyralis.v1.raw.gmail
+fyralis.v1.raw.hibob
 fyralis.v1.raw.google_calendar
 fyralis.v1.raw.telegram
 fyralis.v1.raw.github
@@ -22,6 +24,21 @@ fyralis.v1.normalized.jira
 fyralis.v1.control.jira
 fyralis.v1.dlq.jira
 fyralis.v1.raw.miro
+fyralis.v1.normalized.ashby
+fyralis.v1.control.ashby
+fyralis.v1.dlq.ashby
+fyralis.v1.normalized.aws
+fyralis.v1.control.aws
+fyralis.v1.dlq.aws
+fyralis.v1.normalized.figma
+fyralis.v1.control.figma
+fyralis.v1.dlq.figma
+fyralis.v1.normalized.hibob
+fyralis.v1.control.hibob
+fyralis.v1.dlq.hibob
+fyralis.v1.normalized.miro
+fyralis.v1.control.miro
+fyralis.v1.dlq.miro
 fyralis.v1.raw.notion
 fyralis.v1.normalized.notion
 fyralis.v1.control.notion

@@ -18,21 +18,21 @@ provider schemas or call provider-free tests live-qualified. Historical migratio
 the model-side MCP Search transport remain outside the cleanup.
 
 Both source lanes are merged and the final global scan/shared source-MCP cleanup is complete.
-Fireflies, Grafana, Google Workspace and Telegram have native ownership proofs; HiBob has a
-provider-free selected-profile core and Ashby a provider-free jobs core. AWS, Figma and Miro also
-have bounded provider-free native cores. Remaining work is explicit: reviewed canonical/access and
-shared control-topic composition for these five bounded cores; broader source surfaces only when a
-current requirement proves them necessary; real PostgreSQL/Kafka/object-store recovery; live Google
-DWD; live HiBob/Ashby and AWS/Figma/Miro tenant qualification; and operator onboarding proof. None
-of those open gates reactivates source MCP or permits an unreviewed canonical mapping.
+Fireflies, Grafana, Google Workspace and Telegram have native ownership proofs. HiBob selected
+profiles, Ashby jobs, AWS selected tagged resources, Figma configured files and Miro selected
+boards/items now also pass the provider-free canonical/access seam and shared topic composition.
+Broader source surfaces remain deferred until a current requirement proves them necessary. Open
+work is now external qualification: real PostgreSQL/Kafka/object-store recovery, live Google DWD,
+live HiBob/Ashby and AWS/Figma/Miro tenant qualification, and current-build operator onboarding
+execution. None of those open gates reactivates source MCP or permits broader completeness claims.
 
 Provider-free Phase 4 and its source matrix are now complete. The next executable gates require
 external state: rerun each applicable native source against explicitly authorized disposable/live
 tenants on the merged build; qualify Google DWD under an administrator-controlled Workspace;
 exercise deployed PostgreSQL/Kafka/object-store crash recovery; and obtain real HiBob/Ashby and
-AWS/Figma/Miro tenants. Separately, review canonical/access semantics and replay context before
-activating shared topics for the five bounded new cores. Historical live receipts are evidence, not
-a substitute for a current-build live rerun.
+AWS/Figma/Miro tenants. The five bounded sources' canonical/access review and shared topic activation
+are completed provider-free. Historical live receipts are evidence, not a substitute for a
+current-build live rerun.
 
 ## 2026-11-05 — MCP live comparison and ownership cutover status
 

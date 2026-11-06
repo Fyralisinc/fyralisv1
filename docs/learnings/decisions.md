@@ -20577,7 +20577,7 @@ same tenant/subject/scope fencing, refresh behavior and secret custody.
 
 ## DEC-20261106-NATIVE-SOURCE-INGESTION — Retire MCP as a source acquisition architecture
 
-- Status: accepted; Lane A source-local implementation complete, shared integration pending
+- Status: accepted; provider-free native raw-to-canonical integration complete
 
 Use each provider's official API, webhook, event/export surface or supported client library for
 source acquisition. Signal retains its separately bounded unofficial local `signal-cli` exception
@@ -20594,3 +20594,11 @@ work must survive. Preserve historical migrations, reports, receipts and the MCP
 The private loopback MCP transport used by the model for trusted Fyralis Search/code context is a
 different subsystem and remains. The shared execution, ownership, cleanup and proof contract is
 `docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`.
+
+For the five newly bounded sources, emit strict normalized Evidence snapshots directly from exact
+source-local replay rather than adding an intermediate candidate schema or changing raw-custody
+messages. Bind each replay normalizer to its exact current source authority/checkpoint, then require a
+shared adapter to revalidate authority digest, access compartments, provider scope, primary source
+reference and append-command assertion. Non-semantic records remain controls and may complete
+without a canonical capability lookup. This is one writer architecture, not a temporary dual path;
+removal requires replacement proof for the same exact checks.

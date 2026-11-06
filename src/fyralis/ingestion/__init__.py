@@ -8,6 +8,7 @@ from fyralis.ingestion.api import (
     RejectedNormalizedEnvelopeV1,
     SlackAdapterResultV1,
 )
+from fyralis.ingestion.bounded_sources import adapt_bounded_source_snapshot_v1
 from fyralis.ingestion.commands import (
     APPEND_COMMAND_DOMAIN_V1,
     CommandAssertionVerificationV1,
@@ -109,6 +110,7 @@ from fyralis.ingestion.types import (
     ProjectLifecycleTransitionPayloadV1,
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
+    TrustedBoundedSourceAuthorityV1,
     TrustedGitHubAuthorityV1,
     TrustedGitHubRepositoryAccessV1,
     TrustedGrafanaAuthorityV1,
@@ -194,6 +196,7 @@ __all__ = [
     "SourceContainerClaimV1",
     "SourceGroundedPrimaryObjectClaimV1",
     "TrialSourceAuthorityAssertionV1",
+    "TrustedBoundedSourceAuthorityV1",
     "TrustedGitHubAuthorityV1",
     "TrustedGitHubRepositoryAccessV1",
     "TrustedGrafanaAuthorityV1",
@@ -206,6 +209,7 @@ __all__ = [
     "TrustedSourceAuthorityV1",
     "UnboundQuarantinedDeliveryV1",
     "WebDocumentObservationPayloadV1",
+    "adapt_bounded_source_snapshot_v1",
     "adapt_github_snapshot_v1",
     "adapt_grafana_snapshot_v1",
     "adapt_jira_snapshot_v1",

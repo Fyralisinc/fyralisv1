@@ -16,6 +16,7 @@ from fyralis.connectors import (
     NormalizationRedriveAuditV1,
     RawDeliveryV1,
     ingestion_topic_v1,
+    validate_bounded_native_control_v1,
 )
 from fyralis.evidence import SourceDescriptor
 from fyralis.foundation import TenantId
@@ -28,6 +29,7 @@ from fyralis.ingestion import (
     NormalizedEnvelopeV1,
     NormalizedRecordKindV1,
     PipelineDeliveryOutcomeV1,
+    TrustedBoundedSourceAuthorityV1,
     TrustedGitHubAuthorityV1,
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
@@ -38,11 +40,12 @@ from fyralis.ingestion import (
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
-TrustedAuthorityV1 = (
+type TrustedAuthorityV1 = (
     TrustedJiraAuthorityV1
     | TrustedGitHubAuthorityV1
     | TrustedGrafanaAuthorityV1
     | TrustedSlackAuthorityV1
+    | TrustedBoundedSourceAuthorityV1
 )
 
 
@@ -258,7 +261,6 @@ class EvidenceCoordinatorWorker:
         if delivery is None:
             return None
         stage, source = _delivery_route(delivery)
-        registration = self.registry.resolve(source)
         if stage == "control":
             try:
                 schema_version = _validate_control(delivery.message, source=source)
@@ -279,6 +281,7 @@ class EvidenceCoordinatorWorker:
             self._commit(delivery, outcome.outcome)
             return outcome
 
+        registration = self.registry.resolve(source)
         try:
             envelope = deserialize_normalized_envelope(delivery.message)
         except ValueError:
@@ -397,6 +400,9 @@ def _validate_control(payload: bytes, *, source: str) -> str:
     if not isinstance(value, dict) or type(value.get("schema_version")) is not str:
         raise ValueError("invalid control record")
     schema = str(value["schema_version"])
+    if source in {"ashby", "aws", "figma", "hibob", "miro"}:
+        validate_bounded_native_control_v1(source, schema, payload)
+        return schema
     if schema == "normalization-redrive-audit-v1":
         try:
             audit = NormalizationRedriveAuditV1.model_validate(value, strict=True)

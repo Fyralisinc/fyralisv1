@@ -18,6 +18,7 @@ from .native import (
     capture_next,
     control_output,
     replay_control,
+    trusted_aws_authority_v1,
 )
 
 __all__ = [
@@ -38,4 +39,5 @@ __all__ = [
     "capture_next",
     "control_output",
     "replay_control",
+    "trusted_aws_authority_v1",
 ]

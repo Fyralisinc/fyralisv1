@@ -1,4 +1,7 @@
 from fyralis.connectors.api import SourceConnector
+from fyralis.connectors.ashby import trusted_ashby_authority_v1
+from fyralis.connectors.aws import trusted_aws_authority_v1
+from fyralis.connectors.bounded_native import validate_bounded_native_control_v1
 from fyralis.connectors.document_runtime import (
     DocumentCheckpoint,
     DocumentConnector,
@@ -15,6 +18,7 @@ from fyralis.connectors.documents import (
     normalize_document,
 )
 from fyralis.connectors.fake import SyntheticConnector
+from fyralis.connectors.figma import trusted_figma_authority_v1
 from fyralis.connectors.fireflies import (
     FirefliesAccessOrExistenceUnknown,
     FirefliesAccessPolicyV1,
@@ -378,6 +382,7 @@ from fyralis.connectors.grafana import (
     trusted_grafana_authority_v1,
     verify_grafana_webhook_v1,
 )
+from fyralis.connectors.hibob import trusted_hibob_authority_v1
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
     SourceHttpLimitsV1,
@@ -398,6 +403,7 @@ from fyralis.connectors.jira import (
     normalize_jira_resource_page_v3,
     normalize_jira_trial_capture_v2,
 )
+from fyralis.connectors.miro import trusted_miro_authority_v1
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
     NotionAttachmentDispositionV1,
@@ -1133,7 +1139,13 @@ __all__ = [
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
     "telegram_authority_digest_v1",
+    "trusted_ashby_authority_v1",
+    "trusted_aws_authority_v1",
+    "trusted_figma_authority_v1",
     "trusted_grafana_authority_v1",
+    "trusted_hibob_authority_v1",
+    "trusted_miro_authority_v1",
+    "validate_bounded_native_control_v1",
     "validate_fireflies_api_url",
     "validate_gmail_api_url",
     "validate_google_calendar_api_url",

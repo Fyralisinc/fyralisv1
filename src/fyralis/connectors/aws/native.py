@@ -36,6 +36,7 @@ from fyralis.ingestion import (
     ProducerVersionsV1,
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
+    TrustedBoundedSourceAuthorityV1,
     TrustedSourceAuthorityV1,
     derive_evidence_append_command_assertion_v1,
     serialize_normalized_envelope_v1,
@@ -88,6 +89,30 @@ def authority_digest(authority: AwsInstallationV1) -> str:
     value = authority.model_dump(mode="json")
     value["required_compartments"] = sorted(authority.required_compartments)
     return hashlib.sha256(_canonical(value)).hexdigest()
+
+
+def trusted_aws_authority_v1(authority: AwsInstallationV1) -> TrustedBoundedSourceAuthorityV1:
+    return TrustedBoundedSourceAuthorityV1(
+        installation=TrustedSourceAuthorityV1(
+            active=authority.enabled,
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            source_type="aws",
+        ),
+        authority_digest=authority_digest(authority),
+        required_compartments=authority.required_compartments,
+        allowed_primary_references=(),
+        scope_attributes=(
+            ("aws_account_id", authority.account_id),
+            ("aws_selected_regions", json.dumps(authority.selected_regions)),
+            (
+                "aws_selected_resource_types",
+                json.dumps(authority.selected_resource_types),
+            ),
+        ),
+    )
 
 
 class AwsBootstrapCredentialsV1(Contract):

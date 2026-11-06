@@ -24,6 +24,7 @@ from fyralis.connectors.aws.native import (
     authority_digest,
     capture_next,
     replay_control,
+    trusted_aws_authority_v1,
 )
 from fyralis.connectors.runtime.custody import RawCustodyError
 from fyralis.connectors.runtime.fakes import (
@@ -73,6 +74,15 @@ def authority(**changes: Any) -> AwsInstallationV1:
         "required_compartments": frozenset({"infra"}),
     }
     return AwsInstallationV1(**(values | changes))
+
+
+def test_trusted_aws_authority_preserves_account_region_type_and_access_scope() -> None:
+    trusted = trusted_aws_authority_v1(authority(enabled=True))
+    scope = dict(trusted.scope_attributes)
+    assert trusted.installation.active
+    assert scope["aws_account_id"] == "123456789012"
+    assert scope["aws_selected_regions"] == '["us-east-1"]'
+    assert trusted.required_compartments == frozenset({"infra"})
 
 
 def page(*, token: str = "", arn: str = ARN, value: str = "production") -> bytes:

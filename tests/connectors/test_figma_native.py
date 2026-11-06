@@ -30,6 +30,7 @@ from fyralis.connectors.figma.native import (
     normalize_figma_page_v1,
     read_figma_canary_v1,
     reconcile_figma_roots_v1,
+    trusted_figma_authority_v1,
 )
 from fyralis.connectors.runtime import (
     InMemoryNormalizationBroker,
@@ -88,6 +89,14 @@ def authority(*, enabled: bool = False, **changes: object) -> FigmaAuthorityV1:
             **changes,
         }
     )
+
+
+def test_trusted_figma_authority_requires_discovered_file_scope() -> None:
+    trusted = trusted_figma_authority_v1(authority(enabled=True), accepted_file_keys=("Selected",))
+    assert trusted.installation.active
+    assert trusted.allowed_primary_references == ("Selected",)
+    with pytest.raises(ValueError, match="accepted file keys"):
+        trusted_figma_authority_v1(authority(enabled=True), accepted_file_keys=())
 
 
 def read(*, kind: str = "file", resource_id: str = "Selected", cycle: str = "a") -> FigmaReadV1:
@@ -294,9 +303,7 @@ def test_raw_replay_requires_exact_cycle_and_keeps_nonsemantic_pages_control_onl
         parser_version="figma-rest-file-v1",
         normalizer_version="figma-file-snapshot-v1",
     )
-    wrong_cycle = FigmaRawNormalizerV1(
-        auth, read(cycle="d"), producer_versions=versions
-    )
+    wrong_cycle = FigmaRawNormalizerV1(auth, read(cycle="d"), producer_versions=versions)
     with pytest.raises(FigmaError, match="replay context"):
         wrong_cycle(message, FILE, delivery)
 
@@ -316,9 +323,9 @@ def test_raw_replay_requires_exact_cycle_and_keeps_nonsemantic_pages_control_onl
         offset=no_text_receipt.broker_receipt.offset,
         message=no_text_broker.messages[0],
     )
-    output = FigmaRawNormalizerV1(
-        auth, read(cycle="e"), producer_versions=versions
-    )(no_text_message, no_text, no_text_delivery)[0]
+    output = FigmaRawNormalizerV1(auth, read(cycle="e"), producer_versions=versions)(
+        no_text_message, no_text, no_text_delivery
+    )[0]
     assert output.kind is NormalizationOutputKindV1.CONTROL
     assert not json.loads(output.payload)["canonical_eligible"]
 

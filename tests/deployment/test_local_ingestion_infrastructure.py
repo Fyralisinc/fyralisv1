@@ -11,7 +11,19 @@ STACK = ROOT / "deploy" / "local" / "ingestion"
 
 KAFKA_IMAGE = "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f"
 MINIO_IMAGE = "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
-SOURCES = ("github", "google_drive", "grafana", "jira", "notion", "slack")
+SOURCES = (
+    "ashby",
+    "aws",
+    "figma",
+    "github",
+    "google_drive",
+    "grafana",
+    "hibob",
+    "jira",
+    "miro",
+    "notion",
+    "slack",
+)
 STAGES = ("raw", "normalized", "control", "dlq")
 
 
@@ -94,13 +106,10 @@ def test_local_topic_manifest_is_complete_unique_and_source_isolated() -> None:
     )
 
     expected = {f"fyralis.v1.{stage}.{source}" for source in SOURCES for stage in STAGES}
-    expected.add("fyralis.v1.raw.aws")
     expected.add("fyralis.v1.raw.discord")
-    expected.add("fyralis.v1.raw.figma")
     expected.add("fyralis.v1.raw.fireflies")
     expected.add("fyralis.v1.raw.gmail")
     expected.add("fyralis.v1.raw.google_calendar")
-    expected.add("fyralis.v1.raw.miro")
     expected.add("fyralis.v1.raw.signal")
     expected.add("fyralis.v1.raw.telegram")
     assert len(topics) == len(set(topics)) == len(expected)

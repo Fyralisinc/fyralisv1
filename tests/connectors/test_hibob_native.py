@@ -26,6 +26,7 @@ from fyralis.connectors.hibob.native import (
     capture_next,
     normalize_people,
     replay_control,
+    trusted_hibob_authority_v1,
 )
 from fyralis.connectors.hibob.webhook import capture_employee_wakeup
 from fyralis.connectors.http import (
@@ -80,6 +81,13 @@ def authority(*, enabled: bool = False, batch_size: int = 50) -> HiBobInstallati
         required_compartments=frozenset({"hr-private"}),
         batch_size=batch_size,
     )
+
+
+def test_trusted_hibob_authority_preserves_selected_access_scope() -> None:
+    trusted = trusted_hibob_authority_v1(authority(enabled=True))
+    assert trusted.installation.active
+    assert trusted.allowed_primary_references == ("101", "102")
+    assert trusted.required_compartments == frozenset({"hr-private"})
 
 
 class Checkpoints:
