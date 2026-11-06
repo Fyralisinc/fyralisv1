@@ -24,11 +24,15 @@ app worker, onboarding command or activated canonical writer to migrate.
 `AwsInstallationV1` starts disabled and seals tenant/source/installation/generation, selected account,
 exact role ARN, opaque secret reference, regions, resource types and required compartments. The
 deployment resolver supplies temporary bootstrap credentials and the external ID in memory only.
-Production construction uses `AwsReadOnlyClientV1.assume_role`: fixed STS AssumeRole (900 seconds,
+The native construction contract uses `AwsReadOnlyClientV1.assume_role` with an explicitly injected
+`AwsSdkPort`: fixed STS AssumeRole (900 seconds,
 external ID, inline session policy allowing only `tag:GetResources` in selected regions), followed
 by exact GetCallerIdentity account and assumed-role ARN verification. No default credential chain,
 caller-selected endpoint, arbitrary operation, script, secret read or write operation is exposed.
-The injected SDK session constructor exists for transport qualification, not deployment composition.
+The source owns all operation names/arguments, retry/time bounds and exact pre-parse custody. The
+SDK port delegates client/session/configuration construction and names SDK transport exceptions;
+it contains no source policy. The injected SDK session constructor exists for transport
+qualification, not deployment composition. No direct or dynamic SDK import exists in this source.
 
 The account owner must grant only the named deployment principal `sts:AssumeRole` on the selected
 role, require the installation's unique `sts:ExternalId` in the role trust policy, and give that
@@ -106,13 +110,31 @@ Executed from the AWS worktree with the existing repository Python environment:
 - `git diff --check`: passed. Global symbol/source scan located the shared integration seams above.
 
 Remaining gates: integration-owner removal of the cross-source MCP test/import and shared AWS MCP
-classification/snapshots, shared normalizer registration only after canonical/access semantics are
+classification/snapshots, provision of `AwsSdkPort` by the approved SDK dependency/composition owner,
+shared normalizer registration only after canonical/access semantics are
 approved, durable deployment checkpoint/config persistence, real STS role/trust/denial/expiry/quota
 qualification, real provider response captures, and deployed object-store/broker/restart proof.
 No real credentials, paid/provider calls, live model or production activation were used. Passing
 provider-free tests does not establish AWS completeness, live-provider quality or production
 reliability. Shared learning records were not edited because the Lane B integration owner owns them;
 this source-local record supplies that owner's closeout evidence and pending seams.
+
+## Architecture review correction — 2026-11-06
+
+The first source commit imported Boto3/botocore directly. The combined changed-file architecture
+check found four violations because SDK external imports belong to the existing runtime SDK
+owner. Those imports are now removed, without dynamic-import bypasses or shared rule changes.
+`AwsSdkPort` is the explicit injected client/session/configuration/exception seam. The source
+continues to construct the fixed operations and enforce budgets; tests inject an adapter using
+the real official SDK. Both real botocore transport tests remain unchanged in meaning, including
+byte identity and failed-broker-before-parser recovery. The adapter also asserts exact retry and
+timeout configuration. No deployed SDK composition is claimed.
+
+Re-executed: 21 AWS tests pass; source/test Ruff lint and format check, strict source mypy,
+`python scripts/check_architecture.py src/fyralis/connectors/aws/native.py
+src/fyralis/connectors/aws/__init__.py`, and `git diff --check` pass. The injected SDK seam is a
+required integration dependency, not a native/MCP compatibility path or alternate acquisition
+architecture.
 
 ## Official contracts consulted
 

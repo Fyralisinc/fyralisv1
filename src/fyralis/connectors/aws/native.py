@@ -88,6 +88,23 @@ class AwsNativeReadPort(Protocol):
     def read(self, region: str, token: str, capture: Callable[[bytes], None]) -> None: ...
 
 
+class AwsSdkPort(Protocol):
+    """Trusted SDK construction supplied by the external-dependency composition owner.
+
+    Implementations delegate to official Boto3 client/Session and botocore Config. Source code
+    owns operation arguments, request bounds and custody ordering; this port owns SDK imports.
+    """
+
+    @property
+    def request_errors(self) -> tuple[type[Exception], ...]: ...
+
+    def configuration(self, **kwargs: Any) -> Any: ...
+
+    def client(self, service_name: str, **kwargs: Any) -> Any: ...
+
+    def session(self, **kwargs: Any) -> Any: ...
+
+
 class AwsReadOnlyClientV1:
     """Explicit STS authority, fixed SDK operations, exact pre-parse response custody.
 
@@ -95,12 +112,13 @@ class AwsReadOnlyClientV1:
     The SDK has one attempt: retry/reconciliation is explicit at the checkpoint boundary.
     """
 
-    def __init__(self, authority: AwsInstallationV1, *, session: Any) -> None:
+    def __init__(self, authority: AwsInstallationV1, *, session: Any, sdk: AwsSdkPort) -> None:
         # The public factory below is the production authority boundary. An injected SDK session
         # is retained for provider-free HTTP qualification, never selected from provider content.
         self.authority = authority
         self.authority_digest = authority_digest(authority)
         self._session = session
+        self._sdk = sdk
 
     @classmethod
     def assume_role(
@@ -108,11 +126,9 @@ class AwsReadOnlyClientV1:
         authority: AwsInstallationV1,
         resolve: Callable[[str], AwsBootstrapCredentialsV1],
         *,
+        sdk: AwsSdkPort,
         canary: bool = False,
     ) -> AwsReadOnlyClientV1:
-        import boto3  # type: ignore[import-untyped]
-        from botocore.config import Config  # type: ignore[import-untyped]
-
         if not authority.enabled and not canary:
             raise AwsRejected("AWS installation disabled; explicitly request a bounded canary")
         secret = resolve(authority.credential_reference)
@@ -127,8 +143,10 @@ class AwsReadOnlyClientV1:
         ):
             raise AwsRejected("AWS bootstrap credential is incomplete")
         region = authority.selected_regions[0]
-        config = Config(retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20)
-        sts = boto3.client(
+        config = sdk.configuration(
+            retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20
+        )
+        sts = sdk.client(
             "sts",
             region_name=region,
             config=config,
@@ -160,7 +178,7 @@ class AwsReadOnlyClientV1:
                 Policy=_canonical(policy).decode(),
             )
             credentials = response["Credentials"]
-            session = boto3.Session(
+            session = sdk.session(
                 aws_access_key_id=credentials["AccessKeyId"],
                 aws_secret_access_key=credentials["SecretAccessKey"],
                 aws_session_token=credentials["SessionToken"],
@@ -181,18 +199,17 @@ class AwsReadOnlyClientV1:
             ) from None
         finally:
             sts.close()
-        return cls(authority, session=session)
+        return cls(authority, session=session, sdk=sdk)
 
     def read(self, region: str, token: str, capture: Callable[[bytes], None]) -> None:
-        from botocore.config import Config
-        from botocore.exceptions import BotoCoreError, ClientError  # type: ignore[import-untyped]
-
         if region not in self.authority.selected_regions:
             raise AwsRejected("AWS region exceeds selected authority")
         client = self._session.client(
             "resourcegroupstaggingapi",
             region_name=region,
-            config=Config(retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20),
+            config=self._sdk.configuration(
+                retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20
+            ),
         )
         captured = False
 
@@ -213,7 +230,7 @@ class AwsReadOnlyClientV1:
                 ResourceTypeFilters=list(self.authority.selected_resource_types),
                 **({"PaginationToken": token} if token else {}),
             )
-        except (ClientError, BotoCoreError):
+        except self._sdk.request_errors:
             if not captured:
                 raise AwsRejected("AWS request failed before custody; retry explicitly") from None
             # Provider error bytes are already custodied; replay rejects them without advancing.

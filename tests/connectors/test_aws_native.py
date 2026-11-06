@@ -9,6 +9,8 @@ from typing import Any
 import boto3
 import pytest
 from botocore.awsrequest import AWSResponse
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
 from pydantic import SecretStr, ValidationError
 
 from fyralis.connectors.aws.native import (
@@ -36,6 +38,24 @@ from fyralis.foundation import SourceInstanceId, TenantId
 
 NOW = datetime(2026, 11, 6, tzinfo=UTC)
 ARN = "arn:aws:ec2:us-east-1:123456789012:instance/i-123"
+
+
+class OfficialSdk:
+    request_errors = (ClientError, BotoCoreError)
+
+    def configuration(self, **kwargs: Any) -> Any:
+        assert kwargs == {
+            "retries": {"total_max_attempts": 1},
+            "connect_timeout": 5,
+            "read_timeout": 20,
+        }
+        return Config(**kwargs)
+
+    def client(self, service_name: str, **kwargs: Any) -> Any:
+        return boto3.client(service_name, **kwargs)
+
+    def session(self, **kwargs: Any) -> Any:
+        return boto3.Session(**kwargs)
 
 
 def authority(**changes: Any) -> AwsInstallationV1:
@@ -320,7 +340,7 @@ def test_real_sdk_http_exact_preparse_custody(monkeypatch: pytest.MonkeyPatch) -
         aws_session_token="synthetic",
         region_name="us-east-1",
     )
-    run.client = AwsReadOnlyClientV1(run.config, session=session)
+    run.client = AwsReadOnlyClientV1(run.config, session=session, sdk=OfficialSdk())
     result = run.step()
     assert len(sent) == 1
     assert run.objects.read(result.control.raw_object_key) == raw
@@ -359,7 +379,7 @@ def test_real_sdk_broker_failure_stops_before_parse_and_recovers(
         aws_session_token="synthetic",
         region_name="us-east-1",
     )
-    run.client = AwsReadOnlyClientV1(run.config, session=session)
+    run.client = AwsReadOnlyClientV1(run.config, session=session, sdk=OfficialSdk())
     run.broker.fail_publishes = True
     with pytest.raises(RawCustodyError):
         run.step()
@@ -411,8 +431,10 @@ def test_sts_authority_factory_and_secret_safe_failure(monkeypatch: pytest.Monke
     monkeypatch.setattr(boto3, "client", lambda *args, **kwargs: STS())
     monkeypatch.setattr(boto3, "Session", Session)
     with pytest.raises(AwsRejected, match="disabled"):
-        AwsReadOnlyClientV1.assume_role(config, lambda _: secret)
-    client = AwsReadOnlyClientV1.assume_role(config, lambda _: secret, canary=True)
+        AwsReadOnlyClientV1.assume_role(config, lambda _: secret, sdk=OfficialSdk())
+    client = AwsReadOnlyClientV1.assume_role(
+        config, lambda _: secret, sdk=OfficialSdk(), canary=True
+    )
     assert client.authority_digest == authority_digest(config)
     assert calls[0]["RoleArn"] == config.role_arn
     assert calls[0]["ExternalId"] == "external"
@@ -424,6 +446,6 @@ def test_sts_authority_factory_and_secret_safe_failure(monkeypatch: pytest.Monke
     }
     monkeypatch.setattr(STS, "get_caller_identity", lambda _: {"Account": "210987654321"})
     with pytest.raises(AwsRejected, match="role/identity verification failed") as failure:
-        AwsReadOnlyClientV1.assume_role(config, lambda _: secret, canary=True)
+        AwsReadOnlyClientV1.assume_role(config, lambda _: secret, sdk=OfficialSdk(), canary=True)
     assert "private" not in str(failure.value)
     assert "external" not in str(failure.value)
