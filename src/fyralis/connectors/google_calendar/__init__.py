@@ -39,21 +39,6 @@ from fyralis.connectors.google_calendar.lifecycle import (
     google_calendar_live_resources_v1,
     reset_google_calendar_expired_sync_v1,
 )
-from fyralis.connectors.google_calendar.mcp_ingestion import (
-    GoogleCalendarMcpIngestionV1,
-    GoogleCalendarMcpShapeError,
-)
-from fyralis.connectors.google_calendar.mcp_types import (
-    GOOGLE_CALENDAR_MCP_TOOLS,
-    GOOGLE_CALENDAR_MCP_URL,
-    GoogleCalendarMcpCalendarSnapshotV1,
-    GoogleCalendarMcpCalendarV1,
-    GoogleCalendarMcpCycleManifestV1,
-    GoogleCalendarMcpInstallationAuthorityV1,
-    GoogleCalendarMcpLookupResultV1,
-    GoogleCalendarMcpRunResultV1,
-    google_calendar_mcp_exchange_digest_v1,
-)
 from fyralis.connectors.google_calendar.normalization import (
     normalize_google_calendar_event_page_v1,
 )
@@ -103,8 +88,6 @@ __all__ = [
     "GOOGLE_CALENDAR_ACLS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_LIST_READONLY_SCOPE",
-    "GOOGLE_CALENDAR_MCP_TOOLS",
-    "GOOGLE_CALENDAR_MCP_URL",
     "GOOGLE_CALENDAR_READONLY_SCOPES",
     "GoogleCalendarAccessOrExistenceUnknown",
     "GoogleCalendarAccessRoleV1",
@@ -141,14 +124,6 @@ __all__ = [
     "GoogleCalendarListPageV1",
     "GoogleCalendarLoadReceiptV1",
     "GoogleCalendarMalformedResponse",
-    "GoogleCalendarMcpCalendarSnapshotV1",
-    "GoogleCalendarMcpCalendarV1",
-    "GoogleCalendarMcpCycleManifestV1",
-    "GoogleCalendarMcpIngestionV1",
-    "GoogleCalendarMcpInstallationAuthorityV1",
-    "GoogleCalendarMcpLookupResultV1",
-    "GoogleCalendarMcpRunResultV1",
-    "GoogleCalendarMcpShapeError",
     "GoogleCalendarNormalizationError",
     "GoogleCalendarNormalizationLimitsV1",
     "GoogleCalendarNormalizedEventV1",
@@ -175,7 +150,6 @@ __all__ = [
     "google_calendar_acquisition_installation_v1",
     "google_calendar_authority_digest_v1",
     "google_calendar_live_resources_v1",
-    "google_calendar_mcp_exchange_digest_v1",
     "google_calendar_raw_page_bundle_v1",
     "normalize_google_calendar_event_page_v1",
     "process_google_calendar_subject_cycle_v1",

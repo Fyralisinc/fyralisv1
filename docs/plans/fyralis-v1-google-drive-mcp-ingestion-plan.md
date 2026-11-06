@@ -1,5 +1,34 @@
 # Fyralis V1 Google Drive MCP ingestion plan
 
+## 2026-11-06 — Retired source acquisition experiment
+
+This document below is historical design evidence. Native Drive/Docs/Sheets APIs are the sole
+active acquisition architecture under `fyralis-v1-native-ingestion-restoration-plan.md`. The MCP
+live comparison and activation gates below are superseded and must not be executed.
+
+Lifecycle inventory before implementation:
+
+- Added: no runtime, schema, migration, configuration, credential, topic or compatibility flag.
+- Modified: Drive package exports and this plan's current status.
+- Superseded and deleted: source-local MCP adoption, ingestion, types, qualification runner,
+  synthetic MCP-only fixtures and tests; Google-only qualification helpers and runner tests retire
+  with Gmail and Calendar. The source MCP runbook is marked retired.
+- Preserved: native selected-root inventory and change fences; exact metadata, permission,
+  content and revision custody; Docs first-section-break zero-range fix; Sheets/range and PDF
+  behavior; deterministic native normalization; user-OAuth runner/provider-off replay; and the
+  shared Workspace DWD authority with explicit subject/scope fencing. Existing canonical writers,
+  access/persistence contracts, schemas, migrations, failed-run bundles and receipts are unchanged.
+- SHARED-SEAM: integration owner removes the cross-source Google/Slack/Notion adoption test,
+  updates shared playbook/registries and reconciles learning records. Preserve the combined
+  historical adoption proof JSON; no source-MCP fallback is retained.
+
+The native replacement gate covers provider-free inventory/content/permissions/revisions,
+Docs/Sheets/PDF parsing, replay and DWD composition. Live administrator grant, real DWD Docs/Sheets
+hydration and production qualification remain external. Native qualification details remain in
+`../runbooks/google-drive-live-qualification-v1.md`.
+Executed provider-free proof and integration seams are recorded in
+`../reports/google-workspace-native-restoration-20261106.md`.
+
 - **Date:** 2026-11-04
 - **Status:** Provider-free selected-resource core implemented; live qualification and activation
   remain unapproved.

@@ -1,5 +1,34 @@
 # Fyralis V1 Gmail ingestion plan
 
+## 2026-11-06 — Native acquisition restoration
+
+Gmail API acquisition is the sole active source architecture. The additive MCP experiment below
+`fyralis-v1-gmail-mcp-ingestion-plan.md` is retired under the native restoration plan. The
+replacement gate exercises native contracts, exact custody, MIME/attachments, History recovery,
+push wake-ups, shared Workspace DWD and credential-free snapshot replay. No live Google access or
+administrator grant is claimed.
+
+Lifecycle inventory before implementation:
+
+- Added: no runtime, schema, migration, configuration, credential, topic or compatibility flag.
+- Modified: Gmail package exports and native/source-MCP plan status.
+- Superseded and deleted: source-local MCP adoption, ingestion and types; Gmail MCP runner,
+  synthetic MCP-only fixtures and executable tests. Google-only shared qualification helpers and
+  their runner tests retire with the three-source family.
+- Preserved: native API client, History resync/deletion classification, selected-mailbox fencing,
+  MIME and attachment bytes, raw custody, normalization, governed workers, push wake-ups, native
+  user-OAuth runner/replay and shared DWD authority/token refresh. Canonical writers, access,
+  persistence, existing migrations, failed bundles and historical receipts are unchanged.
+- SHARED-SEAM: integration owner removes the cross-source
+  `test_mcp_collaboration_google_adoption.py` consumer and updates shared qualification playbook,
+  capability registries and learning records. Its committed proof JSON remains historical evidence.
+  This is an integration obligation, not a runtime fallback or a new deferred feature.
+
+No temporary dual path remains in the Gmail package. Live DWD, deployed watch delivery and exact
+filtered incremental lifecycle retain their separately recorded external qualification gates.
+Executed proof and integration seams are recorded in
+`../reports/google-workspace-native-restoration-20261106.md`.
+
 - **Date:** 2026-10-29
 - **Status:** GM1-local through GM8-local and the provider-free user-OAuth live-runner composition
   are implemented; real-provider and later boundaries remain disabled until their own gates pass

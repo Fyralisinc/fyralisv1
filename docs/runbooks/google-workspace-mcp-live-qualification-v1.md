@@ -1,5 +1,10 @@
 # Google Workspace MCP live qualification v1
 
+> Retired on 2026-11-06. This runbook is historical evidence; its source-MCP scripts have been
+> removed. Do not execute the commands below. Use the native Gmail, Calendar and Drive qualification
+> runbooks and preserve the shared Workspace DWD authority. Native acquisition restoration does not
+> establish a live DWD grant or authorize new provider reads.
+
 Use this runbook only with the populated disposable Google Workspace account. The runners are
 qualification tools, not production ingestion or an ownership cutover. They make no provider,
 database, Evidence, model or Think writes.
