@@ -137,3 +137,33 @@ Separately test edits, deletes, topics, replies, albums/media, reactions/polls a
 through the already implemented lifecycle/retrieval gates. Current terms, rate/flood-wait behavior,
 session revocation and real provider completeness remain TG-test-live facts. No Telegram content may
 reach Think until the stronger legal/continued-consent gate is explicitly satisfied.
+
+## Native restoration verification — 2026-11-06
+
+Official pinned TDLib remains the sole Telegram acquisition boundary. The frozen source contains
+no Telegram source-MCP runner/runtime/configuration to retire; the separately preserved MCP
+reference branch and all historical reports, receipts and migrations remain evidence. No runtime,
+schema, configuration or deployment pin changed in this verification. The source-local native-only
+regression guard rejects source-MCP and alternate client imports in Telegram source/app/scripts/tests.
+
+The focused Telegram suite and Linux AMD64 build-contract tests produced 81 passes, zero assertion
+failures and 11 PostgreSQL setup errors. The missing prerequisite is the local PostgreSQL socket or
+`FYRALIS_TEST_ADMIN_DSN`; governed durable recovery, lifecycle heads, entitlement/context and
+canonical projection cases remain unverified in this checkout. Authorization, bounded inventory
+and history, exact custody, native new/edit/delete translation, process/session-path restart, media
+identity and parking pass provider-free. Both native edit update forms now explicitly prove exact
+update plus rehydrated `getMessage` custody. Credential-off replay now explicitly removes all three
+credential references and rejects credential lookup or owner creation.
+
+The final changed-test/build-contract rerun passes 16 tests; scoped Ruff and affected strict mypy
+pass (27 files, `MYPYPATH=src:. --explicit-package-bases --follow-imports=silent`). Ordinary mypy
+import traversal remains non-green on existing shared/helper errors and missing `docx` stubs.
+The three build-contract tests validate the qualified Linux AMD64 recipe and exact artifact pin;
+they do not rebuild the image or execute the real library. The historical native build and bounded
+live qualification remain separate records. No live credential/provider/model call was made here,
+and no production/deployment execution or multi-OS claim follows from this run.
+
+See [the native Telegram plan, section 19](../plans/fyralis-v1-telegram-ingestion-plan.md#19-native-restoration-verification--2026-11-06)
+for the complete requirement/path/proof and preservation inventory. Shared learning records and
+global MCP cleanup belong to the integration owner (`SHARED-SEAM`); no shared runtime edit is needed
+for this source.
