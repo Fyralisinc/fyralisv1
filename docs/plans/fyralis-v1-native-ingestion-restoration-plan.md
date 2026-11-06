@@ -1,6 +1,6 @@
 # Fyralis V1 native ingestion restoration and parallel delivery plan
 
-- **Status:** implementation in progress; Lane A source-local work complete
+- **Status:** source lanes merged; shared source-MCP cleanup complete; integrated external gates open
 - **Date:** 2026-11-06
 - **Frozen implementation base:** `codex/native-ingestion-restoration-base-v1`
 - **Runtime baseline before this plan:** `cc3508c0ea1eb271d9248585a090ef1e9107219f`
@@ -389,3 +389,18 @@ Shared registries, application composition, cross-source MCP tests and common MC
 edited by Lane A. Their cleanup gate remains the merge of both source lanes followed by a global
 producer/consumer scan. Live Google DWD and HiBob/Ashby qualification, plus deployed PostgreSQL,
 broker and object-store recovery, remain external/integration gates.
+
+### 2026-11-06 — Lane B merged and shared source-MCP runtime retired
+
+Lane B was independently reviewed, proved and merged as PR #15. The integration owner then repeated
+the global producer/consumer scan and removed the common source-MCP client, OAuth, policy, scheduler,
+pipeline, near-live, Slack/Jira onboarding and capability-ownership runtime. Source-facing exports,
+CLI wiring, active examples, obsolete cross-source tests and the public contract snapshot now agree
+with the native-only acquisition architecture. An architecture regression prevents source packages
+from importing the retired runtime.
+
+The private model Search MCP and the approved-operation MCP bridge are deliberately preserved and
+their focused tests pass. Historical migrations, qualification fixtures, reports and receipts are
+also preserved as evidence. AWS, Figma, Miro, HiBob and Ashby remain typed-control native cores;
+canonical Evidence/access mapping and shared control-topic activation stay closed until reviewed.
+Live/deployed gates remain exactly those listed in the integration closeout.

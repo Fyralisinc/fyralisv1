@@ -37,14 +37,6 @@ from fyralis.connectors.jira.reconciliation import (
     plan_jira_reconciliation_v1,
     serialize_jira_reconciliation_request_v1,
 )
-from fyralis.connectors.jira.retired import (
-    JIRA_MCP_REQUIRED_TOOLS,
-    JiraMcpIngestionRunner,
-    JiraMcpObservationV1,
-    JiraMcpPrincipalV1,
-    JiraMcpProjectV1,
-    JiraMcpSiteV1,
-)
 from fyralis.connectors.jira.state import InMemoryJiraAcquisitionState
 from fyralis.connectors.jira.trial_capture import (
     JiraCloudCaptureClientV1,
@@ -74,7 +66,6 @@ from fyralis.connectors.jira.types import (
 )
 
 __all__ = [
-    "JIRA_MCP_REQUIRED_TOOLS",
     "InMemoryJiraAcquisitionState",
     "JiraAccessOrExistenceUnknown",
     "JiraAcquisitionError",
@@ -102,11 +93,6 @@ __all__ = [
     "JiraIssueV1",
     "JiraLeaseV1",
     "JiraMalformedResponse",
-    "JiraMcpIngestionRunner",
-    "JiraMcpObservationV1",
-    "JiraMcpPrincipalV1",
-    "JiraMcpProjectV1",
-    "JiraMcpSiteV1",
     "JiraNormalizationSummaryV2",
     "JiraReconciliationInventoryV1",
     "JiraReconciliationPlanV1",

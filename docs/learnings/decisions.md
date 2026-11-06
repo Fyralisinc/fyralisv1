@@ -1,5 +1,17 @@
 # Decision record
 
+## DEC-20261106-NATIVE-SOURCE-OWNERSHIP — Native acquisition; preserve MCP only by product role
+
+Every source acquires through its provider-native API, webhook, event stream, export or supported
+client. Do not retain source MCP as fallback, dual reader or second writer. The common source-MCP
+runtime, adoption matrix and onboarding routes are retired after both source lanes pass and merge.
+
+MCP is not banned by protocol name. The private model Search/code-context server and approved
+operation-tool bridge solve different, still-current product roles and remain. Historical source-MCP
+migrations and qualification artifacts remain immutable evidence. New bounded source cores may emit
+typed non-canonical controls, but shared topic activation and canonical Evidence mapping require a
+separate access/semantic review; provider-free parsing alone cannot authorize that promotion.
+
 ## DEC-20261105-MCP-LIVE-QUALIFICATION — Correct provider contracts before live ownership evidence
 
 Use source-specific guarded qualification runners for Google Drive, Gmail, Google Calendar,

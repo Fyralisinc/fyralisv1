@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261106-SEPARATE-MCP-BY-PRODUCT-ROLE — Retire a transport by consumer, not by name
+
+“MCP” covered two unrelated architectures in this repository: provider acquisition and model/tool
+access to trusted Fyralis capabilities. A blanket rollback would have deleted useful Search/code
+context together with the disproved source path. Before retiring a transport, enumerate every
+producer, consumer, CLI, export, test, snapshot, migration and proof artifact, then classify each by
+product role. Remove active consumers of the superseded role, preserve independent roles and keep
+historical migrations/receipts inert. An architecture test should enforce the role boundary after
+the cleanup.
+
 ## LRN-20261105-MCP-COMPARISONS-MUST-PRESERVE-SOURCE-SELECTION — Do not broaden scope to satisfy a tool
 
 A provider tool can operate at a broader unit than the native selection: Gmail search returns whole

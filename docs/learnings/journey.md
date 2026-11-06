@@ -1,20 +1,31 @@
 # Implementation journey
 
-## Current native source restoration position — 2026-11-06 — Lane A source-local complete
+## Current native source restoration position — 2026-11-06 — Source-MCP cleanup complete
 
-Source acquisition uses provider-native APIs, webhooks, events, exports or supported clients;
-source MCP acquisition is superseded. Lane A now restores native Fireflies, Grafana and Google
-Workspace acquisition, preserves native Telegram TDLib and implements bounded official-provider
-native cores for HiBob selected profiles and Ashby jobs. Active source-MCP modules/runners/tests for
-these owned sources are removed without a fallback or dual writer. Provider-free source proofs pass;
-HiBob/Ashby canonical semantics and broader lifecycle/surfaces remain deliberately open, as do live
-tenant and deployed PostgreSQL/broker/object-store gates.
+Both native source lanes are merged. PR #15 supplied Slack, Notion, Jira, GitHub, Discord, Signal,
+AWS, Figma and Miro after independent review and focused proof. Fireflies, Grafana, Google
+Workspace, Telegram, HiBob and Ashby came from Lane A. The subsequent global consumer scan removed
+the shared source-MCP client/OAuth/policy/pipeline/runtime, hybrid ownership registry, Slack/Jira MCP
+onboarding, source CLI/config surfaces and obsolete active tests. The public contract snapshot and a
+new architecture guard now enforce the single native acquisition direction.
 
-Lane B still owns Slack/Notion/Jira/GitHub/Discord/Signal/AWS/Figma/Miro. Shared source-MCP
-infrastructure, registries and cross-source tests are removed only after both lanes merge and the
-global consumer scan passes. Model-side private MCP Search, historical migrations, receipts and the
-reference branch remain. See `docs/plans/fyralis-v1-native-ingestion-restoration-plan.md` and the
-[Lane A closeout](../reports/native-ingestion-lane-a-20261106.md).
+This cleanup does not remove MCP from the product: the private model Search/code-context server and
+the approved-operation MCP bridge remain separate, tested transports. Historical migrations,
+fixtures, reports and receipts remain evidence. Provider-free native source gates pass; real
+provider, deployed PostgreSQL/Kafka/object-store recovery, Google administrator DWD and HiBob/Ashby
+tenant gates remain open. AWS/Figma/Miro/HiBob/Ashby typed controls remain non-canonical until their
+access and Evidence mappings are reviewed. See the
+[integration closeout](../reports/native-ingestion-integration-20261106.md).
+
+## 2026-11-06 — Merged Lane B and retired shared source acquisition MCP
+
+Reviewed PR #15 against the frozen base and lane contract, reran its focused native suites, Ruff,
+strict typing and architecture gates, then merged it. One procedural deviation—early deletion of a
+shared Jira MCP onboarding test—did not change native behavior; the integration cleanup removed its
+already fail-closed runtime in the same boundary. The final scan removed every active source-MCP
+producer and consumer, regenerated deliberate public contracts and retained only the separately
+owned model/tool MCP transports. No canonical Evidence, Think, batching or production activation
+behavior changed.
 
 ## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
 

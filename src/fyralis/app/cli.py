@@ -18,17 +18,6 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("version")
 
-    jira_mcp = commands.add_parser("jira-mcp-onboarding")
-    jira_mcp.add_argument("--host", default="127.0.0.1")
-    jira_mcp.add_argument("--port", type=int, default=8788)
-    jira_mcp.add_argument("--tenant-id", default="tenant-local")
-    jira_mcp.add_argument("--tenant-name", default="Fyralis test tenant")
-    jira_mcp.add_argument("--admin-name", default="Tenant administrator")
-    jira_mcp.add_argument(
-        "--vault-path",
-        default=str(Path.cwd() / ".fyralis-local" / "jira-mcp-credentials.gpg"),
-    )
-
     telegram = commands.add_parser("telegram-onboarding")
     telegram.add_argument("--host", default="127.0.0.1")
     telegram.add_argument("--port", type=int, default=8789)
@@ -83,43 +72,6 @@ def main(
         from fyralis import __version__
 
         print(__version__, file=output)
-        return 0
-    if args.command == "jira-mcp-onboarding":
-        from fyralis.app.jira_mcp_onboarding import (
-            JiraMcpOnboardingSettingsV1,
-            build_local_jira_mcp_onboarding_service,
-        )
-        from fyralis.app.jira_mcp_onboarding_http import (
-            JiraMcpOnboardingHttpApp,
-            build_jira_mcp_onboarding_server,
-        )
-        from fyralis.foundation import TenantId
-
-        if args.host != "127.0.0.1" or not 1 <= args.port <= 65535:
-            error_output.write("Jira MCP onboarding must use 127.0.0.1 and a valid port\n")
-            return 78
-        try:
-            settings = JiraMcpOnboardingSettingsV1(
-                tenant_id=TenantId(args.tenant_id),
-                tenant_display_name=args.tenant_name,
-                tenant_admin_display_name=args.admin_name,
-                public_base_url=f"http://{args.host}:{args.port}",
-                vault_path=Path(args.vault_path).resolve(),
-            )
-            service = build_local_jira_mcp_onboarding_service(settings)
-            server = build_jira_mcp_onboarding_server(
-                JiraMcpOnboardingHttpApp(service), host=args.host, port=args.port
-            )
-        except ValueError as exception:
-            error_output.write(f"{exception}\n")
-            return 78
-        print(f"Jira MCP onboarding: http://{args.host}:{args.port}", file=output)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        finally:
-            server.server_close()
         return 0
     if args.command == "telegram-onboarding":
         from fyralis.app.telegram_onboarding import write_telegram_installation_v1
