@@ -1,6 +1,6 @@
 # Implementation journey
 
-## Current source onboarding position — 2026-11-06 — Native four-source executable passes
+## Current source onboarding position — 2026-11-06 — Native executable plus Gmail DWD passes
 
 Fyralis now has one provider-neutral Sources catalog and an authenticated operator web boundary.
 The catalog covers all fifteen implemented source families and truthfully separates OAuth/app
@@ -61,14 +61,37 @@ boundary, reject broad or changed disabled contracts, use no custody/canonical w
 activation separately.
 
 The `fyralis source-onboarding` executable now composes any configured subset of Jira,
-Slack/Notion and Telegram through that same hub. It restores exact PostgreSQL lifecycle generations,
-rejects cross-source Secret/mount/installation collisions and closes Telegram's lazy native owner on
-shutdown. Slack/Notion client secrets resolve only from the supplied deployment environment; OAuth
+Slack/Notion, Telegram and the Gmail slice of Google Workspace DWD through that same hub. It
+restores exact PostgreSQL lifecycle generations, rejects cross-source Secret/mount/installation
+collisions and closes Telegram's lazy native owner on shutdown. Slack/Notion client secrets resolve
+only from the supplied deployment environment; OAuth
 tokens must be visible at their exact projected Secret file before discovery. Telegram's owner is
 now a packaged module rather than a repository-script dependency. PostgreSQL-backed provider-free
 tests prove all source-specific routes, restart recovery and combined runtime mounting. No enabled
 artifact is consumed by a worker in this web process, and no deployed or live-provider claim is
 made.
+
+Google Workspace now has the first complete enterprise-delegation route without pretending that
+one subject checkbox configures the whole suite. Deployment supplies one generation-fenced DWD
+authority, exact projected service-account key and explicit mailbox-to-principal mappings. The
+route verifies Directory through the approved administrator, narrows candidates to active users in
+both the authority allowlist and mapping, writes a disabled Gmail configuration, runs one bounded
+representative mailbox probe, requires review and writes a separate enabled artifact for the exact
+generation. Restart revalidates Directory, authority, mapping/filter template and disabled/enabled
+artifacts. Calendar and Drive remain unavailable in this route because their calendar/root access
+mappings and multi-service activation semantics are not yet defined. Provider-free PostgreSQL,
+strict token/Directory/Gmail, HTTP, lint, typing and package checks pass; no live Workspace or
+deployed-worker claim is made.
+
+## 2026-11-06 — Mount the first truthful Google Workspace DWD capability
+
+Keep DWD token authority separate from acquisition activation. Accept only a deployment-owned,
+enabled DWD authority and exact projected service-account key, but leave the Gmail installation
+disabled during Directory verification, explicit active-mailbox selection and a two-request
+representative probe. Bind the reviewed authority digest to both DWD metadata and the complete
+deployment Gmail template so changed owner mappings, filters or bounds cannot reinterpret a saved
+selection after restart. Label the route Gmail-only; preserve Calendar and Drive until their
+additional source-owned mappings and composite activation contract exist.
 
 ## 2026-11-06 — Compose the proved native onboarding routes in one executable
 

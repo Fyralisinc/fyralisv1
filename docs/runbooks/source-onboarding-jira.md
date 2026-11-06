@@ -1,15 +1,18 @@
 # Native Sources hub composition
 
 The `source-onboarding` command composes the authenticated Sources hub with any configured subset
-of Jira, Slack, Notion and Telegram. It uses the shared PostgreSQL lifecycle; Jira/Slack/Notion use
-exact Kubernetes Secret custody, and Telegram retains its official TDLib owner. Other sources remain
-visible with their prerequisites but unavailable. This command does not provision infrastructure,
-start acquisition workers, write canonical Evidence or run Think.
+of Jira, Slack, Notion, Telegram and the Gmail slice of Google Workspace DWD. It uses the shared
+PostgreSQL lifecycle; Jira/Slack/Notion use exact Kubernetes Secret custody, Google resolves one
+exact pre-provisioned service-account key mount, and Telegram retains its official TDLib owner.
+Other sources remain visible with their prerequisites but unavailable. This command does not
+provision infrastructure, start acquisition workers, write canonical Evidence or run Think.
 
 Prepare the existing database migrations using the normal release migration procedure. Adapt
 `docs/examples/source-onboarding-native.json` to one tenant and the exact source generations being
-connected. `docs/examples/source-onboarding-jira.json` remains the smallest Jira-only example. Configuration
-contains identities, paths and the exact Secret target; provider tokens do not belong in it.
+connected. `docs/examples/source-onboarding-jira.json` remains the smallest Jira-only example, and
+`docs/examples/source-onboarding-google-gmail.json` shows the enterprise-delegation slice.
+Configuration contains identities, paths and exact Secret targets; provider tokens and private
+keys do not belong in it.
 
 Supply `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN` through the deployment's
 secret delivery. The bootstrap token authenticates one operator session through a POST form and must
@@ -23,6 +26,15 @@ read or delete Secrets. Secret mount updates may lag a successful PATCH; preserv
 generation and retry only after the submitted credential is visible through its mount. A delayed
 Slack/Notion OAuth token projection requires starting a fresh OAuth attempt because authorization
 state and provider codes are one-use.
+
+Google Workspace Gmail uses a pre-created Secret containing the service-account JSON key and a
+read-only projected file. The service-account client ID, exact Directory and Gmail read-only
+scopes, subject allowlist and subject-to-Fyralis-principal mappings are non-secret deployment
+configuration. A Workspace super administrator must grant those exact scopes through domain-wide
+delegation before setup. The DWD authority is enabled only for subject-bound token minting; the
+Gmail acquisition configuration remains disabled through Directory verification, explicit active
+mailbox selection, bounded representative read and operator review. The browser never receives the
+key or access token.
 
 Slack and Notion client IDs are non-secret configuration. Resolve their client-secret references
 from `FYRALIS_SLACK_CLIENT_SECRET` and `FYRALIS_NOTION_CLIENT_SECRET` (or the exact variable names
@@ -54,13 +66,18 @@ The Jira route verifies provider account authority, discovers visible projects, 
 selected disabled configuration, runs a bounded canary, requires review and writes a separate
 enabled artifact. Slack/Notion perform the same lifecycle using verified OAuth workspaces and exact
 resource selection. Telegram verifies the current account, discovers dialogs, records the audience
-mapping and applies the same disabled-canary-review-activation sequence. Hand enabled artifacts to
+mapping and applies the same disabled-canary-review-activation sequence. Google verifies Directory
+through the approved administrator, offers only active allowlisted mailboxes with explicit owner
+mappings, and activates only Gmail after its representative first-mailbox canary. Calendar and
+Drive are not activated by this route; they require their own calendar/root access mappings and a
+defined multi-service activation contract. Hand enabled artifacts to
 the existing authorized acquisition composition separately;
 the web request does not start ingestion, write Evidence or enable Think. Missing migrations,
 inconsistent saved artifacts and provider recovery failures stop startup with a secret-safe error.
 
 Provider-free PostgreSQL tests cover the executable composition and exact restart recovery for all
-four mounted sources. Real Kubernetes Secret propagation/RBAC, proxy/TLS, persistent-volume
-replacement, live providers, installed-wheel TDLib execution and worker uptake require separate
-deployment qualification. The Helm chart and source-local onboarding pages are preserved until
-their existing deployment and route-equivalence gates pass.
+mounted routes, including Gmail DWD with a strict local token/Directory/Gmail provider. Real
+Kubernetes Secret propagation/RBAC, proxy/TLS, persistent-volume replacement, live providers,
+installed-wheel TDLib execution and worker uptake require separate deployment qualification. The
+Helm chart and source-local onboarding pages are preserved until their existing deployment and
+route-equivalence gates pass.

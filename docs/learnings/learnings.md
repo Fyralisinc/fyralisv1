@@ -14653,6 +14653,19 @@ projection is stale, the authorization state and provider code have already been
 lifecycle disabled and require a fresh OAuth attempt after propagation; never suggest replaying the
 callback or silently discovering authority with an unconfirmed token.
 
+## LRN-20261106-DWD-AUTHORITY — Delegation authority is not source activation
+
+A domain-wide-delegation grant must be usable before a disabled source can verify provider
+identity and run its onboarding probe. Treating that usable grant as an enabled Gmail, Calendar or
+Drive installation collapses two different controls and makes a canary indistinguishable from
+production acquisition.
+
+Keep the versioned DWD issuer authority separate from each source installation. Allow onboarding to
+mint only approved subject/scope tokens, while the source configuration stays disabled and uses a
+dedicated bounded probe with no custody, canonical writes or background work. Activate only a
+separate exact reviewed artifact. Directory identity can validate and narrow an explicit mapping;
+it cannot invent internal principals or source-specific calendar/root access policy.
+
 ## 2026-11-06 — Bind semantic replay context at composition, not in universal raw custody
 
 Different sources need checkpoint or read-plan context to interpret the same exact provider bytes.

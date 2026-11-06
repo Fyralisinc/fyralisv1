@@ -20708,3 +20708,21 @@ inventoried and migrated.
 This decision does not activate an acquisition worker or qualify live providers, installed-wheel
 TDLib, Kubernetes RBAC/projection, proxy/TLS, persistent volumes, multi-replica coordination or
 production operation. Existing source-local pages remain until those route-equivalence gates pass.
+
+## DEC-20261106-GOOGLE-DWD-GMAIL-ONBOARDING — Separate token authority from acquisition activation
+
+- Status: accepted; provider-free mounted Gmail route and restart proof pass
+
+Mount Google Workspace first as an explicitly Gmail-only DWD capability. Deployment owns one
+enabled, generation-fenced DWD authority, exact projected service-account key, subject allowlist
+and mailbox-to-Fyralis-principal mappings. Enabled here permits subject-bound token minting only;
+the Gmail acquisition configuration remains disabled through Directory verification, explicit
+active-mailbox selection, bounded representative probe and operator review. Activation writes a
+separate enabled Gmail artifact for the exact reviewed generation.
+
+Bind the reviewed authority reference to both the versioned DWD authority and the complete Gmail
+template, including owner mappings, query, labels and bounds. Directory may narrow candidates to
+active approved users but may not expand authority or manufacture Fyralis principals. Do not mount
+Calendar or Drive behind this route until their calendar/root/access mappings and one honest
+partial-or-atomic suite activation contract are defined. Preserve user OAuth test paths and the
+existing DWD/native clients; no worker, canonical writer or model path changes here.

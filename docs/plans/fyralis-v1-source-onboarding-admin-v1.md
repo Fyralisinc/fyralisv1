@@ -1,8 +1,9 @@
 # Fyralis V1 source onboarding admin
 
-- **Status:** control-plane core plus Telegram, Slack/Notion and Jira mounted routes, native
-  canaries, durable restart recovery and one selectable multi-source executable composition pass
-  provider-free; Helm/proxy/live deployment remains open
+- **Status:** control-plane core plus Telegram, Slack/Notion, Jira and Google Workspace Gmail DWD
+  mounted routes, native canaries, durable restart recovery and one selectable multi-source
+  executable composition pass provider-free; Calendar/Drive setup and Helm/proxy/live deployment
+  remain open
 - **Date:** 2026-11-06
 - **Base:** `origin/codex/native-ingestion-integration-v1` at `80943455`
 
@@ -155,6 +156,31 @@ prerequisites and distinguish connect, continue, view and review states. Unmount
 visible but explicitly unavailable and receive no setup link. This is server-rendered, responsive
 and keyboard-focusable; it adds no JavaScript, external assets or provider-side behavior.
 
+### Google Workspace Gmail DWD slice (2026-11-06, provider-free complete)
+
+The first enterprise-delegation proof is deliberately limited to Gmail. It adds a Google-owned
+mounted route, disabled Gmail configuration writer, bounded read-only probe, activation writer and
+restart validation. It modifies the executable's optional-source composition and credential
+collision checks. It supersedes only Google Workspace's previously unavailable hub action. It does
+not retire any connector, migration, OAuth test path or qualification
+receipt, and it does not change canonical writers, acquisition workers, retrieval, Think or model
+behavior.
+
+The DWD token authority and Gmail acquisition installation are separate controls. Deployment may
+supply an enabled, generation-fenced DWD authority so onboarding can mint a subject-bound token;
+the Gmail installation remains disabled through Directory verification, explicit mailbox
+selection and a source-owned bounded probe. Activation writes a distinct enabled Gmail artifact
+for exactly the reviewed generation. Directory discovery may narrow the deployment allowlist to
+active users but can never expand it. Owner-principal mappings are deployment input rather than
+being inferred from Google identity.
+
+Calendar and Drive are deliberately not hidden behind this first route. Calendar additionally
+requires explicit calendar selection, while Drive requires trusted roots, access ceilings,
+provider permission identity and an explicit impersonation subject. Their source-owned selection
+and atomic activation contract remains postponed until this Gmail core proves the enterprise
+delegation lifecycle; the hub must label the mounted capability as Gmail and must not claim that
+the whole Workspace suite is active.
+
 ## Security and truthfulness rules
 
 - The bootstrap operator token is accepted only in a POST body and is exchanged once for an
@@ -180,10 +206,12 @@ and keyboard-focusable; it adds no JavaScript, external assets or provider-side 
    scope, canary and activation result. The integration owner must then delete the superseded route
    and test in the same change rather than keep two operator experiences indefinitely.
 
-The executable composition is now complete provider-free for Jira, Slack, Notion and Telegram.
+The executable composition is now complete provider-free for Jira, Slack, Notion, Telegram and the
+Gmail slice of Google Workspace DWD.
 The next gate is deployed qualification of Kubernetes/proxy/persistent-volume dependencies and
-enabled-artifact worker uptake. Do not generalize the four source-specific configurations into a
-universal provider schema.
+enabled-artifact worker uptake. Calendar and Drive still require their explicit selection and
+activation contract. Do not generalize the source-specific configurations into a universal
+provider schema.
 
 The first bridge slice now reuses the existing Slack/Notion OAuth service through exact discovered
 workspace identity, reflects Telegram TDLib account and dialog evidence through exact generation,

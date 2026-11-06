@@ -32,6 +32,10 @@ from fyralis.app.source_onboarding_credential_custody import (
     MountedKubernetesSourceCredentialResolverV1,
     SourceOnboardingCredentialEntryV1,
 )
+from fyralis.app.source_onboarding_google_gmail_runtime import (
+    GoogleGmailSourceOnboardingRuntimeConfigV1,
+    compose_google_gmail_source_onboarding_runtime_v1,
+)
 from fyralis.app.source_onboarding_jira import JiraSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_jira_http import JiraSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_slack_notion_runtime import (
@@ -74,6 +78,7 @@ class SourceOnboardingRuntimeConfigV1(Contract):
     tenant_id: _Identifier
     origin: str
     jira: JiraSourceOnboardingRuntimeConfigV1 | None = None
+    google_workspace_gmail: GoogleGmailSourceOnboardingRuntimeConfigV1 | None = None
     slack_notion: SlackNotionSourceOnboardingRuntimeConfigV1 | None = None
     telegram: TelegramSourceOnboardingRuntimeConfigV1 | None = None
 
@@ -97,7 +102,12 @@ class SourceOnboardingRuntimeConfigV1(Contract):
 
     @model_validator(mode="after")
     def configured_sources_are_disjoint(self) -> Self:
-        if self.jira is None and self.slack_notion is None and self.telegram is None:
+        if (
+            self.jira is None
+            and self.google_workspace_gmail is None
+            and self.slack_notion is None
+            and self.telegram is None
+        ):
             raise ValueError("source onboarding requires at least one configured source")
         targets: list[tuple[str, str, str]] = []
         mounts: list[Path] = []
@@ -106,6 +116,16 @@ class SourceOnboardingRuntimeConfigV1(Contract):
                 (self.jira.secret_namespace, self.jira.secret_name, self.jira.secret_key)
             )
             mounts.append((self.jira.secret_mount_root / self.jira.secret_key).resolve())
+        if self.google_workspace_gmail is not None:
+            google_target = self.google_workspace_gmail.target()
+            targets.append(
+                (google_target.namespace, google_target.secret_name, google_target.secret_key)
+            )
+            mounts.append(
+                (
+                    self.google_workspace_gmail.secret_mount_root / google_target.secret_key
+                ).resolve()
+            )
         if self.slack_notion is not None:
             for token in (self.slack_notion.slack_token, self.slack_notion.notion_token):
                 target = token.target()
@@ -236,6 +256,14 @@ def compose_source_onboarding_runtime_v1(
         binding, mounted = _compose_jira(config, config.jira, store=store)
         bindings["jira"] = binding
         mounted_apps["jira"] = mounted
+    if config.google_workspace_gmail is not None:
+        google_runtime = compose_google_gmail_source_onboarding_runtime_v1(
+            config.google_workspace_gmail,
+            origin=config.origin,
+            store=store,
+        )
+        bindings["google_workspace"] = google_runtime.binding
+        mounted_apps["google_workspace"] = google_runtime.mounted_app
     if config.slack_notion is not None:
         oauth_runtime = SlackNotionSourceOnboardingRuntimeV1(
             config.slack_notion,

@@ -39,6 +39,63 @@ def _parse(values: dict[str, object]) -> runtime.SourceOnboardingRuntimeConfigV1
     )
 
 
+def _google_config(tmp_path: Path) -> dict[str, object]:
+    from fyralis.connectors.gmail.types import (
+        GMAIL_READONLY_SCOPE,
+        GmailAuthorizationModeV1,
+        GmailInstallationConfigV1,
+        GmailMailboxV1,
+    )
+    from fyralis.connectors.google_workspace.dwd import (
+        GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
+        GoogleWorkspaceDwdAuthorityV1,
+        GoogleWorkspaceDwdKeyReferenceV1,
+    )
+    from fyralis.connectors.http import EnvironmentSecretReferenceV1
+
+    target = "secret://kubernetes/fyralis/google-workspace/service-account.json"
+    authority = GoogleWorkspaceDwdAuthorityV1(
+        enabled=True,
+        tenant_id="tenant-acme",
+        authority_id="google-dwd-acme",
+        authority_generation=1,
+        workspace_domain="example.com",
+        service_account_email="fyralis-reader@synthetic-project.iam.gserviceaccount.com",
+        service_account_client_id="123456789012345678901",
+        key_reference=GoogleWorkspaceDwdKeyReferenceV1(secret_id=target),
+        allowed_subjects=("admin@example.com", "alice@example.com"),
+        granted_scopes=tuple(sorted((GOOGLE_DIRECTORY_USER_READONLY_SCOPE, GMAIL_READONLY_SCOPE))),
+    )
+    gmail = GmailInstallationConfigV1(
+        tenant_id="tenant-acme",
+        source_instance_id="gmail:acme",
+        connector_installation_id="gmail-acme",
+        installation_generation=4,
+        credential_reference=EnvironmentSecretReferenceV1(variable_name="GOOGLE_DWD_KEY"),
+        authorization_mode=GmailAuthorizationModeV1.DOMAIN_WIDE_DELEGATION,
+        granted_scopes=(GMAIL_READONLY_SCOPE,),
+        selected_mailboxes=(
+            GmailMailboxV1(
+                email_address="alice@example.com",
+                owner_principal_id="principal-alice",
+            ),
+        ),
+    )
+    return {
+        "authority": authority.model_dump(mode="json"),
+        "gmail": gmail.model_dump(mode="json"),
+        "directory_customer_id": "C-acme",
+        "administrator_subject": "alice@example.com",
+        "canary_item_limit": 3,
+        "secret_namespace": "fyralis",
+        "secret_name": "google-workspace",
+        "secret_key": "service-account.json",
+        "secret_mount_root": str(tmp_path / "google-secrets"),
+        "disabled_configuration_path": str(tmp_path / "google-disabled.json"),
+        "activation_directory": str(tmp_path / "google-active"),
+    }
+
+
 @pytest.mark.parametrize(
     "origin", ["http://localhost", "https://user:pass@example.com", "https://example.com/a"]
 )
@@ -82,6 +139,55 @@ def test_config_requires_a_source_and_rejects_cross_source_credential_collisions
     )
     with pytest.raises(ValueError, match="mount file"):
         _parse({**values, "jira": jira, "slack_notion": oauth})
+
+
+def test_google_runtime_config_is_exact_disabled_and_credential_bound(tmp_path: Path) -> None:
+    google = _google_config(tmp_path)
+    parsed = _parse(
+        {
+            "tenant_id": "tenant-acme",
+            "origin": "https://fyralis.example",
+            "google_workspace_gmail": google,
+        }
+    )
+    assert parsed.google_workspace_gmail is not None
+    assert parsed.google_workspace_gmail.gmail.enabled is False
+    changed = json.loads(json.dumps(google))
+    changed["authority"]["key_reference"]["secret_id"] = "vault://wrong/key"
+    with pytest.raises(ValueError, match="authority and Gmail"):
+        _parse(
+            {
+                "tenant_id": "tenant-acme",
+                "origin": "https://fyralis.example",
+                "google_workspace_gmail": changed,
+            }
+        )
+    enabled = json.loads(json.dumps(google))
+    enabled["gmail"]["enabled"] = True
+    with pytest.raises(ValueError, match="authority and Gmail"):
+        _parse(
+            {
+                "tenant_id": "tenant-acme",
+                "origin": "https://fyralis.example",
+                "google_workspace_gmail": enabled,
+            }
+        )
+
+
+def test_google_runtime_credential_target_participates_in_global_collision_checks(
+    tmp_path: Path,
+) -> None:
+    values = _config(tmp_path)
+    google = _google_config(tmp_path)
+    jira = dict(values["jira"])  # type: ignore[arg-type]
+    jira.update(
+        {
+            "secret_name": "google-workspace",
+            "secret_key": "service-account.json",
+        }
+    )
+    with pytest.raises(ValueError, match="Secret key"):
+        _parse({**values, "jira": jira, "google_workspace_gmail": google})
 
 
 def test_missing_credentials_and_non_loopback_cli_fail_without_database_work(
@@ -251,6 +357,7 @@ def test_runtime_merges_selected_source_compositions_and_closes_telegram(
         {
             "tenant_id": "tenant-acme",
             "origin": "https://fyralis.example",
+            "google_workspace_gmail": _google_config(tmp_path),
             "slack_notion": oauth,
             "telegram": telegram,
         }
@@ -295,11 +402,22 @@ def test_runtime_merges_selected_source_compositions_and_closes_telegram(
         def close(self) -> None:
             closed.append("telegram")
 
+    google_binding = binding("google")
+
+    class GoogleRuntime:
+        binding = google_binding
+        mounted_app = Mounted()
+
     monkeypatch.setattr(runtime, "SlackNotionSourceOnboardingRuntimeV1", OAuthRuntime)
     monkeypatch.setattr(
         runtime,
         "compose_telegram_source_onboarding_runtime_v1",
         lambda *args, **kwargs: TelegramRuntime(),
+    )
+    monkeypatch.setattr(
+        runtime,
+        "compose_google_gmail_source_onboarding_runtime_v1",
+        lambda *args, **kwargs: GoogleRuntime(),
     )
     executable = runtime.compose_source_onboarding_runtime_v1(
         config,
@@ -315,7 +433,7 @@ def test_runtime_merges_selected_source_compositions_and_closes_telegram(
         b"token=bootstrap-secret",
     )
     cookie = login.headers["Set-Cookie"].split(";", 1)[0]
-    for source in ("slack", "notion", "telegram"):
+    for source in ("slack", "notion", "telegram", "google_workspace"):
         response = executable.application.handle(
             "GET", f"/sources/{source}/setup", {"cookie": cookie}, b""
         )
@@ -360,3 +478,89 @@ def test_projection_pending_browser_guidance_is_fixed_and_secret_safe(
     assert response.status == 400
     assert b"submit the same credential again" in response.body
     assert b"sensitive" not in response.body
+
+
+def test_google_workspace_gmail_composition_is_disabled_until_reviewed_activation(
+    tmp_path: Path,
+    postgres_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from fyralis.connectors.google_workspace import dwd
+    from tests.app.test_source_onboarding_google_gmail import directory, profile, response
+    from tests.connectors.test_google_workspace_dwd import (
+        CapturingOpener,
+        private_key_pem,
+        service_account_json,
+    )
+    from tests.connectors.test_source_http import mock_source
+
+    rows = [directory(), directory(), directory(), profile(), response({
+        "resultSizeEstimate": 1,
+        "messages": [{"id": "message-1", "threadId": "thread-1"}],
+    }), directory(), directory()]
+    with mock_source(rows) as (base_url, requests):
+        google = _google_config(tmp_path)
+        google["directory_base_url"] = base_url
+        authority = dict(google["authority"])  # type: ignore[arg-type]
+        authority["token_url"] = f"{base_url}/token"
+        google["authority"] = authority
+        gmail = dict(google["gmail"])  # type: ignore[arg-type]
+        gmail["api_url"] = base_url
+        google["gmail"] = gmail
+        mount = tmp_path / "google-secrets"
+        mount.mkdir()
+        (mount / "service-account.json").write_text(
+            service_account_json(private_key_pem()).get_secret_value()
+        )
+        monkeypatch.setattr(
+            dwd,
+            "build_opener",
+            lambda *args: CapturingOpener([
+                b'{"access_token":"directory-token","expires_in":3600,"token_type":"Bearer"}',
+                b'{"access_token":"gmail-token","expires_in":3600,"token_type":"Bearer"}',
+            ]),
+        )
+        config = _parse({
+            "tenant_id": "tenant-acme",
+            "origin": "https://fyralis.example",
+            "google_workspace_gmail": google,
+        })
+        environment = {
+            "FYRALIS_DATABASE_URL": postgres_database_url,
+            "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN": "bootstrap-secret",
+        }
+        executable = runtime.compose_source_onboarding_runtime_v1(config, environment=environment)
+        app = executable.application
+        headers = {
+            "content-type": "application/x-www-form-urlencoded",
+            "origin": config.origin,
+        }
+        login = app.handle("POST", "/session", headers, b"token=bootstrap-secret")
+        cookie = login.headers["Set-Cookie"].split(";", 1)[0]
+        headers["cookie"] = cookie
+        csrf = app._sessions[cookie.split("=", 1)[1]]
+        for action, fields in (
+            ("connect", {}),
+            ("selection", {"mailbox": "alice@example.com"}),
+            ("canary", {}),
+            ("ready", {}),
+            ("activate", {}),
+        ):
+            result = app.handle(
+                "POST",
+                f"/sources/google_workspace/setup/{action}",
+                headers,
+                urlencode({"csrf_token": csrf, "generation": "4", **fields}).encode(),
+            )
+            assert result.status == 303, result.body
+        disabled = json.loads((tmp_path / "google-disabled.json").read_text())
+        enabled = json.loads((tmp_path / "google-active/gmail-installation.json").read_text())
+        assert disabled["enabled"] is False
+        assert enabled["enabled"] is True
+        assert [item["email_address"] for item in enabled["selected_mailboxes"]] == [
+            "alice@example.com"
+        ]
+        executable.close()
+        restarted = runtime.compose_source_onboarding_runtime_v1(config, environment=environment)
+        restarted.close()
+        assert len([path for path, _ in requests if "/admin/directory/v1/users" in path]) == 5

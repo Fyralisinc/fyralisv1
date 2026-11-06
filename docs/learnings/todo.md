@@ -3266,6 +3266,14 @@ Owner: source-onboarding integration. Inventory external references to
 wrapper only when installed-wheel and operator-runbook proof shows every active caller uses
 `python -m fyralis.connectors.telegram.tdlib_owner_cli`. Preserve the wrapper until that cleanup gate.
 
+Owner: Google Workspace onboarding. The first mounted enterprise-delegation slice is intentionally
+Gmail-only. Resume Calendar after defining explicit per-subject calendar and owner-principal
+selection. Resume Drive after defining trusted-root, access-ceiling, provider-permission and
+impersonation-subject selection. Before presenting Workspace as one connected suite, define and
+prove atomic activation or an honest partial-capability contract for all three source
+configurations. Do not infer these mappings from Directory discovery or silently activate a
+partially configured suite.
+
 ## 2026-10-22 — Explicit human deferral during active-system audit
 
 The human explicitly says to skip the remaining listed answer-accuracy issues and latency work.

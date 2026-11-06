@@ -83,7 +83,7 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
     ),
     SourceConnectionCatalogEntry(
         source_key="google_workspace",
-        display_name="Google Workspace",
+        display_name="Google Workspace (Gmail)",
         setup_mode=SourceSetupMode.ENTERPRISE_DELEGATION,
         operator_prerequisites=(
             "A Workspace super administrator who can grant domain-wide delegation.",
