@@ -411,8 +411,6 @@ def test_payload_digest_and_response_identity_fail_closed() -> None:
         client.fetch_history_page(-100103)
 
 
-def test_telegram_topic_catalog_activates_only_raw() -> None:
-    assert ingestion_topic_v1("raw", "telegram") == "fyralis.v1.raw.telegram"
-    for stage in ("normalized", "control", "dlq"):
-        with pytest.raises(ValueError, match="not active"):
-            ingestion_topic_v1(stage, "telegram")
+def test_telegram_topic_catalog_activates_full_native_pipeline() -> None:
+    for stage in ("raw", "normalized", "control", "dlq"):
+        assert ingestion_topic_v1(stage, "telegram") == f"fyralis.v1.{stage}.telegram"

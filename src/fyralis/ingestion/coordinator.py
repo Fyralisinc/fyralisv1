@@ -26,6 +26,7 @@ from fyralis.ingestion.commands import derive_evidence_append_command_v1
 from fyralis.ingestion.github import adapt_github_snapshot_v1
 from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
+from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
 from fyralis.ingestion.outcomes import (
     EvidenceStoredPendingGroundingV1,
     IngestionDeliveryOutcomeV1,
@@ -40,6 +41,7 @@ from fyralis.ingestion.types import (
     TrustedGitHubAuthorityV1,
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
+    TrustedNativeChatAuthorityV1,
     TrustedSlackAuthorityV1,
 )
 from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_wire_digest
@@ -51,6 +53,7 @@ type TrustedCoordinatorAuthorityV1 = (
     | TrustedSlackAuthorityV1
     | TrustedGrafanaAuthorityV1
     | TrustedBoundedSourceAuthorityV1
+    | TrustedNativeChatAuthorityV1
 )
 
 
@@ -163,6 +166,23 @@ class IngestionCoordinator:
             source_type=cast(Any, source_type),
         )
 
+    def coordinate_native_chat_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedNativeChatAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        source_type = authority.installation.source_type
+        if source_type not in {"telegram", "discord", "signal"}:
+            raise ValueError("unsupported native chat coordinator authority")
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type=cast(Any, source_type),
+        )
+
     def _coordinate_v1(
         self,
         delivery: NormalizedDeliveryV1,
@@ -170,7 +190,8 @@ class IngestionCoordinator:
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
         source_type: Literal[
-            "jira", "github", "slack", "grafana", "ashby", "aws", "figma", "hibob", "miro"
+            "jira", "github", "slack", "grafana", "ashby", "aws", "figma", "hibob", "miro",
+            "telegram", "discord", "signal"
         ],
     ) -> IngestionDeliveryOutcomeV1:
         try:
@@ -212,6 +233,12 @@ class IngestionCoordinator:
             adapted = adapt_grafana_snapshot_v1(
                 envelope,
                 authority=cast(TrustedGrafanaAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type in {"telegram", "discord", "signal"}:
+            adapted = adapt_native_chat_snapshot_v1(
+                envelope,
+                authority=cast(TrustedNativeChatAuthorityV1, authority),
                 active_descriptor=active_descriptor,
             )
         else:

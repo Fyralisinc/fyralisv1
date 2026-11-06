@@ -1,5 +1,32 @@
 # Explicitly deferred work
 
+## 2026-11-06 — Load qualification follow-ups remain explicit
+
+The provider-free load gates are complete for the bounded scope recorded in
+`docs/reports/ingestion-backbone-load-20261106.md` and
+`docs/reports/native-bounded-spammer-load-20261106.md`. The following work remains open and is not
+implied by those passes:
+
+- completed: replace the unpullable digest-pinned local MinIO dependency with official
+  digest-pinned RustFS 1.0.4 and rerun fresh-pull, versioning, container replacement and SIGKILL/
+  restart custody proof through the unchanged production S3 adapter;
+- completed: add normalized/control/DLQ shared-topic composition and sole-canonical routing for
+  Fireflies, Gmail, Google Calendar, Telegram, Discord and Signal, including selected-conversation
+  reauthorization and exact Telegram/Discord/Signal lifecycle application;
+- complete the mock/provider wire surfaces needed for bounded AWS, Figma and Miro acquisition
+  load—AWS resource inventory, Figma full-file document retrieval and Miro selected-board/item
+  coverage—without weakening their native clients;
+- completed: run concurrent all-source traffic through Kafka, object storage and PostgreSQL with
+  exact per-source receipts, bounded telemetry and injected raw/canonical commit-boundary recovery;
+- run operating-system/container termination for Kafka and PostgreSQL, then measure sustained
+  throughput/backpressure separately from the completed correctness gate;
+- retain the external live gates: administrator-controlled Google DWD, real HiBob/Ashby tenants,
+  and authorized AWS/Figma/Miro tenants.
+
+Owner: ingestion integration. Cleanup gate: each item closes only with a versioned receipt naming
+the exact runtime, source scope and failure/recovery boundary. None authorizes reintroducing source
+MCP or an alternate canonical writer.
+
 ## 2026-11-06 — Native source restoration replaces MCP acquisition cutover work
 
 The project/change owner selected native provider acquisition for every source and retired the

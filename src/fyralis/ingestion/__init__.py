@@ -35,6 +35,7 @@ from fyralis.ingestion.jira import (
     SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1,
     adapt_jira_snapshot_v1,
 )
+from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
 from fyralis.ingestion.notion import adapt_notion_document_section_v1
 from fyralis.ingestion.observation import (
     FirefliesTranscriptObservationPayloadV1,
@@ -85,6 +86,7 @@ from fyralis.ingestion.trial_adapter import (
 )
 from fyralis.ingestion.types import (
     DOCUMENT_EVIDENCE_KIND_V1,
+    DOCUMENT_PROJECTION_COMMAND_DOMAIN_V1,
     EVENT_EVIDENCE_KIND_V1,
     FULL_SNAPSHOT_TOTAL_ORDER_V1,
     MESSAGE_EVIDENCE_KIND_V1,
@@ -96,6 +98,9 @@ from fyralis.ingestion.types import (
     AccessTransitionPayloadV1,
     AdaptedEvidenceCommandV1,
     AuthorityAssertionV1,
+    DocumentProjectionContractV1,
+    DocumentProjectionEnvelopeV1,
+    DocumentProjectionPayloadV1,
     EvidenceKindV1,
     EvidenceSnapshotEnvelopeV1,
     EvidenceSnapshotPayloadV1,
@@ -116,6 +121,8 @@ from fyralis.ingestion.types import (
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
     TrustedJiraProjectAccessV1,
+    TrustedNativeChatAuthorityV1,
+    TrustedNativeChatReferenceV1,
     TrustedNotionAuthorityV1,
     TrustedNotionResourceAccessV1,
     TrustedSlackAuthorityV1,
@@ -131,6 +138,7 @@ from fyralis.ingestion.wire import (
 __all__ = [
     "APPEND_COMMAND_DOMAIN_V1",
     "DOCUMENT_EVIDENCE_KIND_V1",
+    "DOCUMENT_PROJECTION_COMMAND_DOMAIN_V1",
     "EVENT_EVIDENCE_KIND_V1",
     "FULL_SNAPSHOT_TOTAL_ORDER_V1",
     "JIRA_DESCRIPTION_NATIVE_SIGNAL_TYPE_V1",
@@ -150,6 +158,9 @@ __all__ = [
     "ControlCompleteV1",
     "CoordinatorFaultInjector",
     "DerivedEvidenceAppendCommandV1",
+    "DocumentProjectionContractV1",
+    "DocumentProjectionEnvelopeV1",
+    "DocumentProjectionPayloadV1",
     "EvidenceAppendCommandBasisV1",
     "EvidenceCommandFingerprintV1",
     "EvidenceCommandReplayClassificationV1",
@@ -202,6 +213,8 @@ __all__ = [
     "TrustedGrafanaAuthorityV1",
     "TrustedJiraAuthorityV1",
     "TrustedJiraProjectAccessV1",
+    "TrustedNativeChatAuthorityV1",
+    "TrustedNativeChatReferenceV1",
     "TrustedNotionAuthorityV1",
     "TrustedNotionResourceAccessV1",
     "TrustedSlackAuthorityV1",
@@ -213,6 +226,7 @@ __all__ = [
     "adapt_github_snapshot_v1",
     "adapt_grafana_snapshot_v1",
     "adapt_jira_snapshot_v1",
+    "adapt_native_chat_snapshot_v1",
     "adapt_notion_document_section_v1",
     "adapt_slack_snapshot_v1",
     "adapt_trial_fireflies_transcript_v1",

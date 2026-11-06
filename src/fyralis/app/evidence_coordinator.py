@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Protocol, cast
 
@@ -33,6 +33,7 @@ from fyralis.ingestion import (
     TrustedGitHubAuthorityV1,
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
+    TrustedNativeChatAuthorityV1,
     TrustedSlackAuthorityV1,
     UnboundQuarantinedDeliveryV1,
     deserialize_normalized_envelope,
@@ -46,6 +47,7 @@ type TrustedAuthorityV1 = (
     | TrustedGrafanaAuthorityV1
     | TrustedSlackAuthorityV1
     | TrustedBoundedSourceAuthorityV1
+    | TrustedNativeChatAuthorityV1
 )
 
 
@@ -62,6 +64,7 @@ EvidenceCoordinatorCall = Callable[
     IngestionDeliveryOutcomeV1,
 ]
 AuthorityObserver = Callable[[NormalizedEnvelopeV1, TrustedAuthorityV1], None]
+ControlHandler = Callable[[bytes], None]
 
 
 @dataclass(frozen=True)
@@ -251,6 +254,7 @@ class EvidenceCoordinatorWorker:
     registry: StaticEvidenceCapabilityRegistry
     non_evidence_store: PostgresPipelineDeliveryStore
     cluster_id: str
+    control_handlers: Mapping[str, ControlHandler] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.cluster_id.strip():
@@ -273,6 +277,9 @@ class EvidenceCoordinatorWorker:
                     )
                 )
             else:
+                handler = self.control_handlers.get(source)
+                if handler is not None:
+                    handler(delivery.message)
                 outcome = self.non_evidence_store.complete_control(
                     delivery,
                     cluster_id=self.cluster_id,
@@ -400,9 +407,10 @@ def _validate_control(payload: bytes, *, source: str) -> str:
     if not isinstance(value, dict) or type(value.get("schema_version")) is not str:
         raise ValueError("invalid control record")
     schema = str(value["schema_version"])
-    if source in {"ashby", "aws", "figma", "hibob", "miro"}:
-        validate_bounded_native_control_v1(source, schema, payload)
-        return schema
+    # Redrive is a shared transport concern, so its audit contract is valid on
+    # every source control topic. Validate it before source-local controls;
+    # otherwise sources with strict local schemas cannot durably record a
+    # shared redrive attempt.
     if schema == "normalization-redrive-audit-v1":
         try:
             audit = NormalizationRedriveAuditV1.model_validate(value, strict=True)
@@ -410,6 +418,43 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid redrive control") from error
         if audit.raw_stream_name != ingestion_topic_v1("raw", source):
             raise ValueError("redrive control source does not match its topic")
+        return schema
+    if source in {"fireflies", "gmail", "google_calendar"}:
+        from fyralis.connectors.document_projection import DocumentNormalizationControlV1
+
+        try:
+            control = DocumentNormalizationControlV1.model_validate(value, strict=True)
+        except ValidationError as error:
+            raise ValueError("invalid document normalization control") from error
+        if control.source != source:
+            raise ValueError("document normalization control source mismatch")
+        return schema
+    if source == "discord":
+        from fyralis.connectors.discord.normalization import DiscordNativeControlV1
+
+        try:
+            DiscordNativeControlV1.model_validate(value, strict=True)
+        except ValidationError as error:
+            raise ValueError("invalid Discord native control") from error
+        return schema
+    if source == "signal":
+        from fyralis.connectors.signal.normalization import SignalNativeControlV1
+
+        try:
+            SignalNativeControlV1.model_validate(value, strict=True)
+        except ValidationError as error:
+            raise ValueError("invalid Signal native control") from error
+        return schema
+    if source == "telegram":
+        from fyralis.connectors.telegram.transport import TelegramNativeControlV1
+
+        try:
+            TelegramNativeControlV1.model_validate(value, strict=True)
+        except ValidationError as error:
+            raise ValueError("invalid Telegram native control") from error
+        return schema
+    if source in {"ashby", "aws", "figma", "hibob", "miro"}:
+        validate_bounded_native_control_v1(source, schema, payload)
         return schema
     expected = {
         "capture_id",

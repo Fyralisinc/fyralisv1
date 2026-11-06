@@ -275,6 +275,7 @@ class DurableDeliveryReceiptV1(Contract):
         "NO_ROUTE_COMPLETE",
         "CONTROL_COMPLETE",
         "AUTHORITY_TRANSITION_COMPLETE",
+        "DOCUMENT_PROJECTED",
         "QUARANTINED",
     ]
 

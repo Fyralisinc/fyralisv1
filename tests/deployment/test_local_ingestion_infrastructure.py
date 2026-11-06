@@ -10,19 +10,28 @@ ROOT = Path(__file__).resolve().parents[2]
 STACK = ROOT / "deploy" / "local" / "ingestion"
 
 KAFKA_IMAGE = "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f"
-MINIO_IMAGE = "minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
+S3_IMAGE = "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2"
+S3_INIT_IMAGE = (
+    "amazon/aws-cli@sha256:1a491b258590cc66866cd550f592edff80082f44daf1d903820daeca2f4954de"
+)
 SOURCES = (
     "ashby",
     "aws",
+    "discord",
     "figma",
+    "fireflies",
     "github",
+    "gmail",
+    "google_calendar",
     "google_drive",
     "grafana",
     "hibob",
     "jira",
     "miro",
     "notion",
+    "signal",
     "slack",
+    "telegram",
 )
 STAGES = ("raw", "normalized", "control", "dlq")
 
@@ -59,25 +68,25 @@ def test_local_stack_uses_immutable_images_explicit_storage_and_loopback_ports()
     compose = _compose()
     services = compose["services"]
     assert isinstance(services, dict)
-    assert set(services) == {"kafka", "kafka-init", "minio", "minio-init"}
+    assert set(services) == {"kafka", "kafka-init", "s3", "s3-init"}
 
     assert services["kafka"]["image"] == KAFKA_IMAGE
     assert services["kafka-init"]["image"] == KAFKA_IMAGE
-    assert services["minio"]["image"] == MINIO_IMAGE
-    assert services["minio-init"]["image"] == MINIO_IMAGE
+    assert services["s3"]["image"] == S3_IMAGE
+    assert services["s3-init"]["image"] == S3_INIT_IMAGE
     for service in services.values():
         assert re.fullmatch(r"[^:]+/[^@]+@sha256:[a-f0-9]{64}", service["image"])
 
     assert services["kafka"]["ports"] == ["127.0.0.1:9092:9092"]
-    assert services["minio"]["ports"] == [
+    assert services["s3"]["ports"] == [
         "127.0.0.1:9000:9000",
         "127.0.0.1:9001:9001",
     ]
     assert services["kafka"]["volumes"] == ["kafka-data:/var/lib/kafka/data"]
-    assert services["minio"]["volumes"] == ["minio-data:/data"]
-    assert set(compose["volumes"]) == {"kafka-data", "minio-data"}
+    assert services["s3"]["volumes"] == ["s3-data:/data"]
+    assert set(compose["volumes"]) == {"kafka-data", "s3-data"}
     assert "healthcheck" in services["kafka"]
-    assert "healthcheck" in services["minio"]
+    assert services["s3"]["healthcheck"]["test"][-1] == "http://localhost:9000/health"
 
 
 def test_local_kafka_is_single_node_kraft_and_never_auto_creates_topics() -> None:
@@ -106,38 +115,39 @@ def test_local_topic_manifest_is_complete_unique_and_source_isolated() -> None:
     )
 
     expected = {f"fyralis.v1.{stage}.{source}" for source in SOURCES for stage in STAGES}
-    expected.add("fyralis.v1.raw.discord")
-    expected.add("fyralis.v1.raw.fireflies")
-    expected.add("fyralis.v1.raw.gmail")
-    expected.add("fyralis.v1.raw.google_calendar")
-    expected.add("fyralis.v1.raw.signal")
-    expected.add("fyralis.v1.raw.telegram")
     assert len(topics) == len(set(topics)) == len(expected)
     assert set(topics) == expected
 
 
-def test_minio_requires_external_synthetic_credentials_and_initializes_versioned_bucket() -> None:
+def test_s3_requires_external_synthetic_credentials_and_initializes_versioned_bucket() -> None:
     services = _compose()["services"]
-    minio_environment = services["minio"]["environment"]
-    init_environment = services["minio-init"]["environment"]
+    s3_environment = services["s3"]["environment"]
+    init_environment = services["s3-init"]["environment"]
 
-    required_user = "${FYRALIS_LOCAL_MINIO_ROOT_USER:?set a synthetic local MinIO user}"
-    required_password = "${FYRALIS_LOCAL_MINIO_ROOT_PASSWORD:?set a synthetic local MinIO password}"
-    assert minio_environment == {
-        "MINIO_ROOT_USER": required_user,
-        "MINIO_ROOT_PASSWORD": required_password,
+    required_user = "${FYRALIS_LOCAL_S3_ACCESS_KEY:?set a synthetic local S3 access key}"
+    required_password = "${FYRALIS_LOCAL_S3_SECRET_KEY:?set a synthetic local S3 secret key}"
+    assert s3_environment == {
+        "RUSTFS_ACCESS_KEY": required_user,
+        "RUSTFS_SECRET_KEY": required_password,
+        "RUSTFS_CONSOLE_ENABLE": "true",
     }
     assert init_environment == {
-        "FYRALIS_LOCAL_MINIO_ROOT_USER": required_user,
-        "FYRALIS_LOCAL_MINIO_ROOT_PASSWORD": required_password,
+        "AWS_ACCESS_KEY_ID": required_user,
+        "AWS_SECRET_ACCESS_KEY": required_password,
+        "AWS_DEFAULT_REGION": "us-east-1",
+        "AWS_EC2_METADATA_DISABLED": "true",
         "FYRALIS_LOCAL_RAW_BUCKET": "${FYRALIS_LOCAL_RAW_BUCKET:-fyralis-v1-raw}",
     }
-    init_command = " ".join(services["minio-init"]["entrypoint"])
-    assert "mb --ignore-existing" in init_command
-    assert "version enable" in init_command
+    assert services["s3-init"]["depends_on"] == {"s3": {"condition": "service_healthy"}}
+    init_command = " ".join(services["s3-init"]["entrypoint"])
+    assert "list-buckets" in init_command
+    assert "create-bucket" in init_command
+    assert "put-bucket-versioning" in init_command
+    assert "get-bucket-versioning" in init_command
+    assert "Status=Enabled" in init_command
 
     source = (STACK / "compose.yaml").read_text(encoding="utf-8").casefold()
-    for forbidden in ("minioadmin", "password123", "secret_access_key"):
+    for forbidden in ("minioadmin", "rustfsadmin", "password123"):
         assert forbidden not in source
 
 

@@ -41,21 +41,21 @@ _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
     "ashby": frozenset(_STAGES),
     "aws": frozenset(_STAGES),
-    "discord": frozenset({"raw"}),
+    "discord": frozenset(_STAGES),
     "figma": frozenset(_STAGES),
-    "fireflies": frozenset({"raw"}),
+    "fireflies": frozenset(_STAGES),
     "grafana": frozenset(_STAGES),
-    "gmail": frozenset({"raw"}),
+    "gmail": frozenset(_STAGES),
     "hibob": frozenset(_STAGES),
     "github": frozenset(_STAGES),
-    "google_calendar": frozenset({"raw"}),
+    "google_calendar": frozenset(_STAGES),
     "google_drive": frozenset(_STAGES),
     "jira": frozenset(_STAGES),
     "miro": frozenset(_STAGES),
     "notion": frozenset(_STAGES),
-    "signal": frozenset({"raw"}),
+    "signal": frozenset(_STAGES),
     "slack": frozenset(_STAGES),
-    "telegram": frozenset({"raw"}),
+    "telegram": frozenset(_STAGES),
 }
 _TOPIC_PREFIX = "fyralis.v1."
 

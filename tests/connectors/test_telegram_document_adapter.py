@@ -49,6 +49,26 @@ def test_message_becomes_internal_only_document_grounded_to_exact_dialog() -> No
     )
 
 
+def test_message_id_shared_between_dialogs_requires_exact_chat_selection() -> None:
+    configuration = _configuration()
+    dossier = normalize_telegram_raw_page_v1(_bundle(), configuration)
+    original = next(item for item in dossier.messages if item.message_id == 7002)
+    other = original.model_copy(update={"chat_id": -100104})
+    dossier = dossier.model_copy(
+        update={
+            "messages": tuple(
+                sorted((*dossier.messages, other), key=lambda item: (item.chat_id, item.message_id))
+            )
+        }
+    )
+    with pytest.raises(ValueError):
+        adapt_telegram_message_v1(dossier, 7002, configuration, revision_order=1)
+    adapted = adapt_telegram_message_v1(
+        dossier, 7002, configuration, revision_order=1, chat_id=original.chat_id
+    )
+    assert adapted.primary_object_claim.reference_value == "[7,900000001,-100103]"
+
+
 def test_actor_assertions_are_typed_guarded_references_not_people() -> None:
     adapted = _adapted()
 

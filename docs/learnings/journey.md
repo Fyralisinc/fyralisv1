@@ -1,5 +1,83 @@
 # Implementation journey
 
+## Current ingestion load position — 2026-11-06 — Provider-free all-source composition passes
+
+The native ingestion work now has complementary provider-free source and backbone proofs. A
+1,000-record Jira
+fixture crossed the production-facing S3 adapter, confirmed raw Kafka publication, native
+normalization, confirmed normalized Kafka publication and the PostgreSQL canonical coordinator. It
+produced exactly 1,000 Evidence items and passed injected raw and canonical commit-boundary restart,
+credential-free replay, duplicate handling, native control completion and malformed-input DLQ. A
+separate 100-record run passed the same assertions. The local production-facing S3 adapter now runs
+against official RustFS 1.0.4; fresh pull, versioned bucket initialization, conditional custody,
+container replacement and SIGKILL/restart preservation pass 15 adapter/deployment tests.
+
+The disposable spammer now supplies an idempotent multi-source corpus: 10,000 Slack messages,
+18,000 Notion records, 2,000 each for Gmail, Calendar and Drive, 268 Fireflies transcripts, 741
+Grafana annotations, 131 HiBob employees and 132 Ashby jobs, with the existing HR/recruiting
+supporting fixtures preserved. Unchanged Fyralis native clients crossed real pagination and strict
+normalization/replay against the DB-backed mocks. Gmail and Calendar each processed all 2,000
+records; Fireflies processed 268; Grafana processed 741 unique annotations; Drive inventoried 2,000
+files and deliberately hydrated 25; HiBob normalized 131 selected employee profiles; Ashby
+normalized 132 jobs. The complete spammer regression suite passes with 687 tests.
+
+Fireflies, Gmail and Calendar now replay exact raw custody into typed document-projection envelopes
+and retain their existing source-specific document/access writers as the sole canonical owners.
+Telegram, Discord and Signal now replay semantic messages into the shared Evidence coordinator
+against reloaded selected-conversation authority. Telegram lifecycle controls reach its existing
+state owner; Discord and Signal edit/delete semantics now update exact item lifecycle heads before
+their control offsets commit. All six sources have active normalized/control/DLQ topics. Focused
+document-source proof passes 390 tests, including representative loads and Fireflies custody through
+the disposable RustFS/Kafka services. The representative chat gate and new PostgreSQL canonical/
+lifecycle cases pass.
+
+These remain correctness and bounded-load gates, not a production throughput result. The mixed
+shared-backbone gate now also passes with 340 records across all 17 sources, eight concurrent raw
+custody publishers, 1,021 confirmed normalization publications and exactly 20 durable PostgreSQL
+control receipts per source. It proves raw-object custody, raw Kafka isolation, parked DLQ/redrive,
+shared control routing, exact counts and both injected raw-offset and PostgreSQL/control-offset
+restart boundaries. Source semantics remain proved by the individual canonical gates rather than a
+test-only universal writer. Operating-system/container termination for Kafka/PostgreSQL remains
+open, as do cloud backup/restore, real Google DWD and unavailable real provider tenants. See the
+[backbone report](../reports/ingestion-backbone-load-20261106.md), the
+[HiBob/Ashby report](../reports/native-bounded-spammer-load-20261106.md), the
+[all-source qualification report](../reports/provider-free-all-source-e2e-qualification-20261106.md)
+and their versioned receipts.
+
+## 2026-11-06 — Complete concurrent provider-free all-source backbone composition
+
+Run every active source concurrently through the same disposable RustFS, Kafka and PostgreSQL
+runtime after its individual semantic/canonical gate has passed. Use real shared parked-redrive
+audits rather than inventing a universal source record: all 17 sources capture distinct raw objects,
+publish raw records, take the strict DLQ path, publish generation-fenced redrive audits and commit
+exact durable control receipts. The 340-record run has no lost, duplicated or cross-routed durable
+receipt and drains every consumer pending queue to zero after injected raw and canonical commit
+failures.
+
+The run exposed one shared-contract ordering defect. Redrive audit is a transport-wide control, but
+strict document/chat/bounded-source validators intercepted it as a source-local record. Validate the
+shared audit first, then the source-local schema; regression coverage proves Ashby, Fireflies and
+Telegram representatives. This modifies no source semantics, schema, migration, writer or runtime
+ownership. Preserve all individual source receipts and the Jira 1,000-record semantic backbone
+proof. Production throughput, Kafka/PostgreSQL process-kill recovery and cloud restore remain
+separate gates.
+
+## 2026-11-06 — Complete individual provider-free native source canonical gates
+
+Activate the missing shared stages for Fireflies, Gmail, Calendar, Telegram, Discord and Signal.
+Preserve document sources as exact typed projection commands so their existing document and access
+services remain canonical; do not flatten them into generic Evidence. Re-authorize chat snapshots
+against reloaded selected-conversation scope before the existing Evidence coordinator accepts them,
+then project active/deleted item lifecycle state for governed retrieval. The work found and fixed a
+real Discord delete classification defect: `MESSAGE_DELETE` uses provider field `id` and must map
+to a message rather than a generic resource.
+
+Replace the unavailable local MinIO image with official digest-pinned RustFS without changing the
+production S3 adapter. Preserve all historical receipts; add a newer qualification receipt instead
+of rewriting old Moto/MinIO evidence. Individual source and local infrastructure gates now pass.
+The intentionally separate concurrent all-source Kafka/object-store/PostgreSQL run and external
+provider/deployed-cloud gates remain explicit rather than inferred.
+
 ## Current native source restoration position — 2026-11-06 — Provider-free canonical seam complete
 
 Both native source lanes are merged. PR #15 supplied Slack, Notion, Jira, GitHub, Discord, Signal,

@@ -7,6 +7,7 @@ from datetime import datetime
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.evidence_coordinator import (
     ConnectionFactory,
+    ControlHandler,
     DurableDeliveryConsumer,
     EvidenceCapabilityRegistrationV1,
     EvidenceCoordinatorWorker,
@@ -111,12 +112,14 @@ def compose_evidence_coordinator_role_process(
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
     close: Callable[[], None] = _no_cleanup,
+    control_handlers: Mapping[str, ControlHandler] | None = None,
 ) -> RoleProcess:
     worker = EvidenceCoordinatorWorker(
         consumer=consumer,
         registry=capabilities.evidence_capabilities(),
         non_evidence_store=PostgresPipelineDeliveryStore(connect, clock=clock),
         cluster_id=cluster_id,
+        control_handlers={} if control_handlers is None else control_handlers,
     )
     return compose_ingestion_role_process(
         RuntimeRole.EVIDENCE_COORDINATOR,

@@ -150,6 +150,7 @@ def adapt_telegram_message_v1(
     *,
     revision_order: int,
     predecessor_revision_key: str | None = None,
+    chat_id: int | None = None,
 ) -> TelegramMessageDocumentV1:
     trusted = TelegramMessagePageDossierV1.model_validate(
         dossier.model_dump(mode="python"), strict=True
@@ -167,9 +168,14 @@ def adapt_telegram_message_v1(
         raise ValueError("Telegram dossier differs from current authority")
     if type(revision_order) is not int or revision_order < 0:
         raise ValueError("Telegram revision order must be nonnegative")
-    message = next((item for item in trusted.messages if item.message_id == message_id), None)
-    if message is None:
+    matches = tuple(
+        item
+        for item in trusted.messages
+        if item.message_id == message_id and (chat_id is None or item.chat_id == chat_id)
+    )
+    if len(matches) != 1:
         raise ValueError("Telegram message is absent from normalized dossier")
+    message = matches[0]
     if message.chat_id not in {item.chat_id for item in authority.selected_dialogs}:
         raise ValueError("Telegram message dialog differs from current authority")
 

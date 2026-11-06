@@ -216,7 +216,7 @@ def test_representative_fireflies_load_stays_within_local_resource_ceiling() -> 
     observed = _exercise(meetings=2_000, sentences_per_meeting=40)
 
     assert observed["aggregate_digest"] == (
-        "788a323d1c3254ac62f4c52c757377f97445975f3f4e6f0f44eeec7b522f25fc"
+        "6cc8067041e05925e4ff57bc5f4452faac4b64b844faa22784a486d888dd0a6d"
     )
     assert observed["meetings"] == 2_000
     assert observed["summary_later_updates"] == 200

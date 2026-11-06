@@ -1,5 +1,34 @@
 # Engineering learnings
 
+## LRN-20261106-TRANSPORT-MUST-PRESERVE-CANONICAL-SHAPE — Shared transport is not one data model
+
+The missing shared stages tempted every source into one generic Evidence envelope. That is correct
+for chat messages but would discard Fireflies meeting analysis, Gmail attachments/access and
+Calendar event-copy semantics already owned by source-specific document projections. A shared
+Kafka/object-store backbone should standardize custody, lineage, delivery and failure behavior while
+preserving the canonical contract that retrieval actually needs. Re-authorize generic snapshots at
+the canonical boundary; seal richer source contracts as typed projection commands to their one
+existing writer. Do not create a second representation merely to make transport look uniform.
+
+## LRN-20261106-LOAD-PROOFS-NEED-SEPARATE-BOUNDARIES — Source scale is not backbone scale
+
+A large provider-shaped corpus and a durable transport/canonical load answer different questions.
+Running the unchanged native clients against DB-backed mocks exposed real contract defects in
+Calendar projection, Drive lineage, Fireflies field shapes, Grafana identity, HiBob field selection
+and Ashby UUID/version fields. It did not prove Kafka offsets, object-store custody or canonical
+persistence. Conversely, the 1,000-record Kafka/S3/PostgreSQL gate proved restart boundaries and
+exact canonical counts for one source shape, not every source's pagination or provider contract.
+Keep these gates separate, preserve receipts for both and make a combined production claim only
+after concurrent source traffic crosses the deployed backbone.
+
+## LRN-20261106-LOCAL-IMAGE-CACHE-IS-NOT-REPRODUCIBILITY — Re-pull infrastructure before claiming it
+
+The local ingestion stack appeared available while an old MinIO image remained cached. After
+authorized cache cleanup, the digest-pinned image could not be pulled, so the test used a clearly
+labelled Moto S3 substitute. A local stack is reproducible only when every pinned dependency can be
+resolved on a clean host. Qualification reports must name the actual service used and must not turn
+S3 API compatibility into a MinIO durability or recovery claim.
+
 ## LRN-20261106-SEPARATE-MCP-BY-PRODUCT-ROLE — Retire a transport by consumer, not by name
 
 “MCP” covered two unrelated architectures in this repository: provider acquisition and model/tool
@@ -14558,3 +14587,11 @@ One source can truthfully produce both Evidence snapshots and controls. The Evid
 must durably finish a typed control before requiring a canonical source registration, while every
 snapshot must still pass the current authority/access adapter and sole writer. This keeps honest
 non-Evidence outcomes from forcing either a fake candidate or a second ingestion architecture.
+
+## 2026-11-06 — Validate shared transport controls before source-local control schemas
+
+A control topic can carry both source-owned lifecycle/completion records and transport-owned audit
+records. Dispatch by the exact shared schema first, verify that its embedded raw stream belongs to
+the same source topic, and only then apply source-local schemas. Reversing that order makes strict
+sources unable to record a generic redrive even though the redrive machinery is shared. Keep the
+exception narrow: this does not permit an arbitrary control schema or bypass source matching.

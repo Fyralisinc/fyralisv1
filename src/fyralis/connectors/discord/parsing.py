@@ -309,6 +309,8 @@ def parse_gateway_dispatch_v1(
 
 
 def _gateway_identity(event_type: str, data: dict[str, object]) -> tuple[str, str]:
+    if event_type in {"MESSAGE_UPDATE", "MESSAGE_DELETE"}:
+        return "message", _snowflake(data.get("id"), "changed message")
     if event_type == "MESSAGE_DELETE_BULK":
         return "messages", ",".join(
             _snowflake(value, "deleted message")
