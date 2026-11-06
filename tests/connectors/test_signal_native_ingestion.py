@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 from datetime import UTC, datetime
@@ -9,7 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from fyralis.connectors.http import EnvironmentSecretReferenceV1
-from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
+from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore, RawCustodyError
 from fyralis.connectors.signal import (
     SIGNAL_RAW_STREAM_V1,
     SignalNativeAuthorityV1,
@@ -270,3 +271,73 @@ def test_coverage_receipt_is_honest_about_history_deletion_restart_and_official_
             (foreign,),
             observed_at=datetime(2026, 11, 4, 10, 3, tzinfo=UTC),
         )
+
+
+def test_broker_failure_preserves_exact_bytes_for_provider_off_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    installation = authority()
+    event = raw("incoming_message.json")
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker(fail_publishes=True)
+    monkeypatch.delenv("FYRALIS_SIGNAL_STATE_DIRECTORY", raising=False)
+
+    def capture() -> object:
+        return custody_and_parse_signal_event_v1(
+            installation,
+            event,
+            captured_at=datetime(2026, 11, 4, 10, 0, tzinfo=UTC),
+            objects=objects,
+            broker=broker,
+            current_authority=lambda: installation,
+        )
+
+    with pytest.raises(RawCustodyError, match="broker publish failed"):
+        capture()
+    assert objects.write_count == 1 and broker.publish_count == 0
+    broker.fail_publishes = False
+    recovered = capture()
+    assert capture() == recovered
+    assert objects.write_count == broker.publish_count == 1
+
+
+def test_revocation_after_handoff_withholds_observation() -> None:
+    installation = authority()
+    revoked = authority(enabled=False, installation_generation=4)
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    with pytest.raises(SignalNativeError, match="changed during capture"):
+        custody_and_parse_signal_event_v1(
+            installation,
+            raw("incoming_message.json"),
+            captured_at=datetime(2026, 11, 4, 10, 0, tzinfo=UTC),
+            objects=objects,
+            broker=broker,
+            current_authority=lambda: revoked if broker.publish_count else installation,
+        )
+    assert objects.write_count == broker.publish_count == 1
+
+
+def test_oversized_event_stops_before_custody() -> None:
+    installation = authority(maximum_event_bytes=1024)
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    with pytest.raises(SignalNativeError, match="exceeded configured limit"):
+        custody_and_parse_signal_event_v1(
+            installation,
+            b"x" * 1025,
+            captured_at=datetime(2026, 11, 4, 10, 0, tzinfo=UTC),
+            objects=objects,
+            broker=broker,
+            current_authority=lambda: installation,
+        )
+    assert objects.write_count == broker.publish_count == 0
+
+
+def test_signal_source_has_no_source_mcp_import() -> None:
+    package = Path(__file__).parents[2] / "src/fyralis/connectors/signal"
+    for path in package.glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                assert not (node.module or "").startswith("fyralis.connectors.mcp"), path
+            elif isinstance(node, ast.Import):
+                assert all(
+                    not alias.name.startswith("fyralis.connectors.mcp") for alias in node.names
+                ), path
