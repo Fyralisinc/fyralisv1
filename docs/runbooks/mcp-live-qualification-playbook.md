@@ -1,5 +1,9 @@
 # MCP and native source live-qualification playbook
 
+> **Historical only (superseded 2026-11-06).** The comparison campaign is closed and source
+> acquisition is provider-native. This playbook is retained as qualification evidence, not as an
+> active deployment procedure.
+
 - **Pinned integration branch:** `codex/company-harness-mcp-integration`
 - **Pinned executable commit:** `7790b1ce30b9df6775eca961dab100cff42f8dc0`
 - **Audience:** the two engineers running real-credential source qualification

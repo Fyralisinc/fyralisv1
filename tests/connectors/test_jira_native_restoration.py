@@ -88,7 +88,7 @@ def test_history_crash_restarts_at_durable_checkpoint(tmp_path: Path, stage: str
     history = TrialFileCustody(root)
     advanced = stage == "checkpoint_durable"
     assert history.checkpoint("jira_history", "changelog:20001").sequence == int(advanced)
-    replies = [(200, {}, _responses()[0][2])]
+    replies: list[tuple[int, dict[str, str], bytes]] = [(200, {}, _responses()[0][2])]
     if not advanced:
         replies.append((200, {}, _page(0)))
     # Exact duplicates retain one stable history identity.
@@ -182,10 +182,9 @@ def test_history_page_bound_preserves_durable_progress(tmp_path: Path) -> None:
     assert history.checkpoint("jira_history", "changelog:20001").cursor == "1"
 
 
-def test_jira_source_has_no_mcp_transport_and_retired_exports_cannot_run() -> None:
-    from fyralis.connectors.jira.retired import JiraMcpIngestionRunner
-
+def test_jira_source_has_no_mcp_transport_or_compatibility_bridge() -> None:
     root = Path(__file__).parents[2] / "src/fyralis/connectors/jira"
+    assert not (root / "retired.py").exists()
     for path in root.glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom):
@@ -194,5 +193,3 @@ def test_jira_source_has_no_mcp_transport_and_retired_exports_cannot_run() -> No
                 assert not any(
                     alias.name.startswith("fyralis.connectors.mcp") for alias in node.names
                 )
-    with pytest.raises(RuntimeError, match="retired"):
-        JiraMcpIngestionRunner()
