@@ -17,6 +17,13 @@ real tenants. Those missing live environments are explicit external gates, not p
 provider schemas or call provider-free tests live-qualified. Historical migrations, receipts and
 the model-side MCP Search transport remain outside the cleanup.
 
+Lane A source-local work is complete. Fireflies, Grafana, Google Workspace and Telegram have native
+ownership proofs; HiBob has a provider-free selected-profile core and Ashby a provider-free jobs
+core. Open Lane A work is now explicit: shared composition/canonical review for HiBob/Ashby; broader
+HiBob lifecycle/history and Ashby recruiting surfaces only when required; real PostgreSQL/broker/
+object-store recovery; live Google DWD; and live HiBob/Ashby tenant qualification. Shared source-MCP
+cleanup remains blocked on both lane merges and the final global consumer scan.
+
 ## 2026-11-05 — MCP live comparison and ownership cutover status
 
 Provider-free implementation advanced TODO-20261104-126 through `-130`: Fireflies, Grafana, Google

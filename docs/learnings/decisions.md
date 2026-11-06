@@ -20565,7 +20565,7 @@ same tenant/subject/scope fencing, refresh behavior and secret custody.
 
 ## DEC-20261106-NATIVE-SOURCE-INGESTION — Retire MCP as a source acquisition architecture
 
-- Status: accepted; implementation pending
+- Status: accepted; Lane A source-local implementation complete, shared integration pending
 
 Use each provider's official API, webhook, event/export surface or supported client library for
 source acquisition. Signal retains its separately bounded unofficial local `signal-cli` exception

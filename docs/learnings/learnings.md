@@ -14523,3 +14523,16 @@ administrator-approved DWD scopes, the explicitly allowlisted impersonated subje
 source-specific selected resource/access authority. Cache credentials only under the exact subject
 and scope tuple, and make an authentication retry remint once rather than silently widening scope or
 falling back to a different acquisition identity.
+
+## LRN-20261106-NATIVE-CORE — A provider-free native core must expose its incompleteness
+
+Replacing an opaque source adapter does not justify inventing complete source semantics. HiBob's
+first official native core can prove selected current profiles but not company inventory, history,
+deletion or revocation. Ashby's first core can prove versioned jobs pagination but not the entire
+recruiting surface. Both therefore retain exact raw custody and emit typed controls that are
+structurally ineligible for canonical Evidence until shared semantic and access contracts are
+reviewed. This lets acquisition become real without creating a false production claim.
+
+The reusable gate is: implement the smallest official read, prove exact custody/replay and lifecycle
+limits, make every unsupported completeness claim visible in the contract, and defer canonical
+promotion rather than translating an unqualified provider shape into Evidence.

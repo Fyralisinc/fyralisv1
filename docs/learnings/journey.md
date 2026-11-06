@@ -1,16 +1,20 @@
 # Implementation journey
 
-## Current native source restoration position — 2026-11-06 — Plan frozen, implementation pending
+## Current native source restoration position — 2026-11-06 — Lane A source-local complete
 
-Source acquisition will use provider-native APIs, webhooks, events, exports or supported clients;
-source MCP acquisition is superseded. Both lanes fork the frozen
-`codex/native-ingestion-restoration-base-v1`, whose runtime baseline is exact commit `cc3508c0`, with
-one lane owning Fireflies/Grafana/Google/Telegram/HiBob/Ashby and the other owning
-Slack/Notion/Jira/GitHub/Discord/Signal/AWS/Figma/Miro. Mature native paths will be selectively
-restored; MCP-first sources require genuine native implementations. Shared source-MCP infrastructure
-is removed only after both lanes pass replacement gates and merge. Model-side private MCP Search,
-historical migrations, receipts and the reference branch remain. No runtime change is implemented by
-the plan alone. See `docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`.
+Source acquisition uses provider-native APIs, webhooks, events, exports or supported clients;
+source MCP acquisition is superseded. Lane A now restores native Fireflies, Grafana and Google
+Workspace acquisition, preserves native Telegram TDLib and implements bounded official-provider
+native cores for HiBob selected profiles and Ashby jobs. Active source-MCP modules/runners/tests for
+these owned sources are removed without a fallback or dual writer. Provider-free source proofs pass;
+HiBob/Ashby canonical semantics and broader lifecycle/surfaces remain deliberately open, as do live
+tenant and deployed PostgreSQL/broker/object-store gates.
+
+Lane B still owns Slack/Notion/Jira/GitHub/Discord/Signal/AWS/Figma/Miro. Shared source-MCP
+infrastructure, registries and cross-source tests are removed only after both lanes merge and the
+global consumer scan passes. Model-side private MCP Search, historical migrations, receipts and the
+reference branch remain. See `docs/plans/fyralis-v1-native-ingestion-restoration-plan.md` and the
+[Lane A closeout](../reports/native-ingestion-lane-a-20261106.md).
 
 ## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
 
@@ -40987,3 +40991,24 @@ explicit replacement/removal gates, one native canonical path and honest provide
 It preserves model-side private MCP Search, historical migrations and proof artifacts. No runtime,
 schema, configuration, acquisition owner or production deployment changes in this planning step.
 See `docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`.
+
+## 2026-11-06 — Complete Lane A native source restoration
+
+Remove active source-MCP acquisition for Fireflies, Grafana, Gmail, Google Calendar, Google Drive,
+HiBob and Ashby while preserving historical evidence and every qualified native provider fix. Keep
+Telegram on TDLib and add exact regressions for its native lifecycle/replay boundary. No fallback,
+dual read, dual write or second canonical writer remains in an owned source.
+
+Implement a bounded official-provider HiBob selected-profile core and Ashby jobs core. Both capture
+exact raw bytes before checkpoint advancement and replay without credentials. Because the current
+shared canonical contracts do not yet establish trustworthy semantics for these new sources, both
+emit typed controls rather than Evidence. HiBob explicitly lacks complete employee lifecycle,
+history, deletion and revocation coverage; Ashby explicitly lacks the broader candidate,
+application, interview, offer and activity surfaces. Provider-free proof therefore establishes
+native acquisition cores, not live or production readiness.
+
+The combined mature-source suite completes at 100% with exit status zero; the combined new-core
+suite passes 103 tests, plus source-scoped Ruff and strict typing. Shared source-MCP infrastructure,
+composition and cross-source tests remain for the integration owner after Lane B merges. Live Google
+DWD and HiBob/Ashby tenants, plus deployed PostgreSQL/broker/object-store recovery, remain open.
+See `docs/reports/native-ingestion-lane-a-20261106.md`.
