@@ -1,8 +1,8 @@
 # Fyralis V1 source onboarding admin
 
 - **Status:** control-plane core plus Telegram, Slack/Notion and Jira mounted routes, native
-  canaries and restart recovery complete provider-free; deployed control-plane composition remains
-  open
+  canaries and restart recovery complete provider-free; a Jira-only executable composition now
+  proves the production seams, while Helm/proxy/live deployment remains open
 - **Date:** 2026-11-06
 - **Base:** `origin/codex/native-ingestion-integration-v1` at `80943455`
 
@@ -117,6 +117,22 @@ entry point. The deployed HTTP process, Kubernetes RBAC and Secret mounts remain
 - ingestion, batching, retrieval, Think, actor/entity or model behavior;
 - provider/live/deployment/production qualification status.
 
+### Executable composition slice (2026-11-06)
+
+The first production-shaped composition deliberately mounts only Jira. It loads one exact lifecycle
+generation from PostgreSQL, uses one pre-created Kubernetes Secret target plus its projected volume,
+and serves the authenticated Sources hub on literal loopback through `fyralis source-onboarding`.
+Every other catalog row remains visible and unavailable rather than receiving a fabricated generic
+adapter. The configuration is strict and secret-free; the database URL and one-use bootstrap token
+come only from secret-delivered environment variables.
+
+Kubernetes Secret PATCH success is not treated as credential availability. Before provider
+verification, the submitted credential is constant-time digest-compared with the projected value.
+A stale projection leaves the lifecycle disabled and gives fixed retry guidance; the same credential
+can be resubmitted after propagation. Mounted requests are serialized per source because provider
+side effects precede lifecycle compare-and-swap. This slice adds no Helm workload, RBAC, network
+policy, worker activation or second acquisition path.
+
 ## Security and truthfulness rules
 
 - The bootstrap operator token is accepted only in a POST body and is exchanged once for an
@@ -141,6 +157,11 @@ entry point. The deployed HTTP process, Kubernetes RBAC and Secret mounts remain
 5. Replace each old source-local entry page only after the unified route proves the same authority,
    scope, canary and activation result. The integration owner must then delete the superseded route
    and test in the same change rather than keep two operator experiences indefinitely.
+
+The first executable composition is now complete provider-free for Jira. The next gate is deployed
+qualification of its existing Kubernetes and proxy dependencies, followed by source-by-source
+composition of already proved adapters. Do not generalize the Jira configuration into a universal
+provider schema.
 
 The first bridge slice now reuses the existing Slack/Notion OAuth service through exact discovered
 workspace identity, reflects Telegram TDLib account and dialog evidence through exact generation,

@@ -14626,6 +14626,20 @@ small common lifecycle with transactional fencing, then let each source rediscov
 own exact artifacts. Never invent a universal provider-session JSON blob or render a source active
 from a lifecycle row whose enabled installation authority is missing.
 
+## LRN-20261106-ONBOARDING-PROJECTION — Secret write success is not secret read freshness
+
+A Kubernetes Secret PATCH and its projected-volume update are separate events. Verifying a provider
+immediately from the mounted path can therefore read the previous credential and falsely associate
+old authority with a new submission. Before provider work, compare a digest of the transient
+submission with the mounted value. If they differ or the projection is unavailable, keep the
+lifecycle unchanged and let the operator resubmit after propagation. Never log either value or
+render arbitrary resolver errors.
+
+Provider work and artifact writes can also precede the durable lifecycle transition. A threaded
+operator server must serialize requests for one mounted source unless those side effects themselves
+have an idempotent distributed fence. PostgreSQL lifecycle CAS alone does not serialize the work
+that happens before it.
+
 ## 2026-11-06 — Bind semantic replay context at composition, not in universal raw custody
 
 Different sources need checkpoint or read-plan context to interpret the same exact provider bytes.

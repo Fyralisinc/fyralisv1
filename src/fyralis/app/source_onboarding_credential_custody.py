@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import re
+import secrets
 import ssl
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -35,6 +36,10 @@ _MAX_SERVICE_ACCOUNT_TOKEN_BYTES = 65_536
 
 class SourceCredentialCustodyError(RuntimeError):
     """Safe custody failure whose message never contains secret material."""
+
+
+class SourceCredentialProjectionPendingError(SourceCredentialCustodyError):
+    """The submitted credential is not yet confirmed at its mounted read boundary."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -334,12 +339,14 @@ class SourceOnboardingCredentialEntryV1:
         source_key: str,
         lifecycle: SourceConnectionLifecycleV1,
         store: SourceCredentialStore,
+        resolve_credential: Callable[[SourceSecretReferenceV1], SecretStr] | None = None,
     ) -> None:
         if _SOURCE_KEY.fullmatch(source_key) is None:
             raise ValueError("source key is invalid")
         self._source_key = source_key
         self._lifecycle = lifecycle
         self._store = store
+        self._resolve_credential = resolve_credential
 
     def submit(
         self,
@@ -370,6 +377,21 @@ class SourceOnboardingCredentialEntryV1:
         )
         if not isinstance(reference, SourceSecretReferenceV1):
             raise TypeError("source credential store returned an invalid reference")
+        if self._resolve_credential is not None:
+            try:
+                resolved = self._resolve_credential(reference)
+                matches = secrets.compare_digest(
+                    hashlib.sha256(credential.get_secret_value().encode("utf-8")).digest(),
+                    hashlib.sha256(resolved.get_secret_value().encode("utf-8")).digest(),
+                )
+            except Exception:
+                raise SourceCredentialProjectionPendingError(
+                    "source credential projection could not be confirmed; resubmit to retry"
+                ) from None
+            if not matches:
+                raise SourceCredentialProjectionPendingError(
+                    "source credential projection has not updated; resubmit to retry"
+                )
         if snapshot.state is SourceConnectionStateV1.SETUP:
             self._lifecycle.record_authorization_ready(
                 installation_generation=installation_generation,
@@ -387,6 +409,7 @@ __all__ = [
     "KubernetesSourceCredentialStoreV1",
     "MountedKubernetesSourceCredentialResolverV1",
     "SourceCredentialCustodyError",
+    "SourceCredentialProjectionPendingError",
     "SourceCredentialStore",
     "SourceOnboardingCredentialEntryV1",
 ]

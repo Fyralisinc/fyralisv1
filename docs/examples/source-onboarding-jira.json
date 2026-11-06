@@ -1,0 +1,17 @@
+{
+  "tenant_id": "tenant-example",
+  "origin": "https://sources.example.invalid",
+  "jira": {
+    "connector_installation_id": "jira-example",
+    "installation_generation": 1,
+    "source_instance_id": "jira:example",
+    "canary_item_limit": 2,
+    "credential_variable_name": "FYRALIS_SOURCE_CREDENTIAL",
+    "secret_namespace": "fyralis",
+    "secret_name": "jira-source",
+    "secret_key": "credential",
+    "secret_mount_root": "/run/secrets/jira",
+    "disabled_configuration_path": "/var/lib/fyralis/onboarding/jira-disabled.json",
+    "activation_directory": "/var/lib/fyralis/onboarding/active"
+  }
+}

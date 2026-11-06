@@ -12,7 +12,10 @@ from pydantic import SecretStr
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
-from fyralis.app.source_onboarding_credential_custody import SourceCredentialCustodyError
+from fyralis.app.source_onboarding_credential_custody import (
+    SourceCredentialCustodyError,
+    SourceCredentialProjectionPendingError,
+)
 from fyralis.app.source_onboarding_jira import JiraSourceOnboardingBridgeV1
 
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
@@ -52,13 +55,18 @@ class JiraSourceOnboardingHttpApp:
         parsed = urlsplit(path)
         if method == "GET" and parsed.path == "/" and not parsed.query:
             return self._html(200, self._page(csrf_token))
-        if method == "POST" and parsed.path in {
-            "/credentials",
-            "/selection",
-            "/canary",
-            "/ready",
-            "/activate",
-        } and not parsed.query:
+        if (
+            method == "POST"
+            and parsed.path
+            in {
+                "/credentials",
+                "/selection",
+                "/canary",
+                "/ready",
+                "/activate",
+            }
+            and not parsed.query
+        ):
             return self._action(parsed.path, headers, body, csrf_token=csrf_token)
         return self._text(404, "source setup route not found\n")
 
@@ -94,6 +102,17 @@ class JiraSourceOnboardingHttpApp:
             if generation != self._generation:
                 raise ValueError("Jira source generation is stale")
             self._apply(path, form)
+        except SourceCredentialProjectionPendingError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "The credential mount has not updated yet. Wait for the Secret projection, "
+                        "then submit the same credential again. This installation remains disabled."
+                    ),
+                ),
+            )
         except (
             SourceCredentialCustodyError,
             TrialOnboardingError,
@@ -137,9 +156,7 @@ class JiraSourceOnboardingHttpApp:
 
     def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
         snapshot = self._bridge.lifecycle.snapshot
-        failure_html = (
-            f'<p class="error">{html.escape(failure)}</p>' if failure is not None else ""
-        )
+        failure_html = f'<p class="error">{html.escape(failure)}</p>' if failure is not None else ""
         if snapshot.state in {
             SourceConnectionStateV1.SETUP,
             SourceConnectionStateV1.AUTHORIZATION_READY,
@@ -191,7 +208,7 @@ class JiraSourceOnboardingHttpApp:
             "<h1>Connect Jira</h1>"
             f"<p>{html.escape(explanation)}</p>"
             '<form method="post" action="/sources/jira/setup/credentials">'
-            f'{self._hidden(csrf_token)}'
+            f"{self._hidden(csrf_token)}"
             '<label>Jira site URL<input name="site_url" type="url" '
             'placeholder="https://company.atlassian.net" required></label>'
             '<label>Account email<input name="account_email" type="email" required></label>'
@@ -260,8 +277,8 @@ class JiraSourceOnboardingHttpApp:
     @staticmethod
     def _document(content: str) -> str:
         return (
-            "<!doctype html><html><head><meta charset=\"utf-8\">"
-            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            '<!doctype html><html><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>Fyralis — Jira setup</title></head><body>"
             '<p><a href="/sources/jira">Back to Jira</a></p>'
             f"{content}</body></html>"

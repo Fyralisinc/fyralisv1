@@ -20,6 +20,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSourceCredentialStoreV1,
     MountedKubernetesSourceCredentialResolverV1,
     SourceCredentialCustodyError,
+    SourceCredentialProjectionPendingError,
     SourceOnboardingCredentialEntryV1,
 )
 
@@ -192,6 +193,75 @@ def test_in_cluster_transport_builds_one_exact_patch_without_reading_response(
     assert request.get_header("Content-type") == "application/merge-patch+json"
     assert request.data == b'{"data":{"credential":"dG9rZW4="}}'
     assert timeout == 4
+
+
+def test_credential_entry_requires_exact_mounted_projection_and_allows_resubmission() -> None:
+    lifecycle = _lifecycle()
+    mounted = SecretStr("previous-token")
+    stores: list[bytes] = []
+    store = KubernetesSourceCredentialStoreV1(
+        targets={
+            "grafana": KubernetesSecretTargetV1(
+                namespace="fyralis", secret_name="grafana-source"
+            )
+        },
+        patch_secret=lambda **values: stores.append(values["merge_patch"]),
+    )
+    entry = SourceOnboardingCredentialEntryV1(
+        source_key="grafana",
+        lifecycle=lifecycle,
+        store=store,
+        resolve_credential=lambda _: mounted,
+    )
+    before = lifecycle.snapshot
+    with pytest.raises(SourceCredentialProjectionPendingError, match="resubmit") as failure:
+        entry.submit(installation_generation=7, credential=SecretStr("submitted-token-λ"))
+    assert "submitted-token" not in str(failure.value)
+    assert "previous-token" not in str(failure.value)
+    assert lifecycle.snapshot == before
+
+    mounted = SecretStr("submitted-token-λ")
+    reference = entry.submit(
+        installation_generation=7, credential=SecretStr("submitted-token-λ")
+    )
+    assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+    assert lifecycle.snapshot.secret_reference == reference
+    assert len(stores) == 2
+    before = lifecycle.snapshot
+    with pytest.raises(SourceCredentialProjectionPendingError, match="resubmit"):
+        entry.submit(installation_generation=7, credential=SecretStr("replacement-token"))
+    assert lifecycle.snapshot == before
+    mounted = SecretStr("replacement-token")
+    assert entry.submit(
+        installation_generation=7, credential=SecretStr("replacement-token")
+    ) == reference
+    assert "replacement-token" not in lifecycle.snapshot.model_dump_json()
+
+
+def test_credential_entry_resolver_failure_is_safe_and_does_not_advance() -> None:
+    lifecycle = _lifecycle()
+
+    def fail(_: SourceSecretReferenceV1) -> SecretStr:
+        raise RuntimeError("secret-provider-value")
+
+    entry = SourceOnboardingCredentialEntryV1(
+        source_key="grafana",
+        lifecycle=lifecycle,
+        store=KubernetesSourceCredentialStoreV1(
+            targets={
+                "grafana": KubernetesSecretTargetV1(
+                    namespace="fyralis", secret_name="grafana-source"
+                )
+            },
+            patch_secret=lambda **_: None,
+        ),
+        resolve_credential=fail,
+    )
+    with pytest.raises(SourceCredentialProjectionPendingError, match="resubmit") as failure:
+        entry.submit(installation_generation=7, credential=SecretStr("submitted-token"))
+    assert "secret-provider-value" not in str(failure.value)
+    assert failure.value.__suppress_context__
+    assert lifecycle.snapshot.state is SourceConnectionStateV1.SETUP
 
 
 def test_in_cluster_transport_rejects_bad_token_and_non_success_status(tmp_path: Path) -> None:

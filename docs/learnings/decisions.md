@@ -20665,3 +20665,26 @@ prepared-disabled and enabled artifacts. Jira persists its non-secret site/accou
 credential advancement, then uses that context or an exact disabled/enabled configuration. OAuth
 and device exchanges that have not established provider authority restart instead of being
 rehydrated. Do not infer provider recovery from the generic lifecycle row.
+
+## DEC-20261106-ONBOARDING-RUNTIME — Compose one proved source before deployment machinery
+
+- Status: accepted; Jira provider-free executable composition passes
+
+Expose `fyralis source-onboarding` as a literal-loopback, single-process control-plane command with
+strict secret-free configuration. Compose only Jira in the first slice because it is the proved
+machine-credential route; leave every other catalog entry visible but unbound. Load its exact
+generation from PostgreSQL, PATCH only its pre-created Kubernetes Secret target, resolve only its
+allowlisted projected file and write disabled/enabled installation artifacts to configured durable
+paths. Do not add a universal adapter registry, runtime role or Helm workload before this executable
+seam passes.
+
+Secret PATCH is not proof that a projected volume contains the submitted value. Compare only
+constant-time SHA-256 digests of the transient submission and mounted secret before lifecycle
+advancement or provider calls. A mismatch is a typed, secret-safe retry condition and leaves the
+generation disabled. Serialize requests per mounted source because external side effects can occur
+before the PostgreSQL lifecycle CAS. Run one replica until a later deployment design proves a
+stronger coordination boundary.
+
+This decision does not qualify Kubernetes projection timing, RBAC, proxy/TLS, live Jira, worker
+uptake, multi-user login, multiple replicas or any other source composition. Activation still means
+an enabled artifact was written; it does not by itself prove ingestion started.

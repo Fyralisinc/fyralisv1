@@ -23,7 +23,11 @@ are complete. The following provider/deployment work is deliberately not fabrica
   Slack/Notion, restoring Telegram's exact disabled and enabled installation artifacts with fresh
   TDLib authority, and retaining Jira's generation-bound non-secret setup context until its
   disabled configuration exists;
-- select the deployed admin identity/session boundary and production composition root; operator
+- completed provider-free: add one executable Jira-only composition root using PostgreSQL lifecycle
+  state, exact Kubernetes Secret custody, projected-secret confirmation, a strict secret-free config
+  and the authenticated loopback Sources server;
+- select the deployed admin identity/session boundary and qualify the Jira composition through
+  actual Kubernetes projection timing, exact-name RBAC, persistent volumes and proxy/TLS; operator
   sessions and in-progress OAuth/device exchanges may restart, but must never fabricate provider
   authority or activation;
 - remove each old source-local page only after route-equivalence and available live onboarding

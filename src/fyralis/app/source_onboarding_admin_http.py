@@ -11,6 +11,7 @@ import ipaddress
 import secrets
 import threading
 from collections.abc import Callable, Mapping
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Protocol
@@ -97,11 +98,35 @@ class SourceOnboardingAdminHttpApp:
         self._secure_cookie = secure_cookie
         self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
         self._mounted_apps = dict(mounted_apps or {})
+        self._source_locks = {key: threading.Lock() for key in self._mounted_apps}
         self._sessions: dict[str, str] = {}
         self._bootstrap_token_available = True
         self._session_lock = threading.Lock()
 
     def handle(
+        self,
+        method: str,
+        target: str,
+        headers: Mapping[str, str],
+        body: bytes,
+    ) -> SourceOnboardingAdminHttpResponse:
+        path = urlsplit(target).path
+        mounted = self._mounted_route(path)
+        source_key = (
+            mounted[0] if mounted is not None
+            else self._oauth_callback_alias(path) or self._detail_key(path)
+        )
+        if path == "/sources/action" and len(body) <= _MAX_BODY_BYTES:
+            form = self._form(body)
+            source_key = self._one(form, "source_key") if form is not None else None
+        keys = sorted(self._source_locks) if path == "/sources" else [source_key]
+        with ExitStack() as locks:
+            for key in keys:
+                if key is not None and key in self._source_locks:
+                    locks.enter_context(self._source_locks[key])
+            return self._handle(method, target, headers, body)
+
+    def _handle(
         self,
         method: str,
         target: str,

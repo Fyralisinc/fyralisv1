@@ -160,6 +160,25 @@ source modules, and the installed-wheel check passes. No live provider, canonica
 Think activation, Helm workload or production claim is introduced. Production composition,
 external-secret/RBAC deployment and available live route-equivalence remain open.
 
+## 2026-11-06 — Compose the first executable Sources server
+
+Add `fyralis source-onboarding` with one strict, secret-free JSON configuration and two
+secret-delivered environment inputs. The executable loads Jira's exact lifecycle generation from
+PostgreSQL, binds its pre-created Kubernetes Secret PATCH target and allowlisted projected mount,
+mounts the existing Jira forms behind the shared authenticated hub and listens only on literal
+loopback. Other sources remain visible but unbound. Process-local operator sessions intentionally
+expire on restart; source authority and activation recover from durable source-owned artifacts.
+
+Close two composition-only races before calling the command executable. First, compare the
+submitted and projected credentials by constant-time digest before lifecycle advancement or any
+provider request; stale projection returns fixed retry guidance and explicit resubmission succeeds.
+Second, serialize mounted requests per source so a threaded HTTP server cannot race provider work,
+artifact writes and lifecycle CAS. The actual composed provider-free flow passes credential entry,
+stale-projection rejection with zero provider calls, correction, discovery, explicit scope, bounded
+canary, review, activation and ACTIVE restart against disposable PostgreSQL. The affected 45-test
+integration gate passes. Helm/RBAC, proxy/TLS, live Jira, worker uptake, durable company login and
+multi-replica operation remain unclaimed deployment gates.
+
 ## Current ingestion load position — 2026-11-06 — Provider-free all-source composition passes
 
 The native ingestion work now has complementary provider-free source and backbone proofs. A

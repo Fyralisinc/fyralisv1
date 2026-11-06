@@ -1,6 +1,9 @@
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from threading import Event
 from urllib.parse import urlencode
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.app.source_onboarding_admin_http import (
@@ -273,3 +276,70 @@ def test_responses_have_secure_headers_body_bounds_and_loopback_server_default()
         assert "loopback" in str(error)
     else:
         raise AssertionError("non-loopback bind was accepted")
+
+
+@pytest.mark.parametrize(
+    ("method", "target"),
+    [
+        ("GET", "/sources/slack/setup"),
+        ("GET", "/oauth/slack/callback?state=valid"),
+        ("GET", "/sources/slack"),
+        ("GET", "/sources"),
+        ("POST", "/sources/action"),
+    ],
+)
+def test_mounted_source_mutation_serializes_callbacks_actions_and_reads(
+    method: str, target: str,
+) -> None:
+    entered = Event()
+    release = Event()
+    second_started = Event()
+
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return True
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            if path == "/hold":
+                entered.set()
+                assert release.wait(5)
+            return SourceOnboardingAdminHttpResponse(200, {}, b"source result")
+
+    app = _app(FakeController(), mounted_apps={"slack": Mounted(), "notion": Mounted()})
+    cookie, csrf = _login(app)
+    headers = {
+        "Cookie": cookie,
+        "Origin": "http://127.0.0.1:9080",
+        "Content-Type": "application/x-www-form-urlencoded",
+    }
+    body = urlencode({
+        "csrf_token": csrf, "source_key": "slack", "generation": "7", "action": "authorize",
+    }).encode()
+
+    def second_request() -> SourceOnboardingAdminHttpResponse:
+        second_started.set()
+        return app.handle(method, target, headers, body)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first = executor.submit(app.handle, "POST", "/sources/slack/setup/hold", headers, b"")
+        try:
+            assert entered.wait(5)
+            second = executor.submit(second_request)
+            assert second_started.wait(5)
+            with pytest.raises(TimeoutError):
+                second.result(timeout=0.05)
+            if target != "/sources":
+                # A source-local request does not block another source's callback.
+                assert app.handle("GET", "/oauth/notion/callback", {}, b"").status == 200
+        finally:
+            release.set()
+        assert first.result(timeout=5).status == 200
+        assert second.result(timeout=5).status in {200, 303}

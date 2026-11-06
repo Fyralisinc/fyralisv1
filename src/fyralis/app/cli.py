@@ -18,6 +18,11 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("version")
 
+    onboarding = commands.add_parser("source-onboarding")
+    onboarding.add_argument("--config", type=Path, required=True)
+    onboarding.add_argument("--host", default="127.0.0.1")
+    onboarding.add_argument("--port", type=int, default=8790)
+
     telegram = commands.add_parser("telegram-onboarding")
     telegram.add_argument("--host", default="127.0.0.1")
     telegram.add_argument("--port", type=int, default=8789)
@@ -72,6 +77,42 @@ def main(
         from fyralis import __version__
 
         print(__version__, file=output)
+        return 0
+    if args.command == "source-onboarding":
+        import signal
+
+        from fyralis.app.source_onboarding_admin_http import build_source_onboarding_admin_server
+        from fyralis.app.source_onboarding_runtime import (
+            compose_source_onboarding_runtime_v1,
+            load_source_onboarding_runtime_config_v1,
+            validate_source_onboarding_listen_v1,
+        )
+
+        try:
+            validate_source_onboarding_listen_v1(args.host, args.port)
+            config = load_source_onboarding_runtime_config_v1(args.config)
+            application = compose_source_onboarding_runtime_v1(config, environment=environment)
+            server = build_source_onboarding_admin_server(
+                application, host=args.host, port=args.port
+            )
+        except Exception:
+            error_output.write(
+                "Source onboarding startup failed; check configuration and dependencies\n"
+            )
+            return 78
+
+        def stop_onboarding(signum: int, frame: object) -> None:
+            raise KeyboardInterrupt
+
+        previous_handler = signal.signal(signal.SIGTERM, stop_onboarding)
+        print(f"Sources onboarding: http://{args.host}:{args.port}", file=output)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
+            signal.signal(signal.SIGTERM, previous_handler)
         return 0
     if args.command == "telegram-onboarding":
         from fyralis.app.telegram_onboarding import write_telegram_installation_v1
