@@ -1,5 +1,20 @@
 # Decision record
 
+## DEC-20261106-SOURCE-ONBOARDING-CONTROL-PLANE — One hub, source-owned authorization
+
+Use one authenticated Sources hub and one generation-fenced operator lifecycle for all native
+connectors. Do not force providers into one authorization protocol. OAuth/app installation,
+machine credentials, device authorization and Google Workspace domain-wide delegation remain
+distinct setup modes behind the same visible sequence: prerequisites, authority verification,
+explicit resource selection, disabled bounded canary, review and explicit activation.
+
+The hub orchestrates source-owned adapters; it does not exchange provider credentials, discover
+resources, write Evidence or start ingestion by itself. Unbound sources remain visible with honest
+prerequisites but no action. Existing source-local pages are removed only after their unified
+adapter proves equivalent authority, scope, canary and activation behavior. Add no temporary
+database or universal OAuth broker before the deployed control-plane store and company admin
+identity boundary are selected.
+
 ## DEC-20261106-NATIVE-SOURCE-OWNERSHIP — Native acquisition; preserve MCP only by product role
 
 Every source acquires through its provider-native API, webhook, event stream, export or supported
@@ -20617,3 +20632,36 @@ adapters already produce richer document/access contracts, so shared transport c
 typed document-projection command to those existing sole writers. This adds no alternate store,
 dual write or compatibility flag. Replacing either shape requires proof that the replacement
 preserves the same source semantics, authority, lifecycle and retrieval behavior.
+
+## DEC-20261106-ONBOARDING-CREDENTIAL-CUSTODY — Pre-create exact Secret targets
+
+- Status: accepted; provider-free custody and Jira route proved, deployment composition open
+
+For BYOC machine-credential onboarding, write only one configured key in an existing Kubernetes
+Secret. The onboarding writer may PATCH exact targets but must not create, list, read or delete
+Secrets. Provider verification and canaries read credentials through exact read-only Secret-volume
+mounts, not the Kubernetes read API. Lifecycle records contain only the resulting opaque
+`secret://kubernetes/...` locator.
+
+Do not grant this authority to current ingestion, webhook, normalization, Evidence or Think pods.
+The current chart has no onboarding control-plane role and intentionally disables service-account
+token mounting. Deployed composition therefore remains off until a separate role, pre-created
+targets, exact-name patch RBAC and mounted target files are added and recovery-tested together.
+Local encrypted trial vaults remain local-only and are not a production fallback.
+
+## DEC-20261106-ONBOARDING-LIFECYCLE-PERSISTENCE — Commit lifecycle before memory
+
+- Status: accepted; PostgreSQL restart and stale-writer proof passes
+
+Persist provider-neutral source-connection snapshots and immutable content-free receipts in the
+existing connector-runtime database, keyed by tenant, connector installation and generation. A
+transition commits through a compare-and-swap transaction before process-local state advances. A
+restarted process restores and validates the exact receipt chain; a stale process fails closed.
+
+This store does not persist raw credentials, provider inventories, OAuth state or device sessions.
+Those remain source-owned. Slack/Notion rediscover from credential/config authority and validate
+the exact enabled artifact for active states. Telegram resumes TDLib and validates matching
+prepared-disabled and enabled artifacts. Jira persists its non-secret site/account context before
+credential advancement, then uses that context or an exact disabled/enabled configuration. OAuth
+and device exchanges that have not established provider authority restart instead of being
+rehydrated. Do not infer provider recovery from the generic lifecycle row.

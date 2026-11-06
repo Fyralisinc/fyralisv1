@@ -115,16 +115,74 @@ class TelegramOnboardingService:
             return self._snapshot
         self._account = self._client.verify_account_identity()
         self._dialogs = self._inventory_dialogs()
-        selection = select_telegram_dialogs_v1(
-            self._dialogs,
-            TelegramDialogSelectionPolicyV1(),
-        )
+        if self._installation is None:
+            selection = select_telegram_dialogs_v1(
+                self._dialogs,
+                TelegramDialogSelectionPolicyV1(),
+            )
+        else:
+            self._validate_installation(
+                self._installation,
+                expected_enabled=self._installation.enabled,
+                require_inventory=True,
+            )
+            selected_chat_ids = {item.chat_id for item in self._installation.selected_dialogs}
+            selection = select_telegram_dialogs_v1(
+                self._dialogs,
+                TelegramDialogSelectionPolicyV1(
+                    explicitly_included_dialog_ids=tuple(
+                        item.chat_id for item in self._installation.selected_dialogs
+                    ),
+                    explicitly_excluded_dialog_ids=tuple(
+                        item.chat_id
+                        for item in self._dialogs
+                        if item.chat_id not in selected_chat_ids
+                    ),
+                    include_private_chats=False,
+                    include_basic_groups=False,
+                    include_supergroups=False,
+                    include_channels=False,
+                    include_archived=False,
+                ),
+            )
         self._snapshot = self._build_snapshot(
             phase="selecting_scope",
             selected_dialogs=selection.selected_dialogs,
             unsupported_secret_chat_ids=selection.unsupported_secret_chat_ids,
         )
         return self._snapshot
+
+    def restore_disabled_installation(
+        self,
+        installation: TelegramInstallationConfigV1,
+    ) -> None:
+        """Restore an exact disabled contract; provider authority is refreshed separately."""
+
+        self._validate_installation(
+            installation,
+            expected_enabled=False,
+            require_inventory=False,
+        )
+        self._installation = TelegramInstallationConfigV1.model_validate(
+            installation.model_dump(mode="python"),
+            strict=True,
+        )
+
+    def restore_enabled_installation(
+        self,
+        installation: TelegramInstallationConfigV1,
+    ) -> None:
+        """Restore an exact enabled contract; provider authority is refreshed separately."""
+
+        self._validate_installation(
+            installation,
+            expected_enabled=True,
+            require_inventory=False,
+        )
+        self._installation = TelegramInstallationConfigV1.model_validate(
+            installation.model_dump(mode="python"),
+            strict=True,
+        )
 
     def preview_selection(
         self,
@@ -147,6 +205,31 @@ class TelegramOnboardingService:
         non_private_allowed_principal_ids: tuple[PrincipalId, ...],
         telegram_terms_acknowledged: bool,
     ) -> TelegramInstallationConfigV1:
+        """Compatibility wrapper for the existing source-local onboarding page.
+
+        The unified Sources lifecycle uses ``prepare_disabled_installation`` and
+        ``enable_prepared_installation`` around its bounded canary. This wrapper remains only until
+        the unified route proves equivalent and the source-local page is retired.
+        """
+
+        self.prepare_disabled_installation(
+            policy=policy,
+            direct_message_consent=direct_message_consent,
+            non_private_allowed_principal_ids=non_private_allowed_principal_ids,
+            telegram_terms_acknowledged=telegram_terms_acknowledged,
+        )
+        return self.enable_prepared_installation()
+
+    def prepare_disabled_installation(
+        self,
+        *,
+        policy: TelegramDialogSelectionPolicyV1,
+        direct_message_consent: bool,
+        non_private_allowed_principal_ids: tuple[PrincipalId, ...],
+        telegram_terms_acknowledged: bool,
+    ) -> TelegramInstallationConfigV1:
+        """Build the exact selected authority without activating acquisition."""
+
         self._require_inventory()
         if not telegram_terms_acknowledged:
             raise TelegramOnboardingError("Telegram terms acknowledgement is required")
@@ -179,15 +262,28 @@ class TelegramOnboardingService:
         self._installation = TelegramInstallationConfigV1.model_validate(
             {
                 **base.model_dump(mode="python"),
-                "enabled": True,
+                "enabled": False,
                 "dialog_audiences": audiences,
             },
             strict=True,
         )
         self._snapshot = self._build_snapshot(
-            phase="connected",
+            phase="selecting_scope",
             selected_dialogs=selection.selected_dialogs,
             unsupported_secret_chat_ids=selection.unsupported_secret_chat_ids,
+        )
+        return self._installation
+
+    def enable_prepared_installation(self) -> TelegramInstallationConfigV1:
+        """Activate only the exact disabled installation already prepared by the operator."""
+
+        if self._installation is None or self._installation.enabled:
+            raise TelegramOnboardingError("Telegram disabled installation is not prepared")
+        self._installation = self._installation.model_copy(update={"enabled": True})
+        self._snapshot = self._build_snapshot(
+            phase="connected",
+            selected_dialogs=self._installation.selected_dialogs,
+            unsupported_secret_chat_ids=self._snapshot.unsupported_secret_chat_ids,
         )
         return self._installation
 
@@ -253,6 +349,51 @@ class TelegramOnboardingService:
         if self._account is None or not self._dialogs:
             raise TelegramOnboardingError(
                 "Telegram account and dialog inventory must be verified before activation"
+            )
+
+    def _validate_installation(
+        self,
+        installation: TelegramInstallationConfigV1,
+        *,
+        expected_enabled: bool,
+        require_inventory: bool,
+    ) -> None:
+        authority = self._authority
+        if installation.enabled is not expected_enabled:
+            state = "enabled" if expected_enabled else "disabled"
+            raise TelegramOnboardingError(f"Telegram restored installation must be {state}")
+        if (
+            installation.tenant_id != authority.tenant_id
+            or installation.source_instance_id != authority.source_instance_id
+            or installation.connector_installation_id != authority.connector_installation_id
+            or installation.installation_generation != authority.installation_generation
+            or installation.api_id_reference != authority.api_id_reference
+            or installation.api_hash_reference != authority.api_hash_reference
+            or installation.session_encryption_key_reference
+            != authority.session_encryption_key_reference
+            or installation.account_owner_principal_id != authority.account_owner_principal_id
+            or installation.limits != authority.limits
+        ):
+            raise TelegramOnboardingError("Telegram restored installation authority does not match")
+        selected_non_private = {
+            item.chat_id
+            for item in installation.selected_dialogs
+            if item.kind is not TelegramChatKindV1.PRIVATE
+        }
+        audience_ids = {item.chat_id for item in installation.dialog_audiences}
+        if audience_ids != selected_non_private:
+            raise TelegramOnboardingError(
+                "Telegram restored installation audience does not match selected scope"
+            )
+        if not require_inventory:
+            return
+        if self._account is None or self._account.user_id != installation.expected_account_user_id:
+            raise TelegramOnboardingError("Telegram restored installation account identity changed")
+        inventory = {item.chat_id: item.kind for item in self._dialogs}
+        selected = {item.chat_id: item.kind for item in installation.selected_dialogs}
+        if any(inventory.get(chat_id) is not kind for chat_id, kind in selected.items()):
+            raise TelegramOnboardingError(
+                "Telegram restored installation scope is not currently visible"
             )
 
     def _build_snapshot(
@@ -331,9 +472,27 @@ def write_telegram_installation_v1(
             os.unlink(temporary)
 
 
+def read_telegram_installation_v1(path: Path) -> TelegramInstallationConfigV1:
+    """Load one private, exact Telegram installation contract."""
+
+    target = Path(path)
+    if target.is_symlink() or not target.is_file():
+        raise TelegramOnboardingError("Telegram installation input must be a regular file")
+    if stat.S_IMODE(target.stat().st_mode) & 0o077:
+        raise TelegramOnboardingError("Telegram installation input must be private")
+    try:
+        return TelegramInstallationConfigV1.model_validate_json(
+            target.read_bytes(),
+            strict=True,
+        )
+    except (OSError, ValueError) as error:
+        raise TelegramOnboardingError("Telegram installation input is invalid") from error
+
+
 __all__ = [
     "TelegramOnboardingError",
     "TelegramOnboardingService",
     "TelegramOnboardingSnapshotV1",
+    "read_telegram_installation_v1",
     "write_telegram_installation_v1",
 ]

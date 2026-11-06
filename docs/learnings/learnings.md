@@ -1,5 +1,22 @@
 # Engineering learnings
 
+## LRN-20261106-ONE-ONBOARDING-UX-DOES-NOT-MEAN-ONE-AUTH-PROTOCOL — Unify the lifecycle, not provider truth
+
+A single Connect button is not a shared provider contract. Slack app installation, a Grafana
+service token, Telegram device authorization and Google domain-wide delegation have different
+authority and recovery semantics. The reusable layer is the operator sequence and its guarded
+receipts; the provider exchange remains in a source-owned adapter. Keeping unbound sources visible
+but actionless is better than a convincing UI that silently skips tenant verification, scope or a
+disabled canary.
+
+## LRN-20261106-OAUTH-CALLBACKS-USE-STATE-NOT-OPERATOR-COOKIES — Keep the public return path exact
+
+An operator session cookie with ``SameSite=Strict`` should not be the authority for a provider's
+cross-site OAuth return. Expose only the registered callback path, consume provider-bound one-use
+state there and redirect back into the authenticated setup surface. Do not weaken the whole session
+cookie, put an operator token in the callback URL or make every mounted source route public merely
+to complete OAuth.
+
 ## LRN-20261106-TRANSPORT-MUST-PRESERVE-CANONICAL-SHAPE — Shared transport is not one data model
 
 The missing shared stages tempted every source into one generic Evidence envelope. That is correct
@@ -14575,6 +14592,39 @@ reviewed. This lets acquisition become real without creating a false production 
 The reusable gate is: implement the smallest official read, prove exact custody/replay and lifecycle
 limits, make every unsupported completeness claim visible in the contract, and defer canonical
 promotion rather than translating an unqualified provider shape into Evidence.
+
+## LRN-20261106-ONBOARDING-CANARY — A bounded canary is not a shortened full capture
+
+Calling the ordinary capture loop with a small display limit can still traverse inventory, threads,
+recursive blocks or pagination before the UI receives a result. That makes the onboarding action
+operationally unbounded and can also create custody that the operator has not activated.
+
+Future guardrail: give the native client a source-owned disabled-selection probe with a fixed request
+shape. Verify provider identity, one exact selected resource and one bounded content page; return
+only a count. Keep custody, normalization and canonical writes in the activated acquisition path,
+and revalidate generation plus authority before writing the enabled configuration.
+
+## LRN-20261106-ONBOARDING-SECRETS — A smooth credential form still needs narrow custody
+
+Replacing a CLI token paste with a web password field is not production onboarding if the token is
+then kept in process state, a configuration file or a broadly writable cluster Secret. Keep the UI
+and provider lifecycle independent from custody: transiently accept a secret-wrapped value, write
+one preconfigured external-secret key, and advance the lifecycle with only an opaque locator.
+
+Kubernetes Secret mutation is safest when names already exist. Exact-name `patch` authority avoids
+the broad collection-level `create` permission, while a read-only Secret-volume mount avoids
+granting the control plane Kubernetes Secret read/list access. Failed provider verification may
+replace the same target before authority is accepted; after authority verification, rotation must
+be a new governed lifecycle rather than an invisible form retry.
+
+## LRN-20261106-ONBOARDING-RECOVERY — A durable status is not a durable provider session
+
+Persisting a generic onboarding state prevents lifecycle regression, but it cannot recreate the
+provider evidence that justified that state. OAuth inventories, TDLib authorization/dialog state,
+Jira discovery and disabled configuration paths have different recovery authorities. Store the
+small common lifecycle with transactional fencing, then let each source rediscover or reload its
+own exact artifacts. Never invent a universal provider-session JSON blob or render a source active
+from a lifecycle row whose enabled installation authority is missing.
 
 ## 2026-11-06 — Bind semantic replay context at composition, not in universal raw custody
 

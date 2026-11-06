@@ -30,7 +30,7 @@ FIXTURE = ROOT / "tests" / "deployment" / "fixtures" / "helm" / "migration-attem
 HISTORICAL_FIXTURE = (
     ROOT / "tests" / "deployment" / "fixtures" / "helm" / "migration-attempt-v1.values.json"
 )
-EXPECTED_SET_DIGEST = "3440a9bc82de809c9a8778a6a8e0be5e49fe1997454cc5c23d7238e684e4004f"
+EXPECTED_SET_DIGEST = "31770f6d67f60816acc6759be50988787f7be8980ca3292276cc755e90df633e"
 HISTORICAL_SET_DIGEST = "fe0847da19706c37e7cf00401fcfe0690e4c0fd38ceefaf1a6e7275a78a8a7b5"
 
 

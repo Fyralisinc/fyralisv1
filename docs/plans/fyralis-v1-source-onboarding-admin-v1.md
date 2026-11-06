@@ -1,0 +1,219 @@
+# Fyralis V1 source onboarding admin
+
+- **Status:** control-plane core plus Telegram, Slack/Notion and Jira mounted routes, native
+  canaries and restart recovery complete provider-free; deployed control-plane composition remains
+  open
+- **Date:** 2026-11-06
+- **Base:** `origin/codex/native-ingestion-integration-v1` at `80943455`
+
+## Current requirement
+
+Give a company operator one consistent place to connect and operate every implemented native
+source. The UI may guide different provider mechanisms, but it must not pretend that every source
+has the same authorization contract. It must preserve the native connector rule: create one
+disabled installation generation, verify exact provider authority, select explicit scope, run a
+bounded canary and require explicit activation before acquisition begins.
+
+The smallest executable core is a provider-neutral lifecycle controller, a static catalog of the
+currently supported sources and authorization modes, and an authenticated Sources web surface.
+Provider-specific OAuth callbacks, device sessions and credential vaults remain source-owned and
+are reached through adapters. This boundary orchestrates them; it does not replace them.
+
+## Operator flow
+
+```text
+Sources hub
+    -> choose source
+    -> satisfy provider prerequisites
+    -> authorize/install, enter a machine credential, pair a device, or configure delegation
+    -> verify provider tenant and principal
+    -> discover and select explicit resources/subjects
+    -> run bounded canary while the generation is disabled
+    -> review content-free result
+    -> explicitly activate
+    -> observe initial sync and continuing health
+```
+
+The four setup modes are:
+
+1. **OAuth or app installation:** Slack, Notion, GitHub and Discord.
+2. **Machine credential:** Jira, Fireflies, Grafana, HiBob, Ashby, AWS, Figma and Miro.
+3. **Device authorization:** Telegram and Signal.
+4. **Enterprise delegation:** Google Workspace domain-wide delegation for Gmail, Calendar and
+   Drive.
+
+These are presentation and orchestration modes, not alternate ingestion transports. All completed
+connections still feed the existing provider-native acquisition path.
+
+## Lifecycle accounting
+
+### Persistent control-plane slice (2026-11-06)
+
+This slice adds durable storage only for the provider-neutral lifecycle after the in-memory core
+proved its transition semantics. It modifies the lifecycle to accept an optional durable commit
+boundary and adds one connector-runtime migration plus a PostgreSQL store. Existing in-memory
+callers remain unchanged. No provider bridge, HTTP route, credential format, acquisition worker,
+canonical writer or model path is superseded or retired in this slice.
+
+The database stores the exact lifecycle snapshot and content-free transition receipts, fenced by
+tenant, connector installation and generation. A transition is committed to PostgreSQL before the
+process-local snapshot advances; a restarted process can restore the same generation, while a
+stale process fails closed instead of overwriting a newer transition.
+
+Provider-specific recovery is now proved for the mounted sources. Slack/Notion rediscover their
+workspace and exact selected resources, then require the exact enabled artifact for active states.
+Telegram restores the prepared disabled artifact, refreshes TDLib account/dialog authority and
+requires a matching enabled artifact for active states. Jira persists only its non-secret site and
+account context before credential advancement, rediscovers authority before scope selection, and
+requires exact disabled or enabled configuration according to lifecycle state. OAuth state and
+device login exchanges remain intentionally process-local and restart from their provider-owned
+entry point. The deployed HTTP process, Kubernetes RBAC and Secret mounts remain later gates.
+
+### Add
+
+- immutable source catalog entries describing setup mode and honest operator prerequisites;
+- an in-memory provider-neutral onboarding lifecycle with generation-fenced transitions;
+- a PostgreSQL-backed commit boundary for exact lifecycle snapshots and content-free transition
+  receipts, while preserving in-memory behavior for existing callers;
+- an authenticated, CSRF-protected Sources hub with list, detail and delegated action endpoints;
+- provider-free tests proving authentication, transition order and secret-safe rendering.
+- a credential-custody boundary that patches only pre-created, explicitly configured Kubernetes
+  Secret keys and resolves them only through exact read-only volume mounts;
+- a mounted Jira Cloud route proving machine-credential entry, account verification, project
+  discovery/selection, disabled bounded canary, review and activation.
+
+### Modify
+
+- composition only after the three independent cores pass: bind the catalog, lifecycle controller
+  and HTTP surface through one application service;
+- add connector-runtime migration ``025_source_connection_lifecycle.sql`` and its manifest entry;
+- current-position documentation and public contract snapshots only if active exports change.
+
+### Supersede
+
+- no native connector contract;
+- manual CLI/runbook orchestration as the intended day-to-day operator experience, once an
+  equivalent provider adapter is bound and proved through this UI.
+
+### Retire or delete now
+
+- nothing in the first core boundary. Existing Slack/Notion trial OAuth and Telegram browser flows
+  remain the proved provider-specific implementations until the unified surface delegates to them.
+
+### Preserve deliberately
+
+- every native client, webhook, poller, custody writer, normalizer and canonical writer;
+- provider-specific authority, access and scope contracts;
+- the disabled-generation, bounded-canary and explicit-activation rule;
+- Google Workspace DWD as the company path and user OAuth as a limited test/personal path;
+- Telegram TDLib and Signal `signal-cli` deployment boundaries;
+- historical migrations, receipts, reports and failed-run evidence;
+- model Search/code-context MCP and approved-operation MCP, which are unrelated to onboarding.
+
+### No change
+
+- existing provider credential formats or worker injection. The Kubernetes custody client is
+  proved but not granted deployment authority until a separate control-plane role is named;
+- ingestion, batching, retrieval, Think, actor/entity or model behavior;
+- provider/live/deployment/production qualification status.
+
+## Security and truthfulness rules
+
+- The bootstrap operator token is accepted only in a POST body and is exchanged once for an
+  HttpOnly, Secure, SameSite session cookie. It never appears in a URL.
+- Every state-changing request carries a CSRF token and exact installation generation.
+- The lifecycle stores only opaque secret references. Raw credentials are never returned in views,
+  receipts, exceptions or logs.
+- The UI displays the provider tenant/principal after verification and does not infer that identity
+  from operator input.
+- Scope selection remains explicit. Discovery does not authorize acquisition.
+- A canary is bounded and cannot activate its generation. Activation is a separate operator action.
+- No adapter may write canonical Evidence or start Think from the onboarding request path.
+
+## Implementation sequence and cleanup gate
+
+1. Prove the lifecycle, catalog and HTTP surface independently with provider-free tests.
+2. Compose them behind a small controller protocol without persistence or provider behavior.
+3. Bind one representative of each setup mode to an existing source implementation.
+4. Persist the provider-neutral lifecycle in the existing connector-runtime PostgreSQL boundary
+   with restart and stale-writer proof, then recompose Slack/Notion, Telegram and Jira from their
+   exact source-owned authority. This provider-free recovery gate is complete.
+5. Replace each old source-local entry page only after the unified route proves the same authority,
+   scope, canary and activation result. The integration owner must then delete the superseded route
+   and test in the same change rather than keep two operator experiences indefinitely.
+
+The first bridge slice now reuses the existing Slack/Notion OAuth service through exact discovered
+workspace identity, reflects Telegram TDLib account and dialog evidence through exact generation,
+and proves the credential/delegation callback contract through provider-free tests. Slack/Notion
+now bind their existing secret resolver to source-owned, three-operation disabled canaries and
+exact-generation activation writers. Telegram now prepares an exact
+disabled installation, accepts a source-owned bounded-canary callback, requires canary review and
+then enables that same installation; its concrete live TDLib canary callback is still an integration
+gate. Fireflies/Grafana/AWS/HiBob/Ashby/Figma/Miro likewise need concrete callback composition for
+the generic credential bridge; Jira now has the first complete machine-credential proof. No bridge
+manufactures provider evidence, readiness or activation.
+
+Jira accepts its API token only as a password form value, stores it through the custody boundary,
+verifies the exact Jira account from the provider, discovers visible projects and writes a disabled
+configuration for the explicit selected subset. Its canary re-verifies that account and reads one
+bounded issue page from the first selected project without custody or canonical writes. A failed
+credential may replace the same pre-verification Secret reference; replacement is forbidden after
+authority verification. Activation writes a separate enabled configuration for the reviewed
+generation. The provider-free route uses a strict mock Jira endpoint; live Jira and deployed
+Kubernetes qualification remain separate gates.
+
+Kubernetes custody deliberately does not grant the onboarding web process generic Secret access.
+The writer can PATCH only exact pre-created Secret names supplied by deployment composition and
+cannot create, list, read or delete Secrets. Provider callbacks resolve only exact allowlisted
+Secret-volume files; the Kubernetes API is not used for reads. The current Helm chart has no
+control-plane Deployment and keeps service-account token mounting disabled, so no RBAC, Secret or
+pod was added in this change. Deployment must add one separately isolated control-plane role with
+exact-name patch permission and mounted target files before this is called deployed onboarding.
+
+The existing Telegram source-local ``activate`` method is temporarily preserved as a compatibility
+wrapper around prepare-plus-enable so the already qualified local page does not break before the
+hub is equivalent. Owner: Telegram onboarding integration. Removal evidence: the unified route must
+prove account authority, exact dialog/audience selection, a disabled live TDLib canary, explicit
+activation and installation persistence. Delete the wrapper and old route in that same change.
+
+The Sources hub now supports source-owned mounted routes behind its one operator session. Telegram
+is the first complete mounted proof: authorization, verified account/dialog discovery, explicit
+scope and audience, disabled preparation, bounded canary, review and activation all run through the
+hub while TDLib remains the only provider boundary. This is provider-free route-equivalence proof,
+not live TDLib or deployed persistence qualification. Other providers should use this mounting seam
+only when their existing source-owned flow and canary are ready; do not generalize Telegram forms
+into a universal provider schema.
+
+Slack and Notion now also run their existing provider-owned OAuth start, one-use state callback,
+verified workspace discovery and explicit resource selection through mounted routes. The callback
+keeps the existing provider redirect paths (``/oauth/slack/callback`` and
+``/oauth/notion/callback``); those two exact GET routes are the only public aliases, and signed
+one-use OAuth state—not the SameSite operator cookie—authorizes them. Setup start and selection
+remain operator-session and CSRF protected. Both sources remain disabled after selection, run one
+bounded native read over the first selected resource, require explicit review and write a separate
+enabled configuration for only that exact generation and verified workspace. The old trial page
+remains until live route-equivalence and deployed persistence pass.
+
+The Slack/Notion bridge uses the narrow completion seam needed for that gate: a source-owned
+bounded-canary callback receives only the provider, exact disabled configuration path and item
+limit; a separate activation callback receives that same path, generation and verified authority.
+The lifecycle advances only after each callback succeeds. The UI renders canary, review and
+activation actions only when both callbacks are installed. Concrete native callbacks now verify
+identity, one exact selected resource and one bounded content page without custody or canonical
+writes, then activate by writing a distinct enabled contract. This is provider-free proof against
+strict mock providers; it is not live, deployed-secret or production qualification.
+
+The owner of each temporary source-local page is the source connector. Its removal evidence is a
+provider-free route-equivalence test plus the source's available live onboarding qualification.
+Until then, the unified hub links/delegates to that source page and does not claim to own the
+provider exchange.
+
+## Acceptance gate for this boundary
+
+- all catalog source keys are stable and unique;
+- invalid, skipped, stale-generation and replayed lifecycle actions fail closed;
+- an operator can authenticate, list sources, inspect prerequisites and submit a guarded next
+  action without a secret appearing in HTML or a receipt;
+- all existing native source and onboarding tests remain green;
+- the one versioned connector-runtime migration is exact and replayable; no second canonical writer,
+  source MCP acquisition or production qualification claim is introduced.

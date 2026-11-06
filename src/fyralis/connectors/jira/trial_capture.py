@@ -142,6 +142,31 @@ class JiraCloudCaptureClientV1:
             ),
         )
 
+    def probe_disabled_selection(self, *, item_limit: int) -> int:
+        """Verify authority and read one bounded issue page without custody or activation."""
+
+        if self._configuration.enabled:
+            raise JiraAcquisitionError("Jira onboarding probe requires a disabled installation")
+        if type(item_limit) is not int or not 1 <= item_limit <= 100:
+            raise ValueError("Jira onboarding probe item limit is invalid")
+        identity = self._get("/rest/api/3/myself").payload
+        account_id = _string(identity.get("accountId"), "account identity")
+        if account_id != self._configuration.expected_account_id:
+            raise JiraAcquisitionError("Jira provider principal does not match authority")
+        project_id = min(self._configuration.allowed_project_ids, key=int)
+        response = self._post(
+            "/rest/api/3/search/jql",
+            {
+                "fields": ["id"],
+                "jql": f"project = {project_id} ORDER BY id ASC",
+                "maxResults": item_limit,
+            },
+        )
+        issues = _list(response.payload.get("issues"), "issues")
+        if len(issues) > item_limit or any(type(item) is not dict for item in issues):
+            raise JiraAcquisitionError("Jira returned malformed bounded issue page")
+        return len(issues)
+
     def _stored_issue_pages(
         self, custody: TrialFileCustody, resource_id: str
     ) -> Iterator[dict[str, object]]:

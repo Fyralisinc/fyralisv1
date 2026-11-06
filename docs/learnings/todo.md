@@ -1,5 +1,40 @@
 # Explicitly deferred work
 
+## 2026-11-06 — Bind source adapters and deployed admin custody to the Sources hub
+
+The provider-neutral catalog, lifecycle, composition boundary and authenticated loopback web core
+are complete. The following provider/deployment work is deliberately not fabricated by that core:
+
+- completed provider-free: mounted Slack/Notion authorization, exact selected scope, concrete
+  disabled native canaries and exact-generation activation writers; live route-equivalence and
+  deployed persistence remain required before deleting the old trial entry page;
+- bind Telegram's completed
+  prepare/canary/review/activation mounted route to the concrete live TDLib canary and installation
+  persistence, then
+  remove its temporary source-local activation wrapper after live route-equivalence proof;
+- bind the proved credential/delegation callback bridge to concrete AWS, HiBob, Ashby and Google
+  DWD source operations, then add Jira/GitHub/Discord and remaining credential adapters source by
+  source;
+- bind Google Workspace only through the existing DWD authority for company deployment, retaining
+  user OAuth as a limited personal/test path;
+- completed: persist provider-neutral lifecycle snapshots and receipts in connector-runtime
+  PostgreSQL with restart continuation and stale-writer fail-closed proof;
+- completed provider-free: recompose mounted source bridges after restart by rediscovering
+  Slack/Notion, restoring Telegram's exact disabled and enabled installation artifacts with fresh
+  TDLib authority, and retaining Jira's generation-bound non-secret setup context until its
+  disabled configuration exists;
+- select the deployed admin identity/session boundary and production composition root; operator
+  sessions and in-progress OAuth/device exchanges may restart, but must never fabricate provider
+  authority or activation;
+- remove each old source-local page only after route-equivalence and available live onboarding
+  qualification pass through the unified surface; and
+- qualify reverse-proxy/TLS deployment before allowing the operator UI to bind beyond loopback.
+
+Owner: source onboarding integration. Cleanup gate: one source adapter must reproduce its existing
+verified authority, exact selection, disabled canary and explicit activation result through the hub.
+The corresponding old entry page is deleted in that same change; no indefinite dual UI is allowed.
+No item changes native acquisition ownership or authorizes a second canonical writer.
+
 ## 2026-11-06 — Load qualification follow-ups remain explicit
 
 The provider-free load gates are complete for the bounded scope recorded in
@@ -3207,6 +3242,19 @@ authority-generation revocation, quotas and one real expired/rejected-token reco
 DWD in deployed configuration. Also qualify Docs/Sheets content reads under the final approved DWD
 scope set; the current black-box receipt covers Drive inventory, not DWD document hydration. Do not
 infer this approval from disposable user OAuth or the strict spammer.
+
+## 2026-11-06 — Deploy the source-onboarding control plane and credential custody
+
+Provider-free credential custody and the mounted Jira route are complete. Deployment remains
+explicitly open because the current Helm chart has no onboarding control-plane role and all existing
+roles disable service-account token mounting.
+
+Owner: deployment/integration. Add one isolated control-plane Deployment, pre-created per-source
+Secret targets, exact-name `patch` RBAC and read-only Secret-volume mounts. Prove fresh install,
+credential replacement before authority, provider verification, pod restart, Secret rotation
+propagation, revoked RBAC and backup/restore. Do not give existing acquisition or model pods this
+write authority, do not permit Secret create/list/delete, and do not call provider-free Jira proof
+live or production qualification.
 
 ## 2026-10-22 — Explicit human deferral during active-system audit
 

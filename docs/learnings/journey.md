@@ -1,5 +1,165 @@
 # Implementation journey
 
+## Current source onboarding position — 2026-11-06 — Core and first bridges pass
+
+Fyralis now has one provider-neutral Sources catalog and an authenticated operator web boundary.
+The catalog covers all fifteen implemented source families and truthfully separates OAuth/app
+installation, machine credentials, device authorization and Google Workspace enterprise
+delegation. The lifecycle enforces exact installation generations and the disabled sequence from
+authorization through verified authority, explicit scope, bounded canary, readiness, activation
+and initial health. Its receipts contain no provider content, selected resource IDs, authority or
+secret values.
+
+The loopback web surface exchanges a one-use bootstrap token from a POST body for an HttpOnly
+session, requires CSRF and exact generation for actions, and renders every source's prerequisites
+and status. A composition service exposes actions only for explicitly installed source adapters;
+an unbound source remains visible but cannot produce a fake Connect action.
+
+The first source bridges reuse Slack/Notion OAuth and discovered workspace identity, reflect
+Telegram TDLib account/dialog evidence, and define the source-owned callback contract for machine
+credentials and Google-style enterprise delegation. Every bridge rejects stale generations before
+provider work and stores only opaque secret references. Slack/Notion now remain disabled while
+source-owned three-operation canaries verify the exact workspace, first selected resource and one
+bounded content page; explicit review then writes a separate enabled contract for only that exact
+generation. Telegram now prepares a disabled
+installation, runs a bounded source-owned canary, records review and only then enables that exact
+installation. The Sources hub can now mount a source-owned setup flow behind its authenticated
+operator session. Telegram is the first provider-free end-to-end mounted proof: the operator
+reaches TDLib setup from the hub, selects dialogs and audience, prepares a disabled installation,
+runs and reviews a bounded canary and explicitly enables that exact generation. The existing
+source-local Telegram activation remains a compatibility wrapper until the mounted route has live-
+equivalence evidence. Existing source-local onboarding remains green and has not been retired. No
+acquisition path, schema, migration, canonical writer, model or Think behavior changed. The focused
+onboarding/Telegram contract, custody and native-canary suite passes. Deployed admin
+identity/session persistence, production credential storage and concrete live source callback
+bindings remain separate gates in the onboarding plan.
+
+The provider-neutral lifecycle now has a durable PostgreSQL commit boundary. Exact snapshots and
+content-free receipts are fenced by tenant, connector installation and generation. Transitions
+commit before process-local advancement; restart restores the receipt chain and stale writers fail
+without mutating local state. Mounted source recovery is also proved provider-free: Slack/Notion
+rediscover provider authority and exact-check disabled and enabled artifacts; Telegram refreshes
+TDLib authority and exact-checks its prepared and enabled artifacts; Jira persists non-secret setup
+context before credential advancement and exact-checks the configuration appropriate to its state.
+Operator sessions, in-progress OAuth/device exchanges and deployed HTTP composition remain explicit
+gates rather than inferred production readiness.
+
+Slack and Notion now also use the shared operator session for setup start and selection while
+preserving their existing OAuth coordinator, provider callback URLs, one-use state, verified
+workspace discovery and disabled configuration writer. The two exact OAuth callback aliases are
+public because a ``SameSite=Strict`` operator cookie correctly does not authorize a provider return;
+signed one-use state is the callback authority. Both mounted routes expose canary, review and
+activation only when their concrete native operations are bound.
+
+Their mounted bridge now also exposes a narrow source-owned completion seam. It passes the exact
+disabled configuration path and bound to a canary callback, requires explicit review, then passes
+the same path, generation and verified authority to a separate activation callback. Failed or
+unbound callbacks leave the lifecycle unchanged, and the UI does not render those actions unless
+both callbacks are present. The concrete operations resolve secrets through the existing vault
+boundary, reject broad or changed disabled contracts, use no custody/canonical writer, and write
+activation separately.
+
+## 2026-11-06 — Establish one truthful Sources control plane
+
+Add the smallest common operator core before attempting provider-specific page consolidation. Keep
+the four provider authorization mechanisms explicit, and let source-owned adapters perform every
+provider exchange, discovery, canary and activation transition. This avoids both the prior manual
+CLI-only experience and a false universal OAuth abstraction. The first boundary is provider-free
+and in-memory by design; it proves transition and HTTP safety without inventing a temporary database
+or secret manager.
+
+## 2026-11-06 — Bridge existing authorization without overstating activation
+
+Reuse existing provider-owned behavior rather than reimplement OAuth, TDLib or credential
+resolution in the Sources hub. Slack/Notion create the common lifecycle only after callback
+discovery proves the workspace; Telegram advances only after TDLib proves the account and dialog
+inventory; credential/delegation callbacks advance only after their source-owned operation returns.
+Do not expose a generic Activate action until a disabled bounded canary has actually passed.
+
+## 2026-11-06 — Split Telegram preparation from activation
+
+Refactor the existing Telegram onboarding service so it can prepare an exact disabled installation
+and later enable that same authority. The common bridge now inserts a bounded canary and explicit
+review between those operations. Preserve the source-local one-click activation only as a named
+compatibility wrapper until the unified route proves live equivalence; do not change TDLib,
+acquisition, custody or normalization behavior.
+
+## 2026-11-06 — Mount Telegram behind the shared operator session
+
+Add a narrow source-owned mounted-route seam to the Sources hub and prove it with Telegram. The hub
+owns authentication, CSRF and navigation; the mounted Telegram handler owns its provider-specific
+forms and invokes the existing TDLib bridge. Do not add a universal provider-form schema or a second
+authorization session. Keep the old route until live canary and persistence equivalence pass.
+
+## 2026-11-06 — Mount Slack and Notion without weakening OAuth state
+
+Reuse the existing provider redirect paths as two exact public callback aliases, and route only
+their validated one-use state into the source-owned mounted applications. Keep OAuth start and
+resource selection behind the hub session, exact generation, origin and CSRF guards. Preserve the
+old trial UI and stop at disabled selected scope because concrete native canary and activation
+bindings remain open; do not turn successful OAuth into active ingestion.
+
+## 2026-11-06 — Fence Slack/Notion completion behind source-owned callbacks
+
+Add no generic capture or activation behavior to the hub. Let each source own a bounded canary over
+the exact disabled configuration, advance only after that callback succeeds, require review and
+activate only through a second callback bound to the same generation and verified authority. Keep
+the actions hidden while concrete callbacks are absent.
+
+## 2026-11-06 — Bind bounded Slack/Notion native canaries
+
+Add the missing source-owned core rather than calling full capture from onboarding. Each disabled
+canary makes three logical reads, each retaining the shared bounded retry policy: provider identity,
+the first exact selected resource and one provider-bounded content page. It validates workspace,
+resource kind/identity and pagination, emits
+only a count and performs no custody, normalization, Evidence or Think work. After human review,
+activation revalidates the exact generation and verified authority and writes a separate enabled
+configuration. Preserve full capture as the sole ingestion path. Provider-free tests prove zero-item
+and non-empty results, file permissions, changed-authority rejection and secret-safe failure; live
+provider and deployed persistence remain open.
+
+## 2026-11-06 — Correct setup modes against implemented native authority
+
+Audit the catalog against current source contracts before adding more forms. Jira uses account
+email plus API token, Figma uses a personal access token and Miro uses an access token; none has a
+current Fyralis OAuth exchange. Classify those three as machine credentials. Discord does require a
+bot application installation and is therefore an app-install flow even though it also needs a bot
+token. Preserve GitHub App, Slack/Notion OAuth, device authorization and Google DWD classifications.
+This changes operator guidance only; no connector, credential format or acquisition behavior changes.
+
+## 2026-11-06 — Persist the provider-neutral onboarding lifecycle
+
+Add one forward-only connector-runtime migration and a PostgreSQL store after the in-memory
+transition core passed. Preserve the existing process-local constructor; durable composition opts
+into a synchronous commit callback. Each transition compare-and-swaps the exact predecessor,
+appends one immutable receipt and updates the snapshot in one transaction before local memory
+advances. Restore validates identity, generation, contiguous sequence and permitted state edges.
+
+A disposable pgvector PostgreSQL run passes restart continuation and competing stale-writer proof.
+The initial focused catalog, lifecycle, custody, Jira, Slack/Notion, Telegram and native-canary
+suite passed 98 tests. Provider-specific recovery was completed in the follow-up gate below.
+No live provider, acquisition, Evidence, model or Think operation was performed. Deployed
+composition remains open.
+
+## 2026-11-06 — Recompose mounted onboarding from exact source authority
+
+Close the restart gap without persisting a universal provider-session blob. Slack and Notion reload
+their existing credential, rediscover the exact workspace/resources, validate the protected
+disabled configuration and, for active states, require a matching enabled artifact. Telegram
+restores the exact prepared-disabled artifact, refreshes TDLib account/dialog authority before any
+continuation and requires an exact enabled artifact for active, healthy or paused states. Jira
+persists validated non-secret site/account context while the lifecycle is still setup, before
+credential custody advances it; a legacy incomplete authorization-ready row remains fail-closed
+until explicit resubmission repairs that context.
+
+The connector-runtime migration now stores lifecycle snapshots, immutable receipts and only Jira's
+bounded non-secret pre-scope context. The integrated provider-free gate passes all 122 focused
+onboarding and source-regression tests against disposable PostgreSQL. The migration/release gate
+passes with ten environment-dependent cases skipped, Ruff and strict typing pass for all 19 changed
+source modules, and the installed-wheel check passes. No live provider, canonical write, model call,
+Think activation, Helm workload or production claim is introduced. Production composition,
+external-secret/RBAC deployment and available live route-equivalence remain open.
+
 ## Current ingestion load position — 2026-11-06 — Provider-free all-source composition passes
 
 The native ingestion work now has complementary provider-free source and backbone proofs. A
@@ -41130,3 +41290,21 @@ suite passes 103 tests, plus source-scoped Ruff and strict typing. Shared source
 composition and cross-source tests remain for the integration owner after Lane B merges. Live Google
 DWD and HiBob/Ashby tenants, plus deployed PostgreSQL/broker/object-store recovery, remain open.
 See `docs/reports/native-ingestion-lane-a-20261106.md`.
+
+## 2026-11-06 — Prove the first machine-credential Sources-hub route
+
+Choose the deployed secret boundary before accepting machine credentials. Add a closed Kubernetes
+custody client that patches one configured key in a pre-created Secret, returns only an opaque
+reference, and resolves provider credentials through exact mounted files rather than Secret API
+reads. It cannot create, list, read or delete Secrets. Preserve the existing Helm worker injection,
+disabled service-account tokens, trial vault and all native acquisition behavior; no RBAC,
+Deployment, Secret, schema, migration or background work is added before a dedicated control-plane
+role exists.
+
+Use Jira Cloud as the first complete machine-credential route. The mounted page stores a password
+form token, verifies the exact provider account, discovers visible projects, records an explicit
+subset, writes a disabled configuration, performs one bounded issue read, requires review and then
+writes a separate enabled generation. Failed verification may replace the same credential target;
+post-verification replacement fails closed. Provider-free custody, route and Jira regression tests
+pass. This is not live Jira or deployed Kubernetes qualification. Record the deployment gate in
+TODO and preserve every source-local page until equivalent live/deployed proof permits removal.

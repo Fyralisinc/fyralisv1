@@ -406,10 +406,12 @@ from fyralis.connectors.jira import (
 from fyralis.connectors.miro import trusted_miro_authority_v1
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
+    NotionAcquisitionError,
     NotionAttachmentDispositionV1,
     NotionAttachmentInventoryEntryV1,
     NotionAttachmentInventoryV1,
     NotionAuthorityRestrictionV1,
+    NotionClientV1,
     NotionDataSourceAuthorityRestrictionV1,
     NotionDataSourceAuthorityV1,
     NotionDataSourceCaptureInventoryV1,
@@ -564,6 +566,8 @@ from fyralis.connectors.runtime import (
     raw_broker_message_bytes_v3,
 )
 from fyralis.connectors.slack import (
+    SlackAcquisitionError,
+    SlackClientV1,
     SlackDiscoveryClientV1,
     SlackDiscoveryConfigV1,
     SlackDiscoveryResultV1,
@@ -905,10 +909,12 @@ __all__ = [
     "NormalizationOutputV1",
     "NormalizationRedriveAuditV1",
     "NormalizationRejected",
+    "NotionAcquisitionError",
     "NotionAttachmentDispositionV1",
     "NotionAttachmentInventoryEntryV1",
     "NotionAttachmentInventoryV1",
     "NotionAuthorityRestrictionV1",
+    "NotionClientV1",
     "NotionDataSourceAuthorityRestrictionV1",
     "NotionDataSourceAuthorityV1",
     "NotionDataSourceCaptureInventoryV1",
@@ -958,6 +964,8 @@ __all__ = [
     "S3CodeObjectStore",
     "S3RawObjectStore",
     "S3RawObjectStoreConfig",
+    "SlackAcquisitionError",
+    "SlackClientV1",
     "SlackDiscoveryClientV1",
     "SlackDiscoveryConfigV1",
     "SlackDiscoveryResultV1",

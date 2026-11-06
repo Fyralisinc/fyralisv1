@@ -107,6 +107,68 @@ def test_slack_rejects_wrong_workspace_missing_allowlist_and_disabled_config(tmp
         ).capture(TrialFileCustody(tmp_path / "disabled"))
 
 
+def test_slack_disabled_selection_probe_is_exact_and_bounded() -> None:
+    metadata = json.dumps(
+        {
+            "ok": True,
+            "channel": {
+                "id": "C-ALLOWED",
+                "name": "general",
+                "is_im": False,
+                "is_mpim": False,
+                "is_private": False,
+            },
+        }
+    ).encode()
+    history = json.dumps(
+        {
+            "ok": True,
+            "messages": [{"type": "message", "ts": "1704067201.000000"}],
+            "has_more": False,
+            "response_metadata": {"next_cursor": ""},
+        }
+    ).encode()
+    with mock_source(
+        [(200, {}, fixture("auth.json")), (200, {}, metadata), (200, {}, history)]
+    ) as (base_url, requests):
+        count = SlackClientV1(
+            config(base_url, enabled=False),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic-slack")),
+            sleep=lambda _: None,
+        ).probe_disabled_selection(item_limit=2)
+
+    assert count == 1
+    paths = [path for path, _ in requests]
+    assert paths == [
+        "/api/auth.test",
+        "/api/conversations.info?channel=C-ALLOWED",
+        "/api/conversations.history?channel=C-ALLOWED&inclusive=true&limit=2&oldest=1704067200.000000",
+    ]
+
+
+def test_slack_disabled_selection_probe_rejects_enabled_or_wrong_resource() -> None:
+    with pytest.raises(SlackAcquisitionError, match="requires a disabled"):
+        SlackClientV1(
+            config("http://127.0.0.1:7001"),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        ).probe_disabled_selection(item_limit=1)
+
+    metadata = json.dumps(
+        {"ok": True, "channel": {"id": "C-OTHER", "name": "other"}}
+    ).encode()
+    with (
+        mock_source([(200, {}, fixture("auth.json")), (200, {}, metadata)]) as (
+            base_url,
+            _,
+        ),
+        pytest.raises(SlackAcquisitionError, match="different conversation"),
+    ):
+        SlackClientV1(
+            config(base_url, enabled=False),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        ).probe_disabled_selection(item_limit=1)
+
+
 def test_slack_contract_defaults_off_and_requires_explicit_bounds() -> None:
     disabled = config("http://127.0.0.1:7001", enabled=False)
     assert disabled.enabled is False
