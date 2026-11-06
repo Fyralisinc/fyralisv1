@@ -26,6 +26,14 @@ current requirement proves them necessary; real PostgreSQL/Kafka/object-store re
 DWD; live HiBob/Ashby and AWS/Figma/Miro tenant qualification; and operator onboarding proof. None
 of those open gates reactivates source MCP or permits an unreviewed canonical mapping.
 
+Provider-free Phase 4 and its source matrix are now complete. The next executable gates require
+external state: rerun each applicable native source against explicitly authorized disposable/live
+tenants on the merged build; qualify Google DWD under an administrator-controlled Workspace;
+exercise deployed PostgreSQL/Kafka/object-store crash recovery; and obtain real HiBob/Ashby and
+AWS/Figma/Miro tenants. Separately, review canonical/access semantics and replay context before
+activating shared topics for the five bounded new cores. Historical live receipts are evidence, not
+a substitute for a current-build live rerun.
+
 ## 2026-11-05 — MCP live comparison and ownership cutover status
 
 Provider-free implementation advanced TODO-20261104-126 through `-130`: Fireflies, Grafana, Google

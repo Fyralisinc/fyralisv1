@@ -27,6 +27,17 @@ producer and consumer, regenerated deliberate public contracts and retained only
 owned model/tool MCP transports. No canonical Evidence, Think, batching or production activation
 behavior changed.
 
+## 2026-11-06 — Completed provider-free Phase 4 onboarding handoff
+
+The complete non-PostgreSQL connector suite and the provider-free onboarding selection pass on the
+merged native integration bytes. Generic onboarding, Telegram browser onboarding and persisted
+Slack/Notion/Jira/GitHub authority stores are green. AWS/Figma/Miro/HiBob/Ashby retain honest
+source-local disabled→canary→activation boundaries; they are not presented as shared application
+onboarding or canonical Evidence producers. The qualification matrix records all seventeen source
+states and separates historical disposable live evidence from a current-build rerun. No deployed or
+production source claim is made. See the
+[Phase 4 handoff](../reports/native-ingestion-phase4-handoff-20261106.md).
+
 ## Current Google MCP comparison-preparation position — 2026-11-05 — Same-scope contracts pass locally
 
 Gmail MCP can now reproduce the native qualification's exact selected-label scope without treating
