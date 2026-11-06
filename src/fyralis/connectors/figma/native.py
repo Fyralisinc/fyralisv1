@@ -1,4 +1,4 @@
-"""Bounded Figma REST acquisition. Controls only; no inferred workspace/ACL authority."""
+"""Bounded Figma REST acquisition and access-fenced file snapshot normalization."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import math
+import unicodedata
 from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -26,9 +27,29 @@ from fyralis.connectors.runtime.types import (
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawCaptureCommandV3,
+    RawCaptureMessage,
+    RawCaptureMessageV3,
     RawCustodyReceiptV3,
+    RawDeliveryV1,
 )
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.ingestion import (
+    APPEND_COMMAND_DOMAIN_V1,
+    DOCUMENT_EVIDENCE_KIND_V1,
+    FULL_SNAPSHOT_TOTAL_ORDER_V1,
+    AccessAssertionV1,
+    AuthorityAssertionV1,
+    EvidenceSnapshotEnvelopeV1,
+    EvidenceSnapshotPayloadV1,
+    NormalizedEnvelopeV1,
+    NormalizedRecordKindV1,
+    ProducerVersionsV1,
+    RawLineageV1,
+    SourceGroundedPrimaryObjectClaimV1,
+    TrustedSourceAuthorityV1,
+    derive_evidence_append_command_assertion_v1,
+    serialize_normalized_envelope_v1,
+)
 
 Text = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
 Key = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")]
@@ -44,6 +65,10 @@ class FigmaError(Exception):
 
 class FigmaRetryLater(FigmaError):
     """Retry the unchanged resource/cycle using external bounded scheduling."""
+
+
+class FigmaNormalizationRejected(FigmaError, ValueError):
+    """Park one raw delivery whose trusted Figma replay context does not match."""
 
 
 class FigmaAuthorityV1(Contract):
@@ -444,6 +469,218 @@ def normalize_figma_page_v1(
         message_key=hashlib.sha256(payload).hexdigest(),
         payload=payload,
     )
+
+
+class FigmaRawNormalizerV1:
+    """Trusted replay binding for one exact Figma read and authority generation."""
+
+    def __init__(
+        self,
+        authority: FigmaAuthorityV1,
+        read: FigmaReadV1,
+        *,
+        producer_versions: ProducerVersionsV1,
+        project_inventory: FigmaPageV1 | None = None,
+        inventory_custody: RawCustodyReceiptV3 | None = None,
+    ) -> None:
+        if not authority.enabled:
+            raise FigmaError("Figma raw normalization requires active authority")
+        _authorize_read(authority, read, project_inventory)
+        if read.kind == "file" and read.resource_id not in authority.file_keys:
+            if project_inventory is None or inventory_custody is None:
+                raise FigmaError("Figma discovered-file replay requires exact inventory custody")
+            verify_custody(authority, project_inventory, inventory_custody)
+        self.authority = authority
+        self.read = read
+        self.producer_versions = producer_versions
+        self.project_inventory = project_inventory
+
+    def __call__(
+        self,
+        message: RawCaptureMessage,
+        raw_page: bytes,
+        delivery: RawDeliveryV1,
+    ) -> tuple[NormalizationOutputV1, ...]:
+        if not isinstance(message, RawCaptureMessageV3):
+            raise FigmaNormalizationRejected(
+                "Figma raw normalization authority or replay context mismatch"
+            )
+        try:
+            page = decode_page(
+                self.authority,
+                self.read,
+                raw_page,
+                project_inventory=self.project_inventory,
+            )
+        except FigmaError as error:
+            raise FigmaNormalizationRejected("Figma raw normalization rejected") from error
+        expected = capture_command(
+            self.authority,
+            page,
+            captured_at=message.captured_at,
+            project_inventory=self.project_inventory,
+        )
+        if (
+            any(
+                getattr(message, field) != value
+                for field, value in expected.model_dump(mode="python").items()
+            )
+            or delivery.stream_name != message.stream_name
+            or hashlib.sha256(raw_page).hexdigest() != message.object_content_digest
+            or len(raw_page) != message.object_content_length
+        ):
+            raise FigmaNormalizationRejected(
+                "Figma raw normalization authority or replay context mismatch"
+            )
+        if self.read.kind == "project":
+            return (
+                normalize_figma_page_v1(
+                    self.authority,
+                    page,
+                    expected,
+                    project_inventory=self.project_inventory,
+                ),
+            )
+        try:
+            envelope = _file_envelope(
+                self.authority,
+                page,
+                message,
+                delivery,
+                producer_versions=self.producer_versions,
+                normalized_at=message.captured_at,
+            )
+        except FigmaError as error:
+            raise FigmaNormalizationRejected("Figma raw normalization rejected") from error
+        if envelope is None:
+            return (
+                normalize_figma_page_v1(
+                    self.authority,
+                    page,
+                    expected,
+                    project_inventory=self.project_inventory,
+                ),
+            )
+        payload = serialize_normalized_envelope_v1(envelope)
+        return (
+            NormalizationOutputV1(
+                stream_name="fyralis.v1.normalized.figma",
+                kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
+                message_key=hashlib.sha256(payload).hexdigest(),
+                payload=payload,
+            ),
+        )
+
+
+def _file_envelope(
+    authority: FigmaAuthorityV1,
+    page: FigmaPageV1,
+    message: RawCaptureMessageV3,
+    delivery: RawDeliveryV1,
+    *,
+    producer_versions: ProducerVersionsV1,
+    normalized_at: datetime,
+) -> NormalizedEnvelopeV1 | None:
+    payload = _json(page.raw_response, authority.max_response_bytes)
+    text = _semantic_file_text(payload)
+    if text is None or page.revision is None:
+        return None
+    updated_at = TIME.validate_python(payload["lastModified"])
+    source_item_key = f"figma:file:{page.read.resource_id}"
+    revision_key = f"figma-version:{page.revision}"
+    trusted = TrustedSourceAuthorityV1(
+        active=True,
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        source_type="figma",
+    )
+    command = derive_evidence_append_command_assertion_v1(
+        trusted,
+        source_item_key=source_item_key,
+        revision_key=revision_key,
+    )
+    return NormalizedEnvelopeV1(
+        EvidenceSnapshotEnvelopeV1(
+            schema_version=1,
+            record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
+            authority_assertion=AuthorityAssertionV1(
+                tenant_id=authority.tenant_id,
+                source_instance_id=authority.source_instance_id,
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=authority.installation_generation,
+                source_type="figma",
+            ),
+            raw_lineage=RawLineageV1(
+                raw_object_key=message.object_key,
+                raw_content_digest_algorithm="sha256",
+                raw_content_digest=message.object_content_digest,
+                raw_topic=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                ingress_kind=message.ingress_kind,
+                delivery_id=f"{delivery.stream_name}:{delivery.partition}:{delivery.offset}",
+            ),
+            producer_versions=producer_versions,
+            command_domain=APPEND_COMMAND_DOMAIN_V1,
+            command_id_assertion=str(command.command_id),
+            normalized_at=normalized_at,
+            payload=EvidenceSnapshotPayloadV1(
+                operation="upsert_snapshot",
+                source_item_key=source_item_key,
+                revision_key=revision_key,
+                predecessor_revision_key=None,
+                revision_order=int(updated_at.timestamp() * 1_000_000),
+                revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
+                kind=DOCUMENT_EVIDENCE_KIND_V1,
+                content=text,
+                source_created_at=None,
+                source_updated_at=updated_at,
+                author_locator=None,
+                source_locator=f"https://www.figma.com/file/{page.read.resource_id}",
+                access_assertion=AccessAssertionV1(
+                    tenant_id=authority.tenant_id,
+                    required_compartments=authority.required_compartments,
+                ),
+                attributes=(
+                    ("figma_authority_digest", page.authority_digest),
+                    ("figma_file_key", page.read.resource_id),
+                    ("figma_organization_id", authority.organization_id),
+                    ("figma_version", page.revision),
+                ),
+                primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+                    claim_kind="source_grounded_primary_object",
+                    relationship="document_is_figma_file",
+                    object_kind="document",
+                    reference_namespace="figma.file.key",
+                    reference_value=page.read.resource_id,
+                ),
+            ),
+        )
+    )
+
+
+def _semantic_file_text(payload: dict[str, Any]) -> str | None:
+    document = payload["document"]
+    pending = [document]
+    text: list[str] = []
+    while pending:
+        node = pending.pop()
+        children = node.get("children", [])
+        pending.extend(reversed(children))
+        if node.get("type") != "TEXT":
+            continue
+        characters = node.get("characters")
+        if not isinstance(characters, str):
+            raise FigmaError("Figma text node is missing semantic content")
+        normalized = unicodedata.normalize("NFC", characters).strip()
+        if normalized:
+            text.append(normalized)
+    if not text:
+        return None
+    name = unicodedata.normalize("NFC", payload["name"]).strip()
+    return f"Figma file: {name}\n\n" + "\n\n".join(text)
 
 
 class FigmaReconciliationV1(Contract):

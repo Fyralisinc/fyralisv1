@@ -19,6 +19,7 @@ from fyralis.connectors.figma.native import (
     FigmaAuthorityV1,
     FigmaClientV1,
     FigmaError,
+    FigmaRawNormalizerV1,
     FigmaReadV1,
     FigmaRetryLater,
     activate_figma_v1,
@@ -30,8 +31,24 @@ from fyralis.connectors.figma.native import (
     read_figma_canary_v1,
     reconcile_figma_roots_v1,
 )
-from fyralis.connectors.runtime import InMemoryRawBroker, InMemoryRawObjectStore
+from fyralis.connectors.runtime import (
+    InMemoryNormalizationBroker,
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
+    InMemoryRawOffsetStore,
+)
 from fyralis.connectors.runtime.custody import RawCustodyError, capture_raw_page_v3
+from fyralis.connectors.runtime.normalization import deliver_raw_message_v1
+from fyralis.connectors.runtime.types import (
+    NormalizationOutputKindV1,
+    RawDeliveryV1,
+    deserialize_raw_capture_message_v3,
+)
+from fyralis.ingestion import (
+    EvidenceSnapshotPayloadV1,
+    ProducerVersionsV1,
+    deserialize_normalized_envelope,
+)
 
 NOW = datetime(2026, 11, 6, tzinfo=UTC)
 FILE = b"""{ "name": "Design", "version": "7", "lastModified": "2026-11-06T00:00:00Z",
@@ -205,6 +222,166 @@ def test_credential_free_replay_is_stable_across_process_hash_seeds() -> None:
     assert outputs[0] == outputs[1]
 
 
+def test_trusted_raw_replay_produces_file_snapshot_with_exact_access() -> None:
+    auth = authority(
+        enabled=True,
+        required_compartments=frozenset({"design", "product-private"}),
+    )
+    exact_read = read(cycle="c")
+    page = decode_page(auth, exact_read, FILE)
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    receipt = capture_raw_page_v3(
+        capture_command(auth, page, captured_at=NOW),
+        page,
+        objects=objects,
+        broker=broker,
+    )
+    message = deserialize_raw_capture_message_v3(broker.messages[0])
+    delivery = RawDeliveryV1(
+        stream_name=message.stream_name,
+        partition=receipt.broker_receipt.partition,
+        offset=receipt.broker_receipt.offset,
+        message=broker.messages[0],
+    )
+    normalizer = FigmaRawNormalizerV1(
+        auth,
+        exact_read,
+        producer_versions=ProducerVersionsV1(
+            connector_version="figma-native-v1",
+            parser_version="figma-rest-file-v1",
+            normalizer_version="figma-file-snapshot-v1",
+        ),
+    )
+    output = normalizer(message, objects.read(message.object_key), delivery)[0]
+    assert output.kind is NormalizationOutputKindV1.NORMALIZED_ENVELOPE
+    assert output.stream_name == "fyralis.v1.normalized.figma"
+    envelope = deserialize_normalized_envelope(output.payload)
+    snapshot = envelope.root.payload
+    assert isinstance(snapshot, EvidenceSnapshotPayloadV1)
+    assert snapshot.source_item_key == "figma:file:Selected"
+    assert snapshot.revision_key == "figma-version:7"
+    assert snapshot.content == "Figma file: Design\n\nhello"
+    assert snapshot.access_assertion.required_compartments == frozenset(
+        {"design", "product-private"}
+    )
+    assert snapshot.primary_object_claim.relationship == "document_is_figma_file"
+    assert snapshot.primary_object_claim.reference_namespace == "figma.file.key"
+    assert snapshot.primary_object_claim.reference_value == "Selected"
+    assert dict(snapshot.attributes)["figma_authority_digest"] == page.authority_digest
+    assert envelope.root.raw_lineage.raw_object_key == message.object_key
+
+
+def test_raw_replay_requires_exact_cycle_and_keeps_nonsemantic_pages_control_only() -> None:
+    auth = authority(enabled=True)
+    exact_read = read(cycle="c")
+    page = decode_page(auth, exact_read, FILE)
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    receipt = capture_raw_page_v3(
+        capture_command(auth, page, captured_at=NOW),
+        page,
+        objects=objects,
+        broker=broker,
+    )
+    message = deserialize_raw_capture_message_v3(broker.messages[0])
+    delivery = RawDeliveryV1(
+        stream_name=message.stream_name,
+        partition=receipt.broker_receipt.partition,
+        offset=receipt.broker_receipt.offset,
+        message=broker.messages[0],
+    )
+    versions = ProducerVersionsV1(
+        connector_version="figma-native-v1",
+        parser_version="figma-rest-file-v1",
+        normalizer_version="figma-file-snapshot-v1",
+    )
+    wrong_cycle = FigmaRawNormalizerV1(
+        auth, read(cycle="d"), producer_versions=versions
+    )
+    with pytest.raises(FigmaError, match="replay context"):
+        wrong_cycle(message, FILE, delivery)
+
+    no_text = FILE.replace(b'"type":"TEXT",\n"characters":"hello"', b'"type":"FRAME"')
+    no_text_page = decode_page(auth, read(cycle="e"), no_text)
+    no_text_broker = InMemoryRawBroker()
+    no_text_receipt = capture_raw_page_v3(
+        capture_command(auth, no_text_page, captured_at=NOW),
+        no_text_page,
+        objects=objects,
+        broker=no_text_broker,
+    )
+    no_text_message = deserialize_raw_capture_message_v3(no_text_broker.messages[0])
+    no_text_delivery = RawDeliveryV1(
+        stream_name=no_text_message.stream_name,
+        partition=no_text_receipt.broker_receipt.partition,
+        offset=no_text_receipt.broker_receipt.offset,
+        message=no_text_broker.messages[0],
+    )
+    output = FigmaRawNormalizerV1(
+        auth, read(cycle="e"), producer_versions=versions
+    )(no_text_message, no_text, no_text_delivery)[0]
+    assert output.kind is NormalizationOutputKindV1.CONTROL
+    assert not json.loads(output.payload)["canonical_eligible"]
+
+
+def test_shared_delivery_publishes_snapshot_before_committing_offset() -> None:
+    auth = authority(enabled=True)
+    exact_read = read(cycle="f")
+    page = decode_page(auth, exact_read, FILE)
+    objects, raw_broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    capture_raw_page_v3(
+        capture_command(auth, page, captured_at=NOW),
+        page,
+        objects=objects,
+        broker=raw_broker,
+    )
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.figma",
+        partition=2,
+        offset=7,
+        message=raw_broker.messages[0],
+    )
+    normalized_broker = InMemoryNormalizationBroker()
+    offsets = InMemoryRawOffsetStore()
+    receipt = deliver_raw_message_v1(
+        delivery,
+        objects=objects,
+        broker=normalized_broker,
+        offsets=offsets,
+        normalizer=FigmaRawNormalizerV1(
+            auth,
+            exact_read,
+            producer_versions=ProducerVersionsV1(
+                connector_version="figma-native-v1",
+                parser_version="figma-rest-file-v1",
+                normalizer_version="figma-file-snapshot-v1",
+            ),
+        ),
+    )
+    assert receipt.outcome == "normalized"
+    assert offsets.committed(delivery.stream_name, delivery.partition) == delivery.offset
+    assert len(normalized_broker.messages) == 1
+    envelope = deserialize_normalized_envelope(normalized_broker.messages[0].payload)
+    assert envelope.root.raw_lineage.partition == 2
+    assert envelope.root.raw_lineage.offset == 7
+    rejected_broker = InMemoryNormalizationBroker()
+    rejected = deliver_raw_message_v1(
+        delivery,
+        objects=objects,
+        broker=rejected_broker,
+        offsets=InMemoryRawOffsetStore(),
+        normalizer=FigmaRawNormalizerV1(
+            auth,
+            read(cycle="0"),
+            producer_versions=ProducerVersionsV1(
+                connector_version="figma-native-v1",
+                parser_version="figma-rest-file-v1",
+                normalizer_version="figma-file-snapshot-v1",
+            ),
+        ),
+    )
+    assert rejected.outcome == "dlq"
+
+
 def test_selected_project_discovery_custody_then_file_hydration_restart() -> None:
     auth = authority(
         enabled=True,
@@ -232,6 +409,20 @@ def test_selected_project_discovery_custody_then_file_hydration_restart() -> Non
     assert json.loads(
         normalize_figma_page_v1(auth, page, command, project_inventory=replay).payload
     )["file_keys"] == ["Discovered"]
+    versions = ProducerVersionsV1(
+        connector_version="figma-native-v1",
+        parser_version="figma-rest-file-v1",
+        normalizer_version="figma-file-snapshot-v1",
+    )
+    with pytest.raises(FigmaError, match="inventory custody"):
+        FigmaRawNormalizerV1(auth, child, producer_versions=versions, project_inventory=replay)
+    FigmaRawNormalizerV1(
+        auth,
+        child,
+        producer_versions=versions,
+        project_inventory=replay,
+        inventory_custody=receipt,
+    )
     with pytest.raises(FigmaError, match="current-cycle"):
         restarted.read(
             read(resource_id="Discovered", cycle="b"),

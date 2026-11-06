@@ -1,4 +1,4 @@
-"""Official, bounded Figma REST core; canonical publication remains unqualified."""
+"""Official bounded Figma REST core and access-fenced file snapshot producer."""
 
 from .native import (
     FigmaAuthorityV1,
@@ -6,7 +6,9 @@ from .native import (
     FigmaClientV1,
     FigmaControlV1,
     FigmaError,
+    FigmaNormalizationRejected,
     FigmaPageV1,
+    FigmaRawNormalizerV1,
     FigmaReadV1,
     FigmaReconciliationV1,
     FigmaRetryLater,
@@ -26,7 +28,9 @@ __all__ = [
     "FigmaClientV1",
     "FigmaControlV1",
     "FigmaError",
+    "FigmaNormalizationRejected",
     "FigmaPageV1",
+    "FigmaRawNormalizerV1",
     "FigmaReadV1",
     "FigmaReconciliationV1",
     "FigmaRetryLater",
