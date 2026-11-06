@@ -1,5 +1,10 @@
 # Notion MCP ingestion
 
+> Superseded 2026-11-06 by native Notion acquisition. This document is historical
+> qualification context; the MCP runner, source modules and example configuration have been
+> retired. Do not execute the commands below. Use the retained native page/block/data-source
+> acquisition and replay contracts; see the [source-local restoration report](../reports/native-ingestion-notion-20261106.md).
+
 Status: provider-free implementation forward-ported onto V3 custody. A donor-branch personal-
 workspace OAuth Free/base run is historical context only and is not inherited as current-branch or
 production evidence. Live, paid-capability, file-byte and workspace-token qualification is pending.
