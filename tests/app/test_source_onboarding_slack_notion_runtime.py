@@ -73,6 +73,23 @@ class MemoryStore:
             commit_transition=self.commit_transition,
         )
 
+    def load_single_with_prefix(
+        self, *, connector_installation_prefix, installation_generation
+    ):
+        matches = [
+            connector_installation_id
+            for connector_installation_id, generation in self.rows
+            if generation == installation_generation
+            and connector_installation_id.startswith(connector_installation_prefix)
+        ]
+        assert len(matches) <= 1
+        if not matches:
+            return None
+        return self.load(
+            connector_installation_id=matches[0],
+            installation_generation=installation_generation,
+        )
+
     def commit_transition(self, previous, replacement, receipt):
         key = (previous.connector_installation_id, previous.installation_generation)
         row = self.rows.get(key)
@@ -172,6 +189,7 @@ def provider_responses(provider):
     else:
         exchange = {
             "access_token": "synthetic-token",
+            "refresh_token": "synthetic-refresh-token",
             "token_type": "bearer",
             "workspace_id": "workspace-1",
         }
@@ -206,6 +224,8 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
     provider,
 ):
     config = configuration(tmp_path)
+    if provider == "notion":
+        config = config.model_copy(update={"expected_notion_workspace_id": None})
     for name in ("slack", "notion"):
         (tmp_path / name).mkdir()
     exchange, discovery, probe, resource = provider_responses(provider)

@@ -30,6 +30,7 @@ from fyralis.connectors import (
     TelegramOnboardingClientV1,
     load_tdlib_native_pin_v1,
 )
+from fyralis.connectors.telegram import TelegramProcessTransportV1
 from fyralis.connectors.telegram.errors import TelegramAcquisitionError
 from fyralis.connectors.telegram.types import (
     TelegramProcessCommandV1,
@@ -109,8 +110,11 @@ class _TelegramOwner:
         self._pin = pin
         self._maximum_bytes = authority.limits.max_process_response_bytes
         self._transport: TelegramOfficialOwnerProcessTransportV1 | None = None
+        self._configuration_path: Path | None = None
 
     def _open(self, configuration_path: Path) -> TelegramOfficialOwnerProcessTransportV1:
+        if self._transport is not None and self._configuration_path != configuration_path:
+            self.close()
         if self._transport is None:
             self._transport = TelegramOfficialOwnerProcessTransportV1(
                 (
@@ -135,6 +139,7 @@ class _TelegramOwner:
                 exchange_timeout_milliseconds=60_000,
                 max_response_bytes=self._maximum_bytes,
             )
+            self._configuration_path = configuration_path
         return self._transport
 
     def exchange(self, request: bytes) -> bytes:
@@ -144,6 +149,10 @@ class _TelegramOwner:
         if self._transport is not None:
             self._transport.close()
             self._transport = None
+            self._configuration_path = None
+
+    def exchange_active(self, request: bytes) -> bytes:
+        return self._open(self._config.active_installation_path).exchange(request)
 
     def canary(self, installation: TelegramInstallationConfigV1, limit: int) -> int:
         if (
@@ -194,6 +203,7 @@ class TelegramSourceOnboardingRuntimeV1:
     binding: SourceOnboardingBinding
     mounted_app: TelegramSourceOnboardingHttpApp
     owner: _TelegramOwner
+    acquisition_transport: TelegramProcessTransportV1
 
     def close(self) -> None:
         self.owner.close()
@@ -249,4 +259,13 @@ def compose_telegram_source_onboarding_runtime_v1(
             origin=origin,
         ),
         owner=owner,
+        acquisition_transport=_TelegramActiveTransport(owner),
     )
+
+
+class _TelegramActiveTransport:
+    def __init__(self, owner: _TelegramOwner) -> None:
+        self._owner = owner
+
+    def exchange(self, request: bytes) -> bytes:
+        return self._owner.exchange_active(request)

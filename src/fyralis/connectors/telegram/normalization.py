@@ -729,23 +729,23 @@ def normalize_telegram_raw_page_v1(
         raise TelegramNormalizationError("provider item count does not match process response")
     if custody_kind == "history" and raw_events:
         raise TelegramNormalizationError("history page contains lifecycle controls")
-    messages = tuple(
-        sorted(
-            (
-                _message(
-                    raw,
-                    generation=generation,
-                    account_user_id=account_user_id,
-                    limits=selected_limits,
-                )
-                for raw in raw_messages
-            ),
-            key=lambda item: (item.chat_id, item.message_id),
+    normalized_messages = tuple(
+        _message(
+            raw,
+            generation=generation,
+            account_user_id=account_user_id,
+            limits=selected_limits,
         )
+        for raw in raw_messages
     )
-    identities = tuple((item.chat_id, item.message_id) for item in messages)
-    if len(identities) != len(set(identities)):
+    messages_by_identity = {(item.chat_id, item.message_id): item for item in normalized_messages}
+    if len(messages_by_identity) != len(normalized_messages) and not (
+        native and custody_kind == "updates"
+    ):
         raise TelegramNormalizationError("duplicate message identity")
+    messages = tuple(
+        sorted(messages_by_identity.values(), key=lambda item: (item.chat_id, item.message_id))
+    )
     selected_chats = {item.chat_id for item in configuration.selected_dialogs}
     if not {item.chat_id for item in messages} <= selected_chats:
         raise TelegramNormalizationError("message belongs to an unselected dialog")

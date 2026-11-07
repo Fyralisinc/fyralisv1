@@ -7,7 +7,10 @@ import secrets
 from collections.abc import Mapping
 from urllib.parse import parse_qs, urlsplit
 
-from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
 from fyralis.app.source_onboarding_google_gmail import GoogleGmailSourceOnboardingBridgeV1
@@ -25,16 +28,25 @@ class GoogleGmailSourceOnboardingHttpApp:
         *,
         installation_generation: int,
         origin: str | None = None,
+        route_prefix: str = "/sources/google_workspace/setup",
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("Gmail onboarding installation generation is invalid")
         self._bridge = bridge
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
+        if not route_prefix.startswith("/") or route_prefix.endswith("/"):
+            raise ValueError("Gmail onboarding route prefix is invalid")
+        self._route_prefix = route_prefix
 
     @staticmethod
     def allows_unauthenticated(_method: str, _path: str) -> bool:
         return False
+
+    @property
+    def lifecycle(self) -> SourceConnectionLifecycleV1:
+        """Expose the source-owned lifecycle for aggregate Workspace status rendering."""
+        return self._bridge.lifecycle
 
     def handle(
         self,
@@ -97,7 +109,7 @@ class GoogleGmailSourceOnboardingHttpApp:
                     failure="Google Workspace Gmail setup failed safely.",
                 ),
             )
-        return self._redirect("/sources/google_workspace/setup")
+        return self._redirect(self._route_prefix)
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
         if path == "/connect":
@@ -140,6 +152,11 @@ class GoogleGmailSourceOnboardingHttpApp:
                 "/connect",
                 "Verify delegation and discover mailboxes",
                 csrf_token,
+            )
+            content += (
+                '<p><a href="https://support.google.com/a/answer/162106" target="_blank" '
+                'rel="noopener noreferrer">Open Google domain-wide delegation instructions</a>.'
+                "</p>"
             )
         elif snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
             content = self._selection(csrf_token)
@@ -195,7 +212,7 @@ class GoogleGmailSourceOnboardingHttpApp:
             "<h1>Select Gmail mailboxes</h1>"
             "<p>Only active Directory users allowed by the deployment authority are shown. "
             "Calendar and Drive are not part of this activation.</p>"
-            '<form method="post" action="/sources/google_workspace/setup/selection">'
+            f'<form method="post" action="{html.escape(self._route_prefix, quote=True)}/selection">'
             f"{self._hidden(csrf_token)}{options}"
             '<button type="submit">Save Gmail mailbox scope</button></form>'
         )
@@ -210,7 +227,7 @@ class GoogleGmailSourceOnboardingHttpApp:
     ) -> str:
         return (
             f"<h1>{html.escape(title)}</h1><p>{html.escape(description)}</p>"
-            f'<form method="post" action="/sources/google_workspace/setup{action}">'
+            f'<form method="post" action="{html.escape(self._route_prefix, quote=True)}{action}">'
             f"{self._hidden(csrf_token)}"
             f'<button type="submit">{html.escape(label)}</button></form>'
         )
@@ -239,13 +256,13 @@ class GoogleGmailSourceOnboardingHttpApp:
             raise ValueError(f"Google Workspace source field {name} is invalid")
         return values[0]
 
-    @staticmethod
-    def _document(content: str) -> str:
+    def _document(self, content: str) -> str:
+        back = self._route_prefix.rpartition("/")[0] or "/sources/google_workspace"
         return (
             '<!doctype html><html><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>Fyralis — Google Workspace Gmail setup</title></head><body>"
-            '<p><a href="/sources/google_workspace">Back to Google Workspace</a></p>'
+            f'<p><a href="{html.escape(back, quote=True)}">Back to Google Workspace</a></p>'
             f"{content}</body></html>"
         )
 

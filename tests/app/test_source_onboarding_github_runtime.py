@@ -1,0 +1,318 @@
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import Request
+
+import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionSnapshotV1,
+    SourceConnectionStateV1,
+    SourceConnectionTransitionReceiptV1,
+)
+from fyralis.app.source_onboarding_github_runtime import (
+    GitHubSourceOnboardingRuntimeConfigV1,
+    compose_github_source_onboarding_runtime_v1,
+)
+from fyralis.connectors.github import (
+    GitHubAccountTypeV1,
+    GitHubCapabilityV1,
+    GitHubInstallationAuthorityV1,
+    GitHubSecretReferenceV1,
+)
+from fyralis.connectors.http import SourceHttpLimitsV1
+from fyralis.foundation import FrozenClock
+
+NOW = datetime(2026, 11, 7, 10, 0, tzinfo=UTC)
+ORIGIN = "https://fyralis.example"
+
+
+class _Store:
+    """Provider-free durable-store double preserved across runtime reconstruction."""
+
+    def __init__(self) -> None:
+        self.snapshot: SourceConnectionSnapshotV1 | None = None
+        self.receipts: tuple[SourceConnectionTransitionReceiptV1, ...] = ()
+
+    def load(
+        self, *, connector_installation_id: str, installation_generation: int
+    ) -> SourceConnectionLifecycleV1 | None:
+        if self.snapshot is None:
+            return None
+        assert self.snapshot.connector_installation_id == connector_installation_id
+        assert self.snapshot.installation_generation == installation_generation
+        return SourceConnectionLifecycleV1.restore(
+            snapshot=self.snapshot,
+            receipts=self.receipts,
+            commit_transition=self.commit_transition,
+        )
+
+    def commit_transition(
+        self,
+        previous: SourceConnectionSnapshotV1,
+        replacement: SourceConnectionSnapshotV1,
+        receipt: SourceConnectionTransitionReceiptV1,
+    ) -> None:
+        if self.snapshot is not None:
+            assert previous == self.snapshot
+        else:
+            assert previous.state is SourceConnectionStateV1.SETUP
+        assert receipt.sequence == len(self.receipts) + 1
+        self.snapshot = replacement
+        self.receipts += (receipt,)
+
+
+class _Response:
+    def __init__(self, body: bytes) -> None:
+        self._body = body
+
+    def __enter__(self) -> _Response:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        return None
+
+    def read(self, size: int = -1) -> bytes:
+        return self._body[:size]
+
+
+class _Opener:
+    def __init__(self, outcomes: list[bytes]) -> None:
+        self.outcomes = outcomes
+        self.requests: list[Request] = []
+
+    def open(self, request: Request, *, timeout: float) -> _Response:
+        del timeout
+        self.requests.append(request)
+        return _Response(self.outcomes.pop(0))
+
+
+def _pem() -> bytes:
+    key = rsa.generate_private_key(public_exponent=65_537, key_size=2048)
+    return key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+
+
+def _reference(namespace: str, name: str, key: str) -> GitHubSecretReferenceV1:
+    return GitHubSecretReferenceV1(
+        secret_id=f"secret://kubernetes/{namespace}/{name}/{key}"
+    )
+
+
+def _authority() -> GitHubInstallationAuthorityV1:
+    return GitHubInstallationAuthorityV1(
+        tenant_id="tenant-atlas",
+        source_instance_id="github:atlas",
+        connector_installation_id="github-atlas",
+        installation_generation=2,
+        enabled=False,
+        github_app_id=1001,
+        provider_installation_id=2001,
+        provider_account_id=3001,
+        provider_account_type=GitHubAccountTypeV1.ORGANIZATION,
+        allowed_repository_ids=(501, 902),
+        approved_closed_history_days=365,
+        enabled_capabilities=(
+            GitHubCapabilityV1.CONTENTS,
+            GitHubCapabilityV1.ISSUES,
+            GitHubCapabilityV1.METADATA,
+        ),
+        credential_private_key_reference=_reference(
+            "fyralis", "github-private-key", "private-key.pem"
+        ),
+        webhook_secret_reference=_reference(
+            "fyralis", "github-webhook", "webhook-secret"
+        ),
+        github_api_version="2022-11-28",
+        normalizer_policy_version="github-normalizer-v1",
+        adapter_policy_version="github-adapter-v1",
+        graph_policy_version="github-graph-v1",
+    )
+
+
+def _config(tmp_path: Path) -> GitHubSourceOnboardingRuntimeConfigV1:
+    private_root = tmp_path / "mounted-private"
+    webhook_root = tmp_path / "mounted-webhook"
+    private_root.mkdir()
+    webhook_root.mkdir()
+    (private_root / "private-key.pem").write_bytes(_pem())
+    (webhook_root / "webhook-secret").write_text("synthetic-webhook-secret")
+    return GitHubSourceOnboardingRuntimeConfigV1(
+        authority=_authority(),
+        http_limits=SourceHttpLimitsV1(
+            request_timeout_seconds=2,
+            max_attempts=1,
+            max_retry_after_seconds=0,
+            max_response_bytes=64 * 1024,
+        ),
+        canary_item_limit=1,
+        page_size=100,
+        max_pages=2,
+        max_requests=4,
+        private_key_namespace="fyralis",
+        private_key_secret_name="github-private-key",
+        private_key_mount_root=private_root,
+        webhook_namespace="fyralis",
+        webhook_secret_name="github-webhook",
+        webhook_mount_root=webhook_root,
+        disabled_authority_path=tmp_path / "disabled/github-installation.json",
+        activation_directory=tmp_path / "active",
+    )
+
+
+def _token(repository_ids: tuple[int, ...]) -> bytes:
+    return json.dumps(
+        {
+            "token": "ghs_runtime_secret",
+            "expires_at": (NOW + timedelta(minutes=60)).isoformat().replace("+00:00", "Z"),
+            "permissions": {"contents": "read", "issues": "read", "metadata": "read"},
+            "repository_selection": "selected",
+            "repositories": [{"id": value} for value in reversed(repository_ids)],
+        }
+    ).encode()
+
+
+def _repositories(repository_ids: tuple[int, ...]) -> bytes:
+    return json.dumps(
+        {
+            "total_count": len(repository_ids),
+            "repositories": [
+                {
+                    "id": value,
+                    "name": f"repo-{value}",
+                    "full_name": f"atlas/repo-{value}",
+                    "owner": {"id": 3001, "type": "Organization"},
+                }
+                for value in repository_ids
+            ],
+        }
+    ).encode()
+
+
+def _post(app, path: str, **fields: str) -> None:  # type: ignore[no-untyped-def]
+    payload = {"csrf_token": "csrf", "generation": "2", **fields}
+    response = app.handle(
+        "POST",
+        path,
+        {"origin": ORIGIN, "content-type": "application/x-www-form-urlencoded"},
+        urlencode(payload, doseq=True).encode(),
+        csrf_token="csrf",
+    )
+    assert response.status == 303, response.body.decode()
+
+
+def test_runtime_uses_mounted_secrets_native_reads_and_restarts_exactly(
+    tmp_path: Path,
+) -> None:
+    config = _config(tmp_path)
+    opener = _Opener(
+        [
+            _token((501, 902)),
+            _repositories((501, 902)),
+            _token((501,)),
+            _repositories((501,)),
+            _token((501, 902)),
+            _repositories((501, 902)),
+        ]
+    )
+    store = _Store()
+    runtime = compose_github_source_onboarding_runtime_v1(
+        config,
+        origin=ORIGIN,
+        store=store,  # type: ignore[arg-type]
+        opener=opener,
+        clock=FrozenClock(NOW),
+        sleep=lambda _delay: None,
+    )
+
+    _post(runtime.mounted_app, "/connect")
+    _post(runtime.mounted_app, "/selection", repository_id="501")
+    _post(runtime.mounted_app, "/canary")
+    assert runtime.binding.lifecycle.snapshot.canary_item_count == 1
+    _post(runtime.mounted_app, "/ready")
+    _post(runtime.mounted_app, "/activate")
+
+    assert runtime.binding.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
+    disabled = GitHubInstallationAuthorityV1.model_validate_json(
+        config.disabled_authority_path.read_bytes(), strict=True
+    )
+    enabled_path = config.activation_directory / "github-installation.json"
+    enabled = GitHubInstallationAuthorityV1.model_validate_json(
+        enabled_path.read_bytes(), strict=True
+    )
+    assert disabled.enabled is False and disabled.allowed_repository_ids == (501,)
+    assert enabled.enabled is True and enabled.allowed_repository_ids == (501,)
+    assert config.disabled_authority_path.stat().st_mode & 0o077 == 0
+    assert enabled_path.stat().st_mode & 0o077 == 0
+
+    restarted = compose_github_source_onboarding_runtime_v1(
+        config,
+        origin=ORIGIN,
+        store=store,  # type: ignore[arg-type]
+        opener=opener,
+        clock=FrozenClock(NOW),
+        sleep=lambda _delay: None,
+    )
+    assert restarted.binding.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
+    assert opener.outcomes == []
+    assert [request.get_method() for request in opener.requests] == [
+        "POST",
+        "GET",
+        "POST",
+        "GET",
+        "POST",
+        "GET",
+    ]
+    assert json.loads(opener.requests[2].data or b"{}")["repository_ids"] == [501]
+
+    stored_text = config.disabled_authority_path.read_text() + enabled_path.read_text()
+    assert "PRIVATE KEY" not in stored_text
+    assert "ghs_runtime_secret" not in stored_text
+    assert store.snapshot is not None
+    durable_text = store.snapshot.model_dump_json() + "".join(
+        receipt.model_dump_json() for receipt in store.receipts
+    )
+    assert "ghs_runtime_secret" not in durable_text
+
+
+def test_runtime_config_rejects_secret_reference_or_provider_bound_mismatch(
+    tmp_path: Path,
+) -> None:
+    config = _config(tmp_path)
+    with pytest.raises(ValueError, match="deployment boundary"):
+        GitHubSourceOnboardingRuntimeConfigV1.model_validate(
+            config.model_copy(
+                update={
+                    "authority": config.authority.model_copy(
+                        update={
+                            "credential_private_key_reference": GitHubSecretReferenceV1(
+                                secret_id="secret://kubernetes/other/key/private-key.pem"
+                            )
+                        }
+                    )
+                }
+            ).model_dump(mode="python"),
+            strict=True,
+        )
+
+    repositories = tuple(range(1, 502))
+    with pytest.raises(ValueError, match="deployment boundary"):
+        GitHubSourceOnboardingRuntimeConfigV1.model_validate(
+            config.model_copy(
+                update={
+                    "authority": config.authority.model_copy(
+                        update={"allowed_repository_ids": repositories}
+                    )
+                }
+            ).model_dump(mode="python"),
+            strict=True,
+        )

@@ -13,6 +13,7 @@ from fyralis.connectors.runtime.types import (
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawCaptureMessage,
+    RawCaptureMessageV3,
     RawDeliveryV1,
 )
 from fyralis.foundation import Contract
@@ -104,7 +105,11 @@ class DocumentRawNormalizerV1:
                     payload=payload,
                 ),
             )
-        timestamp = self.normalized_at()
+        timestamp = (
+            message.captured_at
+            if isinstance(message, RawCaptureMessageV3)
+            else self.normalized_at()
+        )
         if timestamp.tzinfo is None or timestamp.utcoffset() is None:
             raise ValueError("document normalization time must be timezone-aware")
         return tuple(

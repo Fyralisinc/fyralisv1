@@ -1,9 +1,9 @@
 # Fyralis V1 source onboarding admin
 
-- **Status:** control-plane core plus Telegram, Slack/Notion, Jira and Google Workspace Gmail DWD
-  mounted routes, native canaries, durable restart recovery and one selectable multi-source
-  executable composition pass provider-free; Calendar/Drive setup and Helm/proxy/live deployment
-  remain open
+- **Status:** provider-free implementation complete for the unified 15-source Sources hub, strict
+  source-owned setup routes, complete Google Workspace service selection, durable lifecycle
+  recovery and an optional isolated Helm workload; live-provider, target-cluster and native-worker
+  uptake qualification remain distinct follow-on gates
 - **Date:** 2026-11-06
 - **Base:** `origin/codex/native-ingestion-integration-v1` at `80943455`
 
@@ -19,6 +19,60 @@ The smallest executable core is a provider-neutral lifecycle controller, a stati
 currently supported sources and authorization modes, and an authenticated Sources web surface.
 Provider-specific OAuth callbacks, device sessions and credential vaults remain source-owned and
 are reached through adapters. This boundary orchestrates them; it does not replace them.
+
+## Completion tranche lifecycle accounting — 2026-11-07
+
+This tranche completes the onboarding implementation rather than broadening ingestion semantics.
+
+### Add
+
+- source-owned mounted onboarding adapters for every implemented native connector still shown as
+  unavailable;
+- explicit Google Calendar and Google Drive setup beneath the existing Workspace DWD authority;
+- per-service activation and health visibility where the Workspace services cannot activate
+  atomically;
+- deployed control-plane, HTTPS callback, exact Secret-patch RBAC, projected credential mounts and
+  Telegram-session persistence contracts;
+- activation-uptake and health receipts proving that one authorized native worker consumes each
+  enabled installation;
+- provider-free browser, restart, revocation, rotation, pause, reconnect and disconnect proofs.
+
+### Modify
+
+- the catalog so it represents every implemented native source capability without implying that
+  Gmail alone is the whole Workspace suite;
+- the executable composition so every configured source mounts only its source-owned adapter;
+- the Sources views so initial sync, continuing health and required operator recovery are visible;
+- Helm values/schema/templates and operator documentation for the isolated onboarding role.
+
+### Supersede
+
+- manual source-local setup as the intended operator entry point, source by source and only after
+  route-equivalence proof;
+- the Gmail-only Workspace presentation once Calendar and Drive selection/activation are proved.
+
+### Retire or delete in the same source-equivalence change
+
+- each superseded source-local page, compatibility wrapper and its active tests after the mounted
+  route proves the same authority, scope, canary, activation and restart behavior;
+- no historical migration, receipt, failed-run bundle or qualification report.
+
+### Preserve deliberately
+
+- all provider-native clients, custody, normalization and canonical-writer paths;
+- the disabled-generation, bounded-canary, explicit-review and separate-activation sequence;
+- source-specific authorization semantics and existing provider configuration formats;
+- model Search/code-context MCP and approved-operation MCP, which are not source acquisition.
+
+### No change
+
+- canonical Evidence schemas, retrieval, batching, Think, actor/entity resolution and model calls;
+- live-provider or production claims until their distinct evidence gates pass.
+
+Temporary dual entry points are owned by each source connector. Removal requires provider-free
+route equivalence plus any available live onboarding proof, followed by a producer/consumer search
+showing no active caller. Commercial sources without an available tenant may close implementation
+provider-free, but remain explicitly labelled live qualification pending.
 
 ## Operator flow
 
@@ -183,8 +237,23 @@ the whole Workspace suite is active.
 
 ## Security and truthfulness rules
 
+### Notion live OAuth correction — 2026-11-07
+
+Notion workspace authority is now learned from the signed OAuth callback rather than supplied by
+the operator or guessed from deployment state. The callback binds both the exact durable lifecycle
+and Kubernetes credential write to the provider-reported workspace. Restart may automatically
+recover only one matching Notion installation; multiple installations require an explicit future
+deployment selection contract.
+
+The token exchange now requires and atomically custodies the access/refresh pair in one versioned
+secret payload. Existing native clients resolve only its access member. Long-running automatic
+refresh remains owned by the native acquisition runtime and is recorded as an explicit production
+gate; onboarding does not claim that separate worker behavior.
+
 - The bootstrap operator token is accepted only in a POST body and is exchanged once for an
-  HttpOnly, Secure, SameSite session cookie. It never appears in a URL.
+  HttpOnly, Secure, ``SameSite=Lax`` session cookie. Lax is required so the cookie returns on the
+  provider's top-level OAuth redirect; signed one-use OAuth state authorizes the public callback,
+  while origin and CSRF checks continue to guard every mutation. The token never appears in a URL.
 - Every state-changing request carries a CSRF token and exact installation generation.
 - The lifecycle stores only opaque secret references. Raw credentials are never returned in views,
   receipts, exceptions or logs.
@@ -206,12 +275,11 @@ the whole Workspace suite is active.
    scope, canary and activation result. The integration owner must then delete the superseded route
    and test in the same change rather than keep two operator experiences indefinitely.
 
-The executable composition is now complete provider-free for Jira, Slack, Notion, Telegram and the
-Gmail slice of Google Workspace DWD.
-The next gate is deployed qualification of Kubernetes/proxy/persistent-volume dependencies and
-enabled-artifact worker uptake. Calendar and Drive still require their explicit selection and
-activation contract. Do not generalize the source-specific configurations into a universal
-provider schema.
+The executable composition is now complete provider-free for all 15 catalog sources. Google
+Workspace keeps separate Gmail, Calendar and Drive selection, canary and activation state under one
+verified DWD authority. The next gates are live-provider qualification, deployed qualification of
+Kubernetes/proxy/persistent-volume dependencies and enabled-artifact worker uptake. Do not
+generalize the source-specific configurations into a universal provider schema.
 
 The first bridge slice now reuses the existing Slack/Notion OAuth service through exact discovered
 workspace identity, reflects Telegram TDLib account and dialog evidence through exact generation,
@@ -219,10 +287,16 @@ and proves the credential/delegation callback contract through provider-free tes
 now bind their existing secret resolver to source-owned, three-operation disabled canaries and
 exact-generation activation writers. Telegram now prepares an exact
 disabled installation, accepts a source-owned bounded-canary callback, requires canary review and
-then enables that same installation; its concrete live TDLib canary callback is still an integration
-gate. Fireflies/Grafana/AWS/HiBob/Ashby/Figma/Miro likewise need concrete callback composition for
-the generic credential bridge; Jira now has the first complete machine-credential proof. No bridge
-manufactures provider evidence, readiness or activation.
+then enables that same installation. Fireflies, Grafana, AWS, HiBob, Ashby, Figma and Miro now also
+bind concrete source-owned credential verification, exact-scope review, canary and activation
+operations. No bridge manufactures provider evidence, readiness or activation; live providers and
+worker uptake remain separate qualification gates.
+
+Figma uses a read-only company plan access token in production and labels a personal access token
+qualification-only. One team, folder or file URL seeds bounded current-folder discovery; the
+operator still selects exact admitted roots. The authority records credential kind and expiry, and
+expired credentials stop before secret resolution. A real plan-token run and successor-generation
+rotation remain required before production qualification.
 
 Jira accepts its API token only as a password form value, stores it through the custody boundary,
 verifies the exact Jira account from the provider, discovers visible projects and writes a disabled
@@ -282,9 +356,23 @@ provider exchange.
 ## Acceptance gate for this boundary
 
 - all catalog source keys are stable and unique;
+- every implemented catalog source is mounted in the same executable Sources hub rather than
+  rendering `Setup is unavailable in this server`;
+- each setup form asks only for irreducible operator input: provider-verifiable identity, version,
+  workspace/organization and resource inventory are derived from the authenticated provider;
+- authorization and resource-scope choices remain explicit and are never inferred from discovery;
+- every manual credential field includes a short provider-owned acquisition instruction and a
+  direct official link where one exists; OAuth/App-install and device-authorization routes do not
+  ask the operator to copy tokens that the provider flow can issue;
 - invalid, skipped, stale-generation and replayed lifecycle actions fail closed;
 - an operator can authenticate, list sources, inspect prerequisites and submit a guarded next
   action without a secret appearing in HTML or a receipt;
 - all existing native source and onboarding tests remain green;
 - the one versioned connector-runtime migration is exact and replayable; no second canonical writer,
   source MCP acquisition or production qualification claim is introduced.
+
+After this UI gate passes source by source, run one local full-backbone qualification: connect the
+available sources through this same hub, verify each activated generation is consumed by its native
+worker, and observe backfill plus near-live acquisition through raw custody, checkpoints and
+normalization. Stop before Think/model execution. Provider-free spammers may replace unavailable
+commercial tenants, but must not be described as live-provider qualification.

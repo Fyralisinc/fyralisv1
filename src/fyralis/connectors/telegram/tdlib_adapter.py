@@ -295,6 +295,7 @@ class TelegramTDLibProcessAdapterV1:
         if not isinstance(self._configuration, TelegramInstallationConfigV1):
             raise TelegramTDLibAdapterError("TDLib updates require a finalized installation")
         messages: list[dict[str, object]] = []
+        message_positions: dict[tuple[int, int], int] = {}
         events: list[dict[str, object]] = []
         native: list[TelegramTDLibNativeResponseV1] = []
         touched_chats: set[int] = set()
@@ -321,6 +322,8 @@ class TelegramTDLibProcessAdapterV1:
                 native.extend(self._ensure_chat(chat_id))
                 message, enrichment = self._message(raw_message, expected_chat_id=chat_id)
                 native.extend(enrichment)
+                message_id = _integer(message.get("id"), label="message identity")
+                message_positions[(chat_id, message_id)] = len(messages)
                 messages.append(message)
                 touched_chats.add(chat_id)
             elif kind in {"updateMessageContent", "updateMessageEdited"}:
@@ -339,7 +342,15 @@ class TelegramTDLibProcessAdapterV1:
                 native.append(native_message)
                 message, enrichment = self._message(raw_message, expected_chat_id=chat_id)
                 native.extend(enrichment)
-                messages.append(message)
+                message_key = (chat_id, message_id)
+                position = message_positions.get(message_key)
+                if position is None:
+                    message_positions[message_key] = len(messages)
+                    messages.append(message)
+                else:
+                    # TDLib can emit both content and edited metadata updates for one edit.
+                    # Preserve both native events above, but expose one latest semantic snapshot.
+                    messages[position] = message
                 touched_chats.add(chat_id)
             elif kind == "updateDeleteMessages":
                 chat_id = _integer(

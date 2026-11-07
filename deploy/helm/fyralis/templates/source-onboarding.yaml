@@ -1,0 +1,271 @@
+{{- if .Values.sourceOnboarding.enabled }}
+{{- $name := include "fyralis.resourceName" (dict "root" . "suffix" "source-onboarding") }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames:
+      {{- range .Values.sourceOnboarding.credentialSecrets }}
+      - {{ .name | quote }}
+      {{- end }}
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" . | nindent 6 }}
+      fyralis.io/role: "source-onboarding"
+  template:
+    metadata:
+      labels:
+        {{- include "fyralis.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+        fyralis.io/role: "source-onboarding"
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: source-onboarding
+          image: {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
+          imagePullPolicy: IfNotPresent
+          command:
+            - fyralis
+            - source-onboarding
+            - --config
+            - {{ printf "/etc/fyralis/source-onboarding/%s" .Values.sourceOnboarding.configMapKey }}
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8443"
+            - --tls-certificate
+            - /var/run/secrets/fyralis/tls/tls.crt
+            - --tls-private-key
+            - /var/run/secrets/fyralis/tls/tls.key
+          env:
+            - name: FYRALIS_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.sourceOnboarding.databaseSecretName }}
+                  key: {{ .Values.sourceOnboarding.databaseSecretKey }}
+            - name: FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.sourceOnboarding.bootstrapSecretName }}
+                  key: {{ .Values.sourceOnboarding.bootstrapSecretKey }}
+            - name: FYRALIS_SIGNAL_STATE_DIRECTORY
+              value: /var/lib/fyralis/source-onboarding/signal
+            {{- range .Values.sourceOnboarding.environmentSecrets }}
+            - name: {{ .environmentVariable }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .name }}
+                  key: {{ .key }}
+            {{- end }}
+          ports:
+            - name: https
+              containerPort: 8443
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.sourceOnboarding.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: https
+              scheme: HTTPS
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: configuration
+              mountPath: /etc/fyralis/source-onboarding
+              readOnly: true
+            - name: tls
+              mountPath: /var/run/secrets/fyralis/tls
+              readOnly: true
+            - name: state
+              mountPath: /var/lib/fyralis/source-onboarding
+            {{- if .Values.sourceOnboarding.runtimeClaimName }}
+            - name: runtime-tools
+              mountPath: /opt/fyralis-tools
+              readOnly: true
+            {{- end }}
+            {{- range $index, $credential := .Values.sourceOnboarding.credentialSecrets }}
+            - name: {{ printf "credential-%d" $index }}
+              mountPath: {{ $credential.mountPath }}
+              subPath: {{ $credential.key }}
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: configuration
+          configMap:
+            name: {{ .Values.sourceOnboarding.configMapName }}
+        - name: tls
+          secret:
+            secretName: {{ .Values.sourceOnboarding.tlsSecretName }}
+            items:
+              - key: {{ .Values.sourceOnboarding.tlsCertificateKey }}
+                path: tls.crt
+              - key: {{ .Values.sourceOnboarding.tlsPrivateKeyKey }}
+                path: tls.key
+        - name: state
+          persistentVolumeClaim:
+            claimName: {{ .Values.sourceOnboarding.stateClaimName }}
+        {{- if .Values.sourceOnboarding.runtimeClaimName }}
+        - name: runtime-tools
+          persistentVolumeClaim:
+            claimName: {{ .Values.sourceOnboarding.runtimeClaimName }}
+            readOnly: true
+        {{- end }}
+        {{- range $index, $credential := .Values.sourceOnboarding.credentialSecrets }}
+        - name: {{ printf "credential-%d" $index }}
+          secret:
+            secretName: {{ $credential.name }}
+            items:
+              - key: {{ $credential.key }}
+                path: {{ $credential.key }}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "fyralis.selectorLabels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+  ports:
+    - name: https
+      port: 443
+      targetPort: https
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" . | nindent 6 }}
+      fyralis.io/role: "source-onboarding"
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.sourceOnboarding.ingressNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.sourceOnboarding.ingressNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 8443
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "kube-system"
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.sourceOnboarding.databaseNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.sourceOnboarding.databaseNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.sourceOnboarding.providerNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.sourceOnboarding.providerNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 443
+{{- end }}

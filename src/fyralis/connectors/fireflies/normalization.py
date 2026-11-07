@@ -459,7 +459,8 @@ def normalize_fireflies_transcript_capture_v1(
     if not provider_date.is_integer() or int(provider_date) != discovered_date:
         raise FirefliesNormalizationError("meeting date does not match discovery date")
     if approved_from_date is None or approved_to_date is None:
-        if round(meeting_started_at.timestamp() * 1_000) != discovered_date:
+        precise_start_milliseconds = round(meeting_started_at.timestamp() * 1_000)
+        if abs(precise_start_milliseconds - discovered_date) > 5 * 60 * 1_000:
             raise FirefliesNormalizationError("meeting date does not match discovery date")
     else:
         discovered_at = datetime.fromtimestamp(discovered_date / 1_000, tz=UTC)

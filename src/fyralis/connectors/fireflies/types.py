@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, field_validator, model_validator
 
 from fyralis.connectors.http import EnvironmentSecretReferenceV1, SourceHttpLimitsV1
-from fyralis.connectors.runtime.types import RawCustodyReceiptV2
+from fyralis.connectors.runtime.types import RawCustodyReceiptV3
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
@@ -168,13 +168,13 @@ class FirefliesTranscriptHydrationV1(Contract):
 
 class FirefliesTranscriptCaptureResultV1(Contract):
     hydration: FirefliesTranscriptHydrationV1
-    receipt: RawCustodyReceiptV2
+    receipt: RawCustodyReceiptV3
 
 
 class FirefliesWebhookCaptureResultV1(Contract):
     event_identity_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     body_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-    receipt: RawCustodyReceiptV2
+    receipt: RawCustodyReceiptV3
 
 
 class FirefliesNormalizationLimitsV1(Contract):

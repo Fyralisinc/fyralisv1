@@ -15,6 +15,7 @@ from fyralis.connectors.runtime.acquisition import (
     capture_and_advance_raw_page_v2,
     capture_and_advance_raw_page_v3,
 )
+from fyralis.connectors.runtime.aws_sdk import Boto3AwsSdkV1
 from fyralis.connectors.runtime.code_snapshot_s3 import (
     S3CodeObjectReceiptV1,
     S3CodeObjectStore,
@@ -139,6 +140,7 @@ __all__ = [
     "AcquisitionStateConflict",
     "AcquisitionStateError",
     "AcquisitionWindowUnavailable",
+    "Boto3AwsSdkV1",
     "DurableDeliveryReceiptV1",
     "InMemoryNormalizationBroker",
     "InMemoryRawBroker",

@@ -137,7 +137,8 @@ def test_notion_callback_discovers_only_shared_pages_and_rejects_unseen_selectio
         (
             200,
             {},
-            b'{"access_token":"ntn_synthetic","token_type":"bearer",'
+            b'{"access_token":"ntn_synthetic","refresh_token":"nrt_synthetic",'
+            b'"token_type":"bearer",'
             b'"workspace_id":"workspace-1","workspace_name":"Acme"}',
         ),
         (

@@ -27,6 +27,7 @@ OptionalWorkspaceId = Annotated[str, Field(min_length=1, max_length=1024)] | Non
 
 SLACK_TOKEN_VARIABLE = "FYRALIS_COMPANY_SLACK_USER_TOKEN"
 NOTION_TOKEN_VARIABLE = "FYRALIS_COMPANY_NOTION_TOKEN"
+NOTION_REFRESH_TOKEN_VARIABLE = "FYRALIS_COMPANY_NOTION_REFRESH_TOKEN"
 JIRA_TOKEN_VARIABLE = "FYRALIS_COMPANY_JIRA_API_TOKEN"
 SLACK_REQUIRED_USER_SCOPES = (
     "channels:history",
@@ -181,6 +182,21 @@ class TrialSecretStore:
                 return
             tokens[variable_name] = secret
             self._write(tokens)
+
+    def bind_installation(self, provider: TrialOAuthProvider, workspace_id: str) -> None:
+        """Bind provider custody after OAuth reports the authoritative workspace.
+
+        The local encrypted store is not partitioned by installation. Deployed stores override
+        this hook so the credential write is fenced by the provider-reported installation ID.
+        """
+
+        del provider, workspace_id
+
+    def put_notion_tokens(self, access_token: SecretStr, refresh_token: SecretStr) -> None:
+        """Store the Notion token pair returned by one authorization or refresh exchange."""
+
+        self.put(NOTION_TOKEN_VARIABLE, access_token)
+        self.put(NOTION_REFRESH_TOKEN_VARIABLE, refresh_token)
 
     def resolve(self, variable_name: str) -> SecretStr:
         EnvironmentSecretReferenceV1(variable_name=variable_name)
@@ -445,7 +461,9 @@ class TrialOAuthCoordinator:
         ):
             raise TrialOAuthError("Notion authorized an unexpected workspace")
         token = self._string(payload.get("access_token"), "Notion access token")
-        self._secrets.put(NOTION_TOKEN_VARIABLE, SecretStr(token))
+        refresh_token = self._string(payload.get("refresh_token"), "Notion refresh token")
+        self._secrets.bind_installation("notion", workspace_id)
+        self._secrets.put_notion_tokens(SecretStr(token), SecretStr(refresh_token))
         name = self._optional_string(payload.get("workspace_name"), "Notion workspace name")
         return TrialOAuthConnectionV1(
             provider="notion",
@@ -522,6 +540,7 @@ class TrialOAuthCoordinator:
 
 
 __all__ = [
+    "NOTION_REFRESH_TOKEN_VARIABLE",
     "NOTION_TOKEN_VARIABLE",
     "SLACK_REQUIRED_USER_SCOPES",
     "SLACK_TOKEN_VARIABLE",

@@ -39,7 +39,7 @@ from .errors import (
     JiraAuthenticationError,
     JiraMalformedResponse,
 )
-from .types import JiraInstallationConfigV1, JiraRuntimeCredentialV1
+from .types import JiraAuthModeV1, JiraInstallationConfigV1, JiraRuntimeCredentialV1
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
 
@@ -68,20 +68,27 @@ class JiraResourceClientV1:
         credential: JiraRuntimeCredentialV1,
     ) -> None:
         self._configuration = configuration
-        token = base64.b64encode(
-            f"{configuration.account_email}:{credential.secret.get_secret_value()}".encode()
-        ).decode()
+        runtime_credential = SourceRuntimeCredentialV1(secret=credential.secret)
+        authorization_scheme = "Bearer"
+        if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
+            if configuration.account_email is None:
+                raise ValueError("Jira Basic compatibility authority is incomplete")
+            token = base64.b64encode(
+                f"{configuration.account_email}:{credential.secret.get_secret_value()}".encode()
+            ).decode()
+            runtime_credential = SourceRuntimeCredentialV1(secret=SecretStr(token))
+            authorization_scheme = "Basic"
         limits = configuration.limits
         self._http = SourceHttpClient(
             base_url=configuration.base_url,
-            credential=SourceRuntimeCredentialV1(secret=SecretStr(token)),
+            credential=runtime_credential,
             limits=SourceHttpLimitsV1(
                 request_timeout_seconds=limits.request_timeout_seconds,
                 max_attempts=limits.max_attempts,
                 max_retry_after_seconds=limits.max_retry_after_seconds,
                 max_response_bytes=limits.max_response_bytes,
             ),
-            authorization_scheme="Basic",
+            authorization_scheme=authorization_scheme,
         )
 
     @property

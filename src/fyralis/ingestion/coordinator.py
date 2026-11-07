@@ -543,7 +543,16 @@ class IngestionCoordinator:
             identity=("tenant_id", "grounding_work_id"),
             now=now,
             created_field="created_at",
-            mutable_fields=("current_state", "recovery_pointer", "updated_at"),
+            # Exact provider revisions keep one command/evidence identity across installation
+            # rotations. A later authorized generation may therefore recapture the same command;
+            # preserve the generation that created the grounding work instead of treating the
+            # newer observation as a conflicting handoff.
+            mutable_fields=(
+                "current_state",
+                "installation_generation",
+                "recovery_pointer",
+                "updated_at",
+            ),
         )
 
     def _insert_or_compare_route_readiness(

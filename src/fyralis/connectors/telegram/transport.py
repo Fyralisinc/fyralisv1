@@ -1,7 +1,6 @@
 """Strict transport wrapper for existing TDLib semantic and lifecycle replay."""
 
 import hashlib
-from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -10,7 +9,7 @@ from fyralis.connectors.runtime import (
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawCaptureMessage,
-    RawCaptureMessageV2,
+    RawCaptureMessageV3,
     RawDeliveryV1,
 )
 from fyralis.connectors.telegram_documents import adapt_telegram_message_v1
@@ -62,25 +61,18 @@ class TelegramRawNormalizerV1:
         configuration: TelegramInstallationConfigV1,
         *,
         producer_versions: ProducerVersionsV1,
-        normalized_at: datetime,
-        collection_version: int,
     ) -> None:
-        if normalized_at.tzinfo is None or collection_version < 0:
-            raise ValueError(
-                "Telegram transport needs aware time and nonnegative collection version"
-            )
         self.configuration = configuration
         self.producer_versions = producer_versions
-        self.normalized_at = normalized_at
-        self.collection_version = collection_version
 
     def __call__(
         self, message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
     ) -> tuple[NormalizationOutputV1, ...]:
         config = self.configuration
         digest = hashlib.sha256(raw_page).hexdigest()
-        if not isinstance(message, RawCaptureMessageV2) or not config.enabled:
-            raise ValueError("Telegram normalization requires enabled V2 custody")
+        if not isinstance(message, RawCaptureMessageV3) or not config.enabled:
+            raise ValueError("Telegram normalization requires enabled V3 custody")
+        collection_version = delivery.offset
         if (
             any(
                 getattr(message, name) != getattr(config, name)
@@ -139,7 +131,7 @@ class TelegramRawNormalizerV1:
             )
             mutations = (
                 normalize_telegram_lifecycle_updates_v1(
-                    raw_page, config, collection_version=self.collection_version
+                    raw_page, config, collection_version=collection_version
                 )
                 if message.resource_kind == "telegram_update_batch"
                 and provider_schema
@@ -163,7 +155,7 @@ class TelegramRawNormalizerV1:
                 dossier,
                 item.message_id,
                 config,
-                revision_order=self.collection_version,
+                revision_order=collection_version,
                 chat_id=item.chat_id,
             )
             occurrence = adapted.occurrence
@@ -192,13 +184,13 @@ class TelegramRawNormalizerV1:
                     producer_versions=self.producer_versions,
                     command_domain=APPEND_COMMAND_DOMAIN_V1,
                     command_id_assertion=str(command.command_id),
-                    normalized_at=self.normalized_at,
+                    normalized_at=message.captured_at,
                     payload=EvidenceSnapshotPayloadV1(
                         operation="upsert_snapshot",
                         source_item_key=occurrence.document_key,
                         revision_key=occurrence.revision_key,
                         predecessor_revision_key=None,
-                        revision_order=self.collection_version,
+                        revision_order=collection_version,
                         revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
                         kind=EvidenceKind.MESSAGE,
                         content="\n\n".join(block.text for block in occurrence.blocks),

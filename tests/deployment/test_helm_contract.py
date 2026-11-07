@@ -159,6 +159,75 @@ def test_chart_source_has_no_override_escape_hatch_or_donor_reference() -> None:
     assert "standalone think" not in lowered
 
 
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_source_onboarding_is_one_tls_isolated_exact_secret_writer(tmp_path: Path) -> None:
+    values = {
+        "image": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "sourceOnboarding": {
+            "enabled": True,
+            "replicas": 1,
+            "configMapName": "source-onboarding",
+            "databaseSecretName": "source-database",
+            "bootstrapSecretName": "source-bootstrap",
+            "tlsSecretName": "source-tls",
+            "stateClaimName": "source-state",
+            "credentialSecrets": [
+                {
+                    "name": "source-jira",
+                    "key": "credential",
+                    "mountPath": "/var/run/secrets/fyralis/sources/jira/credential",
+                }
+            ],
+            "ingressNetwork": {"namespace": "ingress", "podLabel": "gateway"},
+            "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+            "providerNetwork": {"namespace": "egress", "podLabel": "https-proxy"},
+        },
+    }
+    rendered = render_chart(
+        Path(os.environ["FYRALIS_HELM"]), CHART, _write_values(tmp_path, values)
+    )
+    documents = parse_rendered_documents(rendered)
+
+    assert validate_rendered_documents(documents) == []
+    by_kind = {}
+    for document in documents:
+        if document.get("metadata", {}).get("labels", {}).get("fyralis.io/role") == (
+            "source-onboarding"
+        ):
+            by_kind[document["kind"]] = document
+    assert set(by_kind) == {
+        "Deployment",
+        "NetworkPolicy",
+        "Role",
+        "RoleBinding",
+        "Service",
+        "ServiceAccount",
+    }
+    assert not any(document["kind"] == "Secret" for document in documents)
+    deployment = by_kind["Deployment"]
+    assert deployment["spec"]["replicas"] == 1
+    assert deployment["spec"]["strategy"] == {"type": "Recreate"}
+    pod = deployment["spec"]["template"]["spec"]
+    assert pod["automountServiceAccountToken"] is True
+    container = pod["containers"][0]
+    assert container["command"][0:2] == ["fyralis", "source-onboarding"]
+    assert all(
+        mount.get("readOnly") is True
+        for mount in container["volumeMounts"]
+        if mount["name"] != "state"
+    )
+    assert by_kind["Role"]["rules"] == [
+        {
+            "apiGroups": [""],
+            "resources": ["secrets"],
+            "resourceNames": ["source-jira"],
+            "verbs": ["patch"],
+        }
+    ]
+
+
 def test_notion_aggregate_chart_contract_is_explicit_and_uses_no_provider_or_model_secret() -> None:
     deployments = (CHART / "templates" / "deployments.yaml").read_text(encoding="utf-8")
 

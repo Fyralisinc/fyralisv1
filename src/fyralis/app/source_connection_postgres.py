@@ -91,11 +91,51 @@ class PostgresSourceConnectionStoreV1:
                 "stored source connection lifecycle is invalid"
             ) from error
 
+    def load_single_with_prefix(
+        self,
+        *,
+        connector_installation_prefix: str,
+        installation_generation: int,
+    ) -> SourceConnectionLifecycleV1 | None:
+        """Load the sole OAuth installation learned from a provider callback."""
+
+        if not connector_installation_prefix or any(
+            character in connector_installation_prefix for character in ("%", "_")
+        ):
+            raise ValueError("source connection installation prefix is invalid")
+        with self._connection_factory() as connection:
+            rows = connection.execute(
+                """
+                SELECT connector_installation_id
+                FROM connector_runtime.source_connection_snapshots
+                WHERE tenant_id = %s
+                  AND connector_installation_id LIKE %s
+                  AND installation_generation = %s
+                ORDER BY connector_installation_id
+                LIMIT 2
+                """,
+                (
+                    self._tenant_id,
+                    f"{connector_installation_prefix}%",
+                    installation_generation,
+                ),
+            ).fetchall()
+        if len(rows) > 1:
+            raise SourceConnectionStoreError(
+                "multiple source OAuth installations require an explicit deployment binding"
+            )
+        if not rows:
+            return None
+        return self.load(
+            connector_installation_id=str(rows[0][0]),
+            installation_generation=installation_generation,
+        )
+
     def save_jira_setup_context(
         self,
         snapshot: SourceConnectionSnapshotV1,
         site_url: str,
-        account_email: str,
+        cloud_id: str,
     ) -> None:
         """Save only the non-secret Jira fields needed before disabled scope exists."""
 
@@ -106,7 +146,7 @@ class PostgresSourceConnectionStoreV1:
             raise SourceConnectionStoreError(
                 "Jira setup context may be saved only before authority verification"
             )
-        if not site_url.strip() or not account_email.strip():
+        if not site_url.strip() or not cloud_id.strip():
             raise ValueError("Jira setup context fields must not be blank")
         expected_snapshot = snapshot.model_dump(mode="json")
         with self._connection_factory() as connection:
@@ -171,7 +211,7 @@ class PostgresSourceConnectionStoreV1:
                     snapshot.connector_installation_id,
                     snapshot.installation_generation,
                     site_url,
-                    account_email,
+                    cloud_id,
                 ),
             )
 
@@ -180,7 +220,7 @@ class PostgresSourceConnectionStoreV1:
         connector_installation_id: str,
         installation_generation: int,
     ) -> tuple[str, str] | None:
-        """Load the exact generation's pre-configuration Jira site and account email."""
+        """Load the exact generation's pre-configuration Jira site and OAuth cloud ID."""
 
         with self._connection_factory() as connection:
             row = connection.execute(

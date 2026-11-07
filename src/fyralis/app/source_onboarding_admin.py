@@ -35,6 +35,7 @@ class SourceOnboardingAdapter(Protocol):
 class SourceOnboardingBinding:
     lifecycle: SourceConnectionLifecycleV1
     adapter: SourceOnboardingAdapter
+    components: Mapping[str, SourceConnectionLifecycleV1] | None = None
 
 
 _STATE_COPY: dict[SourceConnectionStateV1, tuple[str, str, str]] = {
@@ -136,7 +137,7 @@ class SourceOnboardingAdminService:
                 next_action="Install this source's onboarding adapter before connecting it.",
                 generation=1,
             )
-        status, current_step, next_action = _STATE_COPY[binding.lifecycle.snapshot.state]
+        status, current_step, next_action = self._copy(binding)
         return SourceDetailView(
             key=entry.source_key,
             name=entry.display_name,
@@ -168,12 +169,39 @@ class SourceOnboardingAdminService:
                 status="Setup adapter unavailable",
                 summary=f"Uses {entry.setup_mode.value.replace('_', ' ')}.",
             )
-        status, current_step, _next_action = _STATE_COPY[binding.lifecycle.snapshot.state]
+        status, current_step, _next_action = self._copy(binding)
         return SourceCardView(
             key=entry.source_key,
             name=entry.display_name,
             status=status,
             summary=current_step,
+        )
+
+    @staticmethod
+    def _copy(binding: SourceOnboardingBinding) -> tuple[str, str, str]:
+        components = binding.components
+        if not components:
+            return _STATE_COPY[binding.lifecycle.snapshot.state]
+        states = {name: lifecycle.snapshot.state for name, lifecycle in components.items()}
+        if all(state is SourceConnectionStateV1.HEALTHY for state in states.values()):
+            return _STATE_COPY[SourceConnectionStateV1.HEALTHY]
+        if all(
+            state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+            for state in states.values()
+        ):
+            return _STATE_COPY[SourceConnectionStateV1.ACTIVE]
+        if any(state is SourceConnectionStateV1.ACTION_REQUIRED for state in states.values()):
+            return _STATE_COPY[SourceConnectionStateV1.ACTION_REQUIRED]
+        active = sum(
+            state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+            for state in states.values()
+        )
+        completed = sum(state is not SourceConnectionStateV1.SETUP for state in states.values())
+        summary = f"{completed} of {len(states)} services started; {active} active."
+        return (
+            "Partial setup",
+            summary,
+            "Continue each service independently; one activation never enables another.",
         )
 
 

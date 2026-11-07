@@ -165,6 +165,21 @@ def test_registration_generation_priority_concurrency_pause_and_rate_limit(
     state.register_resource(resource(current, lane=AcquisitionLaneV1.BACKFILL), now=NOW)
     state.register_resource(resource(current, resource_id="project-live"), now=NOW)
 
+    stored_backfill = state.registered_resource(
+        current,
+        resource_id="project-10001",
+        lane=AcquisitionLaneV1.BACKFILL,
+    )
+    assert stored_backfill == resource(current, lane=AcquisitionLaneV1.BACKFILL)
+    assert (
+        state.registered_resource(
+            current,
+            resource_id="missing",
+            lane=AcquisitionLaneV1.LIVE,
+        )
+        is None
+    )
+
     first = state.acquire_next_lease(
         current, owner_id="poller-a", now=NOW, ttl=timedelta(seconds=30)
     )

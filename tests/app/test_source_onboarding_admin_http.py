@@ -80,7 +80,8 @@ def _login(app: SourceOnboardingAdminHttpApp) -> tuple[str, str]:
     assert response.status == 303
     cookie = response.headers["Set-Cookie"].split(";", 1)[0]
     assert "HttpOnly" in response.headers["Set-Cookie"]
-    assert "SameSite=Strict" in response.headers["Set-Cookie"]
+    assert "SameSite=Lax" in response.headers["Set-Cookie"]
+    assert "SameSite=Strict" not in response.headers["Set-Cookie"]
     return cookie, "csrf-secret"
 
 
@@ -223,7 +224,8 @@ def test_source_action_requires_session_origin_csrf_and_exact_form() -> None:
     ],
 )
 def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it(
-    status: str, action: str,
+    status: str,
+    action: str,
 ) -> None:
     class Mounted:
         def __init__(self) -> None:
@@ -256,8 +258,7 @@ def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it(
 
     assert app.handle("GET", "/sources/slack/setup", {}, b"").status == 401
     assert (
-        app.handle("GET", "/sources/slack/setup/oauth/callback?state=valid", {}, b"").status
-        == 401
+        app.handle("GET", "/sources/slack/setup/oauth/callback?state=valid", {}, b"").status == 401
     )
     public_callback = app.handle("GET", "/oauth/slack/callback?state=valid", {}, b"")
     assert public_callback.status == 200
@@ -266,8 +267,7 @@ def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it(
     assert hub.status == 200
     hub_html = hub.body.decode()
     assert (
-        f'href="/sources/slack/setup" aria-label="{action}: Slack &lt;primary&gt;">'
-        f"{action}</a>"
+        f'href="/sources/slack/setup" aria-label="{action}: Slack &lt;primary&gt;">{action}</a>'
     ) in hub_html
     assert f"Status: {status}" in hub_html
     assert "Workspace admin approval" in hub_html
@@ -290,6 +290,38 @@ def test_mounted_source_flow_reuses_hub_session_and_csrf_without_exposing_it(
     assert app.handle("GET", "/sources/notion/setup", {"Cookie": cookie}, b"").status == 404
 
 
+def test_mounted_html_inherits_hub_security_headers_and_accessible_styles() -> None:
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return False
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            del method, path, headers, body, csrf_token
+            return SourceOnboardingAdminHttpResponse(
+                200,
+                {"Content-Type": "text/html; charset=utf-8"},
+                b"<!doctype html><html><head><title>Setup</title></head><body>setup</body></html>",
+            )
+
+    app = _app(FakeController(), mounted_apps={"slack": Mounted()})
+    cookie, _csrf = _login(app)
+    response = app.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
+
+    assert response.status == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert "default-src 'none'" in response.headers["Content-Security-Policy"]
+    assert b":focus-visible" in response.body
+
+
 def test_responses_have_secure_headers_body_bounds_and_loopback_server_default() -> None:
     app = _app(FakeController())
     cookie, _csrf = _login(app)
@@ -297,6 +329,7 @@ def test_responses_have_secure_headers_body_bounds_and_loopback_server_default()
     assert response.headers["Cache-Control"] == "no-store"
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "same-origin"
     assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
     assert (
         app.handle(
@@ -317,6 +350,9 @@ def test_responses_have_secure_headers_body_bounds_and_loopback_server_default()
         assert "loopback" in str(error)
     else:
         raise AssertionError("non-loopback bind was accepted")
+    tls_server = build_source_onboarding_admin_server(app, host="0.0.0.0", allow_non_loopback=True)
+    assert tls_server.server_address[0] == "0.0.0.0"
+    tls_server.server_close()
 
 
 @pytest.mark.parametrize(
@@ -330,7 +366,8 @@ def test_responses_have_secure_headers_body_bounds_and_loopback_server_default()
     ],
 )
 def test_mounted_source_mutation_serializes_callbacks_actions_and_reads(
-    method: str, target: str,
+    method: str,
+    target: str,
 ) -> None:
     entered = Event()
     release = Event()
@@ -361,9 +398,14 @@ def test_mounted_source_mutation_serializes_callbacks_actions_and_reads(
         "Origin": "http://127.0.0.1:9080",
         "Content-Type": "application/x-www-form-urlencoded",
     }
-    body = urlencode({
-        "csrf_token": csrf, "source_key": "slack", "generation": "7", "action": "authorize",
-    }).encode()
+    body = urlencode(
+        {
+            "csrf_token": csrf,
+            "source_key": "slack",
+            "generation": "7",
+            "action": "authorize",
+        }
+    ).encode()
 
     def second_request() -> SourceOnboardingAdminHttpResponse:
         second_started.set()

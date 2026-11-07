@@ -97,6 +97,27 @@
       "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
     }
   },
+  "sourceOnboarding": {
+    "enabled": false,
+    "replicas": 0,
+    "configMapName": "",
+    "configMapKey": "source-onboarding.json",
+    "databaseSecretName": "",
+    "databaseSecretKey": "database-url",
+    "bootstrapSecretName": "",
+    "bootstrapSecretKey": "bootstrap-token",
+    "tlsSecretName": "",
+    "tlsCertificateKey": "tls.crt",
+    "tlsPrivateKeyKey": "tls.key",
+    "stateClaimName": "",
+    "runtimeClaimName": "",
+    "credentialSecrets": [],
+    "environmentSecrets": [],
+    "ingressNetwork": {"namespace": "", "podLabel": ""},
+    "databaseNetwork": {"namespace": "", "podLabel": ""},
+    "providerNetwork": {"namespace": "", "podLabel": ""},
+    "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}
+  },
   "migration": {
     "enabled": false,
     "attemptId": "",

@@ -165,6 +165,28 @@ def test_native_tdlib_response_custody_does_not_change_message_semantics() -> No
         normalize_telegram_raw_page_v1(_bundle(provider), _configuration())
 
 
+def test_native_update_batch_coalesces_paired_tdlib_edit_snapshots_for_replay() -> None:
+    provider = _provider()
+    messages = provider["messages"]
+    assert isinstance(messages, list)
+    provider.update(
+        {
+            "events": [],
+            "messages": [messages[0], messages[0]],
+            "native_responses": [],
+            "schema_version": "telegram-selected-native-page-v2",
+        }
+    )
+
+    dossier = normalize_telegram_raw_page_v1(
+        _bundle(provider, method="update_batch"), _configuration()
+    )
+
+    assert [(item.message_id, item.text) for item in dossier.messages] == [
+        (7002, "Café launch links runbook")
+    ]
+
+
 def test_history_and_live_overlap_have_equal_semantics_despite_raw_volatility() -> None:
     first = normalize_telegram_raw_page_v1(_bundle(), _configuration())
     changed = _provider()

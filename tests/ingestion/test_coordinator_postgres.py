@@ -133,6 +133,22 @@ def _recaptured_wire() -> bytes:
     )
 
 
+def _recaptured_generation_wire(installation_generation: int) -> bytes:
+    envelope = deserialize_normalized_envelope(_recaptured_wire())
+    assert isinstance(envelope.root, EvidenceSnapshotEnvelopeV1)
+    return serialize_normalized_envelope_v1(
+        NormalizedEnvelopeV1(
+            root=envelope.root.model_copy(
+                update={
+                    "authority_assertion": envelope.authority_assertion.model_copy(
+                        update={"installation_generation": installation_generation}
+                    )
+                }
+            )
+        )
+    )
+
+
 def _counts(url: str) -> dict[str, int]:
     with psycopg.connect(url) as connection:
         return {
@@ -287,6 +303,56 @@ def test_duplicate_recapture_preserves_first_recovery_pointer_and_adds_new_linea
         "ingestion.grounding_readiness_work": 1,
         "ingestion.normalized_delivery_receipts": 2,
     }
+
+
+def test_duplicate_recapture_from_new_generation_preserves_original_grounding_work(
+    postgres_database_url: str, connection_factory
+) -> None:
+    ledger = _ledger(connection_factory)
+    ledger.register_source(_descriptor())
+    coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
+    first_authority = _authority()
+    first = coordinator.coordinate_jira_v1(
+        _delivery(), authority=first_authority, active_descriptor=_descriptor()
+    )
+    next_generation = first_authority.installation.installation_generation + 1
+    next_authority = first_authority.model_copy(
+        update={
+            "installation": first_authority.installation.model_copy(
+                update={"installation_generation": next_generation}
+            )
+        }
+    )
+
+    recaptured = coordinator.coordinate_jira_v1(
+        _delivery(
+            offset=6,
+            payload=_recaptured_generation_wire(next_generation),
+        ),
+        authority=next_authority,
+        active_descriptor=_descriptor(),
+    )
+
+    assert isinstance(first, EvidenceStoredPendingGroundingV1)
+    assert isinstance(recaptured, EvidenceStoredPendingGroundingV1)
+    assert recaptured.evidence_id == first.evidence_id
+    assert recaptured.grounding_work_id == first.grounding_work_id
+    with psycopg.connect(postgres_database_url) as connection:
+        stored_generation = connection.execute(
+            "SELECT installation_generation FROM ingestion.grounding_readiness_work"
+        ).fetchone()
+        lineages = connection.execute(
+            """
+            SELECT raw_lineage->>'raw_object_key'
+            FROM ingestion.normalized_delivery_receipts
+            ORDER BY offset_id
+            """
+        ).fetchall()
+    assert stored_generation == (first_authority.installation.installation_generation,)
+    assert lineages == [
+        (deserialize_normalized_envelope(NORMALIZED.read_bytes()).raw_lineage.raw_object_key,),
+        ("raw/v1/jira/recaptured/second.json",),
+    ]
 
 
 def test_crash_after_append_replays_to_complete_handoff(connection_factory) -> None:

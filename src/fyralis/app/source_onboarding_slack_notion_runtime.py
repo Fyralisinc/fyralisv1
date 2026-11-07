@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
+    SourceConnectionSnapshotV1,
     SourceConnectionStateV1,
     SourceSecretReferenceV1,
 )
@@ -31,6 +34,7 @@ from fyralis.app.source_onboarding_slack_notion_native import (
 )
 from fyralis.app.trial_onboarding import TrialOnboardingConfigV1, TrialOnboardingService
 from fyralis.app.trial_onboarding_oauth import (
+    NOTION_REFRESH_TOKEN_VARIABLE,
     NOTION_TOKEN_VARIABLE,
     SLACK_TOKEN_VARIABLE,
     TrialOAuthCoordinator,
@@ -71,8 +75,11 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
     expected_slack_workspace_id: str = Field(
         min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
     )
-    expected_notion_workspace_id: str = Field(
-        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    expected_notion_workspace_id: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$",
     )
     slack_client_id: str
     notion_client_id: str
@@ -143,11 +150,15 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
         self._providers: dict[str, TrialOAuthProvider] = {
             SLACK_TOKEN_VARIABLE: "slack",
             NOTION_TOKEN_VARIABLE: "notion",
+            NOTION_REFRESH_TOKEN_VARIABLE: "notion",
         }
         self._installation_ids = {
-            "slack": f"trial-slack-{configuration.expected_slack_workspace_id}",
-            "notion": f"trial-notion-{configuration.expected_notion_workspace_id}",
+            "slack": f"trial-slack-{configuration.expected_slack_workspace_id}"
         }
+        if configuration.expected_notion_workspace_id is not None:
+            self._installation_ids["notion"] = (
+                f"trial-notion-{configuration.expected_notion_workspace_id}"
+            )
         targets = {
             "slack": configuration.slack_token.target(),
             "notion": configuration.notion_token.target(),
@@ -169,14 +180,41 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
 
     def put(self, variable_name: str, value: SecretStr) -> None:
         provider = self._provider(variable_name)
+        if provider == "notion":
+            raise TrialOAuthError("Notion credentials must be stored as one token pair")
+        self._put_provider_value(provider, value)
+
+    def bind_installation(self, provider: TrialOAuthProvider, workspace_id: str) -> None:
+        installation_id = f"trial-{provider}-{workspace_id}"
+        existing = self._installation_ids.get(provider)
+        if existing is not None and existing != installation_id:
+            raise TrialOAuthError("OAuth workspace does not match configured installation")
+        self._installation_ids[provider] = installation_id
+
+    def put_notion_tokens(self, access_token: SecretStr, refresh_token: SecretStr) -> None:
+        payload = json.dumps(
+            {
+                "access_token": access_token.get_secret_value(),
+                "refresh_token": refresh_token.get_secret_value(),
+                "schema_version": "notion-oauth-token-pair-v1",
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        self._put_provider_value("notion", SecretStr(payload))
+
+    def _put_provider_value(self, provider: TrialOAuthProvider, value: SecretStr) -> None:
+        installation_id = self._installation_ids.get(provider)
+        if installation_id is None:
+            raise TrialOAuthError("OAuth workspace is not bound to credential custody")
         self._store.put(
             source_key=provider,
-            connector_installation_id=self._installation_ids[provider],
+            connector_installation_id=installation_id,
             installation_generation=self._generation,
             credential=value,
         )
         try:
-            resolved = self.resolve(variable_name)
+            resolved = self._resolver.resolve(self.references[provider])
             matches = secrets.compare_digest(
                 hashlib.sha256(value.get_secret_value().encode()).digest(),
                 hashlib.sha256(resolved.get_secret_value().encode()).digest(),
@@ -193,7 +231,27 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
             )
 
     def resolve(self, variable_name: str) -> SecretStr:
-        return self._resolver.resolve(self.references[self._provider(variable_name)])
+        provider = self._provider(variable_name)
+        resolved = self._resolver.resolve(self.references[provider])
+        if provider == "slack":
+            return resolved
+        try:
+            payload = json.loads(resolved.get_secret_value())
+            if (
+                type(payload) is not dict
+                or payload.get("schema_version") != "notion-oauth-token-pair-v1"
+                or type(payload.get("access_token")) is not str
+                or type(payload.get("refresh_token")) is not str
+            ):
+                raise ValueError("invalid token pair")
+            field = (
+                "access_token"
+                if variable_name == NOTION_TOKEN_VARIABLE
+                else "refresh_token"
+            )
+            return SecretStr(payload[field])
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+            raise TrialOAuthError("stored Notion token pair is malformed") from error
 
     def variable_names(self) -> tuple[str, ...]:
         return tuple(sorted(self._providers))
@@ -211,6 +269,20 @@ class _MountedOAuthActions:
 
     def apply_action(self, *, action: str, lifecycle: SourceConnectionLifecycleV1) -> None:
         raise ValueError("use the mounted OAuth setup route")
+
+
+class _OAuthLifecycleSlot:
+    """Expose one stable hub binding while OAuth discovers its durable installation ID."""
+
+    def __init__(self, lifecycle: SourceConnectionLifecycleV1) -> None:
+        self._lifecycle = lifecycle
+
+    @property
+    def snapshot(self) -> SourceConnectionSnapshotV1:
+        return self._lifecycle.snapshot
+
+    def bind(self, lifecycle: SourceConnectionLifecycleV1) -> None:
+        self._lifecycle = lifecycle
 
 
 class SlackNotionSourceOnboardingRuntimeV1:
@@ -258,22 +330,36 @@ class SlackNotionSourceOnboardingRuntimeV1:
             tokens,
         )
         self._lifecycles: dict[TrialOAuthProvider, SourceConnectionLifecycleV1] = {}
-        workspaces: tuple[tuple[TrialOAuthProvider, str], ...] = (
+        self._slots: dict[TrialOAuthProvider, _OAuthLifecycleSlot] = {}
+        workspaces: tuple[tuple[TrialOAuthProvider, str | None], ...] = (
             ("slack", configuration.expected_slack_workspace_id),
             ("notion", configuration.expected_notion_workspace_id),
         )
         for provider, workspace in workspaces:
-            installation_id = f"trial-{provider}-{workspace}"
-            lifecycle = store.load(
-                connector_installation_id=installation_id,
-                installation_generation=configuration.installation_generation,
+            installation_id = (
+                f"trial-{provider}-{workspace}" if workspace is not None else None
+            )
+            lifecycle = (
+                store.load(
+                    connector_installation_id=installation_id,
+                    installation_generation=configuration.installation_generation,
+                )
+                if installation_id is not None
+                else store.load_single_with_prefix(
+                    connector_installation_prefix=f"trial-{provider}-",
+                    installation_generation=configuration.installation_generation,
+                )
             )
             if lifecycle is None:
                 lifecycle = SourceConnectionLifecycleV1(
-                    connector_installation_id=installation_id,
+                    connector_installation_id=(
+                        installation_id or f"pending-{provider}-oauth"
+                    ),
                     installation_generation=configuration.installation_generation,
                     canary_item_limit=configuration.canary_item_limit,
-                    commit_transition=store.commit_transition,
+                    commit_transition=(
+                        store.commit_transition if installation_id is not None else None
+                    ),
                 )
             elif lifecycle.snapshot.canary_item_limit != configuration.canary_item_limit:
                 raise ValueError("OAuth canary bound changed for the saved generation")
@@ -282,13 +368,46 @@ class SlackNotionSourceOnboardingRuntimeV1:
                 and lifecycle.snapshot.secret_reference != tokens.references[provider]
             ):
                 raise ValueError("OAuth token target changed for the saved generation")
-            self._lifecycles[provider] = lifecycle
+            if not lifecycle.snapshot.connector_installation_id.startswith("pending-"):
+                workspace_identity = lifecycle.snapshot.connector_installation_id.removeprefix(
+                    f"trial-{provider}-"
+                )
+                tokens.bind_installation(provider, workspace_identity)
+                self._lifecycles[provider] = lifecycle
+            self._slots[provider] = _OAuthLifecycleSlot(lifecycle)
 
         def create_lifecycle(installation_id: str) -> SourceConnectionLifecycleV1:
-            for lifecycle in self._lifecycles.values():
-                if lifecycle.snapshot.connector_installation_id == installation_id:
-                    return lifecycle
-            raise TrialOAuthError("OAuth workspace does not match configured installation")
+            provider: TrialOAuthProvider
+            if installation_id.startswith("trial-slack-"):
+                provider = "slack"
+            elif installation_id.startswith("trial-notion-"):
+                provider = "notion"
+            else:
+                raise TrialOAuthError("OAuth installation identity is invalid")
+            expected = {
+                "slack": configuration.expected_slack_workspace_id,
+                "notion": configuration.expected_notion_workspace_id,
+            }[provider]
+            if expected is not None and installation_id != f"trial-{provider}-{expected}":
+                raise TrialOAuthError("OAuth workspace does not match configured installation")
+            lifecycle = self._lifecycles.get(provider)
+            if lifecycle is None:
+                lifecycle = store.load(
+                    connector_installation_id=installation_id,
+                    installation_generation=configuration.installation_generation,
+                )
+            if lifecycle is None:
+                lifecycle = SourceConnectionLifecycleV1(
+                    connector_installation_id=installation_id,
+                    installation_generation=configuration.installation_generation,
+                    canary_item_limit=configuration.canary_item_limit,
+                    commit_transition=store.commit_transition,
+                )
+            if lifecycle.snapshot.connector_installation_id != installation_id:
+                raise TrialOAuthError("OAuth workspace does not match saved installation")
+            self._lifecycles[provider] = lifecycle
+            self._slots[provider].bind(lifecycle)
+            return lifecycle
 
         self.bridge = SlackNotionSourceOnboardingBridgeV1(
             service,
@@ -308,8 +427,10 @@ class SlackNotionSourceOnboardingRuntimeV1:
             }:
                 self.bridge.recompose(provider, lifecycle=lifecycle)
         self.bindings = {
-            provider: SourceOnboardingBinding(lifecycle, _MountedOAuthActions())
-            for provider, lifecycle in self._lifecycles.items()
+            provider: SourceOnboardingBinding(
+                cast(SourceConnectionLifecycleV1, slot), _MountedOAuthActions()
+            )
+            for provider, slot in self._slots.items()
         }
         self.mounted_apps = {
             provider: SlackNotionSourceOnboardingHttpApp(
@@ -318,5 +439,5 @@ class SlackNotionSourceOnboardingRuntimeV1:
                 installation_generation=configuration.installation_generation,
                 origin=origin,
             )
-            for provider in self._lifecycles
+            for provider in self._slots
         }

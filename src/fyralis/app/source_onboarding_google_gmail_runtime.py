@@ -88,8 +88,7 @@ class GoogleGmailSourceOnboardingRuntimeConfigV1(Contract):
             secret_key=self.secret_key,
         )
         expected_reference = (
-            "secret://kubernetes/"
-            f"{target.namespace}/{target.secret_name}/{target.secret_key}"
+            f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
         )
         if (
             not self.authority.enabled
@@ -128,6 +127,7 @@ def compose_google_gmail_source_onboarding_runtime_v1(
     *,
     origin: str,
     store: PostgresSourceConnectionStoreV1,
+    route_prefix: str = "/sources/google_workspace/setup",
 ) -> GoogleGmailSourceOnboardingRuntimeV1:
     """Bind the exact projected DWD key to the durable Gmail onboarding lifecycle."""
     if not config.secret_mount_root.is_dir():
@@ -169,6 +169,7 @@ def compose_google_gmail_source_onboarding_runtime_v1(
             bridge,
             installation_generation=config.gmail.installation_generation,
             origin=origin,
+            route_prefix=route_prefix,
         ),
     )
 

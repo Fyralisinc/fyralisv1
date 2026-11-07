@@ -83,11 +83,12 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
     ),
     SourceConnectionCatalogEntry(
         source_key="google_workspace",
-        display_name="Google Workspace (Gmail)",
+        display_name="Google Workspace",
         setup_mode=SourceSetupMode.ENTERPRISE_DELEGATION,
         operator_prerequisites=(
             "A Workspace super administrator who can grant domain-wide delegation.",
-            "A service account, approved read-only scopes, and impersonated subjects.",
+            "A service account, approved read-only Gmail, Calendar and Drive scopes, and "
+            "explicit impersonated subjects.",
         ),
         provider_admin_required=True,
         resource_selection_required=True,
@@ -185,7 +186,7 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
         display_name="Figma",
         setup_mode=SourceSetupMode.MACHINE_CREDENTIAL,
         operator_prerequisites=(
-            "A Figma personal access token with the required read scopes.",
+            "A read-only Figma plan access token; personal tokens are qualification-only.",
             "Files or projects approved as configured roots.",
         ),
         provider_admin_required=False,

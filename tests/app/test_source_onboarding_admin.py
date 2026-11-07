@@ -138,3 +138,43 @@ def test_unknown_source_has_no_detail_and_unknown_binding_is_rejected() -> None:
         assert "outside the catalog" in str(error)
     else:
         raise AssertionError("out-of-catalog binding was accepted")
+
+
+def test_multi_service_source_reports_partial_state_without_claiming_suite_activation() -> None:
+    gmail = SourceConnectionLifecycleV1(
+        connector_installation_id="gmail", installation_generation=1, canary_item_limit=1
+    )
+    calendar = SourceConnectionLifecycleV1(
+        connector_installation_id="calendar", installation_generation=1, canary_item_limit=1
+    )
+    drive = SourceConnectionLifecycleV1(
+        connector_installation_id="drive", installation_generation=1, canary_item_limit=1
+    )
+    gmail.record_authorization_ready(
+        installation_generation=1,
+        secret_reference=SourceSecretReferenceV1(secret_id="vault://gmail"),
+    )
+    gmail.record_authority_verified(
+        installation_generation=1, authority_reference="google:example"
+    )
+    gmail.record_scope_selected(
+        installation_generation=1, scope_ids=("user@example.com",)
+    )
+    gmail.record_bounded_canary_passed(installation_generation=1, item_count=1)
+    gmail.record_ready(installation_generation=1)
+    gmail.activate(installation_generation=1)
+    controller = SourceOnboardingAdminService(
+        bindings={
+            "google_workspace": SourceOnboardingBinding(
+                lifecycle=gmail,
+                adapter=SlackSetupAdapter(),
+                components={"gmail": gmail, "calendar": calendar, "drive": drive},
+            )
+        }
+    )
+
+    detail = controller.get_source("google_workspace")
+    assert detail is not None
+    assert detail.status == "Partial setup"
+    assert detail.current_step == "1 of 3 services started; 1 active."
+    assert "one activation never enables another" in detail.next_action

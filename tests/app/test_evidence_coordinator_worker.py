@@ -32,6 +32,7 @@ from fyralis.connectors.runtime import (
     provision_ingestion_topics_v1,
     serialize_normalization_redrive_audit_v1,
 )
+from fyralis.connectors.telegram.transport import TelegramNativeControlV1
 from fyralis.evidence import EvidenceLedger, SourceDescriptor
 from fyralis.foundation import EvidenceId, FrozenClock
 from fyralis.ingestion import (
@@ -278,6 +279,7 @@ def test_shared_redrive_audit_is_valid_on_strict_source_control_topics(source: s
             )
         ]
     )
+    handled: list[bytes] = []
     worker = EvidenceCoordinatorWorker(
         consumer=consumer,
         registry=StaticEvidenceCapabilityRegistry(
@@ -295,6 +297,46 @@ def test_shared_redrive_audit_is_valid_on_strict_source_control_topics(source: s
         ),
         non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
         cluster_id="mixed-source-redrive",
+        control_handlers={source: handled.append},
+    )
+
+    outcome = worker.process_one()
+
+    assert outcome is not None and outcome.outcome == "CONTROL_COMPLETE"
+    assert consumer.commits[0].outcome == "CONTROL_COMPLETE"
+    assert handled == []
+
+
+def test_telegram_json_control_preserves_tuple_contract_at_transport_boundary() -> None:
+    control = TelegramNativeControlV1(
+        authority_digest="a" * 64,
+        raw_digest="b" * 64,
+    )
+    consumer = FakeConsumer(
+        [
+            RawDeliveryV1(
+                stream_name=ingestion_topic_v1("control", "telegram"),
+                partition=0,
+                offset=0,
+                message=control.model_dump_json().encode(),
+            )
+        ]
+    )
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=StaticEvidenceCapabilityRegistry(
+            (
+                EvidenceCapabilityRegistrationV1(
+                    source="jira",
+                    accepted_normalizer_version="jira-normalizer-v1",
+                    authority_loader=lambda _assertion: _authority(),
+                    descriptor_loader=lambda _authority_value: _descriptor(),
+                    coordinator=lambda *_args: pytest.fail("control must not coordinate"),
+                ),
+            )
+        ),
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="telegram-control-json",
     )
 
     outcome = worker.process_one()

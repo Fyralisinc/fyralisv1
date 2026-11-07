@@ -142,6 +142,30 @@ def _legacy_routes() -> dict[str, list[tuple[int, dict[str, str], bytes]]]:
     }
 
 
+def test_installation_discovery_derives_identity_profile_and_cloud_namespace() -> None:
+    routes = {
+        "/api/health": [(200, {}, _fixture("health_v12.json"))],
+        "/api/frontend/settings": [(200, {}, b'{"namespace":"stacks-1906083","other":"ignored"}')],
+        "/api/org/": [(200, {}, _fixture("organization.json"))],
+    }
+    credential = SourceRuntimeCredentialV1(secret=SecretStr("read-only-token"))
+    with _mock_grafana(routes) as (base_url, requests):
+        server, namespace = GrafanaReadOnlyClientV1.discover_installation(
+            base_url=base_url, credential=credential, sleep=lambda _: None
+        )
+
+    assert server.organization_id == 42
+    assert server.organization_name == "Synthetic Operations"
+    assert server.major_version == 12
+    assert server.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1
+    assert namespace == "stacks-1906083"
+    assert requests == [
+        ("/api/health", "Bearer read-only-token", None),
+        ("/api/frontend/settings", "Bearer read-only-token", None),
+        ("/api/org/", "Bearer read-only-token", None),
+    ]
+
+
 def test_installation_is_disabled_strict_and_authority_is_deterministic() -> None:
     config = GrafanaInstallationConfigV1(
         tenant_id="tenant-synthetic",

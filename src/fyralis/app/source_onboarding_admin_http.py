@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import ipaddress
+import logging
 import secrets
 import threading
 from collections.abc import Callable, Mapping
@@ -22,6 +23,7 @@ from pydantic import SecretStr
 _MAX_BODY_BYTES = 65_536
 _COOKIE_NAME = "fyralis_source_admin_session"
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
+_LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -113,7 +115,8 @@ class SourceOnboardingAdminHttpApp:
         path = urlsplit(target).path
         mounted = self._mounted_route(path)
         source_key = (
-            mounted[0] if mounted is not None
+            mounted[0]
+            if mounted is not None
             else self._oauth_callback_alias(path) or self._detail_key(path)
         )
         if path == "/sources/action" and len(body) <= _MAX_BODY_BYTES:
@@ -157,17 +160,17 @@ class SourceOnboardingAdminHttpApp:
             callback_target = "/oauth/callback"
             if parsed.query:
                 callback_target = f"{callback_target}?{parsed.query}"
-            if source_app is None or not source_app.allows_unauthenticated(
-                method, callback_target
-            ):
+            if source_app is None or not source_app.allows_unauthenticated(method, callback_target):
                 return self._response(404, b"source callback route not found\n")
             try:
-                return source_app.handle(
-                    method,
-                    callback_target,
-                    request_headers,
-                    body,
-                    csrf_token="",
+                return self._secure_mounted_response(
+                    source_app.handle(
+                        method,
+                        callback_target,
+                        request_headers,
+                        body,
+                        csrf_token="",
+                    )
                 )
             except Exception:
                 return self._response(400, b"source callback failed safely\n")
@@ -209,14 +212,22 @@ class SourceOnboardingAdminHttpApp:
                 source = self._controller.get_source(source_key)
                 if source is None:
                     return self._response(404, b"source not found\n")
-                return source_app.handle(
-                    method,
-                    mounted_target,
-                    request_headers,
-                    body,
-                    csrf_token=session,
+                return self._secure_mounted_response(
+                    source_app.handle(
+                        method,
+                        mounted_target,
+                        request_headers,
+                        body,
+                        csrf_token=session,
+                    )
                 )
-            except Exception:
+            except Exception as error:
+                _LOGGER.warning(
+                    "mounted source setup failed source=%s path=%s error_type=%s",
+                    source_key,
+                    _mounted_path,
+                    type(error).__name__,
+                )
                 return self._response(500, b"source setup unavailable\n")
 
         detail_key = self._detail_key(parsed.path)
@@ -268,7 +279,7 @@ class SourceOnboardingAdminHttpApp:
         response = self._redirect("/sources")
         secure = "; Secure" if self._secure_cookie else ""
         response.headers["Set-Cookie"] = (
-            f"{_COOKIE_NAME}={session_token}; Path=/; HttpOnly; SameSite=Strict{secure}"
+            f"{_COOKIE_NAME}={session_token}; Path=/; HttpOnly; SameSite=Lax{secure}"
         )
         return response
 
@@ -356,6 +367,7 @@ class SourceOnboardingAdminHttpApp:
     @staticmethod
     def _oauth_callback_alias(path: str) -> str | None:
         aliases = {
+            "/oauth/jira/callback": "jira",
             "/oauth/slack/callback": "slack",
             "/oauth/notion/callback": "notion",
         }
@@ -389,17 +401,21 @@ class SourceOnboardingAdminHttpApp:
 
     def _sources_page(self, sources: tuple[SourceCardView, ...]) -> str:
         cards = []
+        connected = 0
+        available = 0
         for source in sources:
             key = html.escape(quote(source.key, safe=""), quote=True)
             name = html.escape(source.name, quote=True)
             detail = self._controller.get_source(source.key)
             prerequisites = ""
             if detail is not None:
-                items = "".join(
-                    f"<li>{html.escape(item)}</li>" for item in detail.prerequisites
-                ) or "<li>None</li>"
+                items = (
+                    "".join(f"<li>{html.escape(item)}</li>" for item in detail.prerequisites)
+                    or "<li>None</li>"
+                )
                 prerequisites = f"<h3>Prerequisites</h3><ul>{items}</ul>"
             if source.key in self._mounted_apps and detail is not None:
+                available += 1
                 status = source.status.casefold()
                 if status == "needs setup":
                     action = "Connect"
@@ -415,6 +431,8 @@ class SourceOnboardingAdminHttpApp:
                 )
             else:
                 setup = '<p class="availability">Setup is unavailable in this server.</p>'
+            if source.status.casefold() in {"initial sync", "healthy"}:
+                connected += 1
             cards.append(
                 '<article class="card">'
                 f'<h2><a href="/sources/{key}">{name}</a></h2>'
@@ -425,13 +443,16 @@ class SourceOnboardingAdminHttpApp:
             )
         content = (
             '<div class="source-grid">' + "".join(cards) + "</div>"
-            if cards else "<p>No sources are configured.</p>"
+            if cards
+            else "<p>No sources are configured.</p>"
         )
         return self._page(
             "Sources",
             "<h1>Sources</h1>"
             "<p>Connect a source or continue its setup. Each connection requires verified "
             "authority, explicit scope, a bounded canary and explicit activation.</p>"
+            f'<p class="inventory"><strong>{len(sources)} source families</strong> · '
+            f"{available} available to configure · {connected} active or syncing</p>"
             f"{content}",
         )
 
@@ -499,6 +520,7 @@ class SourceOnboardingAdminHttpApp:
             "minmax(min(100%,300px),1fr));gap:20px}"
             ".card{border:1px solid #cbd5e1;border-radius:12px;padding:20px;background:#fff}"
             ".card h2{margin-top:0}.card ul{padding-left:20px}"
+            ".inventory{padding:12px 16px;border-radius:8px;background:#e8f0fe}"
             ".status{font-weight:700}form{display:inline-block;margin:8px 8px 8px 0}"
             "button,.button{display:inline-block;padding:10px 16px;min-height:24px;"
             "border:1px solid #174ca0;border-radius:6px;font:inherit}"
@@ -548,10 +570,38 @@ class SourceOnboardingAdminHttpApp:
                 "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; "
                 "frame-ancestors 'none'"
             ),
-            "Referrer-Policy": "no-referrer",
+            "Referrer-Policy": "same-origin",
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "DENY",
         }
+
+    @classmethod
+    def _secure_mounted_response(
+        cls, response: SourceOnboardingAdminHttpResponse
+    ) -> SourceOnboardingAdminHttpResponse:
+        """Apply the hub's security and visual shell to every source-owned response."""
+
+        headers = response.headers | cls._headers()
+        content_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
+        body = response.body
+        if content_type == "text/html" and b"</head>" in body:
+            style = (
+                b"<style>body{font:16px/1.5 system-ui;max-width:880px;margin:40px auto;"
+                b"padding:0 20px;color:#172333;background:#f8fafc;overflow-wrap:anywhere}"
+                b"main,article,.service{background:#fff;border:1px solid #cbd5e1;"
+                b"border-radius:12px;padding:20px}h1,h2,h3{line-height:1.25}a{color:#174ca0}"
+                b"form{display:grid;gap:14px;max-width:680px;margin:20px 0}label{display:grid;"
+                b"gap:6px;font-weight:600}input,select,button{box-sizing:border-box;max-width:100%;"
+                b"padding:10px 12px;font:inherit;border:1px solid #94a3b8;border-radius:6px}"
+                b"button{width:max-content;background:#174ca0;color:#fff;border-color:#174ca0;"
+                b"cursor:pointer}.resource{display:flex;align-items:center;gap:10px;font-weight:400}"
+                b".resource input{width:auto}.grid{display:grid;grid-template-columns:"
+                b"repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.status{font-weight:700}"
+                b".error{padding:12px;border-left:4px solid #b42318;background:#fef3f2}"
+                b":focus-visible{outline:3px solid #a64b00;outline-offset:3px}</style>"
+            )
+            body = body.replace(b"</head>", style + b"</head>", 1)
+        return SourceOnboardingAdminHttpResponse(response.status, headers, body)
 
 
 def build_source_onboarding_admin_server(
@@ -559,14 +609,15 @@ def build_source_onboarding_admin_server(
     *,
     host: str = "127.0.0.1",
     port: int = 0,
+    allow_non_loopback: bool = False,
 ) -> ThreadingHTTPServer:
-    """Build a server that cannot accidentally bind the operator UI beyond loopback."""
+    """Build the operator server; non-loopback binding requires explicit TLS composition."""
 
     try:
         address = ipaddress.ip_address(host)
     except ValueError as error:
         raise ValueError("source onboarding admin must bind to a literal loopback IP") from error
-    if not address.is_loopback:
+    if not address.is_loopback and not allow_non_loopback:
         raise ValueError("source onboarding admin must bind to a literal loopback IP")
     if not 0 <= port <= 65_535:
         raise ValueError("source onboarding admin port is invalid")

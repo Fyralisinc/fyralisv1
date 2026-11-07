@@ -6,16 +6,23 @@ from typing import Any
 import pytest
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.document_ingestion_composition import (
+    DocumentIngestionSourceCapabilityV1,
+    StaticDocumentIngestionCapabilitiesV1,
+)
+from fyralis.app.document_projection_worker import DocumentProjectionRegistrationV1
 from fyralis.app.evidence_coordinator import EvidenceCapabilityRegistrationV1
 from fyralis.app.ingestion_composition import (
     IngestionSourceCapabilityV1,
     StaticIngestionCapabilitiesV1,
 )
 from fyralis.app.ingestion_runtime import (
+    DocumentProjectionRuntimeConfigV1,
     EvidenceCoordinatorRuntimeConfigV1,
     NotionAggregateRuntimeConfigV1,
     PostgresConnectionFactoryV1,
     RawNormalizerRuntimeConfigV1,
+    compose_concrete_document_projection_role_process,
     compose_concrete_evidence_coordinator_role_process,
     compose_concrete_notion_aggregate_role_process,
     compose_concrete_raw_normalizer_role_process,
@@ -113,6 +120,101 @@ def _notion_aggregate_configuration() -> NotionAggregateRuntimeConfigV1:
         consumer_group_id="fyralis-notion-aggregate-v1",
         database_connect_timeout_seconds=7,
     )
+
+
+def _document_capabilities() -> StaticDocumentIngestionCapabilitiesV1:
+    def unreachable(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("immediate-shutdown test must not process a document")
+
+    return StaticDocumentIngestionCapabilitiesV1(
+        (
+            DocumentIngestionSourceCapabilityV1(
+                source="fireflies",
+                raw_normalizer=RawNormalizerRegistrationV1(
+                    source="fireflies",
+                    ingress_kinds=frozenset({"fireflies_poll"}),
+                    normalizer=unreachable,
+                ),
+                document_projection=DocumentProjectionRegistrationV1(
+                    source="fireflies",
+                    accepted_normalizer_version="fireflies-document-v1",
+                    projection_contracts=frozenset(
+                        {"fireflies.transcript.document.v1"}
+                    ),
+                    authority_check=unreachable,
+                    projector=unreachable,
+                ),
+            ),
+        )
+    )
+
+
+def test_document_projection_runtime_binds_normalized_topic_and_closes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events: list[object] = []
+
+    class Consumer:
+        def __init__(
+            self,
+            configuration: KafkaRuntimeConfig,
+            *,
+            topics: tuple[str, ...],
+            group_id: str,
+            accepted_stages: tuple[str, ...],
+            sasl_password: str | None,
+        ) -> None:
+            events.append(
+                (
+                    configuration.client_id,
+                    topics,
+                    group_id,
+                    accepted_stages,
+                    sasl_password,
+                )
+            )
+
+        def poll(self) -> None:
+            raise AssertionError("immediate shutdown must not poll")
+
+        def check_ready(self) -> None:
+            events.append("kafka-ready")
+
+        def commit_durable(self, _receipt: object) -> None:
+            raise AssertionError("no document was polled")
+
+        def close(self) -> None:
+            events.append("close-consumer")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    configuration = DocumentProjectionRuntimeConfigV1(
+        normalized_consumer_kafka=_kafka("fireflies-document-consumer"),
+        consumer_group_id="fyralis-fireflies-document-v1",
+    )
+    process = compose_concrete_document_projection_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, enabled=True),
+        capabilities=_document_capabilities(),
+        configuration=configuration,
+        normalized_transport_password=lambda: "normalized-secret",
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "ready"
+    process.run()
+
+    assert events == [
+        (
+            "fireflies-document-consumer",
+            (ingestion_topic_v1("normalized", "fireflies"),),
+            "fyralis-fireflies-document-v1",
+            ("normalized",),
+            "normalized-secret",
+        ),
+        "kafka-ready",
+        "close-consumer",
+    ]
 
 
 def test_disabled_notion_aggregate_validates_without_constructing_or_reading_secrets(

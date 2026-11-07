@@ -207,6 +207,7 @@ def test_calendar_native_scale(corpus):
             current_configuration=lambda: config,
             objects=objects,
             broker=broker,
+            captured_at=datetime(2026, 11, 7, tzinfo=UTC),
         )
         raw = objects.read(receipt.object_receipt.object_key)
         normalized = calendar.normalize_google_calendar_event_page_v1(raw, config)

@@ -10,9 +10,9 @@ from datetime import UTC, datetime
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
     RawBroker,
-    RawCaptureCommandV2,
+    RawCaptureCommandV3,
     RawObjectStore,
-    capture_raw_page_v2,
+    capture_raw_page_v3,
 )
 
 from .client import (
@@ -211,6 +211,7 @@ def capture_fireflies_transcript_v1(
     current_configuration: Callable[[], FirefliesInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    captured_at: datetime,
 ) -> FirefliesTranscriptCaptureResultV1:
     """Hydrate and commit one transcript through the shared exact raw-custody contract."""
 
@@ -227,18 +228,25 @@ def capture_fireflies_transcript_v1(
         "provider_response_sha256": hydration.provider_response_digest,
         "transcript_id": hydration.transcript_id,
     }
-    command = RawCaptureCommandV2(
+    command = RawCaptureCommandV3(
         tenant_id=configuration.tenant_id,
         source_instance_id=configuration.source_instance_id,
         connector_installation_id=configuration.connector_installation_id,
         installation_generation=configuration.installation_generation,
         capture_id=hashlib.sha256(_canonical_bytes(capture_basis)).hexdigest()[:32],
+        captured_at=captured_at,
         ingress_kind="fireflies_poll",
         resource_kind="fireflies_transcript",
         resource_id=hydration.transcript_id,
         stream_name="fyralis.v1.raw.fireflies",
     )
-    receipt = capture_raw_page_v2(command, page, objects=objects, broker=broker)
+    receipt = capture_raw_page_v3(
+        command,
+        page,
+        objects=objects,
+        broker=broker,
+        partition_key=fireflies_raw_partition_key_v1(configuration),
+    )
     return FirefliesTranscriptCaptureResultV1(hydration=hydration, receipt=receipt)
 
 
@@ -251,6 +259,7 @@ def accept_fireflies_webhook_v2(
     current_configuration: Callable[[], FirefliesInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    captured_at: datetime,
 ) -> FirefliesWebhookCaptureResultV1:
     """Verify exact bytes and acknowledge only after shared durable custody."""
 
@@ -264,22 +273,24 @@ def accept_fireflies_webhook_v2(
     if event.authority_digest != fireflies_webhook_authority_digest_v1(configuration):
         raise FirefliesAcquisitionError("Fireflies webhook authority does not match capture")
     _assert_current_authority(configuration, current_configuration)
-    command = RawCaptureCommandV2(
+    command = RawCaptureCommandV3(
         tenant_id=configuration.tenant_id,
         source_instance_id=configuration.source_instance_id,
         connector_installation_id=configuration.connector_installation_id,
         installation_generation=configuration.installation_generation,
         capture_id=event.body_digest[:32],
+        captured_at=captured_at,
         ingress_kind="fireflies_webhook",
         resource_kind="fireflies_webhook_v2",
         resource_id=event.event_identity_digest,
         stream_name="fyralis.v1.raw.fireflies",
     )
-    receipt = capture_raw_page_v2(
+    receipt = capture_raw_page_v3(
         command,
         _FirefliesWebhookPage(event),
         objects=objects,
         broker=broker,
+        partition_key=fireflies_raw_partition_key_v1(configuration),
     )
     _assert_current_authority(configuration, current_configuration)
     return FirefliesWebhookCaptureResultV1(
@@ -287,3 +298,18 @@ def accept_fireflies_webhook_v2(
         body_digest=event.body_digest,
         receipt=receipt,
     )
+
+
+def fireflies_raw_partition_key_v1(configuration: FirefliesInstallationConfigV1) -> str:
+    """Keep one installation generation on one ordered raw Kafka partition."""
+
+    return hashlib.sha256(
+        _canonical_bytes(
+            {
+                "connector_installation_id": configuration.connector_installation_id,
+                "installation_generation": configuration.installation_generation,
+                "source_instance_id": configuration.source_instance_id,
+                "tenant_id": configuration.tenant_id,
+            }
+        )
+    ).hexdigest()

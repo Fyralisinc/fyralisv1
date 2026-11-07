@@ -18,7 +18,6 @@
     "installation_generation": 1,
     "canary_item_limit": 25,
     "expected_slack_workspace_id": "T_EXPECTED",
-    "expected_notion_workspace_id": "expected-notion-workspace-id",
     "slack_client_id": "expected-slack-client-id",
     "notion_client_id": "expected-notion-client-id",
     "slack_client_secret_reference": {

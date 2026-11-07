@@ -1,0 +1,263 @@
+"""Discord bot setup flow mounted behind the authenticated Sources hub."""
+
+from __future__ import annotations
+
+import html
+import secrets
+from collections.abc import Mapping
+from urllib.parse import parse_qs
+
+from pydantic import SecretStr
+
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
+from fyralis.app.source_onboarding import TrialOnboardingError
+from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import (
+    SourceCredentialCustodyError,
+    SourceOnboardingCredentialEntryV1,
+)
+from fyralis.app.source_onboarding_discord import DiscordSourceOnboardingBridgeV1
+
+_FORM = "application/x-www-form-urlencoded"
+
+
+class DiscordSourceOnboardingHttpApp:
+    def __init__(
+        self,
+        bridge: DiscordSourceOnboardingBridgeV1,
+        *,
+        installation_generation: int,
+        origin: str | None = None,
+        credential_entry: SourceOnboardingCredentialEntryV1 | None = None,
+    ) -> None:
+        self._bridge = bridge
+        self._generation = installation_generation
+        self._origin = origin.rstrip("/") if origin is not None else None
+        self._credential_entry = credential_entry
+
+    @staticmethod
+    def allows_unauthenticated(method: str, path: str) -> bool:
+        del method, path
+        return False
+
+    def handle(
+        self, method: str, path: str, headers: Mapping[str, str], body: bytes, *, csrf_token: str
+    ) -> SourceOnboardingAdminHttpResponse:
+        if method.upper() == "GET" and path == "/":
+            return self._html(200, self._page(csrf_token))
+        if method.upper() != "POST":
+            return self._text(404, "source setup route not found\n")
+        if self._origin is not None and headers.get("origin") != self._origin:
+            return self._text(403, "request origin rejected\n")
+        if headers.get("content-type", "").partition(";")[0].strip().lower() != _FORM:
+            return self._text(415, "form content type required\n")
+        try:
+            form = self._form(body)
+            if not secrets.compare_digest(self._one(form, "csrf_token"), csrf_token):
+                return self._text(403, "csrf token required\n")
+            if int(self._one(form, "generation")) != self._generation:
+                raise ValueError("stale generation")
+            self._apply(path, form)
+        except (
+            SourceCredentialCustodyError,
+            TrialOnboardingError,
+            TypeError,
+            ValueError,
+            PermissionError,
+        ):
+            return self._html(400, self._page(csrf_token, failure="Discord setup failed safely."))
+        return self._redirect("/sources/discord/setup")
+
+    def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path == "/connect":
+            expected = {"csrf_token", "generation"}
+            if self._credential_entry is not None:
+                expected.add("bot_token")
+            self._fields(form, expected)
+            if self._credential_entry is not None:
+                self._credential_entry.submit(
+                    installation_generation=self._generation,
+                    credential=SecretStr(self._one(form, "bot_token")),
+                )
+            self._bridge.connect(installation_generation=self._generation)
+        elif path == "/guild":
+            self._fields(form, {"csrf_token", "generation", "guild_id"})
+            self._bridge.select_guild(
+                installation_generation=self._generation,
+                guild_id=self._one(form, "guild_id"),
+            )
+        elif path == "/selection":
+            self._fields(form, {"csrf_token", "generation", "channel_id"})
+            self._bridge.select_channels(
+                installation_generation=self._generation,
+                channel_ids=tuple(form.get("channel_id", ())),
+            )
+        elif path == "/canary":
+            self._fields(form, {"csrf_token", "generation"})
+            self._bridge.run_canary(installation_generation=self._generation)
+        elif path == "/ready":
+            self._fields(form, {"csrf_token", "generation"})
+            self._bridge.mark_ready(installation_generation=self._generation)
+        elif path == "/activate":
+            self._fields(form, {"csrf_token", "generation"})
+            self._bridge.activate(installation_generation=self._generation)
+        else:
+            raise ValueError("unsupported action")
+
+    def _page(self, csrf: str, *, failure: str | None = None) -> str:
+        snapshot = self._bridge.lifecycle.snapshot
+        error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
+        if snapshot.state is SourceConnectionStateV1.SETUP:
+            if self._credential_entry is None:
+                content = self._step(
+                    "Connect Discord",
+                    "Install the configured least-privilege bot in the approved guild, then "
+                    "verify the application, bot and guild.",
+                    "/connect",
+                    "Verify Discord bot installation",
+                    csrf,
+                )
+            else:
+                content = (
+                    "<h1>Connect Discord</h1>"
+                    "<p>Create a customer-owned Discord bot, install it in the company server, "
+                    "then submit its token for customer-deployment custody and verification.</p>"
+                    '<p>Create or open the bot in the '
+                    '<a href="https://discord.com/developers/applications" target="_blank" '
+                    'rel="noopener noreferrer">Discord Developer Portal</a>, then copy its bot '
+                    "token. Enable the Message Content intent and grant only View Channels and "
+                    "Read Message History. Fyralis derives the application and bot identities, "
+                    "then discovers installed servers and selectable channels.</p>"
+                    '<form method="post" action="/sources/discord/setup/connect">'
+                    f"{self._hidden(csrf)}"
+                    '<label>Bot token<input name="bot_token" type="password" '
+                    'autocomplete="new-password" required></label>'
+                    "<button>Store token and verify Discord</button></form>"
+                )
+        elif snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+            identity = self._bridge.identity
+            if identity is None:
+                raise ValueError("Discord bot inventory unavailable")
+            choices = "".join(
+                '<label class="resource"><input type="radio" name="guild_id" '
+                f'value="{html.escape(item.guild_id, quote=True)}" required> '
+                f"{html.escape(item.name)}</label>"
+                for item in identity.guilds
+            )
+            content = (
+                "<h1>Select Discord server</h1>"
+                "<p>Choose the server whose channels Fyralis may review.</p>"
+                '<form method="post" action="/sources/discord/setup/guild">'
+                f"{self._hidden(csrf)}{choices}<button>Verify server and discover channels</button>"
+                "</form>"
+            )
+        elif snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
+            inventory = self._bridge.inventory
+            if inventory is None:
+                raise ValueError("Discord inventory unavailable")
+            choices = "".join(
+                '<label class="resource"><input type="checkbox" name="channel_id" '
+                f'value="{html.escape(item.channel_id, quote=True)}"> '
+                f"{html.escape(item.name)} · {html.escape(item.kind)}</label>"
+                for item in inventory.channels
+            )
+            content = (
+                f"<h1>Select channels in {html.escape(inventory.guild_name)}</h1>"
+                '<form method="post" action="/sources/discord/setup/selection">'
+                f"{self._hidden(csrf)}{choices}<button>Save disabled channel scope</button></form>"
+            )
+        elif snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED:
+            content = self._step(
+                "Discord scope saved",
+                "Run one bounded native message canary while disabled.",
+                "/canary",
+                "Run bounded canary",
+                csrf,
+            )
+        elif snapshot.state is SourceConnectionStateV1.CANARY_PASSED:
+            content = self._step(
+                "Discord canary passed",
+                f"The disabled canary returned {snapshot.canary_item_count} item(s).",
+                "/ready",
+                "Approve this result",
+                csrf,
+            )
+        elif snapshot.state is SourceConnectionStateV1.READY:
+            content = self._step(
+                "Discord is ready",
+                "Activation enables only this reviewed bot, guild, channel scope and generation.",
+                "/activate",
+                "Activate Discord",
+                csrf,
+            )
+        elif snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+            content = "<h1>Discord connected</h1><p>Initial native acquisition may now run.</p>"
+        else:
+            content = "<h1>Discord needs attention</h1><p>Review it from the Sources hub.</p>"
+        return self._document(error + content)
+
+    def _step(self, title: str, copy: str, action: str, label: str, csrf: str) -> str:
+        return (
+            f"<h1>{html.escape(title)}</h1><p>{html.escape(copy)}</p>"
+            f'<form method="post" action="/sources/discord/setup{action}">'
+            f"{self._hidden(csrf)}<button>{html.escape(label)}</button></form>"
+        )
+
+    def _hidden(self, csrf: str) -> str:
+        return (
+            f'<input type="hidden" name="csrf_token" '
+            f'value="{html.escape(csrf, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+        )
+
+    @staticmethod
+    def _form(body: bytes) -> dict[str, list[str]]:
+        if len(body) > 131_072:
+            raise ValueError("form too large")
+        return parse_qs(
+            body.decode(), keep_blank_values=False, strict_parsing=True, max_num_fields=2000
+        )
+
+    @staticmethod
+    def _one(form: Mapping[str, list[str]], name: str) -> str:
+        values = form.get(name)
+        if values is None or len(values) != 1 or not values[0]:
+            raise ValueError("invalid field")
+        return values[0]
+
+    @staticmethod
+    def _fields(form: Mapping[str, list[str]], expected: set[str]) -> None:
+        if set(form) != expected:
+            raise ValueError("unexpected form fields")
+
+    @staticmethod
+    def _document(content: str) -> str:
+        return (
+            '<!doctype html><html><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            "<title>Fyralis — Discord setup</title></head><body>"
+            '<p><a href="/sources/discord">Back to Discord</a></p>' + content + "</body></html>"
+        )
+
+    @staticmethod
+    def _html(status: int, value: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            status=status, headers={"Content-Type": "text/html; charset=utf-8"}, body=value.encode()
+        )
+
+    @staticmethod
+    def _text(status: int, value: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            status=status,
+            headers={"Content-Type": "text/plain; charset=utf-8"},
+            body=value.encode(),
+        )
+
+    @staticmethod
+    def _redirect(location: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            status=303, headers={"Location": location}, body=b""
+        )
+
+
+__all__ = ["DiscordSourceOnboardingHttpApp"]

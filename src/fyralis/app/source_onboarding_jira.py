@@ -1,4 +1,4 @@
-"""Jira Cloud machine-credential onboarding through the common source lifecycle."""
+"""Jira Cloud OAuth onboarding through the common source lifecycle."""
 
 from __future__ import annotations
 
@@ -26,6 +26,11 @@ from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialCustodyError,
     SourceOnboardingCredentialEntryV1,
 )
+from fyralis.app.source_onboarding_jira_oauth import (
+    JiraOAuthCoordinatorV1,
+    JiraOAuthSiteV1,
+    jira_access_token_from_bundle,
+)
 from fyralis.connectors import (
     JiraAcquisitionError,
     JiraCloudCaptureClientV1,
@@ -37,6 +42,7 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.jira import JiraAuthModeV1
 
 ResolveSourceSecret = Callable[[SourceSecretReferenceV1], SecretStr]
 PersistJiraSetupContext = Callable[[SourceConnectionSnapshotV1, str, str], None]
@@ -58,6 +64,7 @@ class JiraSourceOnboardingBridgeV1:
         credential_variable_name: str,
         disabled_configuration_path: Path,
         activation_directory: Path,
+        oauth: JiraOAuthCoordinatorV1,
         provider_free_base_url: str | None = None,
         persist_setup_context: PersistJiraSetupContext | None = None,
         load_setup_context: LoadJiraSetupContext | None = None,
@@ -74,14 +81,19 @@ class JiraSourceOnboardingBridgeV1:
         self._credential_variable_name = credential_variable_name
         self._disabled_configuration_path = disabled_configuration_path
         self._activation_directory = activation_directory
+        self._oauth = oauth
         self._provider_free_base_url = provider_free_base_url
         self._persist_setup_context = persist_setup_context
         self._load_setup_context = load_setup_context
         self._site_url: str | None = None
-        self._account_email: str | None = None
+        self._cloud_id: str | None = None
+        self._sites: tuple[JiraOAuthSiteV1, ...] = ()
         self._inventory: JiraCloudDiscoveryResultV1 | None = None
         self._bridge = SourceOnboardingCredentialBridgeV1(
             lifecycle=lifecycle,
+            # Jira owns the OAuth callback and exchanges the grant before this narrow
+            # lifecycle bridge sees anything.  From here onward the bridge handles only
+            # the resulting opaque credential reference, exactly like a machine secret.
             setup_mode=SourceSetupMode.MACHINE_CREDENTIAL,
             verify_authority=self._verify_authority,
             discover_scope=self._discover_scope,
@@ -98,34 +110,57 @@ class JiraSourceOnboardingBridgeV1:
     def inventory(self) -> JiraCloudDiscoveryResultV1 | None:
         return self._inventory
 
-    def submit_credentials(
+    @property
+    def sites(self) -> tuple[JiraOAuthSiteV1, ...]:
+        return self._sites
+
+    def begin_oauth(self, *, installation_generation: int) -> str:
+        self._require_generation(installation_generation)
+        return self._oauth.begin()
+
+    def deny_oauth(self, *, installation_generation: int, state: str) -> None:
+        self._require_generation(installation_generation)
+        self._oauth.deny(state=state)
+
+    def complete_oauth(
         self,
         *,
         installation_generation: int,
-        site_url: str,
-        account_email: str,
-        api_token: SecretStr,
-    ) -> tuple[str, ...]:
-        base_url = self._provider_free_base_url or site_url
-        JiraCloudDiscoveryConfigV1(
-            base_url=base_url,
-            site_url=site_url,
-            account_email=account_email,
-            http_limits=SourceHttpLimitsV1(),
-        )
-        self._site_url = site_url
-        self._account_email = account_email
+        state: str,
+        code: str,
+    ) -> tuple[JiraOAuthSiteV1, ...]:
+        self._require_generation(installation_generation)
+        grant = self._oauth.complete(state=state, code=code)
+        self._sites = grant.sites
         self._inventory = None
-        if self._persist_setup_context is not None:
-            self._persist_setup_context(
-                self._lifecycle.snapshot,
-                site_url,
-                account_email,
-            )
         self._credential_entry.submit(
             installation_generation=installation_generation,
-            credential=api_token,
+            credential=grant.token_bundle,
         )
+        return self._sites
+
+    def select_site(
+        self,
+        *,
+        installation_generation: int,
+        cloud_id: str,
+    ) -> tuple[str, ...]:
+        self._require_generation(installation_generation)
+        matches = [site for site in self._sites if site.cloud_id == cloud_id]
+        if len(matches) != 1:
+            raise TrialOnboardingError("selected Jira site is outside OAuth authority")
+        site = matches[0]
+        JiraCloudDiscoveryConfigV1(
+            base_url=self._base_url(site.cloud_id, site.site_url),
+            site_url=site.site_url,
+            cloud_id=site.cloud_id,
+            auth_mode=JiraAuthModeV1.OAUTH_BEARER,
+            http_limits=SourceHttpLimitsV1(),
+        )
+        self._site_url = site.site_url
+        self._cloud_id = site.cloud_id
+        if self._persist_setup_context is not None:
+            self._persist_setup_context(self._lifecycle.snapshot, site.site_url, site.cloud_id)
         self._bridge.verify_authority(
             installation_generation=installation_generation
         )
@@ -172,14 +207,15 @@ class JiraSourceOnboardingBridgeV1:
         )
 
     def _verify_authority(self, reference: SourceSecretReferenceV1) -> str:
-        if self._site_url is None or self._account_email is None:
+        if self._site_url is None or self._cloud_id is None:
             raise TrialOnboardingError("Jira connection details are unavailable")
         try:
             inventory = JiraCloudDiscoveryClientV1(
                 JiraCloudDiscoveryConfigV1(
-                    base_url=self._provider_free_base_url or self._site_url,
+                    base_url=self._base_url(self._cloud_id, self._site_url),
                     site_url=self._site_url,
-                    account_email=self._account_email,
+                    cloud_id=self._cloud_id,
+                    auth_mode=JiraAuthModeV1.OAUTH_BEARER,
                     http_limits=SourceHttpLimitsV1(),
                 ),
                 self._credential(reference),
@@ -209,15 +245,16 @@ class JiraSourceOnboardingBridgeV1:
             )
             if context is None:
                 raise TrialOnboardingError("Jira setup context is unavailable after restart")
-            site_url, account_email = context
+            site_url, cloud_id = context
             JiraCloudDiscoveryConfigV1(
-                base_url=self._provider_free_base_url or site_url,
+                base_url=self._base_url(cloud_id, site_url),
                 site_url=site_url,
-                account_email=account_email,
+                cloud_id=cloud_id,
+                auth_mode=JiraAuthModeV1.OAUTH_BEARER,
                 http_limits=SourceHttpLimitsV1(),
             )
             self._site_url = site_url
-            self._account_email = account_email
+            self._cloud_id = cloud_id
             authority = self._verify_authority(self._require_secret_reference())
             if authority != snapshot.authority_reference:
                 raise TrialOnboardingError("Jira recovery authority changed")
@@ -233,7 +270,7 @@ class JiraSourceOnboardingBridgeV1:
             configuration = self._read_configuration()
             self._validate_recovered_configuration(configuration, enabled=False)
             self._site_url = configuration.site_url
-            self._account_email = configuration.account_email
+            self._cloud_id = configuration.cloud_id
             return
         if snapshot.state in {
             SourceConnectionStateV1.ACTIVE,
@@ -244,7 +281,7 @@ class JiraSourceOnboardingBridgeV1:
             )
             self._validate_recovered_configuration(configuration, enabled=True)
             self._site_url = configuration.site_url
-            self._account_email = configuration.account_email
+            self._cloud_id = configuration.cloud_id
 
     def _require_secret_reference(self) -> SourceSecretReferenceV1:
         reference = self._lifecycle.snapshot.secret_reference
@@ -292,7 +329,7 @@ class JiraSourceOnboardingBridgeV1:
         project_ids: tuple[str, ...],
     ) -> tuple[str, ...]:
         inventory = self._require_inventory()
-        if inventory.account_id != authority_reference or self._account_email is None:
+        if inventory.account_id != authority_reference:
             raise TrialOnboardingError("Jira selection authority changed")
         configuration = build_jira_cloud_trial_configuration(
             inventory,
@@ -301,7 +338,6 @@ class JiraSourceOnboardingBridgeV1:
             source_instance_id=self._source_instance_id,
             connector_installation_id=self._lifecycle.snapshot.connector_installation_id,
             installation_generation=self._lifecycle.snapshot.installation_generation,
-            account_email=self._account_email,
             credential_variable_name=self._credential_variable_name,
         )
         write_private_contract(self._disabled_configuration_path, configuration)
@@ -345,10 +381,17 @@ class JiraSourceOnboardingBridgeV1:
             raise TrialOnboardingError("Jira bounded canary failed safely") from error
 
     def _credential(self, reference: SourceSecretReferenceV1) -> SourceRuntimeCredentialV1:
-        secret = self._resolve_secret(reference)
+        secret = jira_access_token_from_bundle(self._resolve_secret(reference))
         if not isinstance(secret, SecretStr):
             raise ValueError("Jira secret resolver returned an invalid credential")
         return SourceRuntimeCredentialV1(secret=secret)
+
+    def _base_url(self, cloud_id: str, _site_url: str) -> str:
+        return self._provider_free_base_url or f"https://api.atlassian.com/ex/jira/{cloud_id}"
+
+    def _require_generation(self, installation_generation: int) -> None:
+        if installation_generation != self._lifecycle.snapshot.installation_generation:
+            raise TrialOnboardingError("Jira installation generation is stale")
 
     def _require_inventory(self) -> JiraCloudDiscoveryResultV1:
         if self._inventory is None:

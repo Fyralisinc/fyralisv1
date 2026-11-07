@@ -1,4 +1,4 @@
-"""Jira Cloud machine-credential setup mounted behind the shared Sources hub."""
+"""Jira Cloud OAuth setup mounted behind the shared Sources hub."""
 
 from __future__ import annotations
 
@@ -6,8 +6,6 @@ import html
 import secrets
 from collections.abc import Mapping
 from urllib.parse import parse_qs, urlsplit
-
-from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding import TrialOnboardingError
@@ -17,6 +15,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialProjectionPendingError,
 )
 from fyralis.app.source_onboarding_jira import JiraSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_jira_oauth import JiraOAuthError
 
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
 _MAX_FORM_BYTES = 65_536
@@ -39,8 +38,9 @@ class JiraSourceOnboardingHttpApp:
         self._origin = origin.rstrip("/") if origin is not None else None
 
     @staticmethod
-    def allows_unauthenticated(_method: str, _path: str) -> bool:
-        return False
+    def allows_unauthenticated(method: str, path: str) -> bool:
+        parsed = urlsplit(path)
+        return method.upper() == "GET" and parsed.path == "/oauth/callback"
 
     def handle(
         self,
@@ -53,13 +53,25 @@ class JiraSourceOnboardingHttpApp:
     ) -> SourceOnboardingAdminHttpResponse:
         method = method.upper()
         parsed = urlsplit(path)
+        if method == "GET" and parsed.path == "/oauth/callback":
+            return self._callback(parsed.query)
+        if method == "GET" and parsed.path == "/oauth/start" and not parsed.query:
+            try:
+                return self._redirect(
+                    self._bridge.begin_oauth(installation_generation=self._generation)
+                )
+            except (JiraOAuthError, TrialOnboardingError, ValueError):
+                return self._html(
+                    400,
+                    self._page(csrf_token, failure="Jira authorization failed safely."),
+                )
         if method == "GET" and parsed.path == "/" and not parsed.query:
             return self._html(200, self._page(csrf_token))
         if (
             method == "POST"
             and parsed.path
             in {
-                "/credentials",
+                "/site",
                 "/selection",
                 "/canary",
                 "/ready",
@@ -88,7 +100,7 @@ class JiraSourceOnboardingHttpApp:
             form = self._form(body)
             common = {"csrf_token", "generation"}
             expected = {
-                "/credentials": common | {"site_url", "account_email", "api_token"},
+                "/site": common | {"cloud_id"},
                 "/selection": common | {"resource_id"},
                 "/canary": common,
                 "/ready": common,
@@ -115,6 +127,7 @@ class JiraSourceOnboardingHttpApp:
             )
         except (
             SourceCredentialCustodyError,
+            JiraOAuthError,
             TrialOnboardingError,
             UnicodeDecodeError,
             ValueError,
@@ -126,12 +139,10 @@ class JiraSourceOnboardingHttpApp:
         return self._redirect("/sources/jira/setup")
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
-        if path == "/credentials":
-            self._bridge.submit_credentials(
+        if path == "/site":
+            self._bridge.select_site(
                 installation_generation=self._generation,
-                site_url=self._one(form, "site_url"),
-                account_email=self._one(form, "account_email"),
-                api_token=SecretStr(self._one(form, "api_token")),
+                cloud_id=self._one(form, "cloud_id"),
             )
             return
         if path == "/selection":
@@ -159,9 +170,10 @@ class JiraSourceOnboardingHttpApp:
         failure_html = f'<p class="error">{html.escape(failure)}</p>' if failure is not None else ""
         if snapshot.state in {
             SourceConnectionStateV1.SETUP,
-            SourceConnectionStateV1.AUTHORIZATION_READY,
         }:
-            content = self._credentials(csrf_token)
+            content = self._connect()
+        elif snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+            content = self._site_selection(csrf_token)
         elif snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
             content = self._selection(csrf_token)
         elif snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED:
@@ -197,25 +209,59 @@ class JiraSourceOnboardingHttpApp:
             content = "<h1>Jira needs attention</h1><p>Review it from the Sources hub.</p>"
         return self._document(f"{failure_html}{content}")
 
-    def _credentials(self, csrf_token: str) -> str:
-        retry = self._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
-        explanation = (
-            "The previous credential could not verify the Jira account. Replace it and retry."
-            if retry
-            else "Enter a read-only Jira Cloud API token. Fyralis stores it before verification."
-        )
+    def _connect(self) -> str:
         return (
             "<h1>Connect Jira</h1>"
-            f"<p>{html.escape(explanation)}</p>"
-            '<form method="post" action="/sources/jira/setup/credentials">'
-            f"{self._hidden(csrf_token)}"
-            '<label>Jira site URL<input name="site_url" type="url" '
-            'placeholder="https://company.atlassian.net" required></label>'
-            '<label>Account email<input name="account_email" type="email" required></label>'
-            '<label>API token<input name="api_token" type="password" '
-            'autocomplete="new-password" required></label>'
-            '<button type="submit">Verify and discover projects</button></form>'
+            "<p>Authorize the Fyralis app. No Jira URL, email or API token is required.</p>"
+            '<p><a class="button" href="/sources/jira/setup/oauth/start">'
+            "Continue with Atlassian</a></p>"
         )
+
+    def _site_selection(self, csrf_token: str) -> str:
+        if not self._bridge.sites:
+            return (
+                "<h1>Reconnect Jira</h1>"
+                "<p>The authorization can be restarted safely.</p>"
+                '<p><a class="button" href="/sources/jira/setup/oauth/start">'
+                "Continue with Atlassian</a></p>"
+            )
+        options = "".join(
+            '<label class="resource"><input type="radio" name="cloud_id" '
+            f'value="{html.escape(site.cloud_id, quote=True)}" required>'
+            f"{html.escape(site.name)} — {html.escape(site.site_url)}</label>"
+            for site in self._bridge.sites
+        )
+        return (
+            "<h1>Select Jira site</h1>"
+            "<p>Choose the Jira Cloud site Fyralis may read.</p>"
+            '<form method="post" action="/sources/jira/setup/site">'
+            f"{self._hidden(csrf_token)}{options}"
+            '<button type="submit">Discover projects</button></form>'
+        )
+
+    def _callback(self, query: str) -> SourceOnboardingAdminHttpResponse:
+        try:
+            values = parse_qs(query, keep_blank_values=False, strict_parsing=True, max_num_fields=4)
+            state = self._one(values, "state")
+            error = self._optional_one(values, "error")
+            allowed = {"state", "error"} if error is not None else {"state", "code"}
+            if set(values) != allowed:
+                raise ValueError("Jira OAuth callback fields are invalid")
+            if error is not None:
+                self._bridge.deny_oauth(installation_generation=self._generation, state=state)
+            self._bridge.complete_oauth(
+                installation_generation=self._generation,
+                state=state,
+                code=self._one(values, "code"),
+            )
+        except SourceCredentialProjectionPendingError:
+            return self._text(
+                409,
+                "credential projection pending; restart authorization after propagation\n",
+            )
+        except (JiraOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
+            return self._text(400, "source callback failed safely\n")
+        return self._redirect("/sources/jira/setup")
 
     def _selection(self, csrf_token: str) -> str:
         inventory = self._bridge.inventory
@@ -271,6 +317,15 @@ class JiraSourceOnboardingHttpApp:
     def _one(form: Mapping[str, list[str]], name: str) -> str:
         values = form.get(name)
         if values is None or len(values) != 1 or not values[0]:
+            raise ValueError(f"Jira source field {name} is invalid")
+        return values[0]
+
+    @staticmethod
+    def _optional_one(form: Mapping[str, list[str]], name: str) -> str | None:
+        values = form.get(name)
+        if values is None:
+            return None
+        if len(values) != 1 or not values[0]:
             raise ValueError(f"Jira source field {name} is invalid")
         return values[0]
 

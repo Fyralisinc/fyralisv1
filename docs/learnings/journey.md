@@ -1,6 +1,208 @@
 # Implementation journey
 
-## Current source onboarding position — 2026-11-06 — Native executable plus Gmail DWD passes
+## 2026-11-07 — Derive customer-owned Discord authority from the bot token
+
+Replace the Discord Sources page's hidden test-fixture application, bot and guild identities with a
+strict BYOC onboarding sequence. The customer now supplies only the customer-owned bot token after
+installing that bot. Fyralis verifies the current application and bot, lists the servers in which
+the bot is installed, asks the operator to select one server, then discovers and reviews readable
+channels before the existing disabled canary and activation steps. The verified application, bot
+and selected-server authority is persisted separately from the later reviewed channel scope so a
+restart cannot silently substitute either identity or scope.
+
+The bounded onboarding REST client adds only ``GET /users/@me/guilds`` with a 200-server ceiling.
+The live qualification launcher no longer imports the Discord test configuration; its syntactic
+template identities are replaced by provider-derived values before any authority artifact is
+accepted. Forty-four focused native Discord and onboarding tests pass, along with Ruff and Python
+compilation. The refreshed local UI is running, but a real bot token, guild selection, canary,
+activation, backfill and Gateway live event remain the next live gate.
+
+Lifecycle accounting: added bot/server discovery and a verified-identity artifact; modified the
+Discord bridge, page, runtime, bounded REST routes, focused tests and disposable launcher;
+superseded configured customer identity fields and the misleading claim that a fixed guild was
+discovered; retired the launcher dependency on a test helper; and preserved customer-owned token
+custody, native REST/Gateway ingestion, channel review, schemas, migrations, canonical writers and
+all historical evidence. No compatibility path or second acquisition owner was added.
+
+## 2026-11-07 — Live-qualify GitHub backfill and webhook ingestion through canonical Evidence
+
+Complete the Sources flow with a real read-only GitHub App installation restricted to repository
+``1353755231``. Generation 4 completed its bounded native initial sync and remained enabled and
+unpaused. A real ``issue_comment.created`` delivery for pull request 19 reached the temporary HTTPS
+receiver at ``2026-11-07T15:11:56.814Z``; GitHub recorded HTTP 204 under delivery GUID
+``91655f50-dabd-11f1-83c4-a7368d92ec4c``. Fyralis captured the provider reread at
+``15:11:57.112Z`` and stored canonical Evidence ``ev_31cc276710277f20489590c07a076149`` at
+``15:11:58.135Z`` with the exact comment text, author, repository and issue identity. This proves
+real App authorization, selected-repository backfill, signed webhook wake-up, native API reread,
+raw custody, Kafka normalization and pending-grounding Evidence in the local stack.
+
+The initial sync also disproved the qualification launcher's 64 KiB response ceiling: valid GitHub
+work pages were 91-113 KiB. The disposable launcher now supplies the existing bounded HTTP client
+with a 2 MiB ceiling; this is configuration of the same guarded client, not an unbounded read or a
+new acquisition path.
+
+The live rehearsal exposed two identity defects. First, restarting the activation owner recomputed
+the same generation's closed-work backfill window from the new wall clock and conflicted with the
+durable resource. GitHub activation now reuses every already-registered resource and its original
+window, registering only genuinely missing resources. Second, an exact provider revision recaptured
+under a newer authorized installation generation retained the same Evidence command identity but
+was rejected because grounding-work comparison treated the generation as semantic payload. Exact
+recapture now preserves the original grounding row and generation while adding new raw lineage.
+Focused PostgreSQL regressions cover both paths; the full coordinator PostgreSQL suite and Ruff
+pass. After the fix, 49 GitHub deliveries were stored with zero GitHub quarantines; unrelated
+Telegram quarantines in the same shared database remain preserved and are not GitHub evidence.
+
+Lifecycle accounting: added no schema, migration or second writer; modified GitHub activation
+restart behavior, the read-only acquisition-resource lookup and exact grounding-work replay
+comparison; superseded recomputed restart windows and generation-sensitive comparison for the same
+provider revision; retired no historical contract; and deliberately preserved all raw objects,
+receipts, original grounding rows, historical quarantines and V1/V2 replay. The temporary Cloudflare
+Quick Tunnel and local PostgreSQL/Kafka/object storage prove qualification only, not stable deployed
+webhook ingress, target-cluster recovery or production capacity.
+
+## 2026-11-07 — Rehearse continuous Telegram and Fireflies delivery through restart
+
+Compose the existing raw normalizer, Evidence coordinator and document projector roles beside the
+activation owners in the disposable qualification launcher. The workers use real Kafka, S3-compatible
+custody and PostgreSQL, and stop under one shared shutdown event. A fresh consumer-group fence starts
+the rehearsal at the V3 boundary; it does not reinterpret historical V1/V2 offsets or delete prior
+receipts.
+
+Live Fireflies acquisition preserved one transcript with unavailable sentences as a parked failure,
+then captured a different meeting with complete sentences. The continuous normalizer and document
+projector stored 11 canonical Fireflies source items. Live Telegram produced one QA message, one edit
+and one permanent deletion. Canonical storage retained 39 Telegram source items, appended the edit as
+a second revision of the same item, and stored one exact deletion lifecycle revision. After process
+restart, all four consumer groups returned to zero lag and those counts and lifecycle state were
+unchanged.
+
+The live inputs exposed three bounded defects. Fireflies discovery time and precise provider start
+text differed by 109 seconds, so hydration still requires exact numeric discovery identity while
+allowing at most five minutes of observed start-text skew. TDLib emitted both content and edited
+metadata updates for one edit; exact native responses remain in custody while the derived semantic
+batch coalesces them to one latest message snapshot, including historical redrive. Finally, a shared
+redrive audit was incorrectly passed to Telegram's source-local lifecycle handler; shared audits are
+now durably recorded without source-local dispatch. The original parked attempts, two unavailable-
+transcript DLQ records and 22 pre-fix control quarantines remain preserved as failure evidence.
+
+Lifecycle accounting: added concrete document-projection composition and focused continuous-runtime
+proof; modified Telegram edit batching/replay, shared-control dispatch and the Fireflies live timestamp
+gate; superseded the earlier component-only operational claim; retired no historical reader, schema,
+migration or receipt; and deliberately preserved the sole existing canonical writers, V1/V2 replay,
+failed bundles and disabled Think/route behavior. No schema or migration changed. This is a local live
+qualification, not deployed production recovery or general provider capacity proof.
+
+## 2026-11-07 — Carry Telegram and Fireflies from raw custody into canonical storage
+
+New Telegram and Fireflies captures now use the timestamped V3 raw contract and a stable
+installation-generation partition key. The capture timestamp is fixed when custody is prepared and
+is reused across crash recovery; normalization no longer invents wall-clock time. Kafka delivery
+offset supplies revision order only after that stable partition establishes the ordering domain.
+There is no V2/V3 dual write. Existing V1/V2 readers and historical objects remain available for
+replay, while every active producer in these two source packages writes V3.
+
+Telegram's existing normalizer and canonical chat projection now consume that ordered V3 custody.
+Fireflies gained one source-specific downstream capability that turns transcript custody into the
+existing meeting and meeting-analysis document contracts, then invokes the existing sole canonical
+projectors. Discovery and webhook records that are not documents remain typed controls rather than
+being forced into a generic Evidence shape.
+
+Focused provider-free tests exercise raw custody through real PostgreSQL canonical Evidence for
+both sources, including restart reuse of prepared capture commands and Fireflies transcript plus
+analysis projection. A live Telegram acquisition also produced an inspected V3 Kafka record with
+the immutable capture timestamp. This does not yet prove a continuously deployed downstream worker
+or a post-change live Fireflies record traversing Kafka into canonical storage; those remain the
+next operational rehearsal rather than being inferred from component composition.
+
+## 2026-11-07 — Bind Notion OAuth from the provider callback
+
+The live Notion setup exposed two production-shape mismatches before authorization: the deployment
+required a workspace ID that Notion reports only after consent, and the OAuth exchange discarded
+the returned refresh token. Notion OAuth now learns the exact workspace from the signed callback,
+fences credential custody and the durable lifecycle to that provider-reported identity, and can
+recover the sole saved installation by its source prefix after restart. The hub keeps one stable
+source binding while that identity is learned; no customer workspace ID is requested in advance.
+
+Notion access and refresh tokens are now stored as one versioned, atomically projected secret
+payload while native clients continue to receive only the access token. The local qualification
+origin moved from the rejected IP redirect to ``https://localhost:8790`` with a localhost/IP SAN
+certificate, and the launcher now requires the real Fyralis-owned Notion client ID and secret.
+Focused OAuth, discovery, custody, canary, activation and restart tests pass. Live Notion consent,
+selection, canary and activation remain the next gate; automatic refresh invocation in the
+long-running acquisition owner remains explicit production follow-up rather than an onboarding
+claim.
+
+## 2026-11-07 — Preserve the operator session across provider OAuth return
+
+The first live Slack authorization completed at Slack but returned to an unauthenticated setup
+page. The Sources cookie used ``SameSite=Strict``; browsers correctly withheld it across the
+cross-site OAuth redirect chain, so the subsequent mounted setup request could not recover the
+operator session. Use an HttpOnly, Secure, ``SameSite=Lax`` cookie for this control plane. Lax
+admits only the top-level safe navigation needed by OAuth, while the public callback remains
+authorized by signed one-use state and every mutation remains protected by exact origin and CSRF
+checks. Modify only the session-cookie contract and its focused HTTP proof; preserve OAuth scopes,
+provider tokens, lifecycle state, schemas, migrations, ingestion and canonical writers.
+
+After the correction, the same browser flow completed against the populated Slack workspace. The
+admin reviewed ten accessible conversations spanning public channels and direct messages, the
+bounded native canary passed, and explicit activation wrote separate mode-``0600`` disabled and
+enabled generation-3 artifacts. The active artifact contains only the exact workspace, reviewed
+conversation IDs, conversation kinds, limits and credential reference; the OAuth token remains in
+its separate mode-``0600`` mount. This qualifies the live onboarding and activation path for
+conversations accessible to the authorizing admin. It does not qualify organization-wide private
+conversation coverage, multi-workspace distribution, public deployment or native-worker uptake.
+
+## Current source onboarding position — 2026-11-07 — Unified 15-source implementation passes
+
+Fyralis now has one executable Sources control plane for all 15 implemented native source families:
+Slack, Notion, Jira, GitHub, Google Workspace, Fireflies, Grafana, Telegram, Discord, Signal, HiBob,
+Ashby, AWS, Figma and Miro. The catalog is always complete, while setup actions appear only when
+the deployment provides that source's strict source-owned configuration and runtime. There is no
+generic credential fallback and no fake success state.
+
+Fireflies and Telegram now also have a locally qualified continuous post-activation path through
+real Kafka/object custody into their existing canonical writers. Their live new/edit/delete,
+complete-transcript and restart results are recorded above. This advances those two sources beyond
+onboarding activation, but it does not raise the remaining 13 sources or deployed production
+recovery to the same qualification state.
+
+Every mounted route preserves the common guarded lifecycle: provider-specific authorization,
+provider-reported authority, explicit scope, disabled installation, bounded native canary, review
+and exact-generation activation. Google Workspace now presents Gmail, Calendar and Drive as
+independent service capabilities under one verified DWD authority rather than treating Gmail as the
+whole suite. Active, partial and recovery-required states are visible on the hub.
+
+The optional Helm workload is isolated, one-replica and HTTPS-only. It includes exact-name Secret
+PATCH RBAC, read-only credential and TLS mounts, persistent lifecycle/device state, an optional
+pinned native-runtime volume, restricted provider egress and secret-backed environment references.
+It neither grants Secret collection access nor starts acquisition from a browser request.
+Activation writes an enabled installation artifact; the authorized native worker consumes that
+artifact separately.
+
+Provider-free route, recovery, PostgreSQL composition, secret-safety and deployment-contract tests
+pass. This closes the onboarding implementation boundary. Live provider authorization, target-
+cluster Secret/proxy/volume recovery and exact worker-uptake proof remain separate qualification
+gates and must not be inferred from these results. HiBob/Ashby live tenants and a real Workspace
+DWD domain remain unavailable, so their live status remains pending without weakening the
+implemented routes.
+
+The local qualification deployment now exercises that same top-level composition rather than a
+separate Fireflies/Grafana-only hub. All 15 catalog setup routes return their source-owned page;
+none renders ``Setup is unavailable``. Fireflies generation 2 and Grafana generation 1 retain their
+existing active PostgreSQL lifecycles and private evidence artifacts. Manual-credential pages now
+link to provider-owned instructions and keep provider-derived identities, versions and inventories
+out of the initial form. This is route-availability evidence only: the remaining source-by-source
+UI actions and later raw-custody/backfill/live-ingestion rehearsal are still separate gates.
+
+Figma now distinguishes the production company credential from the qualification credential. A
+read-only plan access token is the production default; a personal access token remains explicitly
+qualification-only. The operator supplies the token expiry and one team, folder or file URL.
+Team/folder URLs seed a bounded recursive current-folder inventory, after which the operator still
+selects the exact admitted folders/files. Expired credentials stop before secret resolution or
+provider reads. Provider-free discovery/expiry proofs pass; the disposable personal-token run does
+not qualify plan-token authority or its rotation lifecycle.
+
+## Superseded source onboarding position — 2026-11-06 — Native executable plus Gmail DWD passes
 
 Fyralis now has one provider-neutral Sources catalog and an authenticated operator web boundary.
 The catalog covers all fifteen implemented source families and truthfully separates OAuth/app
@@ -41383,3 +41585,211 @@ writes a separate enabled generation. Failed verification may replace the same c
 post-verification replacement fails closed. Provider-free custody, route and Jira regression tests
 pass. This is not live Jira or deployed Kubernetes qualification. Record the deployment gate in
 TODO and preserve every source-local page until equivalent live/deployed proof permits removal.
+
+## 2026-11-07 — Derive Fireflies authority instead of asking the operator
+
+Remove the Fireflies API origin and expected provider user ID from the operator form. The native
+API has one qualified production origin, and its authenticated `user` query already returns the
+credential owner. Fyralis now accepts only the API key plus the explicit coverage choice, discovers
+the principal, binds that returned user ID into the disabled installation and preserves the same
+authority check for canary, activation and restart recovery. Keep the API origin injectable only in
+runtime configuration for provider-free qualification. No schema, migration, acquisition owner,
+canonical writer or compatibility path changes. Focused onboarding and Fireflies connector tests
+pass; live UI qualification remains in progress.
+
+## 2026-11-07 — Complete Fireflies activation and reduce Grafana setup to irreducible input
+
+The live Fireflies UI exposed two shared/product defects before activation. The hub's
+`Referrer-Policy: no-referrer` caused ordinary same-origin form submissions to carry `Origin:
+null`, so the CSRF boundary correctly rejected them; use `same-origin` instead. The original
+one-day canary also returned zero against the populated four-meeting qualification account; a
+versioned second installation now uses a bounded 30-day window, returned four items and reached
+`active` with six durable transition receipts. Preserve the failed zero-item generation as evidence.
+
+Grafana onboarding no longer asks for organization identity, server version, API profile, Cloud
+namespace or resource UIDs. The operator supplies only the Grafana origin and read-only token.
+Fyralis derives the authenticated organization and supported profile from provider APIs, reads the
+trusted frontend namespace for Grafana 12/13, discovers readable folders/dashboards/alert rules and
+then asks the operator to select the exact scope. The disabled and enabled configurations still pin
+every derived authority value. Focused app, HTTP and Grafana connector tests pass. Live Grafana UI
+qualification reached `active` for organization `1` with one selected folder, three dashboards and
+three alert rules. The bounded canary returned the three alert rules; six durable transition
+receipts and separate mode-`0600` disabled/enabled artifacts preserve the reviewed generation, and
+those artifacts contain only a credential reference. This proves onboarding activation, not worker
+uptake or continuous acquisition. No schema, migration, acquisition owner or canonical writer
+changed.
+
+## 2026-11-07 — Replace Figma transcription fields with resource URLs
+
+The complete Sources UI exposed a Figma form that asked for an organization ID, an operator-made
+attestation string and raw file/folder IDs. Figma does not provide an API for enumerating a user's
+teams, so the smallest honest input is an API token plus explicit Figma file/folder URLs. The form
+now parses those URLs, requires one company-authority confirmation and derives its tenant/operator
+audit binding internally. The strict native Figma authority and explicit discovered-root selection
+remain unchanged. Focused machine-onboarding tests and Ruff pass; live Figma qualification remains
+to be executed through the refreshed UI.
+
+## 2026-11-07 — Make Figma onboarding production-shaped before live qualification
+
+Supersede the PAT-only Figma setup contract before using a disposable account as evidence. Figma
+now records whether the credential is a company plan access token or a personal qualification
+token, records its declared expiry and refuses expired credentials before loading the secret. The
+form links to official plan-token instructions and labels a personal token as qualification-only.
+
+Accept one team, folder or file URL instead of one URL per file. Because Figma cannot enumerate a
+user's teams, one provider URL remains irreducible. A team/folder URL now drives bounded recursive
+folder discovery using the official v2 endpoints; discovered current folders are presented for
+explicit selection and the native runtime continues to read only those exact selected folder/file
+roots. New files inside selected folders remain discoverable by normal reconciliation; newly
+created sibling or child folders require a reviewed successor scope rather than silently expanding
+authority.
+
+Added the strict folder-discovery response models and bounded traversal; modified the Figma
+authority, setup form, provider guidance and expiry fence; superseded the personal-token-only
+contract; preserved raw custody, normalization, webhooks, canonical writing, historical evidence
+and every non-Figma source. No database migration, fallback, dual read or second ingestion path was
+added. Focused connector/onboarding tests and Ruff pass. A real plan-token tenant and successor-
+generation credential rotation remain separate qualification gates.
+
+## 2026-11-07 — Live-qualify the Figma personal-token data plane through Sources
+
+Complete the refreshed browser flow against an authorized disposable Figma account and one real
+Design file. The personal token verified the exact file, scope review admitted only that file, the
+disabled canary captured one real provider response, and explicit activation wrote generation 1 as
+enabled. The disabled, canary, recovery and enabled artifacts are mode `0600`; authority artifacts
+contain only the Kubernetes-style credential reference, token classification, declared expiry and
+reviewed root. The projected credential file is also mode `0600`.
+
+The first canary attempt exposed a qualification-launcher defect: it supplied placeholder objects
+instead of the declared raw object-store/broker protocols. Replace those placeholders with the
+existing in-memory raw object store and confirmed broker, restart from the persisted scope-selected
+state and rerun successfully. This is a real selected-file REST and onboarding activation receipt,
+not Organization/Enterprise plan-token visibility, durable Kafka/object storage, worker uptake,
+continuous acquisition or successor-generation rotation proof.
+
+## 2026-11-07 — Bridge activated Fireflies and Telegram into durable native acquisition
+
+Add a source-activation supervisor that discovers bindings on every cycle, keeps onboarding HTTP
+separate from acquisition work, continues healthy sources after initial sync and moves a failing
+active generation to operator action. Add source-owned Fireflies and Telegram binding providers.
+Fireflies registers one explicit immutable backfill window plus one live resource and becomes
+healthy only after the backfill has one contiguous durable cycle. Telegram shares the existing
+single TDLib session owner, registers the update stream plus every selected-chat history resource
+and becomes healthy only after every selected history completes one durable cycle. Paused and
+disconnected generations remain inert. No schema or migration changed.
+
+Start the disposable Kafka/RustFS stack and replace the qualification launcher's canary-only raw
+custody for these workers with real S3-compatible custody and Kafka publication. Live Fireflies
+generation 2 reached healthy with two complete acquisition cycles; both S3 objects verified and
+the raw topic contained the discovery plus transcript captures. Live Telegram generation 1 reached
+healthy only after all six selected histories completed; the running update stream produced 27
+complete receipts, all 27 objects verified from S3 and all 27 raw Kafka records were present. This
+proves UI activation through bounded backfill/live acquisition and raw custody. It does not yet
+prove raw normalization or canonical pre-Think delivery. That remaining gate exposed that the
+active Telegram path still emits raw-capture V2, which lacks the V3 capture timestamp needed for
+deterministic live normalization; do not invent a processing-time value or call the backbone
+complete until that migration and Fireflies capability registration are proved.
+
+## 2026-11-07 — Replace manual Miro credentials with deployment-owned OAuth
+
+The complete Sources UI exposed a Miro form that asked customers to copy an access token and
+transcribe provider-owned team and user IDs. Replace that setup surface with one Miro OAuth
+authorization-code flow. Deployment supplies the app client ID and holds the client secret; the
+operator clicks Connect Miro, authorizes a team and then reviews boards discovered through the
+existing native REST contract. The callback uses one-use expiring state, exchanges the code,
+derives team/user IDs, stores the access/refresh token bundle through existing credential custody
+and independently re-verifies authority before scope selection.
+
+Preserve the existing Miro installation, explicit board scope, disabled custodied canary,
+activation artifact, raw normalization and canonical contracts. Supersede only the manual
+team/user/token form; no compatibility UI or alternate ingestion path remains. Focused OAuth,
+Miro-operations and seven-source composition tests plus Ruff pass. The refreshed local Sources
+server is healthy; live Miro authorization, board canary and activation remain the next browser
+gate. Long-running refresh-token rotation remains explicitly deferred rather than implied by
+onboarding token preservation.
+
+The first live callback reached Fyralis but failed closed because Miro returns its `client_id`
+alongside `code` and `state`, while the strict parser admitted only the latter two fields. Preserve
+strict parsing rather than ignoring extras: admit the documented client identity and compare it to
+the configured application before exchanging the code. Focused replay and changed-client rejection
+tests pass; the server was restarted with a fresh one-use state for the repeated live authorization.
+
+The repeated callback passed strict field validation but failed during the token exchange. Miro's
+current authorization-code reference places `grant_type`, client credentials, code and redirect URI
+in the token endpoint query; the implementation had posted the same values as a form body. Align
+the exchange exactly with that documented contract, retain a bodyless POST and add content-free
+stage logging so any later provider failure identifies parse, exchange or custody/authority without
+recording codes, tokens or response bodies. Focused tests and Ruff pass and the local server was
+restarted with another fresh one-use state.
+
+The third callback exposed the final documented response-field mismatch before exchange: Miro
+also returns the authorized `team_id` with `code`, `state` and `client_id`. Keep the callback
+contract closed rather than accepting arbitrary fields, admit exactly that four-field success
+shape and compare the callback team identity with the team identity in the token response before
+credential custody. Focused OAuth, Miro-operation and source-composition tests plus Ruff pass; a
+fresh authorization is required after restarting because OAuth state is deliberately process-local
+and one-use.
+
+The next live callback showed that `team_id` is present in Miro's documented example but optional
+in the observed authorization response. Supersede the four-field-only parser with two explicit
+success shapes: `state`/`code`/`client_id`, with an optional `team_id`. Continue rejecting every
+unknown field; when a callback team is present, compare it with the token response, and otherwise
+derive the team only from that authenticated token response. Focused tests and Ruff pass.
+
+Secret-free field-shape diagnostics on the next callback established the complete observed Miro
+success response: it also includes `user_id`. Admit that exact five-field shape and independently
+compare both callback authority identifiers (`team_id` and `user_id`) with the token response.
+This was an application-parser defect, not customer app configuration: Miro had already issued the
+authorization code, and no token exchange had yet been attempted. Focused tests and Ruff pass.
+
+The next live exchange succeeded at Miro and returned a non-expiring token representation with a
+zero lifetime. The coordinator incorrectly classified zero as malformed even though Miro supports
+both expiring and non-expiring application tokens. Accept zero as the provider's non-expiring
+sentinel while continuing to reject negative or non-integer lifetimes; preserve the value in the
+custodied bundle. Miro recommends expiring tokens for production, so refresh rotation remains the
+explicit production gate already recorded rather than being conflated with this local onboarding
+qualification. Focused zero/positive-lifetime OAuth tests, Miro operation tests, composition tests
+and Ruff pass.
+
+After token custody, live board discovery failed with a safe `SourceHttpError`. Replaying only the
+custodied token against Miro's token-context endpoint while discarding all bodies proved the
+connector defect: its generic raw-byte method sent `Accept: application/octet-stream` and Miro
+returned HTTP 406, while the same request with `Accept: application/json` returned HTTP 200. Route
+Miro's JSON APIs through the bounded JSON request method and retain its exact raw bytes for replay
+and custody. Add a regression assertion for the JSON accept header; all Miro connector, OAuth,
+onboarding-operation and composition tests plus Ruff pass.
+
+The corrected JSON request then reached authority verification and rejected the live grant because
+Miro reported only `identity:read`. The native connector deliberately requires exactly
+`boards:read`; this is a real developer-app permission defect rather than another runtime defect.
+Update the app to request the least-privilege REST scope `boards:read`, remove the unrelated
+Web-SDK identity scope and reauthorize before continuing live qualification.
+
+Live Miro onboarding then completed against the intended `fyralis` team. The corrected app grant
+reported exactly `boards:read`; authority verification discovered boards, the operator selected one
+board, the disabled canary produced four raw digests and explicit approval activated installation
+generation 1. Recovery, disabled, canary and enabled artifacts are all mode `0600`; the enabled
+artifact contains one selected board and remains read-only. This proves OAuth onboarding, exact
+team/user authority, board discovery, bounded native canary custody and activation. Continuous
+post-activation acquisition remains part of the later whole-backbone run rather than this
+onboarding receipt.
+
+## 2026-11-07 — Close the native source-onboarding milestone
+
+Finish the production-composed onboarding surface and source-owned disabled-canary/approval path
+for all 15 implemented source families. Live browser qualification passes for Fireflies, Grafana,
+Telegram, Figma, Slack, Notion, Jira, GitHub, Discord and Miro. These receipts use personal,
+developer or disposable test accounts and prove only the authority visible to those accounts; they
+do not prove enterprise workspace coverage. Google Workspace still needs a Workspace administrator,
+HiBob and Ashby need real vendor tenants, Signal needs an authorized mobile account and linked
+device, and deployed AWS/BYOC needs external cloud authority.
+
+Changed-file Ruff and the changed non-PostgreSQL functional suite pass (364 passed, 35 skipped,
+43 deselected). Focused deployment contracts pass after admitting manifest-owned static volumes
+and updating the preserved migration inventory to 213. The repository-wide architecture gate still
+reports 154 public-import violations, mostly in untouched historical code, and the full local suite
+cannot exercise PostgreSQL-backed tests without the CI database. Preserve those facts rather than
+claiming a clean global baseline. Tomorrow’s explicit continuation is the whole-backbone proof:
+connect available sources from a fresh UI run, execute bounded backfill and live updates, and verify
+raw custody, normalization and canonical delivery immediately before Think while polishing setup
+instructions and failure UX from the observed provider flows.

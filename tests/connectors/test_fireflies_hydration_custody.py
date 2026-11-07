@@ -7,6 +7,7 @@ import os
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -21,7 +22,9 @@ from fyralis.connectors import (
     FirefliesInstallationConfigV1,
     FirefliesMalformedResponse,
     FirefliesTranscriptReferenceV1,
-    capture_fireflies_transcript_v1,
+)
+from fyralis.connectors import (
+    capture_fireflies_transcript_v1 as _capture_fireflies_transcript_v1,
 )
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
@@ -39,6 +42,11 @@ from fyralis.connectors.runtime import (
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "fireflies" / "contracts_v1"
+NOW = datetime(2026, 11, 7, tzinfo=UTC)
+
+
+def capture_fireflies_transcript_v1(*args, **kwargs):  # type: ignore[no-untyped-def]
+    return _capture_fireflies_transcript_v1(*args, captured_at=NOW, **kwargs)
 
 
 def _fixture(name: str) -> bytes:
@@ -195,6 +203,8 @@ def test_capture_preserves_request_lineage_and_exact_provider_bytes() -> None:
     assert receipt.resource_kind == "fireflies_transcript"
     assert receipt.resource_id == "meeting-synthetic-001"
     assert receipt.stream_name == "fyralis.v1.raw.fireflies"
+    assert receipt.captured_at == NOW
+    assert receipt.object_receipt.object_key.startswith("raw/v3/")
     custody = json.loads(objects.read(receipt.object_receipt.object_key))
     assert custody["schema_version"] == "fireflies-raw-transcript-capture-v1"
     assert custody["operation_name"] == "FyralisFirefliesTranscriptV1"

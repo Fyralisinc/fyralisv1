@@ -11,6 +11,11 @@ from psycopg import Connection
 from pydantic import Field
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.document_ingestion_composition import (
+    StaticDocumentIngestionCapabilitiesV1,
+    compose_document_projection_role_process,
+)
+from fyralis.app.evidence_coordinator import ControlHandler
 from fyralis.app.ingestion_composition import (
     StaticIngestionCapabilitiesV1,
     compose_evidence_coordinator_role_process,
@@ -60,6 +65,11 @@ class NotionAggregateRuntimeConfigV1(Contract):
     raw_objects: S3RawObjectStoreConfig
     consumer_group_id: str = Field(pattern=_RUNTIME_ID)
     database_connect_timeout_seconds: int = Field(default=10, ge=1, le=300)
+
+
+class DocumentProjectionRuntimeConfigV1(Contract):
+    normalized_consumer_kafka: KafkaRuntimeConfig
+    consumer_group_id: str = Field(pattern=_RUNTIME_ID)
 
 
 @dataclass(frozen=True)
@@ -113,7 +123,7 @@ def _combined_readiness(
 def compose_concrete_raw_normalizer_role_process(
     environment: Mapping[str, str],
     *,
-    capabilities: StaticIngestionCapabilitiesV1,
+    capabilities: StaticIngestionCapabilitiesV1 | StaticDocumentIngestionCapabilitiesV1,
     configuration: RawNormalizerRuntimeConfigV1,
     raw_transport_password: SecretValueLoader,
     normalized_transport_password: SecretValueLoader,
@@ -175,6 +185,51 @@ def compose_concrete_raw_normalizer_role_process(
         raise
 
 
+def compose_concrete_document_projection_role_process(
+    environment: Mapping[str, str],
+    *,
+    capabilities: StaticDocumentIngestionCapabilitiesV1,
+    configuration: DocumentProjectionRuntimeConfigV1,
+    normalized_transport_password: SecretValueLoader,
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    settings = load_role_settings(RuntimeRole.EVIDENCE_COORDINATOR, environment)
+    if not settings.execution_enabled:
+        return RoleProcess(settings=settings)
+
+    resources = ExitStack()
+    try:
+        consumer = KafkaManualConsumer(
+            configuration.normalized_consumer_kafka,
+            topics=tuple(
+                ingestion_topic_v1("normalized", source)
+                for source in capabilities.sources
+            ),
+            group_id=configuration.consumer_group_id,
+            accepted_stages=("normalized",),
+            sasl_password=_kafka_password(
+                configuration.normalized_consumer_kafka,
+                normalized_transport_password,
+            ),
+        )
+        resources.callback(consumer.close)
+        dependencies = _StartupDependencyReadinessV1((consumer.check_ready,))
+        return compose_document_projection_role_process(
+            environment,
+            capabilities=capabilities,
+            consumer=consumer,
+            shutdown_requested=shutdown_requested,
+            idle_wait=idle_wait,
+            readiness=_combined_readiness(readiness, dependencies),
+            close=resources.close,
+        )
+    except BaseException:
+        resources.close()
+        raise
+
+
 def compose_concrete_evidence_coordinator_role_process(
     environment: Mapping[str, str],
     *,
@@ -186,6 +241,7 @@ def compose_concrete_evidence_coordinator_role_process(
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
+    control_handlers: Mapping[str, ControlHandler] | None = None,
 ) -> RoleProcess:
     settings = load_role_settings(RuntimeRole.EVIDENCE_COORDINATOR, environment)
     if not settings.execution_enabled:
@@ -225,6 +281,7 @@ def compose_concrete_evidence_coordinator_role_process(
             idle_wait=idle_wait,
             readiness=_combined_readiness(readiness, dependencies),
             close=resources.close,
+            control_handlers=control_handlers,
         )
     except BaseException:
         resources.close()

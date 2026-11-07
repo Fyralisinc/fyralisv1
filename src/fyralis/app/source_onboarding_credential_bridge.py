@@ -61,6 +61,12 @@ class SourceOnboardingCredentialBridgeV1:
     def discovered_scope_ids(self) -> tuple[str, ...] | None:
         return self._discovered_scope_ids
 
+    def restore_discovered_scope(self, scope_ids: tuple[str, ...]) -> None:
+        """Restore already-verified discovery for the exact durable lifecycle generation."""
+
+        self._validate_scope_ids(scope_ids, label="restored discovered source scope")
+        self._discovered_scope_ids = scope_ids
+
     def accept_secret_reference(
         self,
         *,

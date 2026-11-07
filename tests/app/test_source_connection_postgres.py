@@ -59,6 +59,12 @@ def test_source_connection_restores_after_restart_and_continues_exact_sequence(
     assert restarted is not None
     assert restarted.snapshot == first_process.snapshot
     assert restarted.receipts == first_process.receipts
+    discovered = restarted_store.load_single_with_prefix(
+        connector_installation_prefix="installation-",
+        installation_generation=7,
+    )
+    assert discovered is not None
+    assert discovered.snapshot == first_process.snapshot
 
     restarted.record_bounded_canary_passed(installation_generation=7, item_count=2)
     restarted.record_ready(installation_generation=7)

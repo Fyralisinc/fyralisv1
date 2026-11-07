@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Protocol
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.evidence_coordinator import (
@@ -71,10 +72,14 @@ class StaticIngestionCapabilitiesV1:
         )
 
 
+class RawNormalizerCapabilitiesV1(Protocol):
+    def raw_normalizers(self) -> StaticRawNormalizerRegistry: ...
+
+
 def compose_raw_normalizer_role_process(
     environment: Mapping[str, str],
     *,
-    capabilities: StaticIngestionCapabilitiesV1,
+    capabilities: RawNormalizerCapabilitiesV1,
     consumer: RawDeliveryConsumer,
     objects: RawObjectReader,
     broker: NormalizationBroker,

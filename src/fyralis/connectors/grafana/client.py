@@ -32,6 +32,7 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpLimitsV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
@@ -118,7 +119,83 @@ class GrafanaReadOnlyClientV1:
             f"base_url={self._configuration.base_url!r}, credential=**********)"
         )
 
+    @classmethod
+    def discover_installation(
+        cls,
+        *,
+        base_url: str,
+        credential: SourceRuntimeCredentialV1,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> tuple[GrafanaServerIdentityV1, str]:
+        """Discover the authenticated organization, supported profile and API namespace."""
+
+        http = SourceHttpClient(
+            base_url=base_url,
+            credential=credential,
+            limits=SourceHttpLimitsV1(),
+            request_budget=3,
+            sleep=sleep,
+        )
+        try:
+            health = _exact_object(
+                http.get("/api/health").payload,
+                required=frozenset({"database", "version"}),
+                optional=frozenset({"commit", "enterpriseCommit"}),
+                label="health response",
+            )
+            version = _string(health["version"], label="server version", maximum=128)
+            match = _VERSION.fullmatch(version)
+            if match is None:
+                raise GrafanaMalformedResponse("Grafana returned malformed server version")
+            major = int(match.group("major"))
+            if major == 11:
+                profile = GrafanaApiProfileV1.LEGACY_V11
+                namespace = "default"
+            elif major in {12, 13}:
+                profile = GrafanaApiProfileV1.APP_PLATFORM_V1
+                settings = http.get("/api/frontend/settings").payload
+                namespace = _string(
+                    settings.get("namespace"), label="App Platform namespace", maximum=254
+                )
+            else:
+                raise GrafanaAcquisitionError("Grafana server version is unsupported")
+
+            organization = _exact_object(
+                http.get("/api/org/").payload,
+                required=frozenset({"id", "name"}),
+                optional=frozenset({"address"}),
+                label="organization response",
+            )
+            return (
+                GrafanaServerIdentityV1(
+                    version=version,
+                    major_version=major,
+                    organization_id=_integer(organization["id"], label="organization ID"),
+                    organization_name=_string(organization["name"], label="organization name"),
+                    api_profile=profile,
+                ),
+                namespace,
+            )
+        except SourceAuthenticationError as error:
+            raise GrafanaAuthenticationError("Grafana authentication failed") from error
+        except SourceAccessOrExistenceUnknown as error:
+            raise GrafanaAccessOrExistenceUnknown(
+                "Grafana access or existence is unknown"
+            ) from error
+        except SourceMalformedResponse as error:
+            raise GrafanaMalformedResponse("Grafana returned malformed JSON") from error
+        except SourceHttpError as error:
+            raise GrafanaAcquisitionError(str(error)) from error
+
+    def discover_resources(self) -> GrafanaResourceDiscoveryV1:
+        """Discover readable inventory before an operator chooses the exact scope."""
+
+        return self._discover_resources(verify_selection=False)
+
     def discover_selected_resources(self) -> GrafanaResourceDiscoveryV1:
+        return self._discover_resources(verify_selection=True)
+
+    def _discover_resources(self, *, verify_selection: bool) -> GrafanaResourceDiscoveryV1:
         if not self._configuration.enabled:
             raise GrafanaAcquisitionError("Grafana connector is disabled")
         try:
@@ -130,7 +207,8 @@ class GrafanaReadOnlyClientV1:
                 folders, folder_pages = self._legacy_folders()
                 dashboards, dashboard_pages = self._legacy_dashboards()
             alert_rules = self._alert_rules()
-            self._verify_selection(folders, dashboards, alert_rules)
+            if verify_selection:
+                self._verify_selection(folders, dashboards, alert_rules)
             return GrafanaResourceDiscoveryV1(
                 server=server,
                 authority_digest=grafana_authority_digest_v1(self._configuration),
@@ -491,8 +569,11 @@ class GrafanaReadOnlyClientV1:
             item = _exact_object(
                 value,
                 required=frozenset({"apiVersion", "kind", "metadata", "spec"}),
+                optional=frozenset({"status"}),
                 label="folder",
             )
+            if "status" in item and type(item["status"]) is not dict:
+                raise GrafanaMalformedResponse("Grafana returned malformed folder status")
             if item["kind"] != "Folder":
                 raise GrafanaMalformedResponse("Grafana returned malformed folder")
             metadata = _exact_object(
@@ -504,13 +585,19 @@ class GrafanaReadOnlyClientV1:
                         "creationTimestamp",
                         "generation",
                         "labels",
+                        "managedFields",
                         "resourceVersion",
                         "uid",
                     }
                 ),
                 label="folder metadata",
             )
-            spec = _exact_object(item["spec"], required=frozenset({"title"}), label="folder spec")
+            spec = _exact_object(
+                item["spec"],
+                required=frozenset({"title"}),
+                optional=frozenset({"description"}),
+                label="folder spec",
+            )
             parsed.append(
                 GrafanaFolderReferenceV1(
                     uid=_string(metadata["name"], label="folder UID"),
@@ -532,8 +619,11 @@ class GrafanaReadOnlyClientV1:
             item = _exact_object(
                 value,
                 required=frozenset({"apiVersion", "kind", "metadata", "spec"}),
+                optional=frozenset({"status"}),
                 label="dashboard",
             )
+            if "status" in item and type(item["status"]) is not dict:
+                raise GrafanaMalformedResponse("Grafana returned malformed dashboard status")
             if item["kind"] != "Dashboard":
                 raise GrafanaMalformedResponse("Grafana returned malformed dashboard")
             metadata = _exact_object(
@@ -545,6 +635,7 @@ class GrafanaReadOnlyClientV1:
                         "creationTimestamp",
                         "generation",
                         "labels",
+                        "managedFields",
                         "resourceVersion",
                         "uid",
                     }
@@ -558,26 +649,31 @@ class GrafanaReadOnlyClientV1:
                 raise GrafanaMalformedResponse("Grafana returned malformed dashboard annotations")
             spec = _exact_object(
                 item["spec"],
-                required=frozenset({"title", "uid"}),
+                required=frozenset({"title"}),
                 optional=frozenset(
                     {
+                        "annotations",
                         "description",
                         "editable",
                         "elements",
                         "fiscalYearStartMonth",
                         "graphTooltip",
+                        "gnetId",
                         "id",
                         "links",
                         "liveNow",
                         "panels",
                         "preload",
                         "refresh",
+                        "revision",
                         "schemaVersion",
                         "tags",
                         "templating",
                         "time",
                         "timepicker",
                         "timezone",
+                        "type",
+                        "uid",
                         "variables",
                         "version",
                         "weekStart",
@@ -586,7 +682,7 @@ class GrafanaReadOnlyClientV1:
                 label="dashboard spec",
             )
             uid = _string(metadata["name"], label="dashboard UID")
-            if _string(spec["uid"], label="dashboard spec UID") != uid:
+            if "uid" in spec and _string(spec["uid"], label="dashboard spec UID") != uid:
                 raise GrafanaMalformedResponse("Grafana returned conflicting dashboard UID")
             parsed.append(
                 GrafanaDashboardReferenceV1(
@@ -735,6 +831,7 @@ class GrafanaReadOnlyClientV1:
                 "id",
                 "isPaused",
                 "keepFiringFor",
+                "keep_firing_for",
                 "labels",
                 "notification_settings",
                 "orgID",

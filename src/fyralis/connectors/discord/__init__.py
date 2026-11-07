@@ -9,6 +9,7 @@ from .connector import (
     capture_discord_gateway_dispatch_v1,
 )
 from .evidence import discord_evidence_candidate_v1
+from .onboarding_http import DiscordOnboardingRestClientV1
 from .parsing import DiscordNativeIngestionError
 from .types import (
     DISCORD_API_BASE,
@@ -55,6 +56,7 @@ __all__ = [
     "DiscordNativeRequestV1",
     "DiscordNativeRunV1",
     "DiscordNormalizedRecordV1",
+    "DiscordOnboardingRestClientV1",
     "build_discord_native_connector_v1",
     "capture_discord_gateway_dispatch_v1",
     "discord_evidence_candidate_v1",

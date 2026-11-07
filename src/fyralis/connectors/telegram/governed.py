@@ -21,7 +21,7 @@ from fyralis.connectors.runtime import (
     AcquisitionStateConflict,
     PostgresAcquisitionState,
     RawBroker,
-    RawCaptureCommandV2,
+    RawCaptureCommandV3,
     RawObjectStore,
 )
 
@@ -93,7 +93,17 @@ class TelegramGovernedAcquisitionWorker:
             resumed = self._resume_page(existing, resource)
             page = self._fetch(resource, cursor.cursor_value) if resumed is None else resumed
             bundle = telegram_raw_page_bundle_v1(self.configuration, page)
-            command = _command(self.installation, resource.resource_id, capture_id, page)
+            if existing is None:
+                command = _command(
+                    self.installation, resource.resource_id, capture_id, page, captured_at=now
+                )
+            else:
+                prepared = self.state.capture_command(self.installation, capture_id)
+                if not isinstance(prepared, RawCaptureCommandV3):
+                    raise TelegramAcquisitionError(
+                        "prepared Telegram capture does not use V3 custody"
+                    )
+                command = prepared
             next_eligible = (
                 existing.next_eligible_at
                 if existing is not None
@@ -125,6 +135,7 @@ class TelegramGovernedAcquisitionWorker:
                         current_configuration=self.current_configuration,
                         objects=self.objects,
                         broker=self.broker,
+                        captured_at=command.captured_at,
                         capture_id=capture_id,
                     )
                 else:
@@ -134,6 +145,7 @@ class TelegramGovernedAcquisitionWorker:
                         current_configuration=self.current_configuration,
                         objects=self.objects,
                         broker=self.broker,
+                        captured_at=command.captured_at,
                         capture_id=capture_id,
                     )
                 self.state.record_custody(
@@ -313,13 +325,16 @@ def _command(
     resource_id: str,
     capture_id: str,
     page: TelegramRawResourcePageV1,
-) -> RawCaptureCommandV2:
-    return RawCaptureCommandV2(
+    *,
+    captured_at: datetime,
+) -> RawCaptureCommandV3:
+    return RawCaptureCommandV3(
         tenant_id=installation.tenant_id,
         source_instance_id=installation.source_instance_id,
         connector_installation_id=installation.connector_installation_id,
         installation_generation=installation.installation_generation,
         capture_id=capture_id,
+        captured_at=captured_at,
         ingress_kind="telegram_process",
         resource_kind=(
             "telegram_update_batch"

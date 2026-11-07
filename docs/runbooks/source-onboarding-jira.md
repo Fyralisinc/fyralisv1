@@ -1,83 +1,191 @@
-# Native Sources hub composition
+# Native Sources onboarding control plane
 
-The `source-onboarding` command composes the authenticated Sources hub with any configured subset
-of Jira, Slack, Notion, Telegram and the Gmail slice of Google Workspace DWD. It uses the shared
-PostgreSQL lifecycle; Jira/Slack/Notion use exact Kubernetes Secret custody, Google resolves one
-exact pre-provisioned service-account key mount, and Telegram retains its official TDLib owner.
-Other sources remain visible with their prerequisites but unavailable. This command does not
-provision infrastructure, start acquisition workers, write canonical Evidence or run Think.
+This runbook covers the production-shaped `fyralis source-onboarding` control plane. The historical
+filename is retained so existing operator links do not break. The control plane gives one trusted
+company operator a single Sources hub for every native connector implemented in V1:
 
-Prepare the existing database migrations using the normal release migration procedure. Adapt
-`docs/examples/source-onboarding-native.json` to one tenant and the exact source generations being
-connected. `docs/examples/source-onboarding-jira.json` remains the smallest Jira-only example, and
-`docs/examples/source-onboarding-google-gmail.json` shows the enterprise-delegation slice.
-Configuration contains identities, paths and exact Secret targets; provider tokens and private
-keys do not belong in it.
+- Slack, Notion, Jira and GitHub;
+- Google Workspace Gmail, Calendar and Drive;
+- Fireflies, Grafana and Telegram;
+- Discord and Signal;
+- HiBob, Ashby, AWS, Figma and Miro.
 
-Supply `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN` through the deployment's
-secret delivery. The bootstrap token authenticates one operator session through a POST form and must
-never appear in a command argument, URL or log. A process restart invalidates sessions; provide a
-fresh bootstrap token when restarting.
+The catalog always shows all 15 sources. A card that says **Setup unavailable on this server** means
+that this deployment did not configure that source's executable onboarding adapter or required
+runtime. It does not mean that a generic fallback exists, and it must not be presented as a
+successfully connected source.
 
-For Jira, Slack and Notion, the process needs an exact pre-created Kubernetes Secret key, PATCH
-authority restricted to that Secret name, its read-only projected Secret directory, and the
-standard in-cluster service-account token and CA files. The custody client cannot create, list,
-read or delete Secrets. Secret mount updates may lag a successful PATCH; preserve the disabled
-generation and retry only after the submitted credential is visible through its mount. A delayed
-Slack/Notion OAuth token projection requires starting a fresh OAuth attempt because authorization
-state and provider codes are one-use.
+## What onboarding does
 
-Google Workspace Gmail uses a pre-created Secret containing the service-account JSON key and a
-read-only projected file. The service-account client ID, exact Directory and Gmail read-only
-scopes, subject allowlist and subject-to-Fyralis-principal mappings are non-secret deployment
-configuration. A Workspace super administrator must grant those exact scopes through domain-wide
-delegation before setup. The DWD authority is enabled only for subject-bound token minting; the
-Gmail acquisition configuration remains disabled through Directory verification, explicit active
-mailbox selection, bounded representative read and operator review. The browser never receives the
-key or access token.
+Every configured source follows the same guarded lifecycle while retaining its provider-specific
+authorization mechanism:
 
-Slack and Notion client IDs are non-secret configuration. Resolve their client-secret references
-from `FYRALIS_SLACK_CLIENT_SECRET` and `FYRALIS_NOTION_CLIENT_SECRET` (or the exact variable names
-selected in the configuration). Their provider redirect URIs remain
-`<origin>/oauth/slack/callback` and `<origin>/oauth/notion/callback`.
-
-Telegram requires its protected onboarding-authority file, pinned TDLib native library metadata,
-session directory, exact prepared/enabled installation paths and the three environment references
-named by the authority file. It launches the packaged `fyralis.connectors.telegram.tdlib_owner_cli`
-module lazily; shutdown closes that owner. The bounded canary reads at most one selected chat page
-from an exact disabled installation. It does not run the activated acquisition worker.
-
-Writable disabled/active configuration paths and Telegram session state must survive process
-replacement. Run one control-plane process for this installation.
-
-```sh
-fyralis source-onboarding --config /etc/fyralis/source-onboarding-jira.json \
-  --host 127.0.0.1 --port 8790
+```text
+authenticate operator
+  -> authorize/install, enter credential, pair device, or configure delegation
+  -> verify the provider tenant and principal
+  -> discover and explicitly select scope
+  -> write one disabled installation generation
+  -> run a bounded native canary
+  -> review a content-free result
+  -> explicitly activate that exact generation
 ```
 
-Serve the configured HTTPS origin through a proxy that reaches this literal-loopback listener and
-preserves the browser Origin header. Secure, HttpOnly, SameSite=Strict cookies require that HTTPS
-entry point. Direct browser access to the plain HTTP listener is not the supported login boundary.
-The exact configured origin is required on mutation requests. `/healthz` reports HTTP process
-liveness; successful startup/restoration checks the lifecycle database, but it is not an ongoing
-provider or acquisition readiness probe.
+Activation writes an enabled installation artifact. The web request does **not** start an ingestion
+worker, write canonical Evidence or run Think. The separately deployed native worker consumes the
+enabled artifact. This separation prevents a browser request from becoming a second ingestion path.
 
-The Jira route verifies provider account authority, discovers visible projects, saves an explicitly
-selected disabled configuration, runs a bounded canary, requires review and writes a separate
-enabled artifact. Slack/Notion perform the same lifecycle using verified OAuth workspaces and exact
-resource selection. Telegram verifies the current account, discovers dialogs, records the audience
-mapping and applies the same disabled-canary-review-activation sequence. Google verifies Directory
-through the approved administrator, offers only active allowlisted mailboxes with explicit owner
-mappings, and activates only Gmail after its representative first-mailbox canary. Calendar and
-Drive are not activated by this route; they require their own calendar/root access mappings and a
-defined multi-service activation contract. Hand enabled artifacts to
-the existing authorized acquisition composition separately;
-the web request does not start ingestion, write Evidence or enable Think. Missing migrations,
-inconsistent saved artifacts and provider recovery failures stop startup with a secret-safe error.
+The setup modes are intentionally different:
 
-Provider-free PostgreSQL tests cover the executable composition and exact restart recovery for all
-mounted routes, including Gmail DWD with a strict local token/Directory/Gmail provider. Real
-Kubernetes Secret propagation/RBAC, proxy/TLS, persistent-volume replacement, live providers,
-installed-wheel TDLib execution and worker uptake require separate deployment qualification. The
-Helm chart and source-local onboarding pages are preserved until their existing deployment and
-route-equivalence gates pass.
+| Mode | Sources | Operator action |
+| --- | --- | --- |
+| OAuth / app installation | Slack, Notion, GitHub, Discord | Authorize the provider app and return to the exact callback. |
+| Machine credential | Jira, Fireflies, Grafana, HiBob, Ashby, AWS, Figma, Miro | Submit the least-privileged provider credential to a pre-created Secret target. |
+| Device authorization | Telegram, Signal | Complete TDLib or `signal-cli` account/device authorization and select exact conversations. |
+| Enterprise delegation | Google Workspace | Configure domain-wide delegation, then select Gmail subjects, calendars and Drive roots independently. |
+
+## Deployment contract
+
+Use the Helm chart's optional `sourceOnboarding` workload. It is disabled by default and must run as
+an isolated, single-replica HTTPS control plane:
+
+```yaml
+sourceOnboarding:
+  enabled: true
+  replicas: 1
+  configMapName: fyralis-source-onboarding
+  configMapKey: source-onboarding.json
+  bootstrapSecretName: fyralis-source-onboarding-bootstrap
+  databaseSecretName: fyralis-database
+  credentialSecrets:
+    - name: fyralis-jira
+      key: api-token
+      mountPath: /var/run/secrets/fyralis/sources/jira/api-token
+    - name: fyralis-fireflies
+      key: api-token
+      mountPath: /var/run/secrets/fyralis/sources/fireflies/api-token
+  environmentSecrets:
+    - environmentVariable: FYRALIS_SLACK_CLIENT_SECRET
+      name: fyralis-slack-oauth
+      key: client-secret
+  tlsSecretName: fyralis-source-onboarding-tls
+  stateClaimName: fyralis-source-onboarding-state
+  runtimeClaimName: fyralis-source-onboarding-runtimes
+  ingressNetwork:
+    namespace: ingress-system
+    podLabel: source-onboarding-proxy
+  databaseNetwork:
+    namespace: fyralis
+    podLabel: postgres
+  providerNetwork:
+    namespace: egress-system
+    podLabel: provider-egress-proxy
+```
+
+The main configuration is one key in `configMapName`; the same projected directory may contain
+source-owned non-secret authority or pin metadata. Provider credentials and private keys never
+belong in the ConfigMap.
+
+The workload receives:
+
+- `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN` from Secrets;
+- OAuth client secrets and provider runtime credentials only through `environmentSecrets`;
+- exact pre-created credential Secrets, mounted read-only and patchable only by exact Secret name;
+- a persistent state volume for installation artifacts, Telegram sessions and Signal state;
+- an optional runtime volume containing pinned TDLib and `signal-cli` binaries;
+- TLS material from a read-only Secret;
+- network access only to DNS, PostgreSQL and the configured provider-egress proxy.
+
+The role can PATCH only the exact Secret names listed in `credentialSecrets`. It cannot create,
+list, read or delete Secrets. Submitted credentials are verified against their projected mount
+before provider calls begin, because Kubernetes projection may lag a successful PATCH.
+
+Run database migrations through the normal release process before starting the workload. The
+controller restores the exact lifecycle generation from PostgreSQL and fails closed on stale or
+inconsistent artifacts.
+
+## Source prerequisites
+
+- **Slack / Notion:** provider app client ID, client secret environment reference, exact HTTPS
+  redirect URI and expected workspace identity.
+- **Jira:** site URL, account identity, API-token Secret target and explicit project selection.
+- **GitHub:** GitHub App ID, installation callback/configuration, private-key Secret mount and
+  explicit repository scope.
+- **Google Workspace:** service-account JSON key mount, domain-wide delegation client ID, exact
+  read-only Directory/Gmail/Calendar/Drive scopes, subject allowlist and principal mappings. Gmail,
+  Calendar and Drive have separate selection, canary and activation state.
+- **Fireflies:** paste only the API key and choose principal or enterprise-team coverage. Fyralis
+  fixes the official API endpoint and discovers the credential owner from Fireflies before showing
+  the authority for review.
+- **Grafana / HiBob / Ashby / Figma / Miro:** exact base URL where applicable, credential
+  Secret target and the source-owned discovery/canary configuration.
+- **AWS:** credential reference, approved account/region/service scope and governed raw-custody
+  configuration.
+- **Telegram:** protected onboarding authority, pinned TDLib library metadata, writable persistent
+  session directory and prepared/enabled installation paths.
+- **Discord:** bot/app authorization with explicit guild/channel scope and provider identity check.
+- **Signal:** pinned `signal-cli` runtime, persistent Signal account state and linked-device or
+  account authorization.
+
+Examples under `docs/examples/` show the strict configuration shapes. In particular,
+`source-onboarding-google-workspace.json` is the complete Workspace example; the removed Gmail-only
+example is not an active contract.
+
+## Operator procedure
+
+1. Open the configured HTTPS Sources origin. Plain HTTP and wildcard binding are rejected unless
+   the process has an explicit TLS certificate and key.
+2. Exchange the bootstrap token through the login POST form. Never place it in a URL or command
+   argument. The browser receives an HttpOnly, Secure, SameSite cookie.
+3. Open a source card. Read its prerequisites before beginning authorization.
+4. Complete the source-owned authorization step and confirm the provider-reported tenant/principal.
+5. Select exact resources or subjects. Discovery alone never authorizes ingestion.
+6. Run the bounded canary and inspect the content-free counts, scope and authority receipt.
+7. Activate only if the authority, selected scope and canary match the intended installation.
+8. Confirm the source card shows the active generation and no recovery action.
+9. Confirm the native ingestion worker separately loaded that enabled artifact and reports healthy
+   initial-sync progress.
+
+State-changing requests require both CSRF protection and the exact installation generation.
+Replayed or stale actions fail closed. Provider OAuth state and device codes are one-use; restart
+those provider exchanges after process replacement.
+
+The bootstrap token is a trusted-operator V1 mechanism, not a company user-login system. Restrict
+the HTTPS ingress to the operator network and rotate the bootstrap Secret after initial access and
+after process replacement. Per-user company authorization is outside this onboarding boundary.
+
+## Source-specific recovery
+
+- OAuth sources restart a fresh authorization attempt after callback/state expiry.
+- A delayed Kubernetes Secret projection preserves the disabled generation; resubmit only after
+  the projected credential is visible.
+- Workspace re-verifies delegation and selected subjects/calendars/roots on restart.
+- Telegram and Signal retain their encrypted/persistent provider session state and revalidate the
+  current account before continuing.
+- Active sources require the exact enabled artifact for the restored generation. Missing or
+  mismatched artifacts stop recovery rather than silently reconnecting.
+
+Disconnect, rotation and revocation create explicit lifecycle transitions; they must not delete
+historical receipts or canonical Evidence already acquired under the prior authority.
+
+## Qualification boundaries
+
+Provider-free tests prove lifecycle order, route behavior, secret safety, restart recovery,
+bounded canaries and Helm composition. They do not prove a live provider or deployed operation.
+
+Before calling a source live-qualified, separately prove:
+
+- its real provider authorization and callback/device flow;
+- exact scope discovery and least-privileged access;
+- credential rotation and provider revocation;
+- persistent restart/replacement behavior;
+- enabled-artifact uptake by the authorized native worker;
+- PostgreSQL, Kafka and object-storage recovery in the target deployment.
+
+HiBob and Ashby remain provider-free qualified until a real tenant is available. The Google
+Workspace DWD path requires a Workspace domain for live qualification. These limitations do not
+make their onboarding cards fake: configured adapters remain executable, but live status must be
+reported separately.
+
+`/healthz` reports only HTTP-process liveness. It is not provider readiness, ingestion health or a
+production-qualification claim.
