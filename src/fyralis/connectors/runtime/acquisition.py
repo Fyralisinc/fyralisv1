@@ -343,6 +343,38 @@ class PostgresAcquisitionState:
                 (*key, resource.range_start, resource.range_end, resource.enabled, now, now),
             )
 
+    def registered_resource(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        resource_id: str,
+        lane: AcquisitionLaneV1,
+    ) -> AcquisitionResourceV1 | None:
+        """Return one exact durable resource without changing its window or cursor."""
+
+        if not resource_id.strip() or len(resource_id) > 512:
+            raise ValueError("acquisition resource ID is malformed")
+        if not isinstance(lane, AcquisitionLaneV1):
+            raise TypeError("acquisition resource lane is invalid")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                  AND resource_id = %s AND lane = %s
+                """,
+                (
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    resource_id,
+                    lane.value,
+                ),
+            )
+            row = cursor.fetchone()
+            return None if row is None else _resource_from_row(cast(dict[str, Any], row))
+
     def acquire_next_lease(
         self,
         installation: AcquisitionInstallationV1,

@@ -180,7 +180,7 @@ class MiroReadOnlyClientV1:
                 query = {"limit": self.authority.page_size}
                 if checkpoint.cursor is not None:
                     query["cursor"] = checkpoint.cursor
-        return self._http.get_bytes(path, query=query).raw
+        return self._http.get(path, query=query).raw
 
 
 def build_runtime_client(

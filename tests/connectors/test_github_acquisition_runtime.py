@@ -25,11 +25,14 @@ from fyralis.connectors.github import (
     GitHubRuntimeCredentialV1,
     GitHubWebhookDeliveryGuardV1,
     discover_github_repositories_v1,
+    github_acquisition_installation_v1,
+    github_collection_resource_v1,
     inspect_github_default_branch_v1,
     inspect_github_rate_limit_v1,
     poll_github_collection_v1,
     poll_github_initial_history_v1,
     verify_github_webhook_v1,
+    wake_github_webhook_v1,
 )
 from fyralis.connectors.github.types import (
     GitHubAccountTypeV1,
@@ -38,6 +41,7 @@ from fyralis.connectors.github.types import (
     GitHubSecretReferenceV1,
 )
 from fyralis.connectors.http import SourceHttpLimitsV1
+from fyralis.connectors.runtime import AcquisitionResourceV1
 
 FIXTURES = Path(__file__).parent / "fixtures" / "github" / "acquisition_v1"
 NOW = datetime(2026, 9, 16, 12, 30, tzinfo=UTC)
@@ -748,6 +752,7 @@ def test_webhook_uses_exact_body_signature_authority_and_guid_dedupe() -> None:
     }
     delivery = verify_github_webhook_v1(authority(), headers=headers, body=body, secret=secret)
     assert delivery.repository_id == 501
+    assert delivery.work_item_number == 81
     assert delivery.installation_generation == 7
     assert delivery.payload_digest == hashlib.sha256(body).hexdigest()
 
@@ -768,6 +773,125 @@ def test_webhook_uses_exact_body_signature_authority_and_guid_dedupe() -> None:
             body=forged,
             secret=secret,
         )
+
+
+def test_verified_webhook_wakes_only_exact_native_api_resources() -> None:
+    trusted = authority()
+    installation = github_acquisition_installation_v1(
+        trusted,
+        authority_digest="a" * 64,
+        credential_reference="secret://synthetic/github/token",
+    )
+    body = json.dumps(
+        {
+            "action": "submitted",
+            "installation": {"id": 3001},
+            "pull_request": {"id": 91_001, "number": 94},
+            "review": {"id": 92_001},
+            "repository": {"id": 501},
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    secret = SecretStr("synthetic-webhook-secret")
+    signature = "sha256=" + hmac.new(
+        secret.get_secret_value().encode(), body, hashlib.sha256
+    ).hexdigest()
+    delivery = verify_github_webhook_v1(
+        trusted,
+        headers={
+            "X-GitHub-Delivery": "09db36d1-e338-40cf-99c1-0b1e1e9dddcf",
+            "X-GitHub-Event": "pull_request_review",
+            "X-Hub-Signature-256": signature,
+        },
+        body=body,
+        secret=secret,
+    )
+
+    class WakeState:
+        def __init__(self) -> None:
+            self.resources: list[AcquisitionResourceV1] = []
+
+        def wake_resource(
+            self,
+            current_installation: object,
+            resource: AcquisitionResourceV1,
+            *,
+            now: datetime,
+        ) -> bool:
+            assert current_installation == installation
+            assert now == NOW
+            self.resources.append(resource)
+            return True
+
+    state = WakeState()
+    receipt = wake_github_webhook_v1(  # type: ignore[arg-type]
+        state,
+        installation,
+        trusted,
+        delivery,
+        authority_digest="a" * 64,
+        credential_reference="secret://synthetic/github/token",
+        now=NOW,
+    )
+
+    expected = github_collection_resource_v1(
+        installation,
+        authority=trusted,
+        repository_id=501,
+        collection=GitHubCollectionV1.PULL_REVIEWS,
+        parent_number=94,
+    )
+    assert state.resources == [expected]
+    assert receipt.resource_ids == (expected.resource_id,)
+    assert receipt.changed_resource_ids == (expected.resource_id,)
+
+
+def test_push_webhook_is_not_misrepresented_as_work_ingestion() -> None:
+    trusted = authority()
+    body = json.dumps(
+        {
+            "after": "a" * 40,
+            "installation": {"id": 3001},
+            "repository": {"id": 501},
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    secret = SecretStr("synthetic-webhook-secret")
+    delivery = verify_github_webhook_v1(
+        trusted,
+        headers={
+            "X-GitHub-Delivery": "ccb3e588-78c9-45a8-a48c-56e9a3f901bb",
+            "X-GitHub-Event": "push",
+            "X-Hub-Signature-256": "sha256="
+            + hmac.new(secret.get_secret_value().encode(), body, hashlib.sha256).hexdigest(),
+        },
+        body=body,
+        secret=secret,
+    )
+    installation = github_acquisition_installation_v1(
+        trusted,
+        authority_digest="b" * 64,
+        credential_reference="secret://synthetic/github/token",
+    )
+
+    class NoWakeState:
+        def wake_resource(self, *args: object, **kwargs: object) -> bool:
+            raise AssertionError("push must not fabricate a work-resource wake")
+
+    receipt = wake_github_webhook_v1(  # type: ignore[arg-type]
+        NoWakeState(),
+        installation,
+        trusted,
+        delivery,
+        authority_digest="b" * 64,
+        credential_reference="secret://synthetic/github/token",
+        now=NOW,
+    )
+
+    assert receipt.resource_ids == ()
+    assert receipt.changed_resource_ids == ()
 
 
 def test_provider_free_base_url_must_be_literal_loopback() -> None:

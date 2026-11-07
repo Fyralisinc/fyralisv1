@@ -334,7 +334,9 @@ class FirefliesGraphQLClientV1:
     def configuration(self) -> FirefliesInstallationConfigV1:
         return self._configuration
 
-    def verify_principal(self) -> FirefliesPrincipalV1:
+    def discover_principal(self) -> FirefliesPrincipalV1:
+        """Return the credential owner without assuming an operator-supplied user ID."""
+
         payload = self._execute(
             operation_name="FyralisFirefliesPrincipalV1",
             query=_PRINCIPAL_QUERY,
@@ -357,6 +359,10 @@ class FirefliesGraphQLClientV1:
             )
         except ValidationError as error:
             raise FirefliesMalformedResponse("Fireflies returned malformed principal") from error
+        return principal
+
+    def verify_principal(self) -> FirefliesPrincipalV1:
+        principal = self.discover_principal()
         if principal.user_id != self._configuration.expected_user_id:
             raise FirefliesAcquisitionError("Fireflies provider principal does not match authority")
         return principal

@@ -539,7 +539,9 @@ def test_fixed_native_gets_rate_retry_auth_and_cursor_encoding() -> None:
     client.read(cp.model_copy(update={"kind": "board", "page_number": 2}))
     client.read(cp.model_copy(update={"kind": "items", "page_number": 3, "cursor": "next+/="}))
     assert all(
-        r.method == "GET" and r.get_header("Authorization") == "Bearer test-secret"
+        r.method == "GET"
+        and r.get_header("Authorization") == "Bearer test-secret"
+        and r.get_header("Accept") == "application/json"
         for r in opener.requests
     )
     assert opener.requests[3].full_url == (

@@ -97,14 +97,16 @@ def test_only_the_code_index_adapter_may_import_cocoindex() -> None:
     }
 
 
-def test_only_the_s3_runtime_adapter_may_import_the_s3_sdk() -> None:
+def test_only_the_runtime_adapters_may_import_the_aws_sdk() -> None:
     allowed = FIXTURE_SOURCE / "connectors" / "runtime" / "s3.py"
     forbidden = FIXTURE_SOURCE / "connectors" / "jira" / "forbidden_s3_client.py"
 
     assert check_file(allowed, FIXTURE_SOURCE) == []
     assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
-        "external import boto3 is restricted to connectors/runtime/s3.py",
-        "external import botocore is restricted to connectors/runtime/s3.py",
+        "external import boto3 is restricted to connectors/runtime/aws_sdk.py, "
+        "connectors/runtime/s3.py",
+        "external import botocore is restricted to connectors/runtime/aws_sdk.py, "
+        "connectors/runtime/s3.py",
     }
 
 

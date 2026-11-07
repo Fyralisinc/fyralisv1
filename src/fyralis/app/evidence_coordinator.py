@@ -278,7 +278,7 @@ class EvidenceCoordinatorWorker:
                 )
             else:
                 handler = self.control_handlers.get(source)
-                if handler is not None:
+                if handler is not None and schema_version != "normalization-redrive-audit-v1":
                     handler(delivery.message)
                 outcome = self.non_evidence_store.complete_control(
                     delivery,
@@ -449,7 +449,7 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         from fyralis.connectors.telegram.transport import TelegramNativeControlV1
 
         try:
-            TelegramNativeControlV1.model_validate(value, strict=True)
+            TelegramNativeControlV1.model_validate_json(payload, strict=True)
         except ValidationError as error:
             raise ValueError("invalid Telegram native control") from error
         return schema

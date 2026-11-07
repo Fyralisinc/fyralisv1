@@ -4,14 +4,15 @@ import base64
 import hashlib
 import json
 from collections.abc import Callable
+from datetime import datetime
 from typing import Literal
 
 from fyralis.connectors.runtime import (
     RawBroker,
-    RawCaptureCommandV2,
-    RawCustodyReceiptV2,
+    RawCaptureCommandV3,
+    RawCustodyReceiptV3,
     RawObjectStore,
-    capture_raw_page_v2,
+    capture_raw_page_v3,
 )
 
 from .errors import TelegramAcquisitionError
@@ -67,8 +68,9 @@ def capture_telegram_dialog_page_v1(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    captured_at: datetime,
     capture_id: str | None = None,
-) -> RawCustodyReceiptV2:
+) -> RawCustodyReceiptV3:
     if type(page) is not TelegramDialogPageV1:
         raise TypeError("Telegram dialog custody requires a dialog page")
     return _capture_page(
@@ -79,6 +81,7 @@ def capture_telegram_dialog_page_v1(
         current_configuration=current_configuration,
         objects=objects,
         broker=broker,
+        captured_at=captured_at,
         capture_id=capture_id,
     )
 
@@ -90,8 +93,9 @@ def capture_telegram_history_page_v1(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    captured_at: datetime,
     capture_id: str | None = None,
-) -> RawCustodyReceiptV2:
+) -> RawCustodyReceiptV3:
     if (
         type(page) is not TelegramRawResourcePageV1
         or page.method is not TelegramProcessMethodV1.HISTORY_PAGE
@@ -105,6 +109,7 @@ def capture_telegram_history_page_v1(
         current_configuration=current_configuration,
         objects=objects,
         broker=broker,
+        captured_at=captured_at,
         capture_id=capture_id,
     )
 
@@ -116,8 +121,9 @@ def capture_telegram_update_batch_v1(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    captured_at: datetime,
     capture_id: str | None = None,
-) -> RawCustodyReceiptV2:
+) -> RawCustodyReceiptV3:
     if (
         type(page) is not TelegramRawResourcePageV1
         or page.method is not TelegramProcessMethodV1.UPDATE_BATCH
@@ -131,6 +137,7 @@ def capture_telegram_update_batch_v1(
         current_configuration=current_configuration,
         objects=objects,
         broker=broker,
+        captured_at=captured_at,
         capture_id=capture_id,
     )
 
@@ -171,8 +178,9 @@ def _capture_page(
     current_configuration: Callable[[], TelegramInstallationConfigV1],
     objects: RawObjectStore,
     broker: RawBroker,
+    captured_at: datetime,
     capture_id: str | None,
-) -> RawCustodyReceiptV2:
+) -> RawCustodyReceiptV3:
     if not configuration.enabled:
         raise TelegramAcquisitionError("Telegram connector is disabled")
     if page.installation_generation != configuration.installation_generation:
@@ -217,13 +225,14 @@ def _capture_page(
         chat_id=chat_id,
     )
     _assert_current(configuration, current_configuration)
-    receipt = capture_raw_page_v2(
-        RawCaptureCommandV2(
+    receipt = capture_raw_page_v3(
+        RawCaptureCommandV3(
             tenant_id=configuration.tenant_id,
             source_instance_id=configuration.source_instance_id,
             connector_installation_id=configuration.connector_installation_id,
             installation_generation=configuration.installation_generation,
             capture_id=derived_capture_id,
+            captured_at=captured_at,
             ingress_kind="telegram_process",
             resource_kind={
                 "dialog_inventory": "telegram_dialog_inventory_page",
@@ -236,9 +245,25 @@ def _capture_page(
         custody_page,
         objects=objects,
         broker=broker,
+        partition_key=telegram_raw_partition_key_v1(configuration),
     )
     _assert_current(configuration, current_configuration)
     return receipt
+
+
+def telegram_raw_partition_key_v1(configuration: TelegramInstallationConfigV1) -> str:
+    """Keep one installation generation on one ordered raw Kafka partition."""
+
+    return hashlib.sha256(
+        _canonical_bytes(
+            {
+                "connector_installation_id": configuration.connector_installation_id,
+                "installation_generation": configuration.installation_generation,
+                "source_instance_id": configuration.source_instance_id,
+                "tenant_id": configuration.tenant_id,
+            }
+        )
+    ).hexdigest()
 
 
 def _assert_current(

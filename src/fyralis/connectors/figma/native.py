@@ -8,7 +8,7 @@ import json
 import math
 import unicodedata
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -80,7 +80,8 @@ class FigmaAuthorityV1(Contract):
     organization_id: Text
     organization_attestation_reference: Text
     credential_reference: SecretReference
-    token_kind: Literal["personal_access_token"] = "personal_access_token"
+    token_kind: Literal["plan_access_token", "personal_access_token"]
+    credential_expires_on: date
     enabled: bool = False
     file_keys: Annotated[tuple[Key, ...], Field(max_length=100)] = ()
     # Figma now calls projects folders. Selection is DIRECT children only, no recursion.
@@ -298,14 +299,153 @@ class _NoRedirects(HTTPRedirectHandler):
         return None
 
 
+class FigmaDiscoveredFolderV1(Contract):
+    folder_id: Key
+    name: Text
+    parent_folder_id: Key | None = None
+
+
+class FigmaFolderDiscoveryV1(Contract):
+    folders: tuple[FigmaDiscoveredFolderV1, ...]
+
+
+def discover_figma_folders_v1(
+    token: SecretStr,
+    *,
+    team_ids: tuple[str, ...],
+    folder_ids: tuple[str, ...],
+    max_requests: int = 100,
+    max_response_bytes: int = 1_048_576,
+    max_items: int = 10_000,
+) -> FigmaFolderDiscoveryV1:
+    """Discover current team/folder descendants for explicit onboarding review."""
+    secret = token.get_secret_value()
+    if not secret or any(char.isspace() for char in secret) or not secret.isascii():
+        raise FigmaError("Figma credential invalid; replace the referenced token")
+    if not team_ids and not folder_ids:
+        return FigmaFolderDiscoveryV1(folders=())
+    if not 1 <= max_requests <= 500 or not 1 <= max_items <= 100_000:
+        raise FigmaError("Figma discovery bounds are invalid")
+    opener = build_opener(ProxyHandler({}), _NoRedirects())
+    requests = 0
+
+    def get(path: str) -> dict[str, Any]:
+        nonlocal requests
+        if requests >= max_requests:
+            raise FigmaError("Figma folder discovery exceeded its request bound")
+        request = Request(
+            "https://api.figma.com" + path,
+            headers={"X-Figma-Token": secret, "Accept": "application/json"},
+            method="GET",
+        )
+        requests += 1
+        try:
+            with opener.open(request, timeout=20) as response:
+                if response.status != 200:
+                    raise FigmaError("Figma returned an unexpected HTTP status")
+                return _json(response.read(max_response_bytes + 1), max_response_bytes)
+        except HTTPError as error:
+            status = error.code
+            error.close()
+            if status in {401, 403}:
+                raise FigmaError(
+                    "Figma token expired, lacks folders:read, or cannot access this root"
+                ) from None
+            if status == 429 or status >= 500:
+                raise FigmaRetryLater("Figma folder discovery must retry later") from None
+            raise FigmaError("Figma folder root is unavailable") from None
+        except (URLError, OSError, TimeoutError):
+            raise FigmaRetryLater("Figma folder discovery transport failed") from None
+
+    discovered: dict[str, FigmaDiscoveredFolderV1] = {}
+    pending: list[str] = []
+
+    def accept(item: Any, *, expected_parent: str | None) -> None:
+        if not isinstance(item, dict) or not {"id", "name", "parent_folder_id"} <= set(item):
+            raise FigmaError("Figma folder discovery returned an unsupported schema")
+        if set(item) - {
+            "id",
+            "name",
+            "parent_folder_id",
+            "sharing_audience_control",
+            "created_at",
+        }:
+            raise FigmaError("Figma folder discovery returned an unsupported schema")
+        folder_id = KEY.validate_python(item["id"], strict=True)
+        name = item["name"]
+        parent = item["parent_folder_id"]
+        if not isinstance(name, str) or not name.strip() or parent != expected_parent:
+            raise FigmaError("Figma folder discovery returned inconsistent authority")
+        candidate = FigmaDiscoveredFolderV1(
+            folder_id=folder_id,
+            name=name,
+            parent_folder_id=parent,
+        )
+        previous = discovered.get(folder_id)
+        if previous is not None and previous != candidate:
+            raise FigmaError("Figma folder identity changed during discovery")
+        if previous is None:
+            if len(discovered) >= max_items:
+                raise FigmaError("Figma folder discovery exceeded its item bound")
+            discovered[folder_id] = candidate
+            pending.append(folder_id)
+
+    for team_id in sorted(set(team_ids)):
+        payload = get(f"/v2/teams/{KEY.validate_python(team_id, strict=True)}/folders")
+        if set(payload) != {"name", "folders"} or not isinstance(payload["name"], str):
+            raise FigmaError("Figma team folder discovery returned an unsupported schema")
+        if not isinstance(payload["folders"], list):
+            raise FigmaError("Figma team folder discovery returned an unsupported schema")
+        for item in payload["folders"]:
+            accept(item, expected_parent=None)
+
+    for folder_id in sorted(set(folder_ids)):
+        checked = KEY.validate_python(folder_id, strict=True)
+        payload = get(f"/v2/folders/{checked}/folders")
+        if set(payload) != {"name", "folders"} or not isinstance(payload["name"], str):
+            raise FigmaError("Figma folder discovery returned an unsupported schema")
+        if checked not in discovered:
+            if len(discovered) >= max_items:
+                raise FigmaError("Figma folder discovery exceeded its item bound")
+            discovered[checked] = FigmaDiscoveredFolderV1(
+                folder_id=checked,
+                name=payload["name"],
+            )
+            pending.append(checked)
+        if not isinstance(payload["folders"], list):
+            raise FigmaError("Figma folder discovery returned an unsupported schema")
+        for item in payload["folders"]:
+            accept(item, expected_parent=checked)
+
+    expanded = set(folder_ids)
+    while pending:
+        folder_id = pending.pop(0)
+        if folder_id in expanded:
+            continue
+        expanded.add(folder_id)
+        payload = get(f"/v2/folders/{folder_id}/folders")
+        if set(payload) != {"name", "folders"} or not isinstance(payload["folders"], list):
+            raise FigmaError("Figma folder discovery returned an unsupported schema")
+        if payload["name"] != discovered[folder_id].name:
+            raise FigmaError("Figma folder identity changed during discovery")
+        for item in payload["folders"]:
+            accept(item, expected_parent=folder_id)
+
+    return FigmaFolderDiscoveryV1(
+        folders=tuple(sorted(discovered.values(), key=lambda item: item.folder_id))
+    )
+
+
 class FigmaClientV1:
-    """PAT-only native core. Every physical request consumes one fixed-session budget."""
+    """Plan/PAT native core. Every physical request consumes one fixed-session budget."""
 
     def __init__(
         self, authority: FigmaAuthorityV1, load_credential: Callable[[str], SecretStr]
     ) -> None:
         if not authority.enabled:
             raise FigmaError("Figma installation disabled")
+        if authority.credential_expires_on <= datetime.now(UTC).date():
+            raise FigmaError("Figma token expired; rotate it before acquisition resumes")
         self.authority = authority
         self._token = load_credential(authority.credential_reference)
         token = self._token.get_secret_value()

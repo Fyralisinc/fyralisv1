@@ -1,0 +1,333 @@
+from pathlib import Path
+from typing import cast
+from urllib.parse import urlencode
+
+from pydantic import SecretStr
+
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionStateV1,
+    SourceSecretReferenceV1,
+)
+from fyralis.app.source_onboarding import TrialOnboardingError
+from fyralis.app.source_onboarding_admin_http import (
+    SourceCardView,
+    SourceDetailView,
+    SourceOnboardingAdminHttpApp,
+)
+from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_slack_notion_http import SlackNotionSourceOnboardingHttpApp
+from fyralis.app.trial_onboarding import (
+    TrialOnboardingSaveResultV1,
+    TrialOnboardingService,
+    TrialOnboardingSnapshotV1,
+)
+from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
+from fyralis.connectors.notion import NotionDiscoveredPageV1, NotionDiscoveryResultV1
+from fyralis.connectors.slack import SlackDiscoveredConversationV1, SlackDiscoveryResultV1
+
+
+class StubService:
+    def __init__(self) -> None:
+        self.current = TrialOnboardingSnapshotV1()
+        self.calls: list[tuple[object, ...]] = []
+
+    def begin(self, provider: TrialOAuthProvider) -> str:
+        self.calls.append(("begin", provider))
+        return f"https://provider.example/authorize/{provider}"
+
+    def complete(
+        self, provider: TrialOAuthProvider, *, state: str, code: str
+    ) -> TrialOnboardingSnapshotV1:
+        self.calls.append(("complete", provider, state, code))
+        if provider == "slack":
+            update = {
+                "slack": SlackDiscoveryResultV1(
+                    workspace_id="T-ACME",
+                    workspace_name="Acme",
+                    authorizing_user_id="U-ADMIN",
+                    conversations=(
+                        SlackDiscoveredConversationV1(
+                            conversation_id="C-GENERAL",
+                            display_name="general",
+                            kind="public_channel",
+                            is_member=True,
+                        ),
+                    ),
+                )
+            }
+        else:
+            update = {
+                "notion": NotionDiscoveryResultV1(
+                    workspace_identity="workspace-1",
+                    workspace_name="Acme docs",
+                    pages=(
+                        NotionDiscoveredPageV1(
+                            page_id="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            display_name="Roadmap",
+                            url="https://notion.example/roadmap",
+                        ),
+                    ),
+                )
+            }
+        self.current = self.current.model_copy(update=update)
+        return self.current
+
+    def deny(self, provider: TrialOAuthProvider, *, state: str, error: str) -> None:
+        self.calls.append(("deny", provider, state, error))
+
+    def snapshot(self) -> TrialOnboardingSnapshotV1:
+        return self.current
+
+    def save_selection(
+        self,
+        *,
+        slack_conversation_ids: frozenset[str],
+        notion_page_ids: frozenset[str],
+    ) -> TrialOnboardingSaveResultV1:
+        self.calls.append(("save", slack_conversation_ids, notion_page_ids))
+        if slack_conversation_ids == frozenset({"C-GENERAL"}):
+            return TrialOnboardingSaveResultV1(
+                slack_configuration_path=Path("/private/slack-installation.json")
+            )
+        if notion_page_ids == frozenset({"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}):
+            return TrialOnboardingSaveResultV1(
+                notion_configuration_path=Path("/private/notion-installation.json")
+            )
+        raise TrialOnboardingError("selection is outside discovered scope")
+
+
+class Controller:
+    def list_sources(self) -> tuple[SourceCardView, ...]:
+        return (SourceCardView(key="slack", name="Slack", status="needs setup"),)
+
+    def get_source(self, source_key: str) -> SourceDetailView | None:
+        if source_key != "slack":
+            return None
+        return SourceDetailView(
+            key="slack",
+            name="Slack",
+            status="needs setup",
+            prerequisites=(),
+            current_step="Authorize",
+            next_action="Select scope",
+            generation=7,
+        )
+
+    def apply_action(self, *, source_key: str, generation: int, action: str) -> None:
+        del source_key, generation, action
+
+
+def _bridge(service: StubService) -> SlackNotionSourceOnboardingBridgeV1:
+    return SlackNotionSourceOnboardingBridgeV1(
+        cast(TrialOnboardingService, service),
+        installation_generation=7,
+        canary_item_limit=10,
+        slack_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/slack-user-token"
+        ),
+        notion_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/notion-access-token"
+        ),
+    )
+
+
+def _login(app: SourceOnboardingAdminHttpApp) -> str:
+    response = app.handle(
+        "POST",
+        "/session",
+        {"Content-Type": "application/x-www-form-urlencoded"},
+        b"token=bootstrap-secret",
+    )
+    assert response.status == 303
+    return response.headers["Set-Cookie"].split(";", 1)[0]
+
+
+def test_slack_oauth_callback_and_selection_run_through_sources_hub() -> None:
+    service = StubService()
+    bridge = _bridge(service)
+    mounted = SlackNotionSourceOnboardingHttpApp(
+        bridge,
+        provider="slack",
+        installation_generation=7,
+        origin="http://127.0.0.1:9080",
+    )
+    tokens = iter(("session-secret", "csrf-secret"))
+    hub = SourceOnboardingAdminHttpApp(
+        Controller(),
+        bootstrap_token=SecretStr("bootstrap-secret"),
+        origin="http://127.0.0.1:9080",
+        secure_cookie=False,
+        token_factory=lambda: next(tokens),
+        mounted_apps={"slack": mounted},
+    )
+    cookie = _login(hub)
+
+    start = hub.handle("GET", "/sources/slack/setup/oauth/start", {"Cookie": cookie}, b"")
+    assert start.status == 303
+    assert start.headers["Location"] == "https://provider.example/authorize/slack"
+
+    callback = hub.handle(
+        "GET",
+        "/oauth/slack/callback?state=state-slack&code=code-slack",
+        {},
+        b"",
+    )
+    assert callback.status == 303
+    assert callback.headers["Location"] == "/sources/slack/setup"
+
+    page = hub.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
+    assert page.status == 200
+    text = page.body.decode()
+    assert "Verified authority: <b>Acme</b>" in text
+    assert "general" in text
+    assert "trial-vault" not in text
+
+    selection = urlencode(
+        {
+            "csrf_token": "csrf-secret",
+            "generation": "7",
+            "resource_id": "C-GENERAL",
+        }
+    ).encode()
+    saved = hub.handle(
+        "POST",
+        "/sources/slack/setup/selection",
+        {
+            "Cookie": cookie,
+            "Origin": "http://127.0.0.1:9080",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        selection,
+    )
+    assert saved.status == 303
+    assert bridge.lifecycle("slack").snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED
+    disabled = hub.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
+    assert "installation remains disabled" in disabled.body.decode()
+    assert "Activate" not in disabled.body.decode()
+
+
+def test_callback_surface_is_exact_and_denial_does_not_create_installation() -> None:
+    service = StubService()
+    mounted = SlackNotionSourceOnboardingHttpApp(
+        _bridge(service), provider="notion", installation_generation=7
+    )
+
+    assert mounted.allows_unauthenticated("GET", "/oauth/callback?state=x&code=y")
+    assert not mounted.allows_unauthenticated("POST", "/oauth/callback?state=x&code=y")
+    assert not mounted.allows_unauthenticated("GET", "/oauth/start")
+    denied = mounted.handle(
+        "GET",
+        "/oauth/callback?state=state-notion&error=access_denied",
+        {},
+        b"",
+        csrf_token="",
+    )
+    assert denied.status == 400
+    assert service.calls == [("deny", "notion", "state-notion", "access_denied")]
+    malformed = mounted.handle(
+        "GET",
+        "/oauth/callback?state=x&code=y&unexpected=z",
+        {},
+        b"",
+        csrf_token="",
+    )
+    assert malformed.status == 400
+
+
+def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None:
+    service = StubService()
+    activated: list[tuple[object, ...]] = []
+
+    def canary(provider: TrialOAuthProvider, path: Path, limit: int) -> int:
+        assert (provider, path.name, limit) == ("slack", "slack-installation.json", 10)
+        return 2
+
+    bridge = SlackNotionSourceOnboardingBridgeV1(
+        cast(TrialOnboardingService, service),
+        installation_generation=7,
+        canary_item_limit=10,
+        slack_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/slack-user-token"
+        ),
+        notion_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/notion-access-token"
+        ),
+        run_bounded_canary=canary,
+        activate_installation=lambda provider, path, generation, authority: activated.append(
+            (provider, path, generation, authority)
+        ),
+    )
+    bridge.complete_oauth(
+        "slack", installation_generation=7, state="state-slack", code="code-slack"
+    )
+    bridge.save_slack_selection(
+        installation_generation=7,
+        conversation_ids=frozenset({"C-GENERAL"}),
+    )
+    mounted = SlackNotionSourceOnboardingHttpApp(
+        bridge,
+        provider="slack",
+        installation_generation=7,
+        origin="http://127.0.0.1:9080",
+    )
+    headers = {
+        "origin": "http://127.0.0.1:9080",
+        "content-type": "application/x-www-form-urlencoded",
+    }
+    body = urlencode({"csrf_token": "csrf", "generation": "7"}).encode()
+
+    selected = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"Run bounded canary" in selected.body
+    assert mounted.handle("POST", "/canary", headers, body, csrf_token="csrf").status == 303
+    review = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"returned 2 item(s)" in review.body
+    assert mounted.handle("POST", "/ready", headers, body, csrf_token="csrf").status == 303
+    assert mounted.handle("POST", "/activate", headers, body, csrf_token="csrf").status == 303
+
+    assert bridge.lifecycle("slack").snapshot.state is SourceConnectionStateV1.ACTIVE
+    assert activated == [
+        ("slack", Path("/private/slack-installation.json"), 7, "T-ACME")
+    ]
+
+
+def test_selection_rejects_wrong_origin_csrf_and_generation_before_provider_save() -> None:
+    service = StubService()
+    bridge = _bridge(service)
+    bridge.complete_oauth(
+        "slack", installation_generation=7, state="state-slack", code="code-slack"
+    )
+    mounted = SlackNotionSourceOnboardingHttpApp(
+        bridge,
+        provider="slack",
+        installation_generation=7,
+        origin="http://127.0.0.1:9080",
+    )
+    body = urlencode(
+        {"csrf_token": "csrf", "generation": "7", "resource_id": "C-GENERAL"}
+    ).encode()
+    content = {"content-type": "application/x-www-form-urlencoded"}
+
+    assert mounted.handle(
+        "POST",
+        "/selection",
+        content | {"origin": "https://evil.invalid"},
+        body,
+        csrf_token="csrf",
+    ).status == 403
+    assert mounted.handle(
+        "POST",
+        "/selection",
+        content | {"origin": "http://127.0.0.1:9080"},
+        urlencode(
+            {"csrf_token": "wrong", "generation": "7", "resource_id": "C-GENERAL"}
+        ).encode(),
+        csrf_token="csrf",
+    ).status == 403
+    assert mounted.handle(
+        "POST",
+        "/selection",
+        content | {"origin": "http://127.0.0.1:9080"},
+        body.replace(b"generation=7", b"generation=6"),
+        csrf_token="csrf",
+    ).status == 400
+    assert not any(call[0] == "save" for call in service.calls)

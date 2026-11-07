@@ -772,3 +772,21 @@ operation or deployment execution. Multi-OS packaging is outside the authorized 
 Shared learning records are intentionally unchanged under the restoration ownership contract;
 this section is the integration owner's source-local closeout input, with existing external gates
 preserved rather than newly deferred.
+
+## 2026-11-07 downstream closeout
+
+Telegram's active acquisition producer now writes only timestamped raw V3 records, keyed so one
+installation generation remains on one Kafka partition. Crash recovery reuses the originally
+prepared capture timestamp. The transport normalizer consumes V3, derives revision order from the
+delivery offset inside that stable partition and dispatches through the existing canonical chat
+runtime. Historical V1/V2 readers are deliberately preserved; there is no compatibility dual
+write, schema or migration.
+
+Focused PostgreSQL tests pass for custody, governed recovery, normalization and canonical storage.
+The continuous local acquisition, raw-normalizer and Evidence-coordinator roles then processed a
+new QA message, its edit and its permanent deletion through real Kafka/object custody. TDLib's paired
+edit updates exposed and fixed duplicate semantic snapshots while preserving both exact native
+events; the parked batch was redriven into one later revision of the same source item. Deletion
+stored one exact lifecycle revision. After restart, the Telegram groups returned to zero lag with
+39 source items and the deletion state unchanged. This closes the local operational gate; deployed
+orchestrator recovery and production capacity are not claimed.

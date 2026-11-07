@@ -1,0 +1,71 @@
+"""GitHub webhook verification and native acquisition wake composition."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import UTC, datetime
+
+from pydantic import SecretStr
+
+from fyralis.app.github_installation_authority import github_authority_digest_v1
+from fyralis.app.webhook_ingress import WebhookIngressRequestV1
+from fyralis.connectors.github import (
+    GitHubInstallationAuthorityV1,
+    github_acquisition_installation_v1,
+    verify_github_webhook_v1,
+    wake_github_webhook_v1,
+)
+from fyralis.connectors.runtime import PostgresAcquisitionState
+
+
+class GitHubWebhookWakeHandlerV1:
+    """Verify one enabled generation and wake its exact native API resources."""
+
+    def __init__(
+        self,
+        *,
+        state: PostgresAcquisitionState,
+        load_authority: Callable[[], GitHubInstallationAuthorityV1],
+        resolve_webhook_secret: Callable[[GitHubInstallationAuthorityV1], SecretStr],
+        credential_reference: str,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
+        if not credential_reference.startswith("secret://"):
+            raise ValueError("GitHub webhook credential reference must be opaque")
+        self._state = state
+        self._load_authority = load_authority
+        self._resolve_webhook_secret = resolve_webhook_secret
+        self._credential_reference = credential_reference
+        self._now = now
+
+    def __call__(self, request: WebhookIngressRequestV1) -> None:
+        authority = self._load_authority()
+        if type(authority) is not GitHubInstallationAuthorityV1 or not authority.enabled:
+            raise ValueError("GitHub webhook authority is unavailable")
+        observed_at = self._now()
+        if observed_at.tzinfo is None or observed_at.utcoffset() is None:
+            raise ValueError("GitHub webhook clock must be timezone-aware")
+        delivery = verify_github_webhook_v1(
+            authority,
+            headers=request.headers,
+            body=request.body,
+            secret=self._resolve_webhook_secret(authority),
+        )
+        authority_digest = github_authority_digest_v1(authority)
+        installation = github_acquisition_installation_v1(
+            authority,
+            authority_digest=authority_digest,
+            credential_reference=self._credential_reference,
+        )
+        wake_github_webhook_v1(
+            self._state,
+            installation,
+            authority,
+            delivery,
+            authority_digest=authority_digest,
+            credential_reference=self._credential_reference,
+            now=observed_at,
+        )
+
+
+__all__ = ["GitHubWebhookWakeHandlerV1"]

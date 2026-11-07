@@ -1,5 +1,104 @@
 # Decision record
 
+## DEC-20261107-DISCORD-BYOC-DISCOVERY — Derive provider identity; ask only for the customer token
+
+- Status: accepted; provider-free onboarding proof passes, live bot pending
+
+For strict-BYOC Discord, the customer owns the Discord application and bot token. Fyralis stores the
+token only in the customer deployment and must derive application ID, bot user ID and installed
+server inventory from Discord rather than asking the customer to transcribe them or accepting
+deployment placeholders as authority. The operator selects one discovered server and explicit
+channels; verified identity is persisted before reviewed scope, and restart re-verifies both.
+
+This is distinct from a future Fyralis-managed Discord application, which would require a centrally
+operated shared bot/Gateway trust boundary. Do not distribute one Fyralis-owned global bot token to
+customer BYOC deployments. This decision changes onboarding only; native REST/Gateway acquisition,
+schemas, migrations, canonical writers and the existing live/deployment qualification gate remain
+unchanged.
+
+## DEC-20261107-GITHUB-DURABLE-RESTART — Preserve resource bounds and semantic revision identity across restart
+
+- Status: accepted; focused PostgreSQL and live local GitHub proof pass
+
+For the same enabled GitHub installation generation, reconstruct activation from durable acquisition
+resources and their original bounded windows. Register only missing resources; never recompute an
+existing backfill window from a later process-start clock. A changed scope or bound requires a new
+reviewed installation generation rather than mutating the existing resource in place.
+
+An exact GitHub provider revision keeps one Evidence command identity across authorized installation
+rotation. If it is recaptured under a newer generation, preserve the original grounding-work row and
+its generation while attaching the new raw lineage. Installation generation remains an authority and
+custody fence, but is not new semantic content for an identical provider revision. This changes no
+schema, migration, canonical writer or current-access rule and preserves historical receipts and
+quarantines.
+
+## DEC-20261107-TIMESTAMPED-ORDERED-SOURCE-DOWNSTREAM — Order revisions inside one stable authority partition
+
+- Status: accepted; provider-free canonical proof passes
+
+All new Telegram and Fireflies raw captures use the V3 contract with an immutable, timezone-aware
+``captured_at`` fixed when the durable capture command is first prepared. Route one installation
+generation to one stable raw partition and use that partition's delivery offset as revision order.
+Do not interpret offsets across partitions as a global source clock, and do not substitute a
+normalizer worker's wall clock for provider custody time.
+
+Do not dual-write V2 and V3. Preserve V1/V2 deserialization and Fireflies replay only for historical
+evidence already in custody; active Telegram and Fireflies producers write V3 exclusively. Keep
+source semantics at the canonical boundary: Telegram uses the existing chat lifecycle projector,
+while Fireflies reuses its meeting and meeting-analysis document projectors. Non-document discovery
+and webhook records remain controls. This decision changes contracts and composition only; it adds
+no schema or migration and does not claim long-running deployment operation.
+
+## DEC-20261107-NOTION-OAUTH-BINDING — Learn workspace authority after consent
+
+- Status: accepted; provider-free proof passes, live route pending
+
+Do not ask an operator to supply a Notion workspace ID before OAuth. Accept the workspace only from
+the provider token response after consuming signed one-use state, then use that identity for the
+exact credential-custody installation and durable source lifecycle. Permit automatic restart
+recovery only when exactly one Notion installation matches the source prefix; multiple matches
+must fail closed until the deployment explicitly selects one.
+
+Store each Notion access/refresh pair atomically in one versioned secret payload. Expose only the
+access member to existing native clients and preserve the refresh member for the authorized token
+rotation owner. This modifies OAuth onboarding and custody only; it does not change selected page
+scope, native acquisition, canonical Evidence, schemas, migrations or Think behavior.
+
+## DEC-20261107-SOURCE-ONBOARDING-DEPLOYMENT — Isolate one complete native Sources control plane
+
+- Status: accepted; provider-free implementation and Helm contract pass
+
+Deploy one optional, HTTPS-only, single-replica onboarding control plane that mounts only explicitly
+configured source-owned adapters while showing the complete 15-source catalog. Use exact-name
+Secret PATCH RBAC, read-only projected credential mounts, persistent lifecycle/device state and an
+optional pinned native-runtime volume. A missing adapter or runtime is rendered unavailable; no
+generic form may manufacture an executable path.
+
+Google Workspace uses one verified DWD authority but keeps Gmail, Calendar and Drive selection,
+canary, activation and recovery state separate. Activation means the exact enabled installation
+artifact was written. Native worker startup and uptake remain outside the web request and require
+separate deployment evidence. Preserve source-local pages only where their live/deployed removal
+gate is still open; do not keep a second acquisition owner.
+
+This decision supersedes the earlier deployment-open and Gmail-only implementation status. It does
+not claim a live provider, a target-cluster rollout, multi-user company identity, canonical Evidence
+or Think behavior.
+
+## DEC-20261106-SOURCE-ONBOARDING-CONTROL-PLANE — One hub, source-owned authorization
+
+Use one authenticated Sources hub and one generation-fenced operator lifecycle for all native
+connectors. Do not force providers into one authorization protocol. OAuth/app installation,
+machine credentials, device authorization and Google Workspace domain-wide delegation remain
+distinct setup modes behind the same visible sequence: prerequisites, authority verification,
+explicit resource selection, disabled bounded canary, review and explicit activation.
+
+The hub orchestrates source-owned adapters; it does not exchange provider credentials, discover
+resources, write Evidence or start ingestion by itself. Unbound sources remain visible with honest
+prerequisites but no action. Existing source-local pages are removed only after their unified
+adapter proves equivalent authority, scope, canary and activation behavior. Add no temporary
+database or universal OAuth broker before the deployed control-plane store and company admin
+identity boundary are selected.
+
 ## DEC-20261106-NATIVE-SOURCE-OWNERSHIP — Native acquisition; preserve MCP only by product role
 
 Every source acquires through its provider-native API, webhook, event stream, export or supported
@@ -20617,3 +20716,213 @@ adapters already produce richer document/access contracts, so shared transport c
 typed document-projection command to those existing sole writers. This adds no alternate store,
 dual write or compatibility flag. Replacing either shape requires proof that the replacement
 preserves the same source semantics, authority, lifecycle and retrieval behavior.
+
+## DEC-20261106-ONBOARDING-CREDENTIAL-CUSTODY — Pre-create exact Secret targets
+
+- Status: accepted; provider-free custody and isolated Helm composition pass, target deployment qualification open
+
+For BYOC machine-credential onboarding, write only one configured key in an existing Kubernetes
+Secret. The onboarding writer may PATCH exact targets but must not create, list, read or delete
+Secrets. Provider verification and canaries read credentials through exact read-only Secret-volume
+mounts, not the Kubernetes read API. Lifecycle records contain only the resulting opaque
+`secret://kubernetes/...` locator.
+
+Do not grant this authority to ingestion, webhook, normalization, Evidence or Think pods. The chart
+now has a separately optional onboarding role, pre-created targets, exact-name patch RBAC and
+read-only mounted target files. Target-cluster recovery testing remains required before a deployed
+claim. Local encrypted trial vaults remain local-only and are not a production fallback.
+
+## DEC-20261106-ONBOARDING-LIFECYCLE-PERSISTENCE — Commit lifecycle before memory
+
+- Status: accepted; PostgreSQL restart and stale-writer proof passes
+
+Persist provider-neutral source-connection snapshots and immutable content-free receipts in the
+existing connector-runtime database, keyed by tenant, connector installation and generation. A
+transition commits through a compare-and-swap transaction before process-local state advances. A
+restarted process restores and validates the exact receipt chain; a stale process fails closed.
+
+This store does not persist raw credentials, provider inventories, OAuth state or device sessions.
+Those remain source-owned. Slack/Notion rediscover from credential/config authority and validate
+the exact enabled artifact for active states. Telegram resumes TDLib and validates matching
+prepared-disabled and enabled artifacts. Jira persists its non-secret site/account context before
+credential advancement, then uses that context or an exact disabled/enabled configuration. OAuth
+and device exchanges that have not established provider authority restart instead of being
+rehydrated. Do not infer provider recovery from the generic lifecycle row.
+
+## DEC-20261106-ONBOARDING-RUNTIME — Compose one proved source before deployment machinery
+
+- Status: accepted; Jira provider-free executable composition passes
+
+Expose `fyralis source-onboarding` as a literal-loopback, single-process control-plane command with
+strict secret-free configuration. Compose only Jira in the first slice because it is the proved
+machine-credential route; leave every other catalog entry visible but unbound. Load its exact
+generation from PostgreSQL, PATCH only its pre-created Kubernetes Secret target, resolve only its
+allowlisted projected file and write disabled/enabled installation artifacts to configured durable
+paths. Do not add a universal adapter registry, runtime role or Helm workload before this executable
+seam passes.
+
+Secret PATCH is not proof that a projected volume contains the submitted value. Compare only
+constant-time SHA-256 digests of the transient submission and mounted secret before lifecycle
+advancement or provider calls. A mismatch is a typed, secret-safe retry condition and leaves the
+generation disabled. Serialize requests per mounted source because external side effects can occur
+before the PostgreSQL lifecycle CAS. Run one replica until a later deployment design proves a
+stronger coordination boundary.
+
+This decision does not qualify Kubernetes projection timing, RBAC, proxy/TLS, live Jira, worker
+uptake, multi-user login, multiple replicas or any other source composition. Activation still means
+an enabled artifact was written; it does not by itself prove ingestion started.
+
+## DEC-20261106-ONBOARDING-NATIVE-COMPOSITION — Select sources without unifying providers
+
+- Status: accepted; all 15 catalog source families pass provider-free executable composition
+
+Extend the proved executable with optional, source-specific Jira, Slack/Notion and Telegram
+configuration sections. Require at least one section and reject shared Kubernetes Secret keys,
+mounted credential files or installation generations. Merge only the existing source-owned routes;
+do not add a universal provider adapter, generic credential DTO or alternate acquisition path.
+
+Slack/Notion keep one-use OAuth, expected workspace fencing, Kubernetes token projection and their
+native bounded canaries. A projection delay consumes the OAuth attempt, so recovery starts a fresh
+authorization rather than replaying a code. Telegram keeps one lazy official TDLib owner and closes
+it before authority changes and on process shutdown. Its owner entry point belongs in the installed
+package; the repository script remains only a compatibility wrapper until operator references are
+inventoried and migrated.
+
+This decision does not activate an acquisition worker or qualify live providers, installed-wheel
+TDLib, Kubernetes RBAC/projection, proxy/TLS, persistent volumes, multi-replica coordination or
+production operation. Existing source-local pages remain until those route-equivalence gates pass.
+
+## DEC-20261107-FIREFLIES-DERIVED-AUTHORITY — Ask only for irreducible operator input
+
+- Status: accepted; provider-free onboarding and connector regressions pass
+
+Fireflies onboarding must not ask an operator for the fixed production API origin or an opaque user
+ID that the authenticated provider query can return authoritatively. Accept the API key, retain an
+explicit coverage choice because it changes acquisition scope, and derive the principal user ID
+from Fireflies before scope review. Persist that returned ID as the existing authority fence.
+
+Keep an API-origin override only in deployment/runtime configuration so loopback provider-free
+qualification remains possible. Do not weaken the native installation contract, infer enterprise
+coverage from administrator status, or adopt the content-incomplete MCP acquisition path merely to
+obtain OAuth onboarding.
+
+## DEC-20261107-GRAFANA-DERIVED-INSTALLATION — Discover authority before exact scope review
+
+- Status: accepted; provider-free bootstrap and onboarding regressions pass
+
+Grafana onboarding accepts only the exact Grafana origin and a read-only service-account token.
+Derive organization ID/name, supported major-version profile and the Grafana 12/13 App Platform
+namespace from authenticated provider responses. Discover folders, dashboards and alert rules, then
+require explicit human selection before writing the disabled installation. Persist every derived
+value and selected UID as the existing strict authority fence.
+
+Do not ask operators to transcribe provider metadata or opaque UIDs. Do not infer the Cloud
+namespace from the ordinary organization ID: the authenticated frontend settings are authoritative.
+The temporary unselected inventory read exists only inside onboarding and never becomes a runtime
+installation, compatibility path or alternate acquisition owner.
+
+## DEC-20261106-GOOGLE-DWD-GMAIL-ONBOARDING — Separate token authority from acquisition activation
+
+- Status: superseded by the complete partial-capability Workspace route; historical Gmail core preserved
+
+Mount Google Workspace first as an explicitly Gmail-only DWD capability. Deployment owns one
+enabled, generation-fenced DWD authority, exact projected service-account key, subject allowlist
+and mailbox-to-Fyralis-principal mappings. Enabled here permits subject-bound token minting only;
+the Gmail acquisition configuration remains disabled through Directory verification, explicit
+active-mailbox selection, bounded representative probe and operator review. Activation writes a
+separate enabled Gmail artifact for the exact reviewed generation.
+
+Bind the reviewed authority reference to both the versioned DWD authority and the complete Gmail
+template, including owner mappings, query, labels and bounds. Directory may narrow candidates to
+active approved users but may not expand authority or manufacture Fyralis principals. Do not mount
+Calendar or Drive behind this route until their calendar/root/access mappings and one honest
+partial-or-atomic suite activation contract are defined. Preserve user OAuth test paths and the
+existing DWD/native clients; no worker, canonical writer or model path changes here.
+
+## DEC-20261107-ONBOARDING-COMPLETE-QUALIFICATION-RUNTIME — Qualify one complete Sources runtime
+
+- Status: accepted; all 15 source-owned setup routes mount locally
+
+Use the production ``compose_source_onboarding_runtime_v1`` boundary for the local 15-source UI.
+Permit explicit injection only for deployment dependencies replaced by this qualification host:
+exact Secret projection and machine raw custody. Production defaults remain the in-cluster Secret
+patcher and configured Kafka/object store; injected raw custody is caller-owned and is not closed by
+the runtime. Supersede the disposable Fireflies/Grafana-only composition only after this complete
+runtime starts and restores those active generations.
+
+Treat credential acquisition guidance as source-owned behavior. Ask for only irreducible authority
+or secret input, link to official provider instructions, derive provider-verifiable identity,
+version and inventory, and keep scope selection explicit. Do not add a universal credential schema
+or describe provider-free route mounting as live-provider qualification.
+
+## DEC-20261107-FIGMA-URL-ROOTS — Use provider URLs as irreducible Figma scope input
+
+- Status: superseded by DEC-20261107-FIGMA-PRODUCTION-CREDENTIAL-SCOPE; historical URL-input decision preserved
+
+Figma onboarding must not ask an operator to transcribe an organization ID, manufacture an
+attestation reference or extract opaque file/folder IDs. The Figma API cannot programmatically
+enumerate a user's teams, so one or more explicit Figma file/folder URLs remain irreducible scope
+input. Parse their roots, require an explicit company-ownership/authority confirmation and derive
+the audit binding from the authenticated Fyralis operator and tenant.
+
+Preserve the native Figma authority, disabled canary, explicit resource-selection and activation
+contracts. This changes only onboarding input: no schema, migration, acquisition owner, canonical
+writer or compatibility path changes. PAT-based local qualification remains distinct from the
+organization-level plan-access-token deployment choice.
+
+## DEC-20261107-FIGMA-PRODUCTION-CREDENTIAL-SCOPE — Separate production authority from qualification
+
+- Status: accepted; provider-free discovery, authority and expiry regressions pass
+
+Use a read-only Figma plan access token as the production company credential. Record its declared
+expiry in the versioned authority and stop acquisition before secret resolution when it expires.
+Permit a personal access token only as an explicitly labelled qualification credential: it exercises
+the same REST data plane for selected files but does not prove plan-level visibility, one-year
+rotation or production organization authority.
+
+One provider URL remains irreducible because Figma does not expose a user-team enumeration API.
+Accept team, folder or file URLs. Treat a team/folder URL only as an onboarding discovery seed:
+recursively enumerate the current folder tree within strict request/item/byte bounds, then require
+explicit selection of exact folder/file roots. Runtime reconciliation may discover new files inside
+selected folders, but it must not silently add newly created folders. A changed folder scope or
+credential is a reviewed successor generation.
+
+This replaces the PAT-only authority and per-root transcription form. It does not change raw
+custody, normalization, webhooks, canonical writing or any other source. No compatibility reader is
+kept because no live Figma authority artifact has been activated; historical reports and provider-
+free evidence remain preserved. Removal of the personal-token qualification option requires a real
+plan-token live receipt plus proved successor-generation rotation.
+
+## DEC-20261107-ACTIVATION-TO-NATIVE-ACQUISITION — Supervise exact activated generations outside onboarding HTTP
+
+- Status: accepted; Fireflies and Telegram live raw-custody proof complete
+
+Treat source activation as permission for a separate supervised native worker, not as evidence that
+the worker ran. Reload available bindings every cycle so sources activated after process startup are
+observed. Run only active or healthy generations; keep paused/disconnected generations inert; mark
+the exact generation healthy only after a source-owned durable initial-sync predicate passes. Keep
+continuous acquisition running after healthy. A worker failure moves the generation to operator
+action, while a transient binding-discovery failure must not permanently kill the supervisor.
+
+Fireflies initial sync means its explicit immutable backfill resource has one contiguous durable
+cycle. Telegram initial sync means every selected-chat history resource has one contiguous durable
+cycle; its continuous update resource is not a substitute for history completion. Onboarding and
+acquisition must share one TDLib owner/session, switching that owner from onboarding authority to
+the active installation rather than creating a second Telegram authorization. Preserve native
+connectors, enabled artifacts, lifecycle receipts, historical raw contracts and all non-source
+runtime paths. No compatibility acquisition owner or dual writer is authorized.
+
+## DEC-20261107-MIRO-OAUTH-ONBOARDING — Derive Miro authority through OAuth
+
+- Status: accepted; provider-free contracts and live OAuth onboarding qualification pass
+
+Use a deployment-owned Miro application for the current Sources onboarding boundary. Customers do
+not enter a Miro access token, team ID or user ID. They authorize Miro through OAuth, Fyralis derives
+the exact team/user authority from the provider response, preserves the access/refresh token bundle
+in credential custody and independently checks that authority through the native token-context
+read before offering board selection.
+
+Keep explicit board review, the disabled bounded native canary and generation-fenced activation.
+This supersedes the manual Miro setup form and does not change the native acquisition, raw custody,
+normalization, canonical or schema contracts. Token refresh is a separately owned long-running
+credential-rotation gate; merely retaining a refresh token does not qualify refresh behavior.

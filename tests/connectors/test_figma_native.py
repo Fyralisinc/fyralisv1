@@ -5,7 +5,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from email.message import Message
 from types import SimpleNamespace
 from typing import TypedDict, cast
@@ -18,7 +18,9 @@ from pydantic import SecretStr, ValidationError
 from fyralis.connectors.figma.native import (
     FigmaAuthorityV1,
     FigmaClientV1,
+    FigmaDiscoveredFolderV1,
     FigmaError,
+    FigmaFolderDiscoveryV1,
     FigmaRawNormalizerV1,
     FigmaReadV1,
     FigmaRetryLater,
@@ -27,6 +29,7 @@ from fyralis.connectors.figma.native import (
     capture_command,
     custody_figma_webhook_v1,
     decode_page,
+    discover_figma_folders_v1,
     normalize_figma_page_v1,
     read_figma_canary_v1,
     reconcile_figma_roots_v1,
@@ -82,6 +85,8 @@ def authority(*, enabled: bool = False, **changes: object) -> FigmaAuthorityV1:
             "organization_id": "organization-synthetic",
             "organization_attestation_reference": "attestation://admin-own-organization",
             "credential_reference": "secret://figma/synthetic",
+            "token_kind": "plan_access_token",
+            "credential_expires_on": date(2030, 1, 1),
             "file_keys": ("Selected",),
             "selected_scopes": ("file_content:read",),
             "required_compartments": frozenset({"design"}),
@@ -114,6 +119,85 @@ def response(raw: bytes) -> Mock:
     result.__enter__ = Mock(return_value=SimpleNamespace(status=200, read=Mock(return_value=raw)))
     result.__exit__ = Mock(return_value=False)
     return result
+
+
+def test_folder_discovery_recurses_from_team_for_explicit_review(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opener = Mock()
+    opener.open.side_effect = (
+        response(
+            b'{"name":"Atlas","folders":['
+            b'{"id":"folder-a","name":"Product","parent_folder_id":null}]}'
+        ),
+        response(
+            b'{"name":"Product","folders":['
+            b'{"id":"folder-b","name":"Launch","parent_folder_id":"folder-a"}]}'
+        ),
+        response(b'{"name":"Launch","folders":[]}'),
+    )
+    monkeypatch.setattr("fyralis.connectors.figma.native.build_opener", lambda *_args: opener)
+
+    result = discover_figma_folders_v1(
+        SecretStr("token"),
+        team_ids=("team-1",),
+        folder_ids=(),
+    )
+
+    assert result == FigmaFolderDiscoveryV1(
+        folders=(
+            FigmaDiscoveredFolderV1(
+                folder_id="folder-a", name="Product", parent_folder_id=None
+            ),
+            FigmaDiscoveredFolderV1(
+                folder_id="folder-b", name="Launch", parent_folder_id="folder-a"
+            ),
+        )
+    )
+    requests = [call.args[0] for call in opener.open.call_args_list]
+    assert [request.full_url for request in requests] == [
+        "https://api.figma.com/v2/teams/team-1/folders",
+        "https://api.figma.com/v2/folders/folder-a/folders",
+        "https://api.figma.com/v2/folders/folder-b/folders",
+    ]
+    assert all(request.get_header("X-figma-token") == "token" for request in requests)
+
+
+def test_folder_discovery_rejects_inconsistent_parent_and_request_overrun(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opener = Mock()
+    opener.open.return_value = response(
+        b'{"name":"Atlas","folders":['
+        b'{"id":"folder-a","name":"Product","parent_folder_id":"wrong"}]}'
+    )
+    monkeypatch.setattr("fyralis.connectors.figma.native.build_opener", lambda *_args: opener)
+    with pytest.raises(FigmaError, match="inconsistent authority"):
+        discover_figma_folders_v1(
+            SecretStr("token"), team_ids=("team-1",), folder_ids=()
+        )
+
+    opener.open.return_value = response(
+        b'{"name":"Atlas","folders":['
+        b'{"id":"folder-a","name":"Product","parent_folder_id":null}]}'
+    )
+    with pytest.raises(FigmaError, match="request bound"):
+        discover_figma_folders_v1(
+            SecretStr("token"),
+            team_ids=("team-1",),
+            folder_ids=(),
+            max_requests=1,
+        )
+
+
+def test_expired_token_stops_before_secret_or_network() -> None:
+    loader = Mock()
+    with pytest.raises(FigmaError, match="token expired"):
+        FigmaClientV1(
+            authority(enabled=True, credential_expires_on=date(2026, 11, 7)),
+            loader,
+        )
+    loader.assert_not_called()
 
 
 def client(auth: FigmaAuthorityV1, raw: bytes = FILE) -> FigmaClientV1:

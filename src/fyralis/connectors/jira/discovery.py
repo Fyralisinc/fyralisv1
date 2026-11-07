@@ -12,9 +12,11 @@ from fyralis.connectors.http import (
 
 from .errors import JiraAcquisitionError
 from .types import (
+    JiraAuthModeV1,
     JiraCloudDiscoveredProjectV1,
     JiraCloudDiscoveryConfigV1,
     JiraCloudDiscoveryResultV1,
+    jira_cloud_http_route,
 )
 
 
@@ -51,28 +53,39 @@ class JiraCloudDiscoveryClientV1:
         credential: SourceRuntimeCredentialV1,
     ) -> None:
         self._configuration = configuration
-        raw = (
-            f"{configuration.account_email}:{credential.secret.get_secret_value()}".encode()
+        runtime_credential = credential
+        authorization_scheme = "Bearer"
+        if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
+            if configuration.account_email is None:
+                raise ValueError("Jira Basic compatibility mode requires an account email")
+            raw = f"{configuration.account_email}:{credential.secret.get_secret_value()}".encode()
+            runtime_credential = SourceRuntimeCredentialV1(
+                secret=SecretStr(base64.b64encode(raw).decode("ascii"))
+            )
+            authorization_scheme = "Basic"
+        base_url, self._path_prefix = jira_cloud_http_route(
+            configuration.base_url,
+            site_url=configuration.site_url,
+            cloud_id=configuration.cloud_id,
         )
-        basic = base64.b64encode(raw).decode("ascii")
         self._http = SourceHttpClient(
-            base_url=configuration.base_url,
-            credential=SourceRuntimeCredentialV1(secret=SecretStr(basic)),
+            base_url=base_url,
+            credential=runtime_credential,
             limits=configuration.http_limits,
-            authorization_scheme="Basic",
+            authorization_scheme=authorization_scheme,
             request_budget=configuration.max_project_pages + 1,
         )
 
     def discover(self) -> JiraCloudDiscoveryResultV1:
         try:
-            identity = self._http.get("/rest/api/3/myself").payload
+            identity = self._http.get(f"{self._path_prefix}/rest/api/3/myself").payload
             account_id = _string(identity.get("accountId"), "account identity")
             display_name = _string(identity.get("displayName"), "account display name")
             projects: dict[str, JiraCloudDiscoveredProjectV1] = {}
             start_at = 0
             for _ in range(self._configuration.max_project_pages):
                 payload = self._http.get(
-                    "/rest/api/3/project/search",
+                    f"{self._path_prefix}/rest/api/3/project/search",
                     query={"startAt": start_at, "maxResults": self._configuration.page_size},
                 ).payload
                 values = _list(payload.get("values"), "Project page")
@@ -107,10 +120,13 @@ class JiraCloudDiscoveryClientV1:
             raise JiraAcquisitionError(str(error)) from error
         return JiraCloudDiscoveryResultV1(
             site_url=self._configuration.site_url,
+            cloud_id=self._configuration.cloud_id,
             account_id=account_id,
             account_display_name=display_name,
-            account_email_digest=hashlib.sha256(
-                self._configuration.account_email.encode("utf-8")
-            ).hexdigest(),
+            account_email_digest=(
+                hashlib.sha256(self._configuration.account_email.encode()).hexdigest()
+                if self._configuration.account_email is not None
+                else None
+            ),
             projects=tuple(projects[key] for key in sorted(projects)),
         )

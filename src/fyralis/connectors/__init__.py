@@ -1,7 +1,39 @@
 from fyralis.connectors.api import SourceConnector
-from fyralis.connectors.ashby import trusted_ashby_authority_v1
-from fyralis.connectors.aws import trusted_aws_authority_v1
+from fyralis.connectors.ashby import (
+    AshbyAcquiredPageV1,
+    AshbyAuthorityV1,
+    AshbyCanaryReceiptV1,
+    AshbyClientV1,
+    AshbyPositionV1,
+    activate_ashby_v1,
+    custody_ashby_canary_v1,
+    trusted_ashby_authority_v1,
+)
+from fyralis.connectors.aws import (
+    AwsBootstrapCredentialsV1,
+    AwsCheckpointV1,
+    AwsInstallationV1,
+    AwsReadOnlyClientV1,
+    AwsSdkPort,
+    AwsStepV1,
+    activate_after_canary,
+    trusted_aws_authority_v1,
+)
+from fyralis.connectors.aws import (
+    authority_digest as aws_authority_digest,
+)
+from fyralis.connectors.aws import (
+    capture_next as capture_next_aws,
+)
 from fyralis.connectors.bounded_native import validate_bounded_native_control_v1
+from fyralis.connectors.discord import (
+    DISCORD_API_BASE,
+    DiscordNativeAuthorityV1,
+    DiscordNativeExchangeV1,
+    DiscordNativeRequestV1,
+    DiscordOnboardingRestClientV1,
+)
+from fyralis.connectors.discord.parsing import parse_json_array_v1, parse_json_object_v1
 from fyralis.connectors.document_runtime import (
     DocumentCheckpoint,
     DocumentConnector,
@@ -18,7 +50,18 @@ from fyralis.connectors.documents import (
     normalize_document,
 )
 from fyralis.connectors.fake import SyntheticConnector
-from fyralis.connectors.figma import trusted_figma_authority_v1
+from fyralis.connectors.figma import (
+    FigmaAuthorityV1,
+    FigmaCanaryV1,
+    FigmaClientV1,
+    FigmaDiscoveredFolderV1,
+    FigmaFolderDiscoveryV1,
+    FigmaReadV1,
+    activate_figma_v1,
+    discover_figma_folders_v1,
+    read_figma_canary_v1,
+    trusted_figma_authority_v1,
+)
 from fyralis.connectors.fireflies import (
     FirefliesAccessOrExistenceUnknown,
     FirefliesAccessPolicyV1,
@@ -84,12 +127,19 @@ from fyralis.connectors.fireflies_documents import (
 )
 from fyralis.connectors.github import (
     GitHubActorReferenceV1,
+    GitHubAppPrivateKeyV1,
+    GitHubAppTokenExchangeConfigV1,
+    GitHubCloudAcquisitionConfigV1,
+    GitHubDiscoveredRepositoryV1,
+    GitHubDiscoveryResultV1,
     GitHubInstallationAuthorityV1,
     GitHubPrimaryRepositoryClaimV1,
     GitHubPullCodeContextCustodyReceiptV1,
     GitHubPullFileStatusV1,
     GitHubSecretReferenceV1,
     GitHubWorkRecordV1,
+    discover_github_repositories_v1,
+    mint_github_installation_token_v1,
     normalize_github_resource_page_v3,
     replay_github_pull_code_context_v1,
 )
@@ -302,6 +352,15 @@ from fyralis.connectors.google_drive import (
     replay_google_drive_root_custody_v1,
     resolve_google_drive_membership_v1,
 )
+from fyralis.connectors.google_workspace.composition import (
+    google_workspace_directory_dwd_client_v1,
+)
+from fyralis.connectors.google_workspace.dwd import (
+    GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
+    GOOGLE_DRIVE_READONLY_SCOPE,
+    GoogleWorkspaceDwdAuthorityV1,
+    GoogleWorkspaceDwdTokenIssuerV1,
+)
 from fyralis.connectors.grafana import (
     GRAFANA_ALERT_NAMESPACE_V1,
     GRAFANA_ANNOTATION_NAMESPACE_V1,
@@ -382,9 +441,26 @@ from fyralis.connectors.grafana import (
     trusted_grafana_authority_v1,
     verify_grafana_webhook_v1,
 )
-from fyralis.connectors.hibob import trusted_hibob_authority_v1
+from fyralis.connectors.hibob import (
+    HiBobCheckpointV1,
+    HiBobInstallationV1,
+    HiBobReadOnlyClientV1,
+    HiBobSelectedFieldV1,
+    normalize_people,
+    trusted_hibob_authority_v1,
+)
+from fyralis.connectors.hibob.native import (
+    authority_digest as hibob_authority_digest,
+)
+from fyralis.connectors.hibob.native import (
+    capture_next as capture_next_hibob,
+)
+from fyralis.connectors.hibob.native import (
+    verify_metadata as verify_hibob_metadata,
+)
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
+    SourceHttpClient,
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
     validate_trial_base_url,
@@ -403,13 +479,33 @@ from fyralis.connectors.jira import (
     normalize_jira_resource_page_v3,
     normalize_jira_trial_capture_v2,
 )
-from fyralis.connectors.miro import trusted_miro_authority_v1
+from fyralis.connectors.miro import (
+    MiroCanaryReceiptV1,
+    MiroCheckpointV1,
+    MiroInstallationV1,
+    MiroReadOnlyClientV1,
+    trusted_miro_authority_v1,
+)
+from fyralis.connectors.miro import (
+    activate as activate_miro,
+)
+from fyralis.connectors.miro import (
+    authority_digest as miro_authority_digest,
+)
+from fyralis.connectors.miro import (
+    replay_control as replay_miro_control,
+)
+from fyralis.connectors.miro import (
+    run_canary as run_miro_canary,
+)
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
+    NotionAcquisitionError,
     NotionAttachmentDispositionV1,
     NotionAttachmentInventoryEntryV1,
     NotionAttachmentInventoryV1,
     NotionAuthorityRestrictionV1,
+    NotionClientV1,
     NotionDataSourceAuthorityRestrictionV1,
     NotionDataSourceAuthorityV1,
     NotionDataSourceCaptureInventoryV1,
@@ -520,6 +616,7 @@ from fyralis.connectors.runtime import (
     AcquisitionInstallationV1,
     AcquisitionResourceV1,
     AcquisitionWindowUnavailable,
+    Boto3AwsSdkV1,
     DurableDeliveryReceiptV1,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
@@ -547,6 +644,7 @@ from fyralis.connectors.runtime import (
     RawDeliveryV1,
     RawNormalizer,
     RawObjectReader,
+    RawObjectStore,
     RawOffsetStore,
     S3CodeObjectStore,
     S3RawObjectStore,
@@ -563,7 +661,10 @@ from fyralis.connectors.runtime import (
     raw_broker_message_bytes_v2,
     raw_broker_message_bytes_v3,
 )
+from fyralis.connectors.signal import SignalNativeAuthorityV1
 from fyralis.connectors.slack import (
+    SlackAcquisitionError,
+    SlackClientV1,
     SlackDiscoveryClientV1,
     SlackDiscoveryConfigV1,
     SlackDiscoveryResultV1,
@@ -621,17 +722,36 @@ from fyralis.connectors.telegram_media import (
 )
 
 __all__ = [
+    "DISCORD_API_BASE",
     "GMAIL_READONLY_SCOPE",
     "GOOGLE_CALENDAR_ACLS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_LIST_READONLY_SCOPE",
     "GOOGLE_CALENDAR_READONLY_SCOPES",
+    "GOOGLE_DIRECTORY_USER_READONLY_SCOPE",
+    "GOOGLE_DRIVE_READONLY_SCOPE",
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
     "AcquisitionResourceV1",
     "AcquisitionWindowUnavailable",
+    "AshbyAcquiredPageV1",
+    "AshbyAuthorityV1",
+    "AshbyCanaryReceiptV1",
+    "AshbyClientV1",
+    "AshbyPositionV1",
+    "AwsBootstrapCredentialsV1",
+    "AwsCheckpointV1",
+    "AwsInstallationV1",
+    "AwsReadOnlyClientV1",
+    "AwsSdkPort",
+    "AwsStepV1",
+    "Boto3AwsSdkV1",
+    "DiscordNativeAuthorityV1",
+    "DiscordNativeExchangeV1",
+    "DiscordNativeRequestV1",
+    "DiscordOnboardingRestClientV1",
     "DocumentCheckpoint",
     "DocumentConnector",
     "DocumentConnectorRunner",
@@ -642,6 +762,12 @@ __all__ = [
     "DocumentSyncResult",
     "DurableDeliveryReceiptV1",
     "EnvironmentSecretReferenceV1",
+    "FigmaAuthorityV1",
+    "FigmaCanaryV1",
+    "FigmaClientV1",
+    "FigmaDiscoveredFolderV1",
+    "FigmaFolderDiscoveryV1",
+    "FigmaReadV1",
     "FirefliesAccessOrExistenceUnknown",
     "FirefliesAccessPolicyV1",
     "FirefliesAcquisitionError",
@@ -685,6 +811,11 @@ __all__ = [
     "FirefliesWebhookDispositionV1",
     "FirefliesWebhookEventV2",
     "GitHubActorReferenceV1",
+    "GitHubAppPrivateKeyV1",
+    "GitHubAppTokenExchangeConfigV1",
+    "GitHubCloudAcquisitionConfigV1",
+    "GitHubDiscoveredRepositoryV1",
+    "GitHubDiscoveryResultV1",
     "GitHubInstallationAuthorityV1",
     "GitHubMcpCodeSourceReceiptV1",
     "GitHubPrimaryRepositoryClaimV1",
@@ -829,6 +960,8 @@ __all__ = [
     "GoogleDriveStableRootCaptureV1",
     "GoogleDriveStableRootInventoryV1",
     "GoogleDriveTrustedRootV1",
+    "GoogleWorkspaceDwdAuthorityV1",
+    "GoogleWorkspaceDwdTokenIssuerV1",
     "GrafanaAccessOrExistenceUnknown",
     "GrafanaAcquisitionError",
     "GrafanaAcquisitionLimitsV1",
@@ -879,6 +1012,10 @@ __all__ = [
     "GrafanaVerifiedWebhookV1",
     "GrafanaWebhookConfigV1",
     "GrafanaWebhookReplayGuard",
+    "HiBobCheckpointV1",
+    "HiBobInstallationV1",
+    "HiBobReadOnlyClientV1",
+    "HiBobSelectedFieldV1",
     "InMemoryGrafanaWebhookReplayGuard",
     "InMemoryRawBroker",
     "InMemoryRawObjectStore",
@@ -898,6 +1035,10 @@ __all__ = [
     "KafkaManualConsumer",
     "KafkaNormalizationBroker",
     "KafkaRuntimeConfig",
+    "MiroCanaryReceiptV1",
+    "MiroCheckpointV1",
+    "MiroInstallationV1",
+    "MiroReadOnlyClientV1",
     "NormalizationBroker",
     "NormalizationDeliveryReceiptV1",
     "NormalizationDlqReasonV1",
@@ -905,10 +1046,12 @@ __all__ = [
     "NormalizationOutputV1",
     "NormalizationRedriveAuditV1",
     "NormalizationRejected",
+    "NotionAcquisitionError",
     "NotionAttachmentDispositionV1",
     "NotionAttachmentInventoryEntryV1",
     "NotionAttachmentInventoryV1",
     "NotionAuthorityRestrictionV1",
+    "NotionClientV1",
     "NotionDataSourceAuthorityRestrictionV1",
     "NotionDataSourceAuthorityV1",
     "NotionDataSourceCaptureInventoryV1",
@@ -954,10 +1097,14 @@ __all__ = [
     "RawDeliveryV1",
     "RawNormalizer",
     "RawObjectReader",
+    "RawObjectStore",
     "RawOffsetStore",
     "S3CodeObjectStore",
     "S3RawObjectStore",
     "S3RawObjectStoreConfig",
+    "SignalNativeAuthorityV1",
+    "SlackAcquisitionError",
+    "SlackClientV1",
     "SlackDiscoveryClientV1",
     "SlackDiscoveryConfigV1",
     "SlackDiscoveryResultV1",
@@ -972,6 +1119,7 @@ __all__ = [
     "SlackTrustedChannelV1",
     "SlackVerifiedEventV1",
     "SourceConnector",
+    "SourceHttpClient",
     "SourceHttpLimitsV1",
     "SourceRuntimeCredentialV1",
     "SyntheticConnector",
@@ -1002,6 +1150,10 @@ __all__ = [
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
     "accept_fireflies_webhook_v2",
+    "activate_after_canary",
+    "activate_ashby_v1",
+    "activate_figma_v1",
+    "activate_miro",
     "adapt_fireflies_analysis_v1",
     "adapt_fireflies_meeting_v1",
     "adapt_gmail_attachment_v1",
@@ -1015,6 +1167,7 @@ __all__ = [
     "adapt_notion_page_tombstone_v1",
     "adapt_telegram_media_v1",
     "adapt_telegram_message_v1",
+    "aws_authority_digest",
     "bind_notion_data_source_resource_delivery_v1",
     "bind_notion_resource_delivery_v1",
     "build_grafana_context_manifest_v1",
@@ -1030,6 +1183,8 @@ __all__ = [
     "capture_google_calendar_list_page_v1",
     "capture_grafana_raw_page_v1",
     "capture_grafana_webhook_v1",
+    "capture_next_aws",
+    "capture_next_hibob",
     "capture_verified_slack_event_v1",
     "classify_fireflies_meeting_revision_v1",
     "classify_fireflies_webhook_v2",
@@ -1042,6 +1197,7 @@ __all__ = [
     "classify_grafana_alert_revision_v1",
     "classify_grafana_annotation_revision_v1",
     "coalesce_gmail_push_notifications_v1",
+    "custody_ashby_canary_v1",
     "custody_google_drive_document_read_v1",
     "custody_google_drive_file_permission_fence_v1",
     "custody_google_drive_file_read_v1",
@@ -1055,6 +1211,8 @@ __all__ = [
     "deserialize_raw_capture_message_v1",
     "deserialize_raw_capture_message_v2",
     "deserialize_raw_capture_message_v3",
+    "discover_figma_folders_v1",
+    "discover_github_repositories_v1",
     "finalize_telegram_installation_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
@@ -1075,15 +1233,19 @@ __all__ = [
     "google_drive_incremental_change_resource_v1",
     "google_drive_selected_root_resources_v1",
     "google_drive_stable_inventory_digest_v1",
+    "google_workspace_directory_dwd_client_v1",
     "grafana_acquisition_installation_v1",
     "grafana_alert_lifecycle_mutation_v1",
     "grafana_annotation_lifecycle_mutation_v1",
     "grafana_annotation_scope_resource_id_v1",
     "grafana_authority_digest_v1",
     "grafana_resource_lifecycle_mutation_v1",
+    "hibob_authority_digest",
     "ingestion_topic_v1",
     "load_notion_v3_capture_receipts",
     "load_tdlib_native_pin_v1",
+    "mint_github_installation_token_v1",
+    "miro_authority_digest",
     "normalize_document",
     "normalize_fireflies_transcript_capture_v1",
     "normalize_github_resource_page_v3",
@@ -1102,6 +1264,7 @@ __all__ = [
     "normalize_jira_resource_page_v3",
     "normalize_jira_trial_capture_v2",
     "normalize_notion_document_v1",
+    "normalize_people",
     "normalize_slack_message_event_v1",
     "normalize_slack_raw_v3",
     "normalize_slack_resource_page_v1",
@@ -1112,6 +1275,8 @@ __all__ = [
     "notion_selected_page_resources_v1",
     "parse_gmail_push_notification_v1",
     "parse_google_drive_pdf_v1",
+    "parse_json_array_v1",
+    "parse_json_object_v1",
     "plan_fireflies_hydrations_v1",
     "plan_google_drive_change_page_v1",
     "plan_grafana_lifecycle_reconciliation_v1",
@@ -1122,6 +1287,7 @@ __all__ = [
     "process_gmail_mailbox_cycle_v1",
     "raw_broker_message_bytes_v2",
     "raw_broker_message_bytes_v3",
+    "read_figma_canary_v1",
     "replay_github_pull_code_context_v1",
     "replay_gmail_attachment_payloads_v1",
     "replay_google_drive_document_custody_v1",
@@ -1129,11 +1295,13 @@ __all__ = [
     "replay_google_drive_file_permission_custody_v1",
     "replay_google_drive_permission_custody_v1",
     "replay_google_drive_root_custody_v1",
+    "replay_miro_control",
     "reset_google_calendar_expired_sync_v1",
     "resolve_google_drive_membership_v1",
     "restrictive_notion_authority_delta_v1",
     "restrictive_notion_data_source_authority_delta_v1",
     "retrieve_grafana_context_v1",
+    "run_miro_canary",
     "select_telegram_dialogs_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
@@ -1152,6 +1320,7 @@ __all__ = [
     "validate_trial_base_url",
     "verify_fireflies_webhook_v2",
     "verify_grafana_webhook_v1",
+    "verify_hibob_metadata",
     "verify_slack_event_v1",
     "wake_gmail_mailbox_v1",
 ]

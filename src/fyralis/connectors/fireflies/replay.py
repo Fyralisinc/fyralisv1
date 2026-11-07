@@ -11,7 +11,11 @@ from fyralis.connectors.fireflies_documents import (
     adapt_fireflies_analysis_v1,
     adapt_fireflies_meeting_v1,
 )
-from fyralis.connectors.runtime.types import RawCaptureMessage, RawCaptureMessageV2
+from fyralis.connectors.runtime.types import (
+    RawCaptureMessage,
+    RawCaptureMessageV2,
+    RawCaptureMessageV3,
+)
 
 from .errors import FirefliesNormalizationError
 from .normalization import normalize_fireflies_transcript_capture_v1
@@ -30,7 +34,7 @@ def replay_fireflies_documents_v1(
     approved_to_date: datetime | None = None,
 ) -> tuple[FirefliesMeetingDocumentV1 | FirefliesMeetingAnalysisDocumentV1, ...]:
     """Replay only exact transcript custody under the current installation authority."""
-    if not isinstance(message, RawCaptureMessageV2) or (
+    if not isinstance(message, (RawCaptureMessageV2, RawCaptureMessageV3)) or (
         not configuration.enabled
         or message.tenant_id != configuration.tenant_id
         or message.source_instance_id != configuration.source_instance_id

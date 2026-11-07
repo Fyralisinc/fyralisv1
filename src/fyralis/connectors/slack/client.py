@@ -129,6 +129,63 @@ class SlackClientV1:
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
 
+    def probe_disabled_selection(self, *, item_limit: int) -> int:
+        """Verify one selected conversation without enabling or persisting acquisition.
+
+        This is the source-owned onboarding canary. It deliberately performs three logical provider
+        operations (each retaining the shared bounded retry policy): identity, metadata for the
+        first selected conversation, and one bounded history page. Full capture remains the only
+        ingestion path.
+        """
+
+        if self._configuration.enabled:
+            raise SlackAcquisitionError("Slack onboarding probe requires a disabled connector")
+        if type(item_limit) is not int or not 1 <= item_limit <= 200:
+            raise SlackAcquisitionError("Slack onboarding probe item bound is invalid")
+
+        identity = _validate_slack(self._get("/api/auth.test").payload)
+        workspace_id = _string(identity.get("team_id"), "workspace identity")
+        if workspace_id != self._configuration.expected_workspace_id:
+            raise SlackAcquisitionError("Slack workspace identity does not match configuration")
+        if (
+            self._configuration.conversation_kinds != PUBLIC_SLACK_CONVERSATION_KINDS
+            and isinstance(identity.get("bot_id"), str)
+            and identity["bot_id"]
+        ):
+            raise SlackAcquisitionError(
+                "Slack private-conversation capture requires a user OAuth token"
+            )
+
+        selected_id = min(self._configuration.allowed_channel_ids)
+        metadata = _validate_slack(
+            self._get("/api/conversations.info", {"channel": selected_id}).payload
+        )
+        conversation = _object(metadata.get("channel"), "conversation")
+        returned_id = _string(conversation.get("id"), "channel ID")
+        if returned_id != selected_id:
+            raise SlackAcquisitionError("Slack returned a different conversation than requested")
+        if _conversation_kind(conversation) not in self._configuration.conversation_kinds:
+            raise SlackAcquisitionError(
+                "Slack returned an allowlisted conversation outside configured kinds"
+            )
+
+        history = _validate_slack(
+            self._get(
+                "/api/conversations.history",
+                {
+                    "channel": selected_id,
+                    "inclusive": "true",
+                    "limit": item_limit,
+                    "oldest": self._configuration.oldest_timestamp,
+                },
+            ).payload
+        )
+        messages = _list(history.get("messages"), "message list")
+        if len(messages) > item_limit:
+            raise SlackAcquisitionError("Slack onboarding probe exceeded its item bound")
+        _next_cursor(history)
+        return len(messages)
+
     def _capture_paginated(
         self,
         custody: TrialFileCustody,

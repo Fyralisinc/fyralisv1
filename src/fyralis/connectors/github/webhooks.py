@@ -4,10 +4,18 @@ import json
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime
 
 from pydantic import SecretStr
 
+from fyralis.connectors.runtime import AcquisitionInstallationV1, PostgresAcquisitionState
+
+from .acquisition import GitHubCollectionV1
 from .errors import GitHubAcquisitionError
+from .governed import (
+    github_acquisition_installation_v1,
+    github_collection_resource_v1,
+)
 from .types import GitHubInstallationAuthorityV1
 
 
@@ -18,7 +26,17 @@ class GitHubVerifiedWebhookV1:
     installation_generation: int
     provider_installation_id: int
     repository_id: int
+    work_item_number: int | None
     payload_digest: str
+
+
+@dataclass(frozen=True)
+class GitHubWebhookWakeReceiptV1:
+    delivery_id: str
+    event_name: str
+    repository_id: int
+    resource_ids: tuple[str, ...]
+    changed_resource_ids: tuple[str, ...]
 
 
 _HYDRATION_EVENTS = frozenset(
@@ -57,6 +75,25 @@ def _nested_id(payload: dict[str, object], field: str) -> int:
     if type(nested) is not dict:
         raise GitHubAcquisitionError(f"GitHub webhook {field} identity is malformed")
     value = nested.get("id")
+    if type(value) is not int or value < 1:
+        raise GitHubAcquisitionError(f"GitHub webhook {field} identity is malformed")
+    return value
+
+
+def _work_item_number(payload: dict[str, object], event_name: str) -> int | None:
+    field = {
+        "issues": "issue",
+        "issue_comment": "issue",
+        "pull_request": "pull_request",
+        "pull_request_review": "pull_request",
+        "pull_request_review_comment": "pull_request",
+    }.get(event_name)
+    if field is None:
+        return None
+    nested = payload.get(field)
+    if type(nested) is not dict:
+        raise GitHubAcquisitionError(f"GitHub webhook {field} identity is malformed")
+    value = nested.get("number")
     if type(value) is not int or value < 1:
         raise GitHubAcquisitionError(f"GitHub webhook {field} identity is malformed")
     return value
@@ -101,7 +138,90 @@ def verify_github_webhook_v1(
         installation_generation=authority.installation_generation,
         provider_installation_id=installation_id,
         repository_id=repository_id,
+        work_item_number=_work_item_number(payload, event_name),
         payload_digest=hashlib.sha256(body).hexdigest(),
+    )
+
+
+def wake_github_webhook_v1(
+    state: PostgresAcquisitionState,
+    installation: AcquisitionInstallationV1,
+    authority: GitHubInstallationAuthorityV1,
+    delivery: GitHubVerifiedWebhookV1,
+    *,
+    authority_digest: str,
+    credential_reference: str,
+    now: datetime,
+) -> GitHubWebhookWakeReceiptV1:
+    """Wake exact native API collections; webhook content never advances a cursor."""
+
+    if type(authority) is not GitHubInstallationAuthorityV1:
+        raise TypeError("GitHub webhook wake requires an exact authority")
+    if type(delivery) is not GitHubVerifiedWebhookV1:
+        raise TypeError("GitHub webhook wake requires an exact verified delivery")
+    expected_installation = github_acquisition_installation_v1(
+        authority,
+        authority_digest=authority_digest,
+        credential_reference=credential_reference,
+    )
+    if expected_installation != installation:
+        raise GitHubAcquisitionError("GitHub webhook authority does not match installation")
+    if (
+        delivery.installation_generation != authority.installation_generation
+        or delivery.provider_installation_id != authority.provider_installation_id
+        or delivery.repository_id not in authority.allowed_repository_ids
+    ):
+        raise GitHubAcquisitionError("GitHub webhook delivery does not match authority")
+
+    collections = {
+        "issues": (
+            GitHubCollectionV1.OPEN_WORK_ITEMS,
+            GitHubCollectionV1.WORK_ITEMS,
+        ),
+        "issue_comment": (
+            GitHubCollectionV1.ISSUE_COMMENTS,
+            GitHubCollectionV1.OPEN_WORK_ITEMS,
+            GitHubCollectionV1.WORK_ITEMS,
+        ),
+        "pull_request": (
+            GitHubCollectionV1.OPEN_WORK_ITEMS,
+            GitHubCollectionV1.WORK_ITEMS,
+        ),
+        "pull_request_review": (GitHubCollectionV1.PULL_REVIEWS,),
+        "pull_request_review_comment": (
+            GitHubCollectionV1.PULL_REVIEWS,
+            GitHubCollectionV1.REVIEW_COMMENTS,
+        ),
+        # Repository and push events belong to the separately governed code lane. The work lane
+        # acknowledges them without fabricating a work-resource wake.
+        "push": (),
+        "repository": (),
+    }[delivery.event_name]
+    resources = tuple(
+        github_collection_resource_v1(
+            installation,
+            authority=authority,
+            repository_id=delivery.repository_id,
+            collection=collection,
+            parent_number=(
+                delivery.work_item_number
+                if collection is GitHubCollectionV1.PULL_REVIEWS
+                else None
+            ),
+        )
+        for collection in collections
+    )
+    changed = tuple(
+        resource.resource_id
+        for resource in resources
+        if state.wake_resource(installation, resource, now=now)
+    )
+    return GitHubWebhookWakeReceiptV1(
+        delivery_id=delivery.delivery_id,
+        event_name=delivery.event_name,
+        repository_id=delivery.repository_id,
+        resource_ids=tuple(resource.resource_id for resource in resources),
+        changed_resource_ids=changed,
     )
 
 

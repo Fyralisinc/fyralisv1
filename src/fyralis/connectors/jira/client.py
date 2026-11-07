@@ -19,6 +19,7 @@ from fyralis.connectors.jira.errors import (
     JiraMalformedResponse,
 )
 from fyralis.connectors.jira.types import (
+    JiraAuthModeV1,
     JiraDiagnosticV1,
     JiraInstallationConfigV1,
     JiraIssueV1,
@@ -180,14 +181,24 @@ class JiraClientV1:
             raise JiraAcquisitionError("Jira connector is disabled")
         query = self._query(next_page_token=next_page_token, updated_since=updated_since)
         url = f"{self._configuration.base_url}/rest/api/3/search/jql?{urlencode(query)}"
-        credential = self._credential.secret.get_secret_value()
-        token = base64.b64encode(
-            f"{self._configuration.account_email}:{credential}".encode()
-        ).decode("ascii")
+        authorization = f"Bearer {self._credential.secret.get_secret_value()}"
+        if self._configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
+            if self._configuration.account_email is None:
+                raise JiraAcquisitionError("Jira Basic compatibility authority is incomplete")
+            token = base64.b64encode(
+                (
+                    f"{self._configuration.account_email}:"
+                    f"{self._credential.secret.get_secret_value()}"
+                ).encode()
+            ).decode("ascii")
+            authorization = f"Basic {token}"
         request = Request(
             url,
             method="GET",
-            headers={"Accept": "application/json", "Authorization": f"Basic {token}"},
+            headers={
+                "Accept": "application/json",
+                "Authorization": authorization,
+            },
         )
         for attempt in range(1, self._configuration.limits.max_attempts + 1):
             try:

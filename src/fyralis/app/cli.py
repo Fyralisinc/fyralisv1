@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import ssl
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -17,6 +18,13 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="fyralis")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("version")
+
+    onboarding = commands.add_parser("source-onboarding")
+    onboarding.add_argument("--config", type=Path, required=True)
+    onboarding.add_argument("--host", default="127.0.0.1")
+    onboarding.add_argument("--port", type=int, default=8790)
+    onboarding.add_argument("--tls-certificate", type=Path)
+    onboarding.add_argument("--tls-private-key", type=Path)
 
     telegram = commands.add_parser("telegram-onboarding")
     telegram.add_argument("--host", default="127.0.0.1")
@@ -72,6 +80,65 @@ def main(
         from fyralis import __version__
 
         print(__version__, file=output)
+        return 0
+    if args.command == "source-onboarding":
+        import signal
+
+        from fyralis.app.source_onboarding_admin_http import build_source_onboarding_admin_server
+        from fyralis.app.source_onboarding_runtime import (
+            compose_source_onboarding_runtime_v1,
+            load_source_onboarding_runtime_config_v1,
+            validate_source_onboarding_listen_v1,
+        )
+
+        runtime = None
+        try:
+            tls_paths = (args.tls_certificate, args.tls_private_key)
+            if (tls_paths[0] is None) != (tls_paths[1] is None):
+                raise ValueError(
+                    "source onboarding TLS certificate and key must be supplied together"
+                )
+            tls_enabled = tls_paths[0] is not None
+            validate_source_onboarding_listen_v1(
+                args.host, args.port, tls_enabled=tls_enabled
+            )
+            config = load_source_onboarding_runtime_config_v1(args.config)
+            runtime = compose_source_onboarding_runtime_v1(config, environment=environment)
+            server = build_source_onboarding_admin_server(
+                runtime.application,
+                host=args.host,
+                port=args.port,
+                allow_non_loopback=tls_enabled,
+            )
+            if tls_enabled:
+                context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                context.minimum_version = ssl.TLSVersion.TLSv1_2
+                assert args.tls_certificate is not None
+                assert args.tls_private_key is not None
+                context.load_cert_chain(args.tls_certificate, args.tls_private_key)
+                server.socket = context.wrap_socket(server.socket, server_side=True)
+        except Exception:
+            if runtime is not None:
+                runtime.close()
+            error_output.write(
+                "Source onboarding startup failed; check configuration and dependencies\n"
+            )
+            return 78
+
+        def stop_onboarding(signum: int, frame: object) -> None:
+            raise KeyboardInterrupt
+
+        previous_handler = signal.signal(signal.SIGTERM, stop_onboarding)
+        scheme = "https" if args.tls_certificate is not None else "http"
+        print(f"Sources onboarding: {scheme}://{args.host}:{args.port}", file=output)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
+            runtime.close()
+            signal.signal(signal.SIGTERM, previous_handler)
         return 0
     if args.command == "telegram-onboarding":
         from fyralis.app.telegram_onboarding import write_telegram_installation_v1

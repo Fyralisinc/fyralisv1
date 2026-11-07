@@ -345,8 +345,6 @@ def check_deployment_sources(chart_path: Path) -> list[str]:
         "extraVolume",
         "extraContainer",
         "initContainers",
-        "volumeMounts",
-        "volumes",
         "privileged",
         "hostNetwork",
         "hostPID",

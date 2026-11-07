@@ -120,6 +120,30 @@ def test_jira_capture_is_allowlisted_paginated_sealed_and_restart_safe(tmp_path:
     assert [item[0] for item in replay_requests] == ["/rest/api/3/myself"]
 
 
+def test_jira_disabled_selection_probe_is_exact_and_bounded() -> None:
+    with mock_source(
+        [
+            (200, {}, _fixture("myself.json")),
+            (200, {}, _fixture("issues_page_1.json")),
+        ]
+    ) as (base_url, requests):
+        client = JiraCloudCaptureClientV1(
+            _config(enabled=False),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic-jira-token")),
+            limits=_limits(),
+            provider_free_base_url=base_url,
+            sleep=lambda _: None,
+        )
+        assert client.probe_disabled_selection(item_limit=2) == 1
+
+    assert [item[0] for item in requests] == [
+        "/rest/api/3/myself",
+        "/rest/api/3/search/jql",
+    ]
+    with pytest.raises(JiraAcquisitionError, match="disabled"):
+        _client("http://127.0.0.1:1").probe_disabled_selection(item_limit=1)
+
+
 def test_jira_capture_resumes_after_durable_issue_checkpoint(tmp_path: Path) -> None:
     checkpoint_count = 0
 

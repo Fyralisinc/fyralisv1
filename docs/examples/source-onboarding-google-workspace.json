@@ -1,0 +1,128 @@
+{
+  "tenant_id": "tenant-example",
+  "origin": "https://sources.example.com",
+  "google_workspace": {
+    "gmail": {
+      "authority": {
+        "enabled": true,
+        "tenant_id": "tenant-example",
+        "authority_id": "google-dwd-example",
+        "authority_generation": 1,
+        "workspace_domain": "example.com",
+        "service_account_email": "fyralis-reader@company-project.iam.gserviceaccount.com",
+        "service_account_client_id": "123456789012345678901",
+        "key_reference": {
+          "secret_id": "secret://kubernetes/fyralis/google-workspace-source/service-account.json"
+        },
+        "allowed_subjects": ["admin@example.com", "alice@example.com"],
+        "granted_scopes": [
+          "https://www.googleapis.com/auth/admin.directory.user.readonly",
+          "https://www.googleapis.com/auth/calendar.acls.readonly",
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+          "https://www.googleapis.com/auth/calendar.events.readonly",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ]
+      },
+      "gmail": {
+        "tenant_id": "tenant-example",
+        "source_instance_id": "gmail:example",
+        "connector_installation_id": "gmail-example",
+        "installation_generation": 1,
+        "enabled": false,
+        "api_url": "https://gmail.googleapis.com",
+        "credential_reference": {
+          "variable_name": "FYRALIS_GOOGLE_DWD_SERVICE_ACCOUNT_KEY"
+        },
+        "authorization_mode": "domain_wide_delegation",
+        "granted_scopes": ["https://www.googleapis.com/auth/gmail.readonly"],
+        "selected_mailboxes": [
+          {
+            "email_address": "alice@example.com",
+            "owner_principal_id": "principal-alice"
+          }
+        ]
+      },
+      "directory_base_url": "https://admin.googleapis.com",
+      "directory_customer_id": "C01234567",
+      "administrator_subject": "admin@example.com",
+      "canary_item_limit": 25,
+      "secret_namespace": "fyralis",
+      "secret_name": "google-workspace-source",
+      "secret_key": "service-account.json",
+      "secret_mount_root": "/var/run/secrets/fyralis/sources/google-workspace",
+      "disabled_configuration_path": "/var/lib/fyralis/source-onboarding/google-gmail-disabled.json",
+      "activation_directory": "/var/lib/fyralis/source-onboarding/active"
+    },
+    "calendar": {
+      "tenant_id": "tenant-example",
+      "source_instance_id": "calendar:example",
+      "connector_installation_id": "calendar-example",
+      "installation_generation": 1,
+      "enabled": false,
+      "api_url": "https://www.googleapis.com",
+      "credential_reference": {
+        "variable_name": "FYRALIS_GOOGLE_DWD_SERVICE_ACCOUNT_KEY"
+      },
+      "authorization_mode": "domain_wide_delegation",
+      "granted_scopes": [
+        "https://www.googleapis.com/auth/calendar.acls.readonly",
+        "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://www.googleapis.com/auth/calendar.events.readonly"
+      ],
+      "selected_subjects": [
+        {
+          "email_address": "alice@example.com",
+          "owner_principal_id": "principal-alice",
+          "selected_calendars": [{"calendar_id": "alice@example.com"}]
+        }
+      ]
+    },
+    "drive": {
+      "authority": {
+        "enabled": false,
+        "tenant_id": "tenant-example",
+        "source_instance_id": "drive:example",
+        "connector_installation_id": "drive-example",
+        "installation_generation": 1,
+        "provider_principal_id": "replace-after-verification",
+        "selected_roots": [
+          {
+            "root_file_id": "replace_with_root_id",
+            "display_name": "Company root",
+            "access_ceiling": {
+              "tenant_id": "tenant-example",
+              "required_compartments": ["company"]
+            }
+          }
+        ]
+      },
+      "drive_base_url": "https://www.googleapis.com",
+      "docs_base_url": "https://docs.googleapis.com",
+      "sheets_base_url": "https://sheets.googleapis.com",
+      "http_limits": {
+        "request_timeout_seconds": 30,
+        "max_attempts": 3,
+        "max_retry_after_seconds": 60,
+        "max_response_bytes": 8388608,
+        "minimum_request_interval_milliseconds": 0
+      },
+      "crawl_limits": {
+        "max_pages": 10000,
+        "max_change_pages": 10000,
+        "max_files": 100000,
+        "max_depth": 100,
+        "page_size": 100,
+        "max_permission_pages": 1000,
+        "permission_page_size": 100
+      }
+    },
+    "drive_impersonation_subject": "alice@example.com",
+    "calendar_canary_item_limit": 25,
+    "drive_canary_item_limit": 25,
+    "calendar_disabled_configuration_path": "/var/lib/fyralis/source-onboarding/google-calendar-disabled.json",
+    "calendar_activation_directory": "/var/lib/fyralis/source-onboarding/active",
+    "drive_disabled_configuration_path": "/var/lib/fyralis/source-onboarding/google-drive-disabled.json",
+    "drive_activation_directory": "/var/lib/fyralis/source-onboarding/active"
+  }
+}

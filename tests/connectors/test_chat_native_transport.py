@@ -12,10 +12,8 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     InMemoryRawOffsetStore,
-    RawCaptureCommandV2,
     RawCaptureCommandV3,
     RawDeliveryV1,
-    capture_raw_page_v2,
     capture_raw_page_v3,
     deliver_raw_message_v1,
     deserialize_raw_capture_message,
@@ -63,20 +61,12 @@ def captured(source: str, raw: bytes, *, ingress: str, resource_kind: str, resou
         resource_id=resource_id,
         stream_name=f"fyralis.v1.raw.{source}",
     )
-    if source == "telegram":
-        capture_raw_page_v2(
-            RawCaptureCommandV2(**fields),
-            Page(authority.installation_generation, raw),
-            objects=objects,
-            broker=broker,
-        )
-    else:
-        capture_raw_page_v3(
-            RawCaptureCommandV3(**fields, captured_at=NOW),
-            Page(authority.installation_generation, raw),
-            objects=objects,
-            broker=broker,
-        )
+    capture_raw_page_v3(
+        RawCaptureCommandV3(**fields, captured_at=NOW),
+        Page(authority.installation_generation, raw),
+        objects=objects,
+        broker=broker,
+    )
     encoded = broker.messages[0]
     delivery = RawDeliveryV1(
         stream_name=f"fyralis.v1.raw.{source}", partition=0, offset=3, message=encoded
@@ -170,9 +160,7 @@ def test_telegram_semantics_and_lifecycle_survive_same_batch(with_messages):
         resource_kind="telegram_update_batch",
         resource_id="account:900000001:updates",
     )
-    normalizer = TelegramRawNormalizerV1(
-        authority, producer_versions=VERSIONS, normalized_at=NOW, collection_version=31
-    )
+    normalizer = TelegramRawNormalizerV1(authority, producer_versions=VERSIONS)
     outputs = normalizer(deserialize_raw_capture_message(delivery.message), raw, delivery)
     assert len(outputs) == (4 if with_messages else 1)
     control = TelegramNativeControlV1.model_validate_json(outputs[-1].payload, strict=True)
@@ -205,9 +193,7 @@ def test_telegram_inventory_remains_validated_control():
         resource_kind="telegram_dialog_inventory_page",
         resource_id="account:900000001:dialogs",
     )
-    normalizer = TelegramRawNormalizerV1(
-        authority, producer_versions=VERSIONS, normalized_at=NOW, collection_version=31
-    )
+    normalizer = TelegramRawNormalizerV1(authority, producer_versions=VERSIONS)
     (output,) = normalizer(deserialize_raw_capture_message(delivery.message), raw, delivery)
     assert TelegramNativeControlV1.model_validate_json(output.payload).mutations == ()
 
@@ -239,9 +225,7 @@ def test_malformed_record_is_parked_and_following_healthy_record_continues(sourc
         )
 
         def factory(authority):
-            return TelegramRawNormalizerV1(
-                authority, producer_versions=VERSIONS, normalized_at=NOW, collection_version=31
-            )
+            return TelegramRawNormalizerV1(authority, producer_versions=VERSIONS)
 
     authority, objects, delivery = captured(
         source,

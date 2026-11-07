@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -21,12 +22,31 @@ from fyralis.connectors.telegram import (
     TelegramChatKindV1,
     TelegramInstallationConfigV1,
     TelegramSelectedDialogV1,
-    capture_telegram_dialog_page_v1,
-    capture_telegram_history_page_v1,
-    capture_telegram_update_batch_v1,
+)
+from fyralis.connectors.telegram import (
+    capture_telegram_dialog_page_v1 as _capture_telegram_dialog_page_v1,
+)
+from fyralis.connectors.telegram import (
+    capture_telegram_history_page_v1 as _capture_telegram_history_page_v1,
+)
+from fyralis.connectors.telegram import (
+    capture_telegram_update_batch_v1 as _capture_telegram_update_batch_v1,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "telegram"
+NOW = datetime(2026, 11, 7, tzinfo=UTC)
+
+
+def capture_telegram_dialog_page_v1(*args, **kwargs):  # type: ignore[no-untyped-def]
+    return _capture_telegram_dialog_page_v1(*args, captured_at=NOW, **kwargs)
+
+
+def capture_telegram_history_page_v1(*args, **kwargs):  # type: ignore[no-untyped-def]
+    return _capture_telegram_history_page_v1(*args, captured_at=NOW, **kwargs)
+
+
+def capture_telegram_update_batch_v1(*args, **kwargs):  # type: ignore[no-untyped-def]
+    return _capture_telegram_update_batch_v1(*args, captured_at=NOW, **kwargs)
 
 
 def _fixture(path: str) -> bytes:
@@ -138,7 +158,7 @@ def test_dialog_history_and_updates_enter_exact_raw_custody() -> None:
     history_page = client.fetch_history_page(-100103)
     update_batch = client.fetch_update_batch(cursor="updates:41")
     objects = InMemoryRawObjectStore()
-    broker = InMemoryRawBroker()
+    broker = InMemoryRawBroker(partition_count=8)
 
     dialog_receipt = capture_telegram_dialog_page_v1(
         configuration,
@@ -173,6 +193,18 @@ def test_dialog_history_and_updates_enter_exact_raw_custody() -> None:
     }
     assert all(
         receipt.stream_name == "fyralis.v1.raw.telegram"
+        for receipt in (dialog_receipt, history_receipt, update_receipt)
+    )
+    assert {
+        receipt.broker_receipt.partition
+        for receipt in (dialog_receipt, history_receipt, update_receipt)
+    } == {dialog_receipt.broker_receipt.partition}
+    assert all(
+        receipt.captured_at == NOW
+        for receipt in (dialog_receipt, history_receipt, update_receipt)
+    )
+    assert all(
+        receipt.object_receipt.object_key.startswith("raw/v3/")
         for receipt in (dialog_receipt, history_receipt, update_receipt)
     )
     history_bundle = _decode(objects, history_receipt.object_receipt.object_key)

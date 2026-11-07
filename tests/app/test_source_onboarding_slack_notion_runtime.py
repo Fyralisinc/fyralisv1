@@ -1,0 +1,396 @@
+from __future__ import annotations
+
+import base64
+import json
+from pathlib import Path
+from typing import cast
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from pydantic import SecretStr
+
+from fyralis.app import source_onboarding_slack_notion_runtime as runtime
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_onboarding import TrialOnboardingError
+from fyralis.app.source_onboarding_admin import SourceOnboardingAdminService
+from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpApp
+from fyralis.app.source_onboarding_credential_custody import (
+    SourceCredentialProjectionPendingError,
+)
+from fyralis.app.trial_onboarding_oauth import SLACK_REQUIRED_USER_SCOPES, TrialOAuthError
+from tests.connectors.test_source_http import mock_source
+
+
+def configuration(tmp_path: Path) -> runtime.SlackNotionSourceOnboardingRuntimeConfigV1:
+    return runtime.SlackNotionSourceOnboardingRuntimeConfigV1.model_validate_json(
+        json.dumps(
+            {
+                "installation_generation": 3,
+                "canary_item_limit": 2,
+                "expected_slack_workspace_id": "T-ACME",
+                "expected_notion_workspace_id": "workspace-1",
+                "slack_client_id": "slack-client",
+                "notion_client_id": "notion-client",
+                "slack_client_secret_reference": {"variable_name": "SLACK_CLIENT_SECRET"},
+                "notion_client_secret_reference": {"variable_name": "NOTION_CLIENT_SECRET"},
+                "slack_token": {
+                    "secret_namespace": "fyralis",
+                    "secret_name": "slack-token",
+                    "secret_mount_root": str(tmp_path / "slack"),
+                },
+                "notion_token": {
+                    "secret_namespace": "fyralis",
+                    "secret_name": "notion-token",
+                    "secret_mount_root": str(tmp_path / "notion"),
+                },
+                "disabled_configuration_directory": str(tmp_path / "disabled"),
+                "activation_directory": str(tmp_path / "active"),
+                "slack_oldest_timestamp": "1.000000",
+            }
+        ),
+        strict=True,
+    )
+
+
+class MemoryStore:
+    """Serialize/restore lifecycle contracts across composition instances."""
+
+    def __init__(self):
+        self.rows = {}
+
+    def load(self, *, connector_installation_id, installation_generation):
+        row = self.rows.get((connector_installation_id, installation_generation))
+        if row is None:
+            return None
+        snapshot, receipts = row
+        return SourceConnectionLifecycleV1.restore(
+            snapshot=snapshot,
+            receipts=receipts,
+            commit_transition=self.commit_transition,
+        )
+
+    def load_single_with_prefix(
+        self, *, connector_installation_prefix, installation_generation
+    ):
+        matches = [
+            connector_installation_id
+            for connector_installation_id, generation in self.rows
+            if generation == installation_generation
+            and connector_installation_id.startswith(connector_installation_prefix)
+        ]
+        assert len(matches) <= 1
+        if not matches:
+            return None
+        return self.load(
+            connector_installation_id=matches[0],
+            installation_generation=installation_generation,
+        )
+
+    def commit_transition(self, previous, replacement, receipt):
+        key = (previous.connector_installation_id, previous.installation_generation)
+        row = self.rows.get(key)
+        assert row is None or row[0] == previous
+        receipts = () if row is None else row[1]
+        self.rows[key] = (replacement, (*receipts, receipt))
+
+
+def test_token_store_requires_exact_projection_and_closed_reference(tmp_path):
+    config = configuration(tmp_path)
+    config.slack_token.secret_mount_root.mkdir()
+    calls = []
+    store = runtime.KubernetesSlackNotionTokenStoreV1(
+        configuration=config,
+        patch_secret=lambda **values: calls.append(values),
+    )
+    with pytest.raises(SourceCredentialProjectionPendingError, match="restart"):
+        store.put(runtime.SLACK_TOKEN_VARIABLE, SecretStr("new-token"))
+    (tmp_path / "slack" / "credential").write_text("old-token")
+    with pytest.raises(SourceCredentialProjectionPendingError):
+        store.put(runtime.SLACK_TOKEN_VARIABLE, SecretStr("new-token"))
+    (tmp_path / "slack" / "credential").write_text("new-token")
+    store.put(runtime.SLACK_TOKEN_VARIABLE, SecretStr("new-token"))
+    assert calls[0]["target"] == config.slack_token.target()
+    assert store.resolve(runtime.SLACK_TOKEN_VARIABLE).get_secret_value() == "new-token"
+    with pytest.raises(TrialOAuthError):
+        store.put("UNCONFIGURED", SecretStr("token"))
+    assert len(calls) == 3
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"slack_api_origin": "https://untrusted.invalid"},
+        {"expected_slack_workspace_id": ""},
+        {"installation_generation": "3"},
+        {"activation_directory": "relative"},
+    ],
+)
+def test_strict_config_rejects_widening_and_coercion(tmp_path, change):
+    values = configuration(tmp_path).model_dump(mode="json")
+    with pytest.raises(ValueError):
+        runtime.SlackNotionSourceOnboardingRuntimeConfigV1.model_validate_json(
+            json.dumps({**values, **change}),
+            strict=True,
+        )
+
+
+def test_config_rejects_overlapping_files_and_missing_client_secrets(tmp_path):
+    config = configuration(tmp_path)
+    values = config.model_dump(mode="json")
+    for change in (
+        {"activation_directory": values["disabled_configuration_directory"]},
+        {"notion_token": values["slack_token"]},
+        {"expected_slack_workspace_id": " "},
+    ):
+        with pytest.raises(ValueError):
+            runtime.SlackNotionSourceOnboardingRuntimeConfigV1.model_validate_json(
+                json.dumps({**values, **change}),
+                strict=True,
+            )
+    with pytest.raises(TrialOAuthError, match="reference"):
+        runtime.SlackNotionSourceOnboardingRuntimeV1(
+            config,
+            tenant_id="tenant-acme",
+            origin="https://fyralis.example",
+            environment={},
+            store=cast(PostgresSourceConnectionStoreV1, MemoryStore()),
+        )
+
+
+def provider_responses(provider):
+    if provider == "slack":
+        exchange = {
+            "ok": True,
+            "team": {"id": "T-ACME"},
+            "authed_user": {
+                "id": "U-ADMIN",
+                "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
+                "access_token": "synthetic-token",
+            },
+        }
+        discovery = [
+            {"ok": True, "team_id": "T-ACME", "user_id": "U-ADMIN"},
+            {
+                "ok": True,
+                "channels": [{"id": "C-ONE", "name": "general", "is_member": True}],
+                "response_metadata": {"next_cursor": ""},
+            },
+        ]
+        probe = [
+            discovery[0],
+            {"ok": True, "channel": {"id": "C-ONE"}},
+            {"ok": True, "messages": [], "has_more": False},
+        ]
+        resource = "C-ONE"
+    else:
+        exchange = {
+            "access_token": "synthetic-token",
+            "refresh_token": "synthetic-refresh-token",
+            "token_type": "bearer",
+            "workspace_id": "workspace-1",
+        }
+        resource = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+        discovery = [
+            {"bot": {"workspace_id": "workspace-1"}},
+            {
+                "results": [
+                    {
+                        "object": "page",
+                        "id": resource,
+                        "url": "https://example.invalid/page",
+                        "properties": {"title": {"type": "title", "title": []}},
+                    }
+                ],
+                "has_more": False,
+                "next_cursor": None,
+            },
+        ]
+        probe = [
+            discovery[0],
+            {"id": resource},
+            {"results": [], "has_more": False, "next_cursor": None},
+        ]
+    return exchange, discovery, probe, resource
+
+
+@pytest.mark.parametrize("provider", ["slack", "notion"])
+def test_concrete_oauth_custody_canary_activation_and_exact_restart(
+    tmp_path,
+    monkeypatch,
+    provider,
+):
+    config = configuration(tmp_path)
+    if provider == "notion":
+        config = config.model_copy(update={"expected_notion_workspace_id": None})
+    for name in ("slack", "notion"):
+        (tmp_path / name).mkdir()
+    exchange, discovery, probe, resource = provider_responses(provider)
+    responses = [
+        (200, {}, json.dumps(value).encode())
+        for value in [exchange, *discovery, *probe, *discovery, *discovery]
+    ]
+    saved = MemoryStore()
+    patches = []
+
+    def patch(*, target, merge_patch):
+        patches.append(target)
+        token = base64.b64decode(json.loads(merge_patch)["data"]["credential"])
+        (tmp_path / target.secret_name.removesuffix("-token") / "credential").write_bytes(token)
+
+    with mock_source(responses) as (base_url, requests):
+        original = runtime.SlackNotionSourceOnboardingRuntimeConfigV1.oauth_settings
+
+        def local_settings(self, origin):
+            return original(self, origin).model_copy(
+                update={
+                    "slack_api_origin": base_url,
+                    "notion_api_origin": base_url,
+                }
+            )
+
+        monkeypatch.setattr(
+            runtime.SlackNotionSourceOnboardingRuntimeConfigV1, "oauth_settings", local_settings
+        )
+
+        def compose():
+            return runtime.SlackNotionSourceOnboardingRuntimeV1(
+                config,
+                tenant_id="tenant-acme",
+                origin="https://fyralis.example",
+                environment={
+                    "SLACK_CLIENT_SECRET": "client-secret",
+                    "NOTION_CLIENT_SECRET": "client-secret",
+                },
+                store=cast(PostgresSourceConnectionStoreV1, saved),
+                patch_secret=patch,
+            )
+
+        composed = compose()
+        lifecycle = composed.bindings[provider].lifecycle
+        assert lifecycle.snapshot.state is SourceConnectionStateV1.SETUP
+        start = composed.bridge.begin_oauth(provider, installation_generation=3)
+        state = parse_qs(urlsplit(start).query)["state"][0]
+        composed.bridge.complete_oauth(
+            provider, installation_generation=3, state=state, code="code"
+        )
+        assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
+        with pytest.raises(TrialOAuthError):
+            # One-use OAuth state rejects replay before a token can be replaced.
+            composed.bridge._service.complete(provider, state=state, code="code")
+        if provider == "slack":
+            composed.bridge.save_slack_selection(
+                installation_generation=3,
+                conversation_ids=frozenset({resource}),
+            )
+        else:
+            composed.bridge.save_notion_selection(
+                installation_generation=3,
+                page_ids=frozenset({resource}),
+            )
+        assert composed.bridge.run_canary(provider, installation_generation=3) == 0
+        composed.bridge.mark_ready(provider, installation_generation=3)
+        composed.bridge.activate(provider, installation_generation=3)
+        assert lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
+        assert compose().bindings[provider].lifecycle.snapshot == lifecycle.snapshot
+        active = tmp_path / "active" / f"{provider}-installation.json"
+        changed = json.loads(active.read_text())
+        changed["enabled"] = False
+        active.write_text(json.dumps(changed))
+        with pytest.raises(TrialOnboardingError, match="validation"):
+            compose()
+    assert len(patches) == 1
+    assert len(requests) == 10
+    assert "synthetic-token" not in repr(saved.rows)
+    assert "client-secret" not in repr(saved.rows)
+
+
+def test_callback_projection_pending_is_actionable_without_advancement(tmp_path, monkeypatch):
+    config = configuration(tmp_path)
+    for name in ("slack", "notion"):
+        (tmp_path / name).mkdir()
+    exchange, _, _, _ = provider_responses("slack")
+    with mock_source([(200, {}, json.dumps(exchange).encode())]) as (base_url, requests):
+        original = runtime.SlackNotionSourceOnboardingRuntimeConfigV1.oauth_settings
+        monkeypatch.setattr(
+            runtime.SlackNotionSourceOnboardingRuntimeConfigV1,
+            "oauth_settings",
+            lambda self, origin: original(self, origin).model_copy(
+                update={"slack_api_origin": base_url}
+            ),
+        )
+        saved = MemoryStore()
+        composed = runtime.SlackNotionSourceOnboardingRuntimeV1(
+            config,
+            tenant_id="tenant-acme",
+            origin="https://fyralis.example",
+            environment={
+                "SLACK_CLIENT_SECRET": "client-secret",
+                "NOTION_CLIENT_SECRET": "client-secret",
+            },
+            store=cast(PostgresSourceConnectionStoreV1, saved),
+            patch_secret=lambda **_: None,
+        )
+        hub = SourceOnboardingAdminHttpApp(
+            SourceOnboardingAdminService(bindings=composed.bindings),
+            bootstrap_token=SecretStr("bootstrap-secret"),
+            origin="https://fyralis.example",
+            secure_cookie=True,
+            mounted_apps=composed.mounted_apps,
+        )
+        url = composed.bridge.begin_oauth("slack", installation_generation=3)
+        state = parse_qs(urlsplit(url).query)["state"][0]
+        result = hub.handle("GET", f"/oauth/slack/callback?state={state}&code=code", {}, b"")
+        assert result.status == 409
+        assert b"restart provider authorization" in result.body
+        assert composed.bindings["slack"].lifecycle.snapshot.state is SourceConnectionStateV1.SETUP
+        assert saved.rows == {}
+        assert len(requests) == 1
+
+
+def test_factory_resumes_partial_authorization_commit_without_duplicate_receipt():
+    from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+    from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
+    from fyralis.app.trial_onboarding import TrialOnboardingService
+    from tests.app.test_source_onboarding_slack_notion import StubTrialOnboardingService
+
+    saved = MemoryStore()
+    failed = False
+
+    def commit(previous, replacement, receipt):
+        nonlocal failed
+        if receipt.sequence == 2 and not failed:
+            failed = True
+            raise RuntimeError("simulated database outage")
+        saved.commit_transition(previous, replacement, receipt)
+
+    lifecycle = SourceConnectionLifecycleV1(
+        connector_installation_id="trial-slack-T-ACME",
+        installation_generation=3,
+        canary_item_limit=2,
+        commit_transition=commit,
+    )
+    reference = SourceSecretReferenceV1(secret_id="secret://configured/slack")
+
+    def bridge(current):
+        return SlackNotionSourceOnboardingBridgeV1(
+            cast(TrialOnboardingService, StubTrialOnboardingService()),
+            installation_generation=3,
+            canary_item_limit=2,
+            slack_secret_reference=reference,
+            notion_secret_reference=reference,
+            create_lifecycle=lambda _: current,
+        )
+
+    first = bridge(lifecycle)
+    with pytest.raises(RuntimeError, match="outage"):
+        first.complete_oauth("slack", installation_generation=3, state="state", code="code")
+    assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+    restored = saved.load(connector_installation_id="trial-slack-T-ACME", installation_generation=3)
+    second = bridge(restored)
+    second.complete_oauth("slack", installation_generation=3, state="new-state", code="new-code")
+    assert restored.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
+    assert len(saved.rows[("trial-slack-T-ACME", 3)][1]) == 2

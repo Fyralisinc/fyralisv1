@@ -789,3 +789,20 @@ infrastructure, Object semantics and Think are unchanged. FF0 is documentation o
 These URLs describe provider behavior as observed on 2026-10-29. FF-live must re-check the
 documentation and verify behavior against the approved account before making provider-compatibility
 claims.
+
+## 2026-11-07 downstream closeout
+
+Fireflies' active discovery, transcript and webhook custody now writes only timestamped raw V3
+records with one stable partition per installation generation. Prepared capture commands retain
+their original timestamp across recovery. Transcript raw records replay into the existing meeting
+and meeting-analysis documents and then into their existing sole canonical projectors; discovery
+and non-document webhook records remain typed controls.
+
+Provider-free PostgreSQL proof passes from V3 custody through both real Fireflies canonical
+projectors. Historical V2 transcript replay remains solely for evidence already captured; there is
+no V2/V3 dual write, schema or migration. Continuous local acquisition, normalization and document
+projection then processed a complete live transcript into 11 canonical source items through real
+Kafka/object custody. One different provider meeting with unavailable sentences remained parked
+rather than becoming incomplete canonical content. After restart, both Fireflies groups returned to
+zero lag with the canonical count unchanged. This closes the local operational gate; deployed
+orchestrator recovery and production capacity are not claimed.

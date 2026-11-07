@@ -68,17 +68,15 @@ class GitHubResourceClientV1:
     def __init__(
         self,
         configuration: GitHubAcquisitionConfigV1,
-        credential: GitHubRuntimeCredentialV1,
+        credential: GitHubRuntimeCredentialV1 | Callable[[], GitHubRuntimeCredentialV1],
         *,
         current_authority: Callable[[], GitHubInstallationAuthorityV1],
     ) -> None:
         self._configuration = configuration
         self._current_authority = current_authority
+        self._credential = credential if callable(credential) else lambda: credential
         if configuration.page_size * configuration.max_pages > configuration.max_resources:
             raise ValueError("GitHub page plan exceeds the configured resource bound")
-        self._client = _GitHubReadOnlyClientV1(
-            configuration, credential, sleep=time.sleep, opener=None
-        )
 
     @property
     def max_pages(self) -> int:
@@ -126,7 +124,13 @@ class GitHubResourceClientV1:
             page_number=page_number,
             page_size=self._configuration.page_size,
         )
-        raw, value = self._client.get(path, query)
+        client = _GitHubReadOnlyClientV1(
+            self._configuration,
+            self._credential(),
+            sleep=time.sleep,
+            opener=None,
+        )
+        raw, value = client.get(path, query)
         items = _array(value, "resource page")
         seen: set[int] = set()
         for raw_item in items:

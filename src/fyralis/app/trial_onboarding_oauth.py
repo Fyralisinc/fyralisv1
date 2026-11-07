@@ -27,6 +27,7 @@ OptionalWorkspaceId = Annotated[str, Field(min_length=1, max_length=1024)] | Non
 
 SLACK_TOKEN_VARIABLE = "FYRALIS_COMPANY_SLACK_USER_TOKEN"
 NOTION_TOKEN_VARIABLE = "FYRALIS_COMPANY_NOTION_TOKEN"
+NOTION_REFRESH_TOKEN_VARIABLE = "FYRALIS_COMPANY_NOTION_REFRESH_TOKEN"
 JIRA_TOKEN_VARIABLE = "FYRALIS_COMPANY_JIRA_API_TOKEN"
 SLACK_REQUIRED_USER_SCOPES = (
     "channels:history",
@@ -182,6 +183,21 @@ class TrialSecretStore:
             tokens[variable_name] = secret
             self._write(tokens)
 
+    def bind_installation(self, provider: TrialOAuthProvider, workspace_id: str) -> None:
+        """Bind provider custody after OAuth reports the authoritative workspace.
+
+        The local encrypted store is not partitioned by installation. Deployed stores override
+        this hook so the credential write is fenced by the provider-reported installation ID.
+        """
+
+        del provider, workspace_id
+
+    def put_notion_tokens(self, access_token: SecretStr, refresh_token: SecretStr) -> None:
+        """Store the Notion token pair returned by one authorization or refresh exchange."""
+
+        self.put(NOTION_TOKEN_VARIABLE, access_token)
+        self.put(NOTION_REFRESH_TOKEN_VARIABLE, refresh_token)
+
     def resolve(self, variable_name: str) -> SecretStr:
         EnvironmentSecretReferenceV1(variable_name=variable_name)
         with self._lock:
@@ -324,10 +340,13 @@ class TrialOAuthCoordinator:
         settings: TrialOAuthSettingsV1,
         states: TrialOAuthStateStore,
         secrets_store: TrialSecretStore,
+        *,
+        resolve_client_secret: Callable[[EnvironmentSecretReferenceV1], str] | None = None,
     ) -> None:
         self._settings = settings
         self._states = states
         self._secrets = secrets_store
+        self._resolve_client_secret = resolve_client_secret or self._environment_secret
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
     def begin(self, provider: TrialOAuthProvider) -> str:
@@ -372,7 +391,7 @@ class TrialOAuthCoordinator:
         raise TrialOAuthError("provider authorization was denied")
 
     def _complete_slack(self, code: str) -> TrialOAuthConnectionV1:
-        secret = self._environment_secret(self._settings.slack_client_secret_reference)
+        secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
         payload = self._post(
             f"{self._settings.slack_api_origin}/api/oauth.v2.access",
             urlencode(
@@ -416,7 +435,7 @@ class TrialOAuthCoordinator:
         )
 
     def _complete_notion(self, code: str) -> TrialOAuthConnectionV1:
-        secret = self._environment_secret(self._settings.notion_client_secret_reference)
+        secret = self._resolve_client_secret(self._settings.notion_client_secret_reference)
         authorization = base64.b64encode(
             f"{self._settings.notion_client_id}:{secret}".encode()
         ).decode()
@@ -442,7 +461,9 @@ class TrialOAuthCoordinator:
         ):
             raise TrialOAuthError("Notion authorized an unexpected workspace")
         token = self._string(payload.get("access_token"), "Notion access token")
-        self._secrets.put(NOTION_TOKEN_VARIABLE, SecretStr(token))
+        refresh_token = self._string(payload.get("refresh_token"), "Notion refresh token")
+        self._secrets.bind_installation("notion", workspace_id)
+        self._secrets.put_notion_tokens(SecretStr(token), SecretStr(refresh_token))
         name = self._optional_string(payload.get("workspace_name"), "Notion workspace name")
         return TrialOAuthConnectionV1(
             provider="notion",
@@ -519,6 +540,7 @@ class TrialOAuthCoordinator:
 
 
 __all__ = [
+    "NOTION_REFRESH_TOKEN_VARIABLE",
     "NOTION_TOKEN_VARIABLE",
     "SLACK_REQUIRED_USER_SCOPES",
     "SLACK_TOKEN_VARIABLE",

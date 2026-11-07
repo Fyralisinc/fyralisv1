@@ -15,15 +15,16 @@ from fyralis.connectors.runtime import (
     AcquisitionStateConflict,
     PostgresAcquisitionState,
     RawBroker,
-    RawCaptureCommandV2,
+    RawCaptureCommandV3,
     RawObjectStore,
-    capture_raw_page_v2,
+    capture_raw_page_v3,
 )
 
 from .client import FirefliesGraphQLClientV1
 from .custody import (
     capture_fireflies_transcript_v1,
     fireflies_discovery_capture_bytes_v1,
+    fireflies_raw_partition_key_v1,
     replay_fireflies_discovery_capture_v1,
 )
 from .errors import FirefliesAcquisitionError
@@ -115,6 +116,7 @@ class FirefliesResourceClientV1:
         *,
         objects: RawObjectStore,
         broker: RawBroker,
+        captured_at: datetime,
     ) -> None:
         capture_fireflies_transcript_v1(
             self.configuration,
@@ -123,6 +125,7 @@ class FirefliesResourceClientV1:
             current_configuration=self._current_configuration,
             objects=objects,
             broker=broker,
+            captured_at=captured_at,
         )
 
 
@@ -209,17 +212,7 @@ class FirefliesGovernedAcquisitionWorker:
                 if page.complete
                 else _encode_cursor(page.from_date, page.to_date, page.next_skip)
             )
-            command = RawCaptureCommandV2(
-                tenant_id=self.installation.tenant_id,
-                source_instance_id=self.installation.source_instance_id,
-                connector_installation_id=self.installation.connector_installation_id,
-                installation_generation=self.installation.installation_generation,
-                capture_id=capture_id,
-                ingress_kind="fireflies_poll",
-                resource_kind="fireflies_transcript_index",
-                resource_id=resource.resource_id,
-                stream_name="fyralis.v1.raw.fireflies",
-            )
+            command = self._capture_command(capture_id, resource, captured_at=now)
             custody_page = _FirefliesDiscoveryCustodyPage(page, self.client.configuration)
             attempt = self.state.prepare_capture(
                 self.installation,
@@ -233,11 +226,12 @@ class FirefliesGovernedAcquisitionWorker:
                 now=now,
             )
             if attempt.receipt is None:
-                receipt = capture_raw_page_v2(
+                receipt = capture_raw_page_v3(
                     command,
                     custody_page,
                     objects=self.objects,
                     broker=self.broker,
+                    partition_key=fireflies_raw_partition_key_v1(self.client.configuration),
                 )
                 self.state.record_custody(
                     self.installation,
@@ -253,6 +247,7 @@ class FirefliesGovernedAcquisitionWorker:
                     reference,
                     objects=self.objects,
                     broker=self.broker,
+                    captured_at=now,
                 )
             if self.after_stage is not None:
                 self.after_stage("transcripts_custodied")
@@ -273,6 +268,37 @@ class FirefliesGovernedAcquisitionWorker:
             raise
         finally:
             self.state.release_lease(self.installation, lease, now=now)
+
+    def _capture_command(
+        self,
+        capture_id: str,
+        resource: AcquisitionResourceV1,
+        *,
+        captured_at: datetime,
+    ) -> RawCaptureCommandV3:
+        try:
+            prepared = self.state.capture_command(self.installation, capture_id)
+        except AcquisitionStateConflict as error:
+            if str(error) != "capture attempt is not prepared":
+                raise
+        else:
+            if not isinstance(prepared, RawCaptureCommandV3):
+                raise FirefliesAcquisitionError(
+                    "prepared Fireflies capture does not use V3 custody"
+                )
+            return prepared
+        return RawCaptureCommandV3(
+            tenant_id=self.installation.tenant_id,
+            source_instance_id=self.installation.source_instance_id,
+            connector_installation_id=self.installation.connector_installation_id,
+            installation_generation=self.installation.installation_generation,
+            capture_id=capture_id,
+            captured_at=captured_at,
+            ingress_kind="fireflies_poll",
+            resource_kind="fireflies_transcript_index",
+            resource_id=resource.resource_id,
+            stream_name="fyralis.v1.raw.fireflies",
+        )
 
     def _resume_page(
         self,

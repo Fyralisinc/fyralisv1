@@ -178,7 +178,8 @@ def _live_transport(
     transport = TelegramOfficialOwnerProcessTransportV1(
         (
             sys.executable,
-            str(_REPOSITORY_ROOT / "scripts" / "run_telegram_tdlib_owner.py"),
+            "-m",
+            "fyralis.connectors.telegram.tdlib_owner_cli",
             "--library",
             str(args.library),
             "--native-pin",

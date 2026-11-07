@@ -1,0 +1,58 @@
+{
+  "tenant_id": "tenant-example",
+  "origin": "https://sources.example.com",
+  "jira": {
+    "connector_installation_id": "jira-example",
+    "installation_generation": 1,
+    "source_instance_id": "jira:example",
+    "canary_item_limit": 25,
+    "credential_variable_name": "FYRALIS_JIRA_API_TOKEN",
+    "secret_namespace": "fyralis",
+    "secret_name": "jira-source",
+    "secret_key": "credential",
+    "secret_mount_root": "/var/run/fyralis/source-secrets/jira",
+    "disabled_configuration_path": "/var/lib/fyralis/source-onboarding/jira-disabled.json",
+    "activation_directory": "/var/lib/fyralis/source-onboarding/active"
+  },
+  "slack_notion": {
+    "installation_generation": 1,
+    "canary_item_limit": 25,
+    "expected_slack_workspace_id": "T_EXPECTED",
+    "slack_client_id": "expected-slack-client-id",
+    "notion_client_id": "expected-notion-client-id",
+    "slack_client_secret_reference": {
+      "variable_name": "FYRALIS_SLACK_CLIENT_SECRET"
+    },
+    "notion_client_secret_reference": {
+      "variable_name": "FYRALIS_NOTION_CLIENT_SECRET"
+    },
+    "slack_token": {
+      "secret_namespace": "fyralis",
+      "secret_name": "slack-source",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/fyralis/source-secrets/slack"
+    },
+    "notion_token": {
+      "secret_namespace": "fyralis",
+      "secret_name": "notion-source",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/fyralis/source-secrets/notion"
+    },
+    "disabled_configuration_directory": "/var/lib/fyralis/source-onboarding/disabled",
+    "activation_directory": "/var/lib/fyralis/source-onboarding/active",
+    "slack_oldest_timestamp": "0.000000"
+  },
+  "telegram": {
+    "authority_path": "/etc/fyralis/telegram/onboarding-authority.json",
+    "library_path": "/opt/fyralis/telegram/libtdjson.so",
+    "native_pin_path": "/etc/fyralis/telegram/native-pin.json",
+    "session_root": "/var/lib/fyralis/telegram/session",
+    "application_version": "fyralis-v1",
+    "session_secret_reference": {
+      "secret_id": "secret://kubernetes/fyralis/telegram-source/session-key"
+    },
+    "prepared_installation_path": "/var/lib/fyralis/source-onboarding/telegram-disabled.json",
+    "active_installation_path": "/var/lib/fyralis/source-onboarding/active/telegram-installation.json",
+    "canary_item_limit": 25
+  }
+}

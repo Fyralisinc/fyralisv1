@@ -1,0 +1,206 @@
+import ipaddress
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import MappingProxyType
+
+
+@dataclass(frozen=True)
+class WebhookIngressRequestV1:
+    path: str
+    headers: Mapping[str, str]
+    body: bytes
+
+
+WebhookHandlerV1 = Callable[[WebhookIngressRequestV1], None]
+
+
+@dataclass(frozen=True)
+class WebhookRouteBindingV1:
+    path: str
+    handler: WebhookHandlerV1
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.startswith("/")
+            or self.path == "/"
+            or "?" in self.path
+            or "#" in self.path
+            or not callable(self.handler)
+        ):
+            raise ValueError("Webhook binding requires an exact absolute path and handler")
+
+
+@dataclass(frozen=True)
+class WebhookIngressLimitsV1:
+    max_body_bytes: int = 1_048_576
+    max_header_count: int = 64
+    max_header_bytes: int = 16_384
+
+    def __post_init__(self) -> None:
+        if self.max_body_bytes < 1 or self.max_header_count < 1 or self.max_header_bytes < 1:
+            raise ValueError("Webhook request bounds must be positive")
+
+
+@dataclass(frozen=True)
+class WebhookIngressResponseV1:
+    status: int
+    headers: Mapping[str, str]
+    body: bytes = b""
+
+
+_EMPTY_HEADERS: Mapping[str, str] = MappingProxyType(
+    {"Cache-Control": "no-store", "Content-Length": "0"}
+)
+
+
+class WebhookIngressV1:
+    """Bounded exact-route dispatcher; provider handlers own verification and custody."""
+
+    def __init__(
+        self,
+        bindings: Sequence[WebhookRouteBindingV1],
+        *,
+        limits: WebhookIngressLimitsV1 | None = None,
+    ) -> None:
+        routes: dict[str, WebhookHandlerV1] = {}
+        for binding in bindings:
+            if type(binding) is not WebhookRouteBindingV1:
+                raise TypeError("Webhook bindings must be WebhookRouteBindingV1 values")
+            if binding.path in routes:
+                raise ValueError("Webhook paths must be unique")
+            routes[binding.path] = binding.handler
+        if not routes:
+            raise ValueError("At least one webhook binding is required")
+        self._routes = MappingProxyType(routes)
+        self._limits = limits or WebhookIngressLimitsV1()
+
+    def handle(
+        self,
+        method: str,
+        path: str,
+        headers: Mapping[str, str],
+        body: bytes,
+    ) -> WebhookIngressResponseV1:
+        if type(method) is not str or type(path) is not str or type(body) is not bytes:
+            return self._response(400)
+        if len(body) > self._limits.max_body_bytes:
+            return self._response(413)
+        try:
+            bounded_headers = self._bounded_headers(headers)
+        except (AttributeError, TypeError, UnicodeEncodeError, ValueError):
+            return self._response(431)
+        if method != "POST":
+            return self._response(405, allow_post=True)
+        handler = self._routes.get(path)
+        if handler is None:
+            return self._response(404)
+        request = WebhookIngressRequestV1(
+            path=path,
+            headers=bounded_headers,
+            body=body,
+        )
+        try:
+            handler(request)
+        except Exception:
+            return self._response(503)
+        return self._response(204)
+
+    def _bounded_headers(self, headers: Mapping[str, str]) -> Mapping[str, str]:
+        items = tuple(headers.items())
+        if len(items) > self._limits.max_header_count:
+            raise ValueError("too many headers")
+        total_bytes = 0
+        seen: set[str] = set()
+        copied: dict[str, str] = {}
+        for name, value in items:
+            if type(name) is not str or type(value) is not str or not name:
+                raise TypeError("malformed header")
+            folded = name.casefold()
+            if folded in seen:
+                raise ValueError("duplicate header")
+            seen.add(folded)
+            total_bytes += len(name.encode("utf-8")) + len(value.encode("utf-8"))
+            if total_bytes > self._limits.max_header_bytes:
+                raise ValueError("headers too large")
+            copied[name] = value
+        return MappingProxyType(copied)
+
+    @staticmethod
+    def _response(status: int, *, allow_post: bool = False) -> WebhookIngressResponseV1:
+        if allow_post:
+            return WebhookIngressResponseV1(
+                status=status,
+                headers=MappingProxyType({**_EMPTY_HEADERS, "Allow": "POST"}),
+            )
+        return WebhookIngressResponseV1(status=status, headers=_EMPTY_HEADERS)
+
+
+def build_webhook_ingress_server_v1(
+    application: WebhookIngressV1,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 0,
+) -> ThreadingHTTPServer:
+    """Serve only the bounded webhook dispatcher on a literal loopback listener."""
+
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError as error:
+        raise ValueError("webhook ingress must bind to a literal loopback IP") from error
+    if not address.is_loopback:
+        raise ValueError("webhook ingress must bind to a literal loopback IP")
+    if not 0 <= port <= 65_535:
+        raise ValueError("webhook ingress port is invalid")
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            raw_length = self.headers.get("Content-Length", "")
+            if not raw_length.isascii() or not raw_length.isdigit():
+                self._send(application._response(400))
+                return
+            length = int(raw_length)
+            if length > application._limits.max_body_bytes:
+                self._send(application._response(413))
+                return
+            self._dispatch(self.rfile.read(length))
+
+        def do_GET(self) -> None:
+            self._dispatch(b"")
+
+        def do_DELETE(self) -> None:
+            self._dispatch(b"")
+
+        def do_PATCH(self) -> None:
+            self._dispatch(b"")
+
+        def do_PUT(self) -> None:
+            self._dispatch(b"")
+
+        def _dispatch(self, body: bytes) -> None:
+            self._send(application.handle(self.command, self.path, dict(self.headers), body))
+
+        def _send(self, response: WebhookIngressResponseV1) -> None:
+            self.send_response(response.status)
+            for name, value in response.headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            if response.body:
+                self.wfile.write(response.body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            del format, args
+
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.daemon_threads = True
+    return server
+
+
+__all__ = [
+    "WebhookIngressLimitsV1",
+    "WebhookIngressRequestV1",
+    "WebhookIngressResponseV1",
+    "WebhookIngressV1",
+    "WebhookRouteBindingV1",
+    "build_webhook_ingress_server_v1",
+]

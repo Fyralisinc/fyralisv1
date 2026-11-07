@@ -69,8 +69,6 @@ def _semantic_output(source: str):  # type: ignore[no-untyped-def]
         normalizer = TelegramRawNormalizerV1(
             native,
             producer_versions=VERSIONS,
-            normalized_at=NOW,
-            collection_version=31,
         )
     outputs = normalizer(deserialize_raw_capture_message(delivery.message), raw, delivery)
     return native, next(item for item in outputs if item.stream_name.endswith(source))

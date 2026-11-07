@@ -26,13 +26,15 @@ from fyralis.connectors import (
     FirefliesGraphQLClientV1,
     FirefliesInstallationConfigV1,
     FirefliesResourceClientV1,
-    accept_fireflies_webhook_v2,
     adapt_fireflies_analysis_v1,
     adapt_fireflies_meeting_v1,
     derive_fireflies_meeting_access_v1,
     fireflies_acquisition_installation_v1,
     fireflies_poll_resource_v1,
     normalize_fireflies_transcript_capture_v1,
+)
+from fyralis.connectors import (
+    accept_fireflies_webhook_v2 as _accept_fireflies_webhook_v2,
 )
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
@@ -54,6 +56,10 @@ from tests.connectors.test_fireflies_access import _policy
 
 FIXTURES = Path(__file__).parent / "fixtures" / "fireflies" / "contracts_v1"
 NOW = datetime(2026, 10, 29, 12, 0, tzinfo=UTC)
+
+
+def accept_fireflies_webhook_v2(*args, **kwargs):  # type: ignore[no-untyped-def]
+    return _accept_fireflies_webhook_v2(*args, captured_at=NOW, **kwargs)
 
 
 def _fixture(name: str) -> bytes:

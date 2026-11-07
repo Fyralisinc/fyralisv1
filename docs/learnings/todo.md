@@ -1,5 +1,141 @@
 # Explicitly deferred work
 
+## 2026-11-07 — Invoke Miro OAuth refresh in the long-running native owner
+
+Miro onboarding now uses authorization-code exchange and atomically stores the provider's access
+token, optional refresh token and lifetime metadata. The current native acquisition owner resolves
+the access token from that bundle but does not yet refresh and atomically replace an expired pair.
+
+Owner: Miro native credential lifecycle. Completion gate: refresh before expiry through the same
+deployment-owned client-secret boundary, atomically replace the stored bundle, fence concurrent
+refresh/replay, fail closed on revocation and prove restart plus successor-generation behavior. The
+live onboarding/canary qualification may proceed within the issued access-token lifetime, but it
+must not be described as long-running production rotation proof.
+
+## 2026-11-07 — Complete live Signal onboarding after a mobile account is available
+
+Signal onboarding is deliberately postponed during the current browser-based source pass because
+Signal has no official web client and no registered Signal mobile account is presently available
+to approve `signal-cli` as a linked device. The desktop application is not required: the eventual
+operator must scan the Fyralis linkage QR from **Signal mobile → Settings → Linked devices**.
+
+Owner: Signal native onboarding qualification. Completion gate: use an authorized disposable
+Signal mobile account to link the dedicated `signal-cli` device, select only approved
+conversations, run the bounded disabled canary, activate the reviewed generation, and prove bounded
+history plus new/edit/delete lifecycle custody through the native pipeline. Preserve the existing
+provider-free Signal proofs; do not reinterpret this deferral as live qualification.
+
+## 2026-11-07 — Deploy stable GitHub webhook ingress and prove recovery outside the local tunnel
+
+The real GitHub App delivery, native reread, raw custody, Kafka normalization and canonical Evidence
+path pass locally through a temporary Cloudflare Quick Tunnel. That URL has no production identity or
+availability guarantee and must not be distributed as the customer callback.
+
+Owner: GitHub ingestion deployment. Completion gate: provision the reviewed stable HTTPS endpoint,
+keep the webhook secret only in its authorized secret boundary, prove signature and delivery-ID
+replay handling across replica/process restart, verify App redelivery, and run backfill plus live
+events through deployed PostgreSQL/Kafka/object storage including outage recovery and bounded load.
+Preserve this local delivery, raw objects, receipts and Evidence as qualification evidence; do not
+reinterpret them as deployed-production proof.
+
+## 2026-11-07 — Completed: rehearse the continuous Telegram and Fireflies downstream workers
+
+Completed locally on 2026-11-07. The activation owners ran beside supervised Telegram/Fireflies raw
+normalizers, the Telegram Evidence coordinator and the Fireflies document projector using real local
+Kafka, S3-compatible custody and PostgreSQL. A complete live Fireflies transcript produced 11 source
+items. Telegram new/edit/delete produced 39 source items, an additional revision on the same edited
+item and one exact permanent-deletion lifecycle revision. Kill/restart returned all four groups to
+zero lag without changing those counts or lifecycle state. Historical V1/V2 objects, failed redrive
+attempts and pre-fix quarantines remain evidence; no compatibility dual write was introduced.
+
+This closes the named local operational rehearsal only. Deployed orchestration, target-cluster
+PostgreSQL/Kafka/object-store recovery and production capacity remain governed by their existing
+deployment gates rather than being inferred here.
+
+## 2026-11-07 — Productionize Jira OAuth distribution, legal notice and BYOC secret ownership
+
+The current Jira OAuth 2.0 (3LO) application remains **Not sharing** for the bounded onboarding and
+ingestion qualification. This avoids publishing placeholder legal claims. The app owner may run the
+flow; trusted internal testers may be added temporarily as Atlassian app contributors. Contributor
+access is a test accommodation, not the production customer-onboarding design.
+
+Before changing Atlassian Distribution to **Sharing with anyone**, complete all of the following:
+
+- confirm the public legal/vendor name and a monitored privacy/support contact;
+- publish real public Privacy Policy, Terms and Support URLs describing the actual Fyralis BYOC
+  processing boundary, Jira content and account identifiers processed, OAuth credential custody,
+  disclosures/subprocessors, retention, uninstall/deletion handling and data-subject request path;
+- declare that the app stores/processes personal data; never select `No` merely to pass the form;
+- complete the applicable Atlassian distribution, privacy/security and approval requirements, and
+  retain resource-level/site-restricted grants plus least-privilege read scopes; and
+- qualify the public consent/install experience on an unrelated Atlassian account and site.
+
+The larger production blocker is OAuth client-secret ownership. A single Fyralis-owned Atlassian
+client secret must not be copied into customer-controlled BYOC deployments. Select and review one
+production architecture: (a) a Fyralis-operated OAuth exchange/refresh gateway with an explicit
+token/data trust boundary, availability model and privacy disclosure, or (b) a customer-owned
+Atlassian application with the corresponding onboarding cost. Do not describe the current local
+shared-secret qualification as production-ready or distribute that secret to customers.
+
+Owner: Jira onboarding/security/privacy. Completion gate: the chosen architecture keeps the client
+secret in its authorized trust boundary, rotating access/refresh pairs are replaced atomically,
+revocation and uninstall fail closed, published legal statements match observed runtime behavior,
+and a non-contributor completes the shared production authorization through the reviewed public
+URLs. Preserve the private qualification application and receipts as test evidence; they do not
+authorize public distribution.
+
+## 2026-11-07 — Invoke Notion OAuth refresh in the long-running native owner
+
+The onboarding exchange now requires and atomically preserves Notion's access/refresh token pair,
+and restart recovery retains the exact provider-reported workspace binding. The long-running native
+acquisition owner still resolves the access token directly and does not yet exchange and atomically
+replace the pair when Notion requires refresh.
+
+Owner: Notion native acquisition. Completion gate: add one single-flight refresh owner using the
+Fyralis OAuth client secret, rotate both returned tokens atomically, retry only an authenticated
+token failure once, prove concurrent readers never observe a mixed pair, and prove revocation fails
+closed without reauthorizing or widening selected page scope. This does not block the current live
+onboarding qualification, but it blocks a production token-lifecycle claim.
+
+## 2026-11-06 — Bind source adapters and deployed admin custody to the Sources hub
+
+The provider-neutral catalog, lifecycle, composition boundary and authenticated loopback web core
+are complete. The following provider/deployment work is deliberately not fabricated by that core:
+
+- completed provider-free: mounted Slack/Notion authorization, exact selected scope, concrete
+  disabled native canaries and exact-generation activation writers; live route-equivalence and
+  deployed persistence remain required before deleting the old trial entry page;
+- bind Telegram's completed
+  prepare/canary/review/activation mounted route to the concrete live TDLib canary and installation
+  persistence, then
+  remove its temporary source-local activation wrapper after live route-equivalence proof;
+- bind the proved credential/delegation callback bridge to concrete AWS, HiBob, Ashby and Google
+  DWD source operations, then add Jira/GitHub/Discord and remaining credential adapters source by
+  source;
+- bind Google Workspace only through the existing DWD authority for company deployment, retaining
+  user OAuth as a limited personal/test path;
+- completed: persist provider-neutral lifecycle snapshots and receipts in connector-runtime
+  PostgreSQL with restart continuation and stale-writer fail-closed proof;
+- completed provider-free: recompose mounted source bridges after restart by rediscovering
+  Slack/Notion, restoring Telegram's exact disabled and enabled installation artifacts with fresh
+  TDLib authority, and retaining Jira's generation-bound non-secret setup context until its
+  disabled configuration exists;
+- completed provider-free: add one executable Jira-only composition root using PostgreSQL lifecycle
+  state, exact Kubernetes Secret custody, projected-secret confirmation, a strict secret-free config
+  and the authenticated loopback Sources server;
+- select the deployed admin identity/session boundary and qualify the Jira composition through
+  actual Kubernetes projection timing, exact-name RBAC, persistent volumes and proxy/TLS; operator
+  sessions and in-progress OAuth/device exchanges may restart, but must never fabricate provider
+  authority or activation;
+- remove each old source-local page only after route-equivalence and available live onboarding
+  qualification pass through the unified surface; and
+- qualify reverse-proxy/TLS deployment before allowing the operator UI to bind beyond loopback.
+
+Owner: source onboarding integration. Cleanup gate: one source adapter must reproduce its existing
+verified authority, exact selection, disabled canary and explicit activation result through the hub.
+The corresponding old entry page is deleted in that same change; no indefinite dual UI is allowed.
+No item changes native acquisition ownership or authorizes a second canonical writer.
+
 ## 2026-11-06 — Load qualification follow-ups remain explicit
 
 The provider-free load gates are complete for the bounded scope recorded in
@@ -60,6 +196,18 @@ exercise deployed PostgreSQL/Kafka/object-store crash recovery; and obtain real 
 AWS/Figma/Miro tenants. The five bounded sources' canonical/access review and shared topic activation
 are completed provider-free. Historical live receipts are evidence, not a substitute for a
 current-build live rerun.
+
+Owner: Figma live qualification/onboarding. Provider-free tests now prove plan-versus-personal
+credential classification, bounded recursive team/folder discovery, exact reviewed scope and
+expired-token fail-closed behavior. A disposable personal-token run may qualify the selected-file
+REST data plane only. Status update — 2026-11-07: that exact disposable selected-file flow now
+passes live through verification, explicit scope, one custodied disabled canary and activation.
+Before calling Figma production-ready, obtain an Organization/Enterprise plan token, prove the
+requested read scopes and representative team/folder visibility, then rotate it through a successor
+disabled generation without losing the active generation until review and activation complete.
+Removal gate for the personal-token qualification option: preserve that live plan-token and rotation
+receipt, then remove the option and its qualification-only tests if no ongoing provider-free need
+remains.
 
 ## 2026-11-05 — MCP live comparison and ownership cutover status
 
@@ -3208,6 +3356,52 @@ DWD in deployed configuration. Also qualify Docs/Sheets content reads under the 
 scope set; the current black-box receipt covers Drive inventory, not DWD document hydration. Do not
 infer this approval from disposable user OAuth or the strict spammer.
 
+## 2026-11-06 — Deploy the source-onboarding control plane and credential custody
+
+Status update — 2026-11-07: provider-free implementation is complete. The unified executable now
+mounts all 15 implemented source families, Google Workspace has explicit Gmail/Calendar/Drive
+capabilities, and the optional Helm workload supplies the isolated role, exact-name patch RBAC,
+read-only mounts, HTTPS, state volume, native-runtime volume and restricted egress contract.
+
+Owner: deployment/integration. The remaining work is qualification, not missing onboarding code.
+Prove fresh install in the target cluster, credential replacement before authority, real provider
+verification, pod restart, Secret rotation propagation, Telegram/Signal native-runtime and session
+persistence, OAuth callback routing, revoked RBAC and backup/restore. Prove that each enabled
+artifact is consumed by exactly one authorized native worker. Do not give acquisition or model pods
+this write authority, do not permit Secret create/list/delete, and do not call provider-free proof
+live or production qualification.
+
+Owner: source-onboarding integration. Inventory external references to
+`scripts/run_telegram_tdlib_owner.py` after the packaged module is deployed. Remove the compatibility
+wrapper only when installed-wheel and operator-runbook proof shows every active caller uses
+`python -m fyralis.connectors.telegram.tdlib_owner_cli`. Preserve the wrapper until that cleanup gate.
+
+Owner: Google Workspace live qualification. Calendar selection and Drive trusted-root/access
+contracts are implemented under an honest partial-capability suite. A real Workspace administrator
+must still prove DWD impersonation, revoked/suspended subject behavior, Docs/Sheets hydration under
+the final scopes and external-secret delivery. Do not infer this from the provider-free spammer or
+disposable user OAuth.
+
+Status update — 2026-11-07: the complete local qualification runtime now mounts all 15 source-owned
+setup pages through production composition and preserves the active Fireflies/Grafana generations.
+Remaining work is to execute every available provider flow through the UI, replace unavailable
+commercial tenants with explicitly provider-free spammer evidence, then start real local
+Kafka/object storage and prove activated-worker uptake, backfill, checkpoints, near-live ingestion
+and normalization through the boundary immediately before Think. The temporary injected raw
+custody is owned by source-onboarding qualification and must be removed from that run at this gate.
+
+Status update — 2026-11-07 closeout: live UI onboarding now passes for Fireflies, Grafana,
+Telegram, Figma, Slack, Notion, Jira, GitHub, Discord and Miro using personal, developer or
+disposable test authority. This does not qualify enterprise-wide visibility: Slack is limited to
+conversations visible to the installing authority, Figma used qualification authority rather than
+a company plan token, and no provider proved organization-wide private content. Google Workspace
+remains blocked on an administrator-controlled Workspace domain; HiBob and Ashby on real vendor
+tenants; Signal on an authorized mobile account and linked-device runtime; and deployed AWS/BYOC
+on external cloud credentials and infrastructure. The human explicitly continues the whole-
+backbone run and onboarding UX polish tomorrow. That run must prove bounded backfill plus live
+updates through durable raw custody, normalization and canonical pre-Think delivery; today’s
+onboarding canaries and the Fireflies/Telegram raw-custody receipt are not that complete proof.
+
 ## 2026-10-22 — Explicit human deferral during active-system audit
 
 The human explicitly says to skip the remaining listed answer-accuracy issues and latency work.
@@ -3249,3 +3443,17 @@ activated datasets; prove no current command needs that lookup, then remove only
 rerun canonical/legacy recovery and revoke/currentness checks. Preserve immutable decoding, rows,
 receipts, migrations and frozen bundles. No second legacy writer remains. No new allowance or
 human-pause change is authorized by this cleanup record.
+
+## 2026-11-07 — Finish activated-source delivery from raw custody through pre-Think
+
+Owner: source-ingestion integration. Activated-worker uptake and durable raw custody are now proved
+live for Fireflies and Telegram against local PostgreSQL, Kafka and S3-compatible storage. Before
+calling either source end-to-end complete, migrate new Telegram acquisition from raw-capture V2 to
+V3 (or another versioned contract carrying the exact capture time), bind one stable installation
+ordering key for its raw records, and compose the existing Telegram normalizer/canonical capability
+through pre-Think. Add the missing production Fireflies raw-normalizer and Evidence capability
+registration, then run the same raw-to-normalized-to-canonical proof.
+
+Preserve V1/V2 readers and historical receipts; no rewrite or deletion of old custody is authorized.
+After those two reference sources pass, extend the activation binding and source-owned completion
+predicate to the remaining activated sources. This is active follow-on work, not a human deferral.

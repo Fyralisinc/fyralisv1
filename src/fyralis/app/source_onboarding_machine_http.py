@@ -1,0 +1,309 @@
+"""Server-rendered machine-credential setup behind the shared Sources session."""
+
+from __future__ import annotations
+
+import html
+import logging
+from collections.abc import Mapping, Sequence
+from urllib.parse import parse_qs
+
+from pydantic import SecretStr
+
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
+from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_machine import (
+    MachineCredentialFieldV1,
+    MachineCredentialSourceOnboardingBridgeV1,
+)
+
+_MAX_FORM_BYTES = 65_536
+_LOGGER = logging.getLogger(__name__)
+
+
+class MachineCredentialSourceOnboardingHttpApp:
+    def __init__(
+        self,
+        bridge: MachineCredentialSourceOnboardingBridgeV1,
+        *,
+        source_key: str,
+        source_name: str,
+        credential_label: str,
+        credential_help_text: str,
+        credential_help_url: str,
+        fields: Sequence[MachineCredentialFieldV1],
+        installation_generation: int,
+        origin: str,
+    ) -> None:
+        if (
+            not source_key.strip()
+            or not source_name.strip()
+            or not credential_label.strip()
+            or not credential_help_text.strip()
+            or not credential_help_url.startswith("https://")
+        ):
+            raise ValueError("machine-credential source presentation is incomplete")
+        if not fields:
+            raise ValueError("machine-credential source requires setup fields")
+        self._bridge = bridge
+        self._source_key = source_key
+        self._source_name = source_name
+        self._credential_label = credential_label
+        self._credential_help_text = credential_help_text
+        self._credential_help_url = credential_help_url
+        self._fields = tuple(fields)
+        self._generation = installation_generation
+        self._origin = origin
+
+    def allows_unauthenticated(self, _method: str, _path: str) -> bool:
+        return False
+
+    def handle(
+        self,
+        method: str,
+        path: str,
+        headers: Mapping[str, str],
+        body: bytes,
+        *,
+        csrf_token: str,
+    ) -> SourceOnboardingAdminHttpResponse:
+        lowered_headers = {key.casefold(): value for key, value in headers.items()}
+        if method == "GET" and path == "/":
+            return self._html(200, self._page(csrf_token))
+        if method != "POST" or path not in {
+            "/credentials",
+            "/selection",
+            "/canary",
+            "/ready",
+            "/activate",
+        }:
+            return self._text(404, "source setup route not found\n")
+        stage = "origin"
+        try:
+            if lowered_headers.get("origin") != self._origin:
+                raise ValueError("source setup origin is invalid")
+            stage = "content_type"
+            if (
+                lowered_headers.get("content-type", "").split(";", 1)[0]
+                != "application/x-www-form-urlencoded"
+            ):
+                raise ValueError("source setup form content type is invalid")
+            stage = "form"
+            form = self._form(body)
+            stage = "csrf"
+            if self._one(form, "csrf_token") != csrf_token:
+                raise ValueError("source setup CSRF token is invalid")
+            stage = "generation"
+            if int(self._one(form, "generation")) != self._generation:
+                raise ValueError("source setup generation is stale")
+            stage = "source_action"
+            self._apply(path, form)
+        except Exception as error:
+            _LOGGER.warning(
+                "machine source onboarding failed source=%s path=%s stage=%s error_type=%s",
+                self._source_key,
+                path,
+                stage,
+                type(error).__name__,
+            )
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Source setup could not complete. Verify the supplied authority and scope."
+                    ),
+                ),
+            )
+        return self._redirect(f"/sources/{self._source_key}/setup/")
+
+    def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path == "/credentials":
+            values = {
+                field.name: (
+                    self._one(form, field.name)
+                    if field.required
+                    else self._optional(form, field.name)
+                )
+                for field in self._fields
+            }
+            self._bridge.submit(
+                installation_generation=self._generation,
+                credential=SecretStr(self._one(form, "credential")),
+                setup_values=values,
+            )
+        elif path == "/selection":
+            selected = tuple(sorted(set(form.get("resource_id", ()))))
+            if not selected:
+                raise ValueError("at least one source resource is required")
+            self._bridge.select(
+                installation_generation=self._generation,
+                scope_ids=selected,
+            )
+        elif path == "/canary":
+            self._bridge.run_canary(installation_generation=self._generation)
+        elif path == "/ready":
+            self._bridge.mark_ready(installation_generation=self._generation)
+        elif path == "/activate":
+            self._bridge.activate(installation_generation=self._generation)
+
+    def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
+        snapshot = self._bridge.lifecycle.snapshot
+        failure_html = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
+        if snapshot.state in {
+            SourceConnectionStateV1.SETUP,
+            SourceConnectionStateV1.AUTHORIZATION_READY,
+        }:
+            content = self._credentials(csrf_token)
+        elif snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
+            content = self._selection(csrf_token)
+        elif snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED:
+            content = self._step(
+                "Scope saved",
+                "Run one disabled bounded native read.",
+                "/canary",
+                "Run bounded canary",
+                csrf_token,
+            )
+        elif snapshot.state is SourceConnectionStateV1.CANARY_PASSED:
+            content = self._step(
+                "Canary passed",
+                f"The canary returned {snapshot.canary_item_count} item(s).",
+                "/ready",
+                "Approve this result",
+                csrf_token,
+            )
+        elif snapshot.state is SourceConnectionStateV1.READY:
+            content = self._step(
+                f"{self._source_name} is ready",
+                "Activation enables only this reviewed authority, scope and generation.",
+                "/activate",
+                f"Activate {self._source_name}",
+                csrf_token,
+            )
+        elif snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+            content = (
+                f"<h1>{html.escape(self._source_name)} connected</h1>"
+                "<p>Initial native acquisition may now run.</p>"
+            )
+        else:
+            content = f"<h1>{html.escape(self._source_name)} needs attention</h1>"
+        return self._document(f"{failure_html}{content}")
+
+    def _credentials(self, csrf_token: str) -> str:
+        controls = "".join(self._field(field) for field in self._fields)
+        return (
+            f"<h1>Connect {html.escape(self._source_name)}</h1>"
+            f'<p>{html.escape(self._credential_help_text)} '
+            f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
+            'target="_blank" rel="noopener noreferrer">Open official instructions</a>.</p>'
+            f'<form method="post" action="/sources/{self._source_key}/setup/credentials">'
+            f"{self._hidden(csrf_token)}{controls}"
+            f"<label>{html.escape(self._credential_label)}"
+            '<input name="credential" type="password" '
+            'autocomplete="new-password" required></label>'
+            '<button type="submit">Verify authority and discover scope</button></form>'
+        )
+
+    def _selection(self, csrf_token: str) -> str:
+        controls = "".join(
+            '<label class="resource"><input type="checkbox" name="resource_id" '
+            f'value="{html.escape(scope.scope_id, quote=True)}">{html.escape(scope.label)}</label>'
+            for scope in self._bridge.discovered_scopes
+        )
+        return (
+            f"<h1>Select {html.escape(self._source_name)} scope</h1>"
+            f'<form method="post" action="/sources/{self._source_key}/setup/selection">'
+            f"{self._hidden(csrf_token)}{controls}"
+            '<button type="submit">Save explicit scope</button></form>'
+        )
+
+    def _step(self, title: str, description: str, action: str, label: str, csrf_token: str) -> str:
+        return (
+            f"<h1>{html.escape(title)}</h1><p>{html.escape(description)}</p>"
+            f'<form method="post" action="/sources/{self._source_key}/setup{action}">'
+            f'{self._hidden(csrf_token)}<button type="submit">{html.escape(label)}</button></form>'
+        )
+
+    def _hidden(self, csrf_token: str) -> str:
+        return (
+            f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+        )
+
+    @staticmethod
+    def _field(field: MachineCredentialFieldV1) -> str:
+        required = " required" if field.required else ""
+        if field.input_type == "checkbox":
+            return (
+                '<label class="confirmation"><input '
+                f'name="{html.escape(field.name, quote=True)}" type="checkbox" value="yes"'
+                f"{required}> {html.escape(field.label)}</label>"
+            )
+        if field.options:
+            options = "".join(
+                f'<option value="{html.escape(value, quote=True)}">{html.escape(label)}</option>'
+                for value, label in field.options
+            )
+            return (
+                f"<label>{html.escape(field.label)}"
+                f'<select name="{html.escape(field.name, quote=True)}"{required}>'
+                f"{options}</select></label>"
+            )
+        return (
+            f"<label>{html.escape(field.label)}"
+            f'<input name="{html.escape(field.name, quote=True)}" '
+            f'type="{field.input_type}" '
+            f'placeholder="{html.escape(field.placeholder, quote=True)}"{required}>'
+            "</label>"
+        )
+
+    def _document(self, content: str) -> str:
+        return (
+            '<!doctype html><html><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Fyralis — {html.escape(self._source_name)} setup</title></head><body>"
+            f'<p><a href="/sources/{self._source_key}">'
+            f"Back to {html.escape(self._source_name)}</a></p>"
+            f"{content}</body></html>"
+        )
+
+    @staticmethod
+    def _form(body: bytes) -> dict[str, list[str]]:
+        if len(body) > _MAX_FORM_BYTES:
+            raise ValueError("source setup form exceeded byte bound")
+        return parse_qs(
+            body.decode(), keep_blank_values=False, strict_parsing=True, max_num_fields=64
+        )
+
+    @staticmethod
+    def _one(form: Mapping[str, list[str]], name: str) -> str:
+        values = form.get(name)
+        if values is None or len(values) != 1 or not values[0]:
+            raise ValueError(f"source setup field {name} is invalid")
+        return values[0]
+
+    @staticmethod
+    def _optional(form: Mapping[str, list[str]], name: str) -> str:
+        values = form.get(name, [""])
+        if len(values) != 1:
+            raise ValueError(f"source setup field {name} is invalid")
+        return values[0]
+
+    @staticmethod
+    def _html(status: int, value: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            status, {"Content-Type": "text/html; charset=utf-8"}, value.encode()
+        )
+
+    @staticmethod
+    def _text(status: int, value: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            status, {"Content-Type": "text/plain; charset=utf-8"}, value.encode()
+        )
+
+    @staticmethod
+    def _redirect(location: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(303, {"Location": location}, b"")
+
+
+__all__ = ["MachineCredentialSourceOnboardingHttpApp"]

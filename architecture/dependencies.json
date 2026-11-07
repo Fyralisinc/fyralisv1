@@ -43,8 +43,8 @@
     "fyralis.evaluation"
   ],
   "external_import_owners": {
-    "boto3": ["connectors/runtime/s3.py"],
-    "botocore": ["connectors/runtime/s3.py"],
+    "boto3": ["connectors/runtime/aws_sdk.py", "connectors/runtime/s3.py"],
+    "botocore": ["connectors/runtime/aws_sdk.py", "connectors/runtime/s3.py"],
     "cocoindex": ["code_index/cocoindex_adapter.py"],
     "confluent_kafka": ["connectors/runtime/kafka.py"]
   },

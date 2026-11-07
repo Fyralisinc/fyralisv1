@@ -487,6 +487,73 @@ def test_native_edit_rehydrates_and_custodies_exact_current_message(kind: str) -
     assert {"@type": "getMessage", "chat_id": -100103, "message_id": 7002} in client.requests
 
 
+def test_native_edit_coalesces_paired_tdlib_updates_into_one_semantic_snapshot() -> None:
+    content_update = _exact(
+        {"@type": "updateMessageContent", "chat_id": -100103, "message_id": 7002}
+    )
+    edited_update = _exact(
+        {"@type": "updateMessageEdited", "chat_id": -100103, "message_id": 7002}
+    )
+    current = _exact(
+        {
+            "@type": "message",
+            "chat_id": -100103,
+            "id": 7002,
+            "date": 1793265600,
+            "edit_date": 1793265660,
+            "content": {
+                "@type": "messageText",
+                "text": {"@type": "formattedText", "entities": [], "text": "Revised launch"},
+            },
+            "sender_id": {"@type": "messageSenderUser", "user_id": 501},
+        }
+    )
+    client = ScriptedTDLib(
+        _exact(
+            {
+                "@type": "chat",
+                "id": -100103,
+                "title": "Atlas Partnerships",
+                "type": {
+                    "@type": "chatTypeSupergroup",
+                    "is_channel": False,
+                    "supergroup_id": 103,
+                },
+            }
+        ),
+        current,
+        _exact(_user()),
+        current,
+        updates=[content_update, edited_update, None],
+    )
+    configuration = _configuration()
+    acquisition = TelegramAcquisitionClientV1(
+        configuration,
+        TelegramTDLibProcessAdapterV1(client, configuration),
+        current_configuration=lambda: configuration,
+    )
+
+    page = acquisition.fetch_update_batch()
+    bundle = telegram_raw_page_bundle_v1(configuration, page)
+    dossier = normalize_telegram_raw_page_v1(bundle, configuration)
+    provider = json.loads(
+        base64.b64decode(
+            TelegramRawPageResponseV1.model_validate_json(page.raw_response).provider_payload_base64
+        )
+    )
+
+    assert page.item_count == 1
+    assert [(message.message_id, message.text) for message in dossier.messages] == [
+        (7002, "Revised launch")
+    ]
+    assert [item["operation"] for item in provider["native_responses"]].count(
+        "updateMessageContent"
+    ) == 1
+    assert [item["operation"] for item in provider["native_responses"]].count(
+        "updateMessageEdited"
+    ) == 1
+
+
 def test_tdlib_adapter_preserves_rich_message_semantics() -> None:
     chat = _exact(
         {

@@ -33,6 +33,9 @@ _API_VERSIONS = {
     "NetworkPolicy": "networking.k8s.io/v1",
     "PodDisruptionBudget": "policy/v1",
     "ServiceAccount": "v1",
+    "Service": "v1",
+    "Role": "rbac.authorization.k8s.io/v1",
+    "RoleBinding": "rbac.authorization.k8s.io/v1",
 }
 _SECRET_ENV = {
     CredentialClass.DATABASE: "FYRALIS_DATABASE_URL",
@@ -60,6 +63,7 @@ _PLAIN_ENV = {
     "FYRALIS_DATABASE_CONNECTIONS_PER_POD",
 }
 _NOTION_AGGREGATE_WORKLOAD = "notion-aggregate"
+_SOURCE_ONBOARDING_WORKLOAD = "source-onboarding"
 _DEPLOYMENT_NAMES = {role.value for role in RuntimeRole} | {_NOTION_AGGREGATE_WORKLOAD}
 _NOTION_REQUIRED_RUNTIME_ENV = {
     "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "notion-aggregate",
@@ -627,6 +631,218 @@ def _validate_resources(value: object, *, role: str) -> list[str]:
     return []
 
 
+def _validate_source_onboarding_workload(
+    deployment: dict[str, Any],
+    service_account: dict[str, Any] | None,
+    network_policy: dict[str, Any] | None,
+    service: dict[str, Any] | None,
+    role: dict[str, Any] | None,
+    role_binding: dict[str, Any] | None,
+    *,
+    release_name: str | None,
+) -> tuple[list[str], str | None]:
+    """Validate the isolated, exact-authority Sources control-plane workload."""
+
+    violations: list[str] = []
+    name = (
+        None
+        if release_name is None
+        else _resource_name(release_name, _SOURCE_ONBOARDING_WORKLOAD)
+    )
+    selector = (
+        None
+        if release_name is None
+        else _selector_labels(release_name, _SOURCE_ONBOARDING_WORKLOAD)
+    )
+    specification = deployment.get("spec", {})
+    if set(specification) != {"replicas", "strategy", "selector", "template"}:
+        violations.append("source-onboarding Deployment spec contains unapproved controls")
+    if specification.get("replicas") != 1 or specification.get("strategy") != {
+        "type": "Recreate"
+    }:
+        violations.append("source-onboarding must be one non-overlapping replica")
+    if specification.get("selector") != {"matchLabels": selector}:
+        violations.append("source-onboarding Deployment selector is not exact")
+    template = specification.get("template", {})
+    if set(template) != {"metadata", "spec"}:
+        violations.append("source-onboarding Pod template contains unapproved fields")
+    expected_pod_labels = (
+        None
+        if selector is None
+        else {**selector, "app.kubernetes.io/version": __version__}
+    )
+    if template.get("metadata") != {"labels": expected_pod_labels}:
+        violations.append("source-onboarding Pod labels are not exact")
+    pod = template.get("spec", {})
+    if set(pod) != {
+        "serviceAccountName",
+        "automountServiceAccountToken",
+        "terminationGracePeriodSeconds",
+        "securityContext",
+        "containers",
+        "volumes",
+    }:
+        violations.append("source-onboarding PodSpec contains an unapproved field")
+    if (
+        pod.get("serviceAccountName") != name
+        or pod.get("automountServiceAccountToken") is not True
+        or pod.get("terminationGracePeriodSeconds") != 30
+    ):
+        violations.append("source-onboarding Pod identity or token authority is invalid")
+    if pod.get("securityContext") != {
+        "runAsNonRoot": True,
+        "runAsUser": 65532,
+        "runAsGroup": 65532,
+        "fsGroup": 65532,
+        "seccompProfile": {"type": "RuntimeDefault"},
+    }:
+        violations.append("source-onboarding Pod security context is not hardened")
+    containers = pod.get("containers")
+    container = containers[0] if isinstance(containers, list) and len(containers) == 1 else {}
+    if set(container) != {
+        "name",
+        "image",
+        "imagePullPolicy",
+        "command",
+        "env",
+        "ports",
+        "securityContext",
+        "resources",
+        "startupProbe",
+        "livenessProbe",
+        "readinessProbe",
+        "volumeMounts",
+    }:
+        violations.append("source-onboarding container contains an unapproved field")
+    image = container.get("image")
+    valid_image = image if isinstance(image, str) and _IMAGE.fullmatch(image) else None
+    if valid_image is None:
+        violations.append("source-onboarding image is not the approved digest reference")
+    if container.get("name") != _SOURCE_ONBOARDING_WORKLOAD or container.get(
+        "imagePullPolicy"
+    ) != "IfNotPresent":
+        violations.append("source-onboarding container identity is not exact")
+    command = container.get("command")
+    expected_command_tail = [
+        "fyralis",
+        "source-onboarding",
+        "--config",
+        None,
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8443",
+        "--tls-certificate",
+        "/var/run/secrets/fyralis/tls/tls.crt",
+        "--tls-private-key",
+        "/var/run/secrets/fyralis/tls/tls.key",
+    ]
+    if (
+        not isinstance(command, list)
+        or len(command) != len(expected_command_tail)
+        or command[:3] != expected_command_tail[:3]
+        or command[4:] != expected_command_tail[4:]
+        or not isinstance(command[3], str)
+        or not command[3].startswith("/etc/fyralis/source-onboarding/")
+        or "/../" in command[3]
+    ):
+        violations.append("source-onboarding command is not the HTTPS-only entry point")
+    environment = container.get("env")
+    environment_by_name = (
+        {
+            item.get("name"): item
+            for item in environment
+            if isinstance(item, dict) and isinstance(item.get("name"), str)
+        }
+        if isinstance(environment, list)
+        else {}
+    )
+    if not isinstance(environment, list) or len(environment_by_name) != len(environment) or not {
+        "FYRALIS_DATABASE_URL",
+        "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN",
+        "FYRALIS_SIGNAL_STATE_DIRECTORY",
+    } <= set(environment_by_name):
+        violations.append("source-onboarding environment is not exact")
+    elif environment_by_name["FYRALIS_SIGNAL_STATE_DIRECTORY"] != {
+        "name": "FYRALIS_SIGNAL_STATE_DIRECTORY",
+        "value": "/var/lib/fyralis/source-onboarding/signal",
+    } or any(
+        set(item) != {"name", "valueFrom"}
+        or set(item.get("valueFrom", {})) != {"secretKeyRef"}
+        or set(item.get("valueFrom", {}).get("secretKeyRef", {})) != {"name", "key"}
+        for name, item in environment_by_name.items()
+        if name != "FYRALIS_SIGNAL_STATE_DIRECTORY"
+    ):
+        violations.append("source-onboarding credential references are malformed")
+    if container.get("securityContext") != {
+        "allowPrivilegeEscalation": False,
+        "readOnlyRootFilesystem": True,
+        "capabilities": {"drop": ["ALL"]},
+    }:
+        violations.append("source-onboarding container security context is not hardened")
+    violations.extend(
+        _validate_resources(container.get("resources"), role=_SOURCE_ONBOARDING_WORKLOAD)
+    )
+    for probe_name in ("startupProbe", "livenessProbe", "readinessProbe"):
+        probe = container.get(probe_name, {})
+        if probe.get("httpGet") != {"path": "/healthz", "port": "https", "scheme": "HTTPS"}:
+            violations.append(f"source-onboarding {probe_name} is not HTTPS")
+    mounts = container.get("volumeMounts")
+    volumes = pod.get("volumes")
+    if not isinstance(mounts, list) or not isinstance(volumes, list):
+        violations.append("source-onboarding volumes are incomplete")
+    else:
+        mount_names = {item.get("name") for item in mounts if isinstance(item, dict)}
+        volume_names = {item.get("name") for item in volumes if isinstance(item, dict)}
+        if mount_names != volume_names or not {"configuration", "tls", "state"} <= mount_names:
+            violations.append("source-onboarding volume inventory is not exact")
+        if any(
+            item.get("readOnly") is not True
+            for item in mounts
+            if isinstance(item, dict) and item.get("name") != "state"
+        ):
+            violations.append("source-onboarding secret/config mounts are writable")
+    if (
+        service_account is None
+        or service_account.get("automountServiceAccountToken") is not True
+        or service_account.get("metadata", {}).get("name") != name
+    ):
+        violations.append("source-onboarding ServiceAccount authority is invalid")
+    rules = None if role is None else role.get("rules")
+    if (
+        not isinstance(rules, list)
+        or len(rules) != 1
+        or rules[0].get("apiGroups") != [""]
+        or rules[0].get("resources") != ["secrets"]
+        or rules[0].get("verbs") != ["patch"]
+        or not rules[0].get("resourceNames")
+    ):
+        violations.append("source-onboarding Role is not exact-name Secret PATCH only")
+    if role_binding is None or role_binding.get("roleRef") != {
+        "apiGroup": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": name,
+    }:
+        violations.append("source-onboarding RoleBinding is invalid")
+    if service is None or service.get("spec", {}).get("type") != "ClusterIP":
+        violations.append("source-onboarding Service is absent or externally exposed")
+    elif service.get("spec", {}).get("ports") != [
+        {"name": "https", "port": 443, "targetPort": "https", "protocol": "TCP"}
+    ]:
+        violations.append("source-onboarding Service is not HTTPS-only")
+    policy_spec = {} if network_policy is None else network_policy.get("spec", {})
+    if (
+        network_policy is None
+        or policy_spec.get("podSelector") != {"matchLabels": selector}
+        or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
+        or not policy_spec.get("ingress")
+        or not policy_spec.get("egress")
+        or "ipBlock" in json.dumps(policy_spec)
+    ):
+        violations.append("source-onboarding NetworkPolicy is not exact-selector bounded")
+    return violations, valid_image
+
+
 def validate_rendered_documents(
     documents: list[dict[str, Any]],
     *,
@@ -640,6 +856,9 @@ def validate_rendered_documents(
         "NetworkPolicy",
         "PodDisruptionBudget",
         "ServiceAccount",
+        "Service",
+        "Role",
+        "RoleBinding",
     }
     unexpected = sorted(
         str(document.get("kind"))
@@ -661,11 +880,19 @@ def validate_rendered_documents(
 
     for document in documents:
         kind = document.get("kind")
-        expected_document_keys = (
-            {"apiVersion", "kind", "metadata", "automountServiceAccountToken"}
-            if kind == "ServiceAccount"
-            else {"apiVersion", "kind", "metadata", "spec"}
-        )
+        if kind == "ServiceAccount":
+            expected_document_keys = {
+                "apiVersion",
+                "kind",
+                "metadata",
+                "automountServiceAccountToken",
+            }
+        elif kind == "Role":
+            expected_document_keys = {"apiVersion", "kind", "metadata", "rules"}
+        elif kind == "RoleBinding":
+            expected_document_keys = {"apiVersion", "kind", "metadata", "subjects", "roleRef"}
+        else:
+            expected_document_keys = {"apiVersion", "kind", "metadata", "spec"}
         if set(document) != expected_document_keys:
             violations.append(f"{kind} contains unapproved top-level fields")
         if kind in _API_VERSIONS and document.get("apiVersion") != _API_VERSIONS[kind]:
@@ -688,7 +915,7 @@ def validate_rendered_documents(
         role = labels.get("fyralis.io/role")
         if release_name is not None and isinstance(role, str):
             expected_labels = _base_labels(release_name, role)
-            if kind == "Deployment":
+            if kind == "Deployment" and "fyralis.io/think-bearing" in labels:
                 expected_labels["fyralis.io/think-bearing"] = labels.get(
                     "fyralis.io/think-bearing", ""
                 )
@@ -702,7 +929,7 @@ def validate_rendered_documents(
                     else None
                 )
                 suffix = f"migration-{attempt}"
-            elif kind == "NetworkPolicy":
+            elif kind == "NetworkPolicy" and role != _SOURCE_ONBOARDING_WORKLOAD:
                 suffix = f"{role}-deny-all"
             elif kind == "Job" and role == "migration":
                 annotations = metadata.get("annotations", {})
@@ -733,7 +960,10 @@ def validate_rendered_documents(
     deployments = {
         _labels(document).get("fyralis.io/role"): document for document in deployment_documents
     }
-    expected_roles = _DEPLOYMENT_NAMES
+    source_onboarding_enabled = _SOURCE_ONBOARDING_WORKLOAD in deployments
+    expected_roles = _DEPLOYMENT_NAMES | (
+        {_SOURCE_ONBOARDING_WORKLOAD} if source_onboarding_enabled else set()
+    )
     if len(deployment_documents) != len(expected_roles) or set(deployments) != expected_roles:
         violations.append("rendered Deployment role inventory does not match the role catalog")
     if "think" in deployments:
@@ -750,6 +980,21 @@ def validate_rendered_documents(
     ]
     network_policies = {
         _labels(document).get("fyralis.io/role"): document for document in network_policy_documents
+    }
+    services = {
+        _labels(document).get("fyralis.io/role"): document
+        for document in documents
+        if document.get("kind") == "Service"
+    }
+    roles = {
+        _labels(document).get("fyralis.io/role"): document
+        for document in documents
+        if document.get("kind") == "Role"
+    }
+    role_bindings = {
+        _labels(document).get("fyralis.io/role"): document
+        for document in documents
+        if document.get("kind") == "RoleBinding"
     }
     images: set[str] = set()
     account_names: set[str] = set()
@@ -1058,6 +1303,22 @@ def validate_rendered_documents(
         violations.extend(notion_violations)
         if notion_image is not None:
             images.add(notion_image)
+    onboarding_document = deployments.get(_SOURCE_ONBOARDING_WORKLOAD)
+    if onboarding_document is not None:
+        onboarding_violations, onboarding_image = _validate_source_onboarding_workload(
+            onboarding_document,
+            service_accounts.get(_SOURCE_ONBOARDING_WORKLOAD),
+            network_policies.get(_SOURCE_ONBOARDING_WORKLOAD),
+            services.get(_SOURCE_ONBOARDING_WORKLOAD),
+            roles.get(_SOURCE_ONBOARDING_WORKLOAD),
+            role_bindings.get(_SOURCE_ONBOARDING_WORKLOAD),
+            release_name=release_name,
+        )
+        violations.extend(onboarding_violations)
+        if onboarding_image is not None:
+            images.add(onboarding_image)
+    elif services or roles or role_bindings:
+        violations.append("source-onboarding authority exists without its Deployment")
 
     if len(gate_values) != 1:
         violations.append("role Deployments do not share one global gate configuration")
