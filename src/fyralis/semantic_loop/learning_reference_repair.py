@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import Field
 
@@ -34,6 +34,28 @@ class LearningReferenceReplacement(Contract):
 
 class LearningReferenceRepairOutput(Contract):
     replacements: tuple[LearningReferenceReplacement, ...]
+
+
+class NativeLearningCorrection(Contract):
+    """One native question's correction custody in its existing issued-context journal.
+
+    The single failure snapshot is created only when semantic correction freezes its
+    input. It excludes this value, so checkpoints cannot recursively copy history.
+    """
+
+    protocol_version: Literal["native-learning-correction-v1"] = "native-learning-correction-v1"
+    format_failures: Annotated[int, Field(ge=0, le=3)] = 0
+    frozen_context_json: Annotated[str, Field(min_length=1)] | None = None
+
+    def frozen_context(self) -> LearningHypothesisRequest | None:
+        from .scientific_learning import LearningHypothesisRequest
+
+        if self.frozen_context_json is None:
+            return None
+        context = LearningHypothesisRequest.model_validate_json(self.frozen_context_json)
+        if context.native_correction is not None:
+            raise ValueError("Native correction cannot contain recursive correction history")
+        return context
 
 
 def _source_quote_replacements(quote: str, statement: str) -> tuple[str, ...]:

@@ -6,7 +6,7 @@ import pytest
 from psycopg import sql
 
 from fyralis.retrieval import RetrievalHandleError
-from fyralis.semantic_loop import SemanticRunConflict
+from fyralis.semantic_loop import SemanticRunConflict, learning_compat
 from tests.retrieval.conftest import commit_evidence, principal
 from tests.retrieval.test_learning_handoffs import snapshot
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
@@ -130,9 +130,9 @@ def test_learning_page_batch_resolves_once_and_rechecks_withdrawn_membership(
         model,
         fallback_owner=True,
     )
-    sid = loop.run_frontier_once(frontier).seed_ids[0]
+    sid = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     request = seed.model_copy(update={"seed_id": sid})
-    loop.run_next_seed(request)
+    learning_compat.run_next_seed(loop, request)
     pages = []
     offset = 0
     while True:

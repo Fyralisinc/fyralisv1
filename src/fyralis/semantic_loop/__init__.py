@@ -242,6 +242,7 @@ from fyralis.semantic_loop.learning_assessment import (
     assess_learning_meaning,
 )
 from fyralis.semantic_loop.learning_goals import (
+    GOAL_LEARNING_GUIDANCE,
     LearningGoalContext,
     LearningGoalLead,
     LearningGoalReader,
@@ -261,6 +262,8 @@ from fyralis.semantic_loop.learning_inquiry_review import (
 from fyralis.semantic_loop.learning_reference_repair import (
     LearningReferenceRepair,
     LearningReferenceRepairOutput,
+    LearningReferenceReplacement,
+    NativeLearningCorrection,
     apply_reference_repair,
     prepare_reference_repair,
     reference_repair_schema,
@@ -482,6 +485,7 @@ from .inquiry_view import CurrentInquiry
 
 __all__ = [
     "CAPABILITY_GUIDANCE",
+    "GOAL_LEARNING_GUIDANCE",
     "GOAL_READING_GUIDANCE",
     "GOAL_REVIEW_PROMPT",
     "GOAL_REVIEW_TOOL_LIMIT",
@@ -666,6 +670,7 @@ __all__ = [
     "LearningReadCoverage",
     "LearningReferenceRepair",
     "LearningReferenceRepairOutput",
+    "LearningReferenceReplacement",
     "LearningRunIndeterminate",
     "LearningRunInput",
     "LearningSearchRound",
@@ -677,6 +682,7 @@ __all__ = [
     "MemoryToolCall",
     "MemoryToolName",
     "MessageInterpretation",
+    "NativeLearningCorrection",
     "NativeLearningPassOutcome",
     "NativeLearningQuestion",
     "NoChange",
@@ -868,14 +874,14 @@ __all__ = [
     "validate_learning_hypothesis_stage",
     "validate_state_vectors",
     "verify_goal_lookup_receipt",
-    "waiting_on_user"
+    "waiting_on_user",
 ]
 
 from fyralis.semantic_loop.object_states import (
     ConnectionFactory,
 )
 
-__all__ += ['ConnectionFactory']
+__all__ += ["ConnectionFactory"]
 __all__ += [
     "CAPABILITY_NEED_GUIDANCE",
     "InvestigationLookupItem",

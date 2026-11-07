@@ -45,8 +45,11 @@ def _drive(
         endpoint.token = "test-token"
 
         def inspect(**kwargs):
-            expected = (provider.config.learning_goal_timeout_seconds
-                        if goal_reasoning is not None else provider.config.timeout_seconds)
+            expected = (
+                provider.config.learning_goal_timeout_seconds
+                if goal_reasoning is not None
+                else provider.config.timeout_seconds
+            )
             assert kwargs["timeout_seconds"] == expected
             if inspect_prompt is not None:
                 inspect_prompt(kwargs["prompt"])
@@ -102,7 +105,7 @@ def test_selection_returns_one_preparation_and_repeats_only_acknowledge():
         assert again["eligible_entry_version_ids"] == context["eligible_entry_version_ids"]
         assert again["question"] == context["question"]
         prepare.assert_called_once_with("seed")
-        select.assert_called_once()
+        assert select.call_count == 2
 
     _drive(invoke, select, prepare)
 
@@ -118,13 +121,15 @@ def test_empty_selection_never_prepares_material():
                 "limit_seconds": CodexCliConfig().timeout_seconds,
                 "elapsed_seconds": 0.0,
                 "remaining_seconds": CodexCliConfig().timeout_seconds,
+                "work_remaining_seconds": CodexCliConfig().timeout_seconds * 0.9,
+                "terminal_handoff_seconds": CodexCliConfig().timeout_seconds * 0.1,
             },
         }
         assert tools["select_learning_questions"]({"result": {"seeds": []}}) == selected
 
     select = Mock(return_value=())
     _drive(invoke, select, prepare)
-    select.assert_called_once()
+    assert select.call_count == 2
     prepare.assert_not_called()
 
 
@@ -146,6 +151,8 @@ def test_preparation_failure_keeps_selection_and_its_remaining_correction_budget
                 "limit_seconds": CodexCliConfig().timeout_seconds,
                 "elapsed_seconds": 0.0,
                 "remaining_seconds": CodexCliConfig().timeout_seconds,
+                "work_remaining_seconds": CodexCliConfig().timeout_seconds * 0.9,
+                "terminal_handoff_seconds": CodexCliConfig().timeout_seconds * 0.1,
             },
         }
         # This would exhaust the selection budget if preparation's error counted as selection.
@@ -157,7 +164,7 @@ def test_preparation_failure_keeps_selection_and_its_remaining_correction_budget
         recovered = tools["prepare_learning_question"]({"seed_id": "Q1"})
         assert recovered["seed_id"] == "Q1"
         assert prepare.call_count == 2
-        select.assert_called_once()
+        assert select.call_count == 2
 
     _drive(invoke, select, prepare)
 
@@ -175,16 +182,18 @@ def test_infrastructure_failure_is_not_disguised_as_a_recoverable_tool_result():
                 "limit_seconds": CodexCliConfig().timeout_seconds,
                 "elapsed_seconds": 0.0,
                 "remaining_seconds": CodexCliConfig().timeout_seconds,
+                "work_remaining_seconds": CodexCliConfig().timeout_seconds * 0.9,
+                "terminal_handoff_seconds": CodexCliConfig().timeout_seconds * 0.1,
             },
         }
-        select.assert_called_once()
+        assert select.call_count == 2
         prepare.assert_called_once_with("seed")
 
     _drive(invoke, select, prepare)
 
 
 def test_acknowledged_selection_cannot_be_replaced_after_preparation_failure():
-    select = Mock(return_value=("seed",))
+    select = Mock(side_effect=[("seed",), ValueError("Selection already acknowledged")])
     prepare = Mock(side_effect=ValueError("Material unavailable"))
 
     def invoke(tools):
@@ -201,7 +210,7 @@ def test_acknowledged_selection_cannot_be_replaced_after_preparation_failure():
         }
         with pytest.raises(ValueError, match="already acknowledged"):
             tools["select_learning_questions"]({"result": replacement})
-        select.assert_called_once()
+        assert select.call_count == 2
         prepare.assert_called_once()
 
     _drive(invoke, select, prepare)
@@ -269,12 +278,10 @@ def test_cross_question_reuse_preserves_scoped_reads_and_search_expansion():
         )
         assert excluded in expanded["eligible_entry_version_ids"]
         assert not expanded["index"]  # Present in the catalog, newly eligible here.
-        read = tools["read_learning_material"](
-            {"seed_id": "Q2", "entry_version_ids": [excluded]}
-        )
+        read = tools["read_learning_material"]({"seed_id": "Q2", "entry_version_ids": [excluded]})
         assert read["entries"][0]["statement"] == history.entries[1].statement
 
-    _drive(invoke, select, prepare)
+    _drive(invoke, select, prepare, goal_reasoning=SimpleNamespace(started=False))
 
 
 def test_provider_reissues_checkpointed_research_without_selection_or_sibling_work():
@@ -325,8 +332,7 @@ def test_combined_session_uses_bounded_aggregate_deadline():
     def inspect_prompt(prompt):
         assert (
             f"This native session has {CodexCliConfig().learning_goal_timeout_seconds:g} "
-            "seconds in total"
-            in prompt
+            "seconds in total" in prompt
         )
 
     _drive(

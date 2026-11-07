@@ -8,6 +8,8 @@ the execution path, not semantic quality, and cannot contact an external model.
 
 from __future__ import annotations
 
+from fyralis.semantic_loop import learning_compat
+
 import gzip
 import hashlib
 import json
@@ -1831,7 +1833,7 @@ class CompanyYearCorpusExecutor:
         event_id = f"automatic-learning-{through_ordinal:08d}"
         started = perf_counter()
         try:
-            frontier = loop.run_frontier_once(
+            frontier = learning_compat.run_frontier_once(loop, 
                 ScientificLearningFrontierRequest(
                     tenant_id=state.tenant_id,
                     learning_run_id=learning_run_id,
@@ -1858,7 +1860,7 @@ class CompanyYearCorpusExecutor:
                     )
                     for seed_id in frontier.seed_ids
                 )
-                outcomes = loop.run_seed_batch(seed_requests)
+                outcomes = learning_compat.run_seed_batch(loop, seed_requests)
                 if len(outcomes) != len(seed_requests):
                     raise CorpusExecutionError(
                         "automatic Learning seed batch changed its result count"

@@ -21,7 +21,7 @@ def test_reference_correction_shape_changes_reject_without_host_exception(shape)
     context = _context()
     acknowledged = []
     provider = CodexCliProvider(CodexCliConfig())
-    _, submit, accepted = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         context,
         lambda _: {},
         lambda value: acknowledged.append(value) or {"status": "accepted"},
@@ -29,6 +29,8 @@ def test_reference_correction_shape_changes_reject_without_host_exception(shape)
         read_entry_version_ids={"entry-0", "entry-1"},
         decode_submission=lambda envelope: decode_learning_effect(envelope, context),
     )
+    submit = _learning_controls.submit
+    accepted = _learning_controls.accepted
     effect = _learned_effect()
     if shape == "related":
         effect["assessment"]["related_entry_version_ids"] = [
@@ -59,7 +61,7 @@ def test_exact_reference_replacement_still_completes_after_actionable_feedback()
     context = _context()
     acknowledged = []
     provider = CodexCliProvider(CodexCliConfig())
-    _, submit, accepted = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         context,
         lambda _: {},
         lambda value: acknowledged.append(value) or {"status": "accepted"},
@@ -67,6 +69,8 @@ def test_exact_reference_replacement_still_completes_after_actionable_feedback()
         read_entry_version_ids={"entry-0", "entry-1"},
         decode_submission=lambda envelope: decode_learning_effect(envelope, context),
     )
+    submit = _learning_controls.submit
+    accepted = _learning_controls.accepted
     effect = _learned_effect()
     effect["assessment"]["related_entry_version_ids"] = ["entry-0", "unissued-other-question"]
     original = deepcopy(effect)

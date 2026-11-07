@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from fyralis.semantic_loop.scientific_learning import (
@@ -54,9 +55,13 @@ def test_primary_failure_identity_and_durable_inflight_hold_survive_receipt_fail
         calls.append("failed provider")
         if path == "repair_prepare":
             output = model._scientific_output(args[0])
-            output = output.model_copy(update={"assessment": output.assessment.model_copy(
-                update={"related_entry_version_ids": ("unissued-reference",)}
-            )})
+            output = output.model_copy(
+                update={
+                    "assessment": output.assessment.model_copy(
+                        update={"related_entry_version_ids": ("unissued-reference",)}
+                    )
+                }
+            )
             primary.diagnostic_response_bytes = output.model_dump_json().encode()
         raise primary
 
@@ -65,10 +70,10 @@ def test_primary_failure_identity_and_durable_inflight_hold_survive_receipt_fail
 
     if path == "discovery":
         monkeypatch.setattr(model, "discover_learning", fail)
-        operation = partial(loop.run_frontier_once, frontier)
+        operation = partial(learning_compat.run_frontier_once, loop, frontier)
         failure_marker = "_mark_frontier_failed"
     else:
-        sid = loop.run_frontier_once(frontier).seed_ids[0]
+        sid = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
         seed = seed.model_copy(update={"seed_id": sid})
         failure_marker = "_fail_hypothesis_attempts"
         if path == "repair_prepare":
@@ -85,7 +90,7 @@ def test_primary_failure_identity_and_durable_inflight_hold_survive_receipt_fail
             monkeypatch.setattr(model, "test_learning_hypothesis", fail)
         else:
             monkeypatch.setattr(model, "test_learning_hypotheses", fail, raising=False)
-        operation = partial(loop.run_next_seed, seed)
+        operation = partial(learning_compat.run_next_seed, loop, seed)
         if path == "batch":
             row, _ = loop._claim_seed(seed)
             contract = LearningSeedProposal.model_validate_json(json.dumps(row["seed_json"]))
@@ -148,5 +153,7 @@ def test_primary_failure_identity_and_durable_inflight_hold_survive_receipt_fail
     # A fresh runtime observes the actual durable uncertainty and never redispatches this call.
     with pytest.raises(LearningRunIndeterminate):
         fresh = restart(loop)
-        fresh.run_frontier_once(frontier) if path == "discovery" else fresh.run_next_seed(seed)
+        learning_compat.run_frontier_once(
+            fresh, frontier
+        ) if path == "discovery" else learning_compat.run_next_seed(fresh, seed)
     assert len(calls) == 1

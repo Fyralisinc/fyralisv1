@@ -12,6 +12,7 @@ from fyralis.semantic_loop import (
     PostgresInvestigationStore,
     PostgresRunJournal,
     SemanticRunConflict,
+    learning_compat,
 )
 from fyralis.semantic_loop.scientific_learning import LearningSeedProposal
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
@@ -72,7 +73,7 @@ def test_inquiry_reuse_keeps_fresh_source_and_changed_record_checks(
     loop, frontier, request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, ScientificModel()
     )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     with connection_factory() as c:
         seed = c.execute(
             "SELECT seed_json FROM semantic_runs.learning_seeds WHERE seed_id=%s", (seed_id,)

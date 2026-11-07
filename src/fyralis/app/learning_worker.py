@@ -116,29 +116,41 @@ class BackgroundLearningWorker:
                     review = self.review_goals(principal)
                 except Exception as error:
                     review = {"status": "failed", "error": type(error).__name__}
-            job = self._claim(principal, scope, digest, fallback_owner_object_id,
-                              hold_on_failure=hold_on_failure)
+            job = self._claim(
+                principal, scope, digest, fallback_owner_object_id, hold_on_failure=hold_on_failure
+            )
             if job is not None and not self._profile_matches(job):
                 return {
-                    "status": "settings_mismatch", "job_id": job["job_id"],
+                    "status": "settings_mismatch",
+                    "job_id": job["job_id"],
                     "message": "Restart with this job's original execution settings to recover it",
                 }
             if job is not None and job["status"] == "budget_paused":
                 native = self._last_pass_state(job)
-                if (native and native[0] == "budget_paused"
-                        and (native[1] or {}).get("reason") in {"time_budget", "question_yield"}):
+                if (
+                    native
+                    and native[0] == "budget_paused"
+                    and (native[1] or {}).get("reason") in {"time_budget", "question_yield"}
+                ):
                     inspection = self._inspect_job(principal, job)
                     if inspection["resumable"]:
                         resumed = self._resume_locked(
-                            principal, job, inspection, max_passes=max_passes,
-                            goal_reasoning=goal_reasoning, record_failure=False,
+                            principal,
+                            job,
+                            inspection,
+                            max_passes=max_passes,
+                            goal_reasoning=goal_reasoning,
+                            record_failure=False,
                         )
                         if review is not None:
                             resumed["goal_review"] = review
                         return resumed
             if job is not None and job["status"] not in {"running", "completed"}:
-                return {"status": job["status"], "job_id": job["job_id"],
-                        "message": "Explicit native recovery is required before automatic Learning"}
+                return {
+                    "status": job["status"],
+                    "job_id": job["job_id"],
+                    "message": "Explicit native recovery is required before automatic Learning",
+                }
             result: dict[str, Any] = (
                 {"status": "not_due"}
                 if job is None
@@ -168,7 +180,11 @@ class BackgroundLearningWorker:
                     lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (lock_key,))
 
     def _scoped_job(
-        self, principal: PrincipalContext, job_id: str, *, include_history: bool = True,
+        self,
+        principal: PrincipalContext,
+        job_id: str,
+        *,
+        include_history: bool = True,
     ) -> dict[str, Any]:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
@@ -187,9 +203,19 @@ class BackgroundLearningWorker:
             raise ValueError("Learning job is not available to this principal")
         return dict(row)
 
-    def inspect_job(self, principal: PrincipalContext, job_id: str) -> dict[str, Any]:
-        job = self._scoped_job(principal, job_id)
-        return {**self._inspect_job(principal, job), "previous_failures": job["recovery_history"]}
+    def inspect_job(
+        self,
+        principal: PrincipalContext,
+        job_id: str,
+        *,
+        include_history: bool = True,
+    ) -> dict[str, Any]:
+        """Inspect native recovery; routine controllers may omit the failure archive."""
+        job = self._scoped_job(principal, job_id, include_history=include_history)
+        result = self._inspect_job(principal, job)
+        if include_history:
+            result["previous_failures"] = job["recovery_history"]
+        return result
 
     def _inspect_job(self, principal: PrincipalContext, job: dict[str, Any]) -> dict[str, Any]:
         job_id = job["job_id"]
@@ -235,18 +261,32 @@ class BackgroundLearningWorker:
             ).fetchone()
 
     def _resume_failed_locked(
-        self, principal: PrincipalContext, job_id: str, *, max_passes: int | None,
+        self,
+        principal: PrincipalContext,
+        job_id: str,
+        *,
+        max_passes: int | None,
         goal_reasoning: Any = None,
     ) -> dict[str, Any]:
         job = self._scoped_job(principal, job_id, include_history=False)
         return self._resume_locked(
-            principal, job, self._inspect_job(principal, job), max_passes=max_passes,
-            goal_reasoning=goal_reasoning, record_failure=True,
+            principal,
+            job,
+            self._inspect_job(principal, job),
+            max_passes=max_passes,
+            goal_reasoning=goal_reasoning,
+            record_failure=True,
         )
 
     def _resume_locked(
-        self, principal: PrincipalContext, job: dict[str, Any], inspection: dict[str, Any], *,
-        max_passes: int | None, goal_reasoning: Any, record_failure: bool,
+        self,
+        principal: PrincipalContext,
+        job: dict[str, Any],
+        inspection: dict[str, Any],
+        *,
+        max_passes: int | None,
+        goal_reasoning: Any,
+        record_failure: bool,
     ) -> dict[str, Any]:
         if not inspection["resumable"]:
             raise ValueError("Learning recovery refused: " + "; ".join(inspection["blockers"]))
@@ -263,8 +303,11 @@ class BackgroundLearningWorker:
         resume_index = len(passes) - 1
         if inspection["status"] == "publication_pending":
             resume_index = next(
-                (index for index, item in enumerate(passes)
-                 if item.get("learning_pass", {}).get("pending_publication_seed_ids")),
+                (
+                    index
+                    for index, item in enumerate(passes)
+                    if item.get("learning_pass", {}).get("pending_publication_seed_ids")
+                ),
                 resume_index,
             )
         progress = (
@@ -275,10 +318,14 @@ class BackgroundLearningWorker:
                 "passes": passes,
                 "recovery_prefix_length": resume_index,
                 "next_learning_run_id": passes[resume_index]["learning_run_id"],
-                "recovery_pass_ids": list(dict.fromkeys([
-                    *(item["learning_run_id"] for item in passes[resume_index + 1:]),
-                    *(inspection["result"] or {}).get("recovery_pass_ids", []),
-                ])),
+                "recovery_pass_ids": list(
+                    dict.fromkeys(
+                        [
+                            *(item["learning_run_id"] for item in passes[resume_index + 1 :]),
+                            *(inspection["result"] or {}).get("recovery_pass_ids", []),
+                        ]
+                    )
+                ),
             }
             if passes
             else None
@@ -286,11 +333,13 @@ class BackgroundLearningWorker:
         with self._connect() as connection:
             history_update = (
                 "recovery_history=recovery_history || jsonb_build_array(result), "
-                if record_failure else ""
+                if record_failure
+                else ""
             )
             changed = connection.execute(
-                "UPDATE semantic_runs.background_learning_jobs SET " + history_update +
-                "status='running',result=%s,completed_at=NULL "
+                "UPDATE semantic_runs.background_learning_jobs SET "
+                + history_update
+                + "status='running',result=%s,completed_at=NULL "
                 "WHERE tenant_id=%s AND job_id=%s "
                 "AND status IN ('failed','budget_paused','publication_pending')",
                 (
@@ -306,7 +355,8 @@ class BackgroundLearningWorker:
             self._scoped_job(principal, job_id, include_history=False),
             resume_budget_paused=inspection["status"] == "budget_paused",
             resume_publication_review=inspection["status"] == "publication_pending",
-            max_passes=max_passes, goal_reasoning=goal_reasoning,
+            max_passes=max_passes,
+            goal_reasoning=goal_reasoning,
         )
 
     def _claim(
@@ -326,8 +376,10 @@ class BackgroundLearningWorker:
                 (str(principal.tenant_id), scope, digest),
             )
             previous = cursor.fetchone()
-            if (previous is not None and (previous["status"] == "budget_paused"
-                    or (hold_on_failure and previous["status"] == "failed"))):
+            if previous is not None and (
+                previous["status"] == "budget_paused"
+                or (hold_on_failure and previous["status"] == "failed")
+            ):
                 return dict(previous)
             if previous is not None and previous["status"] == "running":
                 return dict(previous)
@@ -409,14 +461,13 @@ class BackgroundLearningWorker:
             json.dumps([str(principal.tenant_id), scope, digest, batch_ids, watermark]).encode()
         ).hexdigest()[:32]
         job_id = f"background-learning-{token}"
-        snapshot = self._retrieval.freeze_snapshot(
-            principal.tenant_id, principal, RunId(job_id)
-        )
+        snapshot = self._retrieval.freeze_snapshot(principal.tenant_id, principal, RunId(job_id))
         trigger = EvidenceId(evidence["evidence_id"])
-        if (evidence["evidence_sequence"] > snapshot.evidence_cutoff_sequence
-                or trigger not in EvidenceLedger(self._connect).visible_ids(
-                    principal.tenant_id, (trigger,), principal
-                )):
+        if evidence[
+            "evidence_sequence"
+        ] > snapshot.evidence_cutoff_sequence or trigger not in EvidenceLedger(
+            self._connect
+        ).visible_ids(principal.tenant_id, (trigger,), principal):
             raise RetrievalNotFound(
                 "bootstrap Evidence is absent, inaccessible, or outside the snapshot"
             )
@@ -430,7 +481,8 @@ class BackgroundLearningWorker:
                    (tenant_id,access_scope_digest,principal_digest,job_id,batch_ids,
                     through_batch_count,observed_through_sequence,snapshot,status,created_at,
                     fallback_owner_object_id,execution_profile)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'running',%s,%s,%s) RETURNING """ + _JOB_FIELDS,
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'running',%s,%s,%s) RETURNING """
+                + _JOB_FIELDS,
                 (
                     str(principal.tenant_id),
                     scope,
@@ -442,8 +494,7 @@ class BackgroundLearningWorker:
                     Jsonb(snapshot.model_dump(mode="json")),
                     self._clock.now(),
                     str(fallback_owner_object_id) if fallback_owner_object_id else None,
-                    Jsonb(self.execution_profile)
-                    if self.execution_profile is not None else None,
+                    Jsonb(self.execution_profile) if self.execution_profile is not None else None,
                 ),
             )
             claimed = cursor.fetchone()
@@ -480,7 +531,7 @@ class BackgroundLearningWorker:
             pass_id = previous["next_learning_run_id"] if continuing else job["job_id"]
             result["passes"] = list(previous.get("passes", [])) if continuing else []
             if continuing and "recovery_prefix_length" in previous:
-                result["passes"] = result["passes"][:previous["recovery_prefix_length"]]
+                result["passes"] = result["passes"][: previous["recovery_prefix_length"]]
             recovery_pass_ids = list(previous.get("recovery_pass_ids", [])) if continuing else []
             # Preserve the exact retained suffix even if an earlier publication
             # acknowledgement is lost before this recovery cycle can reach it.
@@ -511,8 +562,10 @@ class BackgroundLearningWorker:
                             "WHERE tenant_id=%s AND learning_run_id=%s",
                             (str(principal.tenant_id), pass_id),
                         ).fetchone()
-                    if (completed is None
-                            or completed[0] not in {"completed", "publication_pending"}):
+                    if completed is None or completed[0] not in {
+                        "completed",
+                        "publication_pending",
+                    }:
                         self._loop.preflight_pass()
                     self._run_learning_pass(
                         ScientificLearningFrontierRequest(
@@ -538,7 +591,8 @@ class BackgroundLearningWorker:
                         pass_result,
                         **(
                             {"goal_reasoning": goal_reasoning}
-                            if goal_reasoning is not None and not goal_reasoning.completed else {}
+                            if goal_reasoning is not None and not goal_reasoning.completed
+                            else {}
                         ),
                         **({"resume_budget_paused": True} if resume_budget_paused else {}),
                         **(
@@ -585,28 +639,26 @@ class BackgroundLearningWorker:
                 pending_after = self._pending_work_count(
                     principal, job["observed_through_sequence"]
                 )
-                if (not recovery_pass_ids and through <= start
-                        and pending_after >= pending_before):
+                if not recovery_pass_ids and through <= start and pending_after >= pending_before:
                     raise RuntimeError("Learning pass made no progress through its frozen backlog")
                 pass_id = (
                     recovery_pass_ids.pop(0)
                     if recovery_pass_ids
-                    else
-                    f"{job['job_id']}:after-{through}"
+                    else f"{job['job_id']}:after-{through}"
                     if through > start
                     else f"{job['job_id']}:pending-{through}-{pending_after}"
                 )
                 if max_passes is not None and cycle_passes >= max_passes:
                     result.update(
-                        status="running", next_learning_run_id=pass_id,
+                        status="running",
+                        next_learning_run_id=pass_id,
                         recovery_pass_ids=recovery_pass_ids,
                     )
                     break
             result["pending_publication_seed_ids"] = [
-                seed_id for item in result["passes"]
-                for seed_id in item.get("learning_pass", {}).get(
-                    "pending_publication_seed_ids", []
-                )
+                seed_id
+                for item in result["passes"]
+                for seed_id in item.get("learning_pass", {}).get("pending_publication_seed_ids", [])
             ]
             if result["pending_publication_seed_ids"] and "status" not in result:
                 result["status"] = "publication_pending"
@@ -693,18 +745,23 @@ class BackgroundLearningWorker:
                 getattr(failure, "failure_category", None) == "transport_timeout"
             )
             goal = goal_reasoning
-            if (recoverable and result.get("learning_pass", {}).get("status", "completed")
-                    == "completed" and "learning_pass" in result
-                    and (goal is None or goal.completed)):
+            if (
+                recoverable
+                and result.get("learning_pass", {}).get("status", "completed") == "completed"
+                and "learning_pass" in result
+                and (goal is None or goal.completed)
+            ):
                 # Preserve physical failure/accounting; the native pass already owns
                 # its committed results. Its normal completed replay reauthorizes the
                 # entire saved input before acknowledging progress, without inference.
                 result["contact_failure"] = {
-                    "error_type": type(failure).__name__, "error": str(failure),
+                    "error_type": type(failure).__name__,
+                    "error": str(failure),
                     "failure_category": getattr(failure, "failure_category", None),
                 }
                 replay = self._loop.run_pass_with_tools(
-                    frontier_request, seed_request,
+                    frontier_request,
+                    seed_request,
                     **({"goal_reasoning": goal_reasoning} if goal_reasoning is not None else {}),
                 )
                 if replay.status == "completed":

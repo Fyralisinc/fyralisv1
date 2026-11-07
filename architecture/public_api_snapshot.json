@@ -131789,6 +131789,55 @@
       "replacements"
     ]
   },
+  "fyralis.semantic_loop.learning_reference_repair.LearningReferenceReplacement": {
+    "additionalProperties": false,
+    "properties": {
+      "path": {
+        "title": "Path",
+        "type": "string"
+      },
+      "replacement": {
+        "title": "Replacement",
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "replacement"
+    ]
+  },
+  "fyralis.semantic_loop.learning_reference_repair.NativeLearningCorrection": {
+    "additionalProperties": false,
+    "properties": {
+      "format_failures": {
+        "default": 0,
+        "maximum": 3,
+        "minimum": 0,
+        "title": "Format Failures",
+        "type": "integer"
+      },
+      "frozen_context_json": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Frozen Context Json"
+      },
+      "protocol_version": {
+        "const": "native-learning-correction-v1",
+        "default": "native-learning-correction-v1",
+        "title": "Protocol Version",
+        "type": "string"
+      }
+    },
+    "required": []
+  },
   "fyralis.semantic_loop.object_states.CapabilityAssessment": {
     "additionalProperties": false,
     "properties": {
@@ -138599,7 +138648,6 @@
       },
       "LearningHypothesisBatchSeed": {
         "additionalProperties": false,
-        "description": "One existing single-seed request projected onto a shared trajectory catalog.",
         "properties": {
           "active_synthesized_entries": {
             "default": [],
@@ -138740,6 +138788,17 @@
             },
             "title": "Maintenance Source Entry Version Ids",
             "type": "array"
+          },
+          "native_correction": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NativeLearningCorrection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "open_inquiry_candidates": {
             "default": [],
@@ -139339,6 +139398,40 @@
           "entries"
         ],
         "title": "LearningTrajectory",
+        "type": "object"
+      },
+      "NativeLearningCorrection": {
+        "additionalProperties": false,
+        "description": "One native question's correction custody in its existing issued-context journal.\n\nThe single failure snapshot is created only when semantic correction freezes its\ninput. It excludes this value, so checkpoints cannot recursively copy history.",
+        "properties": {
+          "format_failures": {
+            "default": 0,
+            "maximum": 3,
+            "minimum": 0,
+            "title": "Format Failures",
+            "type": "integer"
+          },
+          "frozen_context_json": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Frozen Context Json"
+          },
+          "protocol_version": {
+            "const": "native-learning-correction-v1",
+            "default": "native-learning-correction-v1",
+            "title": "Protocol Version",
+            "type": "string"
+          }
+        },
+        "title": "NativeLearningCorrection",
         "type": "object"
       },
       "PrincipalContext": {
@@ -143342,6 +143435,40 @@
         "title": "LearningTrajectory",
         "type": "object"
       },
+      "NativeLearningCorrection": {
+        "additionalProperties": false,
+        "description": "One native question's correction custody in its existing issued-context journal.\n\nThe single failure snapshot is created only when semantic correction freezes its\ninput. It excludes this value, so checkpoints cannot recursively copy history.",
+        "properties": {
+          "format_failures": {
+            "default": 0,
+            "maximum": 3,
+            "minimum": 0,
+            "title": "Format Failures",
+            "type": "integer"
+          },
+          "frozen_context_json": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Frozen Context Json"
+          },
+          "protocol_version": {
+            "const": "native-learning-correction-v1",
+            "default": "native-learning-correction-v1",
+            "title": "Protocol Version",
+            "type": "string"
+          }
+        },
+        "title": "NativeLearningCorrection",
+        "type": "object"
+      },
       "PrincipalContext": {
         "additionalProperties": false,
         "properties": {
@@ -144133,6 +144260,17 @@
         },
         "title": "Maintenance Source Entry Version Ids",
         "type": "array"
+      },
+      "native_correction": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/NativeLearningCorrection"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "open_inquiry_candidates": {
         "default": [],

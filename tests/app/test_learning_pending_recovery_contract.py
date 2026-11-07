@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 from fyralis.app.learning_worker import LEARNING_SCOPE, BackgroundLearningWorker
 from fyralis.foundation import RunId
 from fyralis.retrieval import PostgresRetrieval
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import (
     LearningBudgetPaused,
     PostgresScientificLearningLoop,
@@ -149,13 +150,17 @@ def test_earlier_pending_pass_recovers_once_after_later_research_and_cold_replay
     frontier, seed = _requests(principal, waiting, waiting["job_id"])
     # Ordinary research skips the acknowledged waiter; exact seed execution retains
     # its explicit, fixed-quota publication recovery semantics.
-    assert loop.run_next_seed_with_tools(seed) is None
+    assert learning_compat.run_next_seed_with_tools(loop, seed) is None
     explicit = seed.model_copy(update={"seed_id": pending_seed})
-    assert loop.run_next_seed_with_tools(explicit).disposition == "publication_pending"
+    assert (
+        learning_compat.run_next_seed_with_tools(loop, explicit).disposition
+        == "publication_pending"
+    )
     assert len(model.hypothesis_requests) == 4
 
     model.free_slot()  # supported semantic closure in this owned fixture only
     fresh_model = ScientificModel()
+
     # Completed research can register/replay without fresh model authority.
     def no_model_admission(stage):
         raise AssertionError("Acknowledged publication recovery needs no model admission")
@@ -338,7 +343,7 @@ def test_pending_release_preserves_arrival_and_later_claim_during_old_recovery(
     assert newer_claim[0] == newer_claim[1] == [new_version] and newer_claim[2]
     _, paused_request = _requests(principal, later, later["job_id"])
     with pytest.raises(LearningRunIndeterminate, match="no acknowledged submission"):
-        later_loop.run_next_seed_with_tools(paused_request)
+        learning_compat.run_next_seed_with_tools(later_loop, paused_request)
     model.free_slot()
     fresh_model = ScientificModel()
     recovering_worker, _ = _fresh(connection_factory, later_loop, fresh_model)

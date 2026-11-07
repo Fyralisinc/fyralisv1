@@ -7,7 +7,7 @@ import pytest
 
 from fyralis.foundation import RunId
 from fyralis.objects import ObjectKind
-from fyralis.semantic_loop import PostgresRunJournal
+from fyralis.semantic_loop import PostgresRunJournal, learning_compat
 from fyralis.semantic_loop.investigations import (
     InvestigationDecisionEffect,
     InvestigationDisposition,
@@ -174,20 +174,20 @@ def test_standalone_waits_and_recovers_without_research(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
     free_slot = full_pool(loop, request, object_registry, evidence_ledger, connection_factory)
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     exact = request.model_copy(update={"seed_id": seed_id})
-    waiting = loop.run_next_seed(exact)
+    waiting = learning_compat.run_next_seed(loop, exact)
     assert waiting.disposition == "publication_pending"
     assert not loop.recovery_blockers(
         request.principal, request.learning_scope, (frontier.learning_run_id,)
     )
     fresh_model = ScientificModel(investigate=True)
     fresh = restart(loop, fresh_model)
-    assert fresh.run_next_seed(exact).disposition == "publication_pending"
+    assert learning_compat.run_next_seed(fresh, exact).disposition == "publication_pending"
     free_slot()
-    published = fresh.run_next_seed(exact)
+    published = learning_compat.run_next_seed(fresh, exact)
     assert published.disposition == "investigation" and published.reason == waiting.reason
-    assert fresh.run_next_seed(exact).replayed
+    assert learning_compat.run_next_seed(fresh, exact).replayed
     assert not fresh_model.discovery_requests and not fresh_model.hypothesis_requests
     with connection_factory() as c:
         assert c.execute("SELECT error_code FROM semantic_runs.learning_seeds").fetchone() == (

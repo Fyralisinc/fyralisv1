@@ -260,6 +260,7 @@ def test_real_budget_checkpoint_still_stops_and_preserves_pending_ack(
             ).fetchone()[0]
             > 0
         ), "An unfinished research claim must not be released"
-    assert worker.run_once(principal)["status"] == "not_due"
+    # A stopped native budget boundary is reported honestly, rather than not-due work.
+    assert worker.run_once(principal)["status"] == "budget_paused"
     assert model.sessions == 1
     assert _acknowledged_answer(connection_factory, pending_seed) == model.pending_ack

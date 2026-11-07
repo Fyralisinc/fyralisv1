@@ -1,5 +1,32 @@
 # Decision record
 
+## 2026-11-06 — A clean early contact end records interruption, not research completion
+
+Use existing native question_yield custody with truthful contact_ended pending-tool identity when
+a validated standalone terminal leaves an issued question unfinished. Do not infer a timeout,
+provider refusal or accepted result. A failed native callback excludes this fallback and retains
+its original exception/hold. Existing worker admission and fresh authorization own continuation;
+the checkpoint grants no calls. [Proof](../reports/learning-normal-terminal-checkpoint-20261106.md).
+
+## 2026-11-06 — Explicit verified provider refusal uses its own native pause reason
+
+Use the existing native checkpoint writer and exact pending seed/digest guards. Give verified
+refusal the truthful `provider_refusal` reason; never mislabel it as timeout/host repair or add it
+to ordinary automatic-continuation reasons. Existing explicit worker recovery can first replay
+a failed pass into a paused job, then explicitly resume that pause. Private controls must accept
+both full receipts and compact refusal envelopes. Unknown cost and original failure stay held.
+[Requirement and executed worker/native proof](../reports/learning-tested-promotion-20261106.md).
+
+## DEC-20261106-NATIVE-LEARNING-OWNERSHIP — One research owner; distinct authority and usage
+
+The existing native loop/journal owns acknowledged selection and correction custody. Store only
+an optional bounded correction value in existing issued-context/CAS JSON; no new table or recovery
+service. Physical adapters retain delivery and usage responsibility. Current reference correction
+compiles exact issued edits into the host-retained draft; quote reassessment retains its permitted
+semantic freedom. Historical execution is an explicit adapter, never a fallback from native failure.
+Scientific admission, useful partial publication, full-input fresh authority and original limits
+remain. [Executed gates and cleanup](../reports/learning-simplification-20261106.md).
+
 ## DEC-20261105-ORDINARY-CONTINUATION — Journal progress does not expand failure history
 
 Automatic question_yield/time_budget continuation uses the same native checkpoint, admission,

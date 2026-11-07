@@ -30,9 +30,11 @@ def test_index_only_observation_requests_full_material_without_spending_repair()
         return {"status": "accepted"}
 
     provider = CodexCliProvider(CodexCliConfig())
-    _, send, result = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         request, lambda _: {}, submit, lambda: request, read_entry_version_ids=delivered
     )
+    send = _learning_controls.submit
+    result = _learning_controls.accepted
     envelope = {
         "result": output.model_dump(
             mode="json",
@@ -56,13 +58,14 @@ def test_index_only_observation_requests_full_material_without_spending_repair()
 def test_already_delivered_frontier_answer_needs_no_duplicate_read():
     request, output = fixture()
     provider = CodexCliProvider(CodexCliConfig())
-    _, send, _ = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         request,
         lambda _: {},
         lambda _: {"status": "accepted"},
         lambda: request,
         read_entry_version_ids={"observed-v2"},
     )
+    send = _learning_controls.submit
     assert (
         send(
             {
@@ -84,9 +87,11 @@ def test_trusted_novelty_preflight_allows_continuation_without_acknowledgement()
     request, output = fixture()
     receipts = iter([{"status": "needs_inquiry_review"}, {"status": "accepted"}])
     provider = CodexCliProvider(CodexCliConfig())
-    _, send, accepted = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         request, lambda _: {}, lambda _: next(receipts), lambda: request
     )
+    send = _learning_controls.submit
+    accepted = _learning_controls.accepted
     envelope = {
         "result": output.model_dump(
             mode="json",
@@ -128,13 +133,15 @@ def test_incomplete_selected_history_returns_cursor_without_spending_repair():
         return {"status": "accepted"}
 
     provider = CodexCliProvider(CodexCliConfig())
-    _, send, result = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         current,
         lambda _: {},
         submit,
         lambda: current,
         read_entry_version_ids={"observed-v2"},
     )
+    send = _learning_controls.submit
+    result = _learning_controls.accepted
     envelope = {
         "result": output.model_dump(
             mode="json",

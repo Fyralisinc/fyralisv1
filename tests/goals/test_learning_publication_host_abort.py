@@ -10,7 +10,7 @@ import pytest
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_transport import _run_process
-from fyralis.semantic_loop import SemanticHostDefect
+from fyralis.semantic_loop import SemanticHostDefect, learning_compat
 from tests.goals.test_learning_publication_review import (
     PublicationReviewModel,
     current_writer_race,
@@ -159,13 +159,18 @@ def test_post_validation_host_fault_aborts_without_repair_then_replays(
 
     with patch.object(loop._investigations, "apply_effects", side_effect=host_fault):
         if entrypoint == "whole_pass":
-            completed = loop.run_pass_with_tools(frontier, seed, resume_publication_review=True)
+            with pytest.raises(SemanticHostDefect, match="publication_review_host_failure"):
+                loop.run_pass_with_tools(frontier, seed, resume_publication_review=True)
         else:
             with pytest.raises(SemanticHostDefect, match="publication_review_host_failure"):
-                loop.run_next_seed_with_tools(
-                    seed.model_copy(update={"seed_id": identifier}), resume_publication_review=True
+                learning_compat.run_next_seed_with_tools(
+                    loop,
+                    seed.model_copy(update={"seed_id": identifier}),
+                    resume_publication_review=True,
                 )
-            completed = loop.run_pass_with_tools(frontier, seed)
+    # Durable completion can replay after either physical adapter reported its
+    # genuine host fault. An accepted result never suppresses the original fault.
+    completed = loop.run_pass_with_tools(frontier, seed)
     assert completed.status == "completed" and model.sessions == 2
     assert isinstance(model.host_error, SemanticHostDefect) and interrupted == [1]
     assert not model.marker.exists()

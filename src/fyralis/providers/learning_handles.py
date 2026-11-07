@@ -48,9 +48,7 @@ class LearningHandles:
             self._reverse[handle] = key
         return self._forward.get(key, value)
 
-    def _walk(
-        self, value: Any, mode: str, bound_seed_ids: frozenset[str] = frozenset()
-    ) -> Any:
+    def _walk(self, value: Any, mode: str, bound_seed_ids: frozenset[str] = frozenset()) -> Any:
         if isinstance(value, (list, tuple)):
             return [self._walk(item, mode, bound_seed_ids) for item in value]
         if not isinstance(value, dict):
@@ -122,6 +120,7 @@ class LearningHandles:
             kind = _kind(key)
             if kind:
                 if kind == "Q" and mode == "decode" and bound_seed_ids:
+
                     def bound_scope(reference: Any) -> Any:
                         if isinstance(reference, str) and reference in bound_seed_ids:
                             return reference
@@ -129,7 +128,8 @@ class LearningHandles:
 
                     result[key] = (
                         [bound_scope(reference) for reference in item]
-                        if isinstance(item, (list, tuple)) else bound_scope(item)
+                        if isinstance(item, (list, tuple))
+                        else bound_scope(item)
                     )
                 else:
                     result[key] = self._reference(item, kind, mode)
@@ -176,9 +176,9 @@ class LearningHandles:
                     and type(component["version"]) is int
                     and component["version"] >= 1
                 ):
-                    choices[self._reference(
-                        json.dumps(component, sort_keys=True), "C", "issue"
-                    )] = component
+                    choices[
+                        self._reference(json.dumps(component, sort_keys=True), "C", "issue")
+                    ] = component
                 for key, child in node.items():
                     records(
                         child, in_record=in_record or (key == "record" and record_is_capability)
@@ -202,6 +202,14 @@ class LearningHandles:
     ) -> dict[str, Any]:
         """Decode issued choices; exact host-bound question scopes can pass internal dispatch."""
         return self._walk(payload, "decode", frozenset(bound_seed_ids))  # type: ignore[no-any-return]
+
+    def capability_choice(self, capability_id: str, version: int) -> str:
+        """Project an already-issued exact version into a current legal-choice schema."""
+        key = json.dumps({"capability_id": capability_id, "version": version}, sort_keys=True)
+        choice = self._forward.get(("C", key))
+        if choice is None:
+            raise ValueError("Capability choices require an already-issued exact C reference")
+        return choice
 
     def schema(self, value: Any, field: str = "") -> Any:
         """Only enum values carry references in the request-specific discovery schema."""

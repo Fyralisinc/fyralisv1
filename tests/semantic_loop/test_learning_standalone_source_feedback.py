@@ -11,7 +11,7 @@ from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import LearningHypothesisRequest
+from fyralis.semantic_loop import LearningHypothesisRequest, learning_compat
 from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
 from tests.retrieval.conftest import commit_evidence
 from tests.semantic_loop.test_native_learning_runtime import NativeModel
@@ -42,7 +42,9 @@ def test_standalone_source_miss_then_available_original_acknowledges_and_cold_re
         model,
         fallback_owner=True,
     )
-    seed = seed.model_copy(update={"seed_id": loop.run_frontier_once(frontier).seed_ids[0]})
+    seed = seed.model_copy(
+        update={"seed_id": learning_compat.run_frontier_once(loop, frontier).seed_ids[0]}
+    )
     calls, diagnostics = [], []
 
     def transport(command, prompt, workspace, timeout, environment, abort=None):
@@ -116,7 +118,7 @@ def test_standalone_source_miss_then_available_original_acknowledges_and_cold_re
     with patch.object(
         model, "test_learning_hypothesis_with_tools", provider.test_learning_hypothesis_with_tools
     ):
-        outcome = loop.run_next_seed_with_tools(seed)
+        outcome = learning_compat.run_next_seed_with_tools(loop, seed)
     assert outcome.disposition == "no_candidate" and outcome.search_count == 1
     assert len(calls) == 1
     results = [d["result"] for d in diagnostics if d.get("event") == "learning_tool_result"]
@@ -131,7 +133,7 @@ def test_standalone_source_miss_then_available_original_acknowledges_and_cold_re
     )
     with patch.object(loop, "_model", blocked):
         fresh = restart(loop)
-    replay = fresh.run_next_seed_with_tools(seed)
+    replay = learning_compat.run_next_seed_with_tools(fresh, seed)
     assert replay.replayed and replay.seed_id == outcome.seed_id
     assert replay.disposition == "no_candidate" and replay.search_count == 1
     assert {locator} == {

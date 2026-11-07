@@ -1,0 +1,2440 @@
+[
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.question",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.resolution_need",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.focus_objects[]",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.limit",
+    "branch": "",
+    "type": "integer",
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.continuation",
+    "branch": "",
+    "type": [
+      "string",
+      "null"
+    ],
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.select_investigation_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.evidence_handles[]",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "lookup_investigations",
+    "path": "$.query.reason",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "select_learning_questions",
+    "path": "$.result",
+    "branch": "",
+    "type": null,
+    "enum": null
+  },
+  {
+    "tool": "prepare_learning_question",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "prepare_learning_question",
+    "path": "$.view",
+    "branch": "",
+    "type": "string",
+    "enum": [
+      "changes",
+      "restore"
+    ]
+  },
+  {
+    "tool": "prepare_learning_question",
+    "path": "$.continuation",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "prepare_learning_question",
+    "path": "$.continuation",
+    "branch": "/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_material",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_material",
+    "path": "$.entry_version_ids[]",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_material",
+    "path": "$.bind_support",
+    "branch": "",
+    "type": "boolean",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_history",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_history",
+    "path": "$.entry_version_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_history",
+    "path": "$.continuation",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_history",
+    "path": "$.continuation",
+    "branch": "/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_source",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_source",
+    "path": "$.source_locator",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_source",
+    "path": "$.continuation",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_source",
+    "path": "$.continuation",
+    "branch": "/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "search_state_history",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "search_state_history",
+    "path": "$.questions[]",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "search_state_history",
+    "path": "$.rationale",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "search_state_history",
+    "path": "$.rationale",
+    "branch": "/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "search_state_history",
+    "path": "$.source_reads[]",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "search_state_history",
+    "path": "$.expand",
+    "branch": "",
+    "type": "boolean",
+    "enum": null
+  },
+  {
+    "tool": "finish_learning_explanation",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "finish_learning_explanation",
+    "path": "$.explanation",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.decision",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": [
+      "no_candidate"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reason",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.disposition",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": [
+      "retained",
+      "not_supported"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.reason",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].entry_version_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.capabilities[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.mode",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.limits[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.status",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": [
+      "supported",
+      "conditional",
+      "blocked",
+      "unknown"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.summary",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.missing_conditions[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].entry_version_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].quote",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.question",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.condition",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.recipient_object_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_reason",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].entry_version_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].quote",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.decision",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": [
+      "resolve_investigation",
+      "reject_investigation",
+      "reviewed_without_change"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].entry_version_id",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].quote",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reason",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.disposition",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": [
+      "retained",
+      "not_supported"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.reason",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].entry_version_id",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf1/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.capabilities[]",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.mode",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.limits[]",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.status",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": [
+      "supported",
+      "conditional",
+      "blocked",
+      "unknown"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.summary",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.missing_conditions[]",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].entry_version_id",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].quote",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.question",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.condition",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.recipient_object_id",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_reason",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].entry_version_id",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].quote",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.decision",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": [
+      "investigation"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].entry_version_id",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].quote",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.next_needed",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.related_entry_version_ids[]",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reason",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.disposition",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": [
+      "retained",
+      "not_supported"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.reason",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].entry_version_id",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf2/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf2/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.capabilities[]",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.mode",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.limits[]",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.status",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": [
+      "supported",
+      "conditional",
+      "blocked",
+      "unknown"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.summary",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.missing_conditions[]",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].entry_version_id",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].quote",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.question",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.condition",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.recipient_object_id",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_reason",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].entry_version_id",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].quote",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.decision",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": [
+      "investigation"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].entry_version_id",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].quote",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.next_needed",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.related_entry_version_ids[]",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.novelty_reason",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reason",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.disposition",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": [
+      "retained",
+      "not_supported"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.reason",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].entry_version_id",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf3/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf3/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.capabilities[]",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.mode",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.limits[]",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.status",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": [
+      "supported",
+      "conditional",
+      "blocked",
+      "unknown"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.summary",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.missing_conditions[]",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].entry_version_id",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].quote",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.question",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.condition",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.recipient_object_id",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_reason",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].entry_version_id",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].quote",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.decision",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": [
+      "investigation"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].entry_version_id",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.observations[].quote",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.next_needed",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.related_entry_version_ids[]",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reuse_investigation_id",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reason",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.disposition",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": [
+      "retained",
+      "not_supported"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.reason",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].entry_version_id",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf4/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf4/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.capabilities[]",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.mode",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.limits[]",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.status",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": [
+      "supported",
+      "conditional",
+      "blocked",
+      "unknown"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.summary",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.missing_conditions[]",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].entry_version_id",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].quote",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.question",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.condition",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.recipient_object_id",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_reason",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].entry_version_id",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].quote",
+    "branch": "/anyOf4",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.decision",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": [
+      "learned_belief"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.claim_change",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": [
+      "new"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.comparison_unit",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.cases[]",
+    "branch": "/anyOf5/allOf0",
+    "type": null,
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.case_separation",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.contribution",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": [
+      "additional_understanding",
+      "already_represented"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.related_entry_version_ids[]",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.owner_object_id",
+    "branch": "/anyOf5/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.owner_object_id",
+    "branch": "/anyOf5/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.owner_reason",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.text",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.capability.strength",
+    "branch": "/anyOf5/anyOf0",
+    "type": "string",
+    "enum": [
+      "weak",
+      "moderate",
+      "strong"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.capability.confidence",
+    "branch": "/anyOf5/anyOf0",
+    "type": "string",
+    "enum": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.capability",
+    "branch": "/anyOf5/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.dimension",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reason",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.disposition",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": [
+      "retained",
+      "not_supported"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.reason",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].entry_version_id",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf5/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf5/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.capabilities[]",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.mode",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.limits[]",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.status",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": [
+      "supported",
+      "conditional",
+      "blocked",
+      "unknown"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.summary",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.missing_conditions[]",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].entry_version_id",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].quote",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.question",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.condition",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.recipient_object_id",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_reason",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].entry_version_id",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].quote",
+    "branch": "/anyOf5",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.decision",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": [
+      "learned_belief"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.claim_change",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": [
+      "retained",
+      "narrowed",
+      "strengthened",
+      "retired"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.comparison_unit",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.cases[]",
+    "branch": "/anyOf6/allOf0",
+    "type": null,
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.case_separation",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.contribution",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": [
+      "additional_understanding",
+      "already_represented"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.assessment.related_entry_version_ids[]",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.text",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.capability.strength",
+    "branch": "/anyOf6/anyOf0",
+    "type": "string",
+    "enum": [
+      "weak",
+      "moderate",
+      "strong"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.capability.confidence",
+    "branch": "/anyOf6/anyOf0",
+    "type": "string",
+    "enum": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.proposal.capability",
+    "branch": "/anyOf6/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.reason",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.disposition",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": [
+      "retained",
+      "not_supported"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.reason",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].entry_version_id",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf6/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.observations[].quote",
+    "branch": "/anyOf6/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.capability_review.capabilities[]",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.mode",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.read_coverage.limits[]",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.status",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": [
+      "supported",
+      "conditional",
+      "blocked",
+      "unknown"
+    ]
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.summary",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.missing_conditions[]",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].entry_version_id",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.request_assessment.observations[].quote",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.question",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.condition",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.recipient_object_id",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_reason",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].entry_version_id",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.result.human_question.routing_observations[].quote",
+    "branch": "/anyOf6",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.explanation",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "submit_learning_result",
+    "path": "$.explanation",
+    "branch": "/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_capabilities",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_capabilities",
+    "path": "$.query.references[].capability_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_capabilities",
+    "path": "$.query.references[].version",
+    "branch": "",
+    "type": "integer",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_capabilities",
+    "path": "$.query.query",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_capabilities",
+    "path": "$.query.limit",
+    "branch": "",
+    "type": "integer",
+    "enum": null
+  },
+  {
+    "tool": "read_learning_capabilities",
+    "path": "$.query.continuation",
+    "branch": "",
+    "type": [
+      "string",
+      "null"
+    ],
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.seed_id",
+    "branch": "",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.read_coverage.mode",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": [
+      "bounded",
+      "selected_scopes"
+    ]
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.read_coverage.limits[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.read_coverage",
+    "branch": "/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].key",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].operation",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].provider_object_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.name",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.outcome",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.inputs[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.outputs[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.conditions[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.exclusions[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.unknowns[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].key",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].action",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].role",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].inputs[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].outputs[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].component",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].component",
+    "branch": "/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].support[].entry_version_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].support[].quote",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].support[].quote",
+    "branch": "/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].source_step",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].target_step",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].condition",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].transferred",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].support[].entry_version_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].support[].quote",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].support[].quote",
+    "branch": "/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.basis",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": [
+      "reported_action",
+      "reported_practice",
+      "documented_program"
+    ]
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.scope",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.observations[].entry_version_id",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.observations[].quote",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.observations[].quote",
+    "branch": "/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.limits[]",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.key",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.summary",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.step_status",
+    "branch": "/anyOf0/anyOf0",
+    "type": "object",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].entry_version_id",
+    "branch": "/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].quote",
+    "branch": "/anyOf0/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].quote",
+    "branch": "/anyOf0/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode",
+    "branch": "/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].key",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].operation",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].target",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.name",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.outcome",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.inputs[]",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.outputs[]",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.conditions[]",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.exclusions[]",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.unknowns[]",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].key",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].action",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].role",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].inputs[]",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].outputs[]",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].component",
+    "branch": "/anyOf1/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].component",
+    "branch": "/anyOf1/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].support[].entry_version_id",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].support[].quote",
+    "branch": "/anyOf1/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.steps[].support[].quote",
+    "branch": "/anyOf1/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].source_step",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].target_step",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].condition",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].transferred",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].support[].entry_version_id",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].support[].quote",
+    "branch": "/anyOf1/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition.handoffs[].support[].quote",
+    "branch": "/anyOf1/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].definition",
+    "branch": "/anyOf1/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.basis",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": [
+      "reported_action",
+      "reported_practice",
+      "documented_program"
+    ]
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.scope",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.observations[].entry_version_id",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.observations[].quote",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.observations[].quote",
+    "branch": "/anyOf1/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].assessment.limits[]",
+    "branch": "/anyOf1",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.key",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.summary",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.step_status",
+    "branch": "/anyOf1/anyOf0",
+    "type": "object",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].entry_version_id",
+    "branch": "/anyOf1/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].quote",
+    "branch": "/anyOf1/anyOf0/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].quote",
+    "branch": "/anyOf1/anyOf0/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode",
+    "branch": "/anyOf1/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].key",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].operation",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].target",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.key",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.summary",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.step_status",
+    "branch": "/anyOf2",
+    "type": "object",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].entry_version_id",
+    "branch": "/anyOf2",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].quote",
+    "branch": "/anyOf2/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].episode.support[].quote",
+    "branch": "/anyOf2/anyOf1",
+    "type": "null",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].key",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].operation",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.publication.changes[].target",
+    "branch": "/anyOf3",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.explanation",
+    "branch": "/anyOf0",
+    "type": "string",
+    "enum": null
+  },
+  {
+    "tool": "publish_learning_capabilities",
+    "path": "$.explanation",
+    "branch": "/anyOf1",
+    "type": "null",
+    "enum": null
+  }
+]

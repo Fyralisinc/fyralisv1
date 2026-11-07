@@ -73,6 +73,7 @@ def learning_model_payload(payload: dict[str, Any]) -> dict[str, Any]:
         for key, value in payload.items()
         if key
         not in {
+            "native_correction",
             "inquiry_lookup_deliveries",
             "capability_principal",
             "capability_snapshot",

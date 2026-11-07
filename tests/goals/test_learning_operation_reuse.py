@@ -7,7 +7,7 @@ import pytest
 
 from fyralis.app import compose_runtime
 from fyralis.foundation import RunId
-from fyralis.semantic_loop import SemanticRunConflict
+from fyralis.semantic_loop import SemanticRunConflict, learning_compat
 from tests.goals.test_goal_connection_flow import publish_state
 from tests.goals.test_goal_next_maintenance import maintained as maintained
 from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
@@ -26,14 +26,16 @@ def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
     source = "jira://offline/OPERATION-17"
     originals = []
     for index in range(9):
-        originals.append(commit_evidence(
-            app.evidence,
-            principal.tenant_id,
-            source="operation-source",
-            item=str(index),
-            locator=source if index == 0 else f"{source}/comment/{index:03}",
-            content=f"Read-only readiness observation {index}; execution is unverified.",
-        ))
+        originals.append(
+            commit_evidence(
+                app.evidence,
+                principal.tenant_id,
+                source="operation-source",
+                item=str(index),
+                locator=source if index == 0 else f"{source}/comment/{index:03}",
+                content=f"Read-only readiness observation {index}; execution is unverified.",
+            )
+        )
     research = PersistedResearch(source)
     _, frontier, seed = _runtime(
         app.connect,
@@ -43,6 +45,7 @@ def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
         principal.tenant_id,
         research,
     )
+
     def compose():
         return compose_runtime(
             app.connect,
@@ -103,7 +106,8 @@ def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
     # Immutable plan construction can be reused. Count its actual native
     # authorization on every fresh read, including the prepared warm path.
     identifiers = [
-        call.args[0].seed_id for call in authorizations.call_args_list
+        call.args[0].seed_id
+        for call in authorizations.call_args_list
         if call.args[0].seed_id is not None
     ]
     assert len(set(identifiers)) >= 2
@@ -128,7 +132,8 @@ def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
     )
     source_id = originals[-1].evidence_id
     assert source_id not in {
-        citation.evidence_id for segment in assessment.released.answer.segments
+        citation.evidence_id
+        for segment in assessment.released.answer.segments
         for citation in segment.citations
     }
     with app.connect() as connection:
@@ -140,9 +145,7 @@ def test_acquisition_checks_original_bases_once_and_preserves_actual_context(
             (source_id,),
         )
     try:
-        with pytest.raises(
-            (PermissionError, SemanticRunConflict), match=r"accessible|visibility"
-        ):
+        with pytest.raises((PermissionError, SemanticRunConflict), match=r"accessible|visibility"):
             loop._goal_reader.authorize_completed(principal, first)
         hidden = loop._goal_reader.load(principal, (goal.owner_object_id,))
         assert hidden is not None and not hidden.authorization_inputs
@@ -171,7 +174,7 @@ def test_current_state_support_is_shared_across_seed_snapshots_but_not_fresh_ope
         tenant,
         ScientificModel(),
     )
-    selected = loop.run_frontier_once(frontier)
+    selected = learning_compat.run_frontier_once(loop, frontier)
     with connection_factory() as c:
         payload = c.execute(
             "SELECT model_request FROM semantic_runs.learning_batches WHERE learning_run_id=%s",
@@ -287,7 +290,8 @@ def test_reuse_key_cannot_hide_a_changed_request_snapshot(maintained):
     )
     with (
         patch.object(
-            app.semantic_loop, "reauthorize_question_inputs",
+            app.semantic_loop,
+            "reauthorize_question_inputs",
             wraps=app.semantic_loop.reauthorize_question_inputs,
         ) as checks,
         app.answering.authorization_boundary(),

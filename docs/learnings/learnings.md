@@ -1,5 +1,21 @@
 # Engineering learnings
 
+## 2026-11-06 — Normal physical termination needs explicit unfinished-work custody
+
+Provider exit0 plus valid final{} does not prove semantic completion. Cover clean early terminal,
+deadline and accepted-result handoffs separately. Also inject a native callback failure: an
+overbroad terminal fallback can turn an indeterminate effect into ordinary continuation. The
+first audit caught that mistake; preserve the original interruption assertion and prove both
+successful recovery and continued containment. [Evidence](../reports/learning-normal-terminal-checkpoint-20261106.md).
+
+## 2026-11-06 — Durable correction belongs with durable research
+
+A provider-local frozen draft or format count is lost at checkpoint/restart. The existing native
+issued-context journal can retain that exact bounded state and reject resets without another
+recovery subsystem. Prove mistaken input → actionable exact choices → successful correction →
+restart/cold replay. One owner does not mean one status: research, partial commits, authority and
+physical usage remain different facts. [Proof](../reports/learning-simplification-20261106.md).
+
 ## 2026-11-05 — A raw-data snapshot does not freeze later derived lookup namespaces
 
 Replaying an old issued context on a newer copy can change fresh Inquiry lookup results even
@@ -13739,3 +13755,14 @@ investigation-only output had not. Distinguish access loss from receipt faults, 
 native checks unwind/clear caches, then translate at Question delivery. Prove the same saved
 answer through withdrawal→restoration→cold read with providers forbidden, preserving genuine
 transport failure and its separate no-inference recovery.
+
+## 2026-11-06 — Verify the native replay's transaction contract
+
+A completed native pass legitimately locks its saved journal with `SELECT FOR UPDATE`.
+Server read-only mode rejects that path even when no record is changed. Reuse the existing
+SQL data/schema/sequence-write rejection cursor, forbid providers and compare full table
+fingerprints before/after replay; do not replace native replay with a raw-record read.
+The independent live-test replay exercises the lock, rejects writes and preserves144table
+fingerprints. Validate receipt-query columns at the actual native schema before paid dispatch;
+the preserved preparatory lookup fault had0provider/native effects, so it required no model
+retry or native reset. [Executed boundaries and failures](../reports/learning-simplification-live-20261106.md).

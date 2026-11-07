@@ -316,7 +316,7 @@ def test_current_native_directions_do_not_request_host_owned_or_inapplicable_fie
 
     new_context = _context(published=False)
     initial = learning_effect_instructions(exploratory=True)
-    assert initial.startswith("NATIVE LEARNING EFFECTS — wire12")
+    assert initial.startswith("NATIVE LEARNING EFFECTS — wire13")
     for instructions in (
         learning_effect_instructions(),
         learning_effect_instructions(context=new_context),

@@ -227,6 +227,7 @@ test-learning-audit: consolidation-check architecture contracts
 	  src/fyralis/semantic_loop/learning_assessment.py \
 	  src/fyralis/semantic_loop/capabilities.py \
 	  src/fyralis/semantic_loop/scientific_learning.py \
+	  src/fyralis/semantic_loop/learning_compat.py \
 	  src/fyralis/providers/learning_wire.py \
 	  src/fyralis/providers/learning_material.py \
 	  src/fyralis/providers/capability_wire.py \
@@ -237,6 +238,15 @@ test-learning-audit: consolidation-check architecture contracts
 	  src/fyralis/providers/question_quotes.py \
 	  src/fyralis/providers/goal_next_wire.py
 	PYTHONPATH=src:. uv run pytest --tb=short \
+	  tests/app/test_learning_compact_inspection.py \
+	  tests/semantic_loop/test_learning_current_dispatch.py \
+	  tests/semantic_loop/test_learning_selection_owner.py \
+	  tests/semantic_loop/test_learning_correction_custody.py \
+	  tests/semantic_loop/test_learning_provider_refusal_checkpoint.py \
+	  tests/providers/test_learning_normal_terminal.py \
+	  tests/app/test_learning_normal_terminal.py \
+	  tests/providers/test_learning_review_choices.py \
+	  tests/providers/test_learning_instruction_owner.py \
 	  tests/providers/test_terminal_process_completion.py \
 	  tests/answering/test_feedback_visibility_work.py \
 	  tests/semantic_loop/test_learning_authorization_work.py \

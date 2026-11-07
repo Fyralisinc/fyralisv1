@@ -10,6 +10,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.learning_handles import LearningHandles
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import LearningHypothesisOutput
 from tests.providers.test_learning_selection_preparation import _drive
 from tests.retrieval.conftest import commit_evidence
@@ -24,9 +25,11 @@ def test_identical_query_scope_has_identical_envelope_and_records_at_ordinals_on
     loop, frontier, request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, ScientificModel()
     )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
-    loop.run_next_seed(request.model_copy(update={"seed_id": seed_id}))
-    with patch.object(loop._object_states, "search", wraps=loop._object_states.search) as search:
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
+    learning_compat.run_next_seed(loop, request.model_copy(update={"seed_id": seed_id}))
+    with patch.object(
+        loop._object_states, "search_many", wraps=loop._object_states.search_many
+    ) as search:
         first = loop._execute_search(request, seed_id, 1, 1, ("rollback ownership",), ())
         third = loop._execute_search(request, seed_id, 1, 3, ("rollback ownership",), ())
     assert first.trajectories == third.trajectories

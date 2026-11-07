@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.inquiry_lookup import (
     InvestigationLookupItem,
     rank_open_inquiries,
@@ -167,8 +168,10 @@ def test_distinct_inquiry_is_corrected_once_persisted_and_replayed(
     loop, frontier, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    batch = loop.run_frontier_once(frontier)
-    first = loop.run_next_seed(seed.model_copy(update={"seed_id": batch.seed_ids[0]}))
+    batch = learning_compat.run_frontier_once(loop, frontier)
+    first = learning_compat.run_next_seed(
+        loop, seed.model_copy(update={"seed_id": batch.seed_ids[0]})
+    )
     target = seed.model_copy(update={"seed_id": batch.seed_ids[1]})
 
     class Crash(BaseException):
@@ -184,15 +187,15 @@ def test_distinct_inquiry_is_corrected_once_persisted_and_replayed(
 
         monkeypatch.setattr(loop, method, crash)
         with pytest.raises(Crash):
-            loop.run_next_seed(target)
+            learning_compat.run_next_seed(loop, target)
         loop = restart(loop)
-    second = loop.run_next_seed(target)
+    second = learning_compat.run_next_seed(loop, target)
     assert second.disposition == "investigation" and second.provider_calls == 2
     assert second.investigation_ids != first.investigation_ids
     assert len(model.hypothesis_requests) == 3
     repaired_request = model.hypothesis_requests[-1]
     assert isinstance(repaired_request.repair, LearningInquiryReviewRepair)
-    assert restart(loop).run_next_seed(target).replayed
+    assert learning_compat.run_next_seed(restart(loop), target).replayed
     assert len(model.hypothesis_requests) == 3
     with connection_factory() as c:
         assert c.execute("SELECT count(*) FROM semantic_runs.investigations").fetchone() == (2,)
@@ -227,11 +230,11 @@ def test_invalid_review_correction_fails_without_publishing_or_repair_loop(
     loop, frontier, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    batch = loop.run_frontier_once(frontier)
-    loop.run_next_seed(seed.model_copy(update={"seed_id": batch.seed_ids[0]}))
+    batch = learning_compat.run_frontier_once(loop, frontier)
+    learning_compat.run_next_seed(loop, seed.model_copy(update={"seed_id": batch.seed_ids[0]}))
     target = seed.model_copy(update={"seed_id": batch.seed_ids[1]})
     with pytest.raises(ValueError, match="frozen meaning"):
-        loop.run_next_seed(target)
+        learning_compat.run_next_seed(loop, target)
     assert len(model.hypothesis_requests) == 3
     with connection_factory() as c:
         assert c.execute("SELECT count(*) FROM semantic_runs.investigations").fetchone() == (1,)

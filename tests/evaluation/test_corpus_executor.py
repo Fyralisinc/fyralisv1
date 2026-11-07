@@ -25,6 +25,7 @@ from fyralis.semantic_loop import (
     ScientificLearningSeedOutcome,
     ScientificLearningSeedRequest,
     SemanticTurnResponse,
+    learning_compat,
 )
 from fyralis_evaluation import CanaryQualityThresholds, assess_canary_quality
 from fyralis_evaluation.companyyear import (
@@ -760,7 +761,11 @@ def test_learning_provider_failure_cannot_interrupt_ingestion(
     def fail_frontier(_request: object) -> object:
         raise RuntimeError("injected automatic Learning failure")
 
-    monkeypatch.setattr(loop, "run_frontier_once", fail_frontier)
+    monkeypatch.setattr(
+        learning_compat,
+        "run_frontier_once",
+        lambda owner, request: fail_frontier(request),
+    )
     executor.execute_runtime(
         tmp_path,
         corpus,
@@ -829,8 +834,16 @@ def test_explicit_checkpoint_processes_every_seed_with_frozen_snapshot(
             completed_at=datetime(2026, 1, 2, 12, 0, tzinfo=UTC),
         )
 
-    monkeypatch.setattr(loop, "run_frontier_once", discover)
-    monkeypatch.setattr(loop, "run_next_seed", test_seed)
+    monkeypatch.setattr(
+        learning_compat,
+        "run_frontier_once",
+        lambda owner, request: discover(request),
+    )
+    monkeypatch.setattr(
+        learning_compat,
+        "run_next_seed",
+        lambda owner, request: test_seed(request),
+    )
     state = executor.execute_runtime(
         tmp_path,
         corpus,

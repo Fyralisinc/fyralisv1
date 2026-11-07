@@ -139,9 +139,11 @@ def test_publication_conflict_returns_precise_diagnostic_without_a_second_write_
         calls.append(output)
         raise ObjectLocalStateConflict("synthesized State basis is incomplete")
 
-    _, submit, accepted = CodexCliProvider(CodexCliConfig())._learning_question_tools(
+    _learning_controls = CodexCliProvider(CodexCliConfig())._learning_question_tools(
         request, lambda questions: {}, publish, lambda: request
     )
+    submit = _learning_controls.submit
+    accepted = _learning_controls.accepted
     payload = {"result": {"decision": "no_candidate", "reason": "No additional finding."}}
     result = submit(payload)
     assert result["code"] == "learning_publication_unresolved"

@@ -1,5 +1,46 @@
 # Explicitly deferred work
 
+## 2026-11-06 — Normal-terminal source repair complete; integrated continuation active
+
+31-r1 source/frozen gates and exact035 native custody/initial recovery pass. Fresh036 continues
+the original frozen10393 job. Recovered3264pass/ACK3328 and independent cold replay complete.
+Finish old10393, actual fresh111through
+10504, then GoalNext/productAsk/newLearning source/dependency/cold proof. All old ledgers/failures
+remain held or retired as recorded;1255+paused and further latency optimization remain deferred.
+[Current proof and limits](../reports/learning-normal-terminal-checkpoint-20261106.md).
+
+## 2026-11-06 — Explicit integrated promotion/resumption active
+
+Human reauthorizes promotion and original backlog/integrated proof. Runtime30/035is active;
+old033unknown and retired034preserved. Complete old10393, actual fresh ten-unit/111version10504
+Learning, then current GoalNext/productAsk/newLearning dependency/source/cold proof. Later1255+
+remains paused; further graph/source latency optimization remains deferred. [Current proof](../reports/learning-tested-promotion-20261106.md).
+
+## 2026-11-06 — Bounded isolated live qualification complete; integrated proof still open
+
+Completed the approved sole-copy live test:3knowncalls/3acceptedquestions/1documentedcapability,
+primary-source review, independent144-table replay proof and copy627755020retirement. No native
+original033recovery/pilot promotion occurred; backlog10393, fresh111/10504 and Goal/Ask remain
+open. Later1255+paused and further dependency/source optimization human-deferred.
+[Executed scope and limits](../reports/learning-simplification-live-20261106.md).
+
+## 2026-11-06 — Human defers further dependency/source latency optimization
+
+After the measured savings estimate, the human says "lets not do it then" and requests live
+tests of the existing simplified build. Do not implement the proposed dependency reconstruction,
+exact-source query or repeated authorization optimizations under this task. Their diagnosis
+remains evidence, not implementation authority. A newly approved single bounded live-test copy
+is separate from the held pilot and original backlog; retire it after preserved test receipts.
+
+## 2026-11-06 — Mapped source simplification complete; existing live objectives remain open
+
+Completed: native ownership/correction simplification, current audit, fixed retained committed
+host gate and retirement of the newly approved proof copy627236782. Old28failed timing remains
+historical evidence; current proof-only29r1passes its one matched case. No promotion or native
+capacity recovery was performed. Existing033unknown hold, original10393backlog, fresh111versions/
+10504 and live Goal/Ask remain open; later1255+paused. No new deferral agreement or extra copy
+permission is implied. [Scope and deliberate retentions](../reports/learning-simplification-20261106.md).
+
 ## 2026-11-05 — Existing integrated pilot status after authorized committed source proof
 
 Completed: two source repairs, provider-free retained committed publication/save/handoff, full

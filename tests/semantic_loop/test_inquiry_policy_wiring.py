@@ -21,6 +21,7 @@ from fyralis.semantic_loop import (
     SemanticTurnResponse,
     StateEntryAdd,
     UpdateObjectStateCall,
+    learning_compat,
     reconciliation_request,
 )
 from fyralis.semantic_loop.investigations import InvestigationStoreConflict
@@ -203,8 +204,10 @@ def test_learning_nondefault_cap_preserves_acknowledged_question_without_researc
             result = loop.run_pass_with_tools(frontier, seed)
             outcome = result.outcomes[0]
         else:
-            selected = loop.run_frontier_once(frontier)
-            outcome = loop.run_next_seed(seed.model_copy(update={"seed_id": selected.seed_ids[0]}))
+            selected = learning_compat.run_frontier_once(loop, frontier)
+            outcome = learning_compat.run_next_seed(
+                loop, seed.model_copy(update={"seed_id": selected.seed_ids[0]})
+            )
         assert outcome.disposition == "publication_pending"
         assert apply.call_args.kwargs["max_open"] == 1
         assert apply.call_args.kwargs["inactivity_window"] == 23
@@ -233,7 +236,9 @@ def test_learning_nondefault_cap_preserves_acknowledged_question_without_researc
     if native:
         assert fresh.run_pass_with_tools(frontier, seed).outcomes == result.outcomes
     else:
-        replay = fresh.run_next_seed(seed.model_copy(update={"seed_id": outcome.seed_id}))
+        replay = learning_compat.run_next_seed(
+            fresh, seed.model_copy(update={"seed_id": outcome.seed_id})
+        )
         assert replay.disposition == "publication_pending"
     assert not fresh_model.discovery_requests and not fresh_model.hypothesis_requests
 

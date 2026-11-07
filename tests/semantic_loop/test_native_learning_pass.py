@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
@@ -73,7 +74,7 @@ def test_partial_pass_preserves_sibling_and_does_not_relaunch(pass_runtime):
     assert model.sessions == 1
     assert model.prepared[0].outcome().disposition == "learned_belief"
     with pytest.raises(SemanticRunConflict, match="native frontier"):
-        loop.run_frontier_once(frontier)
+        learning_compat.run_frontier_once(loop, frontier)
 
 
 def test_pass_recovers_acknowledged_second_question(pass_runtime):
@@ -88,9 +89,11 @@ def test_pass_recovers_acknowledged_second_question(pass_runtime):
         if calls == 2:
             raise RuntimeError("lost second acknowledgement")
 
-    with patch.object(loop, "_acknowledge_batched_hypothesis_outputs", side_effect=lost_ack):
-        with pytest.raises(RuntimeError, match="lost second acknowledgement"):
-            loop.run_pass_with_tools(frontier, request)
+    with (
+        patch.object(loop, "_acknowledge_batched_hypothesis_outputs", side_effect=lost_ack),
+        pytest.raises(RuntimeError, match="lost second acknowledgement"),
+    ):
+        loop.run_pass_with_tools(frontier, request)
     with patch.object(model, "run_learning_pass_with_tools", None):
         result = loop.run_pass_with_tools(frontier, request)
     assert len(result.outcomes) == 2
@@ -220,11 +223,14 @@ def test_actual_mcp_question_contacts_preserve_whole_pass(
                 if sessions == 1:
                     selected = await session.call_tool(
                         "select_learning_questions",
-                        current_authored_arguments("select_learning_questions", {
-                            "result": handles.issue(
-                                model.discover_learning(discovery).model_dump(mode="json")
-                            ),
-                        }),
+                        current_authored_arguments(
+                            "select_learning_questions",
+                            {
+                                "result": handles.issue(
+                                    model.discover_learning(discovery).model_dump(mode="json")
+                                ),
+                            },
+                        ),
                     )
                     assert not selected.is_error, selected
                     assert selected.content[0].text == "Learning result is in structuredContent."
@@ -232,17 +238,20 @@ def test_actual_mcp_question_contacts_preserve_whole_pass(
                     assert len(seed_ids) == 2
                 else:
                     from types import SimpleNamespace
-                    seed_ids = json.JSONDecoder().raw_decode(prompt.split(
-                        "Prepare and continue only these unfinished seed IDs: ", 1
-                    )[1])[0]
+
+                    seed_ids = json.JSONDecoder().raw_decode(
+                        prompt.split("Prepare and continue only these unfinished seed IDs: ", 1)[1]
+                    )[0]
                     prepared = await session.call_tool(
                         "prepare_learning_question", {"seed_id": seed_ids[0], "view": "restore"}
                     )
                     assert not prepared.is_error, prepared
                     assert prepared.content[0].text == "Learning result is in structuredContent."
-                    selected = SimpleNamespace(structured_content={
-                        "prepared_question": prepared.structured_content,
-                    })
+                    selected = SimpleNamespace(
+                        structured_content={
+                            "prepared_question": prepared.structured_content,
+                        }
+                    )
                 initial_material = selected.structured_content["prepared_question"]
                 mistaken_lookup = await session.call_tool(
                     "lookup_investigations",
@@ -499,19 +508,25 @@ def test_actual_mcp_question_contacts_preserve_whole_pass(
                             for key in ("status", "code", "pending_reads", "instruction")
                         }
                         assert feedback["remaining_repairs"] == 1
-                        assert feedback["repair"]["rejected_effect"] == wire
-                        assert feedback["repair"]["issues"][0]["path"] == (
-                            "/observations/0/entry_version_id"
-                        )
-                        assert (
-                            corrected_reference
-                            in (feedback["repair"]["issues"][0]["issued_references"])
-                        )
+                        assert "rejected_effect" not in feedback["repair"]
                         assert "rejected_response_json" not in feedback["repair"]
-                        wire["observations"][0]["entry_version_id"] = corrected_reference
-                        result = await session.call_tool(
-                            "submit_learning_result", {"seed_id": seed_id, "result": wire}
+                        assert (
+                            feedback["submission_schema"]["title"] == "learning-reference-patch-v1"
                         )
+                        issue = feedback["repair"]["issues"][0]
+                        assert (
+                            issue["path"] == "/assessment/cases/0/observations/0/entry_version_id"
+                        )
+                        assert corrected_reference in issue["issued_references"]
+                        submission = {
+                            "seed_id": seed_id,
+                            "result": {
+                                "replacements": [
+                                    {"path": issue["path"], "replacement": corrected_reference}
+                                ],
+                            },
+                        }
+                        result = await session.call_tool("submit_learning_result", submission)
                     if index == 1 and reject_second == "reference":
                         assert result.structured_content["remaining_repairs"] == 1
                         # A second invalid quote settles rejection rather than reopening repair.
@@ -606,7 +621,8 @@ def test_actual_mcp_question_contacts_preserve_whole_pass(
             with connection_factory() as connection:
                 checkpoint = connection.execute(
                     "SELECT budget_checkpoint FROM semantic_runs.learning_passes "
-                    "WHERE learning_run_id=%s", (str(frontier.learning_run_id),)
+                    "WHERE learning_run_id=%s",
+                    (str(frontier.learning_run_id),),
                 ).fetchone()[0]
             assert checkpoint["reason"] == "time_budget"
             assert checkpoint["pending_tool"]["tool"] == "provider_deadline"
@@ -923,9 +939,13 @@ def test_native_effect_fixture_preserves_optional_rating_through_mcp(targeted, r
         return {"status": "accepted"}
 
     with CodexSearchMcpServer(
-        None, learning_pass_tools={"submit_learning_result": submit,
-                                  "learning_submission_schema": lambda _: learning_effect_schema(context=context)}
+        None,
+        learning_pass_tools={
+            "submit_learning_result": submit,
+            "learning_submission_schema": lambda _: learning_effect_schema(context=context),
+        },
     ) as server:
+
         async def drive():
             async with (
                 httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
@@ -935,7 +955,8 @@ def test_native_effect_fixture_preserves_optional_rating_through_mcp(targeted, r
                 await session.initialize()
                 malformed = {**effect, "proposal": dict(effect["proposal"])}
                 malformed["proposal"]["capability"] = {
-                    "strength": "invented-rating", "confidence": "low",
+                    "strength": "invented-rating",
+                    "confidence": "low",
                 }
                 schema = next(
                     tool.input_schema
@@ -958,5 +979,6 @@ def test_native_effect_fixture_preserves_optional_rating_through_mcp(targeted, r
                 )
                 assert not accepted.is_error
                 assert accepted.structured_content == {"status": "accepted"}
+
         asyncio.run(drive())
     assert len(calls) == 1

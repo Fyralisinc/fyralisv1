@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
@@ -128,7 +129,7 @@ def test_selected_history_pages_reconstruct_omitted_versions(
             tenant,
             SparseSelectionModel(),
         )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     with connection_factory() as connection:
         seed_json = connection.execute(
             "SELECT seed_json FROM semantic_runs.learning_seeds WHERE seed_id=%s", (seed_id,)

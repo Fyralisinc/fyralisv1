@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from fyralis.answering import QuestionNotAnswered
-from fyralis.semantic_loop import SemanticRunConflict
+from fyralis.semantic_loop import SemanticRunConflict, learning_compat
 from fyralis.semantic_loop.scientific_learning import LearningDiscoveryRequest
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
@@ -19,7 +19,7 @@ def test_capability_prefix_checks_unique_state_once_and_uncited_revocation_is_fr
     loop, frontier, request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    ids = loop.run_frontier_once(frontier).seed_ids
+    ids = learning_compat.run_frontier_once(loop, frontier).seed_ids
     contexts = []
     for seed_id in ids:
         with connection_factory() as c:
@@ -29,9 +29,11 @@ def test_capability_prefix_checks_unique_state_once_and_uncited_revocation_is_fr
             ).fetchone()[0]
         from fyralis.semantic_loop.scientific_learning import LearningSeedProposal
 
-        contexts.append(loop.prepare_question(
-            request, seed_id, LearningSeedProposal.model_validate_json(json.dumps(value))
-        ))
+        contexts.append(
+            loop.prepare_question(
+                request, seed_id, LearningSeedProposal.model_validate_json(json.dumps(value))
+            )
+        )
     with connection_factory() as c:
         value = c.execute(
             "SELECT model_request FROM semantic_runs.learning_batches WHERE learning_run_id=%s",
@@ -45,8 +47,10 @@ def test_capability_prefix_checks_unique_state_once_and_uncited_revocation_is_fr
 
     def authorize():
         return loop._authorize_capability_basis(
-            request.principal, request.model_dump(mode="json"),
-            contexts[1].model_dump(mode="json"), prefix,
+            request.principal,
+            request.model_dump(mode="json"),
+            contexts[1].model_dump(mode="json"),
+            prefix,
         )
 
     with patch.object(
@@ -65,13 +69,17 @@ def test_capability_prefix_checks_unique_state_once_and_uncited_revocation_is_fr
             "AND e.evidence_id=ANY(s.basis_evidence_ids) WHERE s.entry_version_id=%s LIMIT 1",
             (next(iter(expected)),),
         ).fetchone()
-        c.execute("UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
-                  (["revoked-learning-input"], source))
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
+            (["revoked-learning-input"], source),
+        )
     with pytest.raises(SemanticRunConflict, match="no longer authorized"):
         authorize()
     with connection_factory() as c:
-        c.execute("UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
-                  (compartments, source))
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
+            (compartments, source),
+        )
     authorize()
 
 
@@ -109,13 +117,24 @@ def test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources(
             question = prepare(select(self.discover_learning(discovery))[0])
             publication = _publication(question.current())
             change = publication.changes[0]
-            publication = publication.model_copy(update={"changes": (
-                change, change.model_copy(update={
-                    "key": "reported-scope", "definition": change.definition.model_copy(
-                        update={"name": "Describe reported scope", "outcome": "Bounded scope"}
-                    ),
-                }),
-            )})
+            publication = publication.model_copy(
+                update={
+                    "changes": (
+                        change,
+                        change.model_copy(
+                            update={
+                                "key": "reported-scope",
+                                "definition": change.definition.model_copy(
+                                    update={
+                                        "name": "Describe reported scope",
+                                        "outcome": "Bounded scope",
+                                    }
+                                ),
+                            }
+                        ),
+                    )
+                }
+            )
             question.explain("The recorded approval report supports only bounded descriptions.")
             question.publish_capabilities(publication.model_dump(mode="json"))
             question.submit(self.test_learning_hypothesis(question.current()))
@@ -130,8 +149,9 @@ def test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources(
     assert len(refs) == 2
     # Input preparation can be reused, but each fresh operation still authorizes
     # the exact complete basis; a grouped read checks the shared publication once.
-    with patch.object(loop, "_authorize_learning_contexts",
-                      wraps=loop._authorize_learning_contexts) as basis:
+    with patch.object(
+        loop, "_authorize_learning_contexts", wraps=loop._authorize_learning_contexts
+    ) as basis:
         serial = tuple(loop.capabilities.get(request.principal, ref) for ref in refs)
         assert basis.call_count == 2
         basis.reset_mock()
@@ -142,9 +162,13 @@ def test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources(
         loop.capabilities.get_many(request.principal, refs, review=False)
         assert checked and loop.capabilities._records.get()
         with pytest.raises(PermissionError):
-            loop.capabilities.get(request.principal, CapabilityReference(
-                capability_id="missing-publication", version=1,
-            ))
+            loop.capabilities.get(
+                request.principal,
+                CapabilityReference(
+                    capability_id="missing-publication",
+                    version=1,
+                ),
+            )
         assert not checked and not loop.capabilities._records.get()
         assert loop.capabilities.get_many(request.principal, refs) == grouped
 
@@ -158,16 +182,23 @@ def test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources(
             loop.authorize_completed_input(principal, reference)
 
     answering = QuestionAnsweringService(
-        loop._retrieval, Mock(), Mock(), evidence_ledger,
-        capability_reader=loop.capabilities, learning_input_authorizer=authorize,
+        loop._retrieval,
+        Mock(),
+        Mock(),
+        evidence_ledger,
+        capability_reader=loop.capabilities,
+        learning_input_authorizer=authorize,
     )
     check = QuestionRequest(
-        tenant_id=tenant, principal=request.principal, question_run_id=RunId("shared-input-read"),
+        tenant_id=tenant,
+        principal=request.principal,
+        question_run_id=RunId("shared-input-read"),
         question="Authorize the overlapping completed and observed inputs.",
         learning_run_inputs=(completed, observed),
     )
-    with patch.object(loop, "_check_learning_state_versions",
-                      wraps=loop._check_learning_state_versions) as states:
+    with patch.object(
+        loop, "_check_learning_state_versions", wraps=loop._check_learning_state_versions
+    ) as states:
         answering.reauthorize_feedback(check)
         assert states.call_count == 1
     uncited = model.context.trajectories[-1].entries[-1].entry_version_id
@@ -178,15 +209,19 @@ def test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources(
             "AND e.evidence_id=ANY(s.basis_evidence_ids) WHERE s.entry_version_id=%s LIMIT 1",
             (uncited,),
         ).fetchone()
-        c.execute("UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
-                  (["revoked-uncited-input"], source))
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
+            (["revoked-uncited-input"], source),
+        )
     with pytest.raises(SemanticRunConflict, match="no longer authorized"):
         loop.capabilities.get_many(request.principal, refs)
     with pytest.raises(QuestionNotAnswered, match="no longer authorized"):
         answering.reauthorize_feedback(check)
     with connection_factory() as c:
-        c.execute("UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
-                  (compartments, source))
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=%s WHERE evidence_id=%s",
+            (compartments, source),
+        )
     assert loop.capabilities.get_many(request.principal, refs) == grouped
     answering.reauthorize_feedback(check)
     assert loop.run_pass_with_tools(frontier, request).replayed
@@ -203,10 +238,16 @@ def test_source_union_preserves_projected_scope_and_rejects_body_conflict(
     )
     with connection_factory() as c:
         evidence_id = c.execute("SELECT evidence_id FROM evidence.items LIMIT 1").fetchone()[0]
-    context = loop._retrieval.bootstrap(tenant, request.principal, BootstrapRequest(
-        mode=BootstrapMode.ASSIMILATION, scope_id=request.snapshot.scope_id,
-        snapshot=request.snapshot, trigger_evidence_id=EvidenceId(evidence_id),
-    ))
+    context = loop._retrieval.bootstrap(
+        tenant,
+        request.principal,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=request.snapshot.scope_id,
+            snapshot=request.snapshot,
+            trigger_evidence_id=EvidenceId(evidence_id),
+        ),
+    )
     payload = context.model_dump(mode="json")
     first = payload["visible_evidence"][0]
     first["bound_object_handles"] = []

@@ -13,7 +13,7 @@ from mcp.client.streamable_http import streamable_http_client
 from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, RunId
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.retrieval import PostgresRetrieval
-from fyralis.semantic_loop import PostgresRunJournal
+from fyralis.semantic_loop import PostgresRunJournal, learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisOutput,
@@ -303,8 +303,8 @@ def test_standalone_settlement_uses_same_canonical_store_and_replays_without_cal
     loop, frontier, request, inquiry_id = _case(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    selected = loop.run_frontier_once(frontier)
-    outcome = loop.run_next_seed(request)
+    selected = learning_compat.run_frontier_once(loop, frontier)
+    outcome = learning_compat.run_next_seed(loop, request)
     assert outcome is not None and outcome.state_write is None
     assert outcome.investigation_ids == (inquiry_id,)
     assert len(model.hypothesis_requests) == 1
@@ -314,8 +314,8 @@ def test_standalone_settlement_uses_same_canonical_store_and_replays_without_cal
             "SELECT status FROM semantic_runs.investigations WHERE investigation_id=%s",
             (inquiry_id,),
         ).fetchone() == (status,)
-    replay = restart(loop).run_next_seed(
-        request.model_copy(update={"seed_id": selected.seed_ids[0]})
+    replay = learning_compat.run_next_seed(
+        restart(loop), request.model_copy(update={"seed_id": selected.seed_ids[0]})
     )
     assert replay is not None and replay.replayed
     assert len(model.hypothesis_requests) == 1

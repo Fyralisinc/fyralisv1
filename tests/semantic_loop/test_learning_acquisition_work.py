@@ -6,6 +6,7 @@ import pytest
 from psycopg.rows import dict_row
 
 import fyralis.semantic_loop.scientific_learning as learning
+from fyralis.semantic_loop import learning_compat
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
@@ -13,7 +14,7 @@ def _prepared(connection_factory, instant, evidence_ledger, object_registry, ten
     loop, frontier, request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, ScientificModel()
     )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     question = loop._prepare_native_question(request.model_copy(update={"seed_id": seed_id}))
     assert isinstance(question, learning.NativeLearningQuestion)
     return loop, request, seed_id, question.initial
@@ -31,10 +32,16 @@ def test_learning_search_batches_questions_with_unchanged_individual_bounds(
     width = 4 if expand else 1
     expected = tuple(
         loop._object_states.search(
-            tenant, request.principal, request.snapshot, question,
-            seed_object_ids=focus, max_objects=8 * width,
-            max_entries=16 * width, max_characters=16_000 * width,
-        ) for question in questions
+            tenant,
+            request.principal,
+            request.snapshot,
+            question,
+            seed_object_ids=focus,
+            max_objects=8 * width,
+            max_entries=16 * width,
+            max_characters=16_000 * width,
+        )
+        for question in questions
     )
     with (
         patch.object(loop._object_states, "search", wraps=loop._object_states.search) as single,
@@ -43,30 +50,40 @@ def test_learning_search_batches_questions_with_unchanged_individual_bounds(
         ) as batch,
         patch.object(loop, "_load_trajectories", wraps=loop._load_trajectories) as histories,
     ):
-        actual = loop._execute_search(
-            request, seed_id, 1, 1, questions, focus, expand=expand
-        )
+        actual = loop._execute_search(request, seed_id, 1, 1, questions, focus, expand=expand)
     assert single.call_count == 0
     assert batch.call_count == 1
     assert batch.call_args.kwargs == {
-        "seed_object_ids": focus, "max_objects": 8 * width,
-        "max_entries": 16 * width, "max_characters": 16_000 * width,
+        "seed_object_ids": focus,
+        "max_objects": 8 * width,
+        "max_entries": 16 * width,
+        "max_characters": 16_000 * width,
     }
     assert batch.return_value is not None
-    expected_ids = tuple(dict.fromkeys(
-        entry.entry_version_id
-        for state in expected
-        for entry in (
-            *(hit.entry for hit in state.discovered_entries),
-            *(entry for target in state.targets if target.current is not None
-              for entry in target.current.active_entries),
+    expected_ids = tuple(
+        dict.fromkeys(
+            entry.entry_version_id
+            for state in expected
+            for entry in (
+                *(hit.entry for hit in state.discovered_entries),
+                *(
+                    entry
+                    for target in state.targets
+                    if target.current is not None
+                    for entry in target.current.active_entries
+                ),
+            )
+            if entry.formation_mode == "observed"
         )
-        if entry.formation_mode == "observed"
-    ))
+    )
     assert histories.call_args.args[1] == expected_ids
     assert actual.trajectories == loop._load_trajectories(
-        request, expected_ids, focus, question=" ".join(questions),
-        max_objects=24 * width, versions_per_case=8 * width,
+        request,
+        expected_ids,
+        focus,
+        question=" ".join(questions),
+        max_objects=24 * width,
+        versions_per_case=8 * width,
     )
 
 

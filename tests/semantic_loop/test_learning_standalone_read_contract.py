@@ -12,7 +12,7 @@ from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import LearningHypothesisRequest
+from fyralis.semantic_loop import LearningHypothesisRequest, learning_compat
 from tests.providers.test_learning_native_host_fault_contract import _assert_abort_before_feedback
 from tests.retrieval.conftest import commit_evidence
 from tests.semantic_loop.test_native_learning_runtime import NativeModel
@@ -71,7 +71,7 @@ def test_standalone_native_source_and_history_continuation_complete_and_cold_rep
     )
     seed = request.model_copy(
         update={
-            "seed_id": loop.run_frontier_once(frontier).seed_ids[0],
+            "seed_id": learning_compat.run_frontier_once(loop, frontier).seed_ids[0],
         }
     )
     calls = []
@@ -174,8 +174,8 @@ def test_standalone_native_source_and_history_continuation_complete_and_cold_rep
     with patch.object(
         model, "test_learning_hypothesis_with_tools", provider.test_learning_hypothesis_with_tools
     ):
-        outcome = loop.run_next_seed_with_tools(seed)
+        outcome = learning_compat.run_next_seed_with_tools(loop, seed)
     assert outcome.disposition == "no_candidate" and len(calls) == 1
     with patch.object(model, "test_learning_hypothesis_with_tools", side_effect=AssertionError):
-        replay = restart(loop).run_next_seed_with_tools(seed)
+        replay = learning_compat.run_next_seed_with_tools(restart(loop), seed)
     assert replay.replayed and replay.seed_id == outcome.seed_id

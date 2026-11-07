@@ -20,6 +20,7 @@ from fyralis.semantic_loop import (
     LearningInquiryReviewRepair,
     LearningPublicationReviewDecision,
     apply_publication_review_decision,
+    learning_compat,
 )
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from fyralis.semantic_loop.learning_reference_repair import (
@@ -376,7 +377,9 @@ def test_supported_seed_entrypoints_resume_only_publication(pending_shared, entr
                 "WHERE publication_review IS NOT NULL"
             ).fetchone()[0]
         request = seed.model_copy(update={"seed_id": identifier})
-        result = loop.run_next_seed_with_tools(request, resume_publication_review=True)
+        result = learning_compat.run_next_seed_with_tools(
+            loop, request, resume_publication_review=True
+        )
         assert result.disposition == "investigation" and model.sessions == 2
         assert loop.run_pass_with_tools(frontier, seed).status == "completed"
     else:
@@ -387,19 +390,20 @@ def test_supported_seed_entrypoints_resume_only_publication(pending_shared, entr
             else PublicationReviewModel
         )(old.answer_model)
         loop._model = model
-        selected = loop.run_frontier_once(frontier)
+        selected = learning_compat.run_frontier_once(loop, frontier)
         requests = tuple(seed.model_copy(update={"seed_id": item}) for item in selected.seed_ids)
         assert all(
-            loop.run_next_seed(item).disposition == "publication_pending" for item in requests
+            learning_compat.run_next_seed(loop, item).disposition == "publication_pending"
+            for item in requests
         )
         frozen = sealed_research(app.connect)
         free_slot()
-        first = loop.run_next_seed(requests[0])
-        pending = loop.run_next_seed(requests[1])
+        first = learning_compat.run_next_seed(loop, requests[0])
+        pending = learning_compat.run_next_seed(loop, requests[1])
         assert (
             first.disposition == "investigation" and pending.publication_block == "inquiry_review"
         )
-        result = loop.run_next_seed(requests[1], resume_publication_review=True)
+        result = learning_compat.run_next_seed(loop, requests[1], resume_publication_review=True)
         assert result.disposition == "investigation" and model.sessions == 1
         assert result.investigation_ids == first.investigation_ids
         assert result.provider_calls == (3 if entrypoint == "standalone_repaired" else 2)
@@ -412,7 +416,7 @@ def test_supported_seed_entrypoints_resume_only_publication(pending_shared, entr
         with patch.object(
             model, "test_learning_hypothesis_with_tools", side_effect=AssertionError("No replay")
         ):
-            assert loop.run_next_seed(requests[1]).replayed
+            assert learning_compat.run_next_seed(loop, requests[1]).replayed
     assert sealed_research(app.connect) == frozen
 
 

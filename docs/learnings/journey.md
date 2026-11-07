@@ -1,5 +1,57 @@
 # Implementation journey
 
+## 2026-11-06 — Close normal-terminal custody gap and recover exact035 natively
+
+Reproduced early clean returns against30. Initial full audit caught before_ack fault suppression;
+preserved its assertion and added a callback-failure latch. Final374 audit/16 frozen checks pass.
+Source-bound31-r1 gate precedes any grant. Exact current035 process/effect/authority proof permits
+native contact_ended checkpoint and finish with0models/no SQLstatus edits; Q1/Q2/publication and
+105oldledgers exact. Fresh036 actual worker archives originalfailure exactly once,0call handoff,
+then completes Q3/Q4 with four known contacts/0unknown. NativeACK3328 and independent433SQL/
+1lock/0write/0model completed replay pass; ordinary NEWafter3328research continues. Full old10393/
+fresh111/GoalAsk still open;1255+paused.
+[Executed boundaries, failed preparations and limits](../reports/learning-normal-terminal-checkpoint-20261106.md).
+
+## Current position — 2026-11-07 UTC —035native protocol hold at3264
+
+035controller/provider groups exited after31reported calls/0unknown/0inflight. Last normal model
+turn ended `{}` after material reads/restore without result or checkpoint. Exact after3264Q1/Q2
+completed, Q3testing/no acceptedresponse/review/publication, Q4queued; knownQ2publication retained.
+Source-bound actual worker.inspect_job/recovery_blockers both refuse unfinished native boundary,
+0models/0DBwrites; all105ledgerpins/profile/snapshot exact. No036grant/retry/model switch/native
+recovery/newcheckpoint/runtimechange.035unused allowance held/retired unchanged;1255+paused.
+Old10393/fresh111through10504/GoalAsk proof OPEN. [Failure, evidence and limits](../reports/learning-native-unacknowledged-035-20261107.md).
+
+## Current position — 2026-11-06 — Tested build promoted; explicit retained Learning resumed
+
+Immutable30promotes qualified simplification plus truthful verified-refusal checkpoint reason.
+Four frozen cases and two actual-worker cases prove refusal pause/control-envelope/explicit
+continuation without sibling repeats; prior100preservation/full-operation/live evidence retained.
+Original033unknown remains held;034zero-call private runner fault retired unchanged. Corrected
+single035runner resumes only pending2880Q3/Q4 with fresh64call/50Mtoken/200MB allowance, original
+profile/snapshot/effort/240s limits. Two retained contacts settled2known/0unknown; all2880questions complete,ACK2944. Independent
+provider/write-forbidden cold replay passes; same worker now researches NEWafter2944. Current
+PID/usage/native receipts override startup evidence.
+Original10393/fresh111through10504/GoalAsk/source/cold gates OPEN;1255+paused. No new copy/reviewer,
+model switch, policy or latency work. [Promotion, failure and proof limits](../reports/learning-tested-promotion-20261106.md).
+
+## Current position — 2026-11-06 — Simplified native Learning source qualified
+
+Implementation and provider-free retained qualification complete; no promotion or run resumption.
+368audit cases,13fresh frozen cases, saved SDK correction/cold and unchanged full-host gate pass.
+Approved copy627236782/dump retired; original033hold/all99ledgers/settings/later-batch pause remain.
+[Report and remaining limits](../reports/learning-simplification-20261106.md).
+
+## 2026-11-05 — Full Learning latency attribution, no runtime change
+
+All40successful032/033contacts average221.21s:31.38outsideCLI,49.60observedtool/callback union,
+140.23CLIremainder (not pure model time; client spans poll-quantized). Seven full frontiers take
+14.83–23.15min. Two native read-only shapes each revalidate96–97contexts in~6swarm/~12scold;
+47source resolutions and wide receipt fingerprints recur. Eight contacts settle no question;
+five final submissions checkpoint at0work time. History read/projection is several seconds,
+not the whole delay. Original033hold, all budgets and1255+pause remain; no code/model/copy/promotion.
+[Ranked causes, ownership, proof and limits](../reports/learning-e2e-latency-investigation-20261105.md).
+
 ## 2026-11-05 — Committed latency proof complete; performance gate fails, copy retired
 
 One explicitly approved provider-free proof copy ran exact retained13call publication/save/worker
@@ -30065,3 +30117,59 @@ model call in this investigation. No source/runtime/schema/settings or company d
 Next proof targets bounded complete Learning delivery, resolvable omissions, delivery commit,
 authorization/correction/replay, then full live-frontier latency. No production or quality claim.
 See artifacts/learning-drain-timing-20261103/investigation.json and the linked private receipts.
+
+## 2026-11-05 — Audit Learning complexity against the product outcome
+
+Mapped purpose → ownership → current tool/data/state/recovery interactions → eighteen removal
+findings → exact functions/fields/stores/consumers and deletion gates. Catalogue covers727selected
+functions and778declared fields, reusing38source-matched semantic dossiers and reviewing current
+deltas. Routine history work is partly repaired in unpromoted source; the audit does not repeat
+that implementation or relax its failed performance gate. Proposed policy/finalization changes
+remain conditional. Source/hash/link/coverage and compact99ledger/process checks only; no
+application test/model/DB/copy/recovery/runtime change. Original033capacity hold and1255+pause
+remain. [Package](../audits/learning-simplicity-20261105/README.md). No new architectural decision,
+implementation TODO or reusable implementation lesson was accepted; decisions/todo/learnings
+therefore need no empty edits.
+
+
+## 2026-11-06 — Execute mapped Learning simplification
+
+Retired five historical methods from current dispatch, replaced duplicate question coordination,
+made exact reference correction resumable in existing CAS custody, restricted known legal choices
+and removed native prompt rewriting. Preserved historical algorithms and independent domain/usage
+facts. Same-data committed baseline/candidate/control36.462/35.588/36.594s passes fixed host gate;
+all canonical/source/authority/cold receipts preserved and sole owned copy retired. No model,
+reviewer, live semantic or sustained-production claim. See the linked report for all18dispositions.
+
+
+## 2026-11-06 — Current dominant latency measured read-only
+
+Paired27/current29r1/27 native probes preserve the same96question graph; current warm check5.50s
+versus6.80/7.17s,224versus362SQL. Source resolution remains47locators/141SQL,~1.28s; historical
+re-exposure~1.25s, stamp work~0.76s in a reconciled diagnostic call tree. Actual current SDK
+paging spends17.00of17.79s in three fresh graph checks; projection0.008s. Serial CLI/model/tool
+leg remains the largest historical live bucket, with exact split unknown. No source/model/copy/
+recovery change;99ledgers/settings/hold preserved. [Evidence, owners and repair targets](../reports/learning-dominant-latency-investigation-20261106.md).
+
+## 2026-11-06 — Prepare requested live simplification qualification
+
+Human defers further latency optimization. Existing native/full-host proof and357current source
+pins pass fresh read-only admission; original033native unfinished-boundary blocker and99ledger
+pins remain exact. Prepared one isolated64-transition/eight-contact live plan, saved replay and
+owned-copy retirement; fresh explicit copy exception requested because earlier approvals were
+spent. Initial harness admission correctly exposed an inherited assimilation-default profile
+rewrite; explicit existing Learning configuration restores exact original profile, without an
+application change or relaxed guard. Initial refusal preserved.0models/SQLwrites/copies/grants.
+[Reviewable plan](../../artifacts/learning-simplification-live-20261106-01/plan.md).
+
+## 2026-11-06 — Complete approved bounded live simplification qualification
+
+One new owned Alpen copy runs a fresh unique64-transition native frontier:3real-model contacts,
+3acceptedquestions,1documentedprogram,2reusedinquiries and1no_candidate. All contacts settle known
+usage within original240s; total555.175s is one observation, not a matched speed comparison.
+Native continuation, four unavailable-source responses with bounded followthrough, pivotal
+primary-source meaning and independent zero-provider/SQL-write replay pass;144tablefingerprints
+unchanged. Initial zero-dispatch receipt-column fault and too-strict replay transaction refusal
+remain preserved; only qualification harnesses changed. Copy627755020/dump retired with exact
+OID/owner/zero-clients/final absence. All original pins/holds preserved; no pilot promotion,
+original033recovery or laterAlpen processing. [Proof and gaps](../reports/learning-simplification-live-20261106.md).

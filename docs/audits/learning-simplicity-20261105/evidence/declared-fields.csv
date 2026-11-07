@@ -1,0 +1,779 @@
+file,class,name,annotation,default,owner,findings
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,learning_sequence,"Annotated[int, Field(ge=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,entry_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,entry_version_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,object_id,ObjectId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,object_name,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,dimension,"Annotated[str, Field(min_length=1, max_length=200)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,statement,"Annotated[str, Field(min_length=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningFrontierEntry,grounded_object_ids,"tuple[ObjectId, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSeedProposal,ordinal,"Annotated[int, Field(ge=1, le=4)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSeedProposal,hypothesis,"Annotated[str, Field(min_length=1, max_length=1000)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSeedProposal,why_useful,"Annotated[str, Field(min_length=1, max_length=1000)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSeedProposal,focus_object_ids,"Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSeedProposal,source_entry_version_ids,"Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=64)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSeedProposal,target_entry_version_id,NonEmpty | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSeedProposal,resume_investigation_id,NonEmpty | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,investigation_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,status,"Literal['open', 'resolved']",'open',Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,closure_reason,str | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,question,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,resolution_need,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,working_state,str | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,next_needed,str | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,focus_object_ids,"Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningInvestigationContext,target_entry_version_id,NonEmpty | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningOwnerCandidate,object_id,ObjectId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningOwnerCandidate,object_name,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningOwnerCandidate,object_kind,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningOwnerCandidate,is_company_fallback,bool,"Field(default=False, exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningPendingQuestion,seed_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningPendingQuestion,question,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningPendingQuestion,resolution_need,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,max_questions,"Annotated[int, Field(ge=1, le=4)]","Field(default=4, exclude_if=lambda value: value == 4)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,capability_inquiry_reads,"tuple[InquiryReadReceipt, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,capability_principal,PrincipalContext | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,capability_need,CapabilityNeed | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,capability_snapshot,RetrievalSnapshot | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,requested_capability,CapabilityView | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,goal_context,LearningGoalContext | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,learning_run_id,RunId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,frontier_entries,"Annotated[tuple[LearningFrontierEntry, ...], Field(min_length=1, max_length=64)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,open_investigation_questions,"tuple[NonEmpty, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,pending_publication_questions,"tuple[LearningPendingQuestion, ...]","Field(default=(), exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,resumable_investigations,"Annotated[tuple[LearningInvestigationContext, ...], Field(max_length=16)]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,active_synthesized_entries,"Annotated[tuple[ActiveSynthesizedEntry, ...], Field(max_length=16)]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,required_challenges,"tuple[LearningSeedProposal, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,pending_work_claims,"tuple[dict[str, Any], ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,required_subjects,"tuple[LearningSeedProposal, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,new_entry_version_ids,"tuple[NonEmpty, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryRequest,subject_candidates,"tuple[LearningOwnerCandidate, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningDiscoveryOutput,seeds,"Annotated[tuple[LearningSeedProposal, ...], Field(max_length=4)]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSearchRound,ordinal,"Annotated[int, Field(ge=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSearchRound,questions,"Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=3)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSearchRound,rationale,str | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSearchRound,breadth,"Literal['focused', 'expanded'] | None","Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSearchRound,trajectories,"Annotated[tuple[LearningTrajectory, ...], Field()]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSearchRound,result_digest,Digest,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningSearchRound,source_search,SearchResultBundle | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHistoryReadReceipt,object_id,ObjectId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHistoryReadReceipt,after_sequence,"Annotated[int, Field(ge=0)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHistoryReadReceipt,next_after_sequence,"Annotated[int, Field(ge=1)] | None",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHistoryReadReceipt,entry_version_ids,"Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=6)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,read_coverage,LearningReadCoverage | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,question_recipients,"tuple[CapabilityQuestionRecipient, ...] | None","Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,capability_inquiry_reads,"tuple[InquiryReadReceipt, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,capability_need,CapabilityNeed | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,capability_review_required,bool,"Field(default=False, exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,capability_writes,"tuple[CapabilityReference, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,capability_context,"tuple[CapabilityView, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,capability_provider_object_ids,"tuple[ObjectId, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,inquiry_lookup_deliveries,"tuple[InquiryLookupDelivery, ...]","Field(default=(), exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,complete_reads_enabled,bool,"Field(default=False, exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,history_read_receipts,"tuple[LearningHistoryReadReceipt, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,source_read_pages,"tuple[SourceReadPage, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,budget_checkpoint,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,working_explanation,NonEmpty | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,explanation_search_count,int | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,goal_context,LearningGoalContext | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,repair,LearningReferenceRepair | LearningInquiryBasisRepair | LearningInquiryReviewRepair | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,remaining_new_investigations,"Annotated[int, Field(ge=0)] | None","Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,open_inquiry_candidates,"tuple[dict[str, Any], ...]","Field(default=(), exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,source_search_enabled,bool,"Field(default=False, exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,seed_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,hypothesis,"Annotated[str, Field(min_length=1, max_length=1000)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,why_useful,"Annotated[str, Field(min_length=1, max_length=1000)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,target_entry_version_id,NonEmpty | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,maintenance_source_entry_version_ids,"tuple[NonEmpty, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,prior_assessed_clauses,"tuple[dict[str, Any], ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,investigation,LearningInvestigationContext | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,trajectories,"Annotated[tuple[LearningTrajectory, ...], Field(min_length=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,owner_candidates,"Annotated[tuple[LearningOwnerCandidate, ...], Field(min_length=1, max_length=8)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,active_synthesized_entries,"Annotated[tuple[ActiveSynthesizedEntry, ...], Field(max_length=16)]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,search_round_limit,"Annotated[int, Field(ge=1)] | None","Field(default=1, exclude_if=lambda value: value == 1)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisRequest,search_rounds,"tuple[LearningSearchRound, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,text,"Annotated[str, Field(min_length=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,capability,CapabilityAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,dimension,"Annotated[str, Field(min_length=1, max_length=200)] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,resolution_test,"Annotated[str, Field(min_length=1, max_length=2000)] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,target_entry_version_id,NonEmpty | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,reviewed_investigation_ids,"tuple[str, ...]","Field(default=(), exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,novelty_reason,"Annotated[str, Field(min_length=1, max_length=2000)] | None","Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,reuse_investigation_id,str | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningProposal,retire,bool,False,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,read_coverage,LearningReadCoverage | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,request_assessment,CapabilityRequestAssessment | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,human_question,CapabilityHumanQuestion | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,capability_review,CapabilityReview | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,assessment,LearningMeaningAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,decision,"Literal['search', 'no_candidate', 'investigation', 'learned_belief', 'reviewed_without_change', 'resolve_investigation', 'reject_investigation']",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,reason,"Annotated[str, Field(min_length=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,search_questions,"Annotated[tuple[NonEmpty, ...], Field(max_length=3)]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,grounding_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,falsification_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,counterexample_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,proposal,LearningProposal | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisOutput,basis_entry_version_ids,"Annotated[tuple[NonEmpty, ...], Field(max_length=64)]","Field(default=(), exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSearchRound,ordinal,"Annotated[int, Field(ge=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSearchRound,questions,"Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=3)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSearchRound,trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSearchRound,rationale,str | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSearchRound,breadth,"Literal['focused', 'expanded'] | None","Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSearchRound,result_digest,Digest,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSearchRound,source_search,SearchResultBundle | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,read_coverage,LearningReadCoverage | None,"Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,question_recipients,"tuple[CapabilityQuestionRecipient, ...] | None","Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,capability_inquiry_reads,"tuple[InquiryReadReceipt, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,capability_need,CapabilityNeed | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,capability_review_required,bool,"Field(default=False, exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,capability_writes,"tuple[CapabilityReference, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,capability_context,"tuple[CapabilityView, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,capability_provider_object_ids,"tuple[ObjectId, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,inquiry_lookup_deliveries,"tuple[InquiryLookupDelivery, ...]","Field(default=(), exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,complete_reads_enabled,bool,"Field(default=False, exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,history_read_receipts,"tuple[LearningHistoryReadReceipt, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,source_read_pages,"tuple[SourceReadPage, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,budget_checkpoint,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,working_explanation,NonEmpty | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,explanation_search_count,int | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,goal_context,LearningGoalContext | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,remaining_new_investigations,"Annotated[int, Field(ge=0)] | None","Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,open_inquiry_candidates,"tuple[dict[str, Any], ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,source_search_enabled,bool,"Field(default=False, exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,seed_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,hypothesis,"Annotated[str, Field(min_length=1, max_length=1000)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,why_useful,"Annotated[str, Field(min_length=1, max_length=1000)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,target_entry_version_id,NonEmpty | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,maintenance_source_entry_version_ids,"tuple[NonEmpty, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,prior_assessed_clauses,"tuple[dict[str, Any], ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,investigation,LearningInvestigationContext | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field(min_length=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,owner_candidates,"Annotated[tuple[LearningOwnerCandidate, ...], Field(min_length=1, max_length=8)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,active_synthesized_entries,"Annotated[tuple[ActiveSynthesizedEntry, ...], Field(max_length=16)]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,search_round_limit,"Annotated[int, Field(ge=1)] | None","Field(default=1, exclude_if=lambda value: value == 1)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchSeed,search_rounds,"tuple[LearningHypothesisBatchSearchRound, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchRequest,trajectory_catalog,"Annotated[tuple[LearningTrajectory, ...], Field(min_length=1)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchRequest,seeds,"Annotated[tuple[LearningHypothesisBatchSeed, ...], Field(min_length=1, max_length=4)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchResult,seed_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchResult,output,LearningHypothesisOutput,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,LearningHypothesisBatchOutput,results,"Annotated[tuple[LearningHypothesisBatchResult, ...], Field(min_length=1, max_length=4)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,source_entry_version_ids,"Annotated[tuple[NonEmpty, ...], Field(max_length=64)]","Field(default=(), exclude_if=lambda value: not value)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,capability_need,CapabilityNeed | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,capability_snapshot,RetrievalSnapshot | None,"Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,observed_through_sequence,"Annotated[int, Field(ge=0)] | None","Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,tenant_id,TenantId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,learning_run_id,RunId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,learning_scope,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,principal,PrincipalContext,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,min_meaningful_transitions,"Annotated[int, Field(ge=1, le=64)]",1,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierRequest,max_meaningful_transitions,"Annotated[int, Field(ge=3, le=64)]",64,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,tenant_id,TenantId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,learning_run_id,RunId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,disposition,"Literal['no_work', 'queued']",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,from_learning_sequence,"Annotated[int, Field(ge=0)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,through_learning_sequence,"Annotated[int, Field(ge=0)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,seed_ids,"Annotated[tuple[NonEmpty, ...], Field(max_length=4)]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,dismissed_entry_version_ids,"tuple[NonEmpty, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,subject_opportunities,"tuple[dict[str, Any], ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,provider_calls,"Literal[0, 1]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,completed_at,datetime,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningFrontierOutcome,replayed,bool,False,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedRequest,observed_through_sequence,"Annotated[int, Field(ge=0)] | None","Field(default=None, exclude_if=lambda value: value is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedRequest,tenant_id,TenantId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedRequest,learning_scope,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedRequest,principal,PrincipalContext,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedRequest,snapshot,RetrievalSnapshot,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedRequest,seed_id,str | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedRequest,fallback_owner_object_id,ObjectId | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,publication_block,"Literal['capacity', 'inquiry_review'] | None","Field(default=None, exclude_if=lambda v: v is None)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,capability_writes,"tuple[CapabilityReference, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,tenant_id,TenantId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,seed_id,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,disposition,"Literal['no_candidate', 'investigation', 'publication_pending', 'learned_belief', 'admission_rejected', 'reviewed_without_change', 'inquiry_resolved', 'inquiry_rejected']",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,provider_calls,"Annotated[int, Field(ge=0)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,search_count,"Annotated[int, Field(ge=0)]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,admission_receipt,ShadowLearningReceipt | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,state_write,LearningStateWriteOutcome | None,None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,investigation_ids,"tuple[NonEmpty, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,reason,NonEmpty,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,completed_at,datetime,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,ScientificLearningSeedOutcome,replayed,bool,False,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningHypothesisAttempt,request,ScientificLearningSeedRequest,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningHypothesisAttempt,seed_id,str,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningHypothesisAttempt,attempt_number,int,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningHypothesisAttempt,model_request,LearningHypothesisRequest,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningPassOutcome,learning_run_id,RunId,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningPassOutcome,outcomes,"tuple[ScientificLearningSeedOutcome, ...]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningPassOutcome,provider_sessions,"Annotated[int, Field(ge=0)]",1,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningPassOutcome,replayed,bool,False,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningPassOutcome,status,"Literal['completed', 'budget_paused', 'publication_pending']","Field(default='completed', exclude_if=lambda v: v == 'completed')",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningPassOutcome,paused_seed_ids,"tuple[str, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningPassOutcome,pending_publication_seed_ids,"tuple[str, ...]","Field(default=(), exclude_if=lambda v: not v)",Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,initial,LearningHypothesisRequest,,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,search,"Callable[..., dict[str, object]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,submit,"Callable[[LearningHypothesisOutput], dict[str, object]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,current,"Callable[[], LearningHypothesisRequest]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,outcome,"Callable[[], ScientificLearningSeedOutcome | None]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,reject,"Callable[[object, str], dict[str, object]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,lookup_investigations,"Callable[[dict[str, Any]], dict[str, Any]] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,explain,"Callable[[str], dict[str, object]] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,checkpoint_budget,"Callable[[dict[str, Any]], dict[str, object]] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,read_history,"Callable[..., dict[str, object]] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,read_source,"Callable[..., dict[str, object]] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,authorize_material,"Callable[..., tuple[LearningTrajectory, ...] | None] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,bind_material,"Callable[[tuple[str, ...]], None] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,authorize_context,"Callable[[], None] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,authorize_view,"Callable[[LearningHypothesisRequest], None] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,trigger_entry_version_ids,"tuple[str, ...]",(),Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,read_capabilities,"Callable[[dict[str, Any]], dict[str, Any]] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,publish_capabilities,"Callable[[dict[str, Any]], dict[str, Any]] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,capability_publication_schema,"dict[str, Any] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,NativeLearningQuestion,publication_review,"dict[str, Any] | None",None,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningInputBatch,states,"dict[str, tuple[ScientificLearningSeedRequest, set[str]]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningInputBatch,sources,"dict[tuple[str, bool], tuple[ScientificLearningSeedRequest, list[ContextBundle]]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningInputBatch,providers,"dict[str, tuple[ScientificLearningSeedRequest, set[ObjectId]]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningInputBatch,inquiries,"dict[str, tuple[ScientificLearningSeedRequest, set[str]]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningInputBatch,pages,"dict[tuple[str, bool], tuple[ScientificLearningSeedRequest, dict[str, SourceReadPage]]]",,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/scientific_learning.py,_LearningInputBatch,failed,bool,False,Native research lifecycle,L02 L03 L04 L05 L08 L09 L10 L11 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningSourceMetadata,evidence_id,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningSourceMetadata,source_created_at,datetime | None,None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningSourceMetadata,source_updated_at,datetime | None,None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningSourceMetadata,source_locator,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,object_id,ObjectId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,state_version,"Annotated[int, Field(ge=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,state_effect_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,entry_version_id,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,predecessor_entry_version_id,NonEmpty | None,"Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,dimension,"Annotated[str, Field(min_length=1, max_length=200)] | None",None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,statement,"Annotated[str, Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,source_lineage_ids,"tuple[str, ...]","Field(default=(), exclude_if=lambda value: not value)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateEntryVersion,source_metadata,"tuple[LearningSourceMetadata, ...]","Field(default=(), exclude_if=lambda value: not value)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningTrajectory,trajectory_id,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningTrajectory,episode_id,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningTrajectory,access_scope_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningTrajectory,context_truncated,bool,False,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningTrajectory,entries,"Annotated[tuple[LearningStateEntryVersion, ...], Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningCounterexampleReview,reviewed_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningCounterexampleReview,counterexample_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningCounterexampleReview,falsification_test_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningCounterexampleReview,alternative_explanations_considered,"Annotated[tuple[Annotated[str, Field(min_length=1, max_length=500)], ...], Field(max_length=8)]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ActiveSynthesizedEntry,owner_object_id,ObjectId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ActiveSynthesizedEntry,entry_version_id,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ActiveSynthesizedEntry,capability,CapabilityAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ActiveSynthesizedEntry,dimension,"Annotated[str, Field(min_length=1, max_length=200)] | None",None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ActiveSynthesizedEntry,statement,"Annotated[str, Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,access_scope_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,assessment_provenance,Literal['all_assessed'] | None,"Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,assessment,LearningMeaningAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,assessment_operation,"Literal['add', 'revise', 'close'] | None","Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,trajectories,"Annotated[tuple[LearningTrajectory, ...], Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,eligible_owner_ids_nearest_first,"Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,counterexample_review,LearningCounterexampleReview,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningContext,active_synthesized_entries,"Annotated[tuple[ActiveSynthesizedEntry, ...], Field(max_length=16)]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,candidate_id,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,capability,CapabilityAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,dimension,"Annotated[str, Field(min_length=1, max_length=200)] | None",None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,statement,"Annotated[str, Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,owner_object_id,ObjectId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,target_entry_version_id,str | None,None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,basis_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,basis_entry_version_ids,"Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=64)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,counterexample_review_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,addressed_counterexample_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningProposal,falsification_test_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,shadow_learning_version,"Literal['shadow-learning-v1', 'shadow-learning-v2', 'shadow-learning-v3', 'shadow-learning-v4', 'shadow-learning-v5']",SHADOW_LEARNING_VERSION,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,candidate_id,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,context_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,proposal_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,disposition,"Literal['candidate', 'rejected']",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,rejection_reasons,"tuple[str, ...]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,natural_owner_id,ObjectId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,independent_episode_count,"Annotated[int, Field(ge=0)] | None","Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,assessed_grounding_case_count,"Annotated[int, Field(ge=0)] | None","Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,basis_trajectory_ids,"tuple[NonEmpty, ...]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,basis_entry_version_ids,"tuple[NonEmpty, ...]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,reviewed_counterexample_trajectory_ids,"tuple[NonEmpty, ...]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,found_counterexample_trajectory_ids,"tuple[NonEmpty, ...]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,reviewed_falsification_test_trajectory_ids,"tuple[NonEmpty, ...]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,would_write,Literal[False],False,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,ShadowLearningReceipt,receipt_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,observed_through_sequence,"Annotated[int, Field(ge=0)] | None","Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,observed_object_ids,"tuple[ObjectId, ...]","Field(default=(), exclude_if=lambda value: not value)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,tenant_id,TenantId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,learning_invocation_id,RunId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,principal,PrincipalContext,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,context,ShadowLearningContext,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,proposal,ShadowLearningProposal,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,admission_receipt,ShadowLearningReceipt,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateTransition,effect,ObjectLocalStateEffect,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateWriteOutcome,tenant_id,TenantId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateWriteOutcome,learning_invocation_id,RunId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateWriteOutcome,admission_receipt_digest,Digest,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateWriteOutcome,object_state_receipt,ObjectLocalStateReceipt,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateWriteOutcome,completed_at,datetime,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningStateWriteOutcome,replayed,bool,False,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelRequest,learning_runtime_version,"Literal['learning-runtime-v1', 'learning-runtime-v2']",LEARNING_RUNTIME_VERSION,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelRequest,prompt_version,"Literal['learning-prompt-v1', 'learning-prompt-v2']",LEARNING_PROMPT_VERSION,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelRequest,learning_run_id,RunId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelRequest,trajectories,"Annotated[tuple[LearningTrajectory, ...], Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelRequest,eligible_owner_ids_nearest_first,"Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelRequest,active_synthesized_entries,"Annotated[tuple[ActiveSynthesizedEntry, ...], Field(max_length=16)]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,assessment,LearningMeaningAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,decision,"Literal['no_candidate', 'transition']",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,operation,"Literal['add', 'revise', 'close'] | None",None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,capability,CapabilityAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,dimension,"Annotated[str, Field(min_length=1, max_length=200)] | None",None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,statement,"Annotated[str, Field(min_length=1)] | None",None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,owner_object_id,ObjectId | None,None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,target_entry_version_id,str | None,None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,basis_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,basis_entry_version_ids,"Annotated[tuple[NonEmpty, ...], Field(max_length=64)]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,counterexample_trajectory_ids,"Annotated[tuple[NonEmpty, ...], Field()]",(),Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,close_disposition,ObjectLocalStateCloseDisposition | None,None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,close_reason,"Annotated[str, Field(min_length=1)] | None",None,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningModelOutput,reason,"Annotated[str, Field(min_length=1)]",,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningRunRequest,tenant_id,TenantId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningRunRequest,learning_run_id,RunId,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningRunRequest,learning_scope,NonEmpty,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningRunRequest,principal,PrincipalContext,,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningRunRequest,min_meaningful_transitions,"Annotated[int, Field(ge=2, le=64)]",3,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning.py,LearningRunRequest,max_meaningful_transitions,"Annotated[int, Field(ge=3, le=64)]",64,Trusted learned-State admission,L09 L10 L12 L13 L17
+src/fyralis/semantic_loop/learning_assessment.py,LearningReadCoverage,mode,"Literal['bounded', 'selected_scopes']","Field(description='Omission preserves exhaustive selected-scope completion. Bounded uses only delivered complete records and must state unread scope/claim limits; it cannot certify absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages.')",Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningReadCoverage,limits,"Annotated[tuple[Text, ...], Field(min_length=1, max_length=12)]",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningObservation,entry_version_id,Reference,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningObservation,quote,Text,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessedCase,scope,Text,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessedCase,observations,"Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=64)]",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessedCase,grounding,bool,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessedCase,falsification_test,bool,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessedCase,counterexample,bool,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,claim_change,"Literal['new', 'retained', 'narrowed', 'strengthened', 'retired']",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,comparison_unit,Text,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,cases,"Annotated[tuple[LearningAssessedCase, ...], Field()]",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,case_separation,Text,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,contribution,"Literal['additional_understanding', 'already_represented']",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,contribution_explanation,Text,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,related_entry_version_ids,"Annotated[tuple[Reference, ...], Field(max_length=64)]",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,owner_object_id,ObjectId | None,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningMeaningAssessment,owner_reason,Text,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessmentResult,assessed_grounding_case_count,int,,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessmentResult,basis_entry_version_ids,"tuple[str, ...]",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_assessment.py,LearningAssessmentResult,rejection_reasons,"tuple[str, ...]",,Assessment and clause admission,L12 L13
+src/fyralis/semantic_loop/learning_work.py,LearningWork,key,str,,Fair work selection,L11
+src/fyralis/semantic_loop/learning_work.py,LearningWork,kind,"Literal['maintenance', 'subject']",,Fair work selection,L11
+src/fyralis/semantic_loop/learning_work.py,LearningWork,first_sequence,int,,Fair work selection,L11
+src/fyralis/semantic_loop/learning_work.py,LearningWork,through_sequence,int,,Fair work selection,L11
+src/fyralis/semantic_loop/learning_goals.py,LearningRunInput,learning_run_id,str,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningRunInput,seed_request_json,str,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningRunInput,context_digest,str,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningRunInput,purpose,"Literal['completed_research', 'observed_context']","Field(default='completed_research', exclude_if=lambda value: value == 'completed_research')",Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,goal_id,str,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,goal_version_id,str,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,owner_object_id,ObjectId,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,desired_state,str,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,gap_assessment_id,str | None,None,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,gap,str | None,None,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,next_proposal,"dict[str, Any] | None",None,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalLead,outcomes,"tuple[dict[str, Any], ...]",(),Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalContext,principal,PrincipalContext,,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalContext,goals,"tuple[LearningGoalLead, ...]",(),Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalContext,complete,bool,False,Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_goals.py,LearningGoalContext,authorization_inputs,"tuple[dict[str, Any], ...]",(),Learning/Goal typed dependency,L04 L14
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceIssue,path,str,,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceIssue,rejected_reference,str,,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceIssue,issued_references,"tuple[str, ...]",,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceRepair,rejected_response_json,str,,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceRepair,issues,"Annotated[tuple[LearningReferenceIssue, ...], Field(min_length=1)]",,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceReplacement,path,str,,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceReplacement,replacement,str,,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_reference_repair.py,LearningReferenceRepairOutput,replacements,"tuple[LearningReferenceReplacement, ...]",,Bounded reference correction,L02 L08 L09
+src/fyralis/semantic_loop/learning_inquiry_review.py,LearningInquiryReviewRepair,code,Literal['inquiry_review_required'],'inquiry_review_required',Inquiry novelty correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_review.py,LearningInquiryReviewRepair,rejected_response_json,str,,Inquiry novelty correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_review.py,LearningInquiryReviewRepair,candidates,"tuple[InvestigationLookupItem, ...]",,Inquiry novelty correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_review.py,LearningInquiryReviewRepair,access_compartments,"tuple[str, ...]",,Inquiry novelty correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_review.py,LearningPublicationReviewDecision,decision,Literal['review_inquiry_publication'],,Inquiry novelty correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_review.py,LearningPublicationReviewDecision,novelty_reason,"Annotated[str, Field(min_length=1, max_length=2000)] | None",,Inquiry novelty correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_review.py,LearningPublicationReviewDecision,reuse_investigation_id,"Annotated[str, Field(min_length=1, max_length=500)] | None",,Inquiry novelty correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_repair.py,LearningInquiryBasisRepair,code,Literal['inquiry_observed_basis_missing'],'inquiry_observed_basis_missing',Inquiry basis correction,L02 L09 L11
+src/fyralis/semantic_loop/learning_inquiry_repair.py,LearningInquiryBasisRepair,rejected_response_json,str,,Inquiry basis correction,L02 L09 L11
+src/fyralis/semantic_loop/capabilities.py,CapabilitySupport,entry_version_id,Reference,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilitySupport,quote,Text | None,"Field(default=None, exclude_if=lambda value: value is None)",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReference,capability_id,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReference,version,"Annotated[int, Field(ge=1)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityStep,key,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityStep,action,Text,"Field(description='Underlying work performed or described, not a retelling of its evidence. Use reporting when producing a report is itself the supported work.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityStep,role,Text,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityStep,inputs,"Annotated[tuple[Text, ...], Field(max_length=12)]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityStep,outputs,"Annotated[tuple[Text, ...], Field(max_length=12)]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityStep,component,CapabilityReference | None,"Field(default=None, description=""Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, name its change with capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."")",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityStep,support,"Annotated[tuple[CapabilitySupport, ...], Field(min_length=1, max_length=16)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityHandoff,source_step,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityHandoff,target_step,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityHandoff,condition,Text,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityHandoff,transferred,Text,"Field(description='Source-supported resource, information or decision connecting these operating steps; shared actor/date alone establishes no handoff.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityHandoff,support,"Annotated[tuple[CapabilitySupport, ...], Field(min_length=1, max_length=16)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,name,Text,Field(description='Name the supported operating function and terminal output. Keep dated reports in the episode and evidence status in grounding. Preserve design-only boundaries; submission/request is not acceptance or fulfillment.'),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,outcome,Text,"Field(description='Output of performing this work, not a retrospective episode summary. Stop at the last source-supported step; do not imply downstream fulfillment.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,inputs,"Annotated[tuple[Text, ...], Field(max_length=12)]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,outputs,"Annotated[tuple[Text, ...], Field(max_length=12)]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,conditions,"Annotated[tuple[Text, ...], Field(max_length=12)]","Field(default=(), description='Preserve source-specific deployment, mode, compatibility and admission prerequisites here, not only in the working explanation or grounding limits.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,exclusions,"Annotated[tuple[Text, ...], Field(max_length=12)]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,unknowns,"Annotated[tuple[Text, ...], Field(max_length=12)]","Field(default=(), description='Specific unverified facets after reconciling known partial progress. Preserve that progress in the episode; missing full validation does not erase it.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,steps,"Annotated[tuple[CapabilityStep, ...], Field(min_length=1, max_length=24)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityDefinition,handoffs,"Annotated[tuple[CapabilityHandoff, ...], Field(max_length=32)]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisode,key,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisode,summary,Text,"Field(description='Dated actions and material later progress, attributed to their actual actors. Distinguish reported progress, verified results and unproven causal/accepted handoff links; do not turn them into a reusable procedure.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisode,step_status,"dict[Key, Literal['reported_done', 'blocked', 'unknown']]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisode,support,"Annotated[tuple[CapabilitySupport, ...], Field(min_length=1, max_length=16)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisodeVersion,definition_version,"Annotated[int, Field(ge=1)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityGrounding,basis,"Literal['reported_action', 'reported_practice', 'documented_program']",Field(description='reported_action: attributed performed work; reported_practice: explicitly reported operating practice; documented_program: described design/procedure whose operation is unproven. A design document alone does not establish performed work.'),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityGrounding,scope,Text,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityGrounding,observations,"Annotated[tuple[CapabilitySupport, ...], Field(min_length=1, max_length=64)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityGrounding,limits,"Annotated[tuple[Text, ...], Field(min_length=1, max_length=12)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,read_coverage,LearningReadCoverage | None,"Field(default=None, exclude_if=lambda value: value is None)",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,capability_id,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,version,"Annotated[int, Field(ge=1)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,definition_version,"Annotated[int, Field(ge=1)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,provider_object_id,ObjectId,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,status,"Literal['active', 'retired']",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,definition,CapabilityDefinition,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,assessment,CapabilityGrounding | LearningMeaningAssessment,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRecord,episodes,"Annotated[tuple[CapabilityEpisodeVersion | CapabilityEpisode, ...], Field(max_length=32)]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,key,Key,Field(description='Unique change key. Later changes in this batch may reference a created capability as new:<key> at version 1; the host returns its permanent ID.'),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,operation,"Literal['create', 'revise', 'episode', 'retire']",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,capability_id,Key | None,None,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,expected_version,"Annotated[int, Field(ge=1)] | None",None,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,provider_object_id,ObjectId,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,definition,CapabilityDefinition | None,None,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,assessment,CapabilityGrounding | None,None,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityChange,episode,CapabilityEpisode | None,"Field(default=None, description='Dated execution/progress is distinct from the reusable definition. Include an initial episode in the SAME create change when supported; no second publication is needed. Later episode-only updates preserve the definition.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityPublication,read_coverage,LearningReadCoverage | None,"Field(default=None, exclude_if=lambda value: value is None)",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityPublication,command_id,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityPublication,changes,"Annotated[tuple[CapabilityChange, ...], Field(min_length=1, max_length=8, description='Atomic graph: reference a child created in this batch with new:<child key> at version 1. The host orders dependent writes.')]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityCreateInput,key,Key,Field(description='A local change name; parent components reference this new capability as new:<key> at version 1; the host returns its permanent ID.'),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityCreateInput,operation,Literal['create'],,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityCreateInput,provider_object_id,ObjectId,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityCreateInput,definition,CapabilityDefinition,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityCreateInput,assessment,CapabilityGrounding,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityCreateInput,episode,CapabilityEpisode | None,"Field(default=None, description='Dated execution/progress is distinct from the reusable definition. Include an initial episode in the SAME create change when supported; no second publication is needed. Later episode-only updates preserve the definition.')",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReviseInput,key,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReviseInput,operation,Literal['revise'],,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReviseInput,target,CapabilityReference,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReviseInput,definition,CapabilityDefinition | None,None,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReviseInput,assessment,CapabilityGrounding,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReviseInput,episode,CapabilityEpisode | None,None,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisodeInput,key,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisodeInput,operation,Literal['episode'],,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisodeInput,target,CapabilityReference,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityEpisodeInput,episode,CapabilityEpisode,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRetireInput,key,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRetireInput,operation,Literal['retire'],,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityRetireInput,target,CapabilityReference,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityAuthoredPublication,read_coverage,LearningReadCoverage | None,"Field(default=None, exclude_if=lambda value: value is None)",Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityAuthoredPublication,command_id,Key,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityAuthoredPublication,changes,"Annotated[tuple[CapabilityCreateInput | CapabilityReviseInput | CapabilityEpisodeInput | CapabilityRetireInput | CapabilityChange, ...], Field(min_length=1, max_length=8)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityUse,capability,CapabilityReference,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityUse,step_keys,"Annotated[tuple[Key, ...], Field(min_length=1, max_length=24)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityUse,application,Text,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityView,record,CapabilityRecord,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityView,needs_review,bool,False,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityView,review_reasons,"tuple[str, ...]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReview,disposition,"Literal['published', 'retained', 'not_supported']",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReview,reason,Text,,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReview,observations,"Annotated[tuple[CapabilitySupport, ...], Field(min_length=1, max_length=64)]",,Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capabilities.py,CapabilityReview,capabilities,"tuple[CapabilityReference, ...]",(),Capability domain contract,L08 L10 L12
+src/fyralis/semantic_loop/capability_store.py,_VerifiedReceipt,stamp,"tuple[Any, ...]",,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_VerifiedReceipt,row,"dict[str, Any]",,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_VerifiedReceipt,record,CapabilityRecord,,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_VerifiedReceipt,records,"dict[tuple[str, int], CapabilityRecord]",,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_VerifiedReceipt,member_fingerprints,"dict[tuple[str, int], str]",,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_VerifiedReceipt,authorize,_PreparedBasisAuthorization | None,None,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_FreshReceiptStamps,references,"dict[tuple[str, int], dict[str, Any] | None]",,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_FreshReceiptStamps,publications,"dict[str, tuple[Any, ...]]",,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/capability_store.py,_FreshReceiptStamps,prepared,"dict[str, _VerifiedReceipt]",,Capability versions and publication,L04 L05 L10
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,investigation_id,NonEmpty,,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,handle,InvestigationHandle,,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,focus_object_ids,"Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,question,"Annotated[str, Field(min_length=1, max_length=1000)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,materiality,"Annotated[str, Field(min_length=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,resolution_need,"Annotated[str, Field(min_length=1, max_length=2000)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,working_state,"Annotated[str, Field(min_length=1)] | None",None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,next_needed,"Annotated[str, Field(min_length=1, max_length=2000)] | None",None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,progress_count,"Annotated[int, Field(ge=0)]",0,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,no_progress_count,"Annotated[int, Field(ge=0)]",0,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,created_at,datetime,,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,created_evidence_sequence,"Annotated[int, Field(ge=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,last_evaluated_evidence_sequence,"Annotated[int, Field(ge=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,matching_evidence_sequence,"Annotated[int, Field(ge=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,matching_evidence_ids,"Annotated[tuple[EvidenceId, ...], Field(min_length=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivationRecord,activation_routes,"Annotated[tuple[InvestigationActivationRoute, ...], Field(min_length=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivation,records,"tuple[InvestigationActivationRecord, ...]",(),Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivation,question_uncertainties,"tuple[QuestionUncertainty, ...]",(),Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivation,question_read_receipts,"tuple[InquiryReadReceipt, ...]",(),Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivation,expired_investigation_ids,"tuple[NonEmpty, ...]",(),Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationActivation,open_investigation_backlog,"Annotated[int, Field(ge=0)]",0,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,effect_ordinal,"Annotated[int, Field(ge=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,question,"Annotated[str, Field(min_length=1, max_length=1000)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,normalized_question,NonEmpty,,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,materiality,"Annotated[str, Field(min_length=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,resolution_need,"Annotated[str, Field(min_length=1, max_length=2000)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,focus_object_ids,"Annotated[tuple[ObjectId, ...], Field(min_length=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,seed_evidence_ids,"Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=8)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,access_compartments,"tuple[str, ...]",(),Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,input_evidence_ids,"tuple[EvidenceId, ...]","Field(default=(), exclude_if=lambda v: not v)",Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,input_object_ids,"tuple[ObjectId, ...]","Field(default=(), exclude_if=lambda v: not v)",Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,reviewed_investigation_ids,"tuple[str, ...]",(),Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,novelty_reason,"Annotated[str, Field(min_length=1, max_length=2000)] | None",None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationOpenEffect,reuse_investigation_id,str | None,None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,effect_ordinal,"Annotated[int, Field(ge=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,investigation_id,NonEmpty,,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,disposition,InvestigationDisposition,,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,reason,NonEmpty,,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,evidence_ids,"tuple[EvidenceId, ...]",(),Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,matched_evidence_sequence,"Annotated[int, Field(ge=1)]",,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,working_state,"Annotated[str, Field(min_length=1)] | None",None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,next_needed,"Annotated[str, Field(min_length=1, max_length=2000)] | None",None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,durability,InvestigationDurability | None,None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/investigations.py,InvestigationDecisionEffect,represented_by_proposition_id,PropositionId | None,None,Durable unknown and settlement,L04 L09 L10 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupItem,investigation_id,str,,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupItem,question,str,,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupItem,resolution_need,str,,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupItem,focus_object_ids,"tuple[ObjectId, ...]",,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupItem,access_compartments,"tuple[str, ...]",(),Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupItem,status,str,'open',Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupPage,items,"tuple[InvestigationLookupItem, ...]",,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupPage,total,"Annotated[int, Field(ge=0)]",,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupPage,next_offset,int | None,None,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InvestigationLookupPage,reference_authority,str,'reuse_only',Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InquiryLookupDelivery,question,str,,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InquiryLookupDelivery,resolution_need,str,,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_lookup.py,InquiryLookupDelivery,investigation_ids,"tuple[str, ...]",,Inquiry lookup delivery,L07 L11
+src/fyralis/semantic_loop/inquiry_view.py,CurrentInquiry,investigation_id,str,,Inquiry display projection,L07 L11
+src/fyralis/semantic_loop/inquiry_view.py,CurrentInquiry,status,"Literal['open', 'resolved', 'rejected', 'expired', 'superseded', 'unavailable']",,Inquiry display projection,L07 L11
+src/fyralis/semantic_loop/inquiry_view.py,CurrentInquiry,question,str | None,None,Inquiry display projection,L07 L11
+src/fyralis/semantic_loop/inquiry_view.py,CurrentInquiry,working_state,str | None,None,Inquiry display projection,L07 L11
+src/fyralis/semantic_loop/inquiry_view.py,CurrentInquiry,next_needed,str | None,None,Inquiry display projection,L07 L11
+src/fyralis/providers/learning_material.py,MaterialPage,status,Literal['material_page'],'material_page',Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,seed_id,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,source_tool,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,source_is_error,bool,False,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,fields,"dict[str, Any]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,page,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,continuation,str | None,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,complete,bool,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,remaining_fields,"dict[str, int]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,session_time_budget,"dict[str, float] | None",None,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,pending_material,"tuple[dict[str, Any], ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialPage,instruction,str,"""Read these complete fields and records directly for this question; the host retains the current view, support scope and accepted state. Ordinary page retries reuse delivered fields; view='restore' with the same page choice rereads a lost response without rebuilding the question. Complete records are never cut. A partial array is not a complete catalog or proof of absence. The page envelope has the current session_time_budget. remaining_fields names omitted material. Read needed pages with prepare_learning_question(seed_id, continuation), never by repeating Search, publication or view='restore'. pending_material preserves earlier unfinished views.""",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,LearningPhaseControl,status,"Literal['research_time_reserved_for_goals', 'budget_paused']",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,LearningPhaseControl,session_time_budget,"dict[str, float]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,LearningPhaseControl,instruction,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,LearningPhaseControl,checkpoint,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialSourceRead,seed_id,str | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialSourceRead,session_time_budget,"dict[str, float] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialSourceRead,learning_checkpoint,LearningPhaseControl | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,entry_version_id,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,kind,"Literal['observed', 'synthesized']",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,object_id,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,dimension,str | None,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,capability,CapabilityAssessment | None,"Field(default=None, exclude_if=lambda value: value is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,state_version,int | None,None,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,predecessor_entry_version_id,str | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,superseding_entry_version_ids,"tuple[str, ...]","Field(default=(), exclude_if=lambda v: not v)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,history_ids,"tuple[str, ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,observation_preview,str | None,None,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialIndexEntry,relevance,str | None,None,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialEntry,statement,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialEntry,source_lineage_ids,"tuple[str, ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialEntry,source_metadata,"tuple[dict[str, Any], ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,learning_checkpoint,LearningPhaseControl | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_choices,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,session_time_budget,"dict[str, float] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,status,Literal['research_time_reserved_for_goals'] | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,instruction,str | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,publication_instructions,str | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,submission_schema,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_publication_schema,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,question_recipients,"tuple[CapabilityQuestionRecipient, ...] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_answer,SourceReadPage | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_need,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_review_required,bool,"Field(default=False, exclude_if=lambda v: not v)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,read_coverage,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,selected_entries,"tuple[MaterialEntry, ...]","Field(default=(), exclude_if=lambda v: not v)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,remaining_selected_entry_version_ids,"tuple[str, ...]","Field(default=(), exclude_if=lambda v: not v)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_context,"tuple[CapabilityView, ...]","Field(default=(), exclude_if=lambda v: not v)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_provider_object_ids,"tuple[str, ...]","Field(default=(), exclude_if=lambda v: not v)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,capability_context_update,"Literal['replace', 'reuse'] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,goal_context,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,goal_context_update,"Literal['replace', 'reuse']",'replace',Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,source_search_enabled,bool,False,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,complete_reads_enabled,bool,False,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,history_read_receipts,"tuple[dict[str, Any], ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,source_read_progress,"tuple[dict[str, Any], ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,source_searches,"tuple[SearchResultBundle, ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,source_searches_update,"Literal['replace', 'append']",'replace',Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,search_rationales,"tuple[str, ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,working_explanation,str | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,budget_checkpoint,"dict[str, Any] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,seed_id,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,question,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,why_useful,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,target,MaterialEntry | None,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,inquiry,LearningInvestigationContext | None,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,owners,"tuple[LearningOwnerCandidate, ...]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,remaining_new_investigations,int | None,"Field(default=None, exclude_if=lambda value: value is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,open_inquiry_candidates,"tuple[dict[str, Any], ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,index,"tuple[MaterialIndexEntry, ...]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,truncated_history_ids,"tuple[str, ...]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,remaining_search_rounds,int | None,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,maintenance_source_entry_version_ids,"tuple[str, ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,prior_assessed_clauses,"tuple[dict[str, Any], ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,index_update,"Literal['replace', 'merge']",'replace',Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialContext,eligible_entry_version_ids,"tuple[str, ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialRead,session_time_budget,"dict[str, float] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialRead,learning_checkpoint,LearningPhaseControl | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialRead,seed_id,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialRead,entries,"tuple[MaterialEntry, ...]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialRead,remaining_entry_version_ids,"tuple[str, ...]",(),Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialRead,support_eligible_entry_version_ids,"tuple[str, ...] | None","Field(default=None, exclude_if=lambda value: value is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialRead,instruction,str | None,"Field(default=None, exclude_if=lambda value: value is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialHistoryRead,question_recipients,"tuple[CapabilityQuestionRecipient, ...] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialHistoryRead,object_id,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialHistoryRead,after_sequence,int,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,MaterialHistoryRead,next_after_sequence,int | None,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,session_time_budget,"dict[str, float] | None","Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,learning_checkpoint,LearningPhaseControl | None,"Field(default=None, exclude_if=lambda v: v is None)",Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,phase,Literal['publication_review'],,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,seed_id,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,question,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,acknowledged_response,"dict[str, Any]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,candidates,"tuple[dict[str, Any], ...]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,access_compartments,"tuple[str, ...]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,instruction,str,,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/learning_material.py,PublicationReviewView,submission_schema,"dict[str, Any]",,Conversation material delivery,L03 L07 L14
+src/fyralis/providers/conversation_usage.py,ConversationUsage,physical_calls,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,prompt_bytes,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,response_schema_bytes,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,mcp_response_bytes,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,output_bytes,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,reported_turns,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,input_tokens,int | None,None,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,cached_input_tokens,int | None,None,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,output_tokens,int | None,None,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,reasoning_output_tokens,int | None,None,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,reserved_input_tokens,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,reported_input_calls,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,in_flight_calls,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,ConversationUsage,unknown_input_calls,int,0,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,_Invocation,reservation,int,,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,_Invocation,usage_seen,bool,False,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/conversation_usage.py,_Invocation,input_reported,bool,False,Physical invocation budget,L03 L14 L18
+src/fyralis/providers/model_budget.py,ModelPricing,input_microusd_per_million_tokens,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelPricing,output_microusd_per_million_tokens,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,instructions,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,trigger,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,current_propositions,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,historical_propositions,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,directly_affected_propositions,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,visible_evidence,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,objects_and_sources,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,retrieval_metadata,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,search_history,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,capabilities_and_handles,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,other_request_structure,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,provider_wrapper,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,investigations,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,provider_projection,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,record_catalog,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,object_dossier_index,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,PromptComponentSizes,unresolved_evidence,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,ordinal,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,semantic_phase,str,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,semantic_request_characters,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,rendered_prompt_characters,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,usage,UsageAccounting,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,succeeded,bool,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,token_counts_are_estimates,bool,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,response_schema_characters,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,effective_input_characters,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,reported_input_tokens,int | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,reported_cached_input_tokens,int | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,reported_output_tokens,int | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,reported_reasoning_output_tokens,int | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,response_kind,str | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,error_type,str | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,failure_category,str | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,prompt_component_sizes,PromptComponentSizes | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,semantic_run_id,str | None,None,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,inline_search_calls,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,inline_search_questions,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,inline_search_request_digests,"tuple[str, ...]",(),Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,inline_search_result_digests,"tuple[str, ...]",(),Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,inline_search_tool_result_digests,"tuple[str, ...]",(),Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,ModelCallRecord,inline_search_elapsed_milliseconds,int,0,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,_InlineSearchAccounting,calls,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,_InlineSearchAccounting,questions,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,_InlineSearchAccounting,request_digests,"tuple[str, ...]",,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,_InlineSearchAccounting,result_digests,"tuple[str, ...]",,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,_InlineSearchAccounting,tool_result_digests,"tuple[str, ...]",,Alternative generic model adapter,L02 L18
+src/fyralis/providers/model_budget.py,_InlineSearchAccounting,elapsed_milliseconds,int,,Alternative generic model adapter,L02 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,model,str,'gpt-6-sol',CLI physical process lifecycle,L03 L14 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,reasoning_effort,str,'medium',CLI physical process lifecycle,L03 L14 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,timeout_seconds,float,120.0,CLI physical process lifecycle,L03 L14 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,executable,str,field(default_factory=_default_codex_executable),CLI physical process lifecycle,L03 L14 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,native_context_characters,int,100000,CLI physical process lifecycle,L03 L14 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,native_tool_calls,int,128,CLI physical process lifecycle,L03 L14 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,response_bytes,int,1000000,CLI physical process lifecycle,L03 L14 L18
+src/fyralis/providers/codex_transport.py,CodexCliConfig,learning_goal_timeout_seconds,float,1000.0,CLI physical process lifecycle,L03 L14 L18
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,learning_run_id,RunId,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,result,NativeLearningPassOutcome,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,assessment,CapabilityRequestAssessment | None,None,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,question_id,str | None,None,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,investigation_id,str | None,None,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,question,str | None,None,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,resolution_need,str | None,None,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityInquiryReview,human_question,CapabilityHumanQuestion | None,None,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityHumanAnswer,command_id,"Annotated[str, Field(min_length=1, max_length=200)]",,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityHumanAnswer,question_id,"Annotated[str, Field(min_length=1)]",,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityHumanAnswer,response_text,"Annotated[str, Field(min_length=1, max_length=20000)]",,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityIssuedQuestion,question_id,str,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityIssuedQuestion,investigation_id,str,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityIssuedQuestion,question,str,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityIssuedQuestion,resolution_need,str,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityIssuedQuestion,human_question,CapabilityHumanQuestion,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityAnswerReceipt,evidence_id,EvidenceId,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityAnswerReceipt,question_id,str,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityAnswerReceipt,investigation_id,str,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_inquiries.py,CapabilityAnswerReceipt,replayed,bool,,Targeted capability research adapter,L02 L10 L11 L14
+src/fyralis/app/capability_requests.py,CapabilityOperationGrant,roles,frozenset[Role],frozenset(),Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityOperationGrant,resource_object_ids,frozenset[ObjectId],frozenset(),Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityRequestReceipt,request,CapabilityRequest,,Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityRequestReceipt,replayed,bool,False,Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityReviewCommand,command_id,str,"Field(min_length=1, max_length=200, pattern='\\S')",Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityReviewCommand,expected_version,int,Field(ge=1),Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityReviewCommand,evidence_id,EvidenceId | None,None,Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityReplyCommand,command_id,str,"Field(min_length=1, max_length=200, pattern='\\S')",Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityReplyCommand,expected_version,int,Field(ge=1),Controlled human request workflow,L11 L18
+src/fyralis/app/capability_requests.py,CapabilityReplyCommand,response_text,str,"Field(min_length=1, max_length=20000, pattern='\\S')",Controlled human request workflow,L11 L18
+src/fyralis/app/preparation.py,PreparationOrigin,selection,CapabilityBindingRef | None,,Prepared-input reuse and Goal adapter,L04 L05 L14
+src/fyralis/app/preparation.py,PreparationOrigin,inputs,"tuple[WorkInput, ...]",(),Prepared-input reuse and Goal adapter,L04 L05 L14
+src/fyralis/app/preparation.py,PreparationOrigin,deadline,datetime | None,None,Prepared-input reuse and Goal adapter,L04 L05 L14
+src/fyralis/app/preparation.py,PreparationOrigin,locked_values,"dict[str, JsonValue]",field(default_factory=dict),Prepared-input reuse and Goal adapter,L04 L05 L14
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityNeed,capability,CapabilityReference,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityNeed,requested_outcome,Text,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityNeed,materiality,Text,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityNeed,resume_investigation_id,str | None,"Field(default=None, exclude_if=lambda v: v is None)",Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityNeed,answer_evidence_id,EvidenceId | None,"Field(default=None, exclude_if=lambda v: v is None)",Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityHumanQuestion,question,Text,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityHumanQuestion,condition,Text,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityHumanQuestion,recipient_object_id,ObjectId,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityHumanQuestion,routing_reason,Text,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityHumanQuestion,routing_observations,"Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=8)]",,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityQuestionRecipient,object_id,ObjectId,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityQuestionRecipient,object_name,Text,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityQuestionRecipient,state_entry_version_ids,"Annotated[tuple[str, ...], Field(min_length=1)]",,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityRequestAssessment,capability,CapabilityReference,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityRequestAssessment,status,"Literal['supported', 'conditional', 'blocked', 'unknown']",,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityRequestAssessment,summary,Text,,Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityRequestAssessment,missing_conditions,"Annotated[tuple[Text, ...], Field(max_length=12)]",(),Targeted inquiry domain contract,L08 L11
+src/fyralis/semantic_loop/capability_inquiries.py,CapabilityRequestAssessment,observations,"Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=64)]",,Targeted inquiry domain contract,L08 L11

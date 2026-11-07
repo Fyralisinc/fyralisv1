@@ -62,11 +62,14 @@ def _combined_native_scenario(
                 assert "explanation" in schema["properties"]
                 selected = await sdk.call_tool(
                     "select_learning_questions",
-                    current_authored_arguments("select_learning_questions", {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    }),
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not selected.is_error, selected
                 seed_id = selected.structured_content["seed_ids"][0]
@@ -89,7 +92,9 @@ def _combined_native_scenario(
                         authored_capability_publication(_publication(question.current()))
                     )
                     Draft202012Validator(delivered).validate(publication)
-                    Draft202012Validator(cap_schema["properties"]["publication"]).validate(publication)
+                    Draft202012Validator(cap_schema["properties"]["publication"]).validate(
+                        publication
+                    )
                     cap_payload = {
                         "seed_id": seed_id,
                         "publication": publication,
@@ -312,14 +317,18 @@ def test_nested_capability_error_delivers_schema_corrects_and_cold_replays(
     connection_factory, instant, evidence_ledger, object_registry, tenant
 ):
     observations, account = _combined_native_scenario(
-        connection_factory, instant, evidence_ledger, object_registry, tenant,
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
         capability_mode="nested",
     )
     steps = observations[0]["capability_steps"]
     first = steps[0]["reply"]
-    assert first["issues"] == [{
-        "path": "/publication/changes/0/definition/steps/0", "code": "type", "expected": "object"
-    }]
+    assert first["issues"] == [
+        {"path": "/publication/changes/0/definition/steps/0", "code": "type", "expected": "object"}
+    ]
     assert "publication" in first["input_schema"]["properties"]
     assert steps[0]["account"] == account and steps[0]["versions"] == 0
     assert steps[1]["reply"]["status"] == "published"
@@ -330,7 +339,11 @@ def test_capability_exhaustion_preserves_valid_scientific_publication_and_replay
     connection_factory, instant, evidence_ledger, object_registry, tenant
 ):
     observations, account = _combined_native_scenario(
-        connection_factory, instant, evidence_ledger, object_registry, tenant,
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
         capability_mode="exhausted",
     )
     steps = observations[0]["capability_steps"]
@@ -343,42 +356,67 @@ def test_capability_exhaustion_preserves_valid_scientific_publication_and_replay
 def test_capability_errors_do_not_grant_extra_scientific_corrections():
     context = request_with_entries()
     rejected = []
-    hooks = []
     provider = CodexCliProvider(CodexCliConfig())
-    _, submit, accepted = provider._learning_question_tools(
-        context, lambda *a, **k: {}, lambda output: {"status": "accepted"}, lambda: context,
-        rejection_callbacks=hooks,
+    _learning_controls = provider._learning_question_tools(
+        context,
+        lambda *a, **k: {},
+        lambda output: {"status": "accepted"},
+        lambda: context,
         reject_result=lambda envelope, reason: rejected.append(reason) or {"status": "rejected"},
     )
+    submit = _learning_controls.submit
+    accepted = _learning_controls.accepted
     for remaining in (2, 1, 0):
-        assert hooks[0]({}, [{"path": "/definition", "code": "required"}],
-                        operation="capability")["remaining_corrections"] == remaining
-    assert not rejected and accepted() is None and hooks[1]() == 0
+        assert (
+            _learning_controls.reject(
+                {},
+                [{"path": "/definition", "code": "required"}],
+                operation="capability",
+            )["remaining_corrections"]
+            == remaining
+        )
+    assert not rejected and accepted() is None and _learning_controls.remaining_corrections() == 0
     failed = submit({})
     assert failed["remaining_corrections"] == 0 and len(rejected) == 1
     assert submit({})["code"] == "submission_terminated"
     assert accepted() is None
 
 
-@pytest.mark.parametrize("mutation,expected", [
-    ("operation", "/publication/changes/0/operation"),
-    ("step", "/publication/changes/0/definition/steps/0"),
-    ("role", "/publication/changes/0/definition/steps/0/role"),
-    ("basis", "/publication/changes/0/assessment/basis"),
-])
+@pytest.mark.parametrize(
+    "mutation,expected",
+    [
+        ("operation", "/publication/changes/0/operation"),
+        ("step", "/publication/changes/0/definition/steps/0"),
+        ("role", "/publication/changes/0/definition/steps/0/role"),
+        ("basis", "/publication/changes/0/assessment/basis"),
+    ],
+)
 def test_nested_feedback_names_compatible_contract_branch_without_echoing_values(
     mutation, expected
 ):
     from fyralis.providers.capability_wire import capability_publication_schema
     from fyralis.providers.codex_search_mcp import _learning_argument_issues
+
     schema = {"type": "object", "properties": {"publication": capability_publication_schema()}}
     observation = {"entry_version_id": "State 1"}
-    change = {"operation": "create", "key": "reported-work", "provider_object_id": "Object 1",
-              "definition": {"name": "Reported work", "outcome": "Reported output",
-                             "steps": [{"key": "step", "action": "Report", "role": "Owner",
-                                        "support": [observation]}]},
-              "assessment": {"basis": "reported_action", "scope": "Bounded report",
-                             "observations": [observation], "limits": ["Unproven reliability"]}}
+    change = {
+        "operation": "create",
+        "key": "reported-work",
+        "provider_object_id": "Object 1",
+        "definition": {
+            "name": "Reported work",
+            "outcome": "Reported output",
+            "steps": [
+                {"key": "step", "action": "Report", "role": "Owner", "support": [observation]}
+            ],
+        },
+        "assessment": {
+            "basis": "reported_action",
+            "scope": "Bounded report",
+            "observations": [observation],
+            "limits": ["Unproven reliability"],
+        },
+    }
     if mutation == "operation":
         del change["operation"]
         change["action"] = "private-rejected-value"
@@ -437,7 +475,10 @@ def test_applicable_effect_schema_only_offers_current_target_and_need_contract(
     assert ("dimension" in learned[0]["proposal"]["properties"]) == (not targeted)
     if targeted:
         assert assessment["claim_change"]["enum"] == [
-            "retained", "narrowed", "strengthened", "retired"
+            "retained",
+            "narrowed",
+            "strengthened",
+            "retired",
         ]
     else:
         assert "claim_change" not in assessment

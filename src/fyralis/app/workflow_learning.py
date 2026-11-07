@@ -32,8 +32,6 @@ from fyralis.semantic_loop import (
     CapabilityHandoff,
     CapabilityPublication,
     CapabilityRecord,
-    CapabilityReference,
-    CapabilityReview,
     CapabilityStep,
     ConnectionFactory,
     LearningDiscoveryOutput,
@@ -213,9 +211,6 @@ class _ReviewedWorkflowLearning:
         if len(matches) != 1:
             raise ValueError("Native publication did not issue one exact reviewed canonical record")
         self.record = matches[0]
-        reference = CapabilityReference(
-            capability_id=self.record.capability_id, version=self.record.version
-        )
         question.explain(
             "The native canonical record now preserves the reviewed local method. Binding "
             "publication and activation still require their separate native checks; this "
@@ -226,12 +221,6 @@ class _ReviewedWorkflowLearning:
                 "result": {
                     "decision": "no_candidate",
                     "reason": "An explicitly reviewed local method is not a new scientific claim.",
-                    "capability_review": CapabilityReview(
-                        disposition="published",
-                        reason="The exact demonstrated method was published.",
-                        observations=(self.observation,),
-                        capabilities=(reference,),
-                    ).model_dump(mode="json"),
                 }
             },
             question.current(),

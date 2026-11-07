@@ -12,6 +12,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.learning_handles import LearningHandles
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
     LearningSeedProposal,
@@ -44,7 +45,7 @@ def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
             tenant,
             SparseSelectionModel(),
         )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     with connection_factory() as connection:
         seed_json = connection.execute(
             "SELECT seed_json FROM semantic_runs.learning_seeds WHERE seed_id=%s", (seed_id,)
@@ -216,7 +217,7 @@ def test_native_search_delivery_or_explicit_continuation_completes_publication_a
                                         payload = {
                                             "seed_id": seed_id,
                                             "source_locator": pending["source_locator"],
-                                            "offset": pending["offset"],
+                                            "continuation": pending["continuation"],
                                         }
                                         self.source_calls.append(payload)
                                         page = await session.call_tool(
@@ -318,7 +319,7 @@ def test_history_continuation_looks_past_invisible_records_without_delivering_th
             tenant,
             SparseSelectionModel(),
         )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     with connection_factory() as connection:
         seed = connection.execute(
             "SELECT seed_json FROM semantic_runs.learning_seeds WHERE seed_id=%s", (seed_id,)

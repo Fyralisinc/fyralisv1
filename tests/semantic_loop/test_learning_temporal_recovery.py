@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.learning_reference_repair import (
     prepare_reference_repair,
 )
@@ -104,12 +105,12 @@ def test_pending_inquiry_persists_and_replays_without_synthesized_state(
     loop, frontier_request, seed_request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
-    outcome = loop.run_next_seed(seed_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
+    outcome = learning_compat.run_next_seed(loop, seed_request)
     assert outcome.disposition == "investigation" and len(outcome.investigation_ids) == 1
     calls = len(model.hypothesis_requests)
-    replay = restart(loop).run_next_seed(
-        seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
+    replay = learning_compat.run_next_seed(
+        restart(loop), seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
     )
     assert replay.replayed and calls == len(model.hypothesis_requests)
     with connection_factory() as c:

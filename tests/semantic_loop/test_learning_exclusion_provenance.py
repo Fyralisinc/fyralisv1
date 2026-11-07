@@ -2,6 +2,7 @@
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.learning import (
     LearningModelOutput,
     LearningModelRequest,
@@ -145,8 +146,8 @@ def test_cited_exclusion_reaches_persisted_state_evidence_and_replay(
     loop, frontier, request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    selected = loop.run_frontier_once(frontier)
-    outcome = loop.run_next_seed(request)
+    selected = learning_compat.run_frontier_once(loop, frontier)
+    outcome = learning_compat.run_next_seed(loop, request)
     assert outcome.disposition == "learned_belief"
     assert outcome.admission_receipt.assessed_grounding_case_count == 2
     with connection_factory() as connection:
@@ -164,5 +165,7 @@ def test_cited_exclusion_reaches_persisted_state_evidence_and_replay(
     assert model.excluded in basis
     assert set(excluded_evidence) <= set(evidence)
     calls = len(model.hypothesis_requests)
-    replay = loop.run_next_seed(request.model_copy(update={"seed_id": selected.seed_ids[0]}))
+    replay = learning_compat.run_next_seed(
+        loop, request.model_copy(update={"seed_id": selected.seed_ids[0]})
+    )
     assert replay.replayed and len(model.hypothesis_requests) == calls

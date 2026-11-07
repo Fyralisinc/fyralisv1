@@ -147,6 +147,7 @@ def pending_shared(maintained, instant, monkeypatch):
     # These two-question recovery witnesses represent already claimed portfolios.
     # New shared admission is one question; it must never rewrite a frozen claim.
     from functools import wraps
+
     original_claim = loop._claim_frontier
 
     @wraps(original_claim)
@@ -268,7 +269,8 @@ def test_two_pending_results_publish_gap_and_next_in_one_shared_conversation(
 
 
 def test_new_shared_admission_publishes_one_question_gap_and_next_then_restarts(
-    pending_shared, monkeypatch,
+    pending_shared,
+    monkeypatch,
 ):
     from tests.goals.test_pending_learning_goal_sdk import SdkPendingSharedModel
 
@@ -284,16 +286,23 @@ def test_new_shared_admission_publishes_one_question_gap_and_next_then_restarts(
     )
     app.goal_gaps.request_refresh(reader, goal.goal_id, "new-bounded-shared-goal")
     _batches(app.connect, reader, 1, 5)
-    result = coordinator.run_cycle(worker, reader, limit=1, goal_ids=(goal.goal_id,), max_passes=1,
-                                   fallback_owner_object_id=seed.fallback_owner_object_id)
+    result = coordinator.run_cycle(
+        worker,
+        reader,
+        limit=1,
+        goal_ids=(goal.goal_id,),
+        max_passes=1,
+        fallback_owner_object_id=seed.fallback_owner_object_id,
+    )
     assert result["goal_reasoning"]["completed"]
     assert result["goal_reasoning"]["results"][0]["gap"]["status"] == "completed"
     assert result["goal_reasoning"]["results"][0]["next"]["status"] == "completed"
     assert len(result["learning_pass"]["outcomes"]) == 1
     assert model.sessions == 1 and model.goal_sessions == 0
     with app.connect() as connection:
-        assert connection.execute("SELECT (model_request->>'max_questions')::int "
-                                  "FROM semantic_runs.learning_batches").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT (model_request->>'max_questions')::int FROM semantic_runs.learning_batches"
+        ).fetchone() == (1,)
     # Read the saved work; another worker cycle may legitimately claim remaining backlog.
     saved = result["goal_reasoning"]["results"][0]
     answer_calls = len(answer_model.requests)
@@ -427,7 +436,8 @@ def test_budget_checkpoint_defers_goal_without_sealing_or_fallback(pending_share
     followup = coordinator.run_cycle(
         worker, reader, limit=1, goal_ids=(goal.goal_id,), max_passes=1
     )
-    assert followup["status"] == "not_due"
+    # Learning remains explicitly paused; the independent Goal-only result is separate.
+    assert followup["status"] == "budget_paused"
     assert followup["goal_reasoning"]["completed"]
     assert model.sessions == model.goal_sessions == 1
 
