@@ -45,7 +45,13 @@ _ROLE_SPECS: Final[dict[RuntimeRole, RoleSpec]] = {
     RuntimeRole.WEBHOOK_API: RoleSpec(
         role=RuntimeRole.WEBHOOK_API,
         deployment_gate=DeploymentGate.SOURCE_INTAKE,
-        credentials=frozenset({CredentialClass.DATABASE}),
+        credentials=frozenset(
+            {
+                CredentialClass.DATABASE,
+                CredentialClass.RAW_CUSTODY,
+                CredentialClass.RAW_TRANSPORT,
+            }
+        ),
         database_connections_per_pod=1,
         runtime_available=True,
     ),

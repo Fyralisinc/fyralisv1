@@ -10,6 +10,9 @@ import pytest
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding_credential_custody import KubernetesSecretTargetV1
+from fyralis.app.source_onboarding_machine_runtime import (
+    FirefliesSourceOnboardingRuntimeConfigV1,
+)
 from fyralis.app.source_webhook_runtime_environment import (
     compose_environment_source_webhook_probe_process,
     compose_environment_source_webhook_role_process,
@@ -54,7 +57,7 @@ def test_composes_exact_github_route_without_provider_or_raw_credentials(
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(github=github),
+        lambda path: SimpleNamespace(github=github, machine_sources=()),
     )
     observed: dict[str, Any] = {}
 
@@ -130,7 +133,7 @@ def test_rejects_invalid_listen_port_before_binding(
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(github=github),
+        lambda path: SimpleNamespace(github=github, machine_sources=()),
     )
     environment = _environment()
     environment["FYRALIS_WEBHOOK_LISTEN_PORT"] = port
@@ -157,3 +160,104 @@ def test_readiness_probe_checks_running_listener_without_rebinding() -> None:
         listener.close()
 
     assert process.probe(ProbeKind.READY).ok is False
+
+
+def test_composes_fireflies_custody_route_and_closes_transports(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    webhook_mount = (tmp_path / "webhook").resolve()
+    webhook_mount.mkdir()
+    config = FirefliesSourceOnboardingRuntimeConfigV1(
+        source_instance_id="fireflies:test",
+        connector_installation_id="fireflies-test",
+        installation_generation=3,
+        canary_item_limit=4,
+        secret_namespace="fyralis",
+        secret_name="fireflies-api",
+        secret_mount_root=(tmp_path / "api").resolve(),
+        artifact_directory=(tmp_path / "artifacts").resolve(),
+        credential_variable_name="FIREFLIES_API_KEY",
+        webhook_signing_secret_variable_name="FIREFLIES_WEBHOOK_SIGNING_SECRET",
+        webhook_secret_namespace="fyralis",
+        webhook_secret_name="fireflies-webhook",
+        webhook_secret_mount_root=webhook_mount,
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
+        lambda path: SimpleNamespace(github=None, machine_sources=(config,)),
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._object_configuration",
+        lambda environment: object(),
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._kafka_configuration",
+        lambda environment: object(),
+    )
+    events: list[str] = []
+
+    class Objects:
+        def __init__(self, configuration: object) -> None:
+            events.append("objects-open")
+
+        def close(self) -> None:
+            events.append("objects-close")
+
+    class Broker:
+        def __init__(self, configuration: object, *, sasl_password: object) -> None:
+            events.append("broker-open")
+
+        def close(self) -> None:
+            events.append("broker-close")
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.KafkaConfirmedPublisher", Broker
+    )
+    observed: dict[str, Any] = {}
+
+    class Handler:
+        def __init__(self, **values: Any) -> None:
+            observed["handler"] = values
+
+        def __call__(self, request: object) -> None:
+            return None
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.FirefliesWebhookCustodyHandlerV1",
+        Handler,
+    )
+
+    class Server:
+        timeout: float | None = None
+
+        def handle_request(self) -> None:
+            return None
+
+        def server_close(self) -> None:
+            events.append("server-close")
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.build_webhook_ingress_server_v1",
+        lambda *args, **values: Server(),
+    )
+    process = compose_environment_source_webhook_role_process(
+        _environment(),
+        now=lambda: datetime(2026, 11, 8, tzinfo=UTC),
+        shutdown_requested=lambda: True,
+        readiness=lambda: True,
+    )
+
+    assert observed["handler"]["objects"].__class__ is Objects
+    assert observed["handler"]["broker"].__class__ is Broker
+    process.close()
+    assert events == [
+        "objects-open",
+        "broker-open",
+        "server-close",
+        "broker-close",
+        "objects-close",
+    ]

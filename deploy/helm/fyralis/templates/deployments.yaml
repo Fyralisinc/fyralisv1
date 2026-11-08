@@ -1,6 +1,8 @@
 {{- $roles := list
   (dict "key" "webhookApi" "name" "webhook-api" "commandRole" "webhook-api" "gate" "sourceIntake" "think" false "secrets" (list
-    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")))
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
+    (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
+    (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")))
   (dict "key" "pollBackfill" "name" "poll-backfill" "commandRole" "poll-backfill" "gate" "sourceIntake" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "FYRALIS_SOURCE_CREDENTIAL" "suffix" "source" "key" "credential")
@@ -96,6 +98,36 @@ spec:
               value: {{ $config.runtime.listenHost | quote }}
             - name: FYRALIS_WEBHOOK_LISTEN_PORT
               value: {{ $config.runtime.listenPort | quote }}
+            - name: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ $config.runtime.rawKafkaBootstrapServers | quote }}
+            - name: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+              value: {{ $config.runtime.rawKafkaSecurityProtocol | quote }}
+            - name: FYRALIS_RAW_KAFKA_SASL_MECHANISM
+              value: {{ $config.runtime.rawKafkaSaslMechanism | quote }}
+            {{- if $config.runtime.rawKafkaSaslUsername }}
+            - name: FYRALIS_RAW_KAFKA_SASL_USERNAME
+              value: {{ $config.runtime.rawKafkaSaslUsername | quote }}
+            {{- end }}
+            - name: FYRALIS_RAW_S3_BUCKET
+              value: {{ $config.runtime.rawS3Bucket | quote }}
+            {{- if $config.runtime.rawS3EndpointUrl }}
+            - name: FYRALIS_RAW_S3_ENDPOINT_URL
+              value: {{ $config.runtime.rawS3EndpointUrl | quote }}
+            {{- end }}
+            - name: FYRALIS_RAW_S3_REGION
+              value: {{ $config.runtime.rawS3Region | quote }}
+            - name: FYRALIS_RAW_S3_ADDRESSING_STYLE
+              value: {{ $config.runtime.rawS3AddressingStyle | quote }}
+            - name: FYRALIS_RAW_S3_RETENTION_CLASS
+              value: {{ $config.runtime.rawS3RetentionClass | quote }}
+            {{- if $config.runtime.rawS3ServerSideEncryption }}
+            - name: FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION
+              value: {{ $config.runtime.rawS3ServerSideEncryption | quote }}
+            {{- end }}
+            {{- if $config.runtime.rawS3KmsKeyId }}
+            - name: FYRALIS_RAW_S3_KMS_KEY_ID
+              value: {{ $config.runtime.rawS3KmsKeyId | quote }}
+            {{- end }}
             - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
               value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
             {{- end }}

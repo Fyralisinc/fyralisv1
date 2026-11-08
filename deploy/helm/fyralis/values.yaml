@@ -25,9 +25,22 @@
         "listenHost": "0.0.0.0",
         "listenPort": 8788,
         "servicePort": 80,
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
         "databaseConnectTimeoutSeconds": 10,
         "ingressNetwork": {"namespace": "", "podLabel": ""},
-        "databaseNetwork": {"namespace": "", "podLabel": ""}
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""}
       }
     },
     "pollBackfill": {

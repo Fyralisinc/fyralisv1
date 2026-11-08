@@ -13,19 +13,33 @@ import psycopg
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.settings import load_role_settings
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+from fyralis.app.source_fireflies_webhook import FirefliesWebhookCustodyHandlerV1
 from fyralis.app.source_github_webhook import GitHubWebhookWakeHandlerV1
 from fyralis.app.source_onboarding_credential_custody import (
     MountedKubernetesSourceCredentialResolverV1,
 )
+from fyralis.app.source_onboarding_machine_runtime import (
+    FirefliesSourceOnboardingRuntimeConfigV1,
+)
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
-from fyralis.app.source_poll_runtime_environment import _load_enabled_github, _positive_integer
+from fyralis.app.source_poll_runtime_environment import (
+    _kafka_configuration,
+    _load_enabled_fireflies,
+    _load_enabled_github,
+    _object_configuration,
+    _positive_integer,
+)
 from fyralis.app.webhook_ingress import (
     WebhookIngressV1,
     WebhookRouteBindingV1,
     build_webhook_ingress_server_v1,
 )
 from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
-from fyralis.connectors import PostgresAcquisitionState
+from fyralis.connectors import (
+    KafkaConfirmedPublisher,
+    PostgresAcquisitionState,
+    S3RawObjectStore,
+)
 
 
 def compose_environment_source_webhook_role_process(
@@ -35,7 +49,7 @@ def compose_environment_source_webhook_role_process(
     shutdown_requested: Callable[[], bool],
     readiness: Callable[[], bool],
 ) -> RoleProcess:
-    """Bind the stable ingress only to an activated GitHub installation generation."""
+    """Bind stable routes only to activated exact-generation source authority."""
 
     settings = load_role_settings(RuntimeRole.WEBHOOK_API, environment)
     if not settings.execution_enabled:
@@ -44,53 +58,122 @@ def compose_environment_source_webhook_role_process(
     config_path = Path(_required(environment, "FYRALIS_SOURCE_ONBOARDING_CONFIG"))
     runtime = load_source_onboarding_runtime_config_v1(config_path)
     github = runtime.github
-    if github is None:
+    fireflies = tuple(
+        item
+        for item in runtime.machine_sources
+        if isinstance(item, FirefliesSourceOnboardingRuntimeConfigV1)
+    )
+    if github is None and not fireflies:
         raise ValueError("webhook ingress requires a configured supported webhook source")
-    database_url = _required(environment, "FYRALIS_DATABASE_URL")
-    connect_timeout = _positive_integer(
-        environment,
-        "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
-        default=10,
-        maximum=120,
-    )
+    bindings: list[WebhookRouteBindingV1] = []
+    closeables: list[Callable[[], None]] = []
 
-    def connect() -> psycopg.Connection[Any]:
-        return psycopg.connect(database_url, connect_timeout=connect_timeout)
+    if github is not None:
+        database_url = _required(environment, "FYRALIS_DATABASE_URL")
+        connect_timeout = _positive_integer(
+            environment,
+            "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+            default=10,
+            maximum=120,
+        )
 
-    enabled_path = github.activation_directory / "github-installation.json"
-    target = github.webhook_target()
-    resolver = MountedKubernetesSourceCredentialResolverV1(
-        targets={"github_webhook": target},
-        mount_roots={"github_webhook": github.webhook_mount_root},
-    )
+        def connect() -> psycopg.Connection[Any]:
+            return psycopg.connect(database_url, connect_timeout=connect_timeout)
 
-    def load_authority():  # type: ignore[no-untyped-def]
-        authority = _load_enabled_github(enabled_path)
-        if authority is None:
-            raise ValueError("GitHub webhook authority is unavailable")
-        return authority
+        enabled_path = github.activation_directory / "github-installation.json"
+        target = github.webhook_target()
+        resolver = MountedKubernetesSourceCredentialResolverV1(
+            targets={"github_webhook": target},
+            mount_roots={"github_webhook": github.webhook_mount_root},
+        )
 
-    handler = GitHubWebhookWakeHandlerV1(
-        state=PostgresAcquisitionState(connect),
-        load_authority=load_authority,
-        resolve_webhook_secret=lambda authority: resolver.resolve(
-            SourceSecretReferenceV1(secret_id=authority.webhook_secret_reference.secret_id)
-        ),
-        credential_reference=github.authority.credential_private_key_reference.secret_id,
-        now=now,
-    )
-    application = WebhookIngressV1(
-        (WebhookRouteBindingV1("/webhooks/github", handler),)
-    )
+        def load_authority():  # type: ignore[no-untyped-def]
+            authority = _load_enabled_github(enabled_path)
+            if authority is None:
+                raise ValueError("GitHub webhook authority is unavailable")
+            return authority
+
+        handler = GitHubWebhookWakeHandlerV1(
+            state=PostgresAcquisitionState(connect),
+            load_authority=load_authority,
+            resolve_webhook_secret=lambda authority: resolver.resolve(
+                SourceSecretReferenceV1(
+                    secret_id=authority.webhook_secret_reference.secret_id
+                )
+            ),
+            credential_reference=github.authority.credential_private_key_reference.secret_id,
+            now=now,
+        )
+        bindings.append(WebhookRouteBindingV1("/webhooks/github", handler))
+
+    if fireflies:
+        if len(fireflies) != 1:
+            raise ValueError("webhook ingress supports one Fireflies installation per tenant")
+        fireflies_config = fireflies[0]
+        _recovery, _disabled, enabled_path, _canary = fireflies_config.artifact_paths()
+        target = fireflies_config.webhook_target()
+        resolver = MountedKubernetesSourceCredentialResolverV1(
+            targets={"fireflies_webhook": target},
+            mount_roots={
+                "fireflies_webhook": fireflies_config.webhook_secret_mount_root
+            },
+        )
+        objects = S3RawObjectStore(_object_configuration(environment))
+        try:
+            broker = KafkaConfirmedPublisher(
+                _kafka_configuration(environment),
+                sasl_password=environment.get("FYRALIS_RAW_TRANSPORT_CREDENTIAL"),
+            )
+        except Exception:
+            objects.close()
+            raise
+        closeables.extend((broker.close, objects.close))
+
+        def load_fireflies():  # type: ignore[no-untyped-def]
+            configuration = _load_enabled_fireflies(enabled_path)
+            if configuration is None:
+                raise ValueError("Fireflies webhook authority is unavailable")
+            return configuration
+
+        secret_reference = SourceSecretReferenceV1(
+            secret_id=(
+                f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+        )
+        bindings.append(
+            WebhookRouteBindingV1(
+                "/webhooks/fireflies",
+                FirefliesWebhookCustodyHandlerV1(
+                    load_configuration=load_fireflies,
+                    resolve_signing_secret=lambda: resolver.resolve(secret_reference),
+                    objects=objects,
+                    broker=broker,
+                    now=now,
+                ),
+            )
+        )
+
+    application = WebhookIngressV1(tuple(bindings))
     host = environment.get("FYRALIS_WEBHOOK_LISTEN_HOST", "0.0.0.0")
     port = _port(environment.get("FYRALIS_WEBHOOK_LISTEN_PORT", "8788"))
-    server = build_webhook_ingress_server_v1(
-        application,
-        host=host,
-        port=port,
-        allow_non_loopback=True,
-    )
+    try:
+        server = build_webhook_ingress_server_v1(
+            application,
+            host=host,
+            port=port,
+            allow_non_loopback=True,
+        )
+    except Exception:
+        for closeable in closeables:
+            closeable()
+        raise
     server.timeout = 0.5
+
+    def close() -> None:
+        server.server_close()
+        for closeable in closeables:
+            closeable()
+
     return compose_ingestion_role_process(
         RuntimeRole.WEBHOOK_API,
         environment,
@@ -98,7 +181,7 @@ def compose_environment_source_webhook_role_process(
         shutdown_requested=shutdown_requested,
         idle_wait=lambda: None,
         readiness=readiness,
-        close=server.server_close,
+        close=close,
     )
 
 

@@ -363,19 +363,21 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
         "source-onboarding-configuration",
         "source-onboarding-state",
         "source-credential-0",
+        "source-credential-1",
     }
     container = pod["containers"][0]
     mounts = {item["name"]: item for item in container["volumeMounts"]}
     assert mounts["source-onboarding-configuration"]["readOnly"] is True
     assert mounts["source-onboarding-state"]["readOnly"] is True
     assert mounts["source-credential-0"]["readOnly"] is True
+    assert mounts["source-credential-1"]["readOnly"] is True
     by_name = {item["name"]: item for item in container["env"]}
     assert by_name["FYRALIS_DATABASE_CONNECTIONS_PER_POD"]["value"] == "1"
     assert by_name["FYRALIS_WEBHOOK_LISTEN_PORT"]["value"] == "8788"
     assert "FYRALIS_DATABASE_URL" in by_name
     assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
-    assert "FYRALIS_RAW_CUSTODY_CREDENTIAL" not in by_name
-    assert "FYRALIS_RAW_TRANSPORT_CREDENTIAL" not in by_name
+    assert "FYRALIS_RAW_CUSTODY_CREDENTIAL" in by_name
+    assert "FYRALIS_RAW_TRANSPORT_CREDENTIAL" in by_name
     assert by_kind["Service"]["spec"] == {
         "type": "ClusterIP",
         "selector": {
@@ -389,7 +391,7 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
     }
     policy = by_kind["NetworkPolicy"]["spec"]
     assert len(policy["ingress"]) == 1
-    assert len(policy["egress"]) == 2
+    assert len(policy["egress"]) == 4
 
 
 def test_deployment_check_rejects_manifest_changed_during_validation(

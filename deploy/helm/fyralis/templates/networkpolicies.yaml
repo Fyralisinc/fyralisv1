@@ -53,13 +53,15 @@ spec:
     {{- end }}
     {{- end }}
     {{- if $webhookActive }}
+    {{- range $target := list $.Values.roles.webhookApi.runtime.databaseNetwork $.Values.roles.webhookApi.runtime.rawTransportNetwork $.Values.roles.webhookApi.runtime.rawCustodyNetwork }}
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: {{ $.Values.roles.webhookApi.runtime.databaseNetwork.namespace | quote }}
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
           podSelector:
             matchLabels:
-              app.kubernetes.io/name: {{ $.Values.roles.webhookApi.runtime.databaseNetwork.podLabel | quote }}
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
     {{- end }}
     {{- if $normalizerActive }}
     {{- range $target := list $.Values.roles.rawNormalizer.runtime.databaseNetwork $.Values.roles.rawNormalizer.runtime.rawTransportNetwork $.Values.roles.rawNormalizer.runtime.rawCustodyNetwork $.Values.roles.rawNormalizer.runtime.normalizedTransportNetwork }}

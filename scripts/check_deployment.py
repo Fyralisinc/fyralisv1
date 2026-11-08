@@ -130,7 +130,20 @@ _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV = {
     "FYRALIS_SOURCE_ONBOARDING_CONFIG",
     "FYRALIS_WEBHOOK_LISTEN_HOST",
     "FYRALIS_WEBHOOK_LISTEN_PORT",
+    "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS",
+    "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL",
+    "FYRALIS_RAW_KAFKA_SASL_MECHANISM",
+    "FYRALIS_RAW_S3_BUCKET",
+    "FYRALIS_RAW_S3_REGION",
+    "FYRALIS_RAW_S3_ADDRESSING_STYLE",
+    "FYRALIS_RAW_S3_RETENTION_CLASS",
     "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+}
+_SOURCE_WEBHOOK_OPTIONAL_RUNTIME_ENV = {
+    "FYRALIS_RAW_KAFKA_SASL_USERNAME",
+    "FYRALIS_RAW_S3_ENDPOINT_URL",
+    "FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION",
+    "FYRALIS_RAW_S3_KMS_KEY_ID",
 }
 
 
@@ -1172,7 +1185,10 @@ def validate_rendered_documents(
             violations.append(f"{role.value} repeats an environment variable")
         by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
         if role is RuntimeRole.WEBHOOK_API:
-            runtime_environment = _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV
+            runtime_environment = (
+                _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV
+                | _SOURCE_WEBHOOK_OPTIONAL_RUNTIME_ENV
+            )
         elif role is RuntimeRole.POLL_BACKFILL:
             runtime_environment = (
                 _SOURCE_POLL_REQUIRED_RUNTIME_ENV | _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
@@ -1224,6 +1240,7 @@ def validate_rendered_documents(
         }
         if role is RuntimeRole.WEBHOOK_API:
             expected_environment |= _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV
+            expected_environment |= environment_names & _SOURCE_WEBHOOK_OPTIONAL_RUNTIME_ENV
         elif role is RuntimeRole.POLL_BACKFILL:
             expected_environment |= _SOURCE_POLL_REQUIRED_RUNTIME_ENV
             expected_environment |= environment_names & _SOURCE_POLL_OPTIONAL_RUNTIME_ENV

@@ -23,14 +23,32 @@
             "name": "github-webhook",
             "key": "webhook-secret",
             "mountPath": "/var/run/secrets/fyralis/sources/github/webhook-secret"
+          },
+          {
+            "name": "fireflies-webhook",
+            "key": "webhook-signing-secret",
+            "mountPath": "/var/run/secrets/fyralis/sources/fireflies/webhook-signing-secret"
           }
         ],
         "listenHost": "0.0.0.0",
         "listenPort": 8788,
         "servicePort": 80,
+        "rawKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
+        "rawKafkaSecurityProtocol": "SASL_SSL",
+        "rawKafkaSaslMechanism": "SCRAM-SHA-512",
+        "rawKafkaSaslUsername": "source-webhook",
+        "rawS3Bucket": "fyralis-contract-raw",
+        "rawS3EndpointUrl": "https://s3.fyralis-contract.example",
+        "rawS3Region": "us-east-1",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "raw-30d",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
         "databaseConnectTimeoutSeconds": 10,
         "ingressNetwork": {"namespace": "ingress", "podLabel": "gateway"},
-        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"}
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "rawTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"},
+        "rawCustodyNetwork": {"namespace": "storage", "podLabel": "s3"}
       }
     },
     "pollBackfill": {

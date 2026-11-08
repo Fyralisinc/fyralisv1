@@ -79,7 +79,11 @@ def test_role_policy_separates_gates_credentials_and_database_ceilings() -> None
     assert ROLE_SPECS[RuntimeRole.RECONCILIATION].deployment_gate is DeploymentGate.THINK
 
     assert ROLE_SPECS[RuntimeRole.WEBHOOK_API].credentials == frozenset(
-        {CredentialClass.DATABASE}
+        {
+            CredentialClass.DATABASE,
+            CredentialClass.RAW_CUSTODY,
+            CredentialClass.RAW_TRANSPORT,
+        }
     )
     assert ROLE_SPECS[RuntimeRole.WEBHOOK_API].database_connections_per_pod == 1
     assert ROLE_SPECS[RuntimeRole.POLL_BACKFILL].credentials == frozenset(
