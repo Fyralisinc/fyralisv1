@@ -73,12 +73,18 @@ class SlackNotionSourceOnboardingHttpApp:
             return self._redirect(location)
         if method == "GET" and parsed.path == "/" and not parsed.query:
             return self._html(200, self._page(csrf_token))
-        if method == "POST" and parsed.path in {
-            "/selection",
-            "/canary",
-            "/ready",
-            "/activate",
-        } and not parsed.query:
+        if (
+            method == "POST"
+            and parsed.path
+            in {
+                "/verify",
+                "/selection",
+                "/canary",
+                "/ready",
+                "/activate",
+            }
+            and not parsed.query
+        ):
             return self._action(parsed.path, headers, body, csrf_token=csrf_token)
         return self._text(404, "source setup route not found\n")
 
@@ -110,11 +116,7 @@ class SlackNotionSourceOnboardingHttpApp:
                 code=self._one(values, "code"),
             )
         except SourceCredentialProjectionPendingError:
-            return self._text(
-                409,
-                "credential projection pending; return to setup and restart provider authorization "
-                "after propagation\n",
-            )
+            return self._text(409, "credential projection pending; return to setup and retry\n")
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
             return self._text(400, "source callback failed safely\n")
         return self._redirect(f"/sources/{self._provider}/setup")
@@ -145,6 +147,8 @@ class SlackNotionSourceOnboardingHttpApp:
             if int(self._one(form, "generation")) != self._generation:
                 raise ValueError("source selection generation is stale")
             self._apply(path, form)
+        except SourceCredentialProjectionPendingError:
+            return self._text(409, "credential projection pending; retry verification\n")
         except (TrialOnboardingError, UnicodeDecodeError, ValueError):
             return self._html(
                 400,
@@ -153,6 +157,12 @@ class SlackNotionSourceOnboardingHttpApp:
         return self._redirect(f"/sources/{self._provider}/setup")
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path == "/verify":
+            self._bridge.verify_authority(
+                self._provider,
+                installation_generation=self._generation,
+            )
+            return
         if path == "/selection":
             resource_ids = frozenset(form.get("resource_id", ()))
             if not resource_ids:
@@ -189,9 +199,7 @@ class SlackNotionSourceOnboardingHttpApp:
         raise ValueError("source setup action is unavailable")
 
     def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
-        failure_html = (
-            f'<p class="error">{html.escape(failure)}</p>' if failure is not None else ""
-        )
+        failure_html = f'<p class="error">{html.escape(failure)}</p>' if failure is not None else ""
         try:
             lifecycle = self._bridge.lifecycle(self._provider).snapshot
         except TrialOnboardingError:
@@ -218,6 +226,15 @@ class SlackNotionSourceOnboardingHttpApp:
                 f'<p><a href="{instructions}" target="_blank" rel="noopener noreferrer">'
                 f"Open official {html.escape(self._provider.title())} authorization "
                 "instructions</a>.</p>"
+            )
+        elif lifecycle.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+            content = self._step(
+                f"{self._provider.title()} authorization saved",
+                "The credential is in custody. Continue after the mounted projection is ready; "
+                "provider authorization will not be repeated.",
+                "/verify",
+                "Verify authority and discover resources",
+                csrf_token,
             )
         elif lifecycle.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
             content = self._resource_selection(csrf_token)
@@ -340,7 +357,7 @@ class SlackNotionSourceOnboardingHttpApp:
             "body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 20px}"
             "form{margin:16px 0}.resource,label{display:block;padding:8px 0}"
             "button,.button{padding:8px 12px}.error{background:#fee;padding:10px}"
-            '</style></head><body>'
+            "</style></head><body>"
             f'<p><a href="/sources/{self._provider}">Back to {provider}</a></p>'
             f"{content}</body></html>"
         )

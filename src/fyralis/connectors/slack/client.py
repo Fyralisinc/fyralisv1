@@ -112,12 +112,14 @@ class SlackClientV1:
         configuration: SlackInstallationConfigV1,
         credential: SourceRuntimeCredentialV1,
         *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._configuration = configuration
         self._http = SourceHttpClient(
             base_url=configuration.base_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
             request_budget=configuration.limits.max_requests,
             sleep=sleep,

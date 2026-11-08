@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 from urllib.parse import parse_qs, urlsplit
 
@@ -15,13 +17,11 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_credential_versions import SourceCredentialVersionError
 from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin import SourceOnboardingAdminService
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpApp
-from fyralis.app.source_onboarding_credential_custody import (
-    SourceCredentialProjectionPendingError,
-)
 from fyralis.app.trial_onboarding_oauth import SLACK_REQUIRED_USER_SCOPES, TrialOAuthError
 from tests.connectors.test_source_http import mock_source
 
@@ -63,10 +63,15 @@ class MemoryStore:
     def __init__(self):
         self.rows = {}
         self.oauth_states = {}
+        self.credential_versions = {}
 
     def oauth_state_store(self, **identity):
         key = tuple(sorted(identity.items()))
         return self.oauth_states.setdefault(key, MemorySourceOAuthStateStoreV1())
+
+    def credential_version_store(self, **identity):
+        key = tuple(sorted(identity.items()))
+        return self.credential_versions.setdefault(key, MemoryCredentialVersions())
 
     def load(self, *, connector_installation_id, installation_generation):
         row = self.rows.get((connector_installation_id, installation_generation))
@@ -79,9 +84,7 @@ class MemoryStore:
             commit_transition=self.commit_transition,
         )
 
-    def load_single_with_prefix(
-        self, *, connector_installation_prefix, installation_generation
-    ):
+    def load_single_with_prefix(self, *, connector_installation_prefix, installation_generation):
         matches = [
             connector_installation_id
             for connector_installation_id, generation in self.rows
@@ -104,7 +107,29 @@ class MemoryStore:
         self.rows[key] = (replacement, (*receipts, receipt))
 
 
-def test_token_store_requires_exact_projection_and_closed_reference(tmp_path):
+class MemoryCredentialVersions:
+    def __init__(self):
+        self.pending_digest = None
+        self.version = 0
+
+    def stage_projection(self, credential, *, now, provider_expires_at):
+        del now, provider_expires_at
+        self.version += 1
+        self.pending_digest = hashlib.sha256(credential.get_secret_value().encode()).hexdigest()
+        return SimpleNamespace(credential_version=self.version)
+
+    def confirm_mounted_projection(self, credential, *, now):
+        del now
+        digest = hashlib.sha256(credential.get_secret_value().encode()).hexdigest()
+        if digest != self.pending_digest:
+            raise SourceCredentialVersionError("projection digest does not match")
+        return SimpleNamespace(credential_version=self.version)
+
+    def require_reconnect(self, credential_version, *, now):
+        del credential_version, now
+
+
+def test_token_store_accepts_custody_before_projection_and_keeps_closed_reference(tmp_path):
     config = configuration(tmp_path)
     config.slack_token.secret_mount_root.mkdir()
     calls = []
@@ -112,18 +137,19 @@ def test_token_store_requires_exact_projection_and_closed_reference(tmp_path):
         configuration=config,
         patch_secret=lambda **values: calls.append(values),
     )
-    with pytest.raises(SourceCredentialProjectionPendingError, match="restart"):
-        store.put(runtime.SLACK_TOKEN_VARIABLE, SecretStr("new-token"))
-    (tmp_path / "slack" / "credential").write_text("old-token")
-    with pytest.raises(SourceCredentialProjectionPendingError):
-        store.put(runtime.SLACK_TOKEN_VARIABLE, SecretStr("new-token"))
-    (tmp_path / "slack" / "credential").write_text("new-token")
-    store.put(runtime.SLACK_TOKEN_VARIABLE, SecretStr("new-token"))
+    bundle = SecretStr(
+        '{"access_token":"new-token","expires_at":"2026-11-09T00:00:00Z",'
+        '"expires_in":43200,"issued_at":"2026-11-08T12:00:00Z",'
+        '"refresh_token":"refresh","schema_version":'
+        '"slack-oauth-user-token-bundle-v1","token_type":"Bearer"}'
+    )
+    store.put(runtime.SLACK_TOKEN_VARIABLE, bundle)
+    (tmp_path / "slack" / "credential").write_text(bundle.get_secret_value())
     assert calls[0]["target"] == config.slack_token.target()
     assert store.resolve(runtime.SLACK_TOKEN_VARIABLE).get_secret_value() == "new-token"
     with pytest.raises(TrialOAuthError):
         store.put("UNCONFIGURED", SecretStr("token"))
-    assert len(calls) == 3
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize(
@@ -176,6 +202,8 @@ def provider_responses(provider):
                 "id": "U-ADMIN",
                 "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
                 "access_token": "synthetic-token",
+                "refresh_token": "synthetic-refresh-token",
+                "expires_in": 43200,
             },
         }
         discovery = [
@@ -287,6 +315,10 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
         composed.bridge.complete_oauth(
             provider, installation_generation=3, state=state, code="code"
         )
+        assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+        composed = compose()
+        lifecycle = composed.bindings[provider].lifecycle
+        composed.bridge.verify_authority(provider, installation_generation=3)
         assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
         with pytest.raises(TrialOAuthError):
             # One-use OAuth state rejects replay before a token can be replaced.
@@ -318,7 +350,7 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
     assert "client-secret" not in repr(saved.rows)
 
 
-def test_callback_projection_pending_is_actionable_without_advancement(tmp_path, monkeypatch):
+def test_callback_succeeds_before_projection_and_verification_is_retryable(tmp_path, monkeypatch):
     config = configuration(tmp_path)
     for name in ("slack", "notion"):
         (tmp_path / name).mkdir()
@@ -354,10 +386,27 @@ def test_callback_projection_pending_is_actionable_without_advancement(tmp_path,
         url = composed.bridge.begin_oauth("slack", installation_generation=3)
         state = parse_qs(urlsplit(url).query)["state"][0]
         result = hub.handle("GET", f"/oauth/slack/callback?state={state}&code=code", {}, b"")
-        assert result.status == 409
-        assert b"restart provider authorization" in result.body
-        assert composed.bindings["slack"].lifecycle.snapshot.state is SourceConnectionStateV1.SETUP
-        assert saved.rows == {}
+        assert result.status == 303
+        assert (
+            composed.bindings["slack"].lifecycle.snapshot.state
+            is SourceConnectionStateV1.AUTHORIZATION_READY
+        )
+        verification = composed.mounted_apps["slack"].handle(
+            "POST",
+            "/verify",
+            {
+                "origin": "https://fyralis.example",
+                "content-type": "application/x-www-form-urlencoded",
+            },
+            b"csrf_token=csrf&generation=3",
+            csrf_token="csrf",
+        )
+        assert verification.status in {400, 409}
+        assert (
+            composed.bindings["slack"].lifecycle.snapshot.state
+            is SourceConnectionStateV1.AUTHORIZATION_READY
+        )
+        assert saved.rows != {}
         assert len(requests) == 1
 
 
@@ -396,11 +445,13 @@ def test_factory_resumes_partial_authorization_commit_without_duplicate_receipt(
         )
 
     first = bridge(lifecycle)
+    first.complete_oauth("slack", installation_generation=3, state="state", code="code")
     with pytest.raises(RuntimeError, match="outage"):
-        first.complete_oauth("slack", installation_generation=3, state="state", code="code")
+        first.verify_authority("slack", installation_generation=3)
     assert lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
     restored = saved.load(connector_installation_id="trial-slack-T-ACME", installation_generation=3)
     second = bridge(restored)
-    second.complete_oauth("slack", installation_generation=3, state="new-state", code="new-code")
+    second.attach_authorization_pending("slack", lifecycle=restored)
+    second.verify_authority("slack", installation_generation=3)
     assert restored.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
     assert len(saved.rows[("trial-slack-T-ACME", 3)][1]) == 2

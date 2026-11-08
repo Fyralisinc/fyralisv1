@@ -1,5 +1,6 @@
 import unicodedata
 import uuid
+from collections.abc import Callable
 
 from fyralis.connectors.http import (
     SourceHttpClient,
@@ -49,11 +50,14 @@ class NotionDiscoveryClientV1:
         self,
         configuration: NotionDiscoveryConfigV1,
         credential: SourceRuntimeCredentialV1,
+        *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         self._http = SourceHttpClient(
             base_url=configuration.base_url,
             credential=credential,
+            credential_refresh=credential_refresh,
             limits=configuration.http_limits,
             default_headers={"Notion-Version": configuration.notion_version},
             request_budget=configuration.max_search_pages + 1,

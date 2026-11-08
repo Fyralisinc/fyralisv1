@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
-import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
@@ -18,6 +17,12 @@ from fyralis.app.source_connection_lifecycle import (
     SourceSecretReferenceV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_credential_projection import (
+    VersionedSourceCredentialResolverV1,
+    VersionedSourceCredentialStoreV1,
+)
+from fyralis.app.source_credential_versions import PostgresSourceCredentialVersionStoreV1
+from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
 from fyralis.app.source_onboarding_credential_custody import (
     InClusterKubernetesSecretPatchV1,
@@ -25,6 +30,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSecretTargetV1,
     KubernetesSourceCredentialStoreV1,
     MountedKubernetesSourceCredentialResolverV1,
+    SourceCredentialCustodyError,
     SourceCredentialProjectionPendingError,
 )
 from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
@@ -43,8 +49,12 @@ from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthSettingsV1,
     TrialOAuthStateStore,
     TrialSecretStore,
+    notion_access_token_from_bundle,
+    notion_token_bundle_v1,
+    slack_access_token_from_bundle,
+    slack_token_bundle_expiration,
 )
-from fyralis.connectors import EnvironmentSecretReferenceV1
+from fyralis.connectors import EnvironmentSecretReferenceV1, SourceRuntimeCredentialV1
 from fyralis.foundation import Contract, TenantId
 
 
@@ -145,8 +155,13 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
         *,
         configuration: SlackNotionSourceOnboardingRuntimeConfigV1,
         patch_secret: KubernetesSecretPatch,
+        credential_versions: Callable[
+            [TrialOAuthProvider, str], PostgresSourceCredentialVersionStoreV1
+        ]
+        | None = None,
     ) -> None:
         self._generation = configuration.installation_generation
+        self._credential_versions = credential_versions
         self._providers: dict[str, TrialOAuthProvider] = {
             SLACK_TOKEN_VARIABLE: "slack",
             NOTION_TOKEN_VARIABLE: "notion",
@@ -177,6 +192,13 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
             )
             for provider, target in targets.items()
         }
+        self._versioned_stores: dict[TrialOAuthProvider, VersionedSourceCredentialStoreV1] = {}
+        self._versions: dict[TrialOAuthProvider, PostgresSourceCredentialVersionStoreV1] = {}
+        self._versioned_resolvers: dict[
+            TrialOAuthProvider, VersionedSourceCredentialResolverV1
+        ] = {}
+        for provider, installation_id in self._installation_ids.items():
+            self._bind_versions(cast(TrialOAuthProvider, provider), installation_id)
 
     def put(self, variable_name: str, value: SecretStr) -> None:
         provider = self._provider(variable_name)
@@ -190,51 +212,43 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
         if existing is not None and existing != installation_id:
             raise TrialOAuthError("OAuth workspace does not match configured installation")
         self._installation_ids[provider] = installation_id
+        self._bind_versions(provider, installation_id)
 
     def put_notion_tokens(self, access_token: SecretStr, refresh_token: SecretStr) -> None:
-        payload = json.dumps(
-            {
-                "access_token": access_token.get_secret_value(),
-                "refresh_token": refresh_token.get_secret_value(),
-                "schema_version": "notion-oauth-token-pair-v1",
-            },
-            sort_keys=True,
-            separators=(",", ":"),
+        self._put_provider_value(
+            "notion",
+            notion_token_bundle_v1(
+                access_token.get_secret_value(), refresh_token.get_secret_value()
+            ),
         )
-        self._put_provider_value("notion", SecretStr(payload))
 
     def _put_provider_value(self, provider: TrialOAuthProvider, value: SecretStr) -> None:
         installation_id = self._installation_ids.get(provider)
         if installation_id is None:
             raise TrialOAuthError("OAuth workspace is not bound to credential custody")
-        self._store.put(
+        store = self._versioned_stores.get(provider, self._store)
+        store.put(
             source_key=provider,
             connector_installation_id=installation_id,
             installation_generation=self._generation,
             credential=value,
         )
-        try:
-            resolved = self._resolver.resolve(self.references[provider])
-            matches = secrets.compare_digest(
-                hashlib.sha256(value.get_secret_value().encode()).digest(),
-                hashlib.sha256(resolved.get_secret_value().encode()).digest(),
-            )
-        except Exception:
-            raise SourceCredentialProjectionPendingError(
-                "OAuth token projection is pending; restart provider authorization "
-                "after propagation"
-            ) from None
-        if not matches:
-            raise SourceCredentialProjectionPendingError(
-                "OAuth token projection is pending; restart provider authorization "
-                "after propagation"
-            )
 
     def resolve(self, variable_name: str) -> SecretStr:
         provider = self._provider(variable_name)
-        resolved = self._resolver.resolve(self.references[provider])
+        try:
+            resolver = self._versioned_resolvers.get(provider)
+            resolved = (
+                resolver.resolve(self.references[provider])
+                if resolver is not None
+                else self._resolver.resolve(self.references[provider])
+            )
+        except SourceCredentialCustodyError as error:
+            raise SourceCredentialProjectionPendingError(
+                "OAuth token projection has not reached the mounted boundary"
+            ) from error
         if provider == "slack":
-            return resolved
+            return slack_access_token_from_bundle(resolved)
         try:
             payload = json.loads(resolved.get_secret_value())
             if (
@@ -244,11 +258,7 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
                 or type(payload.get("refresh_token")) is not str
             ):
                 raise ValueError("invalid token pair")
-            field = (
-                "access_token"
-                if variable_name == NOTION_TOKEN_VARIABLE
-                else "refresh_token"
-            )
+            field = "access_token" if variable_name == NOTION_TOKEN_VARIABLE else "refresh_token"
             return SecretStr(payload[field])
         except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise TrialOAuthError("stored Notion token pair is malformed") from error
@@ -256,11 +266,57 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
     def variable_names(self) -> tuple[str, ...]:
         return tuple(sorted(self._providers))
 
+    def resolve_bundle(self, provider: TrialOAuthProvider) -> SecretStr:
+        resolver = self._versioned_resolvers.get(provider)
+        if resolver is None:
+            raise TrialOAuthError("OAuth credential version store is unavailable")
+        return resolver.resolve(self.references[provider])
+
+    def versions(self, provider: TrialOAuthProvider) -> PostgresSourceCredentialVersionStoreV1:
+        try:
+            return self._versions[provider]
+        except KeyError:
+            raise TrialOAuthError("OAuth credential version store is unavailable") from None
+
+    def custody(self, provider: TrialOAuthProvider) -> VersionedSourceCredentialStoreV1:
+        try:
+            return self._versioned_stores[provider]
+        except KeyError:
+            raise TrialOAuthError("OAuth versioned custody is unavailable") from None
+
+    def installation_id(self, provider: TrialOAuthProvider) -> str:
+        try:
+            return self._installation_ids[provider]
+        except KeyError:
+            raise TrialOAuthError("OAuth workspace is not bound to credential custody") from None
+
     def _provider(self, variable_name: str) -> TrialOAuthProvider:
         try:
             return self._providers[variable_name]
         except KeyError:
             raise TrialOAuthError("OAuth token reference is not configured") from None
+
+    def _bind_versions(self, provider: TrialOAuthProvider, installation_id: str) -> None:
+        if self._credential_versions is None or provider in self._versioned_stores:
+            return
+        versions = self._credential_versions(provider, installation_id)
+        self._versions[provider] = versions
+
+        def expiration(bundle: SecretStr, now: datetime) -> datetime | None:
+            return slack_token_bundle_expiration(bundle, now) if provider == "slack" else None
+
+        self._versioned_stores[provider] = VersionedSourceCredentialStoreV1(
+            self._store,
+            versions,
+            source_key=provider,
+            connector_installation_id=installation_id,
+            installation_generation=self._generation,
+            credential_expiration=expiration,
+        )
+        self._versioned_resolvers[provider] = VersionedSourceCredentialResolverV1(
+            self._resolver.resolve,
+            versions,
+        )
 
 
 class _MountedOAuthActions:
@@ -314,36 +370,79 @@ class SlackNotionSourceOnboardingRuntimeV1:
         tokens = KubernetesSlackNotionTokenStoreV1(
             configuration=configuration,
             patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+            credential_versions=lambda provider, installation_id: store.credential_version_store(
+                source_key=provider,
+                connector_installation_id=installation_id,
+                installation_generation=configuration.installation_generation,
+            ),
         )
+        oauth = TrialOAuthCoordinator(
+            settings,
+            TrialOAuthStateStore(
+                durable_stores={
+                    cast(TrialOAuthProvider, provider): store.oauth_state_store(
+                        source_key=provider,
+                        connector_installation_id=(
+                            f"trial-{provider}-{workspace}"
+                            if workspace is not None
+                            else f"pending-{provider}-oauth"
+                        ),
+                        installation_generation=configuration.installation_generation,
+                    )
+                    for provider, workspace in (
+                        ("slack", configuration.expected_slack_workspace_id),
+                        ("notion", configuration.expected_notion_workspace_id),
+                    )
+                }
+            ),
+            tokens,
+            resolve_client_secret=resolve_client_secret,
+        )
+
+        def manager(provider: TrialOAuthProvider) -> SourceOAuthCredentialManagerV1:
+            installation_id = tokens.installation_id(provider)
+            return SourceOAuthCredentialManagerV1(
+                provider_name=provider.title(),
+                oauth=oauth,
+                access_token=(
+                    slack_access_token_from_bundle
+                    if provider == "slack"
+                    else notion_access_token_from_bundle
+                ),
+                token_expiration=(
+                    slack_token_bundle_expiration
+                    if provider == "slack"
+                    else lambda _bundle, _now: datetime.max.replace(tzinfo=UTC)
+                ),
+                versions=tokens.versions(provider),
+                custody=tokens.custody(provider),
+                resolve_bundle=lambda _reference: tokens.resolve_bundle(provider),
+                secret_reference=tokens.references[provider],
+                source_key=provider,
+                connector_installation_id=installation_id,
+                installation_generation=configuration.installation_generation,
+            )
+
+        def refresh_for(
+            provider: TrialOAuthProvider,
+        ) -> Callable[[], SourceRuntimeCredentialV1]:
+            def refresh_credential() -> SourceRuntimeCredentialV1:
+                return manager(provider).credential(force_refresh=True)
+
+            return refresh_credential
+
+        providers: tuple[TrialOAuthProvider, ...] = ("slack", "notion")
+        refresh = {provider: refresh_for(provider) for provider in providers}
         operations = SlackNotionNativeOnboardingOperationsV1(
             resolve_secret=tokens.resolve,
             activation_directory=configuration.activation_directory,
+            credential_refresh=refresh,
         )
         service = TrialOnboardingService(
             configuration.trial_configuration(tenant_id, origin),
-            TrialOAuthCoordinator(
-                settings,
-                TrialOAuthStateStore(
-                    durable_stores={
-                        provider: store.oauth_state_store(
-                            source_key=provider,
-                            connector_installation_id=(
-                                f"trial-{provider}-{workspace}"
-                                if workspace is not None
-                                else f"pending-{provider}-oauth"
-                            ),
-                            installation_generation=configuration.installation_generation,
-                        )
-                        for provider, workspace in (
-                            ("slack", configuration.expected_slack_workspace_id),
-                            ("notion", configuration.expected_notion_workspace_id),
-                        )
-                    }
-                ),
-                tokens,
-                resolve_client_secret=resolve_client_secret,
-            ),
+            oauth,
             tokens,
+            credential_refresh=refresh,
         )
         self._lifecycles: dict[TrialOAuthProvider, SourceConnectionLifecycleV1] = {}
         self._slots: dict[TrialOAuthProvider, _OAuthLifecycleSlot] = {}
@@ -352,9 +451,7 @@ class SlackNotionSourceOnboardingRuntimeV1:
             ("notion", configuration.expected_notion_workspace_id),
         )
         for provider, workspace in workspaces:
-            installation_id = (
-                f"trial-{provider}-{workspace}" if workspace is not None else None
-            )
+            installation_id = f"trial-{provider}-{workspace}" if workspace is not None else None
             lifecycle = (
                 store.load(
                     connector_installation_id=installation_id,
@@ -368,9 +465,7 @@ class SlackNotionSourceOnboardingRuntimeV1:
             )
             if lifecycle is None:
                 lifecycle = SourceConnectionLifecycleV1(
-                    connector_installation_id=(
-                        installation_id or f"pending-{provider}-oauth"
-                    ),
+                    connector_installation_id=(installation_id or f"pending-{provider}-oauth"),
                     installation_generation=configuration.installation_generation,
                     canary_item_limit=configuration.canary_item_limit,
                     commit_transition=(
@@ -437,10 +532,9 @@ class SlackNotionSourceOnboardingRuntimeV1:
             create_lifecycle=create_lifecycle,
         )
         for provider, lifecycle in self._lifecycles.items():
-            if lifecycle.snapshot.state not in {
-                SourceConnectionStateV1.SETUP,
-                SourceConnectionStateV1.AUTHORIZATION_READY,
-            }:
+            if lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+                self.bridge.attach_authorization_pending(provider, lifecycle=lifecycle)
+            elif lifecycle.snapshot.state is not SourceConnectionStateV1.SETUP:
                 self.bridge.recompose(provider, lifecycle=lifecycle)
         self.bindings = {
             provider: SourceOnboardingBinding(

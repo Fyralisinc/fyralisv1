@@ -21,7 +21,7 @@ from fyralis.app.trial_onboarding import (
     TrialOnboardingService,
     TrialOnboardingSnapshotV1,
 )
-from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
+from fyralis.app.trial_onboarding_oauth import TrialOAuthConnectionV1, TrialOAuthProvider
 from fyralis.connectors.notion import NotionDiscoveredPageV1, NotionDiscoveryResultV1
 from fyralis.connectors.slack import SlackDiscoveredConversationV1, SlackDiscoveryResultV1
 
@@ -35,10 +35,23 @@ class StubService:
         self.calls.append(("begin", provider))
         return f"https://provider.example/authorize/{provider}"
 
-    def complete(
+    def complete_authorization(
         self, provider: TrialOAuthProvider, *, state: str, code: str
-    ) -> TrialOnboardingSnapshotV1:
+    ) -> TrialOAuthConnectionV1:
         self.calls.append(("complete", provider, state, code))
+        return TrialOAuthConnectionV1(
+            provider=provider,
+            external_installation_id=("T-ACME" if provider == "slack" else "workspace-1"),
+            external_user_id="U-ADMIN" if provider == "slack" else None,
+            workspace_name="Acme",
+            token_variable_name="TOKEN",
+            granted_scopes=(),
+        )
+
+    def verify_authority(
+        self, provider: TrialOAuthProvider, expected_workspace_identity: str
+    ) -> TrialOnboardingSnapshotV1:
+        self.calls.append(("verify", provider, expected_workspace_identity))
         if provider == "slack":
             update = {
                 "slack": SlackDiscoveryResultV1(
@@ -175,6 +188,20 @@ def test_slack_oauth_callback_and_selection_run_through_sources_hub() -> None:
     assert callback.status == 303
     assert callback.headers["Location"] == "/sources/slack/setup"
 
+    pending = hub.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
+    assert b"authorization saved" in pending.body
+    verified = hub.handle(
+        "POST",
+        "/sources/slack/setup/verify",
+        {
+            "Cookie": cookie,
+            "Origin": "http://127.0.0.1:9080",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        urlencode({"csrf_token": "csrf-secret", "generation": "7"}).encode(),
+    )
+    assert verified.status == 303
+
     page = hub.handle("GET", "/sources/slack/setup", {"Cookie": cookie}, b"")
     assert page.status == 200
     text = page.body.decode()
@@ -260,6 +287,7 @@ def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None
     bridge.complete_oauth(
         "slack", installation_generation=7, state="state-slack", code="code-slack"
     )
+    bridge.verify_authority("slack", installation_generation=7)
     bridge.save_slack_selection(
         installation_generation=7,
         conversation_ids=frozenset({"C-GENERAL"}),
@@ -285,9 +313,7 @@ def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None
     assert mounted.handle("POST", "/activate", headers, body, csrf_token="csrf").status == 303
 
     assert bridge.lifecycle("slack").snapshot.state is SourceConnectionStateV1.ACTIVE
-    assert activated == [
-        ("slack", Path("/private/slack-installation.json"), 7, "T-ACME")
-    ]
+    assert activated == [("slack", Path("/private/slack-installation.json"), 7, "T-ACME")]
 
 
 def test_selection_rejects_wrong_origin_csrf_and_generation_before_provider_save() -> None:
@@ -296,38 +322,46 @@ def test_selection_rejects_wrong_origin_csrf_and_generation_before_provider_save
     bridge.complete_oauth(
         "slack", installation_generation=7, state="state-slack", code="code-slack"
     )
+    bridge.verify_authority("slack", installation_generation=7)
     mounted = SlackNotionSourceOnboardingHttpApp(
         bridge,
         provider="slack",
         installation_generation=7,
         origin="http://127.0.0.1:9080",
     )
-    body = urlencode(
-        {"csrf_token": "csrf", "generation": "7", "resource_id": "C-GENERAL"}
-    ).encode()
+    body = urlencode({"csrf_token": "csrf", "generation": "7", "resource_id": "C-GENERAL"}).encode()
     content = {"content-type": "application/x-www-form-urlencoded"}
 
-    assert mounted.handle(
-        "POST",
-        "/selection",
-        content | {"origin": "https://evil.invalid"},
-        body,
-        csrf_token="csrf",
-    ).status == 403
-    assert mounted.handle(
-        "POST",
-        "/selection",
-        content | {"origin": "http://127.0.0.1:9080"},
-        urlencode(
-            {"csrf_token": "wrong", "generation": "7", "resource_id": "C-GENERAL"}
-        ).encode(),
-        csrf_token="csrf",
-    ).status == 403
-    assert mounted.handle(
-        "POST",
-        "/selection",
-        content | {"origin": "http://127.0.0.1:9080"},
-        body.replace(b"generation=7", b"generation=6"),
-        csrf_token="csrf",
-    ).status == 400
+    assert (
+        mounted.handle(
+            "POST",
+            "/selection",
+            content | {"origin": "https://evil.invalid"},
+            body,
+            csrf_token="csrf",
+        ).status
+        == 403
+    )
+    assert (
+        mounted.handle(
+            "POST",
+            "/selection",
+            content | {"origin": "http://127.0.0.1:9080"},
+            urlencode(
+                {"csrf_token": "wrong", "generation": "7", "resource_id": "C-GENERAL"}
+            ).encode(),
+            csrf_token="csrf",
+        ).status
+        == 403
+    )
+    assert (
+        mounted.handle(
+            "POST",
+            "/selection",
+            content | {"origin": "http://127.0.0.1:9080"},
+            body.replace(b"generation=7", b"generation=6"),
+            csrf_token="csrf",
+        ).status
+        == 400
+    )
     assert not any(call[0] == "save" for call in service.calls)

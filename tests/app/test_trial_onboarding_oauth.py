@@ -16,6 +16,8 @@ from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthSettingsV1,
     TrialOAuthStateStore,
     TrialSecretStore,
+    notion_token_bundle_v1,
+    slack_access_token_from_bundle,
     slack_trial_manifest_v1,
 )
 from fyralis.connectors import EnvironmentSecretReferenceV1
@@ -89,6 +91,8 @@ def test_slack_oauth_requests_user_scopes_and_stores_only_user_token(
                 "id": "U-CONSENTING",
                 "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
                 "access_token": "xoxp-synthetic-user-token",
+                "refresh_token": "xoxe-synthetic-refresh-token",
+                "expires_in": 43200,
             },
             "access_token": "xoxb-synthetic-bot-token",
         }
@@ -114,10 +118,12 @@ def test_slack_oauth_requests_user_scopes_and_stores_only_user_token(
     raw_vault = (tmp_path / "credentials.gpg").read_bytes()
     assert b"xoxp-synthetic-user-token" not in raw_vault
     assert b"xoxb-synthetic-bot-token" not in raw_vault
-    assert (
+    stored = json.loads(
         secret_store(tmp_path / "credentials.gpg").resolve(SLACK_TOKEN_VARIABLE).get_secret_value()
-        == "xoxp-synthetic-user-token"
     )
+    assert stored["access_token"] == "xoxp-synthetic-user-token"
+    assert stored["refresh_token"] == "xoxe-synthetic-refresh-token"
+    assert stored["schema_version"] == "slack-oauth-user-token-bundle-v1"
     assert "synthetic-client-secret" not in result.model_dump_json()
 
 
@@ -168,6 +174,67 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
         ).resolve(NOTION_TOKEN_VARIABLE)
 
 
+def test_slack_and_notion_refresh_rotate_both_token_values(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "slack-secret")
+    monkeypatch.setenv("FYRALIS_NOTION_CLIENT_SECRET", "notion-secret")
+    slack_exchange = {
+        "ok": True,
+        "team": {"id": "T-ACME"},
+        "authed_user": {
+            "id": "U-ADMIN",
+            "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
+            "access_token": "slack-access-1",
+            "refresh_token": "slack-refresh-1",
+            "expires_in": 3600,
+        },
+    }
+    slack_refresh = {
+        "ok": True,
+        "authed_user": {
+            "access_token": "slack-access-2",
+            "refresh_token": "slack-refresh-2",
+            "expires_in": 3600,
+        },
+    }
+    with mock_source(
+        [
+            (200, {}, json.dumps(slack_exchange).encode()),
+            (200, {}, json.dumps(slack_refresh).encode()),
+        ]
+    ) as (base_url, _):
+        store = secret_store(tmp_path / "slack.gpg")
+        coordinator = TrialOAuthCoordinator(
+            settings(base_url),
+            TrialOAuthStateStore(token_factory=lambda: "state"),
+            store,
+        )
+        coordinator.begin("slack")
+        coordinator.complete("slack", state="state", code="code")
+        successor = coordinator.refresh(store.resolve(SLACK_TOKEN_VARIABLE))
+    assert slack_access_token_from_bundle(successor).get_secret_value() == "slack-access-2"
+    assert json.loads(successor.get_secret_value())["refresh_token"] == "slack-refresh-2"
+
+    notion_refresh = {
+        "access_token": "notion-access-2",
+        "refresh_token": "notion-refresh-2",
+        "token_type": "bearer",
+    }
+    with mock_source([(200, {}, json.dumps(notion_refresh).encode())]) as (base_url, _):
+        coordinator = TrialOAuthCoordinator(
+            settings(base_url), TrialOAuthStateStore(), secret_store(tmp_path / "notion.gpg")
+        )
+        successor = coordinator.refresh(
+            notion_token_bundle_v1("notion-access-1", "notion-refresh-1")
+        )
+    assert json.loads(successor.get_secret_value()) == {
+        "access_token": "notion-access-2",
+        "refresh_token": "notion-refresh-2",
+        "schema_version": "notion-oauth-token-pair-v1",
+    }
+
+
 def test_oauth_rejects_missing_scope_and_denial_without_storing_provider_body(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -180,6 +247,8 @@ def test_oauth_rejects_missing_scope_and_denial_without_storing_provider_body(
                 "id": "U-1",
                 "scope": "channels:read",
                 "access_token": "xoxp-do-not-store",
+                "refresh_token": "xoxe-do-not-store",
+                "expires_in": 43200,
             },
         }
     ).encode()
@@ -221,6 +290,8 @@ def test_oauth_rejects_wrong_workspace_before_storing_token(
                 "id": "U-1",
                 "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
                 "access_token": "xoxp-do-not-store",
+                "refresh_token": "xoxe-do-not-store",
+                "expires_in": 43200,
             },
         }
     ).encode()
@@ -247,11 +318,13 @@ def test_slack_customer_owned_manifest_has_only_required_user_scopes() -> None:
     }
     assert "bot" not in oauth["scopes"]
     assert manifest["settings"]["socket_mode_enabled"] is False
+    assert manifest["settings"]["token_rotation_enabled"] is True
 
     direct = json.loads((ROOT / "docs/examples/slack-company-trial-app-manifest.json").read_text())
     assert direct["oauth_config"]["scopes"] == {"user": list(SLACK_REQUIRED_USER_SCOPES)}
     assert "bot" not in direct["oauth_config"]["scopes"]
     assert direct["settings"]["socket_mode_enabled"] is False
+    assert direct["settings"]["token_rotation_enabled"] is True
 
 
 def test_oauth_client_ids_reject_credential_delimiters() -> None:

@@ -81,6 +81,8 @@ def test_slack_callback_discovers_private_and_direct_resources_then_writes_disab
                         "id": "U-ADMIN",
                         "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
                         "access_token": "xoxp-synthetic",
+                        "refresh_token": "xoxe-synthetic",
+                        "expires_in": 43200,
                     },
                 }
             ).encode(),

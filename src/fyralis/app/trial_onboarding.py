@@ -1,4 +1,5 @@
 import threading
+from collections.abc import Callable, Mapping
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, TypeVar
@@ -14,6 +15,7 @@ from fyralis.app.source_onboarding import (
 from fyralis.app.trial_onboarding_oauth import (
     NOTION_TOKEN_VARIABLE,
     SLACK_TOKEN_VARIABLE,
+    TrialOAuthConnectionV1,
     TrialOAuthCoordinator,
     TrialOAuthProvider,
     TrialOAuthSettingsV1,
@@ -84,10 +86,13 @@ class TrialOnboardingService:
         configuration: TrialOnboardingConfigV1,
         oauth: TrialOAuthCoordinator,
         secrets_store: TrialSecretStore,
+        credential_refresh: Mapping[TrialOAuthProvider, Callable[[], SourceRuntimeCredentialV1]]
+        | None = None,
     ) -> None:
         self._configuration = configuration
         self._oauth = oauth
         self._secrets = secrets_store
+        self._credential_refresh = dict(credential_refresh or {})
         self._slack: SlackDiscoveryResultV1 | None = None
         self._notion: NotionDiscoveryResultV1 | None = None
         self._lock = threading.Lock()
@@ -105,16 +110,36 @@ class TrialOnboardingService:
         state: str,
         code: str,
     ) -> TrialOnboardingSnapshotV1:
-        connection = self._oauth.complete(provider, state=state, code=code)
+        connection = self.complete_authorization(provider, state=state, code=code)
+        return self.verify_authority(provider, connection.external_installation_id)
+
+    def complete_authorization(
+        self,
+        provider: TrialOAuthProvider,
+        *,
+        state: str,
+        code: str,
+    ) -> TrialOAuthConnectionV1:
+        """Exchange and custody the grant without depending on secret projection latency."""
+
+        return self._oauth.complete(provider, state=state, code=code)
+
+    def verify_authority(
+        self,
+        provider: TrialOAuthProvider,
+        expected_workspace_identity: str,
+    ) -> TrialOnboardingSnapshotV1:
+        """Discover provider authority after the custodied grant reaches its mount."""
+
         if provider == "slack":
             slack_inventory = self._discover_slack()
-            if slack_inventory.workspace_id != connection.external_installation_id:
+            if slack_inventory.workspace_id != expected_workspace_identity:
                 raise TrialOnboardingError("Slack discovery returned a different workspace")
             with self._lock:
                 self._slack = slack_inventory
         else:
             notion_inventory = self._discover_notion()
-            if notion_inventory.workspace_identity != connection.external_installation_id:
+            if notion_inventory.workspace_identity != expected_workspace_identity:
                 raise TrialOnboardingError("Notion discovery returned a different workspace")
             with self._lock:
                 self._notion = notion_inventory
@@ -154,21 +179,15 @@ class TrialOnboardingService:
                         oldest_timestamp=self._configuration.slack_oldest_timestamp,
                         base_url=self._configuration.oauth.slack_api_origin,
                     )
-                    slack_path = (
-                        self._configuration.output_directory / "slack-installation.json"
-                    )
-                    actual_slack = self._read_configuration(
-                        slack_path, SlackInstallationConfigV1
-                    )
+                    slack_path = self._configuration.output_directory / "slack-installation.json"
+                    actual_slack = self._read_configuration(slack_path, SlackInstallationConfigV1)
                     if actual_slack != expected_slack:
                         raise TrialOnboardingError(
                             "Slack restart configuration does not match durable authority"
                         )
                 with self._lock:
                     self._slack = slack_inventory
-                return TrialOnboardingSaveResultV1(
-                    slack_configuration_path=slack_path
-                )
+                return TrialOnboardingSaveResultV1(slack_configuration_path=slack_path)
             if provider == "notion":
                 notion_inventory = self._discover_notion()
                 if notion_inventory.workspace_identity != expected_workspace_identity:
@@ -181,9 +200,7 @@ class TrialOnboardingService:
                         notion_inventory,
                         selected_page_ids=selected_scope_ids,
                         tenant_id=self._configuration.tenant_id,
-                        source_instance_id=(
-                            f"trial-notion-{notion_inventory.workspace_identity}"
-                        ),
+                        source_instance_id=(f"trial-notion-{notion_inventory.workspace_identity}"),
                         connector_installation_id=(
                             f"trial-notion-{notion_inventory.workspace_identity}"
                         ),
@@ -192,9 +209,7 @@ class TrialOnboardingService:
                         base_url=self._configuration.oauth.notion_api_origin,
                         notion_version=self._configuration.notion_version,
                     )
-                    notion_path = (
-                        self._configuration.output_directory / "notion-installation.json"
-                    )
+                    notion_path = self._configuration.output_directory / "notion-installation.json"
                     actual_notion = self._read_configuration(
                         notion_path, NotionInstallationConfigV1
                     )
@@ -204,9 +219,7 @@ class TrialOnboardingService:
                         )
                 with self._lock:
                     self._notion = notion_inventory
-                return TrialOnboardingSaveResultV1(
-                    notion_configuration_path=notion_path
-                )
+                return TrialOnboardingSaveResultV1(notion_configuration_path=notion_path)
         except TrialOnboardingError:
             raise
         except (
@@ -280,6 +293,7 @@ class TrialOnboardingService:
                 http_limits=SourceHttpLimitsV1(),
             ),
             SourceRuntimeCredentialV1(secret=self._secrets.resolve(SLACK_TOKEN_VARIABLE)),
+            credential_refresh=self._credential_refresh.get("slack"),
         ).discover()
 
     def _discover_notion(self) -> NotionDiscoveryResultV1:
@@ -290,12 +304,11 @@ class TrialOnboardingService:
                 http_limits=SourceHttpLimitsV1(),
             ),
             SourceRuntimeCredentialV1(secret=self._secrets.resolve(NOTION_TOKEN_VARIABLE)),
+            credential_refresh=self._credential_refresh.get("notion"),
         ).discover()
 
     @staticmethod
-    def _read_configuration(
-        path: Path, contract: type[_Configuration]
-    ) -> _Configuration:
+    def _read_configuration(path: Path, contract: type[_Configuration]) -> _Configuration:
         if not path.is_absolute() or path.is_symlink() or not path.is_file():
             raise TrialOnboardingError("source restart configuration is unavailable")
         stat = path.stat()

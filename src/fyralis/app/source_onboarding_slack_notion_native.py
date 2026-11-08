@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TypeVar
 
@@ -39,6 +39,8 @@ class SlackNotionNativeOnboardingOperationsV1:
         *,
         resolve_secret: ResolveOnboardingSecret,
         activation_directory: Path,
+        credential_refresh: Mapping[TrialOAuthProvider, Callable[[], SourceRuntimeCredentialV1]]
+        | None = None,
     ) -> None:
         if not activation_directory.is_absolute():
             raise ValueError("source activation directory must be absolute")
@@ -48,6 +50,7 @@ class SlackNotionNativeOnboardingOperationsV1:
             raise ValueError("source activation directory is invalid")
         self._resolve_secret = resolve_secret
         self._activation_directory = activation_directory
+        self._credential_refresh = dict(credential_refresh or {})
 
     def run_bounded_canary(
         self,
@@ -57,24 +60,18 @@ class SlackNotionNativeOnboardingOperationsV1:
     ) -> int:
         try:
             if provider == "slack":
-                slack_configuration = self._read(
-                    configuration_path, SlackInstallationConfigV1
-                )
+                slack_configuration = self._read(configuration_path, SlackInstallationConfigV1)
                 return SlackClientV1(
                     slack_configuration,
-                    self._credential(
-                        slack_configuration.credential_reference.variable_name
-                    ),
+                    self._credential(slack_configuration.credential_reference.variable_name),
+                    credential_refresh=self._credential_refresh.get("slack"),
                 ).probe_disabled_selection(item_limit=item_limit)
             if provider == "notion":
-                notion_configuration = self._read(
-                    configuration_path, NotionInstallationConfigV1
-                )
+                notion_configuration = self._read(configuration_path, NotionInstallationConfigV1)
                 return NotionClientV1(
                     notion_configuration,
-                    self._credential(
-                        notion_configuration.credential_reference.variable_name
-                    ),
+                    self._credential(notion_configuration.credential_reference.variable_name),
+                    credential_refresh=self._credential_refresh.get("notion"),
                 ).probe_disabled_selection(item_limit=item_limit)
         except (
             NotionAcquisitionError,
@@ -96,9 +93,7 @@ class SlackNotionNativeOnboardingOperationsV1:
         try:
             activated: Contract
             if provider == "slack":
-                slack_configuration = self._read(
-                    configuration_path, SlackInstallationConfigV1
-                )
+                slack_configuration = self._read(configuration_path, SlackInstallationConfigV1)
                 self._validate_activation(
                     enabled=slack_configuration.enabled,
                     actual_generation=slack_configuration.installation_generation,
@@ -109,9 +104,7 @@ class SlackNotionNativeOnboardingOperationsV1:
                 filename = "slack-installation.json"
                 activated = slack_configuration.model_copy(update={"enabled": True})
             elif provider == "notion":
-                notion_configuration = self._read(
-                    configuration_path, NotionInstallationConfigV1
-                )
+                notion_configuration = self._read(configuration_path, NotionInstallationConfigV1)
                 self._validate_activation(
                     enabled=notion_configuration.enabled,
                     actual_generation=notion_configuration.installation_generation,
@@ -122,9 +115,7 @@ class SlackNotionNativeOnboardingOperationsV1:
                 filename = "notion-installation.json"
                 activated = notion_configuration.model_copy(update={"enabled": True})
             else:
-                raise PermissionError(
-                    "source onboarding provider does not match native operations"
-                )
+                raise PermissionError("source onboarding provider does not match native operations")
             write_private_contract(
                 self._activation_directory / filename,
                 activated,
@@ -145,9 +136,7 @@ class SlackNotionNativeOnboardingOperationsV1:
 
         try:
             if provider == "slack":
-                disabled_slack = self._read(
-                    configuration_path, SlackInstallationConfigV1
-                )
+                disabled_slack = self._read(configuration_path, SlackInstallationConfigV1)
                 enabled_slack = self._read(
                     self._activation_directory / "slack-installation.json",
                     SlackInstallationConfigV1,
@@ -160,9 +149,7 @@ class SlackNotionNativeOnboardingOperationsV1:
                     authority_reference=authority_reference,
                 )
             elif provider == "notion":
-                disabled_notion = self._read(
-                    configuration_path, NotionInstallationConfigV1
-                )
+                disabled_notion = self._read(configuration_path, NotionInstallationConfigV1)
                 enabled_notion = self._read(
                     self._activation_directory / "notion-installation.json",
                     NotionInstallationConfigV1,
@@ -175,9 +162,7 @@ class SlackNotionNativeOnboardingOperationsV1:
                     authority_reference=authority_reference,
                 )
             else:
-                raise PermissionError(
-                    "source onboarding provider does not match native operations"
-                )
+                raise PermissionError("source onboarding provider does not match native operations")
         except PermissionError:
             raise
         except (OSError, ValidationError, ValueError) as error:
@@ -203,9 +188,7 @@ class SlackNotionNativeOnboardingOperationsV1:
             expected_authority=authority_reference,
         )
         if enabled != disabled.model_copy(update={"enabled": True}):
-            raise ValueError(
-                "source enabled configuration does not match reviewed authority"
-            )
+            raise ValueError("source enabled configuration does not match reviewed authority")
 
     def _credential(self, variable_name: str) -> SourceRuntimeCredentialV1:
         secret = self._resolve_secret(variable_name)

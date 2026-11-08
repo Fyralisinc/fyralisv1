@@ -9,7 +9,7 @@ import tempfile
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.error import HTTPError, URLError
@@ -55,7 +55,7 @@ def slack_trial_manifest_v1(public_base_url: str) -> dict[str, object]:
         "settings": {
             "org_deploy_enabled": False,
             "socket_mode_enabled": False,
-            "token_rotation_enabled": False,
+            "token_rotation_enabled": True,
         },
     }
 
@@ -363,11 +363,13 @@ class TrialOAuthCoordinator:
         secrets_store: TrialSecretStore,
         *,
         resolve_client_secret: Callable[[EnvironmentSecretReferenceV1], str] | None = None,
+        clock: Clock | None = None,
     ) -> None:
         self._settings = settings
         self._states = states
         self._secrets = secrets_store
         self._resolve_client_secret = resolve_client_secret or self._environment_secret
+        self._clock = clock or SystemClock()
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
     def begin(self, provider: TrialOAuthProvider) -> str:
@@ -437,6 +439,10 @@ class TrialOAuthCoordinator:
             raise TrialOAuthError("Slack authorized an unexpected workspace")
         user_id = self._string(user.get("id"), "Slack authorizing user ID")
         user_token = self._string(user.get("access_token"), "Slack user token")
+        refresh_token = self._string(user.get("refresh_token"), "Slack refresh token")
+        expires_in = user.get("expires_in")
+        if type(expires_in) is not int or expires_in <= 0:
+            raise TrialOAuthError("Slack returned a malformed token lifetime")
         granted = frozenset(
             item.strip()
             for item in self._string(user.get("scope"), "Slack scopes").split(",")
@@ -444,7 +450,16 @@ class TrialOAuthCoordinator:
         )
         if not frozenset(SLACK_REQUIRED_USER_SCOPES) <= granted:
             raise TrialOAuthError("Slack did not grant all required user scopes")
-        self._secrets.put(SLACK_TOKEN_VARIABLE, SecretStr(user_token))
+        self._secrets.bind_installation("slack", workspace_id)
+        self._secrets.put(
+            SLACK_TOKEN_VARIABLE,
+            _slack_token_bundle(
+                user_token,
+                refresh_token,
+                expires_in=expires_in,
+                issued_at=self._clock.now(),
+            ),
+        )
         name = self._optional_string(team.get("name"), "Slack workspace name")
         return TrialOAuthConnectionV1(
             provider="slack",
@@ -493,6 +508,72 @@ class TrialOAuthCoordinator:
             workspace_name=name,
             token_variable_name=NOTION_TOKEN_VARIABLE,
             granted_scopes=(),
+        )
+
+    def refresh(self, token_bundle: SecretStr) -> SecretStr:
+        """Rotate a Slack or Notion bundle, inferred from its versioned schema."""
+
+        payload = _token_bundle_payload(token_bundle)
+        schema = payload.get("schema_version")
+        if schema == "slack-oauth-user-token-bundle-v1":
+            return self._refresh_slack(payload)
+        if schema == "notion-oauth-token-pair-v1":
+            return self._refresh_notion(payload)
+        raise TrialOAuthError("stored OAuth token bundle is malformed")
+
+    def _refresh_slack(self, bundle: Mapping[str, object]) -> SecretStr:
+        secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
+        payload = self._post(
+            f"{self._settings.slack_api_origin}/api/oauth.v2.access",
+            urlencode(
+                {
+                    "client_id": self._settings.slack_client_id,
+                    "client_secret": secret,
+                    "grant_type": "refresh_token",
+                    "refresh_token": self._string(
+                        bundle.get("refresh_token"), "Slack refresh token"
+                    ),
+                }
+            ).encode(),
+            {"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        if payload.get("ok") is not True:
+            raise TrialOAuthError("Slack rejected the token refresh")
+        user = self._object(payload.get("authed_user"), "Slack authorizing user")
+        expires_in = user.get("expires_in")
+        if type(expires_in) is not int or expires_in <= 0:
+            raise TrialOAuthError("Slack returned a malformed token lifetime")
+        return _slack_token_bundle(
+            self._string(user.get("access_token"), "Slack user token"),
+            self._string(user.get("refresh_token"), "Slack refresh token"),
+            expires_in=expires_in,
+            issued_at=self._clock.now(),
+        )
+
+    def _refresh_notion(self, bundle: Mapping[str, object]) -> SecretStr:
+        secret = self._resolve_client_secret(self._settings.notion_client_secret_reference)
+        authorization = base64.b64encode(
+            f"{self._settings.notion_client_id}:{secret}".encode()
+        ).decode()
+        payload = self._post(
+            f"{self._settings.notion_api_origin}/v1/oauth/token",
+            json.dumps(
+                {
+                    "grant_type": "refresh_token",
+                    "refresh_token": self._string(
+                        bundle.get("refresh_token"), "Notion refresh token"
+                    ),
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode(),
+            {"Authorization": f"Basic {authorization}", "Content-Type": "application/json"},
+        )
+        if payload.get("token_type") != "bearer":
+            raise TrialOAuthError("Notion returned an unsupported refresh response")
+        return notion_token_bundle_v1(
+            self._string(payload.get("access_token"), "Notion access token"),
+            self._string(payload.get("refresh_token"), "Notion refresh token"),
         )
 
     def _post(self, url: str, body: bytes, headers: Mapping[str, str]) -> dict[str, object]:
@@ -560,6 +641,88 @@ class TrialOAuthCoordinator:
         return TrialOAuthCoordinator._string(value, name)
 
 
+def _token_bundle_payload(bundle: SecretStr) -> dict[str, object]:
+    try:
+        value = json.loads(bundle.get_secret_value())
+    except (AttributeError, json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise TrialOAuthError("stored OAuth token bundle is malformed") from error
+    if type(value) is not dict:
+        raise TrialOAuthError("stored OAuth token bundle is malformed")
+    return value
+
+
+def _slack_token_bundle(
+    access_token: str,
+    refresh_token: str,
+    *,
+    expires_in: int,
+    issued_at: datetime,
+) -> SecretStr:
+    issued = issued_at.astimezone(UTC)
+    return SecretStr(
+        json.dumps(
+            {
+                "access_token": access_token,
+                "expires_at": (issued + timedelta(seconds=expires_in))
+                .isoformat()
+                .replace("+00:00", "Z"),
+                "expires_in": expires_in,
+                "issued_at": issued.isoformat().replace("+00:00", "Z"),
+                "refresh_token": refresh_token,
+                "schema_version": "slack-oauth-user-token-bundle-v1",
+                "token_type": "Bearer",
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+    )
+
+
+def notion_token_bundle_v1(access_token: str, refresh_token: str) -> SecretStr:
+    return SecretStr(
+        json.dumps(
+            {
+                "access_token": access_token,
+                "refresh_token": refresh_token,
+                "schema_version": "notion-oauth-token-pair-v1",
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+    )
+
+
+def slack_access_token_from_bundle(bundle: SecretStr) -> SecretStr:
+    payload = _token_bundle_payload(bundle)
+    if payload.get("schema_version") != "slack-oauth-user-token-bundle-v1":
+        raise TrialOAuthError("stored Slack OAuth token bundle is malformed")
+    return SecretStr(TrialOAuthCoordinator._string(payload.get("access_token"), "Slack token"))
+
+
+def slack_token_bundle_expiration(bundle: SecretStr, _now: datetime) -> datetime:
+    payload = _token_bundle_payload(bundle)
+    value = payload.get("expires_at")
+    if (
+        payload.get("schema_version") != "slack-oauth-user-token-bundle-v1"
+        or type(value) is not str
+    ):
+        raise TrialOAuthError("stored Slack OAuth token bundle is malformed")
+    try:
+        result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise TrialOAuthError("stored Slack OAuth token bundle is malformed") from error
+    if result.tzinfo is None or result.utcoffset() is None:
+        raise TrialOAuthError("stored Slack OAuth token bundle is malformed")
+    return result
+
+
+def notion_access_token_from_bundle(bundle: SecretStr) -> SecretStr:
+    payload = _token_bundle_payload(bundle)
+    if payload.get("schema_version") != "notion-oauth-token-pair-v1":
+        raise TrialOAuthError("stored Notion OAuth token bundle is malformed")
+    return SecretStr(TrialOAuthCoordinator._string(payload.get("access_token"), "Notion token"))
+
+
 __all__ = [
     "NOTION_REFRESH_TOKEN_VARIABLE",
     "NOTION_TOKEN_VARIABLE",
@@ -571,5 +734,9 @@ __all__ = [
     "TrialOAuthSettingsV1",
     "TrialOAuthStateStore",
     "TrialSecretStore",
+    "notion_access_token_from_bundle",
+    "notion_token_bundle_v1",
+    "slack_access_token_from_bundle",
+    "slack_token_bundle_expiration",
     "slack_trial_manifest_v1",
 ]

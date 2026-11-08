@@ -22,9 +22,7 @@ from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
 
 RunSlackNotionBoundedCanary = Callable[[TrialOAuthProvider, Path, int], int]
 ActivateSlackNotionInstallation = Callable[[TrialOAuthProvider, Path, int, str], None]
-ValidateSlackNotionActiveInstallation = Callable[
-    [TrialOAuthProvider, Path, int, str], None
-]
+ValidateSlackNotionActiveInstallation = Callable[[TrialOAuthProvider, Path, int, str], None]
 
 
 class SlackNotionSourceOnboardingBridgeV1:
@@ -90,8 +88,8 @@ class SlackNotionSourceOnboardingBridgeV1:
         self._require_generation(installation_generation)
         if provider in self._lifecycles:
             raise TrialOnboardingError("source OAuth installation already exists")
-        snapshot = self._service.complete(provider, state=state, code=code)
-        workspace_identity = self._workspace_identity(provider, snapshot)
+        connection = self._service.complete_authorization(provider, state=state, code=code)
+        workspace_identity = connection.external_installation_id
         installation_id = f"trial-{provider}-{workspace_identity}"
         lifecycle = (
             self._create_lifecycle(installation_id)
@@ -107,7 +105,8 @@ class SlackNotionSourceOnboardingBridgeV1:
             current.connector_installation_id != installation_id
             or current.installation_generation != self._generation
             or current.canary_item_limit != self._canary_item_limit
-            or current.state not in {
+            or current.state
+            not in {
                 SourceConnectionStateV1.SETUP,
                 SourceConnectionStateV1.AUTHORIZATION_READY,
             }
@@ -122,12 +121,59 @@ class SlackNotionSourceOnboardingBridgeV1:
                 installation_generation=self._generation,
                 secret_reference=self._secret_references[provider],
             )
+        self._lifecycles[provider] = lifecycle
+        return self._service.snapshot()
+
+    def verify_authority(
+        self,
+        provider: TrialOAuthProvider,
+        *,
+        installation_generation: int,
+    ) -> TrialOnboardingSnapshotV1:
+        """Verify the mounted grant without replaying the one-use provider authorization."""
+
+        self._require_provider(provider)
+        self._require_generation(installation_generation)
+        lifecycle = self.lifecycle(provider)
+        current = lifecycle.snapshot
+        if current.state is not SourceConnectionStateV1.AUTHORIZATION_READY:
+            raise TrialOnboardingError("source authorization is not awaiting verification")
+        prefix = f"trial-{provider}-"
+        if not current.connector_installation_id.startswith(prefix):
+            raise TrialOnboardingError("source OAuth installation identity is invalid")
+        workspace_identity = current.connector_installation_id.removeprefix(prefix)
+        if not workspace_identity:
+            raise TrialOnboardingError("source OAuth workspace identity is unavailable")
+        snapshot = self._service.verify_authority(provider, workspace_identity)
+        if self._workspace_identity(provider, snapshot) != workspace_identity:
+            raise TrialOnboardingError("source discovery authority changed")
         lifecycle.record_authority_verified(
             installation_generation=self._generation,
             authority_reference=workspace_identity,
         )
-        self._lifecycles[provider] = lifecycle
         return snapshot
+
+    def attach_authorization_pending(
+        self,
+        provider: TrialOAuthProvider,
+        *,
+        lifecycle: SourceConnectionLifecycleV1,
+    ) -> None:
+        """Restore an exchanged grant whose projected credential is not verified yet."""
+
+        self._require_provider(provider)
+        snapshot = lifecycle.snapshot
+        self._require_generation(snapshot.installation_generation)
+        if (
+            snapshot.state is not SourceConnectionStateV1.AUTHORIZATION_READY
+            or snapshot.secret_reference != self._secret_references[provider]
+            or not snapshot.connector_installation_id.startswith(f"trial-{provider}-")
+            or snapshot.canary_item_limit != self._canary_item_limit
+        ):
+            raise TrialOnboardingError("pending source authorization does not match authority")
+        if provider in self._lifecycles:
+            raise TrialOnboardingError("source OAuth installation already exists")
+        self._lifecycles[provider] = lifecycle
 
     def deny_oauth(
         self,
@@ -178,18 +224,14 @@ class SlackNotionSourceOnboardingBridgeV1:
             else result.notion_configuration_path
         )
         if selected_scope_ids and selected_path is None:
-            raise TrialOnboardingError(
-                "source restart did not restore the disabled configuration"
-            )
+            raise TrialOnboardingError("source restart did not restore the disabled configuration")
         if snapshot.state in {
             SourceConnectionStateV1.ACTIVE,
             SourceConnectionStateV1.HEALTHY,
         }:
             validator = self._validate_active_installation
             if validator is None or selected_path is None:
-                raise TrialOnboardingError(
-                    "source active installation validator is not installed"
-                )
+                raise TrialOnboardingError("source active installation validator is not installed")
             validator(
                 provider,
                 selected_path,
@@ -278,9 +320,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         self._require_generation(installation_generation)
         if not self.lifecycle_callbacks_bound:
             raise TrialOnboardingError("source activation callback is not installed")
-        self.lifecycle(provider).record_ready(
-            installation_generation=installation_generation
-        )
+        self.lifecycle(provider).record_ready(installation_generation=installation_generation)
 
     def activate(
         self,
@@ -312,9 +352,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         try:
             return self._selected_configurations[provider]
         except KeyError as error:
-            raise TrialOnboardingError(
-                "source disabled configuration is unavailable"
-            ) from error
+            raise TrialOnboardingError("source disabled configuration is unavailable") from error
 
     def _selection_lifecycle(
         self, provider: TrialOAuthProvider, installation_generation: int

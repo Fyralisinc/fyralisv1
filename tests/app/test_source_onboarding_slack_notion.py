@@ -18,7 +18,7 @@ from fyralis.app.trial_onboarding import (
     TrialOnboardingService,
     TrialOnboardingSnapshotV1,
 )
-from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
+from fyralis.app.trial_onboarding_oauth import TrialOAuthConnectionV1, TrialOAuthProvider
 from fyralis.connectors.notion import NotionDiscoveredPageV1, NotionDiscoveryResultV1
 from fyralis.connectors.slack import SlackDiscoveredConversationV1, SlackDiscoveryResultV1
 
@@ -32,12 +32,27 @@ class StubTrialOnboardingService:
         self.calls.append(("begin", provider))
         return f"https://provider.example/authorize/{provider}"
 
-    def complete(
+    def complete_authorization(
         self, provider: TrialOAuthProvider, *, state: str, code: str
-    ) -> TrialOnboardingSnapshotV1:
+    ) -> TrialOAuthConnectionV1:
         self.calls.append(("complete", provider, state, code))
+        return TrialOAuthConnectionV1(
+            provider=provider,
+            external_installation_id=("T-ACME" if provider == "slack" else "workspace-1"),
+            external_user_id="U-ADMIN" if provider == "slack" else None,
+            workspace_name="Acme",
+            token_variable_name="TOKEN",
+            granted_scopes=(),
+        )
+
+    def verify_authority(
+        self, provider: TrialOAuthProvider, expected_workspace_identity: str
+    ) -> TrialOnboardingSnapshotV1:
+        self.calls.append(("verify", provider, expected_workspace_identity))
         update = (
-            {"slack": slack_discovery()} if provider == "slack" else {"notion": notion_discovery()}
+            {"slack": slack_discovery(workspace_id=expected_workspace_identity)}
+            if provider == "slack"
+            else {"notion": notion_discovery(workspace_identity=expected_workspace_identity)}
         )
         self.current = self.current.model_copy(update=update)
         return self.current
@@ -80,9 +95,7 @@ class StubTrialOnboardingService:
         expected_workspace_identity: str,
         selected_scope_ids: frozenset[str] = frozenset(),
     ) -> TrialOnboardingSaveResultV1:
-        self.calls.append(
-            ("recompose", provider, expected_workspace_identity, selected_scope_ids)
-        )
+        self.calls.append(("recompose", provider, expected_workspace_identity, selected_scope_ids))
         update = (
             {"slack": slack_discovery(workspace_id=expected_workspace_identity)}
             if provider == "slack"
@@ -158,6 +171,17 @@ def bridge(
     )
 
 
+def connect(adapter: SlackNotionSourceOnboardingBridgeV1, provider: TrialOAuthProvider) -> None:
+    adapter.complete_oauth(
+        provider,
+        installation_generation=7,
+        state=f"state-{provider}",
+        code=f"code-{provider}",
+    )
+    assert adapter.lifecycle(provider).snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+    adapter.verify_authority(provider, installation_generation=7)
+
+
 def lifecycle(
     provider: TrialOAuthProvider,
     *,
@@ -166,9 +190,7 @@ def lifecycle(
 ) -> SourceConnectionLifecycleV1:
     authority = "T-ACME" if provider == "slack" else "workspace-1"
     value = SourceConnectionLifecycleV1(
-        connector_installation_id=(
-            connector_installation_id or f"trial-{provider}-{authority}"
-        ),
+        connector_installation_id=(connector_installation_id or f"trial-{provider}-{authority}"),
         installation_generation=7,
         canary_item_limit=10,
     )
@@ -189,11 +211,7 @@ def lifecycle(
         return value
     value.record_scope_selected(
         installation_generation=7,
-        scope_ids=(
-            ("C-PUBLIC",)
-            if provider == "slack"
-            else ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",)
-        ),
+        scope_ids=(("C-PUBLIC",) if provider == "slack" else ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",)),
     )
     if state is SourceConnectionStateV1.SCOPE_SELECTED:
         return value
@@ -214,9 +232,7 @@ def test_slack_lifecycle_is_created_from_verified_workspace_then_selects_scope()
     adapter = bridge(service)
 
     assert adapter.begin_oauth("slack", installation_generation=7).endswith("/slack")
-    adapter.complete_oauth(
-        "slack", installation_generation=7, state="state-slack", code="code-slack"
-    )
+    connect(adapter, "slack")
     lifecycle = adapter.lifecycle("slack")
     assert lifecycle.snapshot.connector_installation_id == "trial-slack-T-ACME"
     assert lifecycle.snapshot.authority_reference == "T-ACME"
@@ -234,9 +250,7 @@ def test_slack_lifecycle_is_created_from_verified_workspace_then_selects_scope()
 def test_notion_uses_exact_discovered_workspace_and_page_identity() -> None:
     service = StubTrialOnboardingService()
     adapter = bridge(service)
-    adapter.complete_oauth(
-        "notion", installation_generation=7, state="state-notion", code="code-notion"
-    )
+    connect(adapter, "notion")
 
     lifecycle = adapter.lifecycle("notion")
     result = adapter.save_notion_selection(
@@ -259,9 +273,7 @@ def test_generation_provider_and_replay_fail_without_extra_provider_calls() -> N
         adapter.begin_oauth("github", installation_generation=7)  # type: ignore[arg-type]
     assert service.calls == []
 
-    adapter.complete_oauth(
-        "slack", installation_generation=7, state="state-slack", code="code-slack"
-    )
+    connect(adapter, "slack")
     call_count = len(service.calls)
     with pytest.raises(TrialOnboardingError, match="already exists"):
         adapter.complete_oauth("slack", installation_generation=7, state="other", code="other")
@@ -271,9 +283,7 @@ def test_generation_provider_and_replay_fail_without_extra_provider_calls() -> N
 def test_selection_rejects_changed_inventory_authority_before_saving() -> None:
     service = StubTrialOnboardingService()
     adapter = bridge(service)
-    adapter.complete_oauth(
-        "slack", installation_generation=7, state="state-slack", code="code-slack"
-    )
+    connect(adapter, "slack")
     service.current = TrialOnboardingSnapshotV1(slack=slack_discovery(workspace_id="T-OTHER"))
 
     with pytest.raises(TrialOnboardingError, match="current provider discovery"):
@@ -336,9 +346,7 @@ def test_bound_canary_review_and_activation_use_exact_disabled_configuration() -
         run_bounded_canary=run_canary,
         activate_installation=activate,
     )
-    adapter.complete_oauth(
-        "slack", installation_generation=7, state="state-slack", code="code-slack"
-    )
+    connect(adapter, "slack")
     adapter.save_slack_selection(
         installation_generation=7,
         conversation_ids=frozenset({"C-PUBLIC"}),
@@ -366,9 +374,7 @@ def test_bound_canary_review_and_activation_use_exact_disabled_configuration() -
 def test_unbound_or_failed_lifecycle_callback_cannot_advance_selected_scope() -> None:
     service = StubTrialOnboardingService()
     adapter = bridge(service)
-    adapter.complete_oauth(
-        "notion", installation_generation=7, state="state-notion", code="code-notion"
-    )
+    connect(adapter, "notion")
     adapter.save_notion_selection(
         installation_generation=7,
         page_ids=frozenset({"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}),
@@ -393,9 +399,7 @@ def test_unbound_or_failed_lifecycle_callback_cannot_advance_selected_scope() ->
         run_bounded_canary=fail_canary,
         activate_installation=lambda _provider, _path, _generation, _authority: None,
     )
-    failed.complete_oauth(
-        "slack", installation_generation=7, state="state-slack", code="code-slack"
-    )
+    connect(failed, "slack")
     failed.save_slack_selection(
         installation_generation=7,
         conversation_ids=frozenset({"C-PUBLIC"}),
@@ -497,12 +501,10 @@ def test_restart_rejects_unverified_or_changed_authority_before_attachment() -> 
 
 def test_outstanding_oauth_is_started_again_instead_of_rehydrating_state() -> None:
     first_service = StubTrialOnboardingService()
-    assert bridge(first_service).begin_oauth("slack", installation_generation=7).endswith(
-        "/slack"
-    )
+    assert bridge(first_service).begin_oauth("slack", installation_generation=7).endswith("/slack")
 
     restarted_service = StubTrialOnboardingService()
-    assert bridge(restarted_service).begin_oauth(
-        "slack", installation_generation=7
-    ).endswith("/slack")
+    assert (
+        bridge(restarted_service).begin_oauth("slack", installation_generation=7).endswith("/slack")
+    )
     assert restarted_service.calls == [("begin", "slack")]
