@@ -21116,4 +21116,5 @@ as the third party, generates a unique external ID and embeds it with the exact 
 in a downloadable customer-specific CloudFormation trust policy. Persist that value in managed
 credential custody; never ask the customer to invent it or provide an access key. Keep the 15-minute
 assumed credentials memory-only and constrain the session policy to Tagging API reads in the
-selected regions.
+selected regions plus the single read-only `ec2:DescribeRegions` operation used to derive the
+administrator's region choices.

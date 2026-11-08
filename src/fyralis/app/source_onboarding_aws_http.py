@@ -40,7 +40,10 @@ def aws_cloudformation_template_v1(
                                 "Statement": [
                                     {
                                         "Effect": "Allow",
-                                        "Action": "tag:GetResources",
+                                        "Action": [
+                                            "ec2:DescribeRegions",
+                                            "tag:GetResources",
+                                        ],
                                         "Resource": "*",
                                     }
                                 ],

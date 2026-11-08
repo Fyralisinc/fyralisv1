@@ -508,7 +508,10 @@ def test_sts_authority_factory_and_secret_safe_failure(monkeypatch: pytest.Monke
     assert calls[0]["DurationSeconds"] == 900
     assert client_calls[0]["aws_access_key_id"] == "access"
     policy = json.loads(calls[0]["Policy"])
-    assert policy["Statement"][0]["Action"] == "tag:GetResources"
+    assert policy["Statement"][0]["Action"] == [
+        "ec2:DescribeRegions",
+        "tag:GetResources",
+    ]
     assert policy["Statement"][0]["Condition"] == {
         "StringEquals": {"aws:RequestedRegion": ["us-east-1"]}
     }
@@ -527,3 +530,32 @@ def test_sts_authority_factory_and_secret_safe_failure(monkeypatch: pytest.Monke
         AwsReadOnlyClientV1.assume_role(config, lambda _: secret, sdk=OfficialSdk(), canary=True)
     assert "private" not in str(failure.value)
     assert "external" not in str(failure.value)
+
+
+def test_assumed_role_discovers_enabled_regions_with_bounded_sdk_call() -> None:
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    class EC2:
+        def describe_regions(self, **values: Any) -> dict[str, Any]:
+            calls.append(("describe_regions", values))
+            return {
+                "Regions": [
+                    {"RegionName": "us-west-2", "OptInStatus": "opted-in"},
+                    {"RegionName": "us-east-1", "OptInStatus": "opt-in-not-required"},
+                ]
+            }
+
+        def close(self) -> None:
+            calls.append(("close", {}))
+
+    class Session:
+        def client(self, service_name: str, **values: Any) -> EC2:
+            assert service_name == "ec2"
+            assert values["region_name"] == "us-east-1"
+            return EC2()
+
+    client = AwsReadOnlyClientV1(
+        authority(), session=Session(), sdk=OfficialSdk()
+    )
+    assert client.enabled_regions() == ("us-east-1", "us-west-2")
+    assert calls == [("describe_regions", {"AllRegions": False}), ("close", {})]

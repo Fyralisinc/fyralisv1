@@ -228,7 +228,7 @@ class AwsReadOnlyClientV1:
             "Statement": [
                 {
                     "Effect": "Allow",
-                    "Action": "tag:GetResources",
+                    "Action": ["ec2:DescribeRegions", "tag:GetResources"],
                     "Resource": "*",
                     "Condition": {
                         "StringEquals": {"aws:RequestedRegion": authority.selected_regions}
@@ -268,6 +268,37 @@ class AwsReadOnlyClientV1:
         finally:
             sts.close()
         return cls(authority, session=session, sdk=sdk)
+
+    def enabled_regions(self) -> tuple[str, ...]:
+        """Discover regions enabled for the assumed customer account."""
+        client = self._session.client(
+            "ec2",
+            region_name=self.authority.selected_regions[0],
+            config=self._sdk.configuration(
+                retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20
+            ),
+        )
+        try:
+            response = client.describe_regions(AllRegions=False)
+            values = response.get("Regions")
+            if not isinstance(values, list) or len(values) > 64:
+                raise AwsRejected("AWS enabled-region discovery returned an invalid result")
+            regions = tuple(
+                sorted(
+                    value["RegionName"]
+                    for value in values
+                    if isinstance(value, dict)
+                    and isinstance(value.get("RegionName"), str)
+                    and value["RegionName"]
+                )
+            )
+            if not regions or len(regions) != len(values) or len(set(regions)) != len(regions):
+                raise AwsRejected("AWS enabled-region discovery returned an invalid result")
+            return regions
+        except self._sdk.request_errors:
+            raise AwsRejected("AWS enabled-region discovery failed") from None
+        finally:
+            client.close()
 
     def read(self, region: str, token: str, capture: Callable[[bytes], None]) -> None:
         if region not in self.authority.selected_regions:

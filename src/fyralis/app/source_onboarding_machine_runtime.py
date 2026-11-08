@@ -410,8 +410,9 @@ _SOURCE_PRESENTATION = {
         "AWS",
         "Fyralis external ID",
         "Download the generated CloudFormation template, create the stack in the customer AWS "
-        "account, then paste only its RoleArn output. Fyralis generates the external ID and uses "
-        "its workload identity; access keys are never requested. Inventory is limited to tagged "
+        "account, then paste only its RoleArn output. Fyralis generates the external ID, discovers "
+        "enabled regions, and uses its workload identity; access keys are never requested. "
+        "Inventory is limited to tagged "
         "or previously tagged resources returned by the Resource Groups Tagging API; never-tagged "
         "resources are not included.",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
@@ -657,7 +658,13 @@ def compose_machine_source_onboarding_runtime_v1(
             f"{', '.join(sorted(config.required_compartments))}. Use a separate Miro source "
             "installation when boards require different employee audiences."
             if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
-            else None
+            else (
+                "Select at least one resource type and between one and eight enabled regions. "
+                "Fyralis discovers enabled regions through the reviewed role. The inventory "
+                "contains tagged or previously tagged resources only."
+                if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+                else None
+            )
         ),
         auxiliary_credential_label=(
             "Webhook signing secret"

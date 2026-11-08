@@ -40,17 +40,10 @@ PersistStep = Callable[[AwsStepV1], None]
 
 AWS_ONBOARDING_FIELDS_V1 = (
     MachineCredentialFieldV1("role_arn", "Read-only IAM role ARN"),
-    MachineCredentialFieldV1("regions", "Regions (comma-separated)"),
-    MachineCredentialFieldV1(
-        "resource_types",
-        "Resource types (comma-separated)",
-        placeholder="ec2:instance,rds:db,lambda:function",
-    ),
 )
 
-
-def _ids(value: str) -> tuple[str, ...]:
-    return tuple(sorted({item.strip() for item in value.split(",") if item.strip()}))
+_SUPPORTED_RESOURCE_TYPES = ("ec2:instance", "lambda:function", "rds:db")
+_DISCOVERY_REGION = "us-east-1"
 
 
 class _CanaryCheckpointStore:
@@ -146,30 +139,33 @@ class AwsMachineCredentialOperationsV1:
     def verify(
         self, reference: SourceSecretReferenceV1, values: Mapping[str, str]
     ) -> MachineCredentialProviderResultV1:
-        authority = self._authority_from(
-            values, _ids(values["regions"]), _ids(values["resource_types"])
+        provisional = self._authority_from(
+            values, (_DISCOVERY_REGION,), (_SUPPORTED_RESOURCE_TYPES[0],)
         )
-        client = self._assume(authority, reference)
+        client = self._assume(provisional, reference)
+        regions = client.enabled_regions()
         self._reference = reference
-        self._authority = authority
-        self._client = client
+        self._authority = provisional
+        self._client = None
         scopes = tuple(
             sorted(
                 (
                     *(
                         MachineCredentialScopeV1(f"region:{item}", f"Region {item}")
-                        for item in authority.selected_regions
+                        for item in regions
                     ),
                     *(
                         MachineCredentialScopeV1(f"type:{item}", f"Resource type {item}")
-                        for item in authority.selected_resource_types
+                        for item in _SUPPORTED_RESOURCE_TYPES
                     ),
                 ),
                 key=lambda item: item.scope_id,
             )
         )
         return MachineCredentialProviderResultV1(
-            authority_reference=f"account:{authority.account_id}:role:{authority.role_arn}",
+            authority_reference=(
+                f"account:{provisional.account_id}:role:{provisional.role_arn}"
+            ),
             scopes=scopes,
         )
 

@@ -41,7 +41,7 @@ def test_aws_cloudformation_template_binds_exact_fyralis_authority() -> None:
     assert permissions == [
         {
             "Effect": "Allow",
-            "Action": "tag:GetResources",
+            "Action": ["ec2:DescribeRegions", "tag:GetResources"],
             "Resource": "*",
         }
     ]

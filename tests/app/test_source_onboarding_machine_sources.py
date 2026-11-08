@@ -450,7 +450,9 @@ def test_aws_requires_lifecycle_to_target_successor_generation() -> None:
 
 
 def test_aws_activation_persists_exact_successor_generation(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    client = SimpleNamespace(authority_digest="digest")
+    client = SimpleNamespace(
+        authority_digest="digest", enabled_regions=lambda: ("us-east-1", "us-west-2")
+    )
     step = SimpleNamespace(control=SimpleNamespace(resources=("one", "two")))
     monkeypatch.setattr(
         source_onboarding_aws.AwsReadOnlyClientV1,
@@ -485,13 +487,16 @@ def test_aws_activation_persists_exact_successor_generation(monkeypatch) -> None
         run_id="canary",
         persist_canary_step=lambda _step: None,
     )
-    values = {
-        "role_arn": "arn:aws:iam::123456789012:role/FyralisRead",
-        "regions": "us-east-1",
-        "resource_types": "ec2:instance",
-    }
+    values = {"role_arn": "arn:aws:iam::123456789012:role/FyralisRead"}
     result = operations.verify(REFERENCE, values)
-    scopes = tuple(item.scope_id for item in result.scopes)
+    assert tuple(item.scope_id for item in result.scopes) == (
+        "region:us-east-1",
+        "region:us-west-2",
+        "type:ec2:instance",
+        "type:lambda:function",
+        "type:rds:db",
+    )
+    scopes = ("region:us-east-1", "type:ec2:instance")
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 5) == 2
     operations.activate(REFERENCE, result.authority_reference, scopes)

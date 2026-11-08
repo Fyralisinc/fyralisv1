@@ -13,9 +13,11 @@ The page also states the material provider boundary: Resource Groups Tagging API
 tagged or previously tagged resources, not never-tagged resources. Exact-template tests pin the
 trust and permissions documents; HTTP tests pin non-cacheable download headers, generated-secret
 submission and absence of a credential input; the affected onboarding, activation, polling,
-normalization and AWS native suite passes. This closes the internal role-creation UX gap. Automatic
-enabled-region discovery and real customer-account rotation/revocation/recovery qualification remain
-separate gates.
+normalization and AWS native suite passes. The reviewed role also calls bounded
+`ec2:DescribeRegions`, so the administrator reviews provider-derived enabled regions and fixed
+supported resource types instead of typing either identifier. This closes the internal role-creation
+and scope-discovery UX gap. Real customer-account rotation/revocation/recovery qualification remains
+an external/deployed gate.
 
 ## 2026-11-08 — Composed Ashby jobs reconciliation and cursor-exact replay
 
