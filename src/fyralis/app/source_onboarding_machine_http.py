@@ -34,6 +34,9 @@ class MachineCredentialSourceOnboardingHttpApp:
         installation_generation: int,
         origin: str,
         scope_access_notice: str | None = None,
+        auxiliary_credential_label: str | None = None,
+        auxiliary_credential_help_text: str | None = None,
+        auxiliary_credential_help_url: str | None = None,
     ) -> None:
         if (
             not source_key.strip()
@@ -55,6 +58,18 @@ class MachineCredentialSourceOnboardingHttpApp:
         self._generation = installation_generation
         self._origin = origin
         self._scope_access_notice = scope_access_notice
+        if not (
+            (auxiliary_credential_label is None)
+            == (auxiliary_credential_help_text is None)
+            == (auxiliary_credential_help_url is None)
+        ) or (
+            auxiliary_credential_help_url is not None
+            and not auxiliary_credential_help_url.startswith("https://")
+        ):
+            raise ValueError("auxiliary credential presentation must be complete")
+        self._auxiliary_credential_label = auxiliary_credential_label
+        self._auxiliary_credential_help_text = auxiliary_credential_help_text
+        self._auxiliary_credential_help_url = auxiliary_credential_help_url
 
     def allows_unauthenticated(self, _method: str, _path: str) -> bool:
         return False
@@ -132,6 +147,11 @@ class MachineCredentialSourceOnboardingHttpApp:
                 installation_generation=self._generation,
                 credential=SecretStr(self._one(form, "credential")),
                 setup_values=values,
+                auxiliary_credential=(
+                    None
+                    if self._auxiliary_credential_label is None
+                    else SecretStr(self._one(form, "auxiliary_credential"))
+                ),
             )
         elif path == "/selection":
             selected = tuple(sorted(set(form.get("resource_id", ()))))
@@ -193,13 +213,25 @@ class MachineCredentialSourceOnboardingHttpApp:
 
     def _credentials(self, csrf_token: str) -> str:
         controls = "".join(self._field(field) for field in self._fields)
+        auxiliary = ""
+        if self._auxiliary_credential_label is not None:
+            assert self._auxiliary_credential_help_text is not None
+            assert self._auxiliary_credential_help_url is not None
+            auxiliary = (
+                f"<p>{html.escape(self._auxiliary_credential_help_text)} "
+                f'<a href="{html.escape(self._auxiliary_credential_help_url, quote=True)}" '
+                'target="_blank" rel="noopener noreferrer">Open webhook instructions</a>.</p>'
+                f"<label>{html.escape(self._auxiliary_credential_label)}"
+                '<input name="auxiliary_credential" type="password" '
+                'autocomplete="new-password" required></label>'
+            )
         return (
             f"<h1>Connect {html.escape(self._source_name)}</h1>"
             f'<p>{html.escape(self._credential_help_text)} '
             f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
             'target="_blank" rel="noopener noreferrer">Open official instructions</a>.</p>'
             f'<form method="post" action="/sources/{self._source_key}/setup/credentials">'
-            f"{self._hidden(csrf_token)}{controls}"
+            f"{self._hidden(csrf_token)}{controls}{auxiliary}"
             f"<label>{html.escape(self._credential_label)}"
             '<input name="credential" type="password" '
             'autocomplete="new-password" required></label>'

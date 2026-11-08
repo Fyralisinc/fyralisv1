@@ -60,6 +60,8 @@ def test_fireflies_native_operations_verify_bind_canary_and_activate(monkeypatch
         connector_installation_id="fireflies-install",
         installation_generation=1,
         credential_variable_name="FIREFLIES_API_KEY",
+        webhook_signing_secret_variable_name="FIREFLIES_WEBHOOK_SIGNING_SECRET",
+        webhook_resend_on_change=True,
         resolve_secret=lambda _reference: SecretStr("token"),
         write_disabled=disabled.append,
         write_enabled=enabled.append,
@@ -76,6 +78,8 @@ def test_fireflies_native_operations_verify_bind_canary_and_activate(monkeypatch
     operations.activate(REFERENCE, result.authority_reference, scope)
     assert len(disabled) == len(enabled) == 1
     assert not disabled[0].enabled and enabled[0].enabled
+    assert enabled[0].webhook_enabled is True
+    assert enabled[0].webhook_resend_on_change is True
 
 
 def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(monkeypatch) -> None:  # type: ignore[no-untyped-def]

@@ -84,6 +84,8 @@ def test_fireflies_runtime_composes_custody_artifacts_and_active_restart(
     monkeypatch.setattr(source_onboarding_fireflies, "FirefliesGraphQLClientV1", Client)
     mount = (tmp_path / "mount").resolve()
     mount.mkdir()
+    webhook_mount = (tmp_path / "webhook-mount").resolve()
+    webhook_mount.mkdir()
     artifact_directory = (tmp_path / "artifacts").resolve()
     config = FirefliesSourceOnboardingRuntimeConfigV1(
         source_instance_id="fireflies:test",
@@ -95,13 +97,18 @@ def test_fireflies_runtime_composes_custody_artifacts_and_active_restart(
         secret_mount_root=mount,
         artifact_directory=artifact_directory,
         credential_variable_name="FIREFLIES_API_KEY",
+        webhook_signing_secret_variable_name="FIREFLIES_WEBHOOK_SIGNING_SECRET",
+        webhook_secret_namespace="fyralis",
+        webhook_secret_name="fireflies-webhook",
+        webhook_secret_mount_root=webhook_mount,
     )
     assert "provider-token" not in config.model_dump_json()
     store = LifecycleStore()
 
     def patch_secret(*, target, merge_patch):  # type: ignore[no-untyped-def]
         payload = json.loads(merge_patch)
-        (mount / target.secret_key).write_bytes(
+        root = webhook_mount if target.secret_name == "fireflies-webhook" else mount
+        (root / target.secret_key).write_bytes(
             base64.b64decode(payload["data"][target.secret_key])
         )
 
@@ -116,6 +123,9 @@ def test_fireflies_runtime_composes_custody_artifacts_and_active_restart(
         raw_custody=custody,
         patch_secret=patch_secret,
     )
+    setup_page = runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"https://fyralis.example/webhooks/fireflies" in setup_page.body
+    assert b"Open webhook instructions" in setup_page.body
     common = [("csrf_token", "csrf"), ("generation", "3")]
     assert (
         _post(
@@ -124,11 +134,14 @@ def test_fireflies_runtime_composes_custody_artifacts_and_active_restart(
             [
                 *common,
                 ("coverage_mode", "principal_accessible"),
+                ("auxiliary_credential", "webhook-secret"),
                 ("credential", "provider-token"),
             ],
         ).status
         == 303
     )
+    assert (mount / "credential").read_text() == "provider-token"
+    assert (webhook_mount / "webhook-signing-secret").read_text() == "webhook-secret"
     assert (
         _post(
             runtime.mounted_app,
@@ -145,6 +158,7 @@ def test_fireflies_runtime_composes_custody_artifacts_and_active_restart(
         path = artifact_directory / name
         assert path.stat().st_mode & 0o777 == 0o600
         assert b"provider-token" not in path.read_bytes()
+        assert b"webhook-secret" not in path.read_bytes()
 
     recovered = compose_machine_source_onboarding_runtime_v1(
         config,
@@ -334,6 +348,10 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             secret_mount_root=(tmp_path / "fireflies-mount").resolve(),
             artifact_directory=(tmp_path / "fireflies-artifacts").resolve(),
             credential_variable_name="FIREFLIES_API_KEY",
+            webhook_signing_secret_variable_name="FIREFLIES_WEBHOOK_SIGNING_SECRET",
+            webhook_secret_namespace="fyralis",
+            webhook_secret_name="fireflies-webhook",
+            webhook_secret_mount_root=(tmp_path / "fireflies-webhook-mount").resolve(),
         ),
         GrafanaSourceOnboardingRuntimeConfigV1(
             **common,
@@ -406,6 +424,11 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
     for config in source_configs:
         config.secret_mount_root.mkdir()
         (config.secret_mount_root / config.secret_key).write_text("projected")
+        if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
+            config.webhook_secret_mount_root.mkdir()
+            (config.webhook_secret_mount_root / config.webhook_secret_key).write_text(
+                "projected-webhook"
+            )
         store = LifecycleStore()
         runtime = compose_machine_source_onboarding_runtime_v1(
             config,

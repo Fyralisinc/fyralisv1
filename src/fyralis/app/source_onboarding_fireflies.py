@@ -49,6 +49,8 @@ class FirefliesMachineCredentialOperationsV1:
         connector_installation_id: str,
         installation_generation: int,
         credential_variable_name: str,
+        webhook_signing_secret_variable_name: str,
+        webhook_resend_on_change: bool,
         api_url: str = "https://api.fireflies.ai",
         resolve_secret: ResolveSecret,
         write_disabled: WriteConfiguration,
@@ -61,6 +63,10 @@ class FirefliesMachineCredentialOperationsV1:
         self._connector_installation_id = connector_installation_id
         self._generation = installation_generation
         self._credential_variable_name = credential_variable_name
+        self._webhook_signing_secret_variable_name = (
+            webhook_signing_secret_variable_name
+        )
+        self._webhook_resend_on_change = webhook_resend_on_change
         self._api_url = api_url
         self._resolve_secret = resolve_secret
         self._write_disabled = write_disabled
@@ -162,6 +168,11 @@ class FirefliesMachineCredentialOperationsV1:
             api_url=self._api_url,
             credential_reference=EnvironmentSecretReferenceV1(
                 variable_name=self._credential_variable_name
+            ),
+            webhook_enabled=True,
+            webhook_resend_on_change=self._webhook_resend_on_change,
+            webhook_signing_secret_reference=EnvironmentSecretReferenceV1(
+                variable_name=self._webhook_signing_secret_variable_name
             ),
             expected_user_id=expected_user_id,
             coverage_mode=FirefliesCoverageModeV1(values["coverage_mode"]),

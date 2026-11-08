@@ -80,6 +80,7 @@ ActivateMachineSource = Callable[[SourceSecretReferenceV1, str, tuple[str, ...]]
 RecoverMachineSource = Callable[
     [SourceSecretReferenceV1, Mapping[str, str], str, tuple[str, ...], int | None], None
 ]
+StoreAuxiliaryCredential = Callable[[SecretStr], None]
 
 
 class MachineCredentialSourceOnboardingBridgeV1:
@@ -97,6 +98,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
         activate: ActivateMachineSource,
         recovery_store: MachineCredentialRecoveryStoreV1 | None = None,
         recover: RecoverMachineSource | None = None,
+        store_auxiliary_credential: StoreAuxiliaryCredential | None = None,
     ) -> None:
         if not source_key.strip():
             raise ValueError("machine-credential source key is required")
@@ -108,6 +110,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
         self._activate = activate
         self._recovery_store = recovery_store
         self._recover = recover
+        self._store_auxiliary_credential = store_auxiliary_credential
         self._setup_values: dict[str, str] = {}
         self._result: MachineCredentialProviderResultV1 | None = None
         self._bridge = SourceOnboardingCredentialBridgeV1(
@@ -134,12 +137,20 @@ class MachineCredentialSourceOnboardingBridgeV1:
         installation_generation: int,
         credential: SecretStr,
         setup_values: Mapping[str, str],
+        auxiliary_credential: SecretStr | None = None,
     ) -> tuple[MachineCredentialScopeV1, ...]:
         values = dict(setup_values)
         if not values or any(not key.strip() for key in values):
             raise ValueError("machine-credential setup fields are incomplete")
         self._setup_values = values
         self._result = None
+        if self._store_auxiliary_credential is None:
+            if auxiliary_credential is not None:
+                raise ValueError("machine source does not accept an auxiliary credential")
+        elif auxiliary_credential is None:
+            raise ValueError("machine source requires an auxiliary credential")
+        else:
+            self._store_auxiliary_credential(auxiliary_credential)
         self._credential_entry.submit(
             installation_generation=installation_generation,
             credential=credential,
@@ -333,5 +344,6 @@ __all__ = [
     "MachineCredentialSourceOnboardingBridgeV1",
     "RecoverMachineSource",
     "RunMachineCanary",
+    "StoreAuxiliaryCredential",
     "VerifyMachineCredential",
 ]

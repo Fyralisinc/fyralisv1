@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, Protocol, Self
@@ -146,7 +146,36 @@ class MachineSourceRuntimeBaseV1(Contract):
 class FirefliesSourceOnboardingRuntimeConfigV1(MachineSourceRuntimeBaseV1):
     source_key: Literal["fireflies"] = "fireflies"
     credential_variable_name: _CredentialVariable
+    webhook_signing_secret_variable_name: _CredentialVariable
+    webhook_secret_namespace: str
+    webhook_secret_name: str
+    webhook_secret_key: str = "webhook-signing-secret"
+    webhook_secret_mount_root: Path
+    webhook_resend_on_change: bool = True
     api_url: str = "https://api.fireflies.ai"
+
+    @field_validator("webhook_secret_mount_root")
+    @classmethod
+    def absolute_webhook_mount(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("Fireflies webhook secret mount must be absolute")
+        return value
+
+    @model_validator(mode="after")
+    def distinct_webhook_secret(self) -> FirefliesSourceOnboardingRuntimeConfigV1:
+        if self.target() == self.webhook_target() or (
+            self.secret_mount_root.resolve() / self.secret_key
+            == self.webhook_secret_mount_root.resolve() / self.webhook_secret_key
+        ):
+            raise ValueError("Fireflies API and webhook credentials must be distinct")
+        return self
+
+    def webhook_target(self) -> KubernetesSecretTargetV1:
+        return KubernetesSecretTargetV1(
+            namespace=self.webhook_secret_namespace,
+            secret_name=self.webhook_secret_name,
+            secret_key=self.webhook_secret_key,
+        )
 
 
 class GrafanaSourceOnboardingRuntimeConfigV1(MachineSourceRuntimeBaseV1):
@@ -335,12 +364,20 @@ def compose_machine_source_onboarding_runtime_v1(
 ) -> MachineSourceOnboardingRuntimeV1:
     """Compose one exact native machine-credential source and its durable lifecycle."""
 
-    if not config.secret_mount_root.is_dir():
+    if not config.secret_mount_root.is_dir() or (
+        isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
+        and not config.webhook_secret_mount_root.is_dir()
+    ):
         raise ValueError("machine onboarding credential mount directory is unavailable")
     target = config.target()
+    targets: dict[str, KubernetesSecretTargetV1] = {config.source_key: target}
+    mount_roots: dict[str, Path] = {config.source_key: config.secret_mount_root}
+    if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
+        targets["fireflies_webhook"] = config.webhook_target()
+        mount_roots["fireflies_webhook"] = config.webhook_secret_mount_root
     mounted_resolver = MountedKubernetesSourceCredentialResolverV1(
-        targets={config.source_key: target},
-        mount_roots={config.source_key: config.secret_mount_root},
+        targets=targets,
+        mount_roots=mount_roots,
     )
     lifecycle = store.load(
         connector_installation_id=config.connector_installation_id,
@@ -356,11 +393,28 @@ def compose_machine_source_onboarding_runtime_v1(
     elif lifecycle.snapshot.canary_item_limit != config.canary_item_limit:
         raise ValueError("machine onboarding canary bound changed for saved generation")
 
+    patch = patch_secret or InClusterKubernetesSecretPatchV1()
     credential_store: SourceCredentialStore = KubernetesSourceCredentialStoreV1(
         targets={config.source_key: target},
-        patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+        patch_secret=patch,
     )
     resolver: _CredentialResolver = mounted_resolver
+    store_auxiliary_credential: Callable[[SecretStr], None] | None = None
+    if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
+        auxiliary_store = KubernetesSourceCredentialStoreV1(
+            targets={"fireflies_webhook": config.webhook_target()},
+            patch_secret=patch,
+        )
+
+        def store_fireflies_webhook_secret(credential: SecretStr) -> None:
+            auxiliary_store.put(
+                source_key="fireflies_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=credential,
+            )
+
+        store_auxiliary_credential = store_fireflies_webhook_secret
     miro_oauth: MiroOAuthCoordinatorV1 | None = None
     credential_manager: SourceOAuthCredentialManagerV1 | None = None
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
@@ -471,6 +525,7 @@ def compose_machine_source_onboarding_runtime_v1(
         activate=operations.activate,
         recovery_store=MachineCredentialRecoveryStoreV1(recovery_path),
         recover=recover,
+        store_auxiliary_credential=store_auxiliary_credential,
     )
     source_name, credential_label, help_text, help_url, fields = _SOURCE_PRESENTATION[
         config.source_key
@@ -490,6 +545,24 @@ def compose_machine_source_onboarding_runtime_v1(
             f"{', '.join(sorted(config.required_compartments))}. Use a separate Miro source "
             "installation when boards require different employee audiences."
             if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        auxiliary_credential_label=(
+            "Webhook signing secret"
+            if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        auxiliary_credential_help_text=(
+            "Generate a unique secret, paste it here and use the same value with callback "
+            f"{origin.rstrip('/')}/webhooks/fireflies. Select Meeting Transcribed and Meeting "
+            "Summarized, enable resend when notes change, and send the provider test event. "
+            "Fyralis stores this secret separately from the API key."
+            if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        auxiliary_credential_help_url=(
+            "https://guide.fireflies.ai/articles/4539113610-how-to-integrate-webhooks-with-fireflies"
+            if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
             else None
         ),
     )
@@ -528,6 +601,10 @@ def _operations(
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
                 credential_variable_name=config.credential_variable_name,
+                webhook_signing_secret_variable_name=(
+                    config.webhook_signing_secret_variable_name
+                ),
+                webhook_resend_on_change=config.webhook_resend_on_change,
                 api_url=config.api_url,
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,

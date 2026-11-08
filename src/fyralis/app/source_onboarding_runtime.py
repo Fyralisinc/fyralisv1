@@ -58,6 +58,7 @@ from fyralis.app.source_onboarding_jira_oauth import (
 )
 from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    FirefliesSourceOnboardingRuntimeConfigV1,
     MachineOnboardingRawCustodyV1,
     MachineSourceOnboardingRuntimeConfigV1,
     compose_machine_onboarding_raw_custody_v1,
@@ -220,6 +221,21 @@ class SourceOnboardingRuntimeConfigV1(Contract):
             target = machine.target()
             targets.append((target.namespace, target.secret_name, target.secret_key))
             mounts.append((machine.secret_mount_root / target.secret_key).resolve())
+            if isinstance(machine, FirefliesSourceOnboardingRuntimeConfigV1):
+                webhook_target = machine.webhook_target()
+                targets.append(
+                    (
+                        webhook_target.namespace,
+                        webhook_target.secret_name,
+                        webhook_target.secret_key,
+                    )
+                )
+                mounts.append(
+                    (
+                        machine.webhook_secret_mount_root
+                        / webhook_target.secret_key
+                    ).resolve()
+                )
         if len(targets) != len(set(targets)):
             raise ValueError("configured sources must not share a Kubernetes Secret key")
         if len(mounts) != len(set(mounts)):
