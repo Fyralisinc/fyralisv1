@@ -71068,6 +71068,1754 @@
       "text"
     ]
   },
+  "fyralis.connectors.ashby.native.AshbyAcquiredPageV1": {
+    "$defs": {
+      "AshbyCustomFieldV1": {
+        "additionalProperties": false,
+        "description": "Closed provider field descriptor; values remain opaque and never become controls.",
+        "properties": {
+          "id": {
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "title": "Id",
+            "type": "string"
+          },
+          "isPrivate": {
+            "title": "Isprivate",
+            "type": "boolean"
+          },
+          "referenceIdentifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Referenceidentifier"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "valueLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valuelabel"
+          }
+        },
+        "required": [
+          "id",
+          "isPrivate",
+          "title",
+          "value"
+        ],
+        "title": "AshbyCustomFieldV1",
+        "type": "object"
+      },
+      "AshbyHiringTeamRoleV1": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Email",
+            "type": "string"
+          },
+          "firstName": {
+            "title": "Firstname",
+            "type": "string"
+          },
+          "lastName": {
+            "title": "Lastname",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          },
+          "userId": {
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "firstName",
+          "lastName",
+          "email",
+          "role"
+        ],
+        "title": "AshbyHiringTeamRoleV1",
+        "type": "object"
+      },
+      "AshbyJobAuthorV1": {
+        "additionalProperties": false,
+        "properties": {
+          "customFields": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/AshbyCustomFieldV1"
+            },
+            "title": "Customfields",
+            "type": "array"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "firstName": {
+            "title": "Firstname",
+            "type": "string"
+          },
+          "globalRole": {
+            "enum": [
+              "Organization Admin",
+              "Elevated Access",
+              "Limited Access",
+              "External Recruiter"
+            ],
+            "title": "Globalrole",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "title": "Id",
+            "type": "string"
+          },
+          "isEnabled": {
+            "title": "Isenabled",
+            "type": "boolean"
+          },
+          "lastName": {
+            "title": "Lastname",
+            "type": "string"
+          },
+          "managerId": {
+            "anyOf": [
+              {
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Managerid"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "email",
+          "globalRole",
+          "isEnabled",
+          "updatedAt"
+        ],
+        "title": "AshbyJobAuthorV1",
+        "type": "object"
+      },
+      "AshbyJobV1": {
+        "additionalProperties": false,
+        "description": "Official unexpanded Job shape; custom fields and author stay provider metadata.",
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AshbyJobAuthorV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "brandId": {
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "title": "Brandid",
+            "type": "string"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closedat"
+          },
+          "confidential": {
+            "title": "Confidential",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "customFields": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/AshbyCustomFieldV1"
+            },
+            "title": "Customfields",
+            "type": "array"
+          },
+          "customRequisitionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Customrequisitionid"
+          },
+          "defaultInterviewPlanId": {
+            "anyOf": [
+              {
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Defaultinterviewplanid"
+          },
+          "departmentId": {
+            "anyOf": [
+              {
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Departmentid"
+          },
+          "employmentType": {
+            "enum": [
+              "FullTime",
+              "PartTime",
+              "Intern",
+              "Contract",
+              "Temporary"
+            ],
+            "title": "Employmenttype",
+            "type": "string"
+          },
+          "hiringTeam": {
+            "items": {
+              "$ref": "#/$defs/AshbyHiringTeamRoleV1"
+            },
+            "title": "Hiringteam",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "title": "Id",
+            "type": "string"
+          },
+          "interviewPlanIds": {
+            "default": [],
+            "items": {
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "title": "Interviewplanids",
+            "type": "array"
+          },
+          "jobPostingIds": {
+            "default": [],
+            "items": {
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "title": "Jobpostingids",
+            "type": "array"
+          },
+          "locationId": {
+            "anyOf": [
+              {
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Locationid"
+          },
+          "openedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Openedat"
+          },
+          "status": {
+            "enum": [
+              "Draft",
+              "Open",
+              "Closed",
+              "Archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "confidential",
+          "status",
+          "employmentType",
+          "brandId",
+          "hiringTeam",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "AshbyJobV1",
+        "type": "object"
+      },
+      "AshbyJobsResponseV1": {
+        "additionalProperties": false,
+        "properties": {
+          "moreDataAvailable": {
+            "title": "Moredataavailable",
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Nextcursor"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/$defs/AshbyJobV1"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "success": {
+            "const": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "syncToken": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Synctoken"
+          }
+        },
+        "required": [
+          "success",
+          "results",
+          "moreDataAvailable"
+        ],
+        "title": "AshbyJobsResponseV1",
+        "type": "object"
+      },
+      "AshbyPositionV1": {
+        "additionalProperties": false,
+        "description": "Opaque position persisted by the shared acquisition state, not a visibility inventory.",
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "cycle_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Cycle Id",
+            "type": "string"
+          },
+          "page_number": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Page Number",
+            "type": "integer"
+          },
+          "seen_cursor_digests": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "title": "Seen Cursor Digests",
+            "type": "array"
+          },
+          "sync_token": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sync Token"
+          }
+        },
+        "required": [
+          "cycle_id"
+        ],
+        "title": "AshbyPositionV1",
+        "type": "object"
+      },
+      "JsonValue": {}
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "position": {
+        "$ref": "#/$defs/AshbyPositionV1"
+      },
+      "raw_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_response": {
+        "format": "binary",
+        "title": "Raw Response",
+        "type": "string"
+      },
+      "response": {
+        "$ref": "#/$defs/AshbyJobsResponseV1"
+      }
+    },
+    "required": [
+      "installation_generation",
+      "authority_digest",
+      "position",
+      "response",
+      "raw_response",
+      "raw_digest"
+    ]
+  },
+  "fyralis.connectors.ashby.native.AshbyAuthorityV1": {
+    "additionalProperties": false,
+    "properties": {
+      "api_version": {
+        "const": "2026-01-01",
+        "default": "2026-01-01",
+        "title": "Api Version",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "pattern": "^secret://[^\\s]{1,500}$",
+        "title": "Credential Reference",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "max_pages": {
+        "default": 20,
+        "maximum": 20,
+        "minimum": 1,
+        "title": "Max Pages",
+        "type": "integer"
+      },
+      "max_response_bytes": {
+        "default": 1048576,
+        "maximum": 8388608,
+        "minimum": 1024,
+        "title": "Max Response Bytes",
+        "type": "integer"
+      },
+      "organization_attestation_reference": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Organization Attestation Reference",
+        "type": "string"
+      },
+      "organization_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Organization Id",
+        "type": "string"
+      },
+      "page_size": {
+        "default": 100,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      },
+      "required_compartments": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "selected_scopes": {
+        "default": [
+          "jobs:read"
+        ],
+        "items": {
+          "const": "jobs:read",
+          "type": "string"
+        },
+        "title": "Selected Scopes",
+        "type": "array"
+      },
+      "selected_surface": {
+        "const": "jobs",
+        "default": "jobs",
+        "title": "Selected Surface",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "organization_id",
+      "organization_attestation_reference",
+      "credential_reference",
+      "required_compartments"
+    ]
+  },
+  "fyralis.connectors.ashby.native.AshbyCanaryReceiptV1": {
+    "$defs": {
+      "RawBrokerReceiptV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Digest",
+            "type": "string"
+          },
+          "message_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Key",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "stream_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Stream Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stream_name",
+          "partition",
+          "offset",
+          "message_key",
+          "message_digest"
+        ],
+        "title": "RawBrokerReceiptV1",
+        "type": "object"
+      },
+      "RawCustodyReceiptV3": {
+        "additionalProperties": false,
+        "properties": {
+          "broker_receipt": {
+            "$ref": "#/$defs/RawBrokerReceiptV1"
+          },
+          "capture_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Capture Id",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "ingress_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "object_receipt": {
+            "$ref": "#/$defs/RawObjectReceiptV3"
+          },
+          "page_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Page Digest",
+            "type": "string"
+          },
+          "raw_message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Message Digest",
+            "type": "string"
+          },
+          "resource_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "raw-custody-receipt-v3",
+            "default": "raw-custody-receipt-v3",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "stream_name": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Stream Name",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "capture_id",
+          "captured_at",
+          "ingress_kind",
+          "resource_kind",
+          "resource_id",
+          "stream_name",
+          "page_digest",
+          "object_receipt",
+          "broker_receipt",
+          "raw_message_digest"
+        ],
+        "title": "RawCustodyReceiptV3",
+        "type": "object"
+      },
+      "RawObjectReceiptV3": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/v3/[a-f0-9]{64}$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectReceiptV3",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "canonical_eligible": {
+        "const": false,
+        "default": false,
+        "title": "Canonical Eligible",
+        "type": "boolean"
+      },
+      "custody": {
+        "$ref": "#/$defs/RawCustodyReceiptV3"
+      },
+      "inventory_complete": {
+        "const": false,
+        "default": false,
+        "title": "Inventory Complete",
+        "type": "boolean"
+      },
+      "job_count": {
+        "maximum": 100,
+        "minimum": 0,
+        "title": "Job Count",
+        "type": "integer"
+      },
+      "organization_verification": {
+        "const": "administrator_attested",
+        "default": "administrator_attested",
+        "title": "Organization Verification",
+        "type": "string"
+      },
+      "provider_organization_identity_verified": {
+        "const": false,
+        "default": false,
+        "title": "Provider Organization Identity Verified",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "custody",
+      "job_count"
+    ]
+  },
+  "fyralis.connectors.ashby.native.AshbyPositionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Cursor"
+      },
+      "cycle_id": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Cycle Id",
+        "type": "string"
+      },
+      "page_number": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Page Number",
+        "type": "integer"
+      },
+      "seen_cursor_digests": {
+        "default": [],
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Seen Cursor Digests",
+        "type": "array"
+      },
+      "sync_token": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sync Token"
+      }
+    },
+    "required": [
+      "cycle_id"
+    ]
+  },
+  "fyralis.connectors.aws.native.AwsBootstrapCredentialsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "access_key_id": {
+        "anyOf": [
+          {
+            "format": "password",
+            "type": "string",
+            "writeOnly": true
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Access Key Id"
+      },
+      "external_id": {
+        "format": "password",
+        "title": "External Id",
+        "type": "string",
+        "writeOnly": true
+      },
+      "secret_access_key": {
+        "anyOf": [
+          {
+            "format": "password",
+            "type": "string",
+            "writeOnly": true
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Secret Access Key"
+      },
+      "session_token": {
+        "anyOf": [
+          {
+            "format": "password",
+            "type": "string",
+            "writeOnly": true
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Session Token"
+      }
+    },
+    "required": [
+      "external_id"
+    ]
+  },
+  "fyralis.connectors.aws.native.AwsCheckpointV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "captured_at": {
+        "format": "date-time",
+        "title": "Captured At",
+        "type": "string"
+      },
+      "done": {
+        "default": false,
+        "title": "Done",
+        "type": "boolean"
+      },
+      "page_index": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Page Index",
+        "type": "integer"
+      },
+      "region_index": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Region Index",
+        "type": "integer"
+      },
+      "run_id": {
+        "pattern": "^[a-z0-9_-]{1,80}$",
+        "title": "Run Id",
+        "type": "string"
+      },
+      "seen_resources": {
+        "default": [],
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Seen Resources",
+        "type": "array"
+      },
+      "token": {
+        "default": "",
+        "maxLength": 8192,
+        "title": "Token",
+        "type": "string"
+      },
+      "token_digests": {
+        "default": [],
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Token Digests",
+        "type": "array"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "run_id",
+      "captured_at"
+    ]
+  },
+  "fyralis.connectors.aws.native.AwsInstallationV1": {
+    "additionalProperties": false,
+    "properties": {
+      "account_id": {
+        "pattern": "^[0-9]{12}$",
+        "title": "Account Id",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "pattern": "^secret-ref:[A-Za-z0-9/_.-]{1,200}$",
+        "title": "Credential Reference",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "max_pages": {
+        "default": 20,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Max Pages",
+        "type": "integer"
+      },
+      "max_response_bytes": {
+        "default": 1048576,
+        "maximum": 8388608,
+        "minimum": 1,
+        "title": "Max Response Bytes",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 50,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      },
+      "required_compartments": {
+        "items": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "role_arn": {
+        "pattern": "^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9_+=,.@/-]+$",
+        "title": "Role Arn",
+        "type": "string"
+      },
+      "selected_regions": {
+        "items": {
+          "pattern": "^[a-z]{2}-[a-z]+-[1-9]$",
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Selected Regions",
+        "type": "array"
+      },
+      "selected_resource_types": {
+        "items": {
+          "enum": [
+            "ec2:instance",
+            "rds:db",
+            "lambda:function"
+          ],
+          "type": "string"
+        },
+        "maxItems": 3,
+        "minItems": 1,
+        "title": "Selected Resource Types",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "account_id",
+      "role_arn",
+      "credential_reference",
+      "selected_regions",
+      "selected_resource_types",
+      "required_compartments"
+    ]
+  },
+  "fyralis.connectors.aws.native.AwsStepV1": {
+    "$defs": {
+      "AwsCheckpointV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "done": {
+            "default": false,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "page_index": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Page Index",
+            "type": "integer"
+          },
+          "region_index": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Region Index",
+            "type": "integer"
+          },
+          "run_id": {
+            "pattern": "^[a-z0-9_-]{1,80}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "seen_resources": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maxLength": 1024,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Seen Resources",
+            "type": "array"
+          },
+          "token": {
+            "default": "",
+            "maxLength": 8192,
+            "title": "Token",
+            "type": "string"
+          },
+          "token_digests": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "title": "Token Digests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "authority_digest",
+          "run_id",
+          "captured_at"
+        ],
+        "title": "AwsCheckpointV1",
+        "type": "object"
+      },
+      "AwsControlV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "deletion_authority": {
+            "const": false,
+            "default": false,
+            "title": "Deletion Authority",
+            "type": "boolean"
+          },
+          "disposition": {
+            "const": "tagged_resources_pending_canonical_mapping",
+            "default": "tagged_resources_pending_canonical_mapping",
+            "title": "Disposition",
+            "type": "string"
+          },
+          "history_complete": {
+            "const": false,
+            "default": false,
+            "title": "History Complete",
+            "type": "boolean"
+          },
+          "installation_generation": {
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "inventory_complete": {
+            "const": false,
+            "default": false,
+            "title": "Inventory Complete",
+            "type": "boolean"
+          },
+          "raw_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Digest",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "region": {
+            "pattern": "^[a-z]{2}-[a-z]+-[1-9]$",
+            "title": "Region",
+            "type": "string"
+          },
+          "required_compartments": {
+            "items": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/$defs/AwsTaggedResourceV1"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "aws-native-control-v1",
+            "default": "aws-native-control-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authority_digest",
+          "raw_digest",
+          "raw_object_key",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "required_compartments",
+          "region",
+          "resources"
+        ],
+        "title": "AwsControlV1",
+        "type": "object"
+      },
+      "AwsTaggedResourceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "arn": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Arn",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "arn",
+          "tags"
+        ],
+        "title": "AwsTaggedResourceV1",
+        "type": "object"
+      },
+      "RawBrokerReceiptV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Digest",
+            "type": "string"
+          },
+          "message_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Key",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "stream_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Stream Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stream_name",
+          "partition",
+          "offset",
+          "message_key",
+          "message_digest"
+        ],
+        "title": "RawBrokerReceiptV1",
+        "type": "object"
+      },
+      "RawCustodyReceiptV3": {
+        "additionalProperties": false,
+        "properties": {
+          "broker_receipt": {
+            "$ref": "#/$defs/RawBrokerReceiptV1"
+          },
+          "capture_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Capture Id",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "ingress_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "object_receipt": {
+            "$ref": "#/$defs/RawObjectReceiptV3"
+          },
+          "page_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Page Digest",
+            "type": "string"
+          },
+          "raw_message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Message Digest",
+            "type": "string"
+          },
+          "resource_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "raw-custody-receipt-v3",
+            "default": "raw-custody-receipt-v3",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "stream_name": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Stream Name",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "capture_id",
+          "captured_at",
+          "ingress_kind",
+          "resource_kind",
+          "resource_id",
+          "stream_name",
+          "page_digest",
+          "object_receipt",
+          "broker_receipt",
+          "raw_message_digest"
+        ],
+        "title": "RawCustodyReceiptV3",
+        "type": "object"
+      },
+      "RawObjectReceiptV3": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/v3/[a-f0-9]{64}$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectReceiptV3",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "checkpoint": {
+        "$ref": "#/$defs/AwsCheckpointV1"
+      },
+      "control": {
+        "$ref": "#/$defs/AwsControlV1"
+      },
+      "custody": {
+        "$ref": "#/$defs/RawCustodyReceiptV3"
+      }
+    },
+    "required": [
+      "checkpoint",
+      "custody",
+      "control"
+    ]
+  },
+  "fyralis.connectors.discord.types.DiscordNativeAuthorityV1": {
+    "$defs": {
+      "DiscordNativeLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "audit_log_page_size": {
+            "default": 100,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Audit Log Page Size",
+            "type": "integer"
+          },
+          "maximum_calls": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Maximum Calls",
+            "type": "integer"
+          },
+          "maximum_items": {
+            "default": 250000,
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Maximum Items",
+            "type": "integer"
+          },
+          "maximum_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Maximum Response Bytes",
+            "type": "integer"
+          },
+          "maximum_total_bytes": {
+            "default": 268435456,
+            "maximum": 1073741824,
+            "minimum": 1024,
+            "title": "Maximum Total Bytes",
+            "type": "integer"
+          },
+          "member_page_size": {
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Member Page Size",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 100,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "title": "DiscordNativeLimitsV1",
+        "type": "object"
+      },
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "application_id": {
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "title": "Application Id",
+        "type": "string"
+      },
+      "bot_token_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "bot_user_id": {
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "title": "Bot User Id",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "excluded_channel_ids": {
+        "default": [],
+        "items": {
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "type": "string"
+        },
+        "title": "Excluded Channel Ids",
+        "type": "array"
+      },
+      "granted_intents": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Granted Intents",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "guild_id": {
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "title": "Guild Id",
+        "type": "string"
+      },
+      "include_audit_log": {
+        "default": false,
+        "title": "Include Audit Log",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "limits": {
+        "$ref": "#/$defs/DiscordNativeLimitsV1",
+        "default": {
+          "audit_log_page_size": 100,
+          "maximum_calls": 10000,
+          "maximum_items": 250000,
+          "maximum_response_bytes": 8388608,
+          "maximum_total_bytes": 268435456,
+          "member_page_size": 1000,
+          "page_size": 100
+        }
+      },
+      "schema_version": {
+        "const": "discord-native-authority-v1",
+        "default": "discord-native-authority-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "application_id",
+      "bot_user_id",
+      "guild_id",
+      "bot_token_reference",
+      "granted_intents"
+    ]
+  },
   "fyralis.connectors.document_runtime.DocumentCheckpoint": {
     "additionalProperties": false,
     "properties": {
@@ -71753,6 +73501,477 @@
       }
     },
     "required": []
+  },
+  "fyralis.connectors.figma.native.FigmaAuthorityV1": {
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_expires_on": {
+        "format": "date",
+        "title": "Credential Expires On",
+        "type": "string"
+      },
+      "credential_reference": {
+        "pattern": "^secret://[^\\s]{1,500}$",
+        "title": "Credential Reference",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "file_keys": {
+        "default": [],
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "File Keys",
+        "type": "array"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "max_items": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Items",
+        "type": "integer"
+      },
+      "max_requests": {
+        "default": 100,
+        "maximum": 500,
+        "minimum": 1,
+        "title": "Max Requests",
+        "type": "integer"
+      },
+      "max_response_bytes": {
+        "default": 4194304,
+        "maximum": 33554432,
+        "minimum": 1024,
+        "title": "Max Response Bytes",
+        "type": "integer"
+      },
+      "organization_attestation_reference": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Organization Attestation Reference",
+        "type": "string"
+      },
+      "organization_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Organization Id",
+        "type": "string"
+      },
+      "project_ids": {
+        "default": [],
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Project Ids",
+        "type": "array"
+      },
+      "required_compartments": {
+        "items": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "selected_scopes": {
+        "items": {
+          "enum": [
+            "file_content:read",
+            "folders:read"
+          ],
+          "type": "string"
+        },
+        "title": "Selected Scopes",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "token_kind": {
+        "enum": [
+          "plan_access_token",
+          "personal_access_token"
+        ],
+        "title": "Token Kind",
+        "type": "string"
+      },
+      "webhook_ids": {
+        "default": [],
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Webhook Ids",
+        "type": "array"
+      },
+      "webhook_passcode_reference": {
+        "anyOf": [
+          {
+            "pattern": "^secret://[^\\s]{1,500}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Webhook Passcode Reference"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "organization_id",
+      "organization_attestation_reference",
+      "credential_reference",
+      "token_kind",
+      "credential_expires_on",
+      "selected_scopes",
+      "required_compartments"
+    ]
+  },
+  "fyralis.connectors.figma.native.FigmaCanaryV1": {
+    "$defs": {
+      "RawBrokerReceiptV1": {
+        "additionalProperties": false,
+        "properties": {
+          "message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Digest",
+            "type": "string"
+          },
+          "message_key": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Message Key",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "stream_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Stream Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stream_name",
+          "partition",
+          "offset",
+          "message_key",
+          "message_digest"
+        ],
+        "title": "RawBrokerReceiptV1",
+        "type": "object"
+      },
+      "RawCustodyReceiptV3": {
+        "additionalProperties": false,
+        "properties": {
+          "broker_receipt": {
+            "$ref": "#/$defs/RawBrokerReceiptV1"
+          },
+          "capture_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Capture Id",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "ingress_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "object_receipt": {
+            "$ref": "#/$defs/RawObjectReceiptV3"
+          },
+          "page_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Page Digest",
+            "type": "string"
+          },
+          "raw_message_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Message Digest",
+            "type": "string"
+          },
+          "resource_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Resource Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "raw-custody-receipt-v3",
+            "default": "raw-custody-receipt-v3",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "stream_name": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+            "title": "Stream Name",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "capture_id",
+          "captured_at",
+          "ingress_kind",
+          "resource_kind",
+          "resource_id",
+          "stream_name",
+          "page_digest",
+          "object_receipt",
+          "broker_receipt",
+          "raw_message_digest"
+        ],
+        "title": "RawCustodyReceiptV3",
+        "type": "object"
+      },
+      "RawObjectReceiptV3": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/v3/[a-f0-9]{64}$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectReceiptV3",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "canonical_eligible": {
+        "const": false,
+        "default": false,
+        "title": "Canonical Eligible",
+        "type": "boolean"
+      },
+      "custody": {
+        "$ref": "#/$defs/RawCustodyReceiptV3"
+      },
+      "provider_organization_verified": {
+        "const": false,
+        "default": false,
+        "title": "Provider Organization Verified",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "custody"
+    ]
+  },
+  "fyralis.connectors.figma.native.FigmaDiscoveredFolderV1": {
+    "additionalProperties": false,
+    "properties": {
+      "folder_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "title": "Folder Id",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Name",
+        "type": "string"
+      },
+      "parent_folder_id": {
+        "anyOf": [
+          {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Folder Id"
+      }
+    },
+    "required": [
+      "folder_id",
+      "name"
+    ]
+  },
+  "fyralis.connectors.figma.native.FigmaFolderDiscoveryV1": {
+    "$defs": {
+      "FigmaDiscoveredFolderV1": {
+        "additionalProperties": false,
+        "properties": {
+          "folder_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Folder Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_folder_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Folder Id"
+          }
+        },
+        "required": [
+          "folder_id",
+          "name"
+        ],
+        "title": "FigmaDiscoveredFolderV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "folders": {
+        "items": {
+          "$ref": "#/$defs/FigmaDiscoveredFolderV1"
+        },
+        "title": "Folders",
+        "type": "array"
+      }
+    },
+    "required": [
+      "folders"
+    ]
+  },
+  "fyralis.connectors.figma.native.FigmaReadV1": {
+    "additionalProperties": false,
+    "properties": {
+      "cycle_id": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Cycle Id",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "file",
+          "project"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "resource_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "title": "Resource Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind",
+      "resource_id",
+      "cycle_id"
+    ]
   },
   "fyralis.connectors.fireflies.access.FirefliesAccessPolicyV1": {
     "$defs": {
@@ -74034,7 +76253,7 @@
         "title": "RawBrokerReceiptV1",
         "type": "object"
       },
-      "RawCustodyReceiptV2": {
+      "RawCustodyReceiptV3": {
         "additionalProperties": false,
         "properties": {
           "broker_receipt": {
@@ -74043,6 +76262,11 @@
           "capture_id": {
             "pattern": "^[a-f0-9]{32}$",
             "title": "Capture Id",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
             "type": "string"
           },
           "connector_installation_id": {
@@ -74062,7 +76286,7 @@
             "type": "integer"
           },
           "object_receipt": {
-            "$ref": "#/$defs/RawObjectReceiptV2"
+            "$ref": "#/$defs/RawObjectReceiptV3"
           },
           "page_digest": {
             "pattern": "^[a-f0-9]{64}$",
@@ -74087,8 +76311,8 @@
             "type": "string"
           },
           "schema_version": {
-            "const": "raw-custody-receipt-v2",
-            "default": "raw-custody-receipt-v2",
+            "const": "raw-custody-receipt-v3",
+            "default": "raw-custody-receipt-v3",
             "title": "Schema Version",
             "type": "string"
           },
@@ -74112,6 +76336,7 @@
           "connector_installation_id",
           "installation_generation",
           "capture_id",
+          "captured_at",
           "ingress_kind",
           "resource_kind",
           "resource_id",
@@ -74121,10 +76346,10 @@
           "broker_receipt",
           "raw_message_digest"
         ],
-        "title": "RawCustodyReceiptV2",
+        "title": "RawCustodyReceiptV3",
         "type": "object"
       },
-      "RawObjectReceiptV2": {
+      "RawObjectReceiptV3": {
         "additionalProperties": false,
         "properties": {
           "content_digest": {
@@ -74138,7 +76363,7 @@
             "type": "integer"
           },
           "object_key": {
-            "pattern": "^raw/v2/[a-f0-9]{64}$",
+            "pattern": "^raw/v3/[a-f0-9]{64}$",
             "title": "Object Key",
             "type": "string"
           }
@@ -74148,7 +76373,7 @@
           "content_digest",
           "content_length"
         ],
-        "title": "RawObjectReceiptV2",
+        "title": "RawObjectReceiptV3",
         "type": "object"
       }
     },
@@ -74158,7 +76383,7 @@
         "$ref": "#/$defs/FirefliesTranscriptHydrationV1"
       },
       "receipt": {
-        "$ref": "#/$defs/RawCustodyReceiptV2"
+        "$ref": "#/$defs/RawCustodyReceiptV3"
       }
     },
     "required": [
@@ -74531,7 +76756,7 @@
         "title": "RawBrokerReceiptV1",
         "type": "object"
       },
-      "RawCustodyReceiptV2": {
+      "RawCustodyReceiptV3": {
         "additionalProperties": false,
         "properties": {
           "broker_receipt": {
@@ -74540,6 +76765,11 @@
           "capture_id": {
             "pattern": "^[a-f0-9]{32}$",
             "title": "Capture Id",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
             "type": "string"
           },
           "connector_installation_id": {
@@ -74559,7 +76789,7 @@
             "type": "integer"
           },
           "object_receipt": {
-            "$ref": "#/$defs/RawObjectReceiptV2"
+            "$ref": "#/$defs/RawObjectReceiptV3"
           },
           "page_digest": {
             "pattern": "^[a-f0-9]{64}$",
@@ -74584,8 +76814,8 @@
             "type": "string"
           },
           "schema_version": {
-            "const": "raw-custody-receipt-v2",
-            "default": "raw-custody-receipt-v2",
+            "const": "raw-custody-receipt-v3",
+            "default": "raw-custody-receipt-v3",
             "title": "Schema Version",
             "type": "string"
           },
@@ -74609,6 +76839,7 @@
           "connector_installation_id",
           "installation_generation",
           "capture_id",
+          "captured_at",
           "ingress_kind",
           "resource_kind",
           "resource_id",
@@ -74618,10 +76849,10 @@
           "broker_receipt",
           "raw_message_digest"
         ],
-        "title": "RawCustodyReceiptV2",
+        "title": "RawCustodyReceiptV3",
         "type": "object"
       },
-      "RawObjectReceiptV2": {
+      "RawObjectReceiptV3": {
         "additionalProperties": false,
         "properties": {
           "content_digest": {
@@ -74635,7 +76866,7 @@
             "type": "integer"
           },
           "object_key": {
-            "pattern": "^raw/v2/[a-f0-9]{64}$",
+            "pattern": "^raw/v3/[a-f0-9]{64}$",
             "title": "Object Key",
             "type": "string"
           }
@@ -74645,7 +76876,7 @@
           "content_digest",
           "content_length"
         ],
-        "title": "RawObjectReceiptV2",
+        "title": "RawObjectReceiptV3",
         "type": "object"
       }
     },
@@ -74662,7 +76893,7 @@
         "type": "string"
       },
       "receipt": {
-        "$ref": "#/$defs/RawCustodyReceiptV2"
+        "$ref": "#/$defs/RawCustodyReceiptV3"
       }
     },
     "required": [
@@ -75627,6 +77858,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -75663,6 +77896,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -76151,6 +78386,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -76187,6 +78424,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -79751,6 +81990,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -79787,6 +82028,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -80360,6 +82603,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -80396,6 +82641,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -84403,6 +86650,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -84439,6 +86688,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -84928,6 +87179,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -84964,6 +87217,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -86111,6 +88366,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -86147,6 +88404,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -93334,6 +95593,155 @@
       "access_ceiling"
     ]
   },
+  "fyralis.connectors.google_workspace.dwd.GoogleWorkspaceDwdAuthorityV1": {
+    "$defs": {
+      "GoogleWorkspaceDwdKeyReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "secret_id": {
+            "pattern": "^[a-z][a-z0-9+.-]*://[^\\s]{1,240}$",
+            "title": "Secret Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret_id"
+        ],
+        "title": "GoogleWorkspaceDwdKeyReferenceV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_subjects": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Allowed Subjects",
+        "type": "array"
+      },
+      "authority_generation": {
+        "minimum": 1,
+        "title": "Authority Generation",
+        "type": "integer"
+      },
+      "authority_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Authority Id",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "granted_scopes": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Granted Scopes",
+        "type": "array"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1",
+        "default": {
+          "max_attempts": 3,
+          "max_response_bytes": 65536,
+          "max_retry_after_seconds": 60,
+          "minimum_request_interval_milliseconds": 0,
+          "request_timeout_seconds": 30
+        }
+      },
+      "key_reference": {
+        "$ref": "#/$defs/GoogleWorkspaceDwdKeyReferenceV1"
+      },
+      "service_account_client_id": {
+        "pattern": "^[0-9]{10,32}$",
+        "title": "Service Account Client Id",
+        "type": "string"
+      },
+      "service_account_email": {
+        "maxLength": 320,
+        "minLength": 3,
+        "title": "Service Account Email",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "token_url": {
+        "default": "https://oauth2.googleapis.com/token",
+        "title": "Token Url",
+        "type": "string"
+      },
+      "workspace_domain": {
+        "maxLength": 253,
+        "minLength": 3,
+        "title": "Workspace Domain",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "authority_id",
+      "authority_generation",
+      "workspace_domain",
+      "service_account_email",
+      "service_account_client_id",
+      "key_reference",
+      "allowed_subjects",
+      "granted_scopes"
+    ]
+  },
   "fyralis.connectors.grafana.context_map.GrafanaAuthorizedContextV1": {
     "$defs": {
       "GrafanaContextEdgeKindV1": {
@@ -96707,6 +99115,261 @@
     },
     "required": []
   },
+  "fyralis.connectors.hibob.native.HiBobCheckpointV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "captured_at": {
+        "format": "date-time",
+        "title": "Captured At",
+        "type": "string"
+      },
+      "next_batch": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Next Batch",
+        "type": "integer"
+      },
+      "run_id": {
+        "pattern": "^[a-z0-9_-]{1,80}$",
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "run_id",
+      "captured_at"
+    ]
+  },
+  "fyralis.connectors.hibob.native.HiBobInstallationV1": {
+    "$defs": {
+      "HiBobSelectedFieldV1": {
+        "additionalProperties": false,
+        "description": "Approved metadata binding; field prefixes are not permission categories.",
+        "properties": {
+          "category_id": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Category Id",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "text-area",
+              "list",
+              "date",
+              "number"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category_id",
+          "type"
+        ],
+        "title": "HiBobSelectedFieldV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "batch_size": {
+        "default": 50,
+        "maximum": 200,
+        "minimum": 1,
+        "title": "Batch Size",
+        "type": "integer"
+      },
+      "company_binding_attestation": {
+        "pattern": "^attestation:[A-Za-z0-9/_.-]{1,200}$",
+        "title": "Company Binding Attestation",
+        "type": "string"
+      },
+      "company_id": {
+        "minimum": 1,
+        "title": "Company Id",
+        "type": "integer"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "pattern": "^secret-ref:[A-Za-z0-9/_.-]{1,200}$",
+        "title": "Credential Reference",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1",
+        "default": {
+          "max_attempts": 3,
+          "max_response_bytes": 8388608,
+          "max_retry_after_seconds": 60,
+          "minimum_request_interval_milliseconds": 1250,
+          "request_timeout_seconds": 30
+        }
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "required_compartments": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "selected_employee_ids": {
+        "items": {
+          "pattern": "^[0-9]{1,40}$",
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "minItems": 1,
+        "title": "Selected Employee Ids",
+        "type": "array"
+      },
+      "selected_fields": {
+        "items": {
+          "$ref": "#/$defs/HiBobSelectedFieldV1"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Selected Fields",
+        "type": "array"
+      },
+      "service_user_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,200}$",
+        "title": "Service User Id",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "company_id",
+      "company_binding_attestation",
+      "service_user_id",
+      "credential_reference",
+      "selected_employee_ids",
+      "selected_fields",
+      "required_compartments"
+    ]
+  },
+  "fyralis.connectors.hibob.native.HiBobSelectedFieldV1": {
+    "additionalProperties": false,
+    "properties": {
+      "category_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Category Id",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$",
+        "title": "Id",
+        "type": "string"
+      },
+      "type": {
+        "enum": [
+          "text",
+          "text-area",
+          "list",
+          "date",
+          "number"
+        ],
+        "title": "Type",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "category_id",
+      "type"
+    ]
+  },
   "fyralis.connectors.http.EnvironmentSecretReferenceV1": {
     "additionalProperties": false,
     "properties": {
@@ -96911,6 +99574,14 @@
   },
   "fyralis.connectors.jira.types.JiraCloudDiscoveryConfigV1": {
     "$defs": {
+      "JiraAuthModeV1": {
+        "enum": [
+          "basic_api_token",
+          "oauth_bearer"
+        ],
+        "title": "JiraAuthModeV1",
+        "type": "string"
+      },
       "SourceHttpLimitsV1": {
         "additionalProperties": false,
         "properties": {
@@ -96957,14 +99628,34 @@
     "additionalProperties": false,
     "properties": {
       "account_email": {
-        "pattern": "^[^\\s:@]+@[^\\s:@]+$",
-        "title": "Account Email",
-        "type": "string"
+        "anyOf": [
+          {
+            "pattern": "^[^\\s:@]+@[^\\s:@]+$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Account Email"
+      },
+      "auth_mode": {
+        "$ref": "#/$defs/JiraAuthModeV1",
+        "default": "basic_api_token"
       },
       "base_url": {
         "minLength": 1,
         "pattern": "\\S",
         "title": "Base Url",
+        "type": "string"
+      },
+      "cloud_id": {
+        "default": "legacy-basic",
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9-]+$",
+        "title": "Cloud Id",
         "type": "string"
       },
       "http_limits": {
@@ -96994,7 +99685,6 @@
     "required": [
       "base_url",
       "site_url",
-      "account_email",
       "http_limits"
     ]
   },
@@ -97046,14 +99736,29 @@
         "type": "string"
       },
       "account_email_digest": {
-        "pattern": "^[a-f0-9]{64}$",
-        "title": "Account Email Digest",
-        "type": "string"
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Account Email Digest"
       },
       "account_id": {
         "minLength": 1,
         "pattern": "\\S",
         "title": "Account Id",
+        "type": "string"
+      },
+      "cloud_id": {
+        "default": "legacy-basic",
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Cloud Id",
         "type": "string"
       },
       "projects": {
@@ -97074,7 +99779,6 @@
       "site_url",
       "account_id",
       "account_display_name",
-      "account_email_digest",
       "projects"
     ]
   },
@@ -97094,6 +99798,14 @@
         ],
         "title": "EnvironmentSecretReferenceV1",
         "type": "object"
+      },
+      "JiraAuthModeV1": {
+        "enum": [
+          "basic_api_token",
+          "oauth_bearer"
+        ],
+        "title": "JiraAuthModeV1",
+        "type": "string"
       },
       "SourceHttpLimitsV1": {
         "additionalProperties": false,
@@ -97141,9 +99853,17 @@
     "additionalProperties": false,
     "properties": {
       "account_email": {
-        "pattern": "^[^\\s:@]+@[^\\s:@]+$",
-        "title": "Account Email",
-        "type": "string"
+        "anyOf": [
+          {
+            "pattern": "^[^\\s:@]+@[^\\s:@]+$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Account Email"
       },
       "allowed_project_ids": {
         "items": {
@@ -97155,6 +99875,17 @@
         "title": "Allowed Project Ids",
         "type": "array",
         "uniqueItems": true
+      },
+      "auth_mode": {
+        "$ref": "#/$defs/JiraAuthModeV1",
+        "default": "basic_api_token"
+      },
+      "cloud_id": {
+        "default": "legacy-basic",
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Cloud Id",
+        "type": "string"
       },
       "connector_installation_id": {
         "minLength": 1,
@@ -97205,7 +99936,6 @@
       "connector_installation_id",
       "installation_generation",
       "site_url",
-      "account_email",
       "expected_account_id",
       "credential_reference",
       "allowed_project_ids",
@@ -97251,6 +99981,377 @@
       "duplicates",
       "skip_reasons",
       "truncation_reasons"
+    ]
+  },
+  "fyralis.connectors.miro.native.MiroCanaryReceiptV1": {
+    "$defs": {
+      "MiroCheckpointV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Authority Digest",
+            "type": "string"
+          },
+          "board_index": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Board Index",
+            "type": "integer"
+          },
+          "board_item_count": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Board Item Count",
+            "type": "integer"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cursor"
+          },
+          "item_count": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "kind": {
+            "default": "context",
+            "enum": [
+              "context",
+              "discovery",
+              "board",
+              "items",
+              "done"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "page_number": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Page Number",
+            "type": "integer"
+          },
+          "run_id": {
+            "pattern": "^[a-z0-9_-]{1,80}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "seen_cursor_digests": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "title": "Seen Cursor Digests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "authority_digest",
+          "run_id",
+          "captured_at"
+        ],
+        "title": "MiroCheckpointV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "completed_checkpoint": {
+        "$ref": "#/$defs/MiroCheckpointV1"
+      },
+      "raw_digests": {
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Raw Digests",
+        "type": "array"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "completed_checkpoint",
+      "raw_digests"
+    ]
+  },
+  "fyralis.connectors.miro.native.MiroCheckpointV1": {
+    "additionalProperties": false,
+    "properties": {
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "board_index": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Board Index",
+        "type": "integer"
+      },
+      "board_item_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Board Item Count",
+        "type": "integer"
+      },
+      "captured_at": {
+        "format": "date-time",
+        "title": "Captured At",
+        "type": "string"
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Cursor"
+      },
+      "item_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Item Count",
+        "type": "integer"
+      },
+      "kind": {
+        "default": "context",
+        "enum": [
+          "context",
+          "discovery",
+          "board",
+          "items",
+          "done"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "offset": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "page_number": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Page Number",
+        "type": "integer"
+      },
+      "run_id": {
+        "pattern": "^[a-z0-9_-]{1,80}$",
+        "title": "Run Id",
+        "type": "string"
+      },
+      "seen_cursor_digests": {
+        "default": [],
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Seen Cursor Digests",
+        "type": "array"
+      }
+    },
+    "required": [
+      "authority_digest",
+      "run_id",
+      "captured_at"
+    ]
+  },
+  "fyralis.connectors.miro.native.MiroInstallationV1": {
+    "$defs": {
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "pattern": "^secret-ref:[A-Za-z0-9/_.-]{1,200}$",
+        "title": "Credential Reference",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1",
+        "default": {
+          "max_attempts": 3,
+          "max_response_bytes": 8388608,
+          "max_retry_after_seconds": 60,
+          "minimum_request_interval_milliseconds": 1000,
+          "request_timeout_seconds": 30
+        }
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "maximum_items": {
+        "default": 5000,
+        "maximum": 50000,
+        "minimum": 1,
+        "title": "Maximum Items",
+        "type": "integer"
+      },
+      "maximum_pages": {
+        "default": 100,
+        "maximum": 1000,
+        "minimum": 1,
+        "title": "Maximum Pages",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 50,
+        "maximum": 50,
+        "minimum": 10,
+        "title": "Page Size",
+        "type": "integer"
+      },
+      "required_compartments": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "scopes": {
+        "default": [
+          "boards:read"
+        ],
+        "items": {
+          "const": "boards:read",
+          "type": "string"
+        },
+        "title": "Scopes",
+        "type": "array"
+      },
+      "selected_board_ids": {
+        "default": [],
+        "items": {
+          "pattern": "^[A-Za-z0-9_=-]{1,200}$",
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Selected Board Ids",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "team_id": {
+        "pattern": "^[A-Za-z0-9_=-]{1,200}$",
+        "title": "Team Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "user_id": {
+        "pattern": "^[A-Za-z0-9_=-]{1,200}$",
+        "title": "User Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "team_id",
+      "user_id",
+      "credential_reference",
+      "required_compartments"
     ]
   },
   "fyralis.connectors.normalization.SyntheticRawEvent": {
@@ -99311,6 +102412,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -99347,6 +102450,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -99806,6 +102911,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -99842,6 +102949,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -103567,6 +106676,7 @@
           "NO_ROUTE_COMPLETE",
           "CONTROL_COMPLETE",
           "AUTHORITY_TRANSITION_COMPLETE",
+          "DOCUMENT_PROJECTED",
           "QUARANTINED"
         ],
         "title": "Outcome",
@@ -104423,6 +107533,170 @@
       "partition",
       "offset",
       "message"
+    ]
+  },
+  "fyralis.connectors.signal.types.SignalNativeAuthorityV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "account_aci": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Account Aci",
+        "type": "string"
+      },
+      "account_owner_principal_id": {
+        "title": "Account Owner Principal Id",
+        "type": "string"
+      },
+      "account_wide_collection_approved": {
+        "const": true,
+        "title": "Account Wide Collection Approved",
+        "type": "boolean"
+      },
+      "attachment_policy": {
+        "const": "metadata_only",
+        "default": "metadata_only",
+        "title": "Attachment Policy",
+        "type": "string"
+      },
+      "automatic_read_receipts_disabled": {
+        "const": true,
+        "default": true,
+        "title": "Automatic Read Receipts Disabled",
+        "type": "boolean"
+      },
+      "bridge_attachment_downloads_disabled": {
+        "const": true,
+        "default": true,
+        "title": "Bridge Attachment Downloads Disabled",
+        "type": "boolean"
+      },
+      "bridge_executable_sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Bridge Executable Sha256",
+        "type": "string"
+      },
+      "bridge_kind": {
+        "const": "unofficial_signal_cli_json_rpc",
+        "default": "unofficial_signal_cli_json_rpc",
+        "title": "Bridge Kind",
+        "type": "string"
+      },
+      "bridge_version": {
+        "pattern": "^0\\.14\\.[0-9]+$",
+        "title": "Bridge Version",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "include_story_content": {
+        "const": false,
+        "default": false,
+        "title": "Include Story Content",
+        "type": "boolean"
+      },
+      "include_view_once_content": {
+        "const": false,
+        "default": false,
+        "title": "Include View Once Content",
+        "type": "boolean"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "local_state_directory_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "maximum_event_bytes": {
+        "default": 1048576,
+        "maximum": 16777216,
+        "minimum": 1024,
+        "title": "Maximum Event Bytes",
+        "type": "integer"
+      },
+      "maximum_events_per_run": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Maximum Events Per Run",
+        "type": "integer"
+      },
+      "protocol_delivery_receipts_may_be_emitted": {
+        "const": true,
+        "default": true,
+        "title": "Protocol Delivery Receipts May Be Emitted",
+        "type": "boolean"
+      },
+      "receive_mode": {
+        "const": "manual_subscription",
+        "default": "manual_subscription",
+        "title": "Receive Mode",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "signal-native-authority-v1",
+        "default": "signal-native-authority-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "unix_socket_path": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Unix Socket Path",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "account_aci",
+      "account_owner_principal_id",
+      "account_wide_collection_approved",
+      "bridge_version",
+      "bridge_executable_sha256",
+      "unix_socket_path",
+      "local_state_directory_reference"
     ]
   },
   "fyralis.connectors.slack.governed.SlackResourcePageV1": {
@@ -106383,6 +109657,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -106419,6 +109695,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -107227,6 +110505,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -107263,6 +110543,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -124330,6 +127612,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -124366,6 +127650,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -124468,6 +127754,264 @@
       "connector_installation_id",
       "installation_generation",
       "source_type"
+    ]
+  },
+  "fyralis.ingestion.types.DocumentProjectionEnvelopeV1": {
+    "$defs": {
+      "AuthorityAssertionV1": {
+        "additionalProperties": false,
+        "description": "Producer assertions retained for audit; never trusted consumer authority.",
+        "properties": {
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "DocumentProjectionPayloadV1": {
+        "additionalProperties": false,
+        "description": "Canonical transport for one already-normalized source document adaptation.",
+        "properties": {
+          "projection_contract": {
+            "enum": [
+              "fireflies.transcript.document.v1",
+              "gmail.message.document.v1",
+              "google_calendar.event.document.v1"
+            ],
+            "title": "Projection Contract",
+            "type": "string"
+          },
+          "projection_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Projection Digest",
+            "type": "string"
+          },
+          "projection_json": {
+            "maxLength": 20000000,
+            "minLength": 2,
+            "title": "Projection Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projection_contract",
+          "projection_json",
+          "projection_digest"
+        ],
+        "title": "DocumentProjectionPayloadV1",
+        "type": "object"
+      },
+      "ProducerVersionsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Version",
+            "type": "string"
+          },
+          "normalizer_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Normalizer Version",
+            "type": "string"
+          },
+          "parser_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Parser Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_version",
+          "parser_version",
+          "normalizer_version"
+        ],
+        "title": "ProducerVersionsV1",
+        "type": "object"
+      },
+      "RawLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "ingress_kind": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "raw_content_digest_algorithm": {
+            "const": "sha256",
+            "title": "Raw Content Digest Algorithm",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "raw_topic": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_object_key",
+          "raw_content_digest_algorithm",
+          "raw_content_digest",
+          "raw_topic",
+          "partition",
+          "offset",
+          "ingress_kind",
+          "delivery_id"
+        ],
+        "title": "RawLineageV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_assertion": {
+        "$ref": "#/$defs/AuthorityAssertionV1"
+      },
+      "command_domain": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Domain",
+        "type": "string"
+      },
+      "command_id_assertion": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id Assertion",
+        "type": "string"
+      },
+      "normalized_at": {
+        "format": "date-time",
+        "title": "Normalized At",
+        "type": "string"
+      },
+      "payload": {
+        "$ref": "#/$defs/DocumentProjectionPayloadV1"
+      },
+      "producer_versions": {
+        "$ref": "#/$defs/ProducerVersionsV1"
+      },
+      "raw_lineage": {
+        "$ref": "#/$defs/RawLineageV1"
+      },
+      "record_kind": {
+        "const": "document_projection",
+        "title": "Record Kind",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "schema_version",
+      "authority_assertion",
+      "raw_lineage",
+      "producer_versions",
+      "command_domain",
+      "command_id_assertion",
+      "normalized_at",
+      "record_kind",
+      "payload"
+    ]
+  },
+  "fyralis.ingestion.types.DocumentProjectionPayloadV1": {
+    "additionalProperties": false,
+    "properties": {
+      "projection_contract": {
+        "enum": [
+          "fireflies.transcript.document.v1",
+          "gmail.message.document.v1",
+          "google_calendar.event.document.v1"
+        ],
+        "title": "Projection Contract",
+        "type": "string"
+      },
+      "projection_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Projection Digest",
+        "type": "string"
+      },
+      "projection_json": {
+        "maxLength": 20000000,
+        "minLength": 2,
+        "title": "Projection Json",
+        "type": "string"
+      }
+    },
+    "required": [
+      "projection_contract",
+      "projection_json",
+      "projection_digest"
     ]
   },
   "fyralis.ingestion.types.EvidenceSnapshotEnvelopeV1": {
@@ -124824,6 +128368,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -124860,6 +128406,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -124999,6 +128547,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -125035,6 +128585,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -125430,6 +128982,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -125466,6 +129020,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -125588,6 +129144,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -125624,6 +129182,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -125868,6 +129428,96 @@
           "source_type"
         ],
         "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "DocumentProjectionEnvelopeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_assertion": {
+            "$ref": "#/$defs/AuthorityAssertionV1"
+          },
+          "command_domain": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Domain",
+            "type": "string"
+          },
+          "command_id_assertion": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Id Assertion",
+            "type": "string"
+          },
+          "normalized_at": {
+            "format": "date-time",
+            "title": "Normalized At",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/$defs/DocumentProjectionPayloadV1"
+          },
+          "producer_versions": {
+            "$ref": "#/$defs/ProducerVersionsV1"
+          },
+          "raw_lineage": {
+            "$ref": "#/$defs/RawLineageV1"
+          },
+          "record_kind": {
+            "const": "document_projection",
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "authority_assertion",
+          "raw_lineage",
+          "producer_versions",
+          "command_domain",
+          "command_id_assertion",
+          "normalized_at",
+          "record_kind",
+          "payload"
+        ],
+        "title": "DocumentProjectionEnvelopeV1",
+        "type": "object"
+      },
+      "DocumentProjectionPayloadV1": {
+        "additionalProperties": false,
+        "description": "Canonical transport for one already-normalized source document adaptation.",
+        "properties": {
+          "projection_contract": {
+            "enum": [
+              "fireflies.transcript.document.v1",
+              "gmail.message.document.v1",
+              "google_calendar.event.document.v1"
+            ],
+            "title": "Projection Contract",
+            "type": "string"
+          },
+          "projection_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Projection Digest",
+            "type": "string"
+          },
+          "projection_json": {
+            "maxLength": 20000000,
+            "minLength": 2,
+            "title": "Projection Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projection_contract",
+          "projection_json",
+          "projection_digest"
+        ],
+        "title": "DocumentProjectionPayloadV1",
         "type": "object"
       },
       "EvidenceSnapshotEnvelopeV1": {
@@ -126414,6 +130064,8 @@
               "google_calendar.event_copy.identity.v1",
               "telegram.dialog.identity.v1",
               "telegram.media.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1",
               "grafana.alert.occurrence.identity.v1",
               "grafana.annotation.identity.v1",
               "hibob.employee.id",
@@ -126450,6 +130102,8 @@
               "document_is_google_calendar_event_copy",
               "message_belongs_to_telegram_dialog",
               "document_is_telegram_media_occurrence",
+              "message_belongs_to_discord_channel",
+              "message_belongs_to_signal_conversation",
               "alert_is_grafana_occurrence",
               "annotation_is_grafana_occurrence",
               "document_is_hibob_employee_profile",
@@ -126478,6 +130132,7 @@
     "discriminator": {
       "mapping": {
         "access_transition": "#/$defs/AccessTransitionEnvelopeV1",
+        "document_projection": "#/$defs/DocumentProjectionEnvelopeV1",
         "evidence_snapshot": "#/$defs/EvidenceSnapshotEnvelopeV1",
         "item_lifecycle_transition": "#/$defs/ItemLifecycleTransitionEnvelopeV1",
         "project_lifecycle_transition": "#/$defs/ProjectLifecycleTransitionEnvelopeV1"
@@ -126487,6 +130142,9 @@
     "oneOf": [
       {
         "$ref": "#/$defs/EvidenceSnapshotEnvelopeV1"
+      },
+      {
+        "$ref": "#/$defs/DocumentProjectionEnvelopeV1"
       },
       {
         "$ref": "#/$defs/AccessTransitionEnvelopeV1"
@@ -126904,6 +130562,8 @@
           "google_calendar.event_copy.identity.v1",
           "telegram.dialog.identity.v1",
           "telegram.media.identity.v1",
+          "discord.channel.identity.v1",
+          "signal.conversation.identity.v1",
           "grafana.alert.occurrence.identity.v1",
           "grafana.annotation.identity.v1",
           "hibob.employee.id",
@@ -126940,6 +130600,8 @@
           "document_is_google_calendar_event_copy",
           "message_belongs_to_telegram_dialog",
           "document_is_telegram_media_occurrence",
+          "message_belongs_to_discord_channel",
+          "message_belongs_to_signal_conversation",
           "alert_is_grafana_occurrence",
           "annotation_is_grafana_occurrence",
           "document_is_hibob_employee_profile",
@@ -127496,6 +131158,185 @@
     },
     "required": [
       "project_id",
+      "access"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedNativeChatAuthorityV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "TrustedNativeChatReferenceV1": {
+        "additionalProperties": false,
+        "description": "Reloaded access for one selected Telegram, Discord, or Signal conversation.",
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "reference_namespace": {
+            "enum": [
+              "telegram.dialog.identity.v1",
+              "discord.channel.identity.v1",
+              "signal.conversation.identity.v1"
+            ],
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_namespace",
+          "reference_value",
+          "access"
+        ],
+        "title": "TrustedNativeChatReferenceV1",
+        "type": "object"
+      },
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "accepted_references": {
+        "items": {
+          "$ref": "#/$defs/TrustedNativeChatReferenceV1"
+        },
+        "title": "Accepted References",
+        "type": "array"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      }
+    },
+    "required": [
+      "installation",
+      "authority_digest",
+      "accepted_references"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedNativeChatReferenceV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "reference_namespace": {
+        "enum": [
+          "telegram.dialog.identity.v1",
+          "discord.channel.identity.v1",
+          "signal.conversation.identity.v1"
+        ],
+        "title": "Reference Namespace",
+        "type": "string"
+      },
+      "reference_value": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Reference Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "reference_namespace",
+      "reference_value",
       "access"
     ]
   },
