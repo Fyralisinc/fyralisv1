@@ -14914,3 +14914,12 @@ the raw message there can race normalization ahead of durable cursor intent. Sea
 object in the hook, validate the source-owned successor, prepare the database attempt, and only then
 publish. Idempotent object identity lets a crash resume from custody while the acquisition ledger
 remains the authoritative checkpoint and broker-order fence.
+
+## LRN-20261108-AWS-EXTERNAL-ID-OWNER — The third party owns the external ID
+
+An AWS external ID is a confused-deputy control, not a customer-created password. The third party
+must generate a unique value and require it in the role trust policy; asking a customer to invent or
+paste it defeats the ownership boundary and adds avoidable secret handling. Generate the complete
+trust document in-product, bind it to the exact workload principal, and accept only the resulting
+role ARN from the administrator. The external ID need not be displayed as a secret, but it must be
+protected from tenant substitution and rotated with the reviewed role generation.

@@ -21111,6 +21111,9 @@ derives and validates the successor, then the shared acquisition transaction pre
 publishes the already sealed object identity, records custody and advances. This preserves pre-parse
 forensics without racing a raw consumer ahead of the PostgreSQL attempt.
 
-Production may use the deployment workload credential chain only to call STS AssumeRole. Persist
-only the customer-generated external ID; keep the 15-minute assumed credentials memory-only and
-constrain the session policy to Tagging API reads in the selected regions.
+Production may use the deployment workload credential chain only to call STS AssumeRole. Fyralis,
+as the third party, generates a unique external ID and embeds it with the exact workload principal
+in a downloadable customer-specific CloudFormation trust policy. Persist that value in managed
+credential custody; never ask the customer to invent it or provide an access key. Keep the 15-minute
+assumed credentials memory-only and constrain the session policy to Tagging API reads in the
+selected regions.

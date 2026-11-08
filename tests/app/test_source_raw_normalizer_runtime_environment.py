@@ -235,6 +235,10 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "required_compartments": ["infra-private"],
                         "native_credential_reference": "secret-ref:aws/bootstrap",
                         "run_id": "production",
+                        "workload_principal_arn": (
+                            "arn:aws:iam::210987654321:role/FyralisWorkload"
+                        ),
+                        "external_id": "01234567-89ab-cdef-0123-456789abcdef",
                     }
                 ],
             }

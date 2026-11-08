@@ -49,9 +49,13 @@ pre-parse callback seals exact response bytes to immutable object custody, stric
 successor, PostgreSQL prepares the attempt, and only then does broker publication precede cursor
 advance. A failed publication restarts from custody without another STS/resource read. The production
 normalizer reconstructs `cursor_before` and emits canonical tagged-resource snapshots plus an audit
-control. Real-PostgreSQL tests and composition tests pass. AWS remains open for an in-product generated
-CloudFormation/IAM setup experience, provider-derived region/resource discovery where permissions
-allow it, live cross-account least-privilege/rotation/revocation proof and deployed recovery.
+control. The product now generates a customer-specific least-privilege CloudFormation role whose
+trust policy binds the deployment workload principal and Fyralis-owned external ID. The page links
+directly to CloudFormation, requests only the resulting RoleArn and selected inventory bounds, and
+states that the Tagging API excludes never-tagged resources. Real-PostgreSQL, composition and exact-
+template tests pass. AWS remains open for provider-derived region/resource discovery where
+permissions allow it, live cross-account least-privilege/rotation/revocation proof and deployed
+recovery.
 
 Owner: bounded native production ingestion. Completion gate, per source: load the exact protected
 enabled artifact; match lifecycle authority, scope and credential reference; register durable

@@ -148,6 +148,45 @@ def test_machine_credential_confirmation_field_is_explicit_checkbox() -> None:
     assert " required" in rendered
 
 
+def test_machine_credential_fixed_authority_uses_generated_value_without_secret_input() -> None:
+    calls: list[object] = []
+    original, store = _app(calls)
+    app = MachineCredentialSourceOnboardingHttpApp(
+        original._bridge,  # type: ignore[attr-defined]
+        source_key="aws",
+        source_name="AWS",
+        credential_label="Fyralis external ID",
+        credential_help_text="Create the generated cross-account role.",
+        credential_help_url="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
+        fields=(MachineCredentialFieldV1("role_arn", "Read-only IAM role ARN"),),
+        installation_generation=2,
+        origin="https://fyralis.example",
+        fixed_credential=SecretStr('{"external_id":"generated-by-fyralis"}'),
+        setup_artifact_url="/sources/aws/setup/cloudformation-template.json",
+        setup_artifact_label="Download generated template",
+        provider_setup_url="https://console.aws.amazon.com/cloudformation/home#/stacks/create/template",
+        provider_setup_label="Open AWS CloudFormation",
+    )
+
+    page = app.handle("GET", "/", {}, b"", csrf_token="csrf").body
+    assert b"/sources/aws/setup/cloudformation-template.json" in page
+    assert b"console.aws.amazon.com/cloudformation" in page
+    assert b'name="credential"' not in page
+    assert (
+        _post(
+            app,
+            "/credentials",
+            [
+                ("csrf_token", "csrf"),
+                ("generation", "2"),
+                ("role_arn", "arn:aws:iam::123456789012:role/FyralisReadOnly"),
+            ],
+        ).status
+        == 303
+    )
+    assert store.credential.get_secret_value() == '{"external_id":"generated-by-fyralis"}'
+
+
 def test_machine_credential_callback_failure_is_redacted_and_does_not_advance() -> None:
     calls: list[object] = []
     app, _store = _app(calls)

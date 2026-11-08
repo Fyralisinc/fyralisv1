@@ -202,6 +202,8 @@ def test_machine_runtime_rejects_aws_without_successor_generation(tmp_path) -> N
             required_compartments=frozenset({"company"}),
             native_credential_reference="secret-ref:aws/bootstrap",
             run_id="canary",
+            workload_principal_arn="arn:aws:iam::210987654321:role/FyralisWorkload",
+            external_id="01234567-89ab-cdef-0123-456789abcdef",
         )
 
 
@@ -426,6 +428,8 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             canary_generation=1,
             native_credential_reference="secret-ref:aws/bootstrap",
             run_id="canary",
+            workload_principal_arn="arn:aws:iam::210987654321:role/FyralisWorkload",
+            external_id="01234567-89ab-cdef-0123-456789abcdef",
         ),
     )
     for config in source_configs:
@@ -457,3 +461,11 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
         assert runtime.binding.lifecycle.snapshot.connector_installation_id == (
             config.connector_installation_id
         )
+        if isinstance(config, AwsSourceOnboardingRuntimeConfigV1):
+            page = runtime.mounted_app.handle(
+                "GET", "/", {}, b"", csrf_token="csrf"
+            ).body
+            assert b"cloudformation-template.json" in page
+            assert b"console.aws.amazon.com/cloudformation" in page
+            assert b"never-tagged resources are not included" in page
+            assert b'name="credential"' not in page

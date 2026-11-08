@@ -119,8 +119,10 @@ inconsistent artifacts.
   the authority for review.
 - **Grafana / HiBob / Ashby / Figma / Miro:** exact base URL where applicable, credential
   Secret target and the source-owned discovery/canary configuration.
-- **AWS:** credential reference, approved account/region/service scope and governed raw-custody
-  configuration.
+- **AWS:** the Sources page generates the customer-specific CloudFormation role template and opens
+  the AWS create-stack page. The administrator supplies only its RoleArn and explicit region/type
+  bounds; Fyralis owns the external ID and workload identity, requests no access key, and ingests
+  only tagged or previously tagged resources returned by the Resource Groups Tagging API.
 - **Telegram:** protected onboarding authority, pinned TDLib library metadata, writable persistent
   session directory and prepared/enabled installation paths.
 - **Discord:** bot/app authorization with explicit guild/channel scope and provider identity check.

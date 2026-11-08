@@ -1,5 +1,22 @@
 # Implementation journey
 
+## 2026-11-08 — Made AWS cross-account role creation an in-product flow
+
+AWS onboarding no longer asks an administrator to manufacture or paste an external-ID credential.
+Fyralis owns the confused-deputy value and generates an exact customer-specific CloudFormation
+template that binds it to the deployment workload principal, grants only `tag:GetResources`, limits
+sessions to 15 minutes and returns the role ARN. The Sources page downloads that template, opens the
+AWS CloudFormation create-stack page, links official third-party-role documentation and requests
+only the stack's RoleArn plus the explicit inventory bounds. No customer access key enters Fyralis.
+
+The page also states the material provider boundary: Resource Groups Tagging API inventory contains
+tagged or previously tagged resources, not never-tagged resources. Exact-template tests pin the
+trust and permissions documents; HTTP tests pin non-cacheable download headers, generated-secret
+submission and absence of a credential input; the affected onboarding, activation, polling,
+normalization and AWS native suite passes. This closes the internal role-creation UX gap. Automatic
+enabled-region discovery and real customer-account rotation/revocation/recovery qualification remain
+separate gates.
+
 ## 2026-11-08 — Composed Ashby jobs reconciliation and cursor-exact replay
 
 Ashby's reviewed enabled generation now runs in the production poll role. The binding verifies the

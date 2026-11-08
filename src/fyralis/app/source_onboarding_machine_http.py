@@ -37,6 +37,11 @@ class MachineCredentialSourceOnboardingHttpApp:
         auxiliary_credential_label: str | None = None,
         auxiliary_credential_help_text: str | None = None,
         auxiliary_credential_help_url: str | None = None,
+        fixed_credential: SecretStr | None = None,
+        setup_artifact_url: str | None = None,
+        setup_artifact_label: str | None = None,
+        provider_setup_url: str | None = None,
+        provider_setup_label: str | None = None,
     ) -> None:
         if (
             not source_key.strip()
@@ -70,6 +75,18 @@ class MachineCredentialSourceOnboardingHttpApp:
         self._auxiliary_credential_label = auxiliary_credential_label
         self._auxiliary_credential_help_text = auxiliary_credential_help_text
         self._auxiliary_credential_help_url = auxiliary_credential_help_url
+        if (setup_artifact_url is None) != (setup_artifact_label is None):
+            raise ValueError("setup artifact presentation must be complete")
+        if (provider_setup_url is None) != (provider_setup_label is None) or (
+            provider_setup_url is not None
+            and not provider_setup_url.startswith("https://")
+        ):
+            raise ValueError("provider setup presentation must be complete")
+        self._fixed_credential = fixed_credential
+        self._setup_artifact_url = setup_artifact_url
+        self._setup_artifact_label = setup_artifact_label
+        self._provider_setup_url = provider_setup_url
+        self._provider_setup_label = provider_setup_label
 
     def allows_unauthenticated(self, _method: str, _path: str) -> bool:
         return False
@@ -145,7 +162,11 @@ class MachineCredentialSourceOnboardingHttpApp:
             }
             self._bridge.submit(
                 installation_generation=self._generation,
-                credential=SecretStr(self._one(form, "credential")),
+                credential=(
+                    self._fixed_credential
+                    if self._fixed_credential is not None
+                    else SecretStr(self._one(form, "credential"))
+                ),
                 setup_values=values,
                 auxiliary_credential=(
                     None
@@ -225,16 +246,39 @@ class MachineCredentialSourceOnboardingHttpApp:
                 '<input name="auxiliary_credential" type="password" '
                 'autocomplete="new-password" required></label>'
             )
+        setup_artifact = (
+            f'<p><a href="{html.escape(self._setup_artifact_url or "", quote=True)}" '
+            f'target="_blank" rel="noopener noreferrer">'
+            f'{html.escape(self._setup_artifact_label or "")}</a></p>'
+            if self._setup_artifact_url is not None
+            else ""
+        )
+        provider_setup = (
+            f'<p><a href="{html.escape(self._provider_setup_url or "", quote=True)}" '
+            'target="_blank" rel="noopener noreferrer">'
+            f'{html.escape(self._provider_setup_label or "")}</a></p>'
+            if self._provider_setup_url is not None
+            else ""
+        )
+        credential = (
+            "<p>Fyralis generated the customer-specific external ID. No AWS access key is "
+            "requested or stored.</p>"
+            if self._fixed_credential is not None
+            else (
+                f"<label>{html.escape(self._credential_label)}"
+                '<input name="credential" type="password" '
+                'autocomplete="new-password" required></label>'
+            )
+        )
         return (
             f"<h1>Connect {html.escape(self._source_name)}</h1>"
             f'<p>{html.escape(self._credential_help_text)} '
             f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
             'target="_blank" rel="noopener noreferrer">Open official instructions</a>.</p>'
+            f"{setup_artifact}{provider_setup}"
             f'<form method="post" action="/sources/{self._source_key}/setup/credentials">'
             f"{self._hidden(csrf_token)}{controls}{auxiliary}"
-            f"<label>{html.escape(self._credential_label)}"
-            '<input name="credential" type="password" '
-            'autocomplete="new-password" required></label>'
+            f"{credential}"
             '<button type="submit">Verify authority and discover scope</button></form>'
         )
 

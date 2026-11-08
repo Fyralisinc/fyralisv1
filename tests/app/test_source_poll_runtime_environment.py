@@ -363,6 +363,10 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
                         "required_compartments": ["infra-private"],
                         "native_credential_reference": "secret-ref:aws/bootstrap",
                         "run_id": "production",
+                        "workload_principal_arn": (
+                            "arn:aws:iam::210987654321:role/FyralisWorkload"
+                        ),
+                        "external_id": "01234567-89ab-cdef-0123-456789abcdef",
                     }
                 ],
             }

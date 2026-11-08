@@ -31,6 +31,7 @@ from fyralis.app.source_onboarding_aws import (
     AWS_ONBOARDING_FIELDS_V1,
     AwsMachineCredentialOperationsV1,
 )
+from fyralis.app.source_onboarding_aws_http import AwsSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_credential_custody import (
     InClusterKubernetesSecretPatchV1,
     KubernetesSecretPatch,
@@ -273,6 +274,16 @@ class AwsSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
     canary_generation: int = Field(ge=1)
     native_credential_reference: _NativeSecretReference
     run_id: Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,80}$")]
+    workload_principal_arn: Annotated[
+        str,
+        Field(pattern=r"^arn:aws:iam::[0-9]{12}:(?:role|user)/[A-Za-z0-9_+=,.@/-]+$"),
+    ]
+    external_id: Annotated[
+        str, Field(min_length=16, max_length=128, pattern=r"^[A-Za-z0-9+=,.@:/_-]+$")
+    ]
+    role_name: Annotated[
+        str, Field(pattern=r"^[A-Za-z0-9_+=,.@-]{1,64}$")
+    ] = "FyralisReadOnly"
 
     @model_validator(mode="after")
     def successor_generation(self) -> Self:
@@ -397,10 +408,13 @@ _SOURCE_PRESENTATION = {
     ),
     "aws": (
         "AWS",
-        "External ID JSON",
-        "Create a least-privilege cross-account IAM role that trusts this deployment's AWS "
-        "workload identity. Submit only its external ID; access keys are rejected.",
-        "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+        "Fyralis external ID",
+        "Download the generated CloudFormation template, create the stack in the customer AWS "
+        "account, then paste only its RoleArn output. Fyralis generates the external ID and uses "
+        "its workload identity; access keys are never requested. Inventory is limited to tagged "
+        "or previously tagged resources returned by the Resource Groups Tagging API; never-tagged "
+        "resources are not included.",
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
         AWS_ONBOARDING_FIELDS_V1,
     ),
 }
@@ -694,6 +708,31 @@ def compose_machine_source_onboarding_runtime_v1(
                 )
             )
         ),
+        fixed_credential=(
+            SecretStr(json.dumps({"external_id": config.external_id}))
+            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        setup_artifact_url=(
+            f"/sources/{config.source_key}/setup/cloudformation-template.json"
+            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        setup_artifact_label=(
+            "Download generated least-privilege CloudFormation template"
+            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        provider_setup_url=(
+            "https://console.aws.amazon.com/cloudformation/home#/stacks/create/template"
+            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        provider_setup_label=(
+            "Open AWS CloudFormation to upload the template"
+            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
     )
     mounted_app: Any = common_app
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
@@ -705,6 +744,13 @@ def compose_machine_source_onboarding_runtime_v1(
             installation_generation=config.installation_generation,
             origin=origin,
             client_id=config.oauth_client_id,
+        )
+    elif isinstance(config, AwsSourceOnboardingRuntimeConfigV1):
+        mounted_app = AwsSourceOnboardingHttpApp(
+            common_app,
+            workload_principal_arn=config.workload_principal_arn,
+            external_id=config.external_id,
+            role_name=config.role_name,
         )
     return MachineSourceOnboardingRuntimeV1(
         binding=SourceOnboardingBinding(lifecycle, _MountedMachineActions()),
