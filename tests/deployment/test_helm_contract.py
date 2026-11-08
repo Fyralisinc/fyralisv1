@@ -76,6 +76,7 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
         "rawNormalizer",
         "evidenceCoordinator",
         "notionAggregate",
+        "documentProjection",
         "identityRepairRedrive",
         "assimilation",
         "reconciliation",
@@ -270,10 +271,29 @@ def test_notion_aggregate_chart_contract_is_explicit_and_uses_no_provider_or_mod
     assert "FYRALIS_DATABASE_URL" in deployments
     assert "FYRALIS_RAW_TRANSPORT_CREDENTIAL" in deployments
     notion_definition = deployments.split('"key" "notionAggregate"', 1)[1].split(
-        '"key" "identityRepairRedrive"', 1
+        '"key" "documentProjection"', 1
     )[0]
     assert "FYRALIS_SOURCE_CREDENTIAL" not in notion_definition
     assert "FYRALIS_MODEL_CREDENTIAL" not in notion_definition
+
+
+def test_document_projection_chart_contract_is_independently_supervised() -> None:
+    deployments = (CHART / "templates" / "deployments.yaml").read_text(encoding="utf-8")
+    network = (CHART / "templates" / "networkpolicies.yaml").read_text(encoding="utf-8")
+
+    assert '"key" "documentProjection"' in deployments
+    assert '"name" "document-projection"' in deployments
+    assert 'value: "document-projection"' in deployments
+    for name in (
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD",
+        "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+        "FYRALIS_DOCUMENT_PROJECTION_CONSUMER_GROUP",
+        "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL",
+        "FYRALIS_DATABASE_URL",
+    ):
+        assert name in deployments
+    assert "documentProjection.runtime.databaseNetwork" in network
+    assert "documentProjection.runtime.normalizedTransportNetwork" in network
 
 
 @pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
@@ -479,7 +499,10 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
         for doc in documents
         if doc["kind"] == "Deployment"
     }
-    assert set(deployments) == {role.value for role in RuntimeRole} | {"notion-aggregate"}
+    assert set(deployments) == {role.value for role in RuntimeRole} | {
+        "notion-aggregate",
+        "document-projection",
+    }
     assert all(doc["spec"]["replicas"] == 1 for doc in deployments.values())
     assert "think" not in deployments
     assert {
@@ -513,6 +536,20 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
                 "AWS_ACCESS_KEY_ID",
                 "AWS_SECRET_ACCESS_KEY",
             }.issubset(by_name)
+            assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+            assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+        elif role == "document-projection":
+            assert secret_classes == {"database", "normalized_transport"}
+            by_name = {item["name"]: item for item in container["env"]}
+            assert container["command"] == [
+                "fyralis",
+                "role",
+                "run",
+                "evidence-coordinator",
+            ]
+            assert by_name["FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD"]["value"] == (
+                "document-projection"
+            )
             assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
             assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
         else:
@@ -577,7 +614,7 @@ def test_default_render_has_no_pods_secrets_jobs_or_autoscalers(tmp_path: Path) 
 
     assert validate_rendered_documents(documents) == []
     deployments = [document for document in documents if document["kind"] == "Deployment"]
-    assert len(deployments) == len(RuntimeRole) + 1
+    assert len(deployments) == len(RuntimeRole) + 2
     assert all(document["spec"]["replicas"] == 0 for document in deployments)
     assert not any(
         document["kind"] in {"Job", "HorizontalPodAutoscaler", "PodDisruptionBudget"}
@@ -611,6 +648,7 @@ def test_intake_and_think_switches_leave_drain_and_storage_placements_independen
         "raw-normalizer",
         "evidence-coordinator",
         "notion-aggregate",
+        "document-projection",
         "identity-repair-redrive",
     }
     assert {role for role, item in deployments.items() if item["spec"]["replicas"] == 0} == stopped

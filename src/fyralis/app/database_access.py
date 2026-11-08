@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from copy import deepcopy
 from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -17,11 +18,12 @@ DATABASE_ROLE_NAMES = (
     "grafana-runtime",
     "evidence-coordinator",
     "notion-aggregate",
+    "document-projection",
     "identity-repair-redrive",
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "012cbfc35561e646327d95a776e383a5555b486f4865efe05c1fc20a6c46ee2d"
+_EXPECTED_POLICY_DIGEST = "c7907cfef11f7761e6e731fe5dbb5e426cf1366a61ae62f2e94ff4d3add36a3c"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -234,7 +236,7 @@ def _specified_principal_policy() -> dict[str, object]:
         "functions": {"evidence": ["EXECUTE"]},
         "search_path": ["pg_catalog"],
     }
-    return {
+    policies: dict[str, object] = {
         "migrator": {
             "database": ["CONNECT", "CREATE"],
             "tables": {},
@@ -392,6 +394,15 @@ def _specified_principal_policy() -> dict[str, object]:
         "assimilation": read_write,
         "reconciliation": read_write,
     }
+    document_projection = deepcopy(policies["notion-aggregate"])
+    assert isinstance(document_projection, dict)
+    overrides = document_projection["table_overrides"]
+    assert isinstance(overrides, dict)
+    for name in tuple(overrides):
+        if name.startswith("connector_runtime."):
+            del overrides[name]
+    policies["document-projection"] = document_projection
+    return policies
 
 
 def database_access_policy_digest(path: Path | None = None) -> str:

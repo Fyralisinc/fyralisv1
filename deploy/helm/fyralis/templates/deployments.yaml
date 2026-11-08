@@ -20,6 +20,9 @@
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "AWS_ACCESS_KEY_ID" "suffix" "raw-custody" "key" "access-key-id")
     (dict "env" "AWS_SECRET_ACCESS_KEY" "suffix" "raw-custody" "key" "secret-access-key")))
+  (dict "key" "documentProjection" "name" "document-projection" "commandRole" "evidence-coordinator" "gate" "none" "think" false "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
+    (dict "env" "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL" "suffix" "normalized-transport" "key" "credential")))
   (dict "key" "identityRepairRedrive" "name" "identity-repair-redrive" "commandRole" "identity-repair-redrive" "gate" "none" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")))
   (dict "key" "assimilation" "name" "assimilation" "commandRole" "assimilation" "gate" "think" "think" true "secrets" (list
@@ -216,6 +219,26 @@ spec:
             - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
               value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
             {{- end }}
+            {{- if eq $role.name "document-projection" }}
+            - name: FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD
+              value: "document-projection"
+            - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+              value: {{ printf "/etc/fyralis/source-onboarding/%s" $config.runtime.sourceOnboardingConfigMapKey | quote }}
+            - name: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ $config.runtime.normalizedKafkaBootstrapServers | quote }}
+            - name: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+              value: {{ $config.runtime.normalizedKafkaSecurityProtocol | quote }}
+            - name: FYRALIS_RAW_KAFKA_SASL_MECHANISM
+              value: {{ $config.runtime.normalizedKafkaSaslMechanism | quote }}
+            {{- if $config.runtime.normalizedKafkaSaslUsername }}
+            - name: FYRALIS_RAW_KAFKA_SASL_USERNAME
+              value: {{ $config.runtime.normalizedKafkaSaslUsername | quote }}
+            {{- end }}
+            - name: FYRALIS_DOCUMENT_PROJECTION_CONSUMER_GROUP
+              value: {{ $config.runtime.consumerGroupId | quote }}
+            - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
+              value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
+            {{- end }}
             {{- if eq $role.name "notion-aggregate" }}
             - name: FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD
               value: "notion-aggregate"
@@ -298,14 +321,14 @@ spec:
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
             failureThreshold: {{ $config.probes.failureThreshold }}
-          {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer")) $active }}
+          {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer") (eq $role.name "document-projection")) $active }}
           volumeMounts:
             - name: source-onboarding-configuration
               mountPath: /etc/fyralis/source-onboarding
               readOnly: true
             - name: source-onboarding-state
               mountPath: /var/lib/fyralis/source-onboarding
-              {{- if or (eq $role.name "webhook-api") (eq $role.name "raw-normalizer") }}
+              {{- if or (eq $role.name "webhook-api") (eq $role.name "raw-normalizer") (eq $role.name "document-projection") }}
               readOnly: true
               {{- end }}
             {{- if or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") }}
@@ -317,7 +340,7 @@ spec:
             {{- end }}
             {{- end }}
           {{- end }}
-      {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer")) $active }}
+      {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer") (eq $role.name "document-projection")) $active }}
       volumes:
         - name: source-onboarding-configuration
           configMap:

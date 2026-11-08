@@ -63,8 +63,12 @@ _PLAIN_ENV = {
     "FYRALIS_DATABASE_CONNECTIONS_PER_POD",
 }
 _NOTION_AGGREGATE_WORKLOAD = "notion-aggregate"
+_DOCUMENT_PROJECTION_WORKLOAD = "document-projection"
 _SOURCE_ONBOARDING_WORKLOAD = "source-onboarding"
-_DEPLOYMENT_NAMES = {role.value for role in RuntimeRole} | {_NOTION_AGGREGATE_WORKLOAD}
+_DEPLOYMENT_NAMES = {role.value for role in RuntimeRole} | {
+    _NOTION_AGGREGATE_WORKLOAD,
+    _DOCUMENT_PROJECTION_WORKLOAD,
+}
 _NOTION_REQUIRED_RUNTIME_ENV = {
     "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "notion-aggregate",
     "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": None,
@@ -88,6 +92,20 @@ _NOTION_SECRET_ENV = {
     "FYRALIS_RAW_TRANSPORT_CREDENTIAL": ("raw-transport", "credential"),
     "AWS_ACCESS_KEY_ID": ("raw-custody", "access-key-id"),
     "AWS_SECRET_ACCESS_KEY": ("raw-custody", "secret-access-key"),
+}
+_DOCUMENT_PROJECTION_RUNTIME_ENV = {
+    "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD",
+    "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+    "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS",
+    "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL",
+    "FYRALIS_RAW_KAFKA_SASL_MECHANISM",
+    "FYRALIS_RAW_KAFKA_SASL_USERNAME",
+    "FYRALIS_DOCUMENT_PROJECTION_CONSUMER_GROUP",
+    "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+}
+_DOCUMENT_PROJECTION_SECRET_ENV = {
+    "FYRALIS_DATABASE_URL": ("database", "database-url"),
+    "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL": ("normalized-transport", "credential"),
 }
 _SOURCE_POLL_REQUIRED_RUNTIME_ENV = {
     "FYRALIS_SOURCE_ONBOARDING_CONFIG",
@@ -643,6 +661,146 @@ def _validate_notion_aggregate_deployment(
         or policy_spec.get("podSelector") != expected_network_selector
     ):
         violations.append(f"{role} lacks its exact default-deny NetworkPolicy")
+    return violations, valid_image
+
+
+def _validate_document_projection_deployment(
+    deployment: dict[str, Any],
+    service_account: dict[str, Any] | None,
+    network_policy: dict[str, Any] | None,
+    *,
+    release_name: str | None,
+) -> tuple[list[str], str | None]:
+    """Validate the credential-free canonical document projection workload."""
+
+    role = _DOCUMENT_PROJECTION_WORKLOAD
+    violations: list[str] = []
+    labels = _labels(deployment)
+    if labels.get("app.kubernetes.io/version") != __version__:
+        violations.append(f"{role} does not bind the release version label")
+    if labels.get("fyralis.io/think-bearing") != "false":
+        violations.append(f"{role} has an incorrect Think-bearing label")
+    specification = deployment.get("spec", {})
+    replicas = specification.get("replicas") if isinstance(specification, dict) else None
+    active = _bounded_integer(replicas, minimum=1, maximum=100)
+    pod = _pod_spec(deployment)
+    if pod is None:
+        return [*violations, f"{role} has no valid PodSpec"], None
+    expected_pod_fields = {
+        "serviceAccountName",
+        "automountServiceAccountToken",
+        "terminationGracePeriodSeconds",
+        "securityContext",
+        "containers",
+    }
+    if active:
+        expected_pod_fields.add("volumes")
+    if set(pod) != expected_pod_fields:
+        violations.append(f"{role} PodSpec contains an unapproved field")
+    containers = pod.get("containers")
+    if not isinstance(containers, list) or len(containers) != 1:
+        return [*violations, f"{role} must have exactly one container"], None
+    container = cast(dict[str, Any], containers[0])
+    expected_container_fields = {
+        "name",
+        "image",
+        "imagePullPolicy",
+        "command",
+        "env",
+        "securityContext",
+        "resources",
+        "startupProbe",
+        "livenessProbe",
+        "readinessProbe",
+    }
+    if active:
+        expected_container_fields.add("volumeMounts")
+    if set(container) != expected_container_fields:
+        violations.append(f"{role} container contains an unapproved field")
+    if container.get("name") != role or container.get("command") != [
+        "fyralis",
+        "role",
+        "run",
+        "evidence-coordinator",
+    ]:
+        violations.append(f"{role} container identity or command is not exact")
+    image = container.get("image")
+    valid_image = image if isinstance(image, str) and _IMAGE.fullmatch(image) else None
+    if valid_image is None:
+        violations.append(f"{role} image is not the approved digest reference")
+    environment = container.get("env")
+    if not isinstance(environment, list) or any(not isinstance(item, dict) for item in environment):
+        violations.append(f"{role} environment is not explicit")
+        environment = []
+    names = [item.get("name") for item in environment if isinstance(item, dict)]
+    by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
+    optional_names = {"FYRALIS_RAW_KAFKA_SASL_USERNAME"}
+    expected_names = _PLAIN_ENV | (_DOCUMENT_PROJECTION_RUNTIME_ENV - optional_names)
+    allowed_names = expected_names | optional_names
+    if active:
+        expected_names |= set(_DOCUMENT_PROJECTION_SECRET_ENV)
+        allowed_names |= set(_DOCUMENT_PROJECTION_SECRET_ENV)
+    if (
+        not expected_names <= set(names) <= allowed_names
+        or len(names) != len(set(names))
+    ):
+        violations.append(f"{role} environment does not match its exact workload policy")
+    if by_name.get("FYRALIS_ROLE", {}).get("value") != "evidence-coordinator" or by_name.get(
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD", {}
+    ).get("value") != role:
+        violations.append(f"{role} workload selection is not exact")
+    for name, (suffix, key) in _DOCUMENT_PROJECTION_SECRET_ENV.items():
+        item = by_name.get(name)
+        if not active:
+            if item is not None:
+                violations.append(f"{role} exposes {name} while inactive")
+            continue
+        reference = {} if not isinstance(item, dict) else item.get("valueFrom", {}).get(
+            "secretKeyRef", {}
+        )
+        expected_secret = (
+            None if release_name is None else _resource_name(release_name, f"{role}-{suffix}")
+        )
+        if reference != {"name": expected_secret, "key": key}:
+            violations.append(f"{role} credential {name} is not an exact workload-scoped ref")
+    mounts = container.get("volumeMounts")
+    volumes = pod.get("volumes")
+    if active and (
+        mounts
+        != [
+            {
+                "name": "source-onboarding-configuration",
+                "mountPath": "/etc/fyralis/source-onboarding",
+                "readOnly": True,
+            },
+            {
+                "name": "source-onboarding-state",
+                "mountPath": "/var/lib/fyralis/source-onboarding",
+                "readOnly": True,
+            },
+        ]
+        or not isinstance(volumes, list)
+        or {item.get("name") for item in volumes if isinstance(item, dict)}
+        != {"source-onboarding-configuration", "source-onboarding-state"}
+    ):
+        violations.append(f"{role} onboarding authority mounts are not exact and read-only")
+    expected_account = None if release_name is None else _resource_name(release_name, role)
+    if (
+        pod.get("automountServiceAccountToken") is not False
+        or pod.get("serviceAccountName") != expected_account
+        or service_account is None
+        or service_account.get("automountServiceAccountToken") is not False
+    ):
+        violations.append(f"{role} ServiceAccount authority is not exact")
+    policy_spec = {} if network_policy is None else network_policy.get("spec", {})
+    if (
+        network_policy is None
+        or policy_spec.get("ingress") != []
+        or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
+        or (active and len(policy_spec.get("egress", [])) != 3)
+        or (not active and policy_spec.get("egress") != [])
+    ):
+        violations.append(f"{role} network policy is not bounded to database and transport")
     return violations, valid_image
 
 
@@ -1474,6 +1632,17 @@ def validate_rendered_documents(
         violations.extend(notion_violations)
         if notion_image is not None:
             images.add(notion_image)
+    projection_document = deployments.get(_DOCUMENT_PROJECTION_WORKLOAD)
+    if projection_document is not None:
+        projection_violations, projection_image = _validate_document_projection_deployment(
+            projection_document,
+            service_accounts.get(_DOCUMENT_PROJECTION_WORKLOAD),
+            network_policies.get(_DOCUMENT_PROJECTION_WORKLOAD),
+            release_name=release_name,
+        )
+        violations.extend(projection_violations)
+        if projection_image is not None:
+            images.add(projection_image)
     onboarding_document = deployments.get(_SOURCE_ONBOARDING_WORKLOAD)
     if onboarding_document is not None:
         onboarding_violations, onboarding_image = _validate_source_onboarding_workload(

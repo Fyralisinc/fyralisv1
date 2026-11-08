@@ -140,6 +140,28 @@
         "databaseConnectTimeoutSeconds": 10
       }
     },
+    "documentProjection": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "normalizedKafkaBootstrapServers": "",
+        "normalizedKafkaSecurityProtocol": "SSL",
+        "normalizedKafkaSaslMechanism": "PLAIN",
+        "normalizedKafkaSaslUsername": "",
+        "consumerGroupId": "fyralis-document-projector-v1",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "normalizedTransportNetwork": {"namespace": "", "podLabel": ""}
+      }
+    },
     "identityRepairRedrive": {
       "enabled": false,
       "replicas": 0,

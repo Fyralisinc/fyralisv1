@@ -1,8 +1,9 @@
-{{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "notion-aggregate" "identity-repair-redrive" "assimilation" "reconciliation" -}}
+{{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "notion-aggregate" "document-projection" "identity-repair-redrive" "assimilation" "reconciliation" -}}
 {{- range $role := $roles }}
 {{- $webhookActive := and (eq $role "webhook-api") $.Values.roles.webhookApi.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.webhookApi.replicas) 0) }}
 {{- $pollActive := and (eq $role "poll-backfill") $.Values.roles.pollBackfill.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.pollBackfill.replicas) 0) }}
 {{- $normalizerActive := and (eq $role "raw-normalizer") $.Values.roles.rawNormalizer.enabled (gt (int $.Values.roles.rawNormalizer.replicas) 0) }}
+{{- $projectionActive := and (eq $role "document-projection") $.Values.roles.documentProjection.enabled (gt (int $.Values.roles.documentProjection.replicas) 0) }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -32,7 +33,7 @@ spec:
   {{- else }}
   ingress: []
   {{- end }}
-  {{- if or $webhookActive $pollActive $normalizerActive }}
+  {{- if or $webhookActive $pollActive $normalizerActive $projectionActive }}
   egress:
     - to:
         - namespaceSelector:
@@ -65,6 +66,17 @@ spec:
     {{- end }}
     {{- if $normalizerActive }}
     {{- range $target := list $.Values.roles.rawNormalizer.runtime.databaseNetwork $.Values.roles.rawNormalizer.runtime.rawTransportNetwork $.Values.roles.rawNormalizer.runtime.rawCustodyNetwork $.Values.roles.rawNormalizer.runtime.normalizedTransportNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+    {{- if $projectionActive }}
+    {{- range $target := list $.Values.roles.documentProjection.runtime.databaseNetwork $.Values.roles.documentProjection.runtime.normalizedTransportNetwork }}
     - to:
         - namespaceSelector:
             matchLabels:

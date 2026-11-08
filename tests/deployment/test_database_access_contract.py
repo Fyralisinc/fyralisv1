@@ -113,6 +113,21 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "functions": {"evidence": ["EXECUTE"]},
         "search_path": ["pg_catalog"],
     }
+    document_projection = policy["principals"]["document-projection"]
+    assert document_projection == {
+        **policy["principals"]["notion-aggregate"],
+        "table_overrides": {
+            name: privileges
+            for name, privileges in policy["principals"]["notion-aggregate"][
+                "table_overrides"
+            ].items()
+            if not name.startswith("connector_runtime.")
+        },
+    }
+    assert not any(
+        name.startswith("connector_runtime.")
+        for name in document_projection["table_overrides"]
+    )
     assert "memory" not in policy["principals"]["notion-aggregate"]["tables"]
     assert not any(
         name.startswith("retrieval.")
