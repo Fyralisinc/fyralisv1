@@ -12,8 +12,26 @@
     "webhookApi": {
       "enabled": true,
       "replicas": 1,
+      "databaseConnectionsPerPod": 1,
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "stateClaimName": "source-onboarding-state",
+        "credentialSecrets": [
+          {
+            "name": "github-webhook",
+            "key": "webhook-secret",
+            "mountPath": "/var/run/secrets/fyralis/sources/github/webhook-secret"
+          }
+        ],
+        "listenHost": "0.0.0.0",
+        "listenPort": 8788,
+        "servicePort": 80,
+        "databaseConnectTimeoutSeconds": 10,
+        "ingressNetwork": {"namespace": "ingress", "podLabel": "gateway"},
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"}
+      }
     },
     "pollBackfill": {
       "enabled": true,

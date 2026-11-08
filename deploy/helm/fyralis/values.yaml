@@ -12,11 +12,23 @@
     "webhookApi": {
       "enabled": false,
       "replicas": 0,
-      "databaseConnectionsPerPod": 0,
+      "databaseConnectionsPerPod": 1,
       "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
       "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
       "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "credentialSecrets": [],
+        "listenHost": "0.0.0.0",
+        "listenPort": 8788,
+        "servicePort": 80,
+        "databaseConnectTimeoutSeconds": 10,
+        "ingressNetwork": {"namespace": "", "podLabel": ""},
+        "databaseNetwork": {"namespace": "", "podLabel": ""}
+      }
     },
     "pollBackfill": {
       "enabled": false,

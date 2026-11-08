@@ -141,15 +141,16 @@ def build_webhook_ingress_server_v1(
     *,
     host: str = "127.0.0.1",
     port: int = 0,
+    allow_non_loopback: bool = False,
 ) -> ThreadingHTTPServer:
-    """Serve only the bounded webhook dispatcher on a literal loopback listener."""
+    """Serve the bounded dispatcher on loopback or an explicitly approved wildcard listener."""
 
     try:
         address = ipaddress.ip_address(host)
     except ValueError as error:
         raise ValueError("webhook ingress must bind to a literal loopback IP") from error
-    if not address.is_loopback:
-        raise ValueError("webhook ingress must bind to a literal loopback IP")
+    if not address.is_loopback and (not allow_non_loopback or not address.is_unspecified):
+        raise ValueError("webhook ingress requires loopback or an approved wildcard listener")
     if not 0 <= port <= 65_535:
         raise ValueError("webhook ingress port is invalid")
 

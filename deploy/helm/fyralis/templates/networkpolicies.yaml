@@ -1,5 +1,6 @@
 {{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "notion-aggregate" "identity-repair-redrive" "assimilation" "reconciliation" -}}
 {{- range $role := $roles }}
+{{- $webhookActive := and (eq $role "webhook-api") $.Values.roles.webhookApi.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.webhookApi.replicas) 0) }}
 {{- $pollActive := and (eq $role "poll-backfill") $.Values.roles.pollBackfill.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.pollBackfill.replicas) 0) }}
 {{- $normalizerActive := and (eq $role "raw-normalizer") $.Values.roles.rawNormalizer.enabled (gt (int $.Values.roles.rawNormalizer.replicas) 0) }}
 ---
@@ -16,8 +17,22 @@ spec:
       {{- include "fyralis.selectorLabels" $ | nindent 6 }}
       fyralis.io/role: {{ $role | quote }}
   policyTypes: ["Ingress", "Egress"]
+  {{- if $webhookActive }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $.Values.roles.webhookApi.runtime.ingressNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $.Values.roles.webhookApi.runtime.ingressNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: {{ $.Values.roles.webhookApi.runtime.listenPort }}
+  {{- else }}
   ingress: []
-  {{- if or $pollActive $normalizerActive }}
+  {{- end }}
+  {{- if or $webhookActive $pollActive $normalizerActive }}
   egress:
     - to:
         - namespaceSelector:
@@ -36,6 +51,15 @@ spec:
             matchLabels:
               app.kubernetes.io/name: {{ $target.podLabel | quote }}
     {{- end }}
+    {{- end }}
+    {{- if $webhookActive }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $.Values.roles.webhookApi.runtime.databaseNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $.Values.roles.webhookApi.runtime.databaseNetwork.podLabel | quote }}
     {{- end }}
     {{- if $normalizerActive }}
     {{- range $target := list $.Values.roles.rawNormalizer.runtime.databaseNetwork $.Values.roles.rawNormalizer.runtime.rawTransportNetwork $.Values.roles.rawNormalizer.runtime.rawCustodyNetwork $.Values.roles.rawNormalizer.runtime.normalizedTransportNetwork }}

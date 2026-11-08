@@ -176,3 +176,18 @@ def test_webhook_http_server_rejects_non_loopback_binding() -> None:
         assert "loopback" in str(error)
     else:
         raise AssertionError("accepted a public webhook listener without an external TLS boundary")
+
+
+def test_webhook_http_server_allows_approved_cluster_wildcard_binding() -> None:
+    application = WebhookIngressV1(
+        (WebhookRouteBindingV1("/webhooks/github", lambda request: None),)
+    )
+    server = build_webhook_ingress_server_v1(
+        application,
+        host="0.0.0.0",
+        allow_non_loopback=True,
+    )
+    try:
+        assert server.server_address[0] == "0.0.0.0"
+    finally:
+        server.server_close()

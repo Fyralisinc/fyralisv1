@@ -19,6 +19,10 @@ from fyralis.app.source_poll_runtime_environment import (
 from fyralis.app.source_raw_normalizer_runtime_environment import (
     compose_environment_source_raw_normalizer_role_process,
 )
+from fyralis.app.source_webhook_runtime_environment import (
+    compose_environment_source_webhook_probe_process,
+    compose_environment_source_webhook_role_process,
+)
 from fyralis.app.worker import RoleProcess, compose_role_process
 from fyralis.foundation import SystemClock
 
@@ -65,9 +69,19 @@ def compose_local_role_process(
     environment: Mapping[str, str],
     *,
     lifecycle: LocalRoleLifecycle,
+    readiness_probe: bool = False,
 ) -> RoleProcess:
     """Bind only locally qualified runtime workloads; every other role remains fail closed."""
 
+    if role is RuntimeRole.WEBHOOK_API:
+        if readiness_probe:
+            return compose_environment_source_webhook_probe_process(environment)
+        return compose_environment_source_webhook_role_process(
+            environment,
+            now=SystemClock().now,
+            shutdown_requested=lifecycle.shutdown_requested,
+            readiness=lambda: True,
+        )
     if role is RuntimeRole.POLL_BACKFILL:
         return compose_environment_source_poll_role_process(
             environment,

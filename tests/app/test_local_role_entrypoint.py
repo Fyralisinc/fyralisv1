@@ -108,6 +108,37 @@ def test_raw_normalizer_uses_native_source_runtime_and_lifecycle(
     assert observed["now"]().tzinfo is not None
 
 
+def test_webhook_role_uses_native_source_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_webhook_role_process",
+        compose,
+    )
+    environment = _environment(RuntimeRole.WEBHOOK_API)
+
+    result = compose_local_role_process(
+        RuntimeRole.WEBHOOK_API,
+        environment,
+        lifecycle=lifecycle,
+    )
+
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["readiness"]() is True
+    assert observed["now"]().tzinfo is not None
+
+
 def test_poll_role_uses_native_source_runtime_and_lifecycle(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -224,7 +255,7 @@ def test_cli_ready_probe_closes_constructed_runtime(monkeypatch: pytest.MonkeyPa
     )
     monkeypatch.setattr(
         "fyralis.app.cli.compose_local_role_process",
-        lambda _role, _environment, *, lifecycle: process,
+        lambda _role, _environment, *, lifecycle, readiness_probe=False: process,
     )
     output = StringIO()
 

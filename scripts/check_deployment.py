@@ -126,6 +126,12 @@ _SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV = {
     "FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION",
     "FYRALIS_RAW_S3_KMS_KEY_ID",
 }
+_SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV = {
+    "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+    "FYRALIS_WEBHOOK_LISTEN_HOST",
+    "FYRALIS_WEBHOOK_LISTEN_PORT",
+    "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+}
 
 
 def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
@@ -1036,6 +1042,11 @@ def validate_rendered_documents(
     images: set[str] = set()
     account_names: set[str] = set()
     gate_values: set[tuple[object, object, object]] = set()
+    webhook_document = deployments.get(RuntimeRole.WEBHOOK_API.value)
+    webhook_replicas = (
+        None if webhook_document is None else webhook_document.get("spec", {}).get("replicas")
+    )
+    webhook_active = _bounded_integer(webhook_replicas, minimum=1, maximum=100)
 
     for role in RuntimeRole:
         role_document = deployments.get(role.value)
@@ -1072,7 +1083,11 @@ def validate_rendered_documents(
             "securityContext",
             "containers",
         }
-        if role in {RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER} and active:
+        if role in {
+            RuntimeRole.WEBHOOK_API,
+            RuntimeRole.POLL_BACKFILL,
+            RuntimeRole.RAW_NORMALIZER,
+        } and active:
             expected_pod_fields.add("volumes")
         if set(pod) != expected_pod_fields:
             violations.append(f"{role.value} PodSpec contains an unapproved field")
@@ -1109,7 +1124,11 @@ def validate_rendered_documents(
             "livenessProbe",
             "readinessProbe",
         }
-        if role in {RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER} and active:
+        if role in {
+            RuntimeRole.WEBHOOK_API,
+            RuntimeRole.POLL_BACKFILL,
+            RuntimeRole.RAW_NORMALIZER,
+        } and active:
             expected_container_fields.add("volumeMounts")
         if set(container) != expected_container_fields:
             violations.append(f"{role.value} container contains an unapproved field")
@@ -1152,7 +1171,9 @@ def validate_rendered_documents(
         if len(names) != len(set(names)):
             violations.append(f"{role.value} repeats an environment variable")
         by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
-        if role is RuntimeRole.POLL_BACKFILL:
+        if role is RuntimeRole.WEBHOOK_API:
+            runtime_environment = _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV
+        elif role is RuntimeRole.POLL_BACKFILL:
             runtime_environment = (
                 _SOURCE_POLL_REQUIRED_RUNTIME_ENV | _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
             )
@@ -1201,7 +1222,9 @@ def validate_rendered_documents(
         expected_environment = _PLAIN_ENV | {
             _SECRET_ENV[credential] for credential in expected_credentials
         }
-        if role is RuntimeRole.POLL_BACKFILL:
+        if role is RuntimeRole.WEBHOOK_API:
+            expected_environment |= _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV
+        elif role is RuntimeRole.POLL_BACKFILL:
             expected_environment |= _SOURCE_POLL_REQUIRED_RUNTIME_ENV
             expected_environment |= environment_names & _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
             if active:
@@ -1370,19 +1393,58 @@ def validate_rendered_documents(
         expected_egress = policy_spec.get("egress")
         egress_is_valid = (
             isinstance(expected_egress, list) and bool(expected_egress)
-            if role in {RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER} and active
+            if role in {
+                RuntimeRole.WEBHOOK_API,
+                RuntimeRole.POLL_BACKFILL,
+                RuntimeRole.RAW_NORMALIZER,
+            }
+            and active
             else expected_egress == []
+        )
+        expected_ingress = policy_spec.get("ingress")
+        ingress_is_valid = (
+            isinstance(expected_ingress, list) and bool(expected_ingress)
+            if role is RuntimeRole.WEBHOOK_API and active
+            else expected_ingress == []
         )
         if (
             policy is None
             or set(policy_spec) != {"podSelector", "policyTypes", "ingress", "egress"}
             or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
-            or policy_spec.get("ingress") != []
+            or not ingress_is_valid
             or not egress_is_valid
         ):
             violations.append(f"{role.value} lacks a default-deny NetworkPolicy")
         elif policy_spec.get("podSelector") != expected_network_selector:
             violations.append(f"{role.value} NetworkPolicy does not select its Deployment Pods")
+
+    webhook_service = services.get(RuntimeRole.WEBHOOK_API.value)
+    if webhook_active:
+        webhook_spec = {} if webhook_service is None else webhook_service.get("spec", {})
+        webhook_ports = webhook_spec.get("ports") if isinstance(webhook_spec, dict) else None
+        webhook_selector = (
+            None
+            if release_name is None
+            else _selector_labels(release_name, RuntimeRole.WEBHOOK_API.value)
+        )
+        if (
+            webhook_service is None
+            or set(webhook_spec) != {"type", "selector", "ports"}
+            or webhook_spec.get("type") != "ClusterIP"
+            or webhook_spec.get("selector") != webhook_selector
+            or not isinstance(webhook_ports, list)
+            or len(webhook_ports) != 1
+            or set(webhook_ports[0]) != {"name", "port", "targetPort", "protocol"}
+            or webhook_ports[0].get("name") != "http"
+            or webhook_ports[0].get("protocol") != "TCP"
+            or not _bounded_integer(webhook_ports[0].get("port"), minimum=1, maximum=65_535)
+            or not _bounded_integer(
+                webhook_ports[0].get("targetPort"), minimum=1, maximum=65_535
+            )
+        ):
+            violations.append("webhook-api Service is absent or not exact ClusterIP HTTP")
+    elif webhook_service is not None:
+        violations.append("webhook-api Service exists while its Deployment is inactive")
 
     notion_document = deployments.get(_NOTION_AGGREGATE_WORKLOAD)
     if notion_document is not None:
@@ -1409,7 +1471,9 @@ def validate_rendered_documents(
         violations.extend(onboarding_violations)
         if onboarding_image is not None:
             images.add(onboarding_image)
-    elif services or (set(roles) - {RuntimeRole.POLL_BACKFILL.value}) or (
+    elif (set(services) - {RuntimeRole.WEBHOOK_API.value}) or (
+        set(roles) - {RuntimeRole.POLL_BACKFILL.value}
+    ) or (
         set(role_bindings) - {RuntimeRole.POLL_BACKFILL.value}
     ):
         violations.append("source-onboarding authority exists without its Deployment")
