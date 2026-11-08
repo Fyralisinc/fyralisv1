@@ -427,3 +427,16 @@ This removes Figma from the missing poll/raw-normalizer set; AWS, HiBob and Ashb
 complete Figma's supported webhook configuration/signature/wakeup lifecycle or qualify a real
 Organization/Enterprise plan token, tenant visibility, rotation or target deployment. Those gates
 remain explicit and no provider-free result is upgraded to live or production qualification.
+
+### 2026-11-08 — Ashby production jobs polling complete; webhook/live gates remain
+
+The exact protected Ashby authority is now consumed by the production poll and raw-normalizer roles.
+One durable jobs resource carries opaque pagination and sync-token state; prepared captures resume
+from object custody before provider I/O; initial sync requires a completed cycle; and normalization
+reloads the exact cursor-before position from the acquisition attempt. Focused tests against the
+pinned PostgreSQL image prove broker-failure restart without duplicate provider I/O and canonical
+job snapshot delivery.
+
+This removes Ashby from the missing poll/raw-normalizer set; AWS and HiBob remain. It does not
+complete Ashby's supported signed-webhook endpoint/secret/wakeup lifecycle or qualify a real tenant,
+permission boundary, revocation, uninstall or target deployment. Those gates remain explicit.

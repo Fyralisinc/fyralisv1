@@ -504,19 +504,26 @@ def capture_command(
 ) -> RawCaptureCommandV3:
     if page != decode_jobs_page(authority, page.position, page.raw_response):
         raise AshbySchemaError("Ashby page differs from its exact bytes or authority")
-    identity = authority_digest(authority) + page.position.model_dump_json()
+    capture_id = ashby_capture_id_v1(authority, page.position)
     return RawCaptureCommandV3(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
         connector_installation_id=authority.connector_installation_id,
         installation_generation=authority.installation_generation,
-        capture_id=hashlib.sha256(identity.encode()).hexdigest()[:32],
+        capture_id=capture_id,
         captured_at=captured_at,
         ingress_kind="ashby_jobs_page",
         resource_kind="ashby_jobs",
         resource_id="jobs",
         stream_name="fyralis.v1.raw.ashby",
     )
+
+
+def ashby_capture_id_v1(authority: AshbyAuthorityV1, position: AshbyPositionV1) -> str:
+    """Derive one restart-stable page capture identity before provider I/O."""
+
+    identity = authority_digest(authority) + position.model_dump_json()
+    return hashlib.sha256(identity.encode()).hexdigest()[:32]
 
 
 def capture_and_advance_ashby_page_v1(

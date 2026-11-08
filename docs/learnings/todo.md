@@ -3,10 +3,10 @@
 ## 2026-11-08 — Compose enabled bounded machine sources into production ingestion
 
 The source-matrix audit found an internal Phase 4 gap hidden by the older “provider-free handoff
-complete” wording. AWS, HiBob and Ashby can produce reviewed protected enabled artifacts, and their
-native contracts prove bounded custody and canonical mapping, but the production poll role does not
-load or run those enabled generations. The production raw-normalizer role likewise composes Miro
-and now Figma, but not these three sources. A missing live tenant prevents live qualification; it
+complete” wording. AWS and HiBob can produce reviewed protected enabled artifacts, and their native
+contracts prove bounded custody and canonical mapping, but the production poll role does not load
+or run those enabled generations. The production raw-normalizer role now composes Miro, Figma and
+Ashby, but not these two sources. A missing live tenant prevents live qualification; it
 does not prevent this internal composition work.
 
 Figma's bounded polling path is now internally composed. The production poll role loads the exact
@@ -20,6 +20,16 @@ scope drift rejection and production-role composition. Figma remains on this TOD
 supported webhook registration/signature/wakeup lifecycle and a real Organization/Enterprise plan-
 token qualification are not complete; polling is the implemented continuous owner today.
 
+Ashby's bounded jobs reconciliation is now internally composed as well. Its production owner binds
+the exact active organization, `jobs:read` scope and credential reference; persists opaque cursor/
+sync-token positions in the PostgreSQL acquisition ledger; resumes a prepared page from object
+custody before provider I/O; and reloads the exact cursor-before position for deterministic raw
+normalization into canonical job snapshots. Real-PostgreSQL tests prove initial-cycle completion,
+publish-failure restart without a second provider read, authority drift rejection and production
+poll/raw-normalizer composition. Ashby remains on this TODO only for in-product webhook endpoint/
+secret configuration, signature verification ingress, rate-bounded resource wakeup and uninstall/
+revocation recovery, plus unavailable live-tenant qualification.
+
 Owner: bounded native production ingestion. Completion gate, per source: load the exact protected
 enabled artifact; match lifecycle authority, scope and credential reference; register durable
 resources/checkpoints; resume custody before network; run bounded periodic reconciliation and any
@@ -27,8 +37,9 @@ supported signed wakeup path; compose the trusted raw normalizer and canonical r
 restart, duplicate delivery, expired/revoked credential fencing and artifact drift. AWS must assume
 only the reviewed cross-account role without bootstrap-key persistence. Figma's remaining webhook
 path must be a wakeup over the proved polling/reconciliation owner. HiBob must retain the metadata-first
-selected-employee boundary. Ashby must treat signed webhook bodies as wakeups and reconcile jobs
-through the API. Only after this internal gate closes may missing accounts be the sole blocker.
+selected-employee boundary. Ashby's remaining webhook path must treat signed bodies as wakeups and
+reconcile jobs through the proved API owner. Only after this internal gate closes may missing
+accounts be the sole blocker.
 
 ## 2026-11-08 — Completed: reconcile the complete migrated database inventory with the release access policy
 
@@ -268,8 +279,9 @@ boards/items now also pass the provider-free canonical/access seam and shared to
 Broader source surfaces remain deferred until a current requirement proves them necessary. The
 earlier conclusion that only external qualification remained was superseded by the 2026-11-08
 production-composition audit at the top of this file. Figma bounded polling/raw normalization is now
-composed, but AWS, HiBob and Ashby still require internal production owners, and Figma still requires
-its supported webhook lifecycle. External gates remain real PostgreSQL/Kafka/object-store deployment
+composed, and Ashby's bounded API owner is now composed; AWS and HiBob still require internal
+production owners, while Figma and Ashby still require their supported webhook lifecycles. External
+gates remain real PostgreSQL/Kafka/object-store deployment
 recovery, live Google DWD, live HiBob/Ashby and AWS/Figma/Miro tenant qualification, and current-build
 operator onboarding execution. None of those gates reactivates source MCP or permits broader
 completeness claims. Historical live receipts remain evidence, not a current-build live rerun.

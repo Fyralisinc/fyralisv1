@@ -186,6 +186,21 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "required_compartments": ["design"],
                         "operator_id": "operator-1",
                         "cycle_id": "0123456789abcdef0123456789abcdef",
+                    },
+                    {
+                        "source_key": "ashby",
+                        "source_instance_id": "ashby:acme",
+                        "connector_installation_id": "ashby-acme",
+                        "installation_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "ashby-token",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "ashby-token"),
+                        "artifact_directory": str(tmp_path / "ashby-artifacts"),
+                        "required_compartments": ["recruiting-private"],
+                        "operator_id": "operator-1",
+                        "cycle_id": "0123456789abcdef0123456789abcdef",
                     }
                 ],
             }
@@ -219,5 +234,5 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
         readiness=lambda: True,
     )
 
-    assert observed["capabilities"].sources == ("figma",)
+    assert observed["capabilities"].sources == ("figma", "ashby")
     assert callable(observed["bind_raw_object_reader"])

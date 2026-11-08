@@ -14884,3 +14884,11 @@ Do not normalize against “latest inventory,” recontact the provider, or cons
 store client hidden inside a source adapter. The first two make replay time-dependent; the last
 splits lifecycle/readiness ownership and leaks resources. A small composition-time reader binding
 preserves one managed client while keeping source-specific relationships out of universal custody.
+
+## LRN-20261108-CURSOR-BEFORE — A capture is interpreted from its input position
+
+A paginated acquisition attempt records both the position it consumed and the successor it made
+durable. Normalization must use the former. Using `cursor_after` may decode the bytes under a later
+page or sync token, turning a correct checkpoint advance into a replay failure—or worse, a false
+semantic interpretation. The shared acquisition attempt already preserves `cursor_before`; source
+normalizers should use it instead of adding another checkpoint store.

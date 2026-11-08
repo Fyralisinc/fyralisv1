@@ -9,6 +9,7 @@ from pydantic import SecretStr
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_poll_runtime_environment import (
+    _load_enabled_ashby,
     _load_enabled_figma,
     _load_enabled_fireflies,
     _load_enabled_github,
@@ -23,6 +24,7 @@ from fyralis.app.source_poll_runtime_environment import (
 from fyralis.app.worker import ProbeKind
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.foundation import SystemClock
+from tests.app.test_source_activation_ashby import _authority as _ashby_artifact
 from tests.app.test_source_activation_figma import _authority as _figma_artifact
 from tests.app.test_source_activation_fireflies import _configuration as _fireflies_artifact
 from tests.app.test_source_activation_github import _artifact as _github_artifact
@@ -104,6 +106,13 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     miro_path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
         _load_enabled_miro(miro_path)
+
+    ashby_path = tmp_path / "ashby-enabled.json"
+    write_private_contract(ashby_path, _ashby_artifact())
+    assert _load_enabled_ashby(ashby_path) == _ashby_artifact()
+    ashby_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_ashby(ashby_path)
 
     figma_path = tmp_path / "figma-enabled.json"
     write_private_contract(figma_path, _figma_artifact())
@@ -247,7 +256,7 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
     assert closed == ["Closeable", "Closeable"]
 
 
-def test_enabled_role_composes_figma_provider_with_mounted_credential(
+def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import json
@@ -287,12 +296,28 @@ def test_enabled_role_composes_figma_provider_with_mounted_credential(
                         "required_compartments": ["design"],
                         "operator_id": "operator-1",
                         "cycle_id": "0123456789abcdef0123456789abcdef",
+                    },
+                    {
+                        "source_key": "ashby",
+                        "source_instance_id": "ashby:acme",
+                        "connector_installation_id": "ashby-acme",
+                        "installation_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "ashby-token",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "ashby-token"),
+                        "artifact_directory": str(tmp_path / "ashby-artifacts"),
+                        "required_compartments": ["recruiting-private"],
+                        "operator_id": "operator-1",
+                        "cycle_id": "0123456789abcdef0123456789abcdef",
                     }
                 ],
             }
         )
     )
     observed: dict[str, Any] = {}
+    owners: list[object] = []
 
     class Store:
         def __init__(self, *_args: object, **_kwargs: object) -> None:
@@ -318,6 +343,7 @@ def test_enabled_role_composes_figma_provider_with_mounted_credential(
     class Provider:
         def __init__(self, **kwargs: object) -> None:
             observed.update(kwargs)
+            owners.append(kwargs["owner_id"])
 
         def __call__(self) -> tuple[object, ...]:
             return ()
@@ -336,6 +362,7 @@ def test_enabled_role_composes_figma_provider_with_mounted_credential(
         "S3RawObjectStore": Closeable,
         "KafkaConfirmedPublisher": Closeable,
         "FigmaActivationBindingProviderV1": Provider,
+        "AshbyActivationBindingProviderV1": Provider,
         "SourceActivationSupervisorV1": Supervisor,
     }.items():
         monkeypatch.setattr(runtime, name, value)
@@ -359,7 +386,7 @@ def test_enabled_role_composes_figma_provider_with_mounted_credential(
     )
 
     assert process.probe(ProbeKind.READY).status == "ready"
-    assert observed["owner_id"] == "poll-a:figma"
+    assert owners == ["poll-a:figma", "poll-a:ashby"]
     assert observed["state"] == "state"
     assert callable(observed["resolve_credential"])
     process.close()

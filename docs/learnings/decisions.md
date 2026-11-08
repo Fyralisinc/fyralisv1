@@ -21069,3 +21069,17 @@ object during normalization. Do not consult the latest mutable inventory, repeat
 inside normalization or widen the universal raw message with a Figma-only field. Polling remains the
 continuous reconciliation owner; a future webhook may only wake this owner and cannot bypass its
 scope, custody or checkpoint fences.
+
+## DEC-20261108-ASHBY-CURSOR-BEFORE-REPLAY — Normalize the captured position, not its successor
+
+- Status: accepted; real-PostgreSQL restart and normalization proof passes
+
+Use one durable `jobs` acquisition resource for Ashby's selected jobs surface. Persist pagination
+and sync-token successors through the shared acquisition ledger, but reconstruct normalization from
+the capture attempt's `cursor_before`: that is the exact position used to obtain the immutable page.
+For an initial page, deterministically derive its cycle identity from the installation generation and
+cursor version so restart and replay agree before provider I/O.
+
+Keep signed webhooks as custody-backed wakeups only. They may make the jobs resource eligible for a
+fresh bounded API reconciliation, but must never be interpreted as canonical job content or bypass
+the selected scope, cursor, raw-custody or lifecycle fences.

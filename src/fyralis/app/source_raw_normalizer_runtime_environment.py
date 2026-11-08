@@ -39,8 +39,10 @@ from fyralis.app.raw_normalizer import (
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_ingestion_capability import slack_v3_raw_normalizer_registration
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_ashby import PersistedAshbyRawNormalizerV1
 from fyralis.app.source_activation_figma import PersistedFigmaRawNormalizerV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    AshbySourceOnboardingRuntimeConfigV1,
     FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
@@ -49,6 +51,7 @@ from fyralis.app.source_onboarding_machine_runtime import (
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
+    _load_enabled_ashby,
     _load_enabled_figma,
     _load_enabled_fireflies,
     _load_enabled_gmail,
@@ -72,6 +75,7 @@ from fyralis.connectors import (
     RawObjectReader,
     normalize_grafana_raw_capture_v1,
 )
+from fyralis.connectors.ashby import AshbyAuthorityV1
 from fyralis.connectors.figma import FigmaAuthorityV1
 from fyralis.connectors.miro import MiroInstallationV1
 from fyralis.connectors.telegram.transport import TelegramRawNormalizerV1
@@ -213,7 +217,24 @@ def compose_environment_source_raw_normalizer_role_process(
             )
         )
     for machine in runtime.machine_sources:
-        if isinstance(machine, FigmaSourceOnboardingRuntimeConfigV1):
+        if isinstance(machine, AshbySourceOnboardingRuntimeConfigV1):
+            _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
+
+            def load_ashby(path: Path = enabled_path) -> AshbyAuthorityV1 | None:
+                return _load_enabled_ashby(path)
+
+            registrations.append(
+                RawNormalizerRegistrationV1(
+                    source="ashby",
+                    ingress_kinds=frozenset({"ashby_jobs_page"}),
+                    normalizer=PersistedAshbyRawNormalizerV1(
+                        state=PostgresAcquisitionState(connect),
+                        load_authority=load_ashby,
+                        producer_versions=_versions("ashby", "ashby-envelope-v1"),
+                    ),
+                )
+            )
+        elif isinstance(machine, FigmaSourceOnboardingRuntimeConfigV1):
             has_figma = True
             _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
 

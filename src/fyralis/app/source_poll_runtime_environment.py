@@ -20,6 +20,7 @@ from fyralis.app.notion_installation_authority import (
 )
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_ashby import AshbyActivationBindingProviderV1
 from fyralis.app.source_activation_figma import FigmaActivationBindingProviderV1
 from fyralis.app.source_activation_fireflies import FirefliesActivationBindingProviderV1
 from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
@@ -55,6 +56,7 @@ from fyralis.app.source_onboarding_jira_oauth import (
 )
 from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    AshbySourceOnboardingRuntimeConfigV1,
     FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
@@ -88,6 +90,7 @@ from fyralis.connectors import (
     S3RawObjectStoreConfig,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.ashby import AshbyAuthorityV1
 from fyralis.connectors.figma import FigmaAuthorityV1
 from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
@@ -264,6 +267,20 @@ def _load_enabled_miro(path: Path) -> MiroInstallationV1 | None:
         raise ValueError("Miro activation artifact is malformed") from error
 
 
+def _load_enabled_ashby(path: Path) -> AshbyAuthorityV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Ashby activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("Ashby activation artifact is not protected")
+    try:
+        return AshbyAuthorityV1.model_validate_json(path.read_bytes(), strict=True)
+    except (OSError, ValidationError) as error:
+        raise ValueError("Ashby activation artifact is malformed") from error
+
+
 def _load_enabled_figma(path: Path) -> FigmaAuthorityV1 | None:
     if not path.exists():
         return None
@@ -416,6 +433,11 @@ def compose_environment_source_poll_role_process(
         for value in runtime_config.machine_sources
         if isinstance(value, FigmaSourceOnboardingRuntimeConfigV1)
     )
+    ashby_configurations = tuple(
+        value
+        for value in runtime_config.machine_sources
+        if isinstance(value, AshbySourceOnboardingRuntimeConfigV1)
+    )
     if (
         jira is None
         and google_workspace is None
@@ -426,6 +448,7 @@ def compose_environment_source_poll_role_process(
         and not grafana_configurations
         and not miro_configurations
         and not figma_configurations
+        and not ashby_configurations
     ):
         raise ValueError("source polling requires a configured native polling source")
     database_url = _required(environment, "FYRALIS_DATABASE_URL")
@@ -1110,6 +1133,39 @@ def compose_environment_source_poll_role_process(
                     reader=objects,
                     broker=broker,
                     owner_id=f"{owner_id}:figma",
+                    now=clock.now,
+                )
+            )
+        for ashby in ashby_configurations:
+            _recovery, _disabled, ashby_path, _canary = ashby.artifact_paths()
+            target = ashby.target()
+            mounted = MountedKubernetesSourceCredentialResolverV1(
+                targets={"ashby": target},
+                mount_roots={"ashby": ashby.secret_mount_root},
+            )
+
+            def load_ashby(path: Path = ashby_path) -> AshbyAuthorityV1 | None:
+                return _load_enabled_ashby(path)
+
+            def resolve_ashby(
+                reference: str,
+                resolver: MountedKubernetesSourceCredentialResolverV1 = mounted,
+            ) -> SecretStr:
+                return resolver.resolve(SourceSecretReferenceV1(secret_id=reference))
+
+            providers.append(
+                AshbyActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=load_ashby,
+                    load_lifecycle=lambda value: store.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
+                    resolve_credential=resolve_ashby,
+                    objects=objects,
+                    reader=objects,
+                    broker=broker,
+                    owner_id=f"{owner_id}:ashby",
                     now=clock.now,
                 )
             )

@@ -1,5 +1,24 @@
 # Implementation journey
 
+## 2026-11-08 — Composed Ashby jobs reconciliation and cursor-exact replay
+
+Ashby's reviewed enabled generation now runs in the production poll role. The binding verifies the
+exact active lifecycle, administrator-attested organization, `jobs:read` scope and mounted credential
+reference, then registers one durable jobs resource. Every page position—including the initial
+cycle identity, opaque continuation cursor and terminal sync token—lives in the shared PostgreSQL
+acquisition ledger. Prepared captures reload immutable custody before any repeated provider read.
+
+The production raw normalizer reconstructs the exact cursor-before position from the acquisition
+attempt rather than guessing from the successor cursor. Focused connector, activation and role-
+composition tests pass; a pinned PostgreSQL test injects broker failure after object custody and
+proves restart publishes the same capture without a second Ashby call, then emits the strict
+canonical job snapshots.
+
+This closes Ashby's internal bounded polling/replay gap, not its full production row. The supported
+signed job webhook still needs product-owned endpoint/secret configuration, verified ingress and a
+rate-bounded wakeup into the durable jobs resource. No live Ashby tenant was available, so company-
+wide visibility, real permission narrowing, revocation and live webhook behavior remain unqualified.
+
 ## 2026-11-08 — Composed Figma selected-root polling and exact replay
 
 Figma's reviewed enabled generation now has a production acquisition owner rather than stopping at
