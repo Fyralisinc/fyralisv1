@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import secrets
 from collections.abc import Mapping
 from urllib.parse import parse_qs, urlsplit
@@ -15,6 +16,7 @@ from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardi
 from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthError,
     TrialOAuthProvider,
+    slack_trial_manifest_v1,
 )
 
 _MAX_FORM_BYTES = 1_048_576
@@ -71,6 +73,26 @@ class SlackNotionSourceOnboardingHttpApp:
                     self._page(csrf_token, failure="Authorization failed safely."),
                 )
             return self._redirect(location)
+        if method == "GET" and parsed.path == "/app-manifest" and not parsed.query:
+            if self._provider != "slack" or self._origin is None:
+                return self._text(404, "source app manifest is unavailable\n")
+            payload = (
+                json.dumps(
+                    slack_trial_manifest_v1(self._origin),
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n"
+            ).encode()
+            return SourceOnboardingAdminHttpResponse(
+                status=200,
+                headers={
+                    "Content-Type": "application/json; charset=utf-8",
+                    "Content-Disposition": 'attachment; filename="fyralis-slack-app-manifest.json"',
+                    "Cache-Control": "no-store",
+                },
+                body=payload,
+            )
         if method == "GET" and parsed.path == "/" and not parsed.query:
             return self._html(200, self._page(csrf_token))
         if (
@@ -212,15 +234,45 @@ class SlackNotionSourceOnboardingHttpApp:
                 else "Notion exposes only pages and data sources explicitly shared with the "
                 "integration; workspace-owner approval does not grant the whole workspace."
             )
-            instructions = (
-                "https://api.slack.com/authentication/oauth-v2"
-                if self._provider == "slack"
-                else "https://developers.notion.com/docs/authorization"
+            callback = (
+                f"{self._origin}/oauth/{self._provider}/callback"
+                if self._origin is not None
+                else f"/oauth/{self._provider}/callback"
             )
+            if self._provider == "slack":
+                provider_setup = (
+                    '<ol><li><a href="https://api.slack.com/apps?new_app=1" target="_blank" '
+                    'rel="noopener noreferrer">Create the customer-owned Slack app</a> from '
+                    "a manifest.</li>"
+                    '<li><a href="/sources/slack/setup/app-manifest">Download the generated '
+                    "Fyralis manifest</a> and paste it into Slack. It enables rotating user tokens "
+                    "and only the displayed read scopes.</li>"
+                    f"<li>Confirm the redirect URL is <code>{html.escape(callback)}</code>, then "
+                    "copy the client ID and client secret into this deployment's configured "
+                    "secret references.</li></ol>"
+                    '<p><a href="https://api.slack.com/authentication/rotation" target="_blank" '
+                    'rel="noopener noreferrer">Open Slack token rotation documentation</a>.</p>'
+                )
+                instructions = "https://api.slack.com/authentication/oauth-v2"
+            else:
+                provider_setup = (
+                    '<ol><li><a href="https://app.notion.com/profile/integrations" '
+                    'target="_blank" rel="noopener noreferrer">Create the customer-owned Notion '
+                    "OAuth integration</a>.</li>"
+                    "<li>Choose its permanent installation scope before creation; this setting "
+                    "cannot be changed later.</li>"
+                    f"<li>Set the redirect URI to <code>{html.escape(callback)}</code>, then copy "
+                    "the client ID and client secret into this deployment's configured secret "
+                    "references.</li><li>During authorization, explicitly select every page or "
+                    "data source Fyralis may discover.</li></ol>"
+                )
+                instructions = "https://developers.notion.com/guides/authorization/overview"
             content = (
                 f"<h1>Connect {html.escape(self._provider.title())}</h1>"
-                "<p>Authorize the provider, then review the exact resources Fyralis discovered.</p>"
+                "<p>Configure the customer-owned provider app, authorize it, then review the "
+                "exact resources Fyralis discovered.</p>"
                 f"<p>{html.escape(coverage)}</p>"
+                f"{provider_setup}"
                 f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
                 f"Connect {html.escape(self._provider.title())}</a></p>"
                 f'<p><a href="{instructions}" target="_blank" rel="noopener noreferrer">'

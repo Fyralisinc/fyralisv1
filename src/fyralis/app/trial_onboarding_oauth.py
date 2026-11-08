@@ -47,7 +47,11 @@ SLACK_REQUIRED_USER_SCOPES = (
 def slack_trial_manifest_v1(public_base_url: str) -> dict[str, object]:
     base_url = validate_trial_base_url(public_base_url)
     return {
-        "display_information": {"name": "Fyralis Trial"},
+        "_metadata": {"major_version": 2},
+        "display_information": {
+            "name": "Fyralis",
+            "description": "Read-only, user-authorized company knowledge ingestion",
+        },
         "oauth_config": {
             "redirect_urls": [f"{base_url}/oauth/slack/callback"],
             "scopes": {"user": list(SLACK_REQUIRED_USER_SCOPES)},

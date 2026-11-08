@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import cast
 from urllib.parse import urlencode
@@ -259,6 +260,40 @@ def test_callback_surface_is_exact_and_denial_does_not_create_installation() -> 
         csrf_token="",
     )
     assert malformed.status == 400
+
+
+def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated() -> None:
+    slack = SlackNotionSourceOnboardingHttpApp(
+        _bridge(StubService()),
+        provider="slack",
+        installation_generation=7,
+        origin="https://fyralis.example",
+    )
+    page = slack.handle("GET", "/", {}, b"", csrf_token="csrf").body.decode()
+    assert "Create the customer-owned Slack app" in page
+    assert "Download the generated Fyralis manifest" in page
+    assert "https://fyralis.example/oauth/slack/callback" in page
+    manifest_response = slack.handle("GET", "/app-manifest", {}, b"", csrf_token="csrf")
+    assert manifest_response.status == 200
+    assert manifest_response.headers["Cache-Control"] == "no-store"
+    manifest = json.loads(manifest_response.body)
+    assert manifest["oauth_config"]["redirect_urls"] == [
+        "https://fyralis.example/oauth/slack/callback"
+    ]
+    assert manifest["settings"]["token_rotation_enabled"] is True
+    assert "bot" not in manifest["oauth_config"]["scopes"]
+
+    notion = SlackNotionSourceOnboardingHttpApp(
+        _bridge(StubService()),
+        provider="notion",
+        installation_generation=7,
+        origin="https://fyralis.example",
+    )
+    notion_page = notion.handle("GET", "/", {}, b"", csrf_token="csrf").body.decode()
+    assert "Create the customer-owned Notion OAuth integration" in notion_page
+    assert "cannot be changed later" in notion_page
+    assert "https://fyralis.example/oauth/notion/callback" in notion_page
+    assert notion.handle("GET", "/app-manifest", {}, b"", csrf_token="csrf").status == 404
 
 
 def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None:
