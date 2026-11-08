@@ -36,12 +36,14 @@ from fyralis.app.slack_ingestion_capability import slack_v3_raw_normalizer_regis
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_onboarding_machine_runtime import (
     FirefliesSourceOnboardingRuntimeConfigV1,
+    GrafanaSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
     _load_enabled_fireflies,
+    _load_enabled_grafana,
     _load_enabled_miro,
     _load_enabled_telegram,
     _object_configuration,
@@ -50,10 +52,12 @@ from fyralis.app.source_poll_runtime_environment import (
 from fyralis.app.worker import RoleProcess
 from fyralis.connectors import (
     FirefliesInstallationConfigV1,
+    GrafanaInstallationConfigV1,
     NormalizationOutputV1,
     RawCaptureMessage,
     RawDeliveryV1,
     RawNormalizer,
+    normalize_grafana_raw_capture_v1,
 )
 from fyralis.connectors.miro import MiroInstallationV1
 from fyralis.connectors.telegram.transport import TelegramRawNormalizerV1
@@ -199,6 +203,36 @@ def compose_environment_source_raw_normalizer_role_process(
                     source="fireflies",
                     ingress_kinds=frozenset({"fireflies_poll", "fireflies_webhook"}),
                     normalizer=cast(RawNormalizer, normalize_fireflies),
+                )
+            )
+        elif isinstance(machine, GrafanaSourceOnboardingRuntimeConfigV1):
+            _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
+
+            def normalize_grafana(
+                message: RawCaptureMessage,
+                raw: bytes,
+                delivery: RawDeliveryV1,
+                path: Path = enabled_path,
+            ) -> tuple[NormalizationOutputV1, ...]:
+                configuration: GrafanaInstallationConfigV1 | None = (
+                    _load_enabled_grafana(path)
+                )
+                if configuration is None or not configuration.enabled:
+                    raise ValueError("Grafana normalization authority is unavailable")
+                return normalize_grafana_raw_capture_v1(
+                    message,
+                    raw,
+                    delivery,
+                    configuration=configuration,
+                    producer_versions=_versions("grafana", "grafana-normalizer-v1"),
+                    normalized_at=now(),
+                )
+
+            registrations.append(
+                RawNormalizerRegistrationV1(
+                    source="grafana",
+                    ingress_kinds=frozenset({"grafana_poll", "grafana_webhook"}),
+                    normalizer=cast(RawNormalizer, normalize_grafana),
                 )
             )
     if not registrations:

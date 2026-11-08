@@ -181,6 +181,34 @@ class FirefliesSourceOnboardingRuntimeConfigV1(MachineSourceRuntimeBaseV1):
 class GrafanaSourceOnboardingRuntimeConfigV1(MachineSourceRuntimeBaseV1):
     source_key: Literal["grafana"] = "grafana"
     credential_variable_name: _CredentialVariable
+    webhook_signing_secret_variable_name: _CredentialVariable
+    webhook_secret_namespace: str
+    webhook_secret_name: str
+    webhook_secret_key: str = "webhook-signing-secret"
+    webhook_secret_mount_root: Path
+
+    @field_validator("webhook_secret_mount_root")
+    @classmethod
+    def absolute_webhook_mount(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("Grafana webhook secret mount must be absolute")
+        return value
+
+    @model_validator(mode="after")
+    def distinct_webhook_secret(self) -> GrafanaSourceOnboardingRuntimeConfigV1:
+        if self.target() == self.webhook_target() or (
+            self.secret_mount_root.resolve() / self.secret_key
+            == self.webhook_secret_mount_root.resolve() / self.webhook_secret_key
+        ):
+            raise ValueError("Grafana API and webhook credentials must be distinct")
+        return self
+
+    def webhook_target(self) -> KubernetesSecretTargetV1:
+        return KubernetesSecretTargetV1(
+            namespace=self.webhook_secret_namespace,
+            secret_name=self.webhook_secret_name,
+            secret_key=self.webhook_secret_key,
+        )
 
 
 class _GovernedMachineRuntimeConfigV1(MachineSourceRuntimeBaseV1):
@@ -365,7 +393,10 @@ def compose_machine_source_onboarding_runtime_v1(
     """Compose one exact native machine-credential source and its durable lifecycle."""
 
     if not config.secret_mount_root.is_dir() or (
-        isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
+        isinstance(
+            config,
+            (FirefliesSourceOnboardingRuntimeConfigV1, GrafanaSourceOnboardingRuntimeConfigV1),
+        )
         and not config.webhook_secret_mount_root.is_dir()
     ):
         raise ValueError("machine onboarding credential mount directory is unavailable")
@@ -375,6 +406,9 @@ def compose_machine_source_onboarding_runtime_v1(
     if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
         targets["fireflies_webhook"] = config.webhook_target()
         mount_roots["fireflies_webhook"] = config.webhook_secret_mount_root
+    if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1):
+        targets["grafana_webhook"] = config.webhook_target()
+        mount_roots["grafana_webhook"] = config.webhook_secret_mount_root
     mounted_resolver = MountedKubernetesSourceCredentialResolverV1(
         targets=targets,
         mount_roots=mount_roots,
@@ -415,6 +449,21 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         store_auxiliary_credential = store_fireflies_webhook_secret
+    if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1):
+        auxiliary_store = KubernetesSourceCredentialStoreV1(
+            targets={"grafana_webhook": config.webhook_target()},
+            patch_secret=patch,
+        )
+
+        def store_grafana_webhook_secret(credential: SecretStr) -> None:
+            auxiliary_store.put(
+                source_key="grafana_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=credential,
+            )
+
+        store_auxiliary_credential = store_grafana_webhook_secret
     miro_oauth: MiroOAuthCoordinatorV1 | None = None
     credential_manager: SourceOAuthCredentialManagerV1 | None = None
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
@@ -549,7 +598,10 @@ def compose_machine_source_onboarding_runtime_v1(
         ),
         auxiliary_credential_label=(
             "Webhook signing secret"
-            if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
+            if isinstance(
+                config,
+                (FirefliesSourceOnboardingRuntimeConfigV1, GrafanaSourceOnboardingRuntimeConfigV1),
+            )
             else None
         ),
         auxiliary_credential_help_text=(
@@ -558,12 +610,24 @@ def compose_machine_source_onboarding_runtime_v1(
             "Summarized, enable resend when notes change, and send the provider test event. "
             "Fyralis stores this secret separately from the API key."
             if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
-            else None
+            else (
+                "Generate a unique HMAC secret, paste it here, and create a Grafana Alerting "
+                f"Webhook contact point for {origin.rstrip('/')}/webhooks/grafana. Set the "
+                "signature header to X-Grafana-Alerting-Signature and timestamp header to "
+                "X-Grafana-Alerting-Signature-Timestamp, then send Grafana's test notification."
+                if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
+                else None
+            )
         ),
         auxiliary_credential_help_url=(
             "https://guide.fireflies.ai/articles/4539113610-how-to-integrate-webhooks-with-fireflies"
             if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
-            else None
+            else (
+                "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/"
+                "manage-contact-points/integrations/webhook-notifier/"
+                if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
+                else None
+            )
         ),
     )
     mounted_app: Any = common_app
@@ -621,6 +685,9 @@ def _operations(
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
                 credential_variable_name=config.credential_variable_name,
+                webhook_signing_secret_variable_name=(
+                    config.webhook_signing_secret_variable_name
+                ),
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,
                 write_enabled=artifacts.write_enabled,

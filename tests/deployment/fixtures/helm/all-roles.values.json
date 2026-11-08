@@ -33,6 +33,11 @@
             "name": "slack-signing",
             "key": "signing-secret",
             "mountPath": "/var/run/secrets/fyralis/sources/slack/signing-secret"
+          },
+          {
+            "name": "grafana-webhook",
+            "key": "webhook-signing-secret",
+            "mountPath": "/var/run/secrets/fyralis/sources/grafana/webhook-signing-secret"
           }
         ],
         "listenHost": "0.0.0.0",

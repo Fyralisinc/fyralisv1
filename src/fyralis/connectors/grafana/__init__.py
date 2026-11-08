@@ -1,3 +1,8 @@
+from fyralis.connectors.grafana.acquisition import (
+    GrafanaGovernedAcquisitionWorker,
+    GrafanaRawCustody,
+    grafana_poll_resource_v1,
+)
 from fyralis.connectors.grafana.client import GrafanaReadOnlyClientV1
 from fyralis.connectors.grafana.context_map import (
     GrafanaAuthorizedContextV1,
@@ -125,6 +130,7 @@ __all__ = [
     "GrafanaDashboardReferenceV1",
     "GrafanaDataSourcePolicyV1",
     "GrafanaFolderReferenceV1",
+    "GrafanaGovernedAcquisitionWorker",
     "GrafanaInstallationConfigV1",
     "GrafanaLifecycleMutationV1",
     "GrafanaLifecycleReconciliationPlanV1",
@@ -136,6 +142,7 @@ __all__ = [
     "GrafanaOperationalResourceKindV1",
     "GrafanaOperationalResourceRevisionV1",
     "GrafanaPrometheusTelemetryClientV1",
+    "GrafanaRawCustody",
     "GrafanaRawPageKindV1",
     "GrafanaRawPageV1",
     "GrafanaReadOnlyClientV1",
@@ -166,6 +173,7 @@ __all__ = [
     "grafana_annotation_lifecycle_mutation_v1",
     "grafana_annotation_scope_resource_id_v1",
     "grafana_authority_digest_v1",
+    "grafana_poll_resource_v1",
     "grafana_raw_page_custody_bytes_v1",
     "grafana_resource_lifecycle_mutation_v1",
     "normalize_grafana_alert_evidence_v1",

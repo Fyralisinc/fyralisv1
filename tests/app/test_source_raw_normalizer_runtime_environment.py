@@ -81,3 +81,68 @@ def test_enabled_role_registers_configured_source_and_durable_dependencies(
     assert observed["configuration"].normalized_publisher_kafka.client_id == (
         "fyralis-source-normalizer-v1"
     )
+
+
+def test_enabled_role_registers_grafana_poll_and_webhook_normalizer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fyralis.app import source_raw_normalizer_runtime_environment as runtime
+
+    config_path = tmp_path / "source-onboarding.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "tenant_id": "tenant-acme",
+                "origin": "https://fyralis.example",
+                "machine_sources": [
+                    {
+                        "source_key": "grafana",
+                        "source_instance_id": "grafana:acme",
+                        "connector_installation_id": "grafana-acme",
+                        "installation_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "grafana-token",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "grafana-token"),
+                        "artifact_directory": str(tmp_path / "grafana-artifacts"),
+                        "credential_variable_name": "GRAFANA_TOKEN",
+                        "webhook_signing_secret_variable_name": "GRAFANA_WEBHOOK_SECRET",
+                        "webhook_secret_namespace": "fyralis",
+                        "webhook_secret_name": "grafana-webhook",
+                        "webhook_secret_key": "webhook-signing-secret",
+                        "webhook_secret_mount_root": str(tmp_path / "grafana-webhook"),
+                    }
+                ],
+            }
+        )
+    )
+    observed: dict[str, Any] = {}
+
+    def compose(environment: dict[str, str], **values: Any) -> RoleProcess:
+        observed.update(values)
+        return RoleProcess(
+            settings=load_role_settings(RuntimeRole.RAW_NORMALIZER, environment)
+        )
+
+    monkeypatch.setattr(runtime, "compose_concrete_raw_normalizer_role_process", compose)
+    environment = {
+        **_environment(enabled=True),
+        "FYRALIS_SOURCE_ONBOARDING_CONFIG": str(config_path),
+        "FYRALIS_DATABASE_URL": "postgresql://db/fyralis",
+        "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": "kafka.internal:9093",
+        "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL": "SSL",
+        "FYRALIS_RAW_S3_BUCKET": "fyralis-raw",
+        "FYRALIS_RAW_S3_REGION": "us-east-1",
+        "FYRALIS_RAW_S3_RETENTION_CLASS": "raw-30d",
+    }
+
+    compose_environment_source_raw_normalizer_role_process(
+        environment,
+        now=lambda: pytest.fail("composition read the clock"),
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert observed["capabilities"].sources == ("grafana",)

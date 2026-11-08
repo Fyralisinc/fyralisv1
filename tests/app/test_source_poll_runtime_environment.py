@@ -11,6 +11,7 @@ from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_fireflies,
     _load_enabled_github,
+    _load_enabled_grafana,
     _load_enabled_jira,
     _load_enabled_miro,
     _load_enabled_notion,
@@ -23,6 +24,7 @@ from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.foundation import SystemClock
 from tests.app.test_source_activation_fireflies import _configuration as _fireflies_artifact
 from tests.app.test_source_activation_github import _artifact as _github_artifact
+from tests.app.test_source_activation_grafana import _configuration as _grafana_artifact
 from tests.app.test_source_activation_jira import _artifact
 from tests.app.test_source_activation_miro import _artifact as _miro_artifact
 from tests.app.test_source_activation_notion import _artifact as _notion_artifact
@@ -114,6 +116,13 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     fireflies_path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
         _load_enabled_fireflies(fireflies_path)
+
+    grafana_path = tmp_path / "grafana-enabled.json"
+    write_private_contract(grafana_path, _grafana_artifact())
+    assert _load_enabled_grafana(grafana_path) == _grafana_artifact()
+    grafana_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_grafana(grafana_path)
 
     telegram_path = tmp_path / "telegram-enabled.json"
     write_private_contract(telegram_path, _telegram_artifact())

@@ -127,6 +127,7 @@ def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(mo
         connector_installation_id="grafana-install",
         installation_generation=1,
         credential_variable_name="GRAFANA_TOKEN",
+        webhook_signing_secret_variable_name="GRAFANA_WEBHOOK_SIGNING_SECRET",
         resolve_secret=lambda _reference: SecretStr("token"),
         write_disabled=disabled.append,
         write_enabled=enabled.append,
@@ -143,6 +144,10 @@ def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(mo
     assert disabled[0].expected_major_version == 13
     assert disabled[0].api_namespace == "stacks-9"
     assert disabled[0].selected_dashboard_uids == ("dash-1",)
+    assert tuple(scope.dashboard_uid for scope in disabled[0].annotation_scopes) == (
+        "dash-1",
+    )
+    assert disabled[0].webhook.enabled is True
     assert enabled[0].enabled
 
 

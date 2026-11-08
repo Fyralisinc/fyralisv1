@@ -252,13 +252,26 @@ def _validate_raw_page(
         raise GrafanaAcquisitionError("Grafana raw page authority does not match installation")
     if len(page.raw_response) > configuration.http_limits.max_response_bytes:
         raise GrafanaAcquisitionError("Grafana raw page exceeds the configured byte bound")
-    fixed_resources = {
-        GrafanaRawPageKindV1.FOLDERS: "folders",
-        GrafanaRawPageKindV1.DASHBOARDS: "dashboards",
-        GrafanaRawPageKindV1.ALERT_RULES: "alert-rules",
+    configuration_resources = {
+        GrafanaRawPageKindV1.FOLDERS: (
+            "folders",
+            {f"folders:{uid}" for uid in configuration.selected_folder_uids},
+        ),
+        GrafanaRawPageKindV1.DASHBOARDS: (
+            "dashboards",
+            {f"dashboards:{uid}" for uid in configuration.selected_dashboard_uids},
+        ),
+        GrafanaRawPageKindV1.ALERT_RULES: (
+            "alert-rules",
+            {f"alert_rules:{uid}" for uid in configuration.selected_alert_rule_uids},
+        ),
     }
-    expected = fixed_resources.get(page.kind)
-    if expected is not None and page.resource_id != expected:
+    expected = configuration_resources.get(page.kind)
+    if (
+        expected is not None
+        and page.resource_id != expected[0]
+        and page.resource_id not in expected[1]
+    ):
         raise GrafanaAcquisitionError("Grafana configuration page resource is malformed")
     if page.kind is GrafanaRawPageKindV1.ANNOTATIONS:
         allowed = {

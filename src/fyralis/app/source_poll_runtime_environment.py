@@ -22,6 +22,7 @@ from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_fireflies import FirefliesActivationBindingProviderV1
 from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
+from fyralis.app.source_activation_grafana import GrafanaActivationBindingProviderV1
 from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
 from fyralis.app.source_activation_miro import MiroActivationBindingProviderV1
 from fyralis.app.source_activation_notion import NotionActivationBindingProviderV1
@@ -51,6 +52,7 @@ from fyralis.app.source_onboarding_jira_oauth import (
 from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
     FirefliesSourceOnboardingRuntimeConfigV1,
+    GrafanaSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_miro_oauth import (
@@ -83,6 +85,7 @@ from fyralis.connectors import (
 )
 from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
+from fyralis.connectors.grafana import GrafanaInstallationConfigV1
 from fyralis.connectors.jira import (
     JiraCloudTrialInstallationConfigV1,
     JiraSecretReferenceV1,
@@ -280,6 +283,22 @@ def _load_enabled_fireflies(path: Path) -> FirefliesInstallationConfigV1 | None:
         raise ValueError("Fireflies activation artifact is malformed") from error
 
 
+def _load_enabled_grafana(path: Path) -> GrafanaInstallationConfigV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Grafana activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("Grafana activation artifact is not protected")
+    try:
+        return GrafanaInstallationConfigV1.model_validate_json(
+            path.read_bytes(), strict=True
+        )
+    except (OSError, ValidationError) as error:
+        raise ValueError("Grafana activation artifact is malformed") from error
+
+
 def _load_enabled_telegram(path: Path) -> TelegramInstallationConfigV1 | None:
     if not path.exists():
         return None
@@ -322,6 +341,11 @@ def compose_environment_source_poll_role_process(
         for value in runtime_config.machine_sources
         if isinstance(value, FirefliesSourceOnboardingRuntimeConfigV1)
     )
+    grafana_configurations = tuple(
+        value
+        for value in runtime_config.machine_sources
+        if isinstance(value, GrafanaSourceOnboardingRuntimeConfigV1)
+    )
     miro_configurations = tuple(
         value
         for value in runtime_config.machine_sources
@@ -333,6 +357,7 @@ def compose_environment_source_poll_role_process(
         and telegram is None
         and slack_notion is None
         and not fireflies_configurations
+        and not grafana_configurations
         and not miro_configurations
     ):
         raise ValueError("source polling requires a configured native polling source")
@@ -755,6 +780,61 @@ def compose_environment_source_poll_role_process(
                         installation_generation=value.installation_generation,
                     ),
                     resolve_credential=fireflies_credential,
+                    credential_reference=secret_reference.secret_id,
+                    objects=objects,
+                    broker=broker,
+                    backfill_start=observed_at - timedelta(days=backfill_days),
+                    backfill_end=observed_at,
+                    owner_id=owner_id,
+                    now=clock.now,
+                )
+            )
+        for grafana in grafana_configurations:
+            _recovery, _disabled, grafana_path, _canary = grafana.artifact_paths()
+            target = grafana.target()
+            secret_reference = SourceSecretReferenceV1(
+                secret_id=(
+                    f"secret://kubernetes/{target.namespace}/"
+                    f"{target.secret_name}/{target.secret_key}"
+                )
+            )
+            grafana_resolver = MountedKubernetesSourceCredentialResolverV1(
+                targets={"grafana": target},
+                mount_roots={"grafana": grafana.secret_mount_root},
+            )
+            observed_at = clock.now()
+            backfill_days = _positive_integer(
+                environment,
+                "FYRALIS_GRAFANA_BACKFILL_DAYS",
+                default=90,
+                maximum=3650,
+            )
+
+            def grafana_credential(
+                _value: GrafanaInstallationConfigV1,
+                reference: SourceSecretReferenceV1 = secret_reference,
+                credential_resolver: MountedKubernetesSourceCredentialResolverV1 = (
+                    grafana_resolver
+                ),
+            ) -> SourceRuntimeCredentialV1:
+                return SourceRuntimeCredentialV1(
+                    secret=credential_resolver.resolve(reference)
+                )
+
+            def grafana_enabled(
+                path: Path = grafana_path,
+            ) -> GrafanaInstallationConfigV1 | None:
+                return _load_enabled_grafana(path)
+
+            providers.append(
+                GrafanaActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=grafana_enabled,
+                    load_lifecycle=lambda value: store.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
+                    resolve_credential=grafana_credential,
                     credential_reference=secret_reference.secret_id,
                     objects=objects,
                     broker=broker,

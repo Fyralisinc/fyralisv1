@@ -296,6 +296,48 @@ class GrafanaReadOnlyClientV1:
             item_count=len(response.payload),
         )
 
+    def fetch_selected_resource_page(
+        self, *, kind: GrafanaRawPageKindV1, uid: str
+    ) -> GrafanaRawPageV1:
+        """Fetch one exact selected configuration resource without custoding its peers."""
+
+        self._require_enabled()
+        selected = {
+            GrafanaRawPageKindV1.FOLDERS: self._configuration.selected_folder_uids,
+            GrafanaRawPageKindV1.DASHBOARDS: self._configuration.selected_dashboard_uids,
+            GrafanaRawPageKindV1.ALERT_RULES: self._configuration.selected_alert_rule_uids,
+        }.get(kind)
+        if selected is None or uid not in selected:
+            raise GrafanaAcquisitionError("Grafana configuration resource is not selected")
+        if kind is GrafanaRawPageKindV1.FOLDERS:
+            path = (
+                "/apis/folder.grafana.app/v1/namespaces/"
+                f"{self._configuration.api_namespace}/folders/{uid}"
+                if self._configuration.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1
+                else f"/api/folders/{uid}"
+            )
+        elif kind is GrafanaRawPageKindV1.DASHBOARDS:
+            path = (
+                "/apis/dashboard.grafana.app/v1/namespaces/"
+                f"{self._configuration.api_namespace}/dashboards/{uid}"
+                if self._configuration.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1
+                else f"/api/dashboards/uid/{uid}"
+            )
+        else:
+            path = f"/api/v1/provisioning/alert-rules/{uid}"
+        try:
+            response = self._http.get(path)
+        except SourceHttpError as error:
+            raise self._safe_error(error) from error
+        if type(response.payload) is not dict:
+            raise GrafanaMalformedResponse("Grafana returned malformed selected resource")
+        return self._raw_page(
+            kind=kind,
+            resource_id=f"{kind.value}:{uid}",
+            raw=response.raw,
+            item_count=1,
+        )
+
     def fetch_annotation_page(
         self,
         scope: GrafanaAnnotationScopeV1,

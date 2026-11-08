@@ -361,6 +361,10 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             secret_mount_root=(tmp_path / "grafana-mount").resolve(),
             artifact_directory=(tmp_path / "grafana-artifacts").resolve(),
             credential_variable_name="GRAFANA_TOKEN",
+            webhook_signing_secret_variable_name="GRAFANA_WEBHOOK_SIGNING_SECRET",
+            webhook_secret_namespace="fyralis",
+            webhook_secret_name="grafana-webhook",
+            webhook_secret_mount_root=(tmp_path / "grafana-webhook-mount").resolve(),
         ),
         AshbySourceOnboardingRuntimeConfigV1(
             **common,
@@ -424,7 +428,10 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
     for config in source_configs:
         config.secret_mount_root.mkdir()
         (config.secret_mount_root / config.secret_key).write_text("projected")
-        if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
+        if isinstance(
+            config,
+            (FirefliesSourceOnboardingRuntimeConfigV1, GrafanaSourceOnboardingRuntimeConfigV1),
+        ):
             config.webhook_secret_mount_root.mkdir()
             (config.webhook_secret_mount_root / config.webhook_secret_key).write_text(
                 "projected-webhook"
