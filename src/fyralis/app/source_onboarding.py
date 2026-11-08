@@ -12,11 +12,13 @@ from fyralis.connectors import (
     NotionDiscoveryResultV1,
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
+    NotionTrustedPageV1,
     SlackDiscoveryResultV1,
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
     SlackTrustedChannelV1,
     SourceHttpLimitsV1,
+    canonical_notion_object_id,
 )
 from fyralis.connectors.jira import JiraAuthModeV1
 from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
@@ -101,9 +103,22 @@ def build_notion_trial_configuration(
     credential_variable_name: str,
     base_url: str,
     notion_version: str,
+    page_compartments: Mapping[str, frozenset[str]] | None = None,
 ) -> NotionInstallationConfigV1:
     if not selected_page_ids:
         raise TrialOnboardingError("at least one Notion page must be selected")
+    selected_page_ids = frozenset(canonical_notion_object_id(item) for item in selected_page_ids)
+    discovered = {item.page_id: item for item in inventory.pages}
+    if not selected_page_ids <= set(discovered):
+        raise TrialOnboardingError("selected resource is outside Notion discovery")
+    labels = {
+        canonical_notion_object_id(key): value
+        for key, value in (page_compartments or {}).items()
+    }
+    if set(labels) != set(selected_page_ids):
+        raise TrialOnboardingError(
+            "every selected Notion page requires an explicit access classification"
+        )
     configuration = NotionInstallationConfigV1(
         tenant_id=TenantId(tenant_id),
         source_instance_id=SourceInstanceId(source_instance_id),
@@ -114,13 +129,21 @@ def build_notion_trial_configuration(
         expected_workspace_identity=inventory.workspace_identity,
         credential_reference=EnvironmentSecretReferenceV1(variable_name=credential_variable_name),
         allowed_page_ids=selected_page_ids,
+        selected_pages=tuple(
+            NotionTrustedPageV1(
+                page_id=page_id,
+                display_name=discovered[page_id].display_name,
+                access=AccessLabel(
+                    tenant_id=TenantId(tenant_id),
+                    required_compartments=labels[page_id],
+                ),
+            )
+            for page_id in sorted(selected_page_ids)
+        ),
         notion_version=notion_version,
         http_limits=SourceHttpLimitsV1(),
         limits=NotionTrialLimitsV1(),
     )
-    discovered = {item.page_id for item in inventory.pages}
-    if not configuration.allowed_page_ids <= discovered:
-        raise TrialOnboardingError("selected resource is outside Notion discovery")
     return configuration
 
 

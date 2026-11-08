@@ -155,6 +155,7 @@ class NotionInstallationConfigV1(Contract):
     expected_workspace_identity: NonBlank
     credential_reference: EnvironmentSecretReferenceV1
     allowed_page_ids: Annotated[frozenset[NotionObjectId], Field(min_length=1, max_length=100_000)]
+    selected_pages: Annotated[tuple[NotionTrustedPageV1, ...], Field(max_length=100_000)] = ()
     notion_version: Annotated[str, Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")]
     http_limits: SourceHttpLimitsV1
     limits: NotionTrialLimitsV1
@@ -191,6 +192,16 @@ class NotionInstallationConfigV1(Contract):
     @classmethod
     def base_url_is_safe(cls, value: str) -> str:
         return validate_trial_base_url(value)
+
+    @model_validator(mode="after")
+    def selected_authority_matches_scope(self) -> "NotionInstallationConfigV1":
+        if not self.selected_pages:
+            return self
+        if frozenset(item.page_id for item in self.selected_pages) != self.allowed_page_ids:
+            raise ValueError("Notion selected page authority differs from reviewed scope")
+        if any(item.access.tenant_id != self.tenant_id for item in self.selected_pages):
+            raise ValueError("Notion selected page access differs from tenant")
+        return self
 
 
 class NotionCaptureSummaryV1(Contract):

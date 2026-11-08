@@ -281,12 +281,20 @@ class SlackNotionSourceOnboardingBridgeV1:
         *,
         installation_generation: int,
         page_ids: frozenset[str],
+        page_compartments: Mapping[str, frozenset[str]] | None = None,
     ) -> TrialOnboardingSaveResultV1:
         lifecycle = self._selection_lifecycle("notion", installation_generation)
-        result = self._service.save_selection(
-            slack_conversation_ids=frozenset(),
-            notion_page_ids=page_ids,
-        )
+        if page_compartments is None:
+            result = self._service.save_selection(
+                slack_conversation_ids=frozenset(),
+                notion_page_ids=page_ids,
+            )
+        else:
+            result = self._service.save_selection(
+                slack_conversation_ids=frozenset(),
+                notion_page_ids=page_ids,
+                notion_page_compartments=page_compartments,
+            )
         if result.notion_configuration_path is None:
             raise TrialOnboardingError("Notion selection returned no disabled configuration")
         lifecycle.record_scope_selected(

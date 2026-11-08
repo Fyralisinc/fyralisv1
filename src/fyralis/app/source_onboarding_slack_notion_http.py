@@ -207,9 +207,15 @@ class SlackNotionSourceOnboardingHttpApp:
                     restricted_compartments=restricted_compartments,
                 )
             else:
+                page_compartments = {
+                    name.removeprefix("access."): self._compartments(values)
+                    for name, values in form.items()
+                    if name.startswith("access.")
+                }
                 self._bridge.save_notion_selection(
                     installation_generation=self._generation,
                     page_ids=resource_ids,
+                    page_compartments=page_compartments,
                 )
             return
         if path == "/canary":
@@ -376,12 +382,23 @@ class SlackNotionSourceOnboardingHttpApp:
                     f'<input name="access.{html.escape(resource_id, quote=True)}" '
                     'placeholder="team:engineering,employee:U123"></label>'
                 )
+            elif self._provider == "notion":
+                resources += (
+                    '<label>Access classification (<code>company-wide</code> or comma-separated '
+                    'employee/team IDs) '
+                    f'<input name="access.{html.escape(resource_id, quote=True)}" '
+                    'placeholder="company-wide"></label>'
+                )
         access_copy = (
             "<p>Public channels are company-wide. Every selected private channel or direct "
             "message requires explicit employee/team compartments; Fyralis will preserve them "
             "on every normalized record.</p>"
             if self._provider == "slack"
-            else ""
+            else (
+                "<p>Notion sharing grants the integration access, not every employee. Classify "
+                "each selected page as company-wide or with exact employee/team compartments; "
+                "Fyralis will preserve that label on every normalized section.</p>"
+            )
         )
         return (
             f"<h1>Choose {html.escape(self._provider.title())} resources</h1>"
@@ -397,6 +414,8 @@ class SlackNotionSourceOnboardingHttpApp:
     def _compartments(values: list[str]) -> frozenset[str]:
         if len(values) != 1:
             raise ValueError("Slack access compartments must be supplied once")
+        if values[0].strip() == "company-wide":
+            return frozenset()
         result = frozenset(item.strip() for item in values[0].split(",") if item.strip())
         if (
             not result

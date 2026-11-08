@@ -204,6 +204,10 @@ class TrialOnboardingService:
                     )
                 notion_path = None
                 if selected_scope_ids:
+                    notion_path = self._configuration.output_directory / "notion-installation.json"
+                    actual_notion = self._read_configuration(
+                        notion_path, NotionInstallationConfigV1
+                    )
                     expected_notion = build_notion_trial_configuration(
                         notion_inventory,
                         selected_page_ids=selected_scope_ids,
@@ -216,10 +220,10 @@ class TrialOnboardingService:
                         credential_variable_name=NOTION_TOKEN_VARIABLE,
                         base_url=self._configuration.oauth.notion_api_origin,
                         notion_version=self._configuration.notion_version,
-                    )
-                    notion_path = self._configuration.output_directory / "notion-installation.json"
-                    actual_notion = self._read_configuration(
-                        notion_path, NotionInstallationConfigV1
+                        page_compartments={
+                            item.page_id: item.access.required_compartments
+                            for item in actual_notion.selected_pages
+                        },
                     )
                     if actual_notion != expected_notion:
                         raise TrialOnboardingError(
@@ -250,6 +254,7 @@ class TrialOnboardingService:
         slack_conversation_ids: frozenset[str],
         notion_page_ids: frozenset[str],
         slack_restricted_compartments: Mapping[str, frozenset[str]] | None = None,
+        notion_page_compartments: Mapping[str, frozenset[str]] | None = None,
     ) -> TrialOnboardingSaveResultV1:
         snapshot = self.snapshot()
         slack_path: Path | None = None
@@ -284,6 +289,7 @@ class TrialOnboardingService:
                 credential_variable_name=NOTION_TOKEN_VARIABLE,
                 base_url=self._configuration.oauth.notion_api_origin,
                 notion_version=self._configuration.notion_version,
+                page_compartments=notion_page_compartments,
             )
             notion_path = self._configuration.output_directory / "notion-installation.json"
             write_private_contract(notion_path, notion)

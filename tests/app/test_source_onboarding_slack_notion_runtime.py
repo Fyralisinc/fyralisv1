@@ -363,6 +363,7 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
             composed.bridge.save_notion_selection(
                 installation_generation=3,
                 page_ids=frozenset({resource}),
+                page_compartments={resource: frozenset()},
             )
         assert composed.bridge.run_canary(provider, installation_generation=3) == 0
         composed.bridge.mark_ready(provider, installation_generation=3)
