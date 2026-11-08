@@ -17,6 +17,11 @@ from fyralis.app.source_connection_lifecycle import (
     SourceSecretReferenceV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_credential_projection import (
+    VersionedSourceCredentialResolverV1,
+    VersionedSourceCredentialStoreV1,
+)
+from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
 from fyralis.app.source_onboarding_ashby import (
     ASHBY_ONBOARDING_FIELDS_V1,
@@ -32,6 +37,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSecretTargetV1,
     KubernetesSourceCredentialStoreV1,
     MountedKubernetesSourceCredentialResolverV1,
+    SourceCredentialStore,
     SourceOnboardingCredentialEntryV1,
 )
 from fyralis.app.source_onboarding_figma import (
@@ -61,7 +67,11 @@ from fyralis.app.source_onboarding_miro import (
     MiroMachineCredentialOperationsV1,
 )
 from fyralis.app.source_onboarding_miro_http import MiroSourceOnboardingHttpApp
-from fyralis.app.source_onboarding_miro_oauth import MiroOAuthCoordinatorV1
+from fyralis.app.source_onboarding_miro_oauth import (
+    MiroOAuthCoordinatorV1,
+    miro_access_token_from_bundle,
+    miro_token_bundle_expiration,
+)
 from fyralis.connectors import (
     AshbyAuthorityV1,
     AshbyCanaryReceiptV1,
@@ -93,6 +103,10 @@ _Identifier = Annotated[
 ]
 _CredentialVariable = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]*$")]
 _NativeSecretReference = Annotated[str, Field(pattern=r"^secret-ref:[A-Za-z0-9/_.-]{1,200}$")]
+
+
+class _CredentialResolver(Protocol):
+    def resolve(self, reference: SourceSecretReferenceV1) -> SecretStr: ...
 
 
 class MachineSourceRuntimeBaseV1(Contract):
@@ -324,7 +338,7 @@ def compose_machine_source_onboarding_runtime_v1(
     if not config.secret_mount_root.is_dir():
         raise ValueError("machine onboarding credential mount directory is unavailable")
     target = config.target()
-    resolver = MountedKubernetesSourceCredentialResolverV1(
+    mounted_resolver = MountedKubernetesSourceCredentialResolverV1(
         targets={config.source_key: target},
         mount_roots={config.source_key: config.secret_mount_root},
     )
@@ -342,10 +356,63 @@ def compose_machine_source_onboarding_runtime_v1(
     elif lifecycle.snapshot.canary_item_limit != config.canary_item_limit:
         raise ValueError("machine onboarding canary bound changed for saved generation")
 
-    credential_store = KubernetesSourceCredentialStoreV1(
+    credential_store: SourceCredentialStore = KubernetesSourceCredentialStoreV1(
         targets={config.source_key: target},
         patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
     )
+    resolver: _CredentialResolver = mounted_resolver
+    miro_oauth: MiroOAuthCoordinatorV1 | None = None
+    credential_manager: SourceOAuthCredentialManagerV1 | None = None
+    if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
+        values = environment or {}
+        variable = config.oauth_client_secret_reference.variable_name
+        if not values.get(variable, "").strip():
+            raise ValueError("Miro OAuth client secret reference is unavailable")
+        versions = store.credential_version_store(
+            source_key="miro",
+            connector_installation_id=config.connector_installation_id,
+            installation_generation=config.installation_generation,
+        )
+        credential_store = VersionedSourceCredentialStoreV1(
+            credential_store,
+            versions,
+            source_key="miro",
+            connector_installation_id=config.connector_installation_id,
+            installation_generation=config.installation_generation,
+            credential_expiration=miro_token_bundle_expiration,
+        )
+        resolver = VersionedSourceCredentialResolverV1(
+            mounted_resolver.resolve,
+            versions,
+        )
+        miro_oauth = MiroOAuthCoordinatorV1(
+            public_base_url=origin,
+            client_id=config.oauth_client_id,
+            resolve_client_secret=lambda: values.get(variable, ""),
+            states=store.oauth_state_store(
+                source_key="miro",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+            ),
+        )
+        credential_manager = SourceOAuthCredentialManagerV1(
+            provider_name="Miro",
+            oauth=miro_oauth,
+            access_token=miro_access_token_from_bundle,
+            token_expiration=miro_token_bundle_expiration,
+            versions=versions,
+            custody=credential_store,
+            resolve_bundle=resolver.resolve,
+            secret_reference=SourceSecretReferenceV1(
+                secret_id=(
+                    f"secret://kubernetes/{target.namespace}/{target.secret_name}/"
+                    f"{target.secret_key}"
+                )
+            ),
+            source_key="miro",
+            connector_installation_id=config.connector_installation_id,
+            installation_generation=config.installation_generation,
+        )
     recovery_path, disabled_path, enabled_path, canary_path = config.artifact_paths()
     artifacts = MachineProviderArtifactStoreV1(
         disabled_path=disabled_path,
@@ -359,6 +426,7 @@ def compose_machine_source_onboarding_runtime_v1(
         artifacts=artifacts,
         raw_custody=raw_custody,
         aws_sdk=aws_sdk,
+        credential_manager=credential_manager,
     )
 
     def recover(
@@ -391,7 +459,11 @@ def compose_machine_source_onboarding_runtime_v1(
             source_key=config.source_key,
             lifecycle=lifecycle,
             store=credential_store,
-            resolve_credential=resolver.resolve,
+            resolve_credential=(
+                None
+                if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
+                else resolver.resolve
+            ),
         ),
         verify=operations.verify,
         bind_scope=operations.bind_scope,
@@ -416,24 +488,13 @@ def compose_machine_source_onboarding_runtime_v1(
     )
     mounted_app: Any = common_app
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
-        values = environment or {}
-        variable = config.oauth_client_secret_reference.variable_name
-        if not values.get(variable, "").strip():
-            raise ValueError("Miro OAuth client secret reference is unavailable")
+        assert miro_oauth is not None
         mounted_app = MiroSourceOnboardingHttpApp(
             bridge,
             common_app,
-            MiroOAuthCoordinatorV1(
-                public_base_url=origin,
-                client_id=config.oauth_client_id,
-                resolve_client_secret=lambda: values.get(variable, ""),
-                states=store.oauth_state_store(
-                    source_key="miro",
-                    connector_installation_id=config.connector_installation_id,
-                    installation_generation=config.installation_generation,
-                ),
-            ),
+            miro_oauth,
             installation_generation=config.installation_generation,
+            origin=origin,
         )
     return MachineSourceOnboardingRuntimeV1(
         binding=SourceOnboardingBinding(lifecycle, _MountedMachineActions()),
@@ -445,10 +506,11 @@ def _operations(
     config: MachineSourceOnboardingRuntimeConfigV1,
     *,
     tenant_id: str,
-    resolver: MountedKubernetesSourceCredentialResolverV1,
+    resolver: _CredentialResolver,
     artifacts: MachineProviderArtifactStoreV1,
     raw_custody: MachineOnboardingRawCustodyV1 | None,
     aws_sdk: AwsSdkPort | None,
+    credential_manager: SourceOAuthCredentialManagerV1 | None,
 ) -> tuple[Any, type[Contract]]:
     if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
         return (
@@ -566,6 +628,7 @@ def _operations(
                 load_disabled=lambda: artifacts.load_disabled(MiroInstallationV1),
                 load_canary=lambda: artifacts.load_canary(MiroCanaryReceiptV1),
                 persist_canary=artifacts.write_canary,
+                credential_manager=credential_manager,
             ),
             MiroInstallationV1,
         )

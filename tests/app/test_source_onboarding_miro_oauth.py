@@ -12,6 +12,7 @@ from fyralis.app.source_onboarding_miro_oauth import (
     MiroOAuthCoordinatorV1,
     MiroOAuthError,
     miro_access_token_from_bundle,
+    miro_token_bundle_expiration,
 )
 from fyralis.foundation import FrozenClock
 
@@ -24,8 +25,8 @@ class Response(BytesIO):
         self.close()
 
 
-@pytest.mark.parametrize("expires_in", [0, 3600])
-def test_miro_oauth_uses_one_use_state_and_preserves_refresh_bundle(expires_in: int) -> None:
+def test_miro_oauth_uses_one_use_state_and_preserves_refresh_bundle() -> None:
+    expires_in = 3600
     coordinator = MiroOAuthCoordinatorV1(
         public_base_url="https://localhost:8790",
         client_id="client-id",
@@ -119,3 +120,64 @@ def test_miro_token_bundle_rejects_plain_or_malformed_credentials() -> None:
     for value in ("plain-token", "{}", '{"schema_version":"wrong"}'):
         with pytest.raises(MiroOAuthError, match="malformed"):
             miro_access_token_from_bundle(SecretStr(value))
+
+
+def test_miro_oauth_rejects_non_refreshable_token_response() -> None:
+    coordinator = MiroOAuthCoordinatorV1(
+        public_base_url="https://localhost:8790",
+        client_id="client-id",
+        resolve_client_secret=lambda: "client-secret",
+        clock=FrozenClock(datetime(2026, 11, 7, tzinfo=UTC)),
+        token_factory=lambda: "state",
+    )
+    coordinator.begin()
+    coordinator._opener.open = lambda *_args, **_kwargs: Response(  # type: ignore[method-assign]
+        b'{"access_token":"access","expires_in":0,"refresh_token":"refresh",'
+        b'"team_id":"team-1","token_type":"bearer","user_id":"user-1"}'
+    )
+    with pytest.raises(MiroOAuthError, match="lifetime"):
+        coordinator.complete(
+            state="state",
+            code="authorization-code",
+            callback_client_id="client-id",
+            callback_team_id="team-1",
+            callback_user_id="user-1",
+        )
+
+
+def test_miro_refresh_rotates_pair_and_records_absolute_expiration() -> None:
+    now = datetime(2026, 11, 8, 5, 0, tzinfo=UTC)
+    coordinator = MiroOAuthCoordinatorV1(
+        public_base_url="https://localhost:8790",
+        client_id="client-id",
+        resolve_client_secret=lambda: "client-secret",
+        clock=FrozenClock(now),
+    )
+    observed: dict[str, object] = {}
+
+    def open_request(request, timeout):  # type: ignore[no-untyped-def]
+        observed["query"] = parse_qs(urlsplit(request.full_url).query)
+        observed["timeout"] = timeout
+        return Response(
+            b'{"access_token":"successor-access","expires_in":3600,'
+            b'"refresh_token":"successor-refresh","token_type":"bearer"}'
+        )
+
+    coordinator._opener.open = open_request  # type: ignore[method-assign]
+    prior = SecretStr(
+        '{"access_token":"prior-access","refresh_token":"prior-refresh",'
+        '"schema_version":"miro-oauth-token-bundle-v1","token_type":"Bearer"}'
+    )
+    successor = coordinator.refresh(prior)
+
+    assert miro_access_token_from_bundle(successor).get_secret_value() == "successor-access"
+    assert miro_token_bundle_expiration(successor, now) == now.replace(hour=6)
+    assert observed == {
+        "query": {
+            "client_id": ["client-id"],
+            "client_secret": ["client-secret"],
+            "grant_type": ["refresh_token"],
+            "refresh_token": ["prior-refresh"],
+        },
+        "timeout": 30,
+    }

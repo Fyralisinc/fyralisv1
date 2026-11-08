@@ -6,7 +6,7 @@ import json
 import secrets
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -132,30 +132,75 @@ class MiroOAuthCoordinatorV1:
             raise MiroOAuthError("Miro OAuth user identity changed")
         if token_type.casefold() != "bearer":
             raise MiroOAuthError("Miro returned an unsupported token response")
-        refresh_token = payload.get("refresh_token")
+        refresh_token = self._string(payload.get("refresh_token"), "refresh token")
         expires_in = payload.get("expires_in")
-        if refresh_token is not None and type(refresh_token) is not str:
-            raise MiroOAuthError("Miro returned a malformed refresh token")
-        if expires_in is not None and (type(expires_in) is not int or expires_in < 0):
+        if type(expires_in) is not int or expires_in <= 0:
             raise MiroOAuthError("Miro returned a malformed token lifetime")
-        bundle = json.dumps(
-            {
-                "access_token": access_token,
-                "expires_in": expires_in,
-                "refresh_token": refresh_token,
-                "schema_version": "miro-oauth-token-bundle-v1",
-                "token_type": "Bearer",
-            },
-            sort_keys=True,
-            separators=(",", ":"),
+        return MiroOAuthGrantV1(
+            token_bundle=self._token_bundle(
+                access_token=access_token,
+                refresh_token=refresh_token,
+                expires_in=expires_in,
+            ),
+            team_id=team_id,
+            user_id=user_id,
         )
-        return MiroOAuthGrantV1(token_bundle=SecretStr(bundle), team_id=team_id, user_id=user_id)
+
+    def refresh(self, token_bundle: SecretStr) -> SecretStr:
+        """Exchange Miro's one-use rotating refresh token for its successor pair."""
+
+        payload = _bundle_payload(token_bundle)
+        response = self._token_request(
+            f"{self._api_origin}/v1/oauth/token",
+            {
+                "client_id": self._client_id,
+                "client_secret": self._resolve_client_secret(),
+                "grant_type": "refresh_token",
+                "refresh_token": str(payload["refresh_token"]),
+            },
+        )
+        access_token = self._string(response.get("access_token"), "access token")
+        refresh_token = self._string(response.get("refresh_token"), "refresh token")
+        token_type = self._string(response.get("token_type"), "token type")
+        expires_in = response.get("expires_in")
+        if token_type.casefold() != "bearer" or type(expires_in) is not int or expires_in <= 0:
+            raise MiroOAuthError("Miro returned an unsupported refresh response")
+        return self._token_bundle(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expires_in=expires_in,
+        )
 
     def _consume_state(self, state: str) -> None:
         try:
             self._states.consume(state, now=self._clock.now())
         except SourceOAuthStateError as error:
             raise MiroOAuthError("Miro OAuth state is invalid or already used") from error
+
+    def _token_bundle(
+        self,
+        *,
+        access_token: str,
+        refresh_token: str,
+        expires_in: int,
+    ) -> SecretStr:
+        issued_at = self._clock.now().astimezone(UTC)
+        expires_at = issued_at + timedelta(seconds=expires_in)
+        return SecretStr(
+            json.dumps(
+                {
+                    "access_token": access_token,
+                    "expires_at": expires_at.isoformat().replace("+00:00", "Z"),
+                    "expires_in": expires_in,
+                    "issued_at": issued_at.isoformat().replace("+00:00", "Z"),
+                    "refresh_token": refresh_token,
+                    "schema_version": "miro-oauth-token-bundle-v1",
+                    "token_type": "Bearer",
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        )
 
     def _token_request(self, url: str, parameters: Mapping[str, str]) -> dict[str, object]:
         request = Request(
@@ -189,16 +234,44 @@ class MiroOAuthCoordinatorV1:
 
 def miro_access_token_from_bundle(bundle: SecretStr) -> SecretStr:
     try:
-        payload = json.loads(bundle.get_secret_value())
-        if (
-            type(payload) is not dict
-            or payload.get("schema_version") != "miro-oauth-token-bundle-v1"
-            or type(payload.get("access_token")) is not str
-        ):
-            raise ValueError("invalid token bundle")
-        return SecretStr(payload["access_token"])
-    except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        payload = _bundle_payload(bundle)
+        access_token = payload["access_token"]
+        if type(access_token) is not str:
+            raise ValueError("invalid access token")
+        return SecretStr(access_token)
+    except (KeyError, TypeError, ValueError) as error:
         raise MiroOAuthError("stored Miro OAuth token bundle is malformed") from error
+
+
+def miro_token_bundle_expiration(bundle: SecretStr, _now: datetime) -> datetime:
+    try:
+        payload = _bundle_payload(bundle)
+        value = payload.get("expires_at")
+        if type(value) is not str:
+            raise ValueError("missing expiration")
+        expires_at = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+            raise ValueError("naive expiration")
+        return expires_at.astimezone(UTC)
+    except (json.JSONDecodeError, TypeError, ValueError) as error:
+        raise MiroOAuthError("stored Miro OAuth token expiration is malformed") from error
+
+
+def _bundle_payload(bundle: SecretStr) -> dict[str, str | int]:
+    try:
+        payload = json.loads(bundle.get_secret_value())
+    except json.JSONDecodeError as error:
+        raise ValueError("invalid token bundle") from error
+    if (
+        type(payload) is not dict
+        or payload.get("schema_version") != "miro-oauth-token-bundle-v1"
+        or type(payload.get("access_token")) is not str
+        or not payload["access_token"]
+        or type(payload.get("refresh_token")) is not str
+        or not payload["refresh_token"]
+    ):
+        raise ValueError("invalid token bundle")
+    return payload
 
 
 __all__ = [
@@ -206,4 +279,5 @@ __all__ = [
     "MiroOAuthError",
     "MiroOAuthGrantV1",
     "miro_access_token_from_bundle",
+    "miro_token_bundle_expiration",
 ]

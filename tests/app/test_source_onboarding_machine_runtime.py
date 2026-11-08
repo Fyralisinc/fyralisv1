@@ -2,13 +2,17 @@ from __future__ import annotations
 
 import base64
 import json
+from collections.abc import Callable
+from io import BytesIO
 from types import SimpleNamespace
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
+from psycopg import Connection
 
-from fyralis.app import source_onboarding_fireflies
+from fyralis.app import source_onboarding_fireflies, source_onboarding_miro
 from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
 from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
@@ -46,6 +50,9 @@ class LifecycleStore:
 
     def oauth_state_store(self, **_identity):  # type: ignore[no-untyped-def]
         return self.oauth_states
+
+    def credential_version_store(self, **_identity):  # type: ignore[no-untyped-def]
+        return SimpleNamespace()
 
 
 def _post(app, path: str, values):  # type: ignore[no-untyped-def]
@@ -182,6 +189,122 @@ def test_machine_runtime_rejects_aws_without_successor_generation(tmp_path) -> N
             native_credential_reference="secret-ref:aws/bootstrap",
             run_id="canary",
         )
+
+
+@pytest.mark.postgres
+def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
+    tmp_path,
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # type: ignore[no-untyped-def]
+    mount = (tmp_path / "miro-mount").resolve()
+    mount.mkdir()
+    config = MiroSourceOnboardingRuntimeConfigV1(
+        source_instance_id="miro:test",
+        connector_installation_id="miro-test",
+        installation_generation=2,
+        canary_item_limit=4,
+        secret_namespace="fyralis",
+        secret_name="miro-token",
+        secret_mount_root=mount,
+        artifact_directory=(tmp_path / "miro-artifacts").resolve(),
+        required_compartments=frozenset({"company"}),
+        native_credential_reference="secret-ref:miro/token",
+        run_id="canary",
+        oauth_client_id="miro-client",
+        oauth_client_secret_reference={"variable_name": "MIRO_CLIENT_SECRET"},
+    )
+    stored: bytes | None = None
+
+    def patch_secret(*, target, merge_patch):  # type: ignore[no-untyped-def]
+        nonlocal stored
+        payload = json.loads(merge_patch)
+        stored = base64.b64decode(payload["data"][target.secret_key])
+
+    raw = MachineOnboardingRawCustodyV1(
+        objects=SimpleNamespace(), reader=SimpleNamespace(), broker=SimpleNamespace()
+    )
+    store = PostgresSourceConnectionStoreV1(connection_factory, tenant_id="tenant-test")
+    first = compose_machine_source_onboarding_runtime_v1(
+        config,
+        tenant_id="tenant-test",
+        origin="https://fyralis.example",
+        store=store,
+        raw_custody=raw,
+        patch_secret=patch_secret,
+        environment={"MIRO_CLIENT_SECRET": "miro-secret"},
+    )
+    started = first.mounted_app.handle("GET", "/oauth/start", {}, b"", csrf_token="csrf")
+    state = parse_qs(urlsplit(started.headers["Location"]).query)["state"][0]
+
+    class Response(BytesIO):
+        def __enter__(self):  # type: ignore[no-untyped-def]
+            return self
+
+        def __exit__(self, *_args):  # type: ignore[no-untyped-def]
+            self.close()
+
+    first.mounted_app._oauth._opener.open = lambda *_args, **_kwargs: Response(  # type: ignore[attr-defined,method-assign]
+        b'{"access_token":"miro-access","expires_in":3600,'
+        b'"refresh_token":"miro-refresh","team_id":"team-1",'
+        b'"token_type":"bearer","user_id":"user-1"}'
+    )
+    callback = first.mounted_app.handle(
+        "GET",
+        f"/oauth/callback?state={state}&code=code&client_id=miro-client"
+        "&team_id=team-1&user_id=user-1",
+        {},
+        b"",
+        csrf_token="csrf",
+    )
+    assert callback.status == 303
+    assert stored is not None
+    assert first.binding.lifecycle.snapshot.state.value == "authorization_ready"
+
+    restarted = compose_machine_source_onboarding_runtime_v1(
+        config,
+        tenant_id="tenant-test",
+        origin="https://fyralis.example",
+        store=store,
+        raw_custody=raw,
+        patch_secret=patch_secret,
+        environment={"MIRO_CLIENT_SECRET": "miro-secret"},
+    )
+    page = restarted.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"Finish Miro verification" in page.body
+    pending = _post(
+        restarted.mounted_app,
+        "/verify",
+        [("csrf_token", "csrf"), ("generation", "2")],
+    )
+    assert pending.status == 409
+    assert b"still updating" in pending.body
+    assert b"miro-access" not in pending.body
+
+    (mount / "credential").write_bytes(stored)
+    monkeypatch.setattr(
+        source_onboarding_miro,
+        "MiroReadOnlyClientV1",
+        lambda *_args, **_kwargs: SimpleNamespace(read=lambda checkpoint: checkpoint.kind.encode()),
+    )
+
+    def replay(_authority, checkpoint, _raw, **_kwargs):  # type: ignore[no-untyped-def]
+        kind = "discovery" if checkpoint.kind == "context" else "done"
+        successor = checkpoint.model_copy(update={"kind": kind, "page_number": 1})
+        ids = ("board-1",) if checkpoint.kind == "discovery" else ()
+        return SimpleNamespace(checkpoint=successor, control=SimpleNamespace(resource_ids=ids))
+
+    monkeypatch.setattr(source_onboarding_miro, "replay_control", replay)
+    verified = _post(
+        restarted.mounted_app,
+        "/verify",
+        [("csrf_token", "csrf"), ("generation", "2")],
+    )
+    assert verified.status == 303
+    assert restarted.binding.lifecycle.snapshot.state.value == "authority_verified"
+    selection = restarted.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"board:board-1" in selection.body
+    assert b"miro-access" not in selection.body
 
 
 def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) -> None:  # type: ignore[no-untyped-def]

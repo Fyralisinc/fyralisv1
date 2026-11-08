@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine import (
     MachineCredentialFieldV1,
     MachineCredentialProviderResultV1,
@@ -23,6 +24,7 @@ from fyralis.connectors import (
     RawBroker,
     RawObjectReader,
     RawObjectStore,
+    SourceRuntimeCredentialV1,
 )
 from fyralis.connectors import (
     activate_miro as activate,
@@ -83,6 +85,7 @@ class MiroMachineCredentialOperationsV1:
         broker: RawBroker,
         run_id: str,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
+        credential_manager: SourceOAuthCredentialManagerV1 | None = None,
     ) -> None:
         self._tenant_id = tenant_id
         self._source_instance_id = source_instance_id
@@ -101,6 +104,7 @@ class MiroMachineCredentialOperationsV1:
         self._broker = broker
         self._run_id = run_id
         self._now = now
+        self._credential_manager = credential_manager
         self._reference: SourceSecretReferenceV1 | None = None
         self._installation: MiroInstallationV1 | None = None
         self._canary: MiroCanaryReceiptV1 | None = None
@@ -133,7 +137,11 @@ class MiroMachineCredentialOperationsV1:
     ) -> MachineCredentialProviderResultV1:
         installation = self._installation_from(values, selected_board_ids=())
         client = MiroReadOnlyClientV1(
-            installation, miro_access_token_from_bundle(self._resolve_secret(reference))
+            installation,
+            self._access_token(reference),
+            credential_refresh=(
+                self._refresh_credential if self._credential_manager is not None else None
+            ),
         )
         checkpoint = MiroCheckpointV1(
             authority_digest=authority_digest(installation),
@@ -182,7 +190,11 @@ class MiroMachineCredentialOperationsV1:
     ) -> int:
         installation = self._selected(authority_reference, scope_ids)
         client = MiroReadOnlyClientV1(
-            installation, miro_access_token_from_bundle(self._resolve_secret(reference))
+            installation,
+            self._access_token(reference),
+            credential_refresh=(
+                self._refresh_credential if self._credential_manager is not None else None
+            ),
         )
         checkpoint = MiroCheckpointV1(
             authority_digest=authority_digest(installation),
@@ -230,6 +242,16 @@ class MiroMachineCredentialOperationsV1:
             required_compartments=self._required_compartments,
             maximum_pages=10,
         )
+
+    def _access_token(self, reference: SourceSecretReferenceV1) -> SecretStr:
+        if self._credential_manager is not None:
+            return self._credential_manager.credential().secret
+        return miro_access_token_from_bundle(self._resolve_secret(reference))
+
+    def _refresh_credential(self) -> SourceRuntimeCredentialV1:
+        if self._credential_manager is None:
+            raise ValueError("Miro OAuth credential refresh is unavailable")
+        return self._credential_manager.credential(force_refresh=True)
 
     def _selected(self, authority_reference: str, scope_ids: tuple[str, ...]) -> MiroInstallationV1:
         installation = self._installation

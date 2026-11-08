@@ -16,6 +16,7 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpError,
     SourceMalformedResponse,
+    SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.miro.native import (
     MiroCheckpointV1,
@@ -549,6 +550,32 @@ def test_fixed_native_gets_rate_retry_auth_and_cursor_encoding() -> None:
     )
     assert opener.requests[-1].full_url.endswith("/board=/items?limit=10&cursor=next%2B%2F%3D")
     assert "test-secret" not in repr(client) + repr(client._http)
+
+
+def test_miro_native_refreshes_once_after_authentication_failure() -> None:
+    config = authority(enabled=True)
+    refreshes: list[str] = []
+    client = MiroReadOnlyClientV1(
+        config,
+        SecretStr("prior-access"),
+        sleep=lambda _: None,
+        credential_refresh=lambda: (
+            refreshes.append("refresh")
+            or SourceRuntimeCredentialV1(secret=SecretStr("successor-access"))
+        ),
+    )
+    opener = Opener([http_error(401), CONTEXT])
+    client._http._opener = opener  # type: ignore[assignment]
+    checkpoint = MiroCheckpointV1(
+        authority_digest=authority_digest(config), run_id="refresh", captured_at=NOW
+    )
+
+    assert client.read(checkpoint) == CONTEXT
+    assert refreshes == ["refresh"]
+    assert [request.get_header("Authorization") for request in opener.requests] == [
+        "Bearer prior-access",
+        "Bearer successor-access",
+    ]
 
 
 @pytest.mark.parametrize(

@@ -94,10 +94,10 @@ class VersionedSourceCredentialResolverV1:
         self._clock = clock or SystemClock()
 
     def resolve(self, reference: SourceSecretReferenceV1) -> SecretStr:
-        credential = self._resolve(reference)
         try:
+            credential = self._resolve(reference)
             self._versions.confirm_mounted_projection(credential, now=self._clock.now())
-        except SourceCredentialVersionError as error:
+        except (SourceCredentialCustodyError, SourceCredentialVersionError) as error:
             raise SourceCredentialProjectionPendingError(
                 "source credential projection has not reached the mounted boundary"
             ) from error

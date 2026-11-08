@@ -146,6 +146,7 @@ class MiroReadOnlyClientV1:
         token: SecretStr,
         *,
         sleep: Callable[[float], None] = time.sleep,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         if not token.get_secret_value() or any(c.isspace() for c in token.get_secret_value()):
             raise MiroRejected("Miro token is malformed")
@@ -157,6 +158,7 @@ class MiroReadOnlyClientV1:
             limits=authority.http_limits,
             request_budget=authority.maximum_pages * authority.http_limits.max_attempts,
             sleep=sleep,
+            credential_refresh=credential_refresh,
         )
 
     def read(self, checkpoint: MiroCheckpointV1) -> bytes:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import logging
+import secrets
 from collections.abc import Mapping
 from urllib.parse import parse_qs, urlsplit
 
@@ -27,11 +28,13 @@ class MiroSourceOnboardingHttpApp:
         oauth: MiroOAuthCoordinatorV1,
         *,
         installation_generation: int,
+        origin: str,
     ) -> None:
         self._bridge = bridge
         self._common = common_app
         self._oauth = oauth
         self._generation = installation_generation
+        self._origin = origin.rstrip("/")
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -55,6 +58,8 @@ class MiroSourceOnboardingHttpApp:
                 return self._html(400, self._connect_page("Miro authorization failed safely."))
         if method.upper() == "GET" and parsed.path == "/oauth/callback":
             return self._callback(parsed.query)
+        if method.upper() == "POST" and parsed.path == "/verify" and not parsed.query:
+            return self._verify(headers, body, csrf_token=csrf_token)
         if (
             method.upper() == "GET"
             and parsed.path == "/"
@@ -62,6 +67,8 @@ class MiroSourceOnboardingHttpApp:
             and self._bridge.lifecycle.snapshot.state
             in {SourceConnectionStateV1.SETUP, SourceConnectionStateV1.AUTHORIZATION_READY}
         ):
+            if self._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+                return self._html(200, self._pending_page(csrf_token))
             return self._html(200, self._connect_page())
         return self._common.handle(method, path, headers, body, csrf_token=csrf_token)
 
@@ -98,7 +105,7 @@ class MiroSourceOnboardingHttpApp:
                 callback_user_id=self._optional_one(values, "user_id"),
             )
             stage = "custody_and_authority"
-            self._bridge.submit(
+            self._bridge.submit_deferred(
                 installation_generation=self._generation,
                 credential=grant.token_bundle,
                 setup_values={"team_id": grant.team_id, "user_id": grant.user_id},
@@ -123,6 +130,48 @@ class MiroSourceOnboardingHttpApp:
             return self._text(400, "Miro callback failed safely\n")
         return self._redirect("/sources/miro/setup")
 
+    def _verify(
+        self,
+        headers: Mapping[str, str],
+        body: bytes,
+        *,
+        csrf_token: str,
+    ) -> SourceOnboardingAdminHttpResponse:
+        if headers.get("origin") != self._origin:
+            return self._text(403, "request origin rejected\n")
+        if headers.get("content-type", "").partition(";")[0].strip().lower() != (
+            "application/x-www-form-urlencoded"
+        ):
+            return self._text(415, "form content type required\n")
+        try:
+            values = parse_qs(
+                body.decode("utf-8"),
+                keep_blank_values=False,
+                strict_parsing=True,
+                max_num_fields=4,
+            )
+            if set(values) != {"csrf_token", "generation"}:
+                raise ValueError("Miro verify form fields are invalid")
+            if not secrets.compare_digest(self._one(values, "csrf_token"), csrf_token):
+                return self._text(403, "csrf token required\n")
+            if int(self._one(values, "generation")) != self._generation:
+                raise ValueError("Miro source generation is stale")
+            self._bridge.verify_submitted(installation_generation=self._generation)
+        except SourceCredentialProjectionPendingError:
+            return self._html(
+                409,
+                self._pending_page(
+                    csrf_token,
+                    failure="The credential mount is still updating. Wait, then try again.",
+                ),
+            )
+        except (UnicodeDecodeError, ValueError):
+            return self._html(
+                400,
+                self._pending_page(csrf_token, failure="Miro verification failed safely."),
+            )
+        return self._redirect("/sources/miro/setup")
+
     @staticmethod
     def _connect_page(failure: str | None = None) -> str:
         error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
@@ -138,6 +187,23 @@ class MiroSourceOnboardingHttpApp:
             '<p><a class="button" href="/sources/miro/setup/oauth/start">Connect Miro</a></p>'
             '<p><a href="https://developers.miro.com/docs/getting-started-with-oauth" '
             'target="_blank" rel="noopener noreferrer">How Miro authorization works</a>.</p>'
+            "</body></html>"
+        )
+
+    def _pending_page(self, csrf_token: str, failure: str | None = None) -> str:
+        error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
+        return (
+            '<!doctype html><html><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            "<title>Fyralis — Miro setup</title></head><body>"
+            '<p><a href="/sources/miro">Back to Miro</a></p>'
+            f"{error}<h1>Finish Miro verification</h1>"
+            "<p>The grant is stored and this source remains disabled. Continue after the "
+            "Kubernetes Secret mount has updated.</p>"
+            '<form method="post" action="/sources/miro/setup/verify">'
+            f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+            '<button type="submit">Verify team and discover boards</button></form>'
             "</body></html>"
         )
 

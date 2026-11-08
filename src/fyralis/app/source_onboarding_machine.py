@@ -149,6 +149,36 @@ class MachineCredentialSourceOnboardingBridgeV1:
         self._save_recovery()
         return self.discovered_scopes
 
+    def submit_deferred(
+        self,
+        *,
+        installation_generation: int,
+        credential: SecretStr,
+        setup_values: Mapping[str, str],
+    ) -> None:
+        """Store an OAuth grant without reading a potentially stale projected mount."""
+
+        values = dict(setup_values)
+        if not values or any(not key.strip() for key in values):
+            raise ValueError("machine-credential setup fields are incomplete")
+        self._setup_values = values
+        self._result = None
+        self._credential_entry.submit(
+            installation_generation=installation_generation,
+            credential=credential,
+        )
+        self._save_pending_recovery()
+
+    def verify_submitted(
+        self, *, installation_generation: int
+    ) -> tuple[MachineCredentialScopeV1, ...]:
+        if self._lifecycle.snapshot.state is not SourceConnectionStateV1.AUTHORIZATION_READY:
+            raise ValueError("machine credential is not awaiting projection verification")
+        self._bridge.verify_authority(installation_generation=installation_generation)
+        self._bridge.discover(installation_generation=installation_generation)
+        self._save_recovery()
+        return self.discovered_scopes
+
     def select(self, *, installation_generation: int, scope_ids: tuple[str, ...]) -> None:
         self._bridge.select(
             installation_generation=installation_generation,
@@ -179,10 +209,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
 
     def _restore(self) -> None:
         snapshot = self._lifecycle.snapshot
-        if snapshot.state in {
-            SourceConnectionStateV1.SETUP,
-            SourceConnectionStateV1.AUTHORIZATION_READY,
-        }:
+        if snapshot.state is SourceConnectionStateV1.SETUP:
             return
         if self._recovery_store is None:
             raise ValueError("machine onboarding recovery store is required after restart")
@@ -191,9 +218,23 @@ class MachineCredentialSourceOnboardingBridgeV1:
             record.source_key != self._source_key
             or record.connector_installation_id != snapshot.connector_installation_id
             or record.installation_generation != snapshot.installation_generation
-            or record.authority_reference != snapshot.authority_reference
         ):
             raise ValueError("machine onboarding recovery authority does not match lifecycle")
+        if snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+            if (
+                record.authority_reference is not None
+                or record.discovered_scopes
+                or record.selected_scope_ids
+                or record.canary_item_count is not None
+            ):
+                raise ValueError("machine onboarding pending recovery state is invalid")
+            self._setup_values = dict(record.setup_values)
+            return
+        if record.authority_reference != snapshot.authority_reference:
+            raise ValueError("machine onboarding recovery authority does not match lifecycle")
+        authority_reference = record.authority_reference
+        if authority_reference is None:
+            raise ValueError("machine onboarding recovery authority is unavailable")
         selected = snapshot.selected_scope_ids
         if record.selected_scope_ids != selected:
             raise ValueError("machine onboarding recovery scope does not match lifecycle")
@@ -201,7 +242,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
             raise ValueError("machine onboarding recovery canary does not match lifecycle")
         self._setup_values = dict(record.setup_values)
         self._result = MachineCredentialProviderResultV1(
-            authority_reference=record.authority_reference,
+            authority_reference=authority_reference,
             scopes=tuple(
                 MachineCredentialScopeV1(scope_id, label)
                 for scope_id, label in record.discovered_scopes
@@ -214,7 +255,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
             self._recover(
                 snapshot.secret_reference,
                 self._setup_values,
-                record.authority_reference,
+                authority_reference,
                 selected,
                 record.canary_item_count,
             )
@@ -237,6 +278,19 @@ class MachineCredentialSourceOnboardingBridgeV1:
                 ),
                 selected_scope_ids=snapshot.selected_scope_ids,
                 canary_item_count=snapshot.canary_item_count,
+            )
+        )
+
+    def _save_pending_recovery(self) -> None:
+        if self._recovery_store is None:
+            raise ValueError("machine onboarding recovery store is required before verification")
+        snapshot = self._lifecycle.snapshot
+        self._recovery_store.save(
+            MachineCredentialRecoveryRecordV1(
+                source_key=self._source_key,
+                connector_installation_id=snapshot.connector_installation_id,
+                installation_generation=snapshot.installation_generation,
+                setup_values=tuple(sorted(self._setup_values.items())),
             )
         )
 
