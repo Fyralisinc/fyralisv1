@@ -117,8 +117,11 @@ inconsistent artifacts.
 - **Fireflies:** paste only the API key and choose principal or enterprise-team coverage. Fyralis
   fixes the official API endpoint and discovers the credential owner from Fireflies before showing
   the authority for review.
-- **Grafana / HiBob / Ashby / Figma / Miro:** exact base URL where applicable, credential
-  Secret target and the source-owned discovery/canary configuration.
+- **Grafana / HiBob / Figma / Miro:** exact base URL where applicable, credential Secret target and
+  the source-owned discovery/canary configuration.
+- **Ashby:** API credential plus a distinct customer-generated webhook signing token. The Sources
+  page gives the exact `/webhooks/ashby` callback and requires separate `jobCreate` and `jobUpdate`
+  registrations with signed ping validation; unsigned production delivery is rejected.
 - **AWS:** the Sources page generates the customer-specific CloudFormation role template and opens
   the AWS create-stack page. The administrator supplies only its RoleArn, then reviews discovered
   enabled regions and product-supported resource types; Fyralis owns the external ID and workload

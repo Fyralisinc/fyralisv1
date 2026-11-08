@@ -1,5 +1,22 @@
 # Implementation journey
 
+## 2026-11-08 — Composed Ashby signed webhooks as custody-backed job wakeups
+
+The existing low-level Ashby HMAC/custody boundary is now part of production onboarding, ingress and
+normalization. The Sources page asks for a distinct customer-generated signing token and documents
+the exact Admin > Integrations > Webhooks path, callback, `jobCreate` and `jobUpdate` registrations,
+signed ping check and official provider guide. The webhook role resolves that token from its own
+mount, verifies `Ashby-Signature` over the unparsed bytes, validates the documented common
+`webhookActionId`, and seals/publishes the event before waking the durable `jobs` resource.
+
+Signed `ping` is custodied as endpoint-validation evidence but never schedules work. Job events are
+also audit inputs only: replay produces a strict control and canonical job content continues to come
+from the bounded, checkpointed API reconciliation. Duplicate events are harmless eligibility
+wakeups; they cannot bypass authority, raw custody or the jobs cursor. Focused connector, handler,
+onboarding, production webhook/poll/normalizer composition and real-PostgreSQL tests pass. No live
+Ashby tenant was available, so provider delivery/retry, credential revocation and deployed transport
+remain external qualification gates.
+
 ## 2026-11-08 — Made AWS cross-account role creation an in-product flow
 
 AWS onboarding no longer asks an administrator to manufacture or paste an external-ID credential.

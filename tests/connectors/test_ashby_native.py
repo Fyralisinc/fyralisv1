@@ -535,7 +535,10 @@ def test_shared_capture_orders_object_broker_receipt_and_checkpoint() -> None:
 
 def test_signed_webhooks_custody_only_wake_up_reconciliation() -> None:
     auth = authority(enabled=True)
-    body = b'{"action":"jobUpdate","data":{"job":{"id":"provider-overlay"}}}'
+    body = (
+        b'{"webhookActionId":"75395d87-4044-4dc4-bc29-0cec185e5f06",'
+        b'"action":"jobUpdate","data":{"job":{"id":"provider-overlay"}}}'
+    )
     signature = "sha256=" + hmac.new(b"secret", body, hashlib.sha256).hexdigest()
     objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
     kwargs = dict(secret=SecretStr("secret"), captured_at=NOW, objects=objects, broker=broker)

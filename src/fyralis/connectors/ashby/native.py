@@ -8,6 +8,7 @@ import hmac
 import json
 import math
 import time
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
@@ -867,6 +868,59 @@ class AshbyWakeupPageV1(Contract):
     raw_digest: Digest
 
 
+class AshbyWebhookControlV1(Contract):
+    authority_digest: Digest
+    raw_digest: Digest
+    webhook_action_id: Identifier
+    action: Literal["ping", "jobCreate", "jobUpdate"]
+    disposition: Literal["endpoint_validation", "jobs_reconciliation_wakeup"]
+
+
+def _ashby_webhook_event(
+    raw: bytes,
+) -> tuple[Literal["ping", "jobCreate", "jobUpdate"], str]:
+    body = _closed_json(raw)
+    if set(body) != {"webhookActionId", "action", "data"}:
+        raise AshbySchemaError("Ashby webhook is outside the supported wakeup shape")
+    action = body["action"]
+    action_id = body["webhookActionId"]
+    if action not in {"ping", "jobCreate", "jobUpdate"} or not isinstance(action_id, str):
+        raise AshbySchemaError("Ashby webhook action is unsupported")
+    try:
+        uuid.UUID(action_id)
+    except (ValueError, AttributeError) as error:
+        raise AshbySchemaError("Ashby webhook action ID is invalid") from error
+    data = body["data"]
+    if action == "ping":
+        if data != {"webhookActionType": "ping"}:
+            raise AshbySchemaError("Ashby webhook ping is invalid")
+    elif (
+        not isinstance(data, dict)
+        or set(data) != {"job"}
+        or not isinstance(data["job"], dict)
+    ):
+        raise AshbySchemaError("Ashby webhook job is missing")
+    return action, action_id
+
+
+def replay_ashby_webhook_wakeup_v1(
+    authority: AshbyAuthorityV1, raw: bytes, *, expected_digest: str
+) -> AshbyWebhookControlV1:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_digest:
+        raise AshbySchemaError("Ashby webhook custody digest mismatch")
+    action, action_id = _ashby_webhook_event(raw)
+    return AshbyWebhookControlV1(
+        authority_digest=authority_digest(authority),
+        raw_digest=digest,
+        webhook_action_id=action_id,
+        action=action,
+        disposition=(
+            "endpoint_validation" if action == "ping" else "jobs_reconciliation_wakeup"
+        ),
+    )
+
+
 def custody_ashby_webhook_wakeup_v1(
     authority: AshbyAuthorityV1,
     raw: bytes,
@@ -891,16 +945,7 @@ def custody_ashby_webhook_wakeup_v1(
     )
     if not hmac.compare_digest(signature.encode(), expected.encode()):
         raise AshbyAuthenticationError("Ashby webhook signature is invalid")
-    body = _closed_json(raw)
-    if (
-        set(body) != {"action", "data"}
-        or type(body["action"]) is not str
-        or body["action"] not in {"jobCreate", "jobUpdate"}
-    ):
-        raise AshbySchemaError("Ashby webhook is outside the supported job wakeup shape")
-    data = body["data"]
-    if not isinstance(data, dict) or set(data) != {"job"} or not isinstance(data["job"], dict):
-        raise AshbySchemaError("Ashby webhook job is missing")
+    _ashby_webhook_event(raw)
     # OverlayJob has a different schema from Job. Do not coerce it to a list response or apply
     # lifecycle. A verified envelope only requests a fresh bounded jobs reconciliation.
     page = AshbyWakeupPageV1(

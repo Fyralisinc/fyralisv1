@@ -25,6 +25,7 @@ from fyralis.connectors.ashby import (
     ashby_capture_id_v1,
     capture_and_advance_ashby_page_v1,
     decode_jobs_page,
+    replay_ashby_webhook_wakeup_v1,
 )
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
@@ -32,6 +33,7 @@ from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     AcquisitionStateConflict,
+    NormalizationOutputKindV1,
     NormalizationOutputV1,
     PostgresAcquisitionState,
     RawBroker,
@@ -301,6 +303,8 @@ class PersistedAshbyRawNormalizerV1:
             raise AshbyError("Ashby normalization authority is unavailable")
         if not isinstance(message, RawCaptureMessageV3):
             raise AshbyError("Ashby normalization requires raw capture v3")
+        if message.ingress_kind == "ashby_webhook_wakeup":
+            return self._webhook(authority, message, raw_page, delivery)
         attempt = self._state.capture_attempt(
             authority.acquisition_installation(), message.capture_id
         )
@@ -312,6 +316,38 @@ class PersistedAshbyRawNormalizerV1:
             position,
             producer_versions=self._producer_versions,
         )(message, raw_page, delivery)
+
+    @staticmethod
+    def _webhook(
+        authority: AshbyAuthorityV1,
+        message: RawCaptureMessageV3,
+        raw_page: bytes,
+        delivery: RawDeliveryV1,
+    ) -> tuple[NormalizationOutputV1, ...]:
+        if (
+            message.tenant_id != authority.tenant_id
+            or message.source_instance_id != authority.source_instance_id
+            or message.connector_installation_id != authority.connector_installation_id
+            or message.installation_generation != authority.installation_generation
+            or message.resource_kind != "ashby_jobs"
+            or message.resource_id != "jobs"
+            or delivery.stream_name != message.stream_name
+        ):
+            raise AshbyError("Ashby webhook normalization authority mismatch")
+        control = replay_ashby_webhook_wakeup_v1(
+            authority, raw_page, expected_digest=message.object_content_digest
+        )
+        payload = json.dumps(
+            control.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+        ).encode()
+        return (
+            NormalizationOutputV1(
+                stream_name="fyralis.v1.control.ashby",
+                kind=NormalizationOutputKindV1.CONTROL,
+                message_key=hashlib.sha256(payload).hexdigest(),
+                payload=payload,
+            ),
+        )
 
 
 __all__ = [

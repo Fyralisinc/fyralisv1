@@ -201,6 +201,9 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "required_compartments": ["recruiting-private"],
                         "operator_id": "operator-1",
                         "cycle_id": "0123456789abcdef0123456789abcdef",
+                        "webhook_secret_namespace": "fyralis",
+                        "webhook_secret_name": "ashby-webhook",
+                        "webhook_secret_mount_root": str(tmp_path / "ashby-webhook"),
                     },
                     {
                         "source_key": "hibob",

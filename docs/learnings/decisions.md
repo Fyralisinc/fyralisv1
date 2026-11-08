@@ -21084,6 +21084,12 @@ Keep signed webhooks as custody-backed wakeups only. They may make the jobs reso
 fresh bounded API reconciliation, but must never be interpreted as canonical job content or bypass
 the selected scope, cursor, raw-custody or lifecycle fences.
 
+Ashby's production ingress accepts only the documented signed `ping`, `jobCreate` and `jobUpdate`
+shapes with a provider `webhookActionId`. Custody a signed ping as endpoint-validation control but do
+not schedule it. For job events, custody and publish before making the one durable `jobs` resource
+eligible. Use a separate mounted signing token from the API credential; the provider's optional-
+signature mode is not permitted in Fyralis production.
+
 ## DEC-20261108-HIBOB-WAKEUP — Bob events wake one metadata-first API owner
 
 - Status: accepted; provider-free production composition passes

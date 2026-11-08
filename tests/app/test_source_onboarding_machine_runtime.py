@@ -378,6 +378,9 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             required_compartments=frozenset({"company"}),
             operator_id="operator-1",
             cycle_id="0123456789abcdef0123456789abcdef",
+            webhook_secret_namespace="fyralis",
+            webhook_secret_name="ashby-webhook",
+            webhook_secret_mount_root=(tmp_path / "ashby-webhook-mount").resolve(),
         ),
         HiBobSourceOnboardingRuntimeConfigV1(
             **common,
@@ -440,6 +443,7 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             (
                 FirefliesSourceOnboardingRuntimeConfigV1,
                 GrafanaSourceOnboardingRuntimeConfigV1,
+                AshbySourceOnboardingRuntimeConfigV1,
                 HiBobSourceOnboardingRuntimeConfigV1,
             ),
         ):

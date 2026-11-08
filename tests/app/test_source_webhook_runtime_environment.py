@@ -11,6 +11,7 @@ import pytest
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding_credential_custody import KubernetesSecretTargetV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    AshbySourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     HiBobSourceOnboardingRuntimeConfigV1,
 )
@@ -262,6 +263,91 @@ def test_composes_hibob_signed_wakeup_route_and_closes_transports(
         "broker-close",
         "objects-close",
     ]
+
+
+def test_composes_ashby_signed_wakeup_route(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    webhook_mount = (tmp_path / "ashby-webhook").resolve()
+    webhook_mount.mkdir()
+    config = AshbySourceOnboardingRuntimeConfigV1(
+        source_instance_id="ashby:test",
+        connector_installation_id="ashby-test",
+        installation_generation=3,
+        canary_item_limit=4,
+        secret_namespace="fyralis",
+        secret_name="ashby-api",
+        secret_mount_root=(tmp_path / "api").resolve(),
+        artifact_directory=(tmp_path / "artifacts").resolve(),
+        required_compartments=frozenset({"recruiting-private"}),
+        operator_id="operator-1",
+        cycle_id="0123456789abcdef0123456789abcdef",
+        webhook_secret_namespace="fyralis",
+        webhook_secret_name="ashby-webhook",
+        webhook_secret_mount_root=webhook_mount,
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
+        lambda path: SimpleNamespace(github=None, machine_sources=(config,)),
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._object_configuration",
+        lambda environment: object(),
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._kafka_configuration",
+        lambda environment: object(),
+    )
+    observed: dict[str, Any] = {}
+
+    class Closeable:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+    class Handler:
+        def __init__(self, **values: Any) -> None:
+            observed["handler"] = values
+
+        def __call__(self, request: object) -> None:
+            pass
+
+    class Server(Closeable):
+        timeout: float | None = None
+
+        def handle_request(self) -> None:
+            pass
+
+        def server_close(self) -> None:
+            pass
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Closeable
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.KafkaConfirmedPublisher", Closeable
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.AshbyWebhookWakeHandlerV1", Handler
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.build_webhook_ingress_server_v1",
+        lambda application, **values: Server(),
+    )
+
+    process = compose_environment_source_webhook_role_process(
+        _environment(),
+        now=lambda: datetime(2026, 11, 8, tzinfo=UTC),
+        shutdown_requested=lambda: True,
+        readiness=lambda: True,
+    )
+
+    assert observed["handler"]["state"].__class__.__name__ == "PostgresAcquisitionState"
+    assert observed["handler"]["resolve_signing_secret"]
+    process.close()
 
 
 def test_composes_fireflies_custody_route_and_closes_transports(

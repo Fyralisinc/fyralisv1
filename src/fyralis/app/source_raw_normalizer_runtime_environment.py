@@ -234,7 +234,9 @@ def compose_environment_source_raw_normalizer_role_process(
             registrations.append(
                 RawNormalizerRegistrationV1(
                     source="ashby",
-                    ingress_kinds=frozenset({"ashby_jobs_page"}),
+                    ingress_kinds=frozenset(
+                        {"ashby_jobs_page", "ashby_webhook_wakeup"}
+                    ),
                     normalizer=PersistedAshbyRawNormalizerV1(
                         state=PostgresAcquisitionState(connect),
                         load_authority=load_ashby,

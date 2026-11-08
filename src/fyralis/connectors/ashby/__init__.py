@@ -14,6 +14,7 @@ from fyralis.connectors.ashby.native import (
     AshbyRawNormalizerV1,
     AshbyRetryLater,
     AshbySchemaError,
+    AshbyWebhookControlV1,
     activate_ashby_v1,
     ashby_capture_id_v1,
     authority_digest,
@@ -25,6 +26,7 @@ from fyralis.connectors.ashby.native import (
     next_position,
     normalize_ashby_page_v1,
     read_ashby_canary_v1,
+    replay_ashby_webhook_wakeup_v1,
     trusted_ashby_authority_v1,
 )
 
@@ -44,6 +46,7 @@ __all__ = [
     "AshbyRawNormalizerV1",
     "AshbyRetryLater",
     "AshbySchemaError",
+    "AshbyWebhookControlV1",
     "activate_ashby_v1",
     "ashby_capture_id_v1",
     "authority_digest",
@@ -55,5 +58,6 @@ __all__ = [
     "next_position",
     "normalize_ashby_page_v1",
     "read_ashby_canary_v1",
+    "replay_ashby_webhook_wakeup_v1",
     "trusted_ashby_authority_v1",
 ]

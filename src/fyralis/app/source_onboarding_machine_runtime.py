@@ -220,6 +220,33 @@ class AshbySourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
     source_key: Literal["ashby"] = "ashby"
     operator_id: _Identifier
     cycle_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+    webhook_secret_namespace: str
+    webhook_secret_name: str
+    webhook_secret_key: str = "webhook-signing-secret"
+    webhook_secret_mount_root: Path
+
+    @field_validator("webhook_secret_mount_root")
+    @classmethod
+    def absolute_webhook_mount(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("Ashby webhook secret mount must be absolute")
+        return value
+
+    @model_validator(mode="after")
+    def distinct_webhook_secret(self) -> AshbySourceOnboardingRuntimeConfigV1:
+        if self.target() == self.webhook_target() or (
+            self.secret_mount_root.resolve() / self.secret_key
+            == self.webhook_secret_mount_root.resolve() / self.webhook_secret_key
+        ):
+            raise ValueError("Ashby API and webhook credentials must be distinct")
+        return self
+
+    def webhook_target(self) -> KubernetesSecretTargetV1:
+        return KubernetesSecretTargetV1(
+            namespace=self.webhook_secret_namespace,
+            secret_name=self.webhook_secret_name,
+            secret_key=self.webhook_secret_key,
+        )
 
 
 class FigmaSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
@@ -673,6 +700,7 @@ def compose_machine_source_onboarding_runtime_v1(
                 (
                     FirefliesSourceOnboardingRuntimeConfigV1,
                     GrafanaSourceOnboardingRuntimeConfigV1,
+                    AshbySourceOnboardingRuntimeConfigV1,
                     HiBobSourceOnboardingRuntimeConfigV1,
                 ),
             )
@@ -691,13 +719,20 @@ def compose_machine_source_onboarding_runtime_v1(
                 "X-Grafana-Alerting-Signature-Timestamp, then send Grafana's test notification."
                 if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
                 else (
-                    "In Bob, open Settings > Integrations > Webhooks, add a v2 webhook for "
-                    f"{origin.rstrip('/')}/webhooks/hibob, validate the Ping test, and select "
-                    "Employee created and Employee updated. Copy Bob's generated secret here. "
-                    "Fyralis verifies Bob-Signature before custody and uses events only to "
-                    "wake a bounded selected-profile API reconciliation."
-                    if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
-                    else None
+                    "Generate a unique token. In Ashby Admin > Integrations > Webhooks, create "
+                    "jobCreate and jobUpdate webhooks with callback "
+                    f"{origin.rstrip('/')}/webhooks/ashby and the same token. Confirm each signed "
+                    "ping succeeds. Fyralis uses events only to wake bounded jobs reconciliation."
+                    if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
+                    else (
+                        "In Bob, open Settings > Integrations > Webhooks, add a v2 webhook for "
+                        f"{origin.rstrip('/')}/webhooks/hibob, validate the Ping test, and select "
+                        "Employee created and Employee updated. Copy Bob's generated secret here. "
+                        "Fyralis verifies Bob-Signature before custody and uses events only to "
+                        "wake a bounded selected-profile API reconciliation."
+                        if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
+                        else None
+                    )
                 )
             )
         ),
@@ -709,9 +744,13 @@ def compose_machine_source_onboarding_runtime_v1(
                 "manage-contact-points/integrations/webhook-notifier/"
                 if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
                 else (
-                    "https://apidocs.hibob.com/reference/getting-started-webhooks"
-                    if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
-                    else None
+                    "https://developers.ashbyhq.com/docs/setting-up-webhooks"
+                    if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
+                    else (
+                        "https://apidocs.hibob.com/reference/getting-started-webhooks"
+                        if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
+                        else None
+                    )
                 )
             )
         ),

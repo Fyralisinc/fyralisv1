@@ -14923,3 +14923,11 @@ paste it defeats the ownership boundary and adds avoidable secret handling. Gene
 trust document in-product, bind it to the exact workload principal, and accept only the resulting
 role ARN from the administrator. The external ID need not be displayed as a secret, but it must be
 protected from tenant substitution and rotated with the reviewed role generation.
+
+## LRN-20261108-ASHBY-WEBHOOK-ID — Preserve provider event identity without trusting event content
+
+Ashby supplies one `webhookActionId` across retries and related webhook registrations. Validate and
+preserve that identity in the audit control, but do not treat the overlay job payload as a complete
+job snapshot. HMAC authenticity proves who sent the bytes, not that the partial event is sufficient
+for canonical state. Custody first, then wake the checkpointed jobs API owner; repeated action IDs
+remain harmless scheduling hints while exact delivery occurrences remain available for forensics.
