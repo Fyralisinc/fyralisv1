@@ -22,13 +22,18 @@ from fyralis.app.source_onboarding_machine_runtime import (
     FirefliesSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
+from fyralis.app.source_onboarding_slack_notion_runtime import (
+    SlackNotionSourceOnboardingRuntimeConfigV1,
+)
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
     _load_enabled_fireflies,
     _load_enabled_github,
+    _load_enabled_slack,
     _object_configuration,
     _positive_integer,
 )
+from fyralis.app.source_slack_webhook import SlackWebhookCustodyHandlerV1
 from fyralis.app.webhook_ingress import (
     WebhookIngressV1,
     WebhookRouteBindingV1,
@@ -58,15 +63,37 @@ def compose_environment_source_webhook_role_process(
     config_path = Path(_required(environment, "FYRALIS_SOURCE_ONBOARDING_CONFIG"))
     runtime = load_source_onboarding_runtime_config_v1(config_path)
     github = runtime.github
+    slack_notion: SlackNotionSourceOnboardingRuntimeConfigV1 | None = getattr(
+        runtime, "slack_notion", None
+    )
     fireflies = tuple(
         item
         for item in runtime.machine_sources
         if isinstance(item, FirefliesSourceOnboardingRuntimeConfigV1)
     )
-    if github is None and not fireflies:
+    if github is None and not fireflies and slack_notion is None:
         raise ValueError("webhook ingress requires a configured supported webhook source")
     bindings: list[WebhookRouteBindingV1] = []
     closeables: list[Callable[[], None]] = []
+    objects: S3RawObjectStore | None = None
+    broker: KafkaConfirmedPublisher | None = None
+
+    def raw_transports() -> tuple[S3RawObjectStore, KafkaConfirmedPublisher]:
+        nonlocal objects, broker
+        if objects is not None and broker is not None:
+            return objects, broker
+        objects = S3RawObjectStore(_object_configuration(environment))
+        try:
+            broker = KafkaConfirmedPublisher(
+                _kafka_configuration(environment),
+                sasl_password=environment.get("FYRALIS_RAW_TRANSPORT_CREDENTIAL"),
+            )
+        except Exception:
+            objects.close()
+            objects = None
+            raise
+        closeables.extend((broker.close, objects.close))
+        return objects, broker
 
     if github is not None:
         database_url = _required(environment, "FYRALIS_DATABASE_URL")
@@ -118,16 +145,7 @@ def compose_environment_source_webhook_role_process(
                 "fireflies_webhook": fireflies_config.webhook_secret_mount_root
             },
         )
-        objects = S3RawObjectStore(_object_configuration(environment))
-        try:
-            broker = KafkaConfirmedPublisher(
-                _kafka_configuration(environment),
-                sasl_password=environment.get("FYRALIS_RAW_TRANSPORT_CREDENTIAL"),
-            )
-        except Exception:
-            objects.close()
-            raise
-        closeables.extend((broker.close, objects.close))
+        raw_objects, raw_broker = raw_transports()
 
         def load_fireflies():  # type: ignore[no-untyped-def]
             configuration = _load_enabled_fireflies(enabled_path)
@@ -146,8 +164,43 @@ def compose_environment_source_webhook_role_process(
                 FirefliesWebhookCustodyHandlerV1(
                     load_configuration=load_fireflies,
                     resolve_signing_secret=lambda: resolver.resolve(secret_reference),
-                    objects=objects,
-                    broker=broker,
+                    objects=raw_objects,
+                    broker=raw_broker,
+                    now=now,
+                ),
+            )
+        )
+
+    if slack_notion is not None:
+        slack_path = slack_notion.activation_directory / "slack-installation.json"
+        target = slack_notion.slack_signing_secret.target()
+        resolver = MountedKubernetesSourceCredentialResolverV1(
+            targets={"slack_signing": target},
+            mount_roots={
+                "slack_signing": slack_notion.slack_signing_secret.secret_mount_root
+            },
+        )
+        secret_reference = SourceSecretReferenceV1(
+            secret_id=(
+                f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+        )
+        raw_objects, raw_broker = raw_transports()
+
+        def load_slack():  # type: ignore[no-untyped-def]
+            configuration = _load_enabled_slack(slack_path)
+            if configuration is None:
+                raise ValueError("Slack webhook authority is unavailable")
+            return configuration
+
+        bindings.append(
+            WebhookRouteBindingV1(
+                "/webhooks/slack",
+                SlackWebhookCustodyHandlerV1(
+                    load_configuration=load_slack,
+                    resolve_signing_secret=lambda: resolver.resolve(secret_reference),
+                    objects=raw_objects,
+                    broker=raw_broker,
                     now=now,
                 ),
             )

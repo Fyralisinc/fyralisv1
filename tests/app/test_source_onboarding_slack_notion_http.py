@@ -273,6 +273,9 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
     assert "Create the customer-owned Slack app" in page
     assert "Download the generated Fyralis manifest" in page
     assert "https://fyralis.example/oauth/slack/callback" in page
+    assert "https://fyralis.example/webhooks/slack" in page
+    assert "Signing Secret" in page
+    assert "verifying-requests-from-slack" in page
     manifest_response = slack.handle("GET", "/app-manifest", {}, b"", csrf_token="csrf")
     assert manifest_response.status == 200
     assert manifest_response.headers["Cache-Control"] == "no-store"
@@ -281,6 +284,10 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
         "https://fyralis.example/oauth/slack/callback"
     ]
     assert manifest["settings"]["token_rotation_enabled"] is True
+    assert manifest["settings"]["event_subscriptions"] == {
+        "request_url": "https://fyralis.example/webhooks/slack",
+        "user_events": ["message.channels"],
+    }
     assert "bot" not in manifest["oauth_config"]["scopes"]
 
     notion = SlackNotionSourceOnboardingHttpApp(

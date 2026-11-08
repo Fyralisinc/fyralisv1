@@ -686,7 +686,10 @@ from fyralis.connectors.slack import (
     slack_acquisition_installation_v1,
     slack_incremental_public_resources_v1,
     slack_initial_public_resources_v1,
+    slack_request_type_v1,
     verify_slack_event_v1,
+    verify_slack_request_signature_v1,
+    verify_slack_url_challenge_v1,
 )
 from fyralis.connectors.telegram import (
     TelegramAccountIdentityV1,
@@ -1310,6 +1313,7 @@ __all__ = [
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
+    "slack_request_type_v1",
     "telegram_authority_digest_v1",
     "trusted_ashby_authority_v1",
     "trusted_aws_authority_v1",
@@ -1326,6 +1330,8 @@ __all__ = [
     "verify_grafana_webhook_v1",
     "verify_hibob_metadata",
     "verify_slack_event_v1",
+    "verify_slack_request_signature_v1",
+    "verify_slack_url_challenge_v1",
     "wake_gmail_mailbox_v1",
 ]
 

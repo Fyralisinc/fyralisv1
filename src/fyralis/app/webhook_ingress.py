@@ -12,7 +12,9 @@ class WebhookIngressRequestV1:
     body: bytes
 
 
-WebhookHandlerV1 = Callable[[WebhookIngressRequestV1], None]
+WebhookHandlerV1 = Callable[
+    [WebhookIngressRequestV1], "WebhookIngressResponseV1 | None"
+]
 
 
 @dataclass(frozen=True)
@@ -101,10 +103,34 @@ class WebhookIngressV1:
             body=body,
         )
         try:
-            handler(request)
+            response = handler(request)
         except Exception:
             return self._response(503)
+        if response is not None:
+            try:
+                return self._handler_response(response)
+            except (AttributeError, TypeError, UnicodeEncodeError, ValueError):
+                return self._response(503)
         return self._response(204)
+
+    def _handler_response(
+        self, response: WebhookIngressResponseV1
+    ) -> WebhookIngressResponseV1:
+        if type(response) is not WebhookIngressResponseV1 or not 200 <= response.status <= 299:
+            raise ValueError("webhook handler response is invalid")
+        if type(response.body) is not bytes or len(response.body) > self._limits.max_body_bytes:
+            raise ValueError("webhook handler response body is invalid")
+        headers = dict(self._bounded_headers(response.headers))
+        folded = {name.casefold() for name in headers}
+        if "content-length" in folded or "transfer-encoding" in folded:
+            raise ValueError("webhook handler cannot control response framing")
+        headers["Content-Length"] = str(len(response.body))
+        headers.setdefault("Cache-Control", "no-store")
+        return WebhookIngressResponseV1(
+            status=response.status,
+            headers=MappingProxyType(headers),
+            body=response.body,
+        )
 
     def _bounded_headers(self, headers: Mapping[str, str]) -> Mapping[str, str]:
         items = tuple(headers.items())

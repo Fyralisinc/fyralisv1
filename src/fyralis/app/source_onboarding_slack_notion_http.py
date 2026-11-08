@@ -266,10 +266,22 @@ class SlackNotionSourceOnboardingHttpApp:
                     "Fyralis manifest</a> and paste it into Slack. It enables rotating user tokens "
                     "and only the displayed read scopes.</li>"
                     f"<li>Confirm the redirect URL is <code>{html.escape(callback)}</code>, then "
-                    "copy the client ID and client secret into this deployment's configured "
-                    "secret references.</li></ol>"
+                    "copy the client ID, client secret, and the distinct Signing Secret from "
+                    "<b>Basic Information → App Credentials</b> into this deployment's configured "
+                    "secret references.</li>"
+                    f"<li>In <b>Event Subscriptions</b>, verify the generated request URL "
+                    f"<code>{html.escape(self._origin or '')}/webhooks/slack</code>. The manifest "
+                    "subscribes only to <code>message.channels</code>; restricted conversations "
+                    "continue through the selected member-authorized poll path.</li></ol>"
                     '<p><a href="https://api.slack.com/authentication/rotation" target="_blank" '
                     'rel="noopener noreferrer">Open Slack token rotation documentation</a>.</p>'
+                    '<p><a href="https://docs.slack.dev/authentication/'
+                    'verifying-requests-from-slack/" '
+                    'target="_blank" rel="noopener noreferrer">Open Slack request-signing '
+                    "documentation</a>.</p>"
+                    '<p><a href="https://docs.slack.dev/apis/events-api/using-http-request-urls" '
+                    'target="_blank" rel="noopener noreferrer">Open Slack Events API request URL '
+                    "instructions</a>.</p>"
                 )
                 instructions = "https://api.slack.com/authentication/oauth-v2"
             else:

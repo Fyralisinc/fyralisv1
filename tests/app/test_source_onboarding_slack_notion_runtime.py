@@ -41,6 +41,9 @@ def configuration(
                 "slack_client_id": "slack-client",
                 "notion_client_id": "notion-client",
                 "slack_client_secret_reference": {"variable_name": "SLACK_CLIENT_SECRET"},
+                "slack_signing_secret_reference": {
+                    "variable_name": "SLACK_SIGNING_SECRET"
+                },
                 "notion_client_secret_reference": {"variable_name": "NOTION_CLIENT_SECRET"},
                 "slack_token": {
                     "secret_namespace": "fyralis",
@@ -51,6 +54,11 @@ def configuration(
                     "secret_namespace": "fyralis",
                     "secret_name": "notion-token",
                     "secret_mount_root": str(tmp_path / "notion"),
+                },
+                "slack_signing_secret": {
+                    "secret_namespace": "fyralis",
+                    "secret_name": "slack-signing-secret",
+                    "secret_mount_root": str(tmp_path / "slack-signing"),
                 },
                 "disabled_configuration_directory": str(tmp_path / "disabled"),
                 "activation_directory": str(tmp_path / "active"),
@@ -302,6 +310,8 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
     patches = []
 
     def patch(*, target, merge_patch):
+        if target.secret_name == "slack-signing-secret":
+            return
         patches.append(target)
         token = base64.b64decode(json.loads(merge_patch)["data"]["credential"])
         (tmp_path / target.secret_name.removesuffix("-token") / "credential").write_bytes(token)
@@ -328,6 +338,7 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
                 origin="https://fyralis.example",
                 environment={
                     "SLACK_CLIENT_SECRET": "client-secret",
+                    "SLACK_SIGNING_SECRET": "signing-secret",
                     "NOTION_CLIENT_SECRET": "client-secret",
                 },
                 store=cast(PostgresSourceConnectionStoreV1, saved),
@@ -403,6 +414,7 @@ def test_callback_succeeds_before_projection_and_verification_is_retryable(tmp_p
             origin="https://fyralis.example",
             environment={
                 "SLACK_CLIENT_SECRET": "client-secret",
+                "SLACK_SIGNING_SECRET": "signing-secret",
                 "NOTION_CLIENT_SECRET": "client-secret",
             },
             store=cast(PostgresSourceConnectionStoreV1, saved),
@@ -515,6 +527,8 @@ def test_postgres_callback_restart_confirms_projection_without_storing_slack_tok
         )
 
         def patch(*, target, merge_patch):
+            if target.secret_name == "slack-signing-secret":
+                return
             credential = base64.b64decode(json.loads(merge_patch)["data"]["credential"])
             (tmp_path / target.secret_name.removesuffix("-token") / "credential").write_bytes(
                 credential
@@ -527,6 +541,7 @@ def test_postgres_callback_restart_confirms_projection_without_storing_slack_tok
                 origin="https://fyralis.example",
                 environment={
                     "SLACK_CLIENT_SECRET": "client-secret",
+                    "SLACK_SIGNING_SECRET": "signing-secret",
                     "NOTION_CLIENT_SECRET": "client-secret",
                 },
                 store=store,

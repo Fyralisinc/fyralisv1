@@ -7,7 +7,10 @@ from fyralis.connectors.slack.discovery import SlackDiscoveryClientV1
 from fyralis.connectors.slack.events import (
     SlackVerifiedEventV1,
     capture_verified_slack_event_v1,
+    slack_request_type_v1,
     verify_slack_event_v1,
+    verify_slack_request_signature_v1,
+    verify_slack_url_challenge_v1,
 )
 from fyralis.connectors.slack.export import (
     SlackExportReaderV1,
@@ -84,6 +87,9 @@ __all__ = [
     "slack_export_selection_digest_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
+    "slack_request_type_v1",
     "slack_restricted_resources_v1",
     "verify_slack_event_v1",
+    "verify_slack_request_signature_v1",
+    "verify_slack_url_challenge_v1",
 ]

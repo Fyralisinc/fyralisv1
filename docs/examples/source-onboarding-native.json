@@ -23,6 +23,9 @@
     "slack_client_secret_reference": {
       "variable_name": "FYRALIS_SLACK_CLIENT_SECRET"
     },
+    "slack_signing_secret_reference": {
+      "variable_name": "FYRALIS_SLACK_SIGNING_SECRET"
+    },
     "notion_client_secret_reference": {
       "variable_name": "FYRALIS_NOTION_CLIENT_SECRET"
     },
@@ -37,6 +40,12 @@
       "secret_name": "notion-source",
       "secret_key": "credential",
       "secret_mount_root": "/var/run/fyralis/source-secrets/notion"
+    },
+    "slack_signing_secret": {
+      "secret_namespace": "fyralis",
+      "secret_name": "slack-signing-secret",
+      "secret_key": "signing-secret",
+      "secret_mount_root": "/var/run/fyralis/source-secrets/slack-signing"
     },
     "disabled_configuration_directory": "/var/lib/fyralis/source-onboarding/disabled",
     "activation_directory": "/var/lib/fyralis/source-onboarding/active",

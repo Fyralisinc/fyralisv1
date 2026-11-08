@@ -202,7 +202,11 @@ class SourceOnboardingRuntimeConfigV1(Contract):
                 (self.google_workspace.gmail.secret_mount_root / google_target.secret_key).resolve()
             )
         if self.slack_notion is not None:
-            for token in (self.slack_notion.slack_token, self.slack_notion.notion_token):
+            for token in (
+                self.slack_notion.slack_token,
+                self.slack_notion.slack_signing_secret,
+                self.slack_notion.notion_token,
+            ):
                 target = token.target()
                 targets.append((target.namespace, target.secret_name, target.secret_key))
                 mounts.append((token.secret_mount_root / target.secret_key).resolve())

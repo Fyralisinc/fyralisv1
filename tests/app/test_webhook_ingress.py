@@ -4,6 +4,7 @@ import threading
 from fyralis.app.webhook_ingress import (
     WebhookIngressLimitsV1,
     WebhookIngressRequestV1,
+    WebhookIngressResponseV1,
     WebhookIngressV1,
     WebhookRouteBindingV1,
     build_webhook_ingress_server_v1,
@@ -101,6 +102,41 @@ def test_success_is_emitted_only_after_handler_completion_and_exceptions_are_sec
     assert failed.status == 503
     assert failed.body == b""
     assert provider_secret not in repr(failed)
+
+
+def test_verified_provider_can_return_one_bounded_challenge_response() -> None:
+    def challenge(request: WebhookIngressRequestV1) -> WebhookIngressResponseV1:
+        assert request.body == b'{"type":"url_verification"}'
+        return WebhookIngressResponseV1(
+            status=200,
+            headers={"Content-Type": "text/plain; charset=utf-8"},
+            body=b"verified-challenge",
+        )
+
+    response = WebhookIngressV1(
+        (WebhookRouteBindingV1("/webhooks/slack", challenge),)
+    ).handle("POST", "/webhooks/slack", {}, b'{"type":"url_verification"}')
+
+    assert response.status == 200
+    assert response.body == b"verified-challenge"
+    assert response.headers["Content-Length"] == "18"
+    assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_handler_cannot_escape_response_bounds_or_control_http_framing() -> None:
+    for response in (
+        WebhookIngressResponseV1(302, {}, b"redirect"),
+        WebhookIngressResponseV1(200, {"Content-Length": "1"}, b"x"),
+        WebhookIngressResponseV1(200, {"Transfer-Encoding": "chunked"}, b"x"),
+    ):
+        ingress = WebhookIngressV1(
+            (
+                WebhookRouteBindingV1(
+                    "/webhooks/slack", lambda request, value=response: value
+                ),
+            )
+        )
+        assert ingress.handle("POST", "/webhooks/slack", {}, b"").status == 503
 
 
 def test_bindings_and_limits_reject_ambiguous_or_unbounded_construction() -> None:

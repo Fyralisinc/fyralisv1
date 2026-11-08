@@ -367,6 +367,32 @@ def normalize_slack_message_event_v1(
         raise ValueError("Slack event is outside trusted channel authority")
     event_timestamp, event_at = _timestamp(event.get("event_ts"))
     subtype = event.get("subtype")
+    if subtype is None:
+        message_timestamp, created_at = _timestamp(event.get("ts"))
+        raw_text = event.get("text")
+        if type(raw_text) is not str or not raw_text.strip() or event_at != created_at:
+            raise ValueError("malformed Slack created message")
+        thread_timestamp = event.get("thread_ts")
+        if thread_timestamp is not None and (
+            type(thread_timestamp) is not str
+            or _TIMESTAMP.fullmatch(thread_timestamp) is None
+        ):
+            raise ValueError("malformed Slack thread timestamp")
+        return _message_output(
+            message,
+            delivery,
+            authority,
+            producer_versions,
+            normalized_at,
+            channel,
+            event,
+            message_timestamp=message_timestamp,
+            created_at=created_at,
+            revision_key=message_timestamp,
+            updated_at=created_at,
+            raw_text=raw_text,
+            thread_timestamp=thread_timestamp,
+        )
     if subtype == "message_changed":
         item = event.get("message")
         if type(item) is not dict or item.get("type") != "message":

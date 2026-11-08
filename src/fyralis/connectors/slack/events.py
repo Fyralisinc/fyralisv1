@@ -22,7 +22,7 @@ from .client import SlackAcquisitionError
 from .types import SlackInstallationAuthorityV1
 
 _EVENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
-_EVENT_KINDS = frozenset({"message_changed", "message_deleted"})
+_EVENT_KINDS = frozenset({"message_created", "message_changed", "message_deleted"})
 
 
 @dataclass(frozen=True)
@@ -53,8 +53,61 @@ def verify_slack_event_v1(
 ) -> SlackVerifiedEventV1:
     if not authority.enabled:
         raise SlackAcquisitionError("Slack connector is disabled")
+    requested_at = verify_slack_request_signature_v1(
+        headers=headers,
+        body=body,
+        signing_secret=signing_secret,
+        now=now,
+        tolerance=tolerance,
+    )
+    payload = _closed_object(body)
+    if payload.get("type") != "event_callback" or payload.get("team_id") != authority.workspace_id:
+        raise SlackAcquisitionError("Slack event workspace is not trusted")
+    event_id = payload.get("event_id")
+    event_time = payload.get("event_time")
+    event = payload.get("event")
+    if (
+        type(event_id) is not str
+        or _EVENT_ID.fullmatch(event_id) is None
+        or type(event_time) is not int
+        or event_time < 1
+        or type(event) is not dict
+        or event.get("type") != "message"
+    ):
+        raise SlackAcquisitionError("Slack event identity is malformed")
+    subtype = event.get("subtype")
+    event_kind = "message_created" if subtype is None else subtype
+    channel_id = event.get("channel")
+    if event_kind not in _EVENT_KINDS:
+        raise SlackAcquisitionError("Slack event kind is unsupported")
+    if event.get("channel_type") != "channel":
+        raise SlackAcquisitionError("Slack event is outside public-channel scope")
+    if type(channel_id) is not str or channel_id not in {
+        channel.channel_id for channel in authority.public_channels
+    }:
+        raise SlackAcquisitionError("Slack event channel is outside trusted scope")
+    return SlackVerifiedEventV1(
+        event_id=event_id,
+        event_kind=event_kind,
+        channel_id=channel_id,
+        event_time=event_time,
+        captured_at=requested_at,
+        payload_digest=hashlib.sha256(body).hexdigest(),
+    )
+
+
+def verify_slack_request_signature_v1(
+    *,
+    headers: Mapping[str, str],
+    body: bytes,
+    signing_secret: SecretStr,
+    now: datetime,
+    tolerance: timedelta = timedelta(minutes=5),
+) -> datetime:
+    """Verify Slack's exact signed request bytes before parsing any request kind."""
+
     if now.tzinfo is None or tolerance <= timedelta(0):
-        raise ValueError("Slack event verification requires aware time and positive tolerance")
+        raise ValueError("Slack request verification requires aware time and positive tolerance")
     normalized_headers: dict[str, str] = {}
     for key, value in headers.items():
         normalized = key.casefold()
@@ -75,39 +128,43 @@ def verify_slack_event_v1(
     )
     if not hmac.compare_digest(supplied, expected):
         raise SlackAcquisitionError("Slack request signature is invalid")
-    payload = _closed_object(body)
-    if payload.get("type") != "event_callback" or payload.get("team_id") != authority.workspace_id:
-        raise SlackAcquisitionError("Slack event workspace is not trusted")
-    event_id = payload.get("event_id")
-    event_time = payload.get("event_time")
-    event = payload.get("event")
-    if (
-        type(event_id) is not str
-        or _EVENT_ID.fullmatch(event_id) is None
-        or type(event_time) is not int
-        or event_time < 1
-        or type(event) is not dict
-        or event.get("type") != "message"
-    ):
-        raise SlackAcquisitionError("Slack event identity is malformed")
-    event_kind = event.get("subtype")
-    channel_id = event.get("channel")
-    if event_kind not in _EVENT_KINDS:
-        raise SlackAcquisitionError("Slack event kind is unsupported")
-    if event.get("channel_type") != "channel":
-        raise SlackAcquisitionError("Slack event is outside public-channel scope")
-    if type(channel_id) is not str or channel_id not in {
-        channel.channel_id for channel in authority.public_channels
-    }:
-        raise SlackAcquisitionError("Slack event channel is outside trusted scope")
-    return SlackVerifiedEventV1(
-        event_id=event_id,
-        event_kind=event_kind,
-        channel_id=channel_id,
-        event_time=event_time,
-        captured_at=requested_at,
-        payload_digest=hashlib.sha256(body).hexdigest(),
+    return requested_at
+
+
+def verify_slack_url_challenge_v1(
+    *,
+    headers: Mapping[str, str],
+    body: bytes,
+    signing_secret: SecretStr,
+    now: datetime,
+) -> str:
+    """Return a bounded URL-verification challenge only after signature verification."""
+
+    verify_slack_request_signature_v1(
+        headers=headers,
+        body=body,
+        signing_secret=signing_secret,
+        now=now,
     )
+    payload = _closed_object(body)
+    challenge = payload.get("challenge")
+    if (
+        set(payload) != {"token", "challenge", "type"}
+        or payload.get("type") != "url_verification"
+        or type(payload.get("token")) is not str
+        or type(challenge) is not str
+        or not challenge
+        or len(challenge) > 512
+    ):
+        raise SlackAcquisitionError("Slack URL verification body is malformed")
+    return challenge
+
+
+def slack_request_type_v1(body: bytes) -> str:
+    request_type = _closed_object(body).get("type")
+    if request_type not in {"url_verification", "event_callback"}:
+        raise SlackAcquisitionError("Slack request kind is unsupported")
+    return request_type
 
 
 def capture_verified_slack_event_v1(

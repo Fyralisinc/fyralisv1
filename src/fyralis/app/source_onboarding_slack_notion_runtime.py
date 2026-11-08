@@ -95,8 +95,10 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
     slack_client_id: str
     notion_client_id: str
     slack_client_secret_reference: EnvironmentSecretReferenceV1
+    slack_signing_secret_reference: EnvironmentSecretReferenceV1
     notion_client_secret_reference: EnvironmentSecretReferenceV1
     slack_token: SlackNotionTokenTargetV1
+    slack_signing_secret: SlackNotionTokenTargetV1
     notion_token: SlackNotionTokenTargetV1
     disabled_configuration_directory: Path
     activation_directory: Path
@@ -116,15 +118,26 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
         # Validate the existing source contracts rather than duplicating their field grammar.
         self.oauth_settings("https://onboarding.invalid")
         self.trial_configuration("validation", "https://onboarding.invalid")
-        for token in (self.slack_token, self.notion_token):
+        for token in (self.slack_token, self.slack_signing_secret, self.notion_token):
             token.target()
-        if self.slack_token.target() == self.notion_token.target():
+        targets = {
+            self.slack_token.target(),
+            self.slack_signing_secret.target(),
+            self.notion_token.target(),
+        }
+        if len(targets) != 3:
             raise ValueError("OAuth sources must not share a Secret key")
-        if (
-            self.slack_token.secret_mount_root.resolve() / self.slack_token.secret_key
-            == self.notion_token.secret_mount_root.resolve() / self.notion_token.secret_key
-        ):
+        projected_files = {
+            token.secret_mount_root.resolve() / token.secret_key
+            for token in (self.slack_token, self.slack_signing_secret, self.notion_token)
+        }
+        if len(projected_files) != 3:
             raise ValueError("OAuth sources must not share a projected token file")
+        if (
+            self.slack_client_secret_reference.variable_name
+            == self.slack_signing_secret_reference.variable_name
+        ):
+            raise ValueError("Slack client and signing secrets must remain separate")
         return self
 
     def oauth_settings(self, origin: str) -> TrialOAuthSettingsV1:
@@ -359,20 +372,33 @@ class SlackNotionSourceOnboardingRuntimeV1:
     ) -> None:
         settings = configuration.oauth_settings(origin)
 
-        def resolve_client_secret(reference: EnvironmentSecretReferenceV1) -> str:
+        def resolve_app_secret(reference: EnvironmentSecretReferenceV1) -> str:
             value = environment.get(reference.variable_name, "")
             if not value or len(value) > 4096:
-                raise TrialOAuthError("OAuth client secret reference is not available")
+                raise TrialOAuthError("OAuth app secret reference is not available")
             return value
 
-        resolve_client_secret(settings.slack_client_secret_reference)
-        resolve_client_secret(settings.notion_client_secret_reference)
+        resolve_app_secret(settings.slack_client_secret_reference)
+        resolve_app_secret(settings.notion_client_secret_reference)
         for target in (configuration.slack_token, configuration.notion_token):
             if not target.secret_mount_root.is_dir():
                 raise ValueError("OAuth token mount directory is unavailable")
+        secret_patch = patch_secret or InClusterKubernetesSecretPatchV1()
+        signing_secret_store = KubernetesSourceCredentialStoreV1(
+            targets={"slack_signing": configuration.slack_signing_secret.target()},
+            patch_secret=secret_patch,
+        )
+        signing_secret_store.put(
+            source_key="slack_signing",
+            connector_installation_id=f"slack-app-{configuration.slack_client_id}",
+            installation_generation=configuration.installation_generation,
+            credential=SecretStr(
+                resolve_app_secret(configuration.slack_signing_secret_reference)
+            ),
+        )
         tokens = KubernetesSlackNotionTokenStoreV1(
             configuration=configuration,
-            patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+            patch_secret=secret_patch,
             credential_versions=lambda provider, installation_id: store.credential_version_store(
                 source_key=provider,
                 connector_installation_id=installation_id,
@@ -399,7 +425,7 @@ class SlackNotionSourceOnboardingRuntimeV1:
                 }
             ),
             tokens,
-            resolve_client_secret=resolve_client_secret,
+            resolve_client_secret=resolve_app_secret,
         )
 
         def manager(provider: TrialOAuthProvider) -> SourceOAuthCredentialManagerV1:

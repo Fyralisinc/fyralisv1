@@ -364,6 +364,7 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
         "source-onboarding-state",
         "source-credential-0",
         "source-credential-1",
+        "source-credential-2",
     }
     container = pod["containers"][0]
     mounts = {item["name"]: item for item in container["volumeMounts"]}
@@ -371,6 +372,7 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
     assert mounts["source-onboarding-state"]["readOnly"] is True
     assert mounts["source-credential-0"]["readOnly"] is True
     assert mounts["source-credential-1"]["readOnly"] is True
+    assert mounts["source-credential-2"]["readOnly"] is True
     by_name = {item["name"]: item for item in container["env"]}
     assert by_name["FYRALIS_DATABASE_CONNECTIONS_PER_POD"]["value"] == "1"
     assert by_name["FYRALIS_WEBHOOK_LISTEN_PORT"]["value"] == "8788"

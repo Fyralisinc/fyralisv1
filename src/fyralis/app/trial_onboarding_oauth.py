@@ -57,6 +57,10 @@ def slack_trial_manifest_v1(public_base_url: str) -> dict[str, object]:
             "scopes": {"user": list(SLACK_REQUIRED_USER_SCOPES)},
         },
         "settings": {
+            "event_subscriptions": {
+                "request_url": f"{base_url}/webhooks/slack",
+                "user_events": ["message.channels"],
+            },
             "org_deploy_enabled": False,
             "socket_mode_enabled": False,
             "token_rotation_enabled": True,

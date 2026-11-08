@@ -47,6 +47,40 @@ LoadSlackLifecycleV1 = Callable[
 ResolveSlackCredentialV1 = Callable[[], SourceRuntimeCredentialV1]
 
 
+def slack_installation_authority_v1(
+    artifact: SlackInstallationConfigV1,
+) -> SlackInstallationAuthorityV1:
+    """Derive the exact reviewed authority shared by poll and event ingestion."""
+
+    if not artifact.enabled or not artifact.selected_conversations:
+        raise SlackAcquisitionError("Slack activation requires enabled reviewed authority")
+    timestamp = Decimal(artifact.oldest_timestamp)
+    seconds = int(timestamp)
+    history_start = datetime.fromtimestamp(seconds, tz=UTC) + timedelta(
+        microseconds=int((timestamp - seconds) * 1_000_000)
+    )
+    return SlackInstallationAuthorityV1(
+        enabled=True,
+        tenant_id=artifact.tenant_id,
+        source_instance_id=artifact.source_instance_id,
+        connector_installation_id=artifact.connector_installation_id,
+        installation_generation=artifact.installation_generation,
+        workspace_id=artifact.expected_workspace_id,
+        authorized_user_id=artifact.authorized_user_id,
+        approved_history_start=history_start,
+        public_channels=tuple(
+            item
+            for item in artifact.selected_conversations
+            if item.conversation_kind == "public_channel"
+        ),
+        restricted_conversations=tuple(
+            item
+            for item in artifact.selected_conversations
+            if item.conversation_kind != "public_channel"
+        ),
+    )
+
+
 @dataclass
 class SlackNativeAcquisitionRunnerV1:
     """Finish a bounded snapshot, then register non-overlapping polling windows."""
@@ -198,33 +232,9 @@ class SlackActivationBindingProviderV1:
         observed_at = self._now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("Slack activation clock must be timezone-aware")
-        timestamp = Decimal(artifact.oldest_timestamp)
-        seconds = int(timestamp)
-        history_start = datetime.fromtimestamp(seconds, tz=UTC) + timedelta(
-            microseconds=int((timestamp - seconds) * 1_000_000)
-        )
-        if history_start >= observed_at:
+        authority = slack_installation_authority_v1(artifact)
+        if authority.approved_history_start >= observed_at:
             raise SlackAcquisitionError("Slack approved history start must precede activation")
-        authority = SlackInstallationAuthorityV1(
-            enabled=True,
-            tenant_id=artifact.tenant_id,
-            source_instance_id=artifact.source_instance_id,
-            connector_installation_id=artifact.connector_installation_id,
-            installation_generation=artifact.installation_generation,
-            workspace_id=artifact.expected_workspace_id,
-            authorized_user_id=artifact.authorized_user_id,
-            approved_history_start=history_start,
-            public_channels=tuple(
-                item
-                for item in artifact.selected_conversations
-                if item.conversation_kind == "public_channel"
-            ),
-            restricted_conversations=tuple(
-                item
-                for item in artifact.selected_conversations
-                if item.conversation_kind != "public_channel"
-            ),
-        )
         digest = slack_authority_digest_v1(authority)
         installation = slack_acquisition_installation_v1(
             authority,
@@ -245,7 +255,7 @@ class SlackActivationBindingProviderV1:
             for proposed in slack_restricted_resources_v1(
                 installation,
                 authority=authority,
-                range_start=history_start,
+                range_start=authority.approved_history_start,
                 range_end=observed_at,
             ):
                 existing = self._state.registered_resource(
