@@ -18,6 +18,7 @@ from fyralis.connectors.http import (
     SourceHttpLimitsV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
+    SourceUnauthenticatedDownloadClient,
     validate_trial_base_url,
 )
 
@@ -94,6 +95,22 @@ def test_binary_get_is_bounded_and_authenticated() -> None:
     assert response.raw == body
     assert response.content_type == "text/plain"
     assert requests == [("/files/F-SYNTHETIC/download", f"Bearer {token}")]
+
+
+def test_pre_authorized_download_is_bounded_and_never_sends_source_authorization() -> None:
+    body = b"bounded signed download\n"
+    with mock_source([(200, {"Content-Type": "text/plain"}, body)]) as (
+        base_url,
+        requests,
+    ):
+        response = SourceUnauthenticatedDownloadClient(
+            url=f"{base_url}/signed/file?signature=synthetic",
+            limits=SourceHttpLimitsV1(max_response_bytes=1024),
+        ).get()
+
+    assert response.raw == body
+    assert response.content_type == "text/plain"
+    assert requests == [("/signed/file?signature=synthetic", None)]
 
 
 def test_binary_get_encodes_query_without_allowing_query_in_path() -> None:

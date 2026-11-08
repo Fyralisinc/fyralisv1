@@ -727,6 +727,13 @@ def notion_access_token_from_bundle(bundle: SecretStr) -> SecretStr:
     return SecretStr(TrialOAuthCoordinator._string(payload.get("access_token"), "Notion token"))
 
 
+def notion_token_bundle_expiration(bundle: SecretStr, _now: datetime) -> datetime:
+    """Notion does not publish token expiry; authentication failure forces rotation."""
+
+    notion_access_token_from_bundle(bundle)
+    return datetime.max.replace(tzinfo=UTC)
+
+
 __all__ = [
     "NOTION_REFRESH_TOKEN_VARIABLE",
     "NOTION_TOKEN_VARIABLE",
@@ -739,6 +746,7 @@ __all__ = [
     "TrialOAuthStateStore",
     "TrialSecretStore",
     "notion_access_token_from_bundle",
+    "notion_token_bundle_expiration",
     "notion_token_bundle_v1",
     "slack_access_token_from_bundle",
     "slack_token_bundle_expiration",

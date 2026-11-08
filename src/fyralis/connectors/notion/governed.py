@@ -21,6 +21,7 @@ from fyralis.connectors.http import (
     SourceHttpLimitsV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
+    SourceUnauthenticatedDownloadClient,
 )
 from fyralis.connectors.runtime import (
     AcquisitionCaptureResultV1,
@@ -81,7 +82,17 @@ class NotionProviderFreeAcquisitionConfigV1:
 
     def __post_init__(self) -> None:
         parsed = urlsplit(self.base_url)
-        if (
+        production_origin = (
+            parsed.scheme == "https"
+            and parsed.hostname == "api.notion.com"
+            and parsed.port is None
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.path in {"", "/"}
+            and not parsed.query
+            and not parsed.fragment
+        )
+        if not production_origin and (
             parsed.scheme != "http"
             or parsed.hostname is None
             or parsed.port is None
@@ -92,14 +103,16 @@ class NotionProviderFreeAcquisitionConfigV1:
             or parsed.fragment
         ):
             raise ValueError("provider-free Notion base URL must be a literal loopback HTTP origin")
-        try:
-            address = ipaddress.ip_address(parsed.hostname)
-        except ValueError as error:
-            raise ValueError(
-                "provider-free Notion base URL must use a literal loopback IP"
-            ) from error
-        if not address.is_loopback:
-            raise ValueError("provider-free Notion base URL must use a literal loopback IP")
+        if not production_origin:
+            assert parsed.hostname is not None
+            try:
+                address = ipaddress.ip_address(parsed.hostname)
+            except ValueError as error:
+                raise ValueError(
+                    "provider-free Notion base URL must use a literal loopback IP"
+                ) from error
+            if not address.is_loopback:
+                raise ValueError("provider-free Notion base URL must use a literal loopback IP")
         if not 1 <= self.page_size <= 100 or not 1 <= self.max_blocks_per_page <= 100:
             raise ValueError("Notion page bounds must be between 1 and 100")
         if not 1 <= self.max_pages_per_resource <= 100_000:
@@ -432,16 +445,19 @@ class NotionResourceClientV1:
         *,
         current_authority: Callable[[], NotionInstallationAuthorityV1],
         sleep: Callable[[float], None] = time.sleep,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         self._current_authority = current_authority
         self._workspace_verified = False
+        self._sleep = sleep
         self._http = SourceHttpClient(
             base_url=configuration.base_url,
             credential=SourceRuntimeCredentialV1(secret=credential.secret),
             limits=configuration.http_limits,
             default_headers={"Notion-Version": configuration.notion_version},
             sleep=sleep,
+            credential_refresh=credential_refresh,
         )
 
     @property
@@ -560,17 +576,37 @@ class NotionResourceClientV1:
         url = _string(hosted.get("url"), "attachment URL")
         parsed = urlsplit(url)
         base = urlsplit(self._configuration.base_url)
+        test_download = (
+            base.scheme == "http"
+            and (parsed.scheme, parsed.hostname, parsed.port)
+            == (base.scheme, base.hostname, base.port)
+        )
+        documented_s3_download = (
+            parsed.scheme == "https"
+            and parsed.hostname == "s3.us-west-2.amazonaws.com"
+            and parsed.port is None
+            and parsed.path.startswith("/secure.notion-static.com/")
+        )
+        production_bucket_download = (
+            parsed.scheme == "https"
+            and parsed.hostname == "prod-files-secure.s3.us-west-2.amazonaws.com"
+            and parsed.port is None
+        )
         if (
-            (parsed.scheme, parsed.hostname, parsed.port) != (base.scheme, base.hostname, base.port)
+            not (test_download or documented_s3_download or production_bucket_download)
             or parsed.username is not None
             or parsed.password is not None
             or not parsed.path.startswith("/")
-            or parsed.query
+            or (not test_download and not parsed.query)
             or parsed.fragment
         ):
             raise NotionAcquisitionError("Notion attachment download origin is not trusted")
         try:
-            downloaded = self._http.get_bytes(parsed.path)
+            downloaded = SourceUnauthenticatedDownloadClient(
+                url=url,
+                limits=self._configuration.http_limits,
+                sleep=self._sleep,
+            ).get()
         except SourceAccessOrExistenceUnknown as error:
             raise NotionAcquisitionError(
                 "Notion attachment access or existence is unknown"

@@ -135,6 +135,7 @@ class SlackActivationBindingProviderV1:
         load_enabled: LoadSlackConfigurationV1,
         load_lifecycle: LoadSlackLifecycleV1,
         resolve_credential: ResolveSlackCredentialV1,
+        refresh_credential: ResolveSlackCredentialV1 | None = None,
         credential_reference: str,
         objects: SlackRawCustody,
         broker: RawBroker,
@@ -149,6 +150,7 @@ class SlackActivationBindingProviderV1:
         self._load_enabled = load_enabled
         self._load_lifecycle = load_lifecycle
         self._resolve_credential = resolve_credential
+        self._refresh_credential = refresh_credential or resolve_credential
         self._credential_reference = credential_reference
         self._objects = objects
         self._broker = broker
@@ -270,7 +272,7 @@ class SlackActivationBindingProviderV1:
             ),
             SlackRuntimeCredentialV1(secret=credential.secret),
             current_authority=current_authority,
-            credential_refresh=self._resolve_credential,
+            credential_refresh=self._refresh_credential,
         )
         worker = SlackGovernedAcquisitionWorker(
             state=self._state,

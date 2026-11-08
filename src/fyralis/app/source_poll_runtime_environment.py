@@ -11,9 +11,13 @@ import psycopg
 from pydantic import ValidationError
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.notion_installation_authority import (
+    PostgresNotionInstallationAuthorityStore,
+)
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
+from fyralis.app.source_activation_notion import NotionActivationBindingProviderV1
 from fyralis.app.source_activation_slack import SlackActivationBindingProviderV1
 from fyralis.app.source_activation_supervisor import (
     SourceAcquisitionBindingV1,
@@ -42,6 +46,8 @@ from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthCoordinator,
     TrialOAuthStateStore,
     TrialSecretStore,
+    notion_access_token_from_bundle,
+    notion_token_bundle_expiration,
     slack_access_token_from_bundle,
     slack_token_bundle_expiration,
 )
@@ -57,6 +63,7 @@ from fyralis.connectors.jira import (
     JiraCloudTrialInstallationConfigV1,
     JiraSecretReferenceV1,
 )
+from fyralis.connectors.notion import NotionInstallationConfigV1
 from fyralis.connectors.slack import SlackInstallationConfigV1
 from fyralis.foundation import Clock
 
@@ -183,6 +190,22 @@ def _load_enabled_slack(path: Path) -> SlackInstallationConfigV1 | None:
         return SlackInstallationConfigV1.model_validate_json(path.read_bytes(), strict=True)
     except (OSError, ValidationError) as error:
         raise ValueError("Slack activation artifact is malformed") from error
+
+
+def _load_enabled_notion(path: Path) -> NotionInstallationConfigV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Notion activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("Notion activation artifact is not protected")
+    try:
+        return NotionInstallationConfigV1.model_validate_json(
+            path.read_bytes(), strict=True
+        )
+    except (OSError, ValidationError) as error:
+        raise ValueError("Notion activation artifact is malformed") from error
 
 
 def compose_environment_source_poll_role_process(
@@ -393,6 +416,9 @@ def compose_environment_source_poll_role_process(
                             installation_generation=value.installation_generation,
                         ),
                         resolve_credential=manager.credential,
+                        refresh_credential=lambda: manager.credential(
+                            force_refresh=True
+                        ),
                         credential_reference=(
                             f"secret://kubernetes/{target.namespace}/"
                             f"{target.secret_name}/{target.secret_key}"
@@ -405,6 +431,104 @@ def compose_environment_source_poll_role_process(
                 return slack_provider()
 
             providers.append(slack_bindings)
+
+            notion_path = slack_notion.activation_directory / "notion-installation.json"
+            notion_provider: NotionActivationBindingProviderV1 | None = None
+
+            def notion_bindings() -> Sequence[SourceAcquisitionBindingV1]:
+                nonlocal notion_provider
+                artifact = _load_enabled_notion(notion_path)
+                if artifact is None:
+                    return ()
+                if notion_provider is None:
+                    target = slack_notion.notion_token.target()
+                    versions = store.credential_version_store(
+                        source_key="notion",
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                    )
+                    mounted = MountedKubernetesSourceCredentialResolverV1(
+                        targets={"notion": target},
+                        mount_roots={
+                            "notion": slack_notion.notion_token.secret_mount_root
+                        },
+                    )
+                    resolver = VersionedSourceCredentialResolverV1(
+                        mounted.resolve, versions
+                    )
+                    custody = VersionedSourceCredentialStoreV1(
+                        KubernetesSourceCredentialStoreV1(
+                            targets={"notion": target},
+                            patch_secret=InClusterKubernetesSecretPatchV1(),
+                        ),
+                        versions,
+                        source_key="notion",
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                        credential_expiration=notion_token_bundle_expiration,
+                    )
+                    settings = slack_notion.oauth_settings(runtime_config.origin)
+                    oauth = TrialOAuthCoordinator(
+                        settings,
+                        TrialOAuthStateStore(),
+                        cast(TrialSecretStore, object()),
+                        resolve_client_secret=lambda reference: _required(
+                            environment, reference.variable_name
+                        ),
+                        clock=clock,
+                    )
+                    lifecycle = store.load(
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                    )
+                    secret_reference = SourceSecretReferenceV1(
+                        secret_id=(
+                            f"secret://kubernetes/{target.namespace}/"
+                            f"{target.secret_name}/{target.secret_key}"
+                        )
+                    )
+                    if (
+                        lifecycle is None
+                        or lifecycle.snapshot.secret_reference != secret_reference
+                    ):
+                        raise ValueError(
+                            "Notion polling credential authority is unavailable"
+                        )
+                    manager = SourceOAuthCredentialManagerV1(
+                        provider_name="Notion",
+                        oauth=oauth,
+                        access_token=notion_access_token_from_bundle,
+                        token_expiration=notion_token_bundle_expiration,
+                        versions=versions,
+                        custody=custody,
+                        resolve_bundle=resolver.resolve,
+                        secret_reference=secret_reference,
+                        source_key="notion",
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                        clock=clock,
+                    )
+                    notion_provider = NotionActivationBindingProviderV1(
+                        state=state,
+                        authorities=PostgresNotionInstallationAuthorityStore(connect),
+                        load_enabled=lambda: _load_enabled_notion(notion_path),
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        resolve_credential=manager.credential,
+                        refresh_credential=lambda: manager.credential(
+                            force_refresh=True
+                        ),
+                        credential_reference=secret_reference.secret_id,
+                        objects=objects,
+                        broker=broker,
+                        owner_id=owner_id,
+                        now=clock.now,
+                    )
+                return notion_provider()
+
+            providers.append(notion_bindings)
     except Exception:
         broker.close()
         objects.close()

@@ -331,3 +331,94 @@ class SourceHttpClient:
                 raise SourceHttpError("source HTTP retry limit exhausted")
             self._sleep(delay)
             attempt += 1
+
+
+class SourceUnauthenticatedDownloadClient:
+    """Fetch one pre-authorized URL without forwarding a source credential."""
+
+    def __init__(
+        self,
+        *,
+        url: str,
+        limits: SourceHttpLimitsV1,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        parsed = urlsplit(url)
+        if (
+            parsed.username is not None
+            or parsed.password is not None
+            or parsed.fragment
+            or not parsed.path.startswith("/")
+            or len(url) > 16_384
+        ):
+            raise ValueError("source download URL is malformed")
+        origin = f"{parsed.scheme}://{parsed.hostname}"
+        if parsed.port is not None:
+            origin = f"{origin}:{parsed.port}"
+        validate_trial_base_url(origin)
+        self._url = url
+        self._limits = limits
+        self._sleep = sleep
+        self._opener = build_opener(ProxyHandler({}), _NoRedirects())
+
+    def get(self) -> SourceBinaryResponseV1:
+        attempt = 1
+        while True:
+            request = Request(
+                self._url,
+                method="GET",
+                headers={"Accept": "application/octet-stream"},
+            )
+            try:
+                with self._opener.open(
+                    request, timeout=self._limits.request_timeout_seconds
+                ) as response:
+                    raw = response.read(self._limits.max_response_bytes + 1)
+                    if len(raw) > self._limits.max_response_bytes:
+                        raise SourceMalformedResponse(
+                            "source response exceeded the configured byte bound"
+                        )
+                    response_headers = getattr(response, "headers", {})
+                    content_type = response_headers.get(
+                        "Content-Type", "application/octet-stream"
+                    )
+                    normalized = content_type.split(";", 1)[0].strip().casefold()
+                    return SourceBinaryResponseV1(
+                        raw=raw,
+                        content_type=normalized or "application/octet-stream",
+                    )
+            except HTTPError as error:
+                if error.code in {401, 403, 404}:
+                    raise SourceAccessOrExistenceUnknown(error.code) from error
+                if error.code == 429:
+                    retry_after = error.headers.get("Retry-After")
+                    if (
+                        retry_after is None
+                        or not retry_after.isascii()
+                        or not retry_after.isdigit()
+                        or int(retry_after) > self._limits.max_retry_after_seconds
+                    ):
+                        raise SourceHttpError(
+                            "source Retry-After is invalid or exceeds bound"
+                        ) from error
+                    delay = float(int(retry_after))
+                elif 500 <= error.code <= 599:
+                    delay = float(
+                        min(2 ** (attempt - 1), self._limits.max_retry_after_seconds)
+                    )
+                else:
+                    raise SourceHttpError(
+                        f"source request failed (HTTP {error.code})"
+                    ) from error
+            except (TimeoutError, URLError) as error:
+                if attempt == self._limits.max_attempts:
+                    raise SourceHttpError(
+                        "source transport retry limit exhausted"
+                    ) from error
+                delay = float(
+                    min(2 ** (attempt - 1), self._limits.max_retry_after_seconds)
+                )
+            if attempt == self._limits.max_attempts:
+                raise SourceHttpError("source HTTP retry limit exhausted")
+            self._sleep(delay)
+            attempt += 1
