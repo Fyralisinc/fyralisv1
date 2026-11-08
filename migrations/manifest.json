@@ -80,7 +80,8 @@
         "connector_runtime/025_source_connection_lifecycle.sql",
         "connector_runtime/026_source_oauth_authorization_states.sql",
         "connector_runtime/027_source_credential_versions.sql",
-        "connector_runtime/028_miro_runtime_checkpoints.sql"
+        "connector_runtime/028_miro_runtime_checkpoints.sql",
+        "connector_runtime/029_google_drive_initial_hydration.sql"
       ]
     },
     {
@@ -268,7 +269,8 @@
         "security/015_notion_single_operator_authorization_rls.sql",
         "security/016_slack_mcp_projection_rls.sql",
         "security/017_github_mcp_ingestion_rls.sql",
-        "security/018_mcp_near_live_runtime_rls.sql"
+        "security/018_mcp_near_live_runtime_rls.sql",
+        "security/019_google_drive_initial_hydration_rls.sql"
       ]
     }
   ]

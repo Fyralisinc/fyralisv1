@@ -41814,3 +41814,26 @@ This is selected-principal access proof, not company-wide Drive coverage or live
 Provider-derived root discovery, additional Directory user/group mapping and initial content
 hydration remain the next Phase 4 work; the explicit external Workspace-admin qualification gate
 remains unchanged.
+
+## 2026-11-08 — Make selected Drive roots hydrate before activation becomes healthy
+
+Compose bounded initial Drive file hydration behind the existing governed root worker. Each exact
+current root receipt now issues supported Google Doc, Sheet, PDF and text file identities into one
+tenant-scoped PostgreSQL work table bound to the installation generation, authority digest, root
+receipt and reviewed permission policy. The worker leases one file, runs the existing current-file
+acquisition service, and checkpoints only its selected or explicitly parked result. Activation
+health stays false until every supported file in every selected current root is complete.
+
+Added the content-free work/checkpoint table and RLS policy, hydration contracts/store/worker and
+migrated-PostgreSQL restart, expiry and policy assertions. Modified only the Drive activation
+composition, migration/release inventory and exact database-object policy. Preserved the governed
+root/change worker, provider client, raw custody, normalization, current document selection,
+canonical projection and all historical migrations; no dual reader or writer was introduced.
+
+Twelve focused migrated-PostgreSQL tests pass, including clean migration application, durable
+restart, lease recovery and fail-closed tenant RLS. Sixty-nine scoped composition, environment,
+database-policy and release tests pass; Ruff and strict mypy are clean. The pinned PostgreSQL role
+rehearsal additionally exposed older release-policy inventory drift across previously merged
+subsystems. That remains an internal deployment gate and is recorded explicitly rather than hidden
+as a provider limitation. Initial selected-root hydration is complete; provider-derived root
+discovery, broader Directory permission mappings and live Workspace-admin evidence remain open.

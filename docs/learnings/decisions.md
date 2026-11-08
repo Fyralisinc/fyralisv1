@@ -1,5 +1,23 @@
 # Decision record
 
+## DEC-20261108-DRIVE-INITIAL-HYDRATION — Health follows durable selected-or-parked file work
+
+- Status: accepted; migrated-PostgreSQL restart and lease proof passes
+
+After a reviewed Drive root reaches durable custody, enumerate only the supported file families
+from that exact root receipt and create generation-, authority-, root-receipt- and permission-policy-
+bound hydration work. Lease one file at a time through the existing current-file acquisition
+service, which remains the sole custody, normalization and current-selection path. Record completion
+only after the service returns either a selected or an explicit parked result.
+
+Drive initial-sync health must remain false until every supported file in every currently selected
+root has such a durable result. A process restart reuses completed checkpoints; a crash retains its
+lease until expiry and may then safely reacquire through the idempotent current-selection boundary.
+Unsupported files remain outside the hydration set rather than becoming false failures. This adds
+one content-free tenant-scoped work table and no alternate provider reader, raw contract,
+normalizer or canonical writer. Provider-derived root discovery and company-wide Directory
+permission mapping remain independent gates.
+
 ## DEC-20261108-DRIVE-REVIEWED-PERMISSION-POLICY — Bind provider identity to an existing Fyralis owner
 
 - Status: accepted; onboarding-to-poll-runtime provider-free proof passes

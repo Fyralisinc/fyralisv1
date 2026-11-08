@@ -1,5 +1,19 @@
 # Explicitly deferred work
 
+## 2026-11-08 — Reconcile the complete migrated database inventory with the release access policy
+
+The Drive hydration table is now present in the approved database-object inventory and its policy
+digest is pinned. A fresh production-role rehearsal also proved that the repository had already
+accumulated a larger unrelated mismatch: previously merged source lifecycle, Miro, object identity,
+retrieval, semantic-run and workflow-assimilation migrations created tables/functions absent from
+the exact release access-policy inventory. The policy correctly fails closed on that drift.
+
+Owner: deployment and database least privilege. Completion gate: review every reported object and
+function, add only intended objects to the sorted approved inventory, assign no runtime privilege
+without an evidenced owner, rotate the pinned policy digest, and pass the full database-access and
+tenant-RLS PostgreSQL suites twice against the pinned PostgreSQL image. This is internal Phase 4/6
+work and must not be represented as an external provider block.
+
 ## 2026-11-08 — Complete Drive root discovery and company directory permission mappings
 
 Drive activation now carries one protected, administrator-visible permission policy derived from

@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261108-INITIAL-HEALTH-MUST-FOLLOW-DERIVED-WORK — A root checkpoint is not a backfill checkpoint
+
+An inventory or root receipt proves discovery custody, not hydration of the files it names. Initial
+sync health must be derived from the exact child work issued by that immutable receipt and must wait
+for a durable selected-or-parked result for every supported child. Otherwise activation can become
+healthy after listing a source while no source content has crossed custody and normalization.
+
+Bind child work to every authority input that can change its meaning, including generation, root
+receipt and access policy. Checkpoint only after the existing acquisition service completes; on
+restart, reuse completed work and recover an abandoned lease only after expiry. This preserves one
+content path while making the discovery-to-backfill crash boundary explicit.
+
 ## LRN-20261107-DURABLE-ACQUISITION-IDENTITY — Restart from recorded bounds, not a new wall clock
 
 A bounded backfill window is part of a durable acquisition resource's identity. Recomputing its end

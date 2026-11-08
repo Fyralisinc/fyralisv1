@@ -9,6 +9,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol, cast
 
+from fyralis.app.google_drive_current_file_acquisition import (
+    GoogleDriveCurrentFileAcquisitionService,
+)
+from fyralis.app.google_drive_initial_hydration import (
+    GoogleDriveInitialHydrationWorker,
+    PostgresGoogleDriveInitialHydrationWork,
+)
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
@@ -40,6 +47,7 @@ from fyralis.connectors.google_drive import (
     GoogleDriveProviderFreeClientV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveSecretReferenceV1,
+    PostgresGoogleDriveDocumentState,
     PostgresGoogleDriveRootCustody,
     google_drive_acquisition_installation_v1,
     google_drive_authority_digest_v1,
@@ -318,6 +326,8 @@ class GoogleWorkspaceActivationBindingProviderV1:
             )
             self._register(installation, resources, observed_at)
             roots = PostgresGoogleDriveRootCustody(self._connect)  # type: ignore[arg-type]
+            documents = PostgresGoogleDriveDocumentState(self._connect)  # type: ignore[arg-type]
+            hydration_work = PostgresGoogleDriveInitialHydrationWork(self._connect)
 
             def current_authority():  # type: ignore[no-untyped-def]
                 value = self._load_drive()
@@ -325,30 +335,47 @@ class GoogleWorkspaceActivationBindingProviderV1:
                     raise ValueError("Drive activation generation changed during acquisition")
                 return authority
 
-            workers = (
-                GoogleDriveGovernedAcquisitionWorker(
-                    state=self._state,
-                    custody_state=roots,
-                    installation=installation,
-                    authority=authority,
-                    client=GoogleDriveProviderFreeClientV1(
-                        configuration,
-                        self._issuer.credential(
-                            self._drive_subject,
-                            ("https://www.googleapis.com/auth/drive.readonly",),
-                        ),
-                        current_authority=current_authority,
-                        current_custody=lambda root_id: roots.current(authority, root_id),
-                        credential_refresh=self._issuer.refreshing_credential(
-                            self._drive_subject,
-                            ("https://www.googleapis.com/auth/drive.readonly",),
-                        ),
-                    ),
-                    objects=self._objects,  # type: ignore[arg-type]
-                    broker=self._broker,
-                    owner_id=f"{self._owner_id}:drive",
+            client = GoogleDriveProviderFreeClientV1(
+                configuration,
+                self._issuer.credential(
+                    self._drive_subject,
+                    ("https://www.googleapis.com/auth/drive.readonly",),
+                ),
+                current_authority=current_authority,
+                current_custody=lambda root_id: roots.current(authority, root_id),
+                credential_refresh=self._issuer.refreshing_credential(
+                    self._drive_subject,
+                    ("https://www.googleapis.com/auth/drive.readonly",),
                 ),
             )
+            governed = GoogleDriveGovernedAcquisitionWorker(
+                state=self._state,
+                custody_state=roots,
+                installation=installation,
+                authority=authority,
+                client=client,
+                objects=self._objects,  # type: ignore[arg-type]
+                broker=self._broker,
+                owner_id=f"{self._owner_id}:drive",
+            )
+            policy = self._load_drive_policy()
+            assert policy is not None
+            hydration = GoogleDriveInitialHydrationWorker(
+                authority=authority,
+                permission_policy=policy,
+                roots=roots,
+                work=hydration_work,
+                acquisition=GoogleDriveCurrentFileAcquisitionService(
+                    client=client,
+                    roots=roots,
+                    documents=documents,
+                    objects=self._objects,  # type: ignore[arg-type]
+                    broker=self._broker,
+                ),
+                objects=self._objects,  # type: ignore[arg-type]
+                owner_id=f"{self._owner_id}:drive:hydrate",
+            )
+            workers = (governed, hydration)
         probes = tuple(
             durable_cycle_complete_probe_v1(self._state, installation, resource)
             for resource in resources
@@ -360,6 +387,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
                 return lambda: root_state.current(authority, root_id) is not None
 
             probes = tuple(root_probe(root.root_file_id) for root in authority.selected_roots)
+            probes = (*probes, hydration.initial_sync_complete)
         return GovernedNativeAcquisitionRunnerV1(
             _RoundRobinWorker(workers), probes, now=self._now
         )
