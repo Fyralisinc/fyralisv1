@@ -28,13 +28,15 @@ from fyralis.app.trial_onboarding_oauth import SLACK_REQUIRED_USER_SCOPES, Trial
 from tests.connectors.test_source_http import mock_source
 
 
-def configuration(tmp_path: Path) -> runtime.SlackNotionSourceOnboardingRuntimeConfigV1:
+def configuration(
+    tmp_path: Path, *, expected_slack_workspace_id: str | None = "T-ACME"
+) -> runtime.SlackNotionSourceOnboardingRuntimeConfigV1:
     return runtime.SlackNotionSourceOnboardingRuntimeConfigV1.model_validate_json(
         json.dumps(
             {
                 "installation_generation": 3,
                 "canary_item_limit": 2,
-                "expected_slack_workspace_id": "T-ACME",
+                "expected_slack_workspace_id": expected_slack_workspace_id,
                 "expected_notion_workspace_id": "workspace-1",
                 "slack_client_id": "slack-client",
                 "notion_client_id": "notion-client",
@@ -154,6 +156,31 @@ def test_token_store_accepts_custody_before_projection_and_keeps_closed_referenc
     assert len(calls) == 1
 
 
+def test_token_store_binds_provider_discovered_slack_workspace_before_custody(tmp_path):
+    config = configuration(tmp_path, expected_slack_workspace_id=None)
+    calls = []
+    store = runtime.KubernetesSlackNotionTokenStoreV1(
+        configuration=config,
+        patch_secret=lambda **values: calls.append(values),
+    )
+    bundle = SecretStr(
+        '{"access_token":"new-token","expires_at":"2026-11-09T00:00:00Z",'
+        '"expires_in":43200,"issued_at":"2026-11-08T12:00:00Z",'
+        '"refresh_token":"refresh","schema_version":'
+        '"slack-oauth-user-token-bundle-v1","token_type":"Bearer"}'
+    )
+
+    with pytest.raises(TrialOAuthError, match="not bound"):
+        store.put(runtime.SLACK_TOKEN_VARIABLE, bundle)
+    store.bind_installation("slack", "T-DISCOVERED")
+    store.put(runtime.SLACK_TOKEN_VARIABLE, bundle)
+    assert store.installation_id("slack") == "trial-slack-T-DISCOVERED"
+    assert len(calls) == 1
+
+    with pytest.raises(TrialOAuthError, match="does not match"):
+        store.bind_installation("slack", "T-OTHER")
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -260,6 +287,8 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
     provider,
 ):
     config = configuration(tmp_path)
+    if provider == "slack":
+        config = config.model_copy(update={"expected_slack_workspace_id": None})
     if provider == "notion":
         config = config.model_copy(update={"expected_notion_workspace_id": None})
     for name in ("slack", "notion"):

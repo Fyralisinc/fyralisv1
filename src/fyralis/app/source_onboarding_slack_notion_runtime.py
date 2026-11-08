@@ -82,7 +82,8 @@ class SlackNotionTokenTargetV1(Contract):
 class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
     installation_generation: int = Field(ge=1)
     canary_item_limit: int = Field(ge=1, le=100)
-    expected_slack_workspace_id: str = Field(
+    expected_slack_workspace_id: str | None = Field(
+        default=None,
         min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
     )
     expected_notion_workspace_id: str | None = Field(
@@ -167,9 +168,11 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
             NOTION_TOKEN_VARIABLE: "notion",
             NOTION_REFRESH_TOKEN_VARIABLE: "notion",
         }
-        self._installation_ids = {
-            "slack": f"trial-slack-{configuration.expected_slack_workspace_id}"
-        }
+        self._installation_ids: dict[TrialOAuthProvider, str] = {}
+        if configuration.expected_slack_workspace_id is not None:
+            self._installation_ids["slack"] = (
+                f"trial-slack-{configuration.expected_slack_workspace_id}"
+            )
         if configuration.expected_notion_workspace_id is not None:
             self._installation_ids["notion"] = (
                 f"trial-notion-{configuration.expected_notion_workspace_id}"
@@ -198,7 +201,7 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
             TrialOAuthProvider, VersionedSourceCredentialResolverV1
         ] = {}
         for provider, installation_id in self._installation_ids.items():
-            self._bind_versions(cast(TrialOAuthProvider, provider), installation_id)
+            self._bind_versions(provider, installation_id)
 
     def put(self, variable_name: str, value: SecretStr) -> None:
         provider = self._provider(variable_name)
