@@ -17,6 +17,7 @@ from fyralis.app.notion_installation_authority import (
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
+from fyralis.app.source_activation_miro import MiroActivationBindingProviderV1
 from fyralis.app.source_activation_notion import NotionActivationBindingProviderV1
 from fyralis.app.source_activation_slack import SlackActivationBindingProviderV1
 from fyralis.app.source_activation_supervisor import (
@@ -41,6 +42,14 @@ from fyralis.app.source_onboarding_jira_oauth import (
     jira_token_bundle_expiration,
 )
 from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
+from fyralis.app.source_onboarding_machine_runtime import (
+    MiroSourceOnboardingRuntimeConfigV1,
+)
+from fyralis.app.source_onboarding_miro_oauth import (
+    MiroOAuthCoordinatorV1,
+    miro_access_token_from_bundle,
+    miro_token_bundle_expiration,
+)
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthCoordinator,
@@ -63,6 +72,7 @@ from fyralis.connectors.jira import (
     JiraCloudTrialInstallationConfigV1,
     JiraSecretReferenceV1,
 )
+from fyralis.connectors.miro import MiroInstallationV1
 from fyralis.connectors.notion import NotionInstallationConfigV1
 from fyralis.connectors.slack import SlackInstallationConfigV1
 from fyralis.foundation import Clock
@@ -208,6 +218,20 @@ def _load_enabled_notion(path: Path) -> NotionInstallationConfigV1 | None:
         raise ValueError("Notion activation artifact is malformed") from error
 
 
+def _load_enabled_miro(path: Path) -> MiroInstallationV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Miro activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("Miro activation artifact is not protected")
+    try:
+        return MiroInstallationV1.model_validate_json(path.read_bytes(), strict=True)
+    except (OSError, ValidationError) as error:
+        raise ValueError("Miro activation artifact is malformed") from error
+
+
 def compose_environment_source_poll_role_process(
     environment: Mapping[str, str],
     *,
@@ -227,7 +251,12 @@ def compose_environment_source_poll_role_process(
     )
     jira = runtime_config.jira
     slack_notion = runtime_config.slack_notion
-    if jira is None and slack_notion is None:
+    miro_configurations = tuple(
+        value
+        for value in runtime_config.machine_sources
+        if isinstance(value, MiroSourceOnboardingRuntimeConfigV1)
+    )
+    if jira is None and slack_notion is None and not miro_configurations:
         raise ValueError("source polling requires a configured native polling source")
     database_url = _required(environment, "FYRALIS_DATABASE_URL")
     owner_id = _required(environment, "FYRALIS_ACQUISITION_OWNER_ID") if environment.get(
@@ -529,6 +558,105 @@ def compose_environment_source_poll_role_process(
                 return notion_provider()
 
             providers.append(notion_bindings)
+        for miro in miro_configurations:
+            _recovery, _disabled, miro_path, _canary = miro.artifact_paths()
+            miro_provider: MiroActivationBindingProviderV1 | None = None
+
+            def miro_bindings(
+                configuration: MiroSourceOnboardingRuntimeConfigV1 = miro,
+                activation_path: Path = miro_path,
+            ) -> Sequence[SourceAcquisitionBindingV1]:
+                nonlocal miro_provider
+                artifact = _load_enabled_miro(activation_path)
+                if artifact is None:
+                    return ()
+                if miro_provider is None:
+                    target = configuration.target()
+                    versions = store.credential_version_store(
+                        source_key="miro",
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                    )
+                    mounted = MountedKubernetesSourceCredentialResolverV1(
+                        targets={"miro": target},
+                        mount_roots={"miro": configuration.secret_mount_root},
+                    )
+                    resolver = VersionedSourceCredentialResolverV1(
+                        mounted.resolve, versions
+                    )
+                    custody = VersionedSourceCredentialStoreV1(
+                        KubernetesSourceCredentialStoreV1(
+                            targets={"miro": target},
+                            patch_secret=InClusterKubernetesSecretPatchV1(),
+                        ),
+                        versions,
+                        source_key="miro",
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                        credential_expiration=miro_token_bundle_expiration,
+                    )
+                    lifecycle = store.load(
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                    )
+                    secret_reference = SourceSecretReferenceV1(
+                        secret_id=(
+                            f"secret://kubernetes/{target.namespace}/"
+                            f"{target.secret_name}/{target.secret_key}"
+                        )
+                    )
+                    if (
+                        lifecycle is None
+                        or lifecycle.snapshot.secret_reference != secret_reference
+                    ):
+                        raise ValueError("Miro polling credential authority is unavailable")
+                    oauth = MiroOAuthCoordinatorV1(
+                        public_base_url=runtime_config.origin,
+                        client_id=configuration.oauth_client_id,
+                        resolve_client_secret=lambda: _required(
+                            environment,
+                            configuration.oauth_client_secret_reference.variable_name,
+                        ),
+                        states=store.oauth_state_store(
+                            source_key="miro",
+                            connector_installation_id=artifact.connector_installation_id,
+                            installation_generation=artifact.installation_generation,
+                        ),
+                    )
+                    manager = SourceOAuthCredentialManagerV1(
+                        provider_name="Miro",
+                        oauth=oauth,
+                        access_token=miro_access_token_from_bundle,
+                        token_expiration=miro_token_bundle_expiration,
+                        versions=versions,
+                        custody=custody,
+                        resolve_bundle=resolver.resolve,
+                        secret_reference=secret_reference,
+                        source_key="miro",
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                        clock=clock,
+                    )
+                    miro_provider = MiroActivationBindingProviderV1(
+                        connect=connect,
+                        load_enabled=lambda: _load_enabled_miro(activation_path),
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        resolve_credential=manager.credential,
+                        refresh_credential=lambda: manager.credential(
+                            force_refresh=True
+                        ),
+                        objects=objects,
+                        reader=objects,
+                        broker=broker,
+                        run_id=configuration.run_id,
+                        now=clock.now,
+                    )
+                return miro_provider()
+
+            providers.append(miro_bindings)
     except Exception:
         broker.close()
         objects.close()

@@ -168,7 +168,8 @@ def test_disabled_canary_explicit_activation_and_new_authority() -> None:
     with pytest.raises(MiroRejected, match="approval"):
         activate(run.config, receipt, explicitly_approved=False)
     active = activate(run.config, receipt, explicitly_approved=True)
-    assert active.enabled and authority_digest(active) != receipt.authority_digest
+    assert active.enabled and active.maximum_pages == 1000
+    assert authority_digest(active) != receipt.authority_digest
     assert build_runtime_client(active, resolve) is not None
     assert calls == [active.credential_reference]
     changed = run.config.model_copy(update={"installation_generation": 2})

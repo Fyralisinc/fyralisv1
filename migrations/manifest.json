@@ -79,7 +79,8 @@
         "connector_runtime/024_mcp_near_live_runtime.sql",
         "connector_runtime/025_source_connection_lifecycle.sql",
         "connector_runtime/026_source_oauth_authorization_states.sql",
-        "connector_runtime/027_source_credential_versions.sql"
+        "connector_runtime/027_source_credential_versions.sql",
+        "connector_runtime/028_miro_runtime_checkpoints.sql"
       ]
     },
     {

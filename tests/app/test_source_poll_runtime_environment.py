@@ -10,6 +10,7 @@ from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_jira,
+    _load_enabled_miro,
     _load_enabled_notion,
     _load_enabled_slack,
     compose_environment_source_poll_role_process,
@@ -18,6 +19,7 @@ from fyralis.app.worker import ProbeKind
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.foundation import SystemClock
 from tests.app.test_source_activation_jira import _artifact
+from tests.app.test_source_activation_miro import _artifact as _miro_artifact
 from tests.app.test_source_activation_notion import _artifact as _notion_artifact
 from tests.app.test_source_activation_slack import _artifact as _slack_artifact
 from tests.app.test_source_onboarding_runtime import _config
@@ -83,6 +85,13 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     notion_path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
         _load_enabled_notion(notion_path)
+
+    miro_path = tmp_path / "enabled.json"
+    write_private_contract(miro_path, _miro_artifact())
+    assert _load_enabled_miro(miro_path) == _miro_artifact()
+    miro_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_miro(miro_path)
 
 
 def test_enabled_role_composes_jira_provider_with_durable_dependencies(

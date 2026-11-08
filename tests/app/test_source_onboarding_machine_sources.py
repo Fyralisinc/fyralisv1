@@ -375,7 +375,9 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
     monkeypatch.setattr(
         source_onboarding_miro,
         "activate",
-        lambda authority, _receipt, **_kwargs: authority.model_copy(update={"enabled": True}),
+        lambda authority, _receipt, **_kwargs: authority.model_copy(
+            update={"enabled": True, "maximum_pages": 1000}
+        ),
     )
     disabled, enabled = [], []
     operations = MiroMachineCredentialOperationsV1(
@@ -411,6 +413,7 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 4
     operations.activate(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
+    assert enabled[0].maximum_pages == 1000
 
 
 def test_aws_requires_lifecycle_to_target_successor_generation() -> None:

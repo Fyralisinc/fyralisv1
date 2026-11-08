@@ -291,7 +291,7 @@ class _Page(Contract):
 
 
 def _command(authority: MiroInstallationV1, checkpoint: MiroCheckpointV1) -> RawCaptureCommandV3:
-    identity = hashlib.sha256(_canonical(checkpoint.model_dump(mode="json"))).hexdigest()
+    identity = miro_checkpoint_resource_id_v1(checkpoint)
     return RawCaptureCommandV3(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
@@ -304,6 +304,10 @@ def _command(authority: MiroInstallationV1, checkpoint: MiroCheckpointV1) -> Raw
         resource_id=identity,
         stream_name="fyralis.v1.raw.miro",
     )
+
+
+def miro_checkpoint_resource_id_v1(checkpoint: MiroCheckpointV1) -> str:
+    return hashlib.sha256(_canonical(checkpoint.model_dump(mode="json"))).hexdigest()
 
 
 def replay_control(
@@ -728,6 +732,7 @@ def activate(
     receipt: MiroCanaryReceiptV1,
     *,
     explicitly_approved: bool,
+    production_maximum_pages: int = 1000,
 ) -> MiroInstallationV1:
     if (
         not explicitly_approved
@@ -739,7 +744,11 @@ def activate(
         or len(receipt.raw_digests) < 4
     ):
         raise MiroRejected("Miro activation needs explicit approval and matching completed canary")
-    return authority.model_copy(update={"enabled": True})
+    if not 11 <= production_maximum_pages <= 1000:
+        raise MiroRejected("Miro production page bound must exceed the canary and remain bounded")
+    return authority.model_copy(
+        update={"enabled": True, "maximum_pages": production_maximum_pages}
+    )
 
 
 def reject_webhook() -> None:
