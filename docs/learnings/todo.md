@@ -3,19 +3,30 @@
 ## 2026-11-08 — Compose enabled bounded machine sources into production ingestion
 
 The source-matrix audit found an internal Phase 4 gap hidden by the older “provider-free handoff
-complete” wording. AWS, Figma, HiBob and Ashby can produce reviewed protected enabled artifacts,
-and their native contracts prove bounded custody and canonical mapping, but the production poll
-role does not load or run those enabled generations. The production raw-normalizer role likewise
-composes Miro but not these four sources. A missing live tenant prevents live qualification; it does
-not prevent this internal composition work.
+complete” wording. AWS, HiBob and Ashby can produce reviewed protected enabled artifacts, and their
+native contracts prove bounded custody and canonical mapping, but the production poll role does not
+load or run those enabled generations. The production raw-normalizer role likewise composes Miro
+and now Figma, but not these three sources. A missing live tenant prevents live qualification; it
+does not prevent this internal composition work.
+
+Figma's bounded polling path is now internally composed. The production poll role loads the exact
+protected enabled authority, verifies lifecycle generation/scope/credential reference, registers
+selected files/folders and folder-discovered files in the PostgreSQL acquisition ledger, resumes a
+prepared capture from immutable object custody before provider I/O and advances only after confirmed
+raw publication. Its raw normalizer reloads the exact persisted read plus selected-folder inventory
+capture through the role's managed object reader. Real-PostgreSQL tests prove bounded initial sync,
+restart after publish failure without a second provider read, deterministic duplicate normalization,
+scope drift rejection and production-role composition. Figma remains on this TODO because its
+supported webhook registration/signature/wakeup lifecycle and a real Organization/Enterprise plan-
+token qualification are not complete; polling is the implemented continuous owner today.
 
 Owner: bounded native production ingestion. Completion gate, per source: load the exact protected
 enabled artifact; match lifecycle authority, scope and credential reference; register durable
 resources/checkpoints; resume custody before network; run bounded periodic reconciliation and any
 supported signed wakeup path; compose the trusted raw normalizer and canonical route; and prove
 restart, duplicate delivery, expired/revoked credential fencing and artifact drift. AWS must assume
-only the reviewed cross-account role without bootstrap-key persistence. Figma must treat webhooks
-as wakeups and preserve selected-root custody dependencies. HiBob must retain the metadata-first
+only the reviewed cross-account role without bootstrap-key persistence. Figma's remaining webhook
+path must be a wakeup over the proved polling/reconciliation owner. HiBob must retain the metadata-first
 selected-employee boundary. Ashby must treat signed webhook bodies as wakeups and reconcile jobs
 through the API. Only after this internal gate closes may missing accounts be the sole blocker.
 
@@ -219,9 +230,9 @@ implied by those passes:
 - completed: add normalized/control/DLQ shared-topic composition and sole-canonical routing for
   Fireflies, Gmail, Google Calendar, Telegram, Discord and Signal, including selected-conversation
   reauthorization and exact Telegram/Discord/Signal lifecycle application;
-- complete the mock/provider wire surfaces needed for bounded AWS, Figma and Miro acquisition
-  load—AWS resource inventory, Figma full-file document retrieval and Miro selected-board/item
-  coverage—without weakening their native clients;
+- complete the mock/provider wire surface needed for bounded AWS acquisition load; Figma full-file
+  document retrieval and Miro selected-board/item coverage are now composed and proved without
+  weakening their native clients;
 - completed: run concurrent all-source traffic through Kafka, object storage and PostgreSQL with
   exact per-source receipts, bounded telemetry and injected raw/canonical commit-boundary recovery;
 - run operating-system/container termination for Kafka and PostgreSQL, then measure sustained
@@ -254,18 +265,14 @@ Both source lanes are merged and the final global scan/shared source-MCP cleanup
 Fireflies, Grafana, Google Workspace and Telegram have native ownership proofs. HiBob selected
 profiles, Ashby jobs, AWS selected tagged resources, Figma configured files and Miro selected
 boards/items now also pass the provider-free canonical/access seam and shared topic composition.
-Broader source surfaces remain deferred until a current requirement proves them necessary. Open
-work is now external qualification: real PostgreSQL/Kafka/object-store recovery, live Google DWD,
-live HiBob/Ashby and AWS/Figma/Miro tenant qualification, and current-build operator onboarding
-execution. None of those open gates reactivates source MCP or permits broader completeness claims.
-
-Provider-free Phase 4 and its source matrix are now complete. The next executable gates require
-external state: rerun each applicable native source against explicitly authorized disposable/live
-tenants on the merged build; qualify Google DWD under an administrator-controlled Workspace;
-exercise deployed PostgreSQL/Kafka/object-store crash recovery; and obtain real HiBob/Ashby and
-AWS/Figma/Miro tenants. The five bounded sources' canonical/access review and shared topic activation
-are completed provider-free. Historical live receipts are evidence, not a substitute for a
-current-build live rerun.
+Broader source surfaces remain deferred until a current requirement proves them necessary. The
+earlier conclusion that only external qualification remained was superseded by the 2026-11-08
+production-composition audit at the top of this file. Figma bounded polling/raw normalization is now
+composed, but AWS, HiBob and Ashby still require internal production owners, and Figma still requires
+its supported webhook lifecycle. External gates remain real PostgreSQL/Kafka/object-store deployment
+recovery, live Google DWD, live HiBob/Ashby and AWS/Figma/Miro tenant qualification, and current-build
+operator onboarding execution. None of those gates reactivates source MCP or permits broader
+completeness claims. Historical live receipts remain evidence, not a current-build live rerun.
 
 Owner: Figma live qualification/onboarding. Provider-free tests now prove plan-versus-personal
 credential classification, bounded recursive team/folder discovery, exact reviewed scope and

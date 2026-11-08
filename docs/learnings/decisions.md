@@ -21053,3 +21053,19 @@ customer account session. Signal is externally unsupported because its linked-de
 official company ingestion API and must remain disabled for design-partner production. Persist this
 decision as validated catalog data and render the official provider documentation on every source
 detail page; do not leave ownership or provider setup implied by prose outside the product.
+
+## DEC-20261108-FIGMA-DURABLE-RESOURCE-IDENTITY — Use provider IDs and pin discovery custody
+
+- Status: accepted; real-PostgreSQL activation and restart tests pass
+
+Represent Figma polling resources with the provider's exact folder ID or file key, because the
+shared acquisition ledger requires a leased resource ID to equal the raw capture command's resource
+ID. Reject an enabled generation that selects a file and folder with the same provider ID rather
+than inventing a namespaced identity that would violate that invariant.
+
+A file discovered inside a selected folder is authorized by a specific immutable folder-inventory
+capture. Persist that capture ID in the file's acquisition cursor and reload the exact related raw
+object during normalization. Do not consult the latest mutable inventory, repeat provider discovery
+inside normalization or widen the universal raw message with a Figma-only field. Polling remains the
+continuous reconciliation owner; a future webhook may only wake this owner and cannot bypass its
+scope, custody or checkpoint fences.

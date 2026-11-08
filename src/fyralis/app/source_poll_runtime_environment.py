@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import psycopg
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.github_installation_authority import (
@@ -20,6 +20,7 @@ from fyralis.app.notion_installation_authority import (
 )
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_figma import FigmaActivationBindingProviderV1
 from fyralis.app.source_activation_fireflies import FirefliesActivationBindingProviderV1
 from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
 from fyralis.app.source_activation_google_workspace import (
@@ -54,6 +55,7 @@ from fyralis.app.source_onboarding_jira_oauth import (
 )
 from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
@@ -86,6 +88,7 @@ from fyralis.connectors import (
     S3RawObjectStoreConfig,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.figma import FigmaAuthorityV1
 from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
 from fyralis.connectors.gmail import GmailInstallationConfigV1
@@ -261,6 +264,20 @@ def _load_enabled_miro(path: Path) -> MiroInstallationV1 | None:
         raise ValueError("Miro activation artifact is malformed") from error
 
 
+def _load_enabled_figma(path: Path) -> FigmaAuthorityV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Figma activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("Figma activation artifact is not protected")
+    try:
+        return FigmaAuthorityV1.model_validate_json(path.read_bytes(), strict=True)
+    except (OSError, ValidationError) as error:
+        raise ValueError("Figma activation artifact is malformed") from error
+
+
 def _load_enabled_github(path: Path) -> GitHubInstallationAuthorityV1 | None:
     if not path.exists():
         return None
@@ -394,6 +411,11 @@ def compose_environment_source_poll_role_process(
         for value in runtime_config.machine_sources
         if isinstance(value, MiroSourceOnboardingRuntimeConfigV1)
     )
+    figma_configurations = tuple(
+        value
+        for value in runtime_config.machine_sources
+        if isinstance(value, FigmaSourceOnboardingRuntimeConfigV1)
+    )
     if (
         jira is None
         and google_workspace is None
@@ -403,6 +425,7 @@ def compose_environment_source_poll_role_process(
         and not fireflies_configurations
         and not grafana_configurations
         and not miro_configurations
+        and not figma_configurations
     ):
         raise ValueError("source polling requires a configured native polling source")
     database_url = _required(environment, "FYRALIS_DATABASE_URL")
@@ -1057,6 +1080,39 @@ def compose_environment_source_poll_role_process(
                 return miro_provider()
 
             providers.append(miro_bindings)
+        for figma in figma_configurations:
+            _recovery, _disabled, figma_path, _canary = figma.artifact_paths()
+            target = figma.target()
+            mounted = MountedKubernetesSourceCredentialResolverV1(
+                targets={"figma": target},
+                mount_roots={"figma": figma.secret_mount_root},
+            )
+
+            def load_figma(path: Path = figma_path) -> FigmaAuthorityV1 | None:
+                return _load_enabled_figma(path)
+
+            def resolve_figma(
+                reference: str,
+                resolver: MountedKubernetesSourceCredentialResolverV1 = mounted,
+            ) -> SecretStr:
+                return resolver.resolve(SourceSecretReferenceV1(secret_id=reference))
+
+            providers.append(
+                FigmaActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=load_figma,
+                    load_lifecycle=lambda value: store.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
+                    resolve_credential=resolve_figma,
+                    objects=objects,
+                    reader=objects,
+                    broker=broker,
+                    owner_id=f"{owner_id}:figma",
+                    now=clock.now,
+                )
+            )
     except Exception:
         if telegram_transport_runtime is not None:
             telegram_transport_runtime.close()

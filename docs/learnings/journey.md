@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-11-08 — Composed Figma selected-root polling and exact replay
+
+Figma's reviewed enabled generation now has a production acquisition owner rather than stopping at
+onboarding activation. The poll role verifies the exact active lifecycle, authority, scope and
+credential reference; registers provider-native selected file/folder resources; discovers files
+only from custodied selected-folder inventories; and marks initial sync complete only after every
+registered resource has a durable cycle. Provider-native resource IDs are deliberate because the
+shared acquisition ledger requires the leased resource and raw capture command to match exactly.
+
+Prepared captures resume from immutable raw custody before another provider read. A discovered file
+cursor pins the exact folder-inventory capture that authorized it, and the raw-normalizer reloads
+that related object through the same managed S3 reader as the delivered file bytes. Focused tests
+against the pinned PostgreSQL/pgvector image prove folder discovery, bounded backfill, confirmed
+publication, restart after publication failure without duplicate provider I/O, deterministic
+duplicate normalization, authority drift rejection and both production role compositions.
+
+This closes Figma's internal bounded polling and normalization gap, not its entire production row.
+No real Organization/Enterprise plan token was available, so live organization visibility and
+rotation remain unqualified. Figma's supported webhook registration, signature verification,
+installation-change/uninstall handling and wakeup-to-reconciliation path also remain internal work;
+continuous updates currently come from bounded polling.
+
 ## 2026-11-07 — Derive customer-owned Discord authority from the bot token
 
 Replace the Discord Sources page's hidden test-fixture application, bot and guild identities with a

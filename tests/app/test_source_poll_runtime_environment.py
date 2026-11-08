@@ -9,6 +9,7 @@ from pydantic import SecretStr
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_poll_runtime_environment import (
+    _load_enabled_figma,
     _load_enabled_fireflies,
     _load_enabled_github,
     _load_enabled_grafana,
@@ -22,6 +23,7 @@ from fyralis.app.source_poll_runtime_environment import (
 from fyralis.app.worker import ProbeKind
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.foundation import SystemClock
+from tests.app.test_source_activation_figma import _authority as _figma_artifact
 from tests.app.test_source_activation_fireflies import _configuration as _fireflies_artifact
 from tests.app.test_source_activation_github import _artifact as _github_artifact
 from tests.app.test_source_activation_grafana import _configuration as _grafana_artifact
@@ -102,6 +104,13 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     miro_path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
         _load_enabled_miro(miro_path)
+
+    figma_path = tmp_path / "figma-enabled.json"
+    write_private_contract(figma_path, _figma_artifact())
+    assert _load_enabled_figma(figma_path) == _figma_artifact()
+    figma_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_figma(figma_path)
 
     github_path = tmp_path / "github-installation.json"
     write_private_contract(github_path, _github_artifact())
@@ -236,3 +245,121 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
     assert observed["state"] == "state"
     process.close()
     assert closed == ["Closeable", "Closeable"]
+
+
+def test_enabled_role_composes_figma_provider_with_mounted_credential(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from fyralis.app import source_poll_runtime_environment as runtime
+
+    config_path = tmp_path / "source-onboarding.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "tenant_id": "tenant-acme",
+                "origin": "https://fyralis.example",
+                "machine_raw_custody": {
+                    "s3": {
+                        "bucket": "fyralis-raw",
+                        "region": "us-east-1",
+                        "retention_class": "raw-30d",
+                    },
+                    "kafka": {
+                        "bootstrap_servers": "kafka.internal:9093",
+                        "client_id": "fyralis-machine-onboarding-v1",
+                        "security_protocol": "SSL",
+                    },
+                },
+                "machine_sources": [
+                    {
+                        "source_key": "figma",
+                        "source_instance_id": "figma:acme",
+                        "connector_installation_id": "figma-acme",
+                        "installation_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "figma-token",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "figma-token"),
+                        "artifact_directory": str(tmp_path / "figma-artifacts"),
+                        "required_compartments": ["design"],
+                        "operator_id": "operator-1",
+                        "cycle_id": "0123456789abcdef0123456789abcdef",
+                    }
+                ],
+            }
+        )
+    )
+    observed: dict[str, Any] = {}
+
+    class Store:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def load(self, **_kwargs: object) -> None:
+            return None
+
+    class Closeable:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+    class Resolver:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def resolve(self, _reference: object) -> SecretStr:
+            return SecretStr("figma-token")
+
+    class Provider:
+        def __init__(self, **kwargs: object) -> None:
+            observed.update(kwargs)
+
+        def __call__(self) -> tuple[object, ...]:
+            return ()
+
+    class Supervisor:
+        def __init__(self, provider: object) -> None:
+            observed["provider"] = provider
+
+        def process_once(self) -> int:
+            return 0
+
+    for name, value in {
+        "PostgresSourceConnectionStoreV1": Store,
+        "PostgresAcquisitionState": lambda connect: "state",
+        "MountedKubernetesSourceCredentialResolverV1": Resolver,
+        "S3RawObjectStore": Closeable,
+        "KafkaConfirmedPublisher": Closeable,
+        "FigmaActivationBindingProviderV1": Provider,
+        "SourceActivationSupervisorV1": Supervisor,
+    }.items():
+        monkeypatch.setattr(runtime, name, value)
+
+    process = compose_environment_source_poll_role_process(
+        {
+            **_role_environment(enabled=True),
+            "FYRALIS_SOURCE_ONBOARDING_CONFIG": str(config_path),
+            "FYRALIS_DATABASE_URL": "postgresql://db/fyralis",
+            "FYRALIS_ACQUISITION_OWNER_ID": "poll-a",
+            "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": "kafka.internal:9093",
+            "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL": "SSL",
+            "FYRALIS_RAW_S3_BUCKET": "fyralis-raw",
+            "FYRALIS_RAW_S3_REGION": "us-east-1",
+            "FYRALIS_RAW_S3_RETENTION_CLASS": "raw-30d",
+        },
+        clock=SystemClock(),
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "ready"
+    assert observed["owner_id"] == "poll-a:figma"
+    assert observed["state"] == "state"
+    assert callable(observed["resolve_credential"])
+    process.close()

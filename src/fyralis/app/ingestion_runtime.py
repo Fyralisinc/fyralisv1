@@ -36,6 +36,7 @@ from fyralis.connectors import (
     KafkaManualConsumer,
     KafkaNormalizationBroker,
     KafkaRuntimeConfig,
+    RawObjectReader,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
     ingestion_topic_v1,
@@ -131,6 +132,7 @@ def compose_concrete_raw_normalizer_role_process(
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
+    bind_raw_object_reader: Callable[[RawObjectReader], None] | None = None,
 ) -> RoleProcess:
     settings = load_role_settings(RuntimeRole.RAW_NORMALIZER, environment)
     if not settings.execution_enabled:
@@ -150,6 +152,8 @@ def compose_concrete_raw_normalizer_role_process(
         resources.callback(consumer.close)
         objects = S3RawObjectStore(configuration.raw_objects)
         resources.callback(objects.close)
+        if bind_raw_object_reader is not None:
+            bind_raw_object_reader(objects)
         publisher = KafkaConfirmedPublisher(
             configuration.normalized_publisher_kafka,
             sasl_password=_kafka_password(

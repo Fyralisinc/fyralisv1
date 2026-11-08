@@ -39,7 +39,9 @@ from fyralis.app.raw_normalizer import (
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_ingestion_capability import slack_v3_raw_normalizer_registration
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_figma import PersistedFigmaRawNormalizerV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
@@ -47,6 +49,7 @@ from fyralis.app.source_onboarding_machine_runtime import (
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
+    _load_enabled_figma,
     _load_enabled_fireflies,
     _load_enabled_gmail,
     _load_enabled_google_calendar,
@@ -62,11 +65,14 @@ from fyralis.connectors import (
     FirefliesInstallationConfigV1,
     GrafanaInstallationConfigV1,
     NormalizationOutputV1,
+    PostgresAcquisitionState,
     RawCaptureMessage,
     RawDeliveryV1,
     RawNormalizer,
+    RawObjectReader,
     normalize_grafana_raw_capture_v1,
 )
+from fyralis.connectors.figma import FigmaAuthorityV1
 from fyralis.connectors.miro import MiroInstallationV1
 from fyralis.connectors.telegram.transport import TelegramRawNormalizerV1
 from fyralis.ingestion import ProducerVersionsV1
@@ -82,6 +88,21 @@ class _RawCapabilitiesV1:
 
     def raw_normalizers(self) -> StaticRawNormalizerRegistry:
         return StaticRawNormalizerRegistry(self.registrations)
+
+
+@dataclass(slots=True)
+class _BoundRawObjectReaderV1:
+    reader: RawObjectReader | None = None
+
+    def bind(self, reader: RawObjectReader) -> None:
+        if self.reader is not None:
+            raise ValueError("raw object reader is already bound")
+        self.reader = reader
+
+    def read(self, object_key: str) -> bytes:
+        if self.reader is None:
+            raise RuntimeError("raw object reader is not bound")
+        return self.reader.read(object_key)
 
 
 def _versions(source: str, normalizer: str) -> ProducerVersionsV1:
@@ -116,6 +137,8 @@ def compose_environment_source_raw_normalizer_role_process(
         return psycopg.connect(database_url, connect_timeout=connect_timeout)
 
     registrations: list[RawNormalizerRegistrationV1] = []
+    figma_reader = _BoundRawObjectReaderV1()
+    has_figma = False
     if runtime.google_workspace is not None:
         workspace = runtime.google_workspace
         gmail_path = workspace.gmail.activation_directory / "gmail-installation.json"
@@ -190,7 +213,28 @@ def compose_environment_source_raw_normalizer_role_process(
             )
         )
     for machine in runtime.machine_sources:
-        if isinstance(machine, MiroSourceOnboardingRuntimeConfigV1):
+        if isinstance(machine, FigmaSourceOnboardingRuntimeConfigV1):
+            has_figma = True
+            _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
+
+            def load_figma(path: Path = enabled_path) -> FigmaAuthorityV1 | None:
+                return _load_enabled_figma(path)
+
+            registrations.append(
+                RawNormalizerRegistrationV1(
+                    source="figma",
+                    ingress_kinds=frozenset({"figma_rest"}),
+                    normalizer=PersistedFigmaRawNormalizerV1(
+                        state=PostgresAcquisitionState(connect),
+                        reader=figma_reader,
+                        load_authority=load_figma,
+                        producer_versions=_versions(
+                            "figma", "figma-file-snapshot-v1"
+                        ),
+                    ),
+                )
+            )
+        elif isinstance(machine, MiroSourceOnboardingRuntimeConfigV1):
             _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
 
             def load_miro(path: Path = enabled_path) -> MiroInstallationV1 | None:
@@ -302,6 +346,7 @@ def compose_environment_source_raw_normalizer_role_process(
         shutdown_requested=shutdown_requested,
         idle_wait=idle_wait,
         readiness=readiness,
+        bind_raw_object_reader=figma_reader.bind if has_figma else None,
     )
 
 

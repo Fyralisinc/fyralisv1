@@ -515,19 +515,26 @@ def capture_command(
         authority, page.read, page.raw_response, project_inventory=project_inventory
     ):
         raise FigmaError("Figma page differs from its exact raw bytes or authority")
-    identity = authority_digest(authority) + page.read.model_dump_json()
+    capture_id = figma_capture_id_v1(authority, page.read)
     return RawCaptureCommandV3(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
         connector_installation_id=authority.connector_installation_id,
         installation_generation=authority.installation_generation,
-        capture_id=hashlib.sha256(identity.encode()).hexdigest()[:32],
+        capture_id=capture_id,
         captured_at=captured_at,
         ingress_kind="figma_rest",
         resource_kind=f"figma_{page.read.kind}",
         resource_id=page.read.resource_id,
         stream_name="fyralis.v1.raw.figma",
     )
+
+
+def figma_capture_id_v1(authority: FigmaAuthorityV1, read: FigmaReadV1) -> str:
+    """Derive one restart-stable capture identity before performing provider I/O."""
+
+    identity = authority_digest(authority) + read.model_dump_json()
+    return hashlib.sha256(identity.encode()).hexdigest()[:32]
 
 
 def verify_custody(

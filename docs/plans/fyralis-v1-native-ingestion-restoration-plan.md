@@ -413,3 +413,17 @@ current-build provider-free proof, historical live evidence, current-build live 
 deployed qualification and production qualification. No source is described as deployment- or
 production-qualified. Further progress requires either an external provider tenant/credential or
 the reviewed canonical/access mapping and shared composition for the five bounded new cores.
+
+### 2026-11-08 — Figma production polling composition complete; webhook/live gates remain
+
+The exact protected Figma authority is now consumed by the production poll role and raw-normalizer
+role. Provider-native selected roots and discovered files use the shared PostgreSQL acquisition
+ledger, prepared captures resume from object custody before network I/O, initial sync is bounded by
+durable cycles and discovered-file normalization pins the exact custodied folder inventory. Focused
+connector, activation and composition tests pass against the pinned PostgreSQL image, including
+publish-failure restart and deterministic duplicate replay.
+
+This removes Figma from the missing poll/raw-normalizer set; AWS, HiBob and Ashby remain. It does not
+complete Figma's supported webhook configuration/signature/wakeup lifecycle or qualify a real
+Organization/Enterprise plan token, tenant visibility, rotation or target deployment. Those gates
+remain explicit and no provider-free result is upgraded to live or production qualification.

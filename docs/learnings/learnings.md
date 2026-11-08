@@ -14871,3 +14871,16 @@ capture time from its wall clock, and a broker offset is a valid source-local or
 records that share that order are deliberately pinned to the same partition. If the current raw
 contract lacks those facts, version the producer contract and preserve old readers; do not hide the
 gap in application composition or call raw custody an end-to-end ingestion proof.
+
+## LRN-20261108-RELATED-RAW-REPLAY — Persist the custody edge, not a mutable lookup
+
+When one provider response authorizes or explains another response, deterministic replay needs the
+identity of that exact related raw object. A discovered Figma file is the concrete example: its file
+bytes are insufficient to prove that it remained inside a reviewed selected folder. Persist the
+folder-inventory capture ID beside the acquisition attempt, then load that immutable object through
+the normalizer role's managed object reader.
+
+Do not normalize against “latest inventory,” recontact the provider, or construct a second object-
+store client hidden inside a source adapter. The first two make replay time-dependent; the last
+splits lifecycle/readiness ownership and leaks resources. A small composition-time reader binding
+preserves one managed client while keeping source-specific relationships out of universal custody.
