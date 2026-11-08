@@ -467,6 +467,7 @@ from fyralis.connectors.http import (
 )
 from fyralis.connectors.jira import (
     JiraAcquisitionError,
+    JiraAuthModeV1,
     JiraCloudCaptureClientV1,
     JiraCloudCaptureLimitsV1,
     JiraCloudCaptureSummaryV1,
@@ -701,6 +702,7 @@ from fyralis.connectors.telegram import (
     TelegramOfficialOwnerProcessTransportV1,
     TelegramOnboardingAuthorityV1,
     TelegramOnboardingClientV1,
+    TelegramProcessTransportV1,
     TelegramSelectedDialogV1,
     finalize_telegram_installation_v1,
     load_tdlib_native_pin_v1,
@@ -1020,6 +1022,7 @@ __all__ = [
     "InMemoryRawBroker",
     "InMemoryRawObjectStore",
     "JiraAcquisitionError",
+    "JiraAuthModeV1",
     "JiraCloudCaptureClientV1",
     "JiraCloudCaptureLimitsV1",
     "JiraCloudCaptureSummaryV1",
@@ -1145,6 +1148,7 @@ __all__ = [
     "TelegramOfficialOwnerProcessTransportV1",
     "TelegramOnboardingAuthorityV1",
     "TelegramOnboardingClientV1",
+    "TelegramProcessTransportV1",
     "TelegramSelectedDialogV1",
     "TrialFileCustody",
     "TrialObservationSpool",

@@ -121,7 +121,7 @@ class JiraSourceOnboardingHttpApp:
                     csrf_token,
                     failure=(
                         "The credential mount has not updated yet. Wait for the Secret projection, "
-                        "then submit the same credential again. This installation remains disabled."
+                        "then retry this step. This installation remains disabled."
                     ),
                 ),
             )

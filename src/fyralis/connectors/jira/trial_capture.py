@@ -3,7 +3,7 @@ import hashlib
 import json
 from collections.abc import Callable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import SecretStr
 
@@ -101,6 +101,7 @@ class JiraCloudCaptureClientV1:
         limits: JiraCloudCaptureLimitsV1 | None = None,
         provider_free_base_url: str | None = None,
         sleep: Callable[[float], None] | None = None,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         self._limits = limits or JiraCloudCaptureLimitsV1()
@@ -118,7 +119,7 @@ class JiraCloudCaptureClientV1:
         if sleep is not None:
             kwargs["sleep"] = sleep
         runtime_credential = credential
-        authorization_scheme = "Bearer"
+        authorization_scheme: Literal["Bearer", "Basic"] = "Bearer"
         if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
             if configuration.account_email is None:
                 raise ValueError("Jira Basic compatibility mode requires an account email")
@@ -133,6 +134,7 @@ class JiraCloudCaptureClientV1:
             limits=configuration.http_limits,
             authorization_scheme=authorization_scheme,
             request_budget=self._limits.max_requests,
+            credential_refresh=credential_refresh,
             **kwargs,
         )
 

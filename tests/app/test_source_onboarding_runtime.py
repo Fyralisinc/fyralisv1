@@ -26,9 +26,7 @@ def _config(tmp_path: Path) -> dict[str, object]:
             "canary_item_limit": 2,
             "credential_variable_name": "FYRALIS_SOURCE_CREDENTIAL",
             "oauth_client_id": "jira-client",
-            "oauth_client_secret_reference": {
-                "variable_name": "JIRA_OAUTH_CLIENT_SECRET"
-            },
+            "oauth_client_secret_reference": {"variable_name": "JIRA_OAUTH_CLIENT_SECRET"},
             "secret_namespace": "fyralis",
             "secret_name": "jira-source",
             "secret_mount_root": str(tmp_path / "secrets"),
@@ -142,18 +140,47 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
 ) -> None:
     # Production composition uses the real store and mount resolver; only provider transport
     # and the Kubernetes PATCH boundary are replaced in provider-free tests.
-    from tests.app.test_source_onboarding_jira import FIXTURES, _discovery_responses
+    import base64
+
+    from fyralis.app.source_onboarding_jira_oauth import JiraOAuthGrantV1, JiraOAuthSiteV1
+    from tests.app.test_source_onboarding_jira import (
+        FIXTURES,
+        TOKEN_BUNDLE,
+        _discovery_responses,
+    )
     from tests.connectors.test_source_http import mock_source
 
     mount = tmp_path / "secrets"
     mount.mkdir()
-    token = "synthetic-jira-token"
-    patch_count = 0
+    projected: bytes | None = None
 
     def patch(**kwargs: object) -> None:
-        nonlocal patch_count
-        patch_count += 1
-        (mount / "credential").write_text("stale-token" if patch_count == 1 else token)
+        nonlocal projected
+        payload = json.loads(bytes(kwargs["merge_patch"]))
+        projected = base64.b64decode(payload["data"]["credential"])
+
+    class OAuth:
+        def __init__(self, **kwargs: object) -> None:
+            pass
+
+        def begin(self) -> str:
+            return "https://auth.atlassian.invalid/authorize?state=one-use-state"
+
+        def complete(self, *, state: str, code: str) -> JiraOAuthGrantV1:
+            assert (state, code) == ("one-use-state", "provider-code")
+            return JiraOAuthGrantV1(
+                token_bundle=TOKEN_BUNDLE,
+                sites=(
+                    JiraOAuthSiteV1(
+                        cloud_id="cloud-123",
+                        name="Synthetic Jira",
+                        site_url="https://synthetic.atlassian.net",
+                    ),
+                ),
+            )
+
+        def deny(self, *, state: str) -> None:
+            raise AssertionError(state)
 
     original_bridge = runtime.JiraSourceOnboardingBridgeV1
     responses = [
@@ -166,6 +193,12 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
             runtime,
             "JiraSourceOnboardingBridgeV1",
             lambda **kwargs: original_bridge(**kwargs, provider_free_base_url=base_url),
+        )
+        monkeypatch.setattr(runtime, "JiraOAuthCoordinatorV1", OAuth)
+        monkeypatch.setattr(
+            runtime,
+            "jira_token_bundle_expiration",
+            lambda _credential, now: now.replace(year=now.year + 1),
         )
         config = _parse(_config(tmp_path))
         environment = {
@@ -183,33 +216,20 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
         headers["cookie"] = cookie
         csrf = app._sessions[cookie.split("=", 1)[1]]
         assert app.handle("GET", "/sources/notion/setup", headers, b"").status == 404
-        stale = app.handle(
-            "POST",
-            "/sources/jira/setup/credentials",
+        callback = app.handle(
+            "GET",
+            "/sources/jira/setup/oauth/callback?state=one-use-state&code=provider-code",
             headers,
-            urlencode(
-                {
-                    "csrf_token": csrf,
-                    "generation": "3",
-                    "site_url": "https://synthetic.atlassian.net",
-                    "account_email": "owner@example.invalid",
-                    "api_token": token,
-                }
-            ).encode(),
+            b"",
         )
-        assert stale.status == 400
-        assert b"submit the same credential again" in stale.body
+        assert callback.status == 303
+        assert projected == TOKEN_BUNDLE.get_secret_value().encode()
         assert _requests == []
-        assert token.encode() not in stale.body
+        # The callback succeeds after the Secret API write. Provider access stays disabled
+        # until the projected mount catches up and the selected site is submitted.
+        (mount / "credential").write_bytes(projected)
         for action, fields in (
-            (
-                "credentials",
-                {
-                    "site_url": "https://synthetic.atlassian.net",
-                    "account_email": "owner@example.invalid",
-                    "api_token": token,
-                },
-            ),
+            ("site", {"cloud_id": "cloud-123"}),
             ("selection", {"resource_id": "10001"}),
             ("canary", {}),
             ("ready", {}),
@@ -222,7 +242,7 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
                 urlencode({"csrf_token": csrf, "generation": "3", **fields}).encode(),
             )
             assert response.status == 303, response.body
-            assert token.encode() not in response.body
+            assert b"synthetic-jira-token" not in response.body
         assert (tmp_path / "active/jira-installation.json").is_file()
         # ACTIVE recovery reads authority from the exact artifact; no provider call is needed.
         restarted = runtime.compose_source_onboarding_runtime_v1(

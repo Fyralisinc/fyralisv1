@@ -1,8 +1,10 @@
 import json
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding_jira_http import JiraSourceOnboardingHttpApp
@@ -11,7 +13,9 @@ from fyralis.app.source_onboarding_jira_oauth import (
     JiraOAuthCoordinatorV1,
     JiraOAuthError,
     jira_access_token_from_bundle,
+    jira_token_bundle_expiration,
 )
+from fyralis.foundation import FrozenClock
 from tests.connectors.test_source_http import mock_source
 
 
@@ -87,8 +91,7 @@ def test_jira_oauth_rejects_grants_without_required_read_scopes() -> None:
         (
             200,
             {},
-            b'{"access_token":"a","expires_in":3600,"refresh_token":"r",'
-            b'"token_type":"Bearer"}',
+            b'{"access_token":"a","expires_in":3600,"refresh_token":"r","token_type":"Bearer"}',
         ),
         (
             200,
@@ -111,11 +114,40 @@ def test_jira_oauth_rejects_grants_without_required_read_scopes() -> None:
             coordinator.complete(state="scope-state", code="provider-code")
 
 
+def test_jira_oauth_refresh_rotates_pair_and_records_absolute_expiration() -> None:
+    now = datetime(2026, 11, 8, 5, 0, tzinfo=UTC)
+    responses = [
+        (
+            200,
+            {},
+            b'{"access_token":"successor-access","expires_in":3600,'
+            b'"refresh_token":"successor-refresh","token_type":"Bearer"}',
+        )
+    ]
+    prior = SecretStr(
+        '{"access_token":"prior-access","refresh_token":"prior-refresh",'
+        '"schema_version":"jira-oauth-token-pair-v1","token_type":"Bearer"}'
+    )
+    with mock_source(responses) as (origin, requests):
+        coordinator = JiraOAuthCoordinatorV1(
+            public_base_url="https://localhost:8790",
+            client_id="fyralis-client",
+            resolve_client_secret=lambda: "client-secret",
+            authorize_origin=origin,
+            api_origin=origin,
+            clock=FrozenClock(now),
+        )
+        successor = coordinator.refresh(prior)
+
+    assert jira_access_token_from_bundle(successor).get_secret_value() == "successor-access"
+    assert jira_token_bundle_expiration(successor, now) == now.replace(hour=6)
+    assert "successor-refresh" in successor.get_secret_value()
+    assert requests == [("/oauth/token", None)]
+
+
 def test_jira_http_exposes_oauth_without_customer_credentials() -> None:
     class Bridge:
-        lifecycle = SimpleNamespace(
-            snapshot=SimpleNamespace(state=SourceConnectionStateV1.SETUP)
-        )
+        lifecycle = SimpleNamespace(snapshot=SimpleNamespace(state=SourceConnectionStateV1.SETUP))
 
         def begin_oauth(self, *, installation_generation: int) -> str:
             assert installation_generation == 4

@@ -1,5 +1,7 @@
 import base64
 import hashlib
+from collections.abc import Callable
+from typing import Literal
 
 from pydantic import SecretStr, ValidationError
 
@@ -51,10 +53,12 @@ class JiraCloudDiscoveryClientV1:
         self,
         configuration: JiraCloudDiscoveryConfigV1,
         credential: SourceRuntimeCredentialV1,
+        *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         runtime_credential = credential
-        authorization_scheme = "Bearer"
+        authorization_scheme: Literal["Bearer", "Basic"] = "Bearer"
         if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
             if configuration.account_email is None:
                 raise ValueError("Jira Basic compatibility mode requires an account email")
@@ -74,6 +78,7 @@ class JiraCloudDiscoveryClientV1:
             limits=configuration.http_limits,
             authorization_scheme=authorization_scheme,
             request_budget=configuration.max_project_pages + 1,
+            credential_refresh=credential_refresh,
         )
 
     def discover(self) -> JiraCloudDiscoveryResultV1:

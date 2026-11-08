@@ -6,7 +6,7 @@ import json
 import secrets
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -116,6 +116,11 @@ class JiraOAuthCoordinatorV1:
         expires_in = payload.get("expires_in")
         if token_type.lower() != "bearer" or type(expires_in) is not int or expires_in <= 0:
             raise JiraOAuthError("Jira returned an unsupported token response")
+        token_bundle = self._token_bundle(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expires_in=expires_in,
+        )
         sites_payload = self._json_request(
             f"{self._api_origin}/oauth/token/accessible-resources",
             method="GET",
@@ -140,20 +145,35 @@ class JiraOAuthCoordinatorV1:
             )
         if not sites:
             raise JiraOAuthError("Jira authorization did not expose an eligible site")
-        bundle = json.dumps(
-            {
-                "access_token": access_token,
-                "expires_in": expires_in,
-                "refresh_token": refresh_token,
-                "schema_version": "jira-oauth-token-pair-v1",
-                "token_type": "Bearer",
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        )
         return JiraOAuthGrantV1(
-            token_bundle=SecretStr(bundle),
+            token_bundle=token_bundle,
             sites=tuple(sorted(sites, key=lambda item: (item.name, item.cloud_id))),
+        )
+
+    def refresh(self, token_bundle: SecretStr) -> SecretStr:
+        """Exchange one rotating refresh token for its atomic successor pair."""
+
+        payload = _bundle_payload(token_bundle)
+        response = self._json_request(
+            f"{self._authorize_origin}/oauth/token",
+            method="POST",
+            body={
+                "client_id": self._client_id,
+                "client_secret": self._resolve_client_secret(),
+                "grant_type": "refresh_token",
+                "refresh_token": payload["refresh_token"],
+            },
+        )
+        access_token = self._string(response.get("access_token"), "access token")
+        refresh_token = self._string(response.get("refresh_token"), "refresh token")
+        token_type = self._string(response.get("token_type"), "token type")
+        expires_in = response.get("expires_in")
+        if token_type.lower() != "bearer" or type(expires_in) is not int or expires_in <= 0:
+            raise JiraOAuthError("Jira returned an unsupported refresh response")
+        return self._token_bundle(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expires_in=expires_in,
         )
 
     @property
@@ -165,6 +185,31 @@ class JiraOAuthCoordinatorV1:
             self._states.consume(state, now=self._clock.now())
         except SourceOAuthStateError as error:
             raise JiraOAuthError("Jira OAuth state is invalid or already used") from error
+
+    def _token_bundle(
+        self,
+        *,
+        access_token: str,
+        refresh_token: str,
+        expires_in: int,
+    ) -> SecretStr:
+        issued_at = self._clock.now().astimezone(UTC)
+        expires_at = issued_at + timedelta(seconds=expires_in)
+        return SecretStr(
+            json.dumps(
+                {
+                    "access_token": access_token,
+                    "expires_at": expires_at.isoformat().replace("+00:00", "Z"),
+                    "expires_in": expires_in,
+                    "issued_at": issued_at.isoformat().replace("+00:00", "Z"),
+                    "refresh_token": refresh_token,
+                    "schema_version": "jira-oauth-token-pair-v1",
+                    "token_type": "Bearer",
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        )
 
     def _json_request(
         self,
@@ -212,17 +257,46 @@ def jira_access_token_from_bundle(bundle: SecretStr) -> SecretStr:
     """Resolve only the bearer value from the atomically stored access/refresh pair."""
 
     try:
-        payload = json.loads(bundle.get_secret_value())
-        if (
-            type(payload) is not dict
-            or payload.get("schema_version") != "jira-oauth-token-pair-v1"
-            or type(payload.get("access_token")) is not str
-            or type(payload.get("refresh_token")) is not str
-        ):
-            raise ValueError("invalid token pair")
-        return SecretStr(payload["access_token"])
-    except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        payload = _bundle_payload(bundle)
+        access_token = payload["access_token"]
+        if type(access_token) is not str:
+            raise ValueError("invalid access token")
+        return SecretStr(access_token)
+    except (KeyError, TypeError, ValueError) as error:
         raise JiraOAuthError("stored Jira OAuth token pair is malformed") from error
+
+
+def jira_token_bundle_expiration(bundle: SecretStr, _now: datetime) -> datetime:
+    """Return the absolute provider expiry recorded at authorization time."""
+
+    try:
+        payload = _bundle_payload(bundle)
+        value = payload.get("expires_at")
+        if type(value) is not str:
+            raise ValueError("missing expiration")
+        expires_at = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+            raise ValueError("naive expiration")
+        return expires_at.astimezone(UTC)
+    except (json.JSONDecodeError, TypeError, ValueError) as error:
+        raise JiraOAuthError("stored Jira OAuth token expiration is malformed") from error
+
+
+def _bundle_payload(bundle: SecretStr) -> dict[str, str | int]:
+    try:
+        payload = json.loads(bundle.get_secret_value())
+    except json.JSONDecodeError as error:
+        raise ValueError("invalid token pair") from error
+    if (
+        type(payload) is not dict
+        or payload.get("schema_version") != "jira-oauth-token-pair-v1"
+        or type(payload.get("access_token")) is not str
+        or not payload["access_token"]
+        or type(payload.get("refresh_token")) is not str
+        or not payload["refresh_token"]
+    ):
+        raise ValueError("invalid token pair")
+    return payload
 
 
 __all__ = [
@@ -232,4 +306,5 @@ __all__ = [
     "JiraOAuthGrantV1",
     "JiraOAuthSiteV1",
     "jira_access_token_from_bundle",
+    "jira_token_bundle_expiration",
 ]

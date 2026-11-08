@@ -15,8 +15,13 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
+    SourceSecretReferenceV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_credential_projection import (
+    VersionedSourceCredentialResolverV1,
+    VersionedSourceCredentialStoreV1,
+)
 from fyralis.app.source_onboarding_admin import (
     SourceOnboardingAdminService,
     SourceOnboardingBinding,
@@ -47,7 +52,11 @@ from fyralis.app.source_onboarding_google_workspace_runtime import (
 )
 from fyralis.app.source_onboarding_jira import JiraSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_jira_http import JiraSourceOnboardingHttpApp
-from fyralis.app.source_onboarding_jira_oauth import JiraOAuthCoordinatorV1
+from fyralis.app.source_onboarding_jira_oauth import (
+    JiraOAuthCoordinatorV1,
+    jira_token_bundle_expiration,
+)
+from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
     MachineOnboardingRawCustodyV1,
     MachineSourceOnboardingRuntimeConfigV1,
@@ -70,8 +79,8 @@ from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
     KafkaRuntimeConfig,
     S3RawObjectStoreConfig,
+    TelegramProcessTransportV1,
 )
-from fyralis.connectors.telegram import TelegramProcessTransportV1
 from fyralis.foundation import Contract
 
 _Identifier = Annotated[
@@ -283,7 +292,7 @@ def _compose_jira(
     target = KubernetesSecretTargetV1(
         namespace=jira.secret_namespace, secret_name=jira.secret_name, secret_key=jira.secret_key
     )
-    resolver = MountedKubernetesSourceCredentialResolverV1(
+    mounted_resolver = MountedKubernetesSourceCredentialResolverV1(
         targets={"jira": target}, mount_roots={"jira": jira.secret_mount_root}
     )
     lifecycle = store.load(
@@ -299,9 +308,51 @@ def _compose_jira(
         )
     elif lifecycle.snapshot.canary_item_limit != jira.canary_item_limit:
         raise ValueError("source onboarding canary bound changed for the saved generation")
-    custody = KubernetesSourceCredentialStoreV1(
-        targets={"jira": target},
-        patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+    versions = store.credential_version_store(
+        source_key="jira",
+        connector_installation_id=jira.connector_installation_id,
+        installation_generation=jira.installation_generation,
+    )
+    custody = VersionedSourceCredentialStoreV1(
+        KubernetesSourceCredentialStoreV1(
+            targets={"jira": target},
+            patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+        ),
+        versions,
+        source_key="jira",
+        connector_installation_id=jira.connector_installation_id,
+        installation_generation=jira.installation_generation,
+        credential_expiration=jira_token_bundle_expiration,
+    )
+    resolver = VersionedSourceCredentialResolverV1(
+        mounted_resolver.resolve,
+        versions,
+    )
+    oauth = JiraOAuthCoordinatorV1(
+        public_base_url=config.origin,
+        client_id=jira.oauth_client_id,
+        resolve_client_secret=lambda: environment.get(
+            jira.oauth_client_secret_reference.variable_name, ""
+        ),
+        states=store.oauth_state_store(
+            source_key="jira",
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=jira.installation_generation,
+        ),
+    )
+    credential_manager = JiraOAuthCredentialManagerV1(
+        oauth=oauth,
+        versions=versions,
+        custody=custody,
+        resolve_bundle=resolver.resolve,
+        secret_reference=SourceSecretReferenceV1(
+            secret_id=(
+                f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+        ),
+        source_key="jira",
+        connector_installation_id=jira.connector_installation_id,
+        installation_generation=jira.installation_generation,
     )
     bridge = JiraSourceOnboardingBridgeV1(
         lifecycle=lifecycle,
@@ -309,7 +360,6 @@ def _compose_jira(
             source_key="jira",
             lifecycle=lifecycle,
             store=custody,
-            resolve_credential=resolver.resolve,
         ),
         resolve_secret=resolver.resolve,
         tenant_id=config.tenant_id,
@@ -317,18 +367,8 @@ def _compose_jira(
         credential_variable_name=jira.credential_variable_name,
         disabled_configuration_path=jira.disabled_configuration_path,
         activation_directory=jira.activation_directory,
-        oauth=JiraOAuthCoordinatorV1(
-            public_base_url=config.origin,
-            client_id=jira.oauth_client_id,
-            resolve_client_secret=lambda: environment.get(
-                jira.oauth_client_secret_reference.variable_name, ""
-            ),
-            states=store.oauth_state_store(
-                source_key="jira",
-                connector_installation_id=jira.connector_installation_id,
-                installation_generation=jira.installation_generation,
-            ),
-        ),
+        oauth=oauth,
+        credential_manager=credential_manager,
         persist_setup_context=store.save_jira_setup_context,
         load_setup_context=store.load_jira_setup_context,
     )
@@ -409,8 +449,10 @@ def compose_source_onboarding_runtime_v1(
                 store=store,
                 patch_secret=patch_secret,
             )
-            bindings.update(oauth_runtime.bindings)
-            mounted_apps.update(oauth_runtime.mounted_apps)
+            for provider, binding in oauth_runtime.bindings.items():
+                bindings[provider] = binding
+            for provider, mounted_app in oauth_runtime.mounted_apps.items():
+                mounted_apps[provider] = mounted_app
         if config.telegram is not None:
             telegram_runtime = compose_telegram_source_onboarding_runtime_v1(
                 config.telegram,

@@ -31,8 +31,10 @@ from fyralis.app.source_onboarding_jira_oauth import (
     JiraOAuthSiteV1,
     jira_access_token_from_bundle,
 )
+from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.connectors import (
     JiraAcquisitionError,
+    JiraAuthModeV1,
     JiraCloudCaptureClientV1,
     JiraCloudCaptureLimitsV1,
     JiraCloudDiscoveryClientV1,
@@ -42,7 +44,6 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
 )
-from fyralis.connectors.jira import JiraAuthModeV1
 
 ResolveSourceSecret = Callable[[SourceSecretReferenceV1], SecretStr]
 PersistJiraSetupContext = Callable[[SourceConnectionSnapshotV1, str, str], None]
@@ -65,6 +66,7 @@ class JiraSourceOnboardingBridgeV1:
         disabled_configuration_path: Path,
         activation_directory: Path,
         oauth: JiraOAuthCoordinatorV1,
+        credential_manager: JiraOAuthCredentialManagerV1 | None = None,
         provider_free_base_url: str | None = None,
         persist_setup_context: PersistJiraSetupContext | None = None,
         load_setup_context: LoadJiraSetupContext | None = None,
@@ -82,6 +84,7 @@ class JiraSourceOnboardingBridgeV1:
         self._disabled_configuration_path = disabled_configuration_path
         self._activation_directory = activation_directory
         self._oauth = oauth
+        self._credential_manager = credential_manager
         self._provider_free_base_url = provider_free_base_url
         self._persist_setup_context = persist_setup_context
         self._load_setup_context = load_setup_context
@@ -161,9 +164,7 @@ class JiraSourceOnboardingBridgeV1:
         self._cloud_id = site.cloud_id
         if self._persist_setup_context is not None:
             self._persist_setup_context(self._lifecycle.snapshot, site.site_url, site.cloud_id)
-        self._bridge.verify_authority(
-            installation_generation=installation_generation
-        )
+        self._bridge.verify_authority(installation_generation=installation_generation)
         return self._bridge.discover(installation_generation=installation_generation)
 
     def select_projects(
@@ -178,14 +179,10 @@ class JiraSourceOnboardingBridgeV1:
         )
 
     def run_canary(self, *, installation_generation: int) -> int:
-        return self._bridge.run_canary(
-            installation_generation=installation_generation
-        )
+        return self._bridge.run_canary(installation_generation=installation_generation)
 
     def mark_ready(self, *, installation_generation: int) -> None:
-        self._lifecycle.record_ready(
-            installation_generation=installation_generation
-        )
+        self._lifecycle.record_ready(installation_generation=installation_generation)
 
     def activate(self, *, installation_generation: int) -> None:
         snapshot = self._lifecycle.snapshot
@@ -202,9 +199,7 @@ class JiraSourceOnboardingBridgeV1:
             self._activation_directory / "jira-installation.json",
             configuration.model_copy(update={"enabled": True}),
         )
-        self._lifecycle.activate(
-            installation_generation=installation_generation
-        )
+        self._lifecycle.activate(installation_generation=installation_generation)
 
     def _verify_authority(self, reference: SourceSecretReferenceV1) -> str:
         if self._site_url is None or self._cloud_id is None:
@@ -219,6 +214,9 @@ class JiraSourceOnboardingBridgeV1:
                     http_limits=SourceHttpLimitsV1(),
                 ),
                 self._credential(reference),
+                credential_refresh=(
+                    self._refresh_credential if self._credential_manager is not None else None
+                ),
             ).discover()
         except (
             JiraAcquisitionError,
@@ -258,9 +256,7 @@ class JiraSourceOnboardingBridgeV1:
             authority = self._verify_authority(self._require_secret_reference())
             if authority != snapshot.authority_reference:
                 raise TrialOnboardingError("Jira recovery authority changed")
-            self._bridge.discover(
-                installation_generation=snapshot.installation_generation
-            )
+            self._bridge.discover(installation_generation=snapshot.installation_generation)
             return
         if snapshot.state in {
             SourceConnectionStateV1.SCOPE_SELECTED,
@@ -300,14 +296,11 @@ class JiraSourceOnboardingBridgeV1:
             configuration.enabled is not enabled
             or configuration.tenant_id != self._tenant_id
             or configuration.source_instance_id != self._source_instance_id
-            or configuration.connector_installation_id
-            != snapshot.connector_installation_id
-            or configuration.installation_generation
-            != snapshot.installation_generation
+            or configuration.connector_installation_id != snapshot.connector_installation_id
+            or configuration.installation_generation != snapshot.installation_generation
             or configuration.expected_account_id != snapshot.authority_reference
             or configuration.allowed_project_ids != frozenset(snapshot.selected_scope_ids)
-            or configuration.credential_reference.variable_name
-            != self._credential_variable_name
+            or configuration.credential_reference.variable_name != self._credential_variable_name
         ):
             raise TrialOnboardingError(
                 "Jira recovered configuration does not match lifecycle authority"
@@ -370,6 +363,9 @@ class JiraSourceOnboardingBridgeV1:
                     max_requests=2,
                 ),
                 provider_free_base_url=self._provider_free_base_url,
+                credential_refresh=(
+                    self._refresh_credential if self._credential_manager is not None else None
+                ),
             ).probe_disabled_selection(item_limit=item_limit)
         except (
             JiraAcquisitionError,
@@ -381,10 +377,17 @@ class JiraSourceOnboardingBridgeV1:
             raise TrialOnboardingError("Jira bounded canary failed safely") from error
 
     def _credential(self, reference: SourceSecretReferenceV1) -> SourceRuntimeCredentialV1:
+        if self._credential_manager is not None:
+            return self._credential_manager.credential()
         secret = jira_access_token_from_bundle(self._resolve_secret(reference))
         if not isinstance(secret, SecretStr):
             raise ValueError("Jira secret resolver returned an invalid credential")
         return SourceRuntimeCredentialV1(secret=secret)
+
+    def _refresh_credential(self) -> SourceRuntimeCredentialV1:
+        if self._credential_manager is None:
+            raise TrialOnboardingError("Jira OAuth credential refresh is unavailable")
+        return self._credential_manager.credential(force_refresh=True)
 
     def _base_url(self, cloud_id: str, _site_url: str) -> str:
         return self._provider_free_base_url or f"https://api.atlassian.com/ex/jira/{cloud_id}"
