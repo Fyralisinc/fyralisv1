@@ -63,7 +63,17 @@ class SlackProviderFreeAcquisitionConfigV1:
 
     def __post_init__(self) -> None:
         parsed = urlsplit(self.base_url)
-        if (
+        production_origin = (
+            parsed.scheme == "https"
+            and parsed.hostname == "slack.com"
+            and parsed.port is None
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.path in {"", "/"}
+            and not parsed.query
+            and not parsed.fragment
+        )
+        if not production_origin and (
             parsed.scheme != "http"
             or parsed.hostname is None
             or parsed.port is None
@@ -74,14 +84,16 @@ class SlackProviderFreeAcquisitionConfigV1:
             or parsed.fragment
         ):
             raise ValueError("provider-free Slack base URL must be a literal loopback HTTP origin")
-        try:
-            address = ipaddress.ip_address(parsed.hostname)
-        except ValueError as error:
-            raise ValueError(
-                "provider-free Slack base URL must use a literal loopback IP"
-            ) from error
-        if not address.is_loopback:
-            raise ValueError("provider-free Slack base URL must use a literal loopback IP")
+        if not production_origin:
+            assert parsed.hostname is not None
+            try:
+                address = ipaddress.ip_address(parsed.hostname)
+            except ValueError as error:
+                raise ValueError(
+                    "provider-free Slack base URL must use a literal loopback IP"
+                ) from error
+            if not address.is_loopback:
+                raise ValueError("provider-free Slack base URL must use a literal loopback IP")
         if not 1 <= self.page_size <= 200 or not 1 <= self.max_messages_per_page <= 200:
             raise ValueError("Slack page bounds must be between 1 and 200")
         if not 1 <= self.max_pages <= 100_000:
@@ -108,6 +120,7 @@ class SlackResourceClientV1:
         *,
         current_authority: Callable[[], SlackInstallationAuthorityV1],
         sleep: Callable[[float], None] = time.sleep,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         self._current_authority = current_authority
@@ -118,6 +131,7 @@ class SlackResourceClientV1:
             credential=SourceRuntimeCredentialV1(secret=credential.secret),
             limits=configuration.http_limits,
             sleep=sleep,
+            credential_refresh=credential_refresh,
         )
 
     @property

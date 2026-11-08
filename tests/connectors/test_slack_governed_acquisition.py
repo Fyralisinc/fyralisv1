@@ -11,7 +11,7 @@ from pydantic import SecretStr
 from fyralis.app.authorization import AuthorizationCoordinator
 from fyralis.app.grounding import ExactGroundingWorker
 from fyralis.app.slack_authority import SlackAuthorizationProjector
-from fyralis.connectors.http import SourceHttpLimitsV1
+from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
@@ -96,6 +96,57 @@ def _config(base_url: str) -> SlackProviderFreeAcquisitionConfigV1:
 
 def _credential() -> SlackRuntimeCredentialV1:
     return SlackRuntimeCredentialV1(secret=SecretStr("synthetic-slack-token"))
+
+
+def test_production_slack_authority_accepts_only_the_exact_api_origin() -> None:
+    assert _config("https://slack.com").base_url == "https://slack.com"
+    for base_url in (
+        "https://api.slack.com",
+        "https://slack.com.evil.invalid",
+        "https://slack.com/api",
+        "http://slack.com",
+    ):
+        with pytest.raises(ValueError, match="Slack base URL"):
+            _config(base_url)
+
+
+def test_slack_client_refreshes_once_after_oauth_authentication_failure() -> None:
+    responses = [
+        (401, {}, b'{"ok":false,"error":"invalid_auth"}'),
+        (200, {}, _fixture("auth.json")),
+        (200, {}, _fixture("history_page_2.json")),
+    ]
+    with mock_source(responses) as (base_url, requests):
+        configuration = _config(base_url)
+        installation = slack_acquisition_installation_v1(
+            configuration.authority,
+            authority_digest="0" * 64,
+            credential_reference="secret://synthetic/slack/user-token",
+        )
+        resource = slack_initial_public_resources_v1(
+            installation, authority=configuration.authority, as_of=NOW
+        )[0]
+        refreshes = 0
+
+        def refresh() -> SourceRuntimeCredentialV1:
+            nonlocal refreshes
+            refreshes += 1
+            return SourceRuntimeCredentialV1(secret=SecretStr("rotated-slack-token"))
+
+        page = SlackResourceClientV1(
+            configuration,
+            _credential(),
+            current_authority=lambda: configuration.authority,
+            credential_refresh=refresh,
+        ).fetch(resource, cursor=None)
+
+    assert page.complete
+    assert refreshes == 1
+    assert [authorization for _, authorization in requests] == [
+        "Bearer synthetic-slack-token",
+        "Bearer rotated-slack-token",
+        "Bearer rotated-slack-token",
+    ]
 
 
 def test_public_resources_are_deterministic_and_authority_bound() -> None:
