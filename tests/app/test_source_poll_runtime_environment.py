@@ -1,0 +1,173 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic import SecretStr
+
+from fyralis.app.commands import RuntimeRole
+from fyralis.app.source_onboarding import write_private_contract
+from fyralis.app.source_poll_runtime_environment import (
+    _load_enabled_jira,
+    compose_environment_source_poll_role_process,
+)
+from fyralis.app.worker import ProbeKind
+from fyralis.connectors.http import SourceRuntimeCredentialV1
+from fyralis.foundation import SystemClock
+from tests.app.test_source_activation_jira import _artifact
+from tests.app.test_source_onboarding_runtime import _config
+
+
+def _role_environment(*, enabled: bool) -> dict[str, str]:
+    return {
+        "FYRALIS_ROLE": RuntimeRole.POLL_BACKFILL.value,
+        "FYRALIS_RELEASE_VERSION": "0.1.0",
+        "FYRALIS_ROLE_ENABLED": "true" if enabled else "false",
+        "FYRALIS_SOURCE_INTAKE_ENABLED": "true" if enabled else "false",
+        "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+        "FYRALIS_THINK_ENABLED": "false",
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": "2",
+    }
+
+
+def test_disabled_poll_role_requires_no_provider_or_custody_configuration() -> None:
+    process = compose_environment_source_poll_role_process(
+        _role_environment(enabled=False),
+        clock=SystemClock(),
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "disabled"
+
+
+def test_enabled_poll_role_fails_before_io_when_configuration_path_is_missing() -> None:
+    with pytest.raises(ValueError, match="FYRALIS_SOURCE_ONBOARDING_CONFIG"):
+        compose_environment_source_poll_role_process(
+            _role_environment(enabled=True),
+            clock=SystemClock(),
+            shutdown_requested=lambda: True,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        )
+
+
+def test_enabled_artifact_loader_requires_private_regular_exact_contract(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "jira-installation.json"
+    write_private_contract(path, _artifact())
+
+    assert _load_enabled_jira(path) == _artifact()
+    path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_jira(path)
+    assert _load_enabled_jira(tmp_path / "not-created.json") is None
+
+
+def test_enabled_role_composes_jira_provider_with_durable_dependencies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from fyralis.app import source_poll_runtime_environment as runtime
+    from tests.app.test_source_activation_jira import _lifecycle
+
+    values = _config(tmp_path)
+    config_path = tmp_path / "source-onboarding.json"
+    config_path.write_text(json.dumps(values))
+    closed: list[str] = []
+    observed: dict[str, Any] = {}
+
+    class Store:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def load(self, **kwargs: object):
+            return _lifecycle()
+
+        def credential_version_store(self, **kwargs: object) -> object:
+            return object()
+
+        def oauth_state_store(self, **kwargs: object) -> object:
+            return object()
+
+    class Closeable:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def close(self) -> None:
+            closed.append(type(self).__name__)
+
+    class Resolver:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def resolve(self, reference: object) -> SecretStr:
+            return SecretStr("bundle")
+
+    class Manager:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def credential(self, *, force_refresh: bool = False) -> SourceRuntimeCredentialV1:
+            return SourceRuntimeCredentialV1(secret=SecretStr("access-token"))
+
+    class Provider:
+        def __init__(self, **kwargs: object) -> None:
+            observed.update(kwargs)
+
+        def __call__(self) -> tuple[object, ...]:
+            return ()
+
+    class Supervisor:
+        def __init__(self, provider: object) -> None:
+            observed["provider"] = provider
+
+        def process_once(self) -> int:
+            return 0
+
+    for name, value in {
+        "PostgresSourceConnectionStoreV1": Store,
+        "PostgresAcquisitionState": lambda connect: "state",
+        "MountedKubernetesSourceCredentialResolverV1": Resolver,
+        "VersionedSourceCredentialResolverV1": Resolver,
+        "VersionedSourceCredentialStoreV1": Resolver,
+        "KubernetesSourceCredentialStoreV1": Resolver,
+        "InClusterKubernetesSecretPatchV1": Resolver,
+        "JiraOAuthCoordinatorV1": Resolver,
+        "JiraOAuthCredentialManagerV1": Manager,
+        "S3RawObjectStore": Closeable,
+        "KafkaConfirmedPublisher": Closeable,
+        "JiraActivationBindingProviderV1": Provider,
+        "SourceActivationSupervisorV1": Supervisor,
+    }.items():
+        monkeypatch.setattr(runtime, name, value)
+
+    environment = {
+        **_role_environment(enabled=True),
+        "FYRALIS_SOURCE_ONBOARDING_CONFIG": str(config_path),
+        "FYRALIS_DATABASE_URL": "postgresql://db/fyralis",
+        "JIRA_OAUTH_CLIENT_SECRET": "client-secret",
+        "FYRALIS_ACQUISITION_OWNER_ID": "poll-a",
+        "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": "kafka.internal:9093",
+        "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL": "SSL",
+        "FYRALIS_RAW_S3_BUCKET": "fyralis-raw",
+        "FYRALIS_RAW_S3_REGION": "us-east-1",
+        "FYRALIS_RAW_S3_RETENTION_CLASS": "raw-30d",
+    }
+    process = compose_environment_source_poll_role_process(
+        environment,
+        clock=SystemClock(),
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+
+    assert process.probe(ProbeKind.READY).status == "ready"
+    assert observed["owner_id"] == "poll-a"
+    assert observed["state"] == "state"
+    process.close()
+    assert closed == ["Closeable", "Closeable"]

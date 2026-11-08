@@ -60,7 +60,9 @@ def test_role_catalog_is_closed_and_has_no_nominal_think_role() -> None:
 
     think_bearing = {spec.role for spec in ROLE_SPECS.values() if spec.think_bearing}
     assert think_bearing == {RuntimeRole.ASSIMILATION, RuntimeRole.RECONCILIATION}
-    assert all(not spec.runtime_available for spec in ROLE_SPECS.values())
+    assert {
+        spec.role for spec in ROLE_SPECS.values() if spec.runtime_available
+    } == {RuntimeRole.POLL_BACKFILL}
 
 
 def test_role_policy_separates_gates_credentials_and_database_ceilings() -> None:
@@ -72,15 +74,23 @@ def test_role_policy_separates_gates_credentials_and_database_ceilings() -> None
     assert ROLE_SPECS[RuntimeRole.ASSIMILATION].deployment_gate is DeploymentGate.THINK
     assert ROLE_SPECS[RuntimeRole.RECONCILIATION].deployment_gate is DeploymentGate.THINK
 
-    for role in (RuntimeRole.WEBHOOK_API, RuntimeRole.POLL_BACKFILL):
-        assert ROLE_SPECS[role].credentials == frozenset(
-            {
-                CredentialClass.SOURCE,
-                CredentialClass.RAW_CUSTODY,
-                CredentialClass.RAW_TRANSPORT,
-            }
-        )
-        assert ROLE_SPECS[role].database_connections_per_pod == 0
+    assert ROLE_SPECS[RuntimeRole.WEBHOOK_API].credentials == frozenset(
+        {
+            CredentialClass.SOURCE,
+            CredentialClass.RAW_CUSTODY,
+            CredentialClass.RAW_TRANSPORT,
+        }
+    )
+    assert ROLE_SPECS[RuntimeRole.WEBHOOK_API].database_connections_per_pod == 0
+    assert ROLE_SPECS[RuntimeRole.POLL_BACKFILL].credentials == frozenset(
+        {
+            CredentialClass.DATABASE,
+            CredentialClass.SOURCE,
+            CredentialClass.RAW_CUSTODY,
+            CredentialClass.RAW_TRANSPORT,
+        }
+    )
+    assert ROLE_SPECS[RuntimeRole.POLL_BACKFILL].database_connections_per_pod == 2
 
     assert ROLE_SPECS[RuntimeRole.RAW_NORMALIZER].credentials == frozenset(
         {

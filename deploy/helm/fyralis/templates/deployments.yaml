@@ -4,6 +4,7 @@
     (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
     (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")))
   (dict "key" "pollBackfill" "name" "poll-backfill" "commandRole" "poll-backfill" "gate" "sourceIntake" "think" false "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "FYRALIS_SOURCE_CREDENTIAL" "suffix" "source" "key" "credential")
     (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
     (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")))
@@ -60,7 +61,7 @@ spec:
         fyralis.io/think-bearing: {{ $role.think | quote }}
     spec:
       serviceAccountName: {{ include "fyralis.resourceName" (dict "root" $ "suffix" $role.name) }}
-      automountServiceAccountToken: false
+      automountServiceAccountToken: {{ and (eq $role.name "poll-backfill") $active }}
       terminationGracePeriodSeconds: 30
       securityContext:
         runAsNonRoot: true
@@ -89,6 +90,53 @@ spec:
               value: {{ ternary false $.Values.gates.think (eq $role.name "notion-aggregate") | quote }}
             - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
               value: {{ $config.databaseConnectionsPerPod | quote }}
+            {{- if eq $role.name "poll-backfill" }}
+            - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+              value: {{ printf "/etc/fyralis/source-onboarding/%s" $config.runtime.sourceOnboardingConfigMapKey | quote }}
+            - name: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+              value: {{ $config.runtime.rawKafkaBootstrapServers | quote }}
+            - name: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+              value: {{ $config.runtime.rawKafkaSecurityProtocol | quote }}
+            - name: FYRALIS_RAW_KAFKA_SASL_MECHANISM
+              value: {{ $config.runtime.rawKafkaSaslMechanism | quote }}
+            {{- if $config.runtime.rawKafkaSaslUsername }}
+            - name: FYRALIS_RAW_KAFKA_SASL_USERNAME
+              value: {{ $config.runtime.rawKafkaSaslUsername | quote }}
+            {{- end }}
+            - name: FYRALIS_RAW_S3_BUCKET
+              value: {{ $config.runtime.rawS3Bucket | quote }}
+            {{- if $config.runtime.rawS3EndpointUrl }}
+            - name: FYRALIS_RAW_S3_ENDPOINT_URL
+              value: {{ $config.runtime.rawS3EndpointUrl | quote }}
+            {{- end }}
+            - name: FYRALIS_RAW_S3_REGION
+              value: {{ $config.runtime.rawS3Region | quote }}
+            - name: FYRALIS_RAW_S3_ADDRESSING_STYLE
+              value: {{ $config.runtime.rawS3AddressingStyle | quote }}
+            - name: FYRALIS_RAW_S3_RETENTION_CLASS
+              value: {{ $config.runtime.rawS3RetentionClass | quote }}
+            {{- if $config.runtime.rawS3ServerSideEncryption }}
+            - name: FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION
+              value: {{ $config.runtime.rawS3ServerSideEncryption | quote }}
+            {{- end }}
+            {{- if $config.runtime.rawS3KmsKeyId }}
+            - name: FYRALIS_RAW_S3_KMS_KEY_ID
+              value: {{ $config.runtime.rawS3KmsKeyId | quote }}
+            {{- end }}
+            - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
+              value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
+            - name: FYRALIS_JIRA_BACKFILL_DAYS
+              value: {{ $config.runtime.jiraBackfillDays | quote }}
+            {{- if $active }}
+            {{- range $config.runtime.environmentSecrets }}
+            - name: {{ .environmentVariable }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .name }}
+                  key: {{ .key }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
             {{- if eq $role.name "notion-aggregate" }}
             - name: FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD
               value: "notion-aggregate"
@@ -171,4 +219,35 @@ spec:
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
             failureThreshold: {{ $config.probes.failureThreshold }}
+          {{- if and (eq $role.name "poll-backfill") $active }}
+          volumeMounts:
+            - name: source-onboarding-configuration
+              mountPath: /etc/fyralis/source-onboarding
+              readOnly: true
+            - name: source-onboarding-state
+              mountPath: /var/lib/fyralis/source-onboarding
+            {{- range $index, $credential := $config.runtime.credentialSecrets }}
+            - name: {{ printf "source-credential-%d" $index }}
+              mountPath: {{ $credential.mountPath }}
+              subPath: {{ $credential.key }}
+              readOnly: true
+            {{- end }}
+          {{- end }}
+      {{- if and (eq $role.name "poll-backfill") $active }}
+      volumes:
+        - name: source-onboarding-configuration
+          configMap:
+            name: {{ $config.runtime.sourceOnboardingConfigMapName }}
+        - name: source-onboarding-state
+          persistentVolumeClaim:
+            claimName: {{ $config.runtime.stateClaimName }}
+        {{- range $index, $credential := $config.runtime.credentialSecrets }}
+        - name: {{ printf "source-credential-%d" $index }}
+          secret:
+            secretName: {{ $credential.name }}
+            items:
+              - key: {{ $credential.key }}
+                path: {{ $credential.key }}
+        {{- end }}
+      {{- end }}
 {{ end }}

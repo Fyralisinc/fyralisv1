@@ -19,7 +19,36 @@
       "enabled": true,
       "replicas": 1,
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "stateClaimName": "source-onboarding-state",
+        "credentialSecrets": [
+          {
+            "name": "fyralis-contract-poll-backfill-source",
+            "key": "credential",
+            "mountPath": "/var/run/secrets/fyralis/sources/jira/credential"
+          }
+        ],
+        "environmentSecrets": [],
+        "rawKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
+        "rawKafkaSecurityProtocol": "SASL_SSL",
+        "rawKafkaSaslMechanism": "SCRAM-SHA-512",
+        "rawKafkaSaslUsername": "source-poll",
+        "rawS3Bucket": "fyralis-contract-raw",
+        "rawS3EndpointUrl": "https://s3.fyralis-contract.example",
+        "rawS3Region": "us-east-1",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "raw-30d",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "jiraBackfillDays": 90,
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "providerNetwork": {"namespace": "egress", "podLabel": "https-proxy"},
+        "rawTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"},
+        "rawCustodyNetwork": {"namespace": "storage", "podLabel": "s3"}
+      }
     },
     "rawNormalizer": {
       "enabled": true,

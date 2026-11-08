@@ -89,6 +89,37 @@ def test_non_coordinator_roles_keep_the_existing_fail_closed_process() -> None:
         process.run()
 
 
+def test_poll_role_uses_native_source_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_poll_role_process",
+        compose,
+    )
+    environment = _environment(RuntimeRole.POLL_BACKFILL)
+
+    result = compose_local_role_process(
+        RuntimeRole.POLL_BACKFILL,
+        environment,
+        lifecycle=lifecycle,
+    )
+
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
+    assert observed["readiness"]() is True
+
+
 def test_lifecycle_shutdown_interrupts_bounded_idle_wait() -> None:
     lifecycle = LocalRoleLifecycle(idle_wait_seconds=30)
     lifecycle.request_shutdown()

@@ -59,12 +59,14 @@ _ROLE_SPECS: Final[dict[RuntimeRole, RoleSpec]] = {
         deployment_gate=DeploymentGate.SOURCE_INTAKE,
         credentials=frozenset(
             {
+                CredentialClass.DATABASE,
                 CredentialClass.SOURCE,
                 CredentialClass.RAW_CUSTODY,
                 CredentialClass.RAW_TRANSPORT,
             }
         ),
-        database_connections_per_pod=0,
+        database_connections_per_pod=2,
+        runtime_available=True,
     ),
     RuntimeRole.RAW_NORMALIZER: RoleSpec(
         role=RuntimeRole.RAW_NORMALIZER,

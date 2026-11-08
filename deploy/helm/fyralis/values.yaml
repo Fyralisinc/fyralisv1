@@ -21,11 +21,35 @@
     "pollBackfill": {
       "enabled": false,
       "replicas": 0,
-      "databaseConnectionsPerPod": 0,
+      "databaseConnectionsPerPod": 2,
       "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
       "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
       "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "credentialSecrets": [],
+        "environmentSecrets": [],
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "jiraBackfillDays": 90,
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "providerNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""}
+      }
     },
     "rawNormalizer": {
       "enabled": false,

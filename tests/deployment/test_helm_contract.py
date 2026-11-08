@@ -261,6 +261,45 @@ def test_notion_aggregate_chart_contract_is_explicit_and_uses_no_provider_or_mod
     assert "FYRALIS_MODEL_CREDENTIAL" not in notion_definition
 
 
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_source_poll_chart_mounts_exact_authority_and_bounded_egress() -> None:
+    rendered = render_chart(Path(os.environ["FYRALIS_HELM"]), CHART, ALL_ROLES)
+    documents = parse_rendered_documents(rendered)
+    selected = [
+        item
+        for item in documents
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
+        == "poll-backfill"
+    ]
+    by_kind = {item["kind"]: item for item in selected}
+    assert {"Deployment", "NetworkPolicy", "Role", "RoleBinding", "ServiceAccount"} <= set(
+        by_kind
+    )
+    pod = by_kind["Deployment"]["spec"]["template"]["spec"]
+    assert pod["automountServiceAccountToken"] is True
+    assert {item["name"] for item in pod["volumes"]} == {
+        "source-onboarding-configuration",
+        "source-onboarding-state",
+        "source-credential-0",
+    }
+    container = pod["containers"][0]
+    by_name = {item["name"]: item for item in container["env"]}
+    assert by_name["FYRALIS_DATABASE_CONNECTIONS_PER_POD"]["value"] == "2"
+    assert by_name["FYRALIS_JIRA_BACKFILL_DAYS"]["value"] == "90"
+    assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+    assert by_kind["Role"]["rules"] == [
+        {
+            "apiGroups": [""],
+            "resources": ["secrets"],
+            "resourceNames": ["fyralis-contract-poll-backfill-source"],
+            "verbs": ["patch"],
+        }
+    ]
+    egress = by_kind["NetworkPolicy"]["spec"]["egress"]
+    assert len(egress) == 5
+    assert by_kind["NetworkPolicy"]["spec"]["ingress"] == []
+
+
 def test_deployment_check_rejects_manifest_changed_during_validation(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

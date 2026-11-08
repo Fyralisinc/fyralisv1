@@ -89,6 +89,25 @@ _NOTION_SECRET_ENV = {
     "AWS_ACCESS_KEY_ID": ("raw-custody", "access-key-id"),
     "AWS_SECRET_ACCESS_KEY": ("raw-custody", "secret-access-key"),
 }
+_SOURCE_POLL_REQUIRED_RUNTIME_ENV = {
+    "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+    "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS",
+    "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL",
+    "FYRALIS_RAW_KAFKA_SASL_MECHANISM",
+    "FYRALIS_RAW_S3_BUCKET",
+    "FYRALIS_RAW_S3_REGION",
+    "FYRALIS_RAW_S3_ADDRESSING_STYLE",
+    "FYRALIS_RAW_S3_RETENTION_CLASS",
+    "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+    "FYRALIS_JIRA_BACKFILL_DAYS",
+}
+_SOURCE_POLL_OPTIONAL_RUNTIME_ENV = {
+    "FYRALIS_RAW_KAFKA_SASL_USERNAME",
+    "FYRALIS_RAW_S3_ENDPOINT_URL",
+    "FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION",
+    "FYRALIS_RAW_S3_KMS_KEY_ID",
+}
+_SOURCE_POLL_SECRET_ENV = {"JIRA_OAUTH_CLIENT_SECRET"}
 
 
 def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
@@ -1027,13 +1046,17 @@ def validate_rendered_documents(
         if pod is None:
             violations.append(f"{role.value} has no valid PodSpec")
             continue
-        if set(pod) != {
+        active = _bounded_integer(replicas, minimum=1, maximum=100)
+        expected_pod_fields = {
             "serviceAccountName",
             "automountServiceAccountToken",
             "terminationGracePeriodSeconds",
             "securityContext",
             "containers",
-        }:
+        }
+        if role is RuntimeRole.POLL_BACKFILL and active:
+            expected_pod_fields.add("volumes")
+        if set(pod) != expected_pod_fields:
             violations.append(f"{role.value} PodSpec contains an unapproved field")
         if pod.get("terminationGracePeriodSeconds") != 30:
             violations.append(f"{role.value} termination grace period is not exact")
@@ -1056,7 +1079,7 @@ def validate_rendered_documents(
             violations.append(f"{role.value} must have exactly one container")
             continue
         container = cast(dict[str, Any], containers[0])
-        if set(container) != {
+        expected_container_fields = {
             "name",
             "image",
             "imagePullPolicy",
@@ -1067,7 +1090,10 @@ def validate_rendered_documents(
             "startupProbe",
             "livenessProbe",
             "readinessProbe",
-        }:
+        }
+        if role is RuntimeRole.POLL_BACKFILL and active:
+            expected_container_fields.add("volumeMounts")
+        if set(container) != expected_container_fields:
             violations.append(f"{role.value} container contains an unapproved field")
         selector_block = role_document.get("spec", {}).get("selector")
         selector = selector_block.get("matchLabels") if isinstance(selector_block, dict) else None
@@ -1107,7 +1133,18 @@ def validate_rendered_documents(
         if len(names) != len(set(names)):
             violations.append(f"{role.value} repeats an environment variable")
         by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
-        unknown_names = set(names) - _PLAIN_ENV - set(_SECRET_ENV.values())
+        runtime_environment = (
+            _SOURCE_POLL_REQUIRED_RUNTIME_ENV | _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
+            if role is RuntimeRole.POLL_BACKFILL
+            else set()
+        )
+        unknown_names = (
+            set(names)
+            - _PLAIN_ENV
+            - set(_SECRET_ENV.values())
+            - runtime_environment
+            - (_SOURCE_POLL_SECRET_ENV if role is RuntimeRole.POLL_BACKFILL else set())
+        )
         if unknown_names:
             violations.append(f"{role.value} has unapproved environment variables: {unknown_names}")
         required_plain = {
@@ -1134,12 +1171,16 @@ def validate_rendered_documents(
             if set(by_name.get(name, {})) != {"name", "value"}:
                 violations.append(f"{role.value} has a malformed plain setting {name}")
 
-        active = _bounded_integer(replicas, minimum=1, maximum=100)
         credentials = _credential_classes(cast(list[dict[str, Any]], environment))
         expected_credentials = ROLE_SPECS[role].credentials if active else frozenset()
         expected_environment = _PLAIN_ENV | {
             _SECRET_ENV[credential] for credential in expected_credentials
         }
+        if role is RuntimeRole.POLL_BACKFILL:
+            expected_environment |= _SOURCE_POLL_REQUIRED_RUNTIME_ENV
+            expected_environment |= set(names) & _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
+            if active:
+                expected_environment |= set(names) & _SOURCE_POLL_SECRET_ENV
         if set(names) != expected_environment:
             violations.append(f"{role.value} environment does not match its exact role policy")
         if credentials != expected_credentials:
@@ -1169,6 +1210,20 @@ def validate_rendered_documents(
                 violations.append(f"{role.value} {credential.value} credential uses an invalid key")
         for item in environment:
             if not isinstance(item, dict) or "valueFrom" not in item:
+                continue
+            if item.get("name") in _SOURCE_POLL_SECRET_ENV:
+                reference = item.get("valueFrom", {}).get("secretKeyRef")
+                if (
+                    not isinstance(reference, dict)
+                    or set(reference) != {"name", "key"}
+                    or not all(
+                        isinstance(reference.get(field), str) and reference.get(field)
+                        for field in ("name", "key")
+                    )
+                ):
+                    violations.append(
+                        f"{role.value} OAuth client credential is not an exact Secret ref"
+                    )
                 continue
             if item.get("name") not in {_SECRET_ENV[item] for item in expected_credentials}:
                 violations.append(f"{role.value} has an unapproved credential reference")
@@ -1244,7 +1299,8 @@ def validate_rendered_documents(
         }
         if pod_security != expected_pod_security:
             violations.append(f"{role.value} Pod security context is not hardened")
-        if pod.get("automountServiceAccountToken") is not False:
+        expected_token_mount = role is RuntimeRole.POLL_BACKFILL and bool(active)
+        if pod.get("automountServiceAccountToken") is not expected_token_mount:
             violations.append(f"{role.value} mounts a Kubernetes service-account token")
         account = pod.get("serviceAccountName")
         expected_account = (
@@ -1281,12 +1337,18 @@ def validate_rendered_documents(
             if release_name is None
             else {"matchLabels": _selector_labels(release_name, role.value)}
         )
+        expected_egress = policy_spec.get("egress")
+        egress_is_valid = (
+            isinstance(expected_egress, list) and bool(expected_egress)
+            if role is RuntimeRole.POLL_BACKFILL and active
+            else expected_egress == []
+        )
         if (
             policy is None
             or set(policy_spec) != {"podSelector", "policyTypes", "ingress", "egress"}
             or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
             or policy_spec.get("ingress") != []
-            or policy_spec.get("egress") != []
+            or not egress_is_valid
         ):
             violations.append(f"{role.value} lacks a default-deny NetworkPolicy")
         elif policy_spec.get("podSelector") != expected_network_selector:
@@ -1317,7 +1379,9 @@ def validate_rendered_documents(
         violations.extend(onboarding_violations)
         if onboarding_image is not None:
             images.add(onboarding_image)
-    elif services or roles or role_bindings:
+    elif services or (set(roles) - {RuntimeRole.POLL_BACKFILL.value}) or (
+        set(role_bindings) - {RuntimeRole.POLL_BACKFILL.value}
+    ):
         violations.append("source-onboarding authority exists without its Deployment")
 
     if len(gate_values) != 1:

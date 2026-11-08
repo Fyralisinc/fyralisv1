@@ -13,6 +13,9 @@ from fyralis.app.ingestion_process_selection import (
 from fyralis.app.notion_aggregate_runtime_environment import (
     compose_environment_notion_aggregate_role_process,
 )
+from fyralis.app.source_poll_runtime_environment import (
+    compose_environment_source_poll_role_process,
+)
 from fyralis.app.worker import RoleProcess, compose_role_process
 from fyralis.foundation import SystemClock
 
@@ -62,6 +65,14 @@ def compose_local_role_process(
 ) -> RoleProcess:
     """Bind only locally qualified runtime workloads; every other role remains fail closed."""
 
+    if role is RuntimeRole.POLL_BACKFILL:
+        return compose_environment_source_poll_role_process(
+            environment,
+            clock=SystemClock(),
+            shutdown_requested=lifecycle.shutdown_requested,
+            idle_wait=lifecycle.idle_wait,
+            readiness=lambda: True,
+        )
     if role is not RuntimeRole.EVIDENCE_COORDINATOR:
         return compose_role_process(role, environment)
     return compose_configured_evidence_coordinator_process(
