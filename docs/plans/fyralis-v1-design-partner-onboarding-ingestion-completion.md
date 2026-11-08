@@ -43,7 +43,10 @@ The content-free source ledger is
   deselected four PostgreSQL-marked tests.
 - Live onboarding evidence exists for ten source families, but no source has a fresh proof from
   company-admin authorization through real live update and canonical pre-Think delivery.
-- Exact-generation activation providers currently exist only for Fireflies, GitHub and Telegram.
+- Exact-generation production poll composition now exists for Jira, Slack, Notion, Miro, GitHub,
+  Telegram, Fireflies, Grafana and the independently reviewed Gmail, Calendar and Drive services.
+  The remaining source capabilities stay unavailable until their named live/account or deployment
+  gates close; provider-free connector proof does not silently enable them.
 
 ## Required phases and gates
 

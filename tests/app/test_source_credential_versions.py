@@ -18,6 +18,10 @@ from fyralis.app.source_credential_versions import (
     PostgresSourceCredentialVersionStoreV1,
     SourceCredentialVersionError,
 )
+from fyralis.app.source_oauth_credential_manager import (
+    SourceOAuthCredentialManagerV1,
+    SourceOAuthCredentialRefreshError,
+)
 from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialProjectionPendingError,
 )
@@ -177,7 +181,7 @@ def test_versioned_custody_waits_for_exact_mounted_projection(
 
     versions = _store(connection_factory)
     wrapper = VersionedSourceCredentialStoreV1(
-        Custody(),  # type: ignore[arg-type]
+        Custody(),
         versions,
         source_key="jira",
         connector_installation_id="jira-acme",
@@ -250,7 +254,7 @@ def test_jira_refresh_lease_stages_rotated_pair_before_using_successor(
             return reference
 
     versioned_custody = VersionedSourceCredentialStoreV1(
-        Custody(),  # type: ignore[arg-type]
+        Custody(),
         versions,
         source_key="jira",
         connector_installation_id="jira-acme",
@@ -297,3 +301,98 @@ def test_jira_refresh_lease_stages_rotated_pair_before_using_successor(
     assert oauth.calls == 1
     assert versions.active() is not None
     assert versions.active().credential_version == 2  # type: ignore[union-attr]
+
+
+@pytest.mark.postgres
+def test_oauth_refresh_contention_does_not_reuse_rotating_token_or_force_reconnect(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    prior = SecretStr("active-rotating-token-pair")
+    versions = _store(connection_factory)
+    pending = versions.stage_projection(
+        prior,
+        now=NOW - timedelta(hours=1),
+        provider_expires_at=NOW + timedelta(minutes=1),
+    )
+    versions.confirm_projection(pending.credential_version, prior, now=NOW)
+    assert versions.claim_refresh(
+        pending.credential_version,
+        owner="worker-a",
+        now=NOW,
+        lease_expires_at=NOW + timedelta(minutes=2),
+    )
+    reference = SourceSecretReferenceV1(
+        secret_id="secret://kubernetes/fyralis/oauth-source/credential"
+    )
+
+    class OAuth:
+        calls = 0
+
+        def refresh(self, _token_bundle: SecretStr) -> SecretStr:
+            self.calls += 1
+            return SecretStr("must-not-be-used")
+
+    oauth = OAuth()
+    manager = SourceOAuthCredentialManagerV1(
+        provider_name="Rotating provider",
+        oauth=oauth,
+        access_token=lambda value: value,
+        token_expiration=lambda _value, now: now,
+        versions=versions,
+        custody=object(),  # type: ignore[arg-type]
+        resolve_bundle=lambda _reference: prior,
+        secret_reference=reference,
+        source_key="jira",
+        connector_installation_id="jira-acme",
+        installation_generation=4,
+        worker_id="worker-b",
+        clock=FrozenClock(NOW),
+    )
+
+    with pytest.raises(SourceOAuthCredentialRefreshError, match="already in progress"):
+        manager.credential(force_refresh=True)
+    assert oauth.calls == 0
+    active = versions.active()
+    assert active is not None
+    assert active.credential_version == pending.credential_version
+
+
+@pytest.mark.postgres
+def test_oauth_refresh_rejection_requires_administrator_reconnect(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    prior = SecretStr("revoked-rotating-token-pair")
+    versions = _store(connection_factory)
+    pending = versions.stage_projection(
+        prior,
+        now=NOW - timedelta(hours=1),
+        provider_expires_at=NOW + timedelta(minutes=1),
+    )
+    versions.confirm_projection(pending.credential_version, prior, now=NOW)
+    reference = SourceSecretReferenceV1(
+        secret_id="secret://kubernetes/fyralis/oauth-source/credential"
+    )
+
+    class OAuth:
+        def refresh(self, _token_bundle: SecretStr) -> SecretStr:
+            raise RuntimeError("provider revoked the refresh token")
+
+    manager = SourceOAuthCredentialManagerV1(
+        provider_name="Rotating provider",
+        oauth=OAuth(),
+        access_token=lambda value: value,
+        token_expiration=lambda _value, now: now,
+        versions=versions,
+        custody=object(),  # type: ignore[arg-type]
+        resolve_bundle=lambda _reference: prior,
+        secret_reference=reference,
+        source_key="jira",
+        connector_installation_id="jira-acme",
+        installation_generation=4,
+        worker_id="worker-a",
+        clock=FrozenClock(NOW),
+    )
+
+    with pytest.raises(SourceOAuthCredentialRefreshError, match="reconnect is required"):
+        manager.credential(force_refresh=True)
+    assert versions.active() is None

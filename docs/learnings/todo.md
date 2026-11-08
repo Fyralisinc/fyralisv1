@@ -46,17 +46,21 @@ administrator on the target deployment; prove live permission narrowing through 
 delivery. Until this closes, the readiness matrix must describe Drive as implemented continuous
 user/group coverage without live-provider qualification.
 
-## 2026-11-07 — Invoke Miro OAuth refresh in the long-running native owner
+## 2026-11-08 — Completed: invoke Miro OAuth refresh in the long-running native owner
 
-Miro onboarding now uses authorization-code exchange and atomically stores the provider's access
-token, optional refresh token and lifetime metadata. The current native acquisition owner resolves
-the access token from that bundle but does not yet refresh and atomically replace an expired pair.
+The production poll owner now resolves Miro's complete versioned OAuth bundle, refreshes within the
+five-minute expiry window and retries one authenticated provider request with the rotated access
+token. Refresh uses the deployment-owned client-secret boundary and a PostgreSQL lease scoped to
+the exact connector generation. The complete successor pair is staged before external Secret
+projection; readers fail closed until the mounted bytes match its digest. A rejected refresh marks
+the credential version `reconnect_required`, which the activation supervisor turns into durable
+`ACTION_REQUIRED` for that generation.
 
-Owner: Miro native credential lifecycle. Completion gate: refresh before expiry through the same
-deployment-owned client-secret boundary, atomically replace the stored bundle, fence concurrent
-refresh/replay, fail closed on revocation and prove restart plus successor-generation behavior. The
-live onboarding/canary qualification may proceed within the issued access-token lifetime, but it
-must not be described as long-running production rotation proof.
+Fresh pinned PostgreSQL tests prove exclusive/reclaimable refresh leases, projection-before-use,
+restart confirmation, refresh contention without rotating-token replay and revocation requiring
+administrator reconnect. Connector tests prove Miro's single authenticated retry. This completes
+the internal long-running rotation owner; current-build live provider and target-deployment
+qualification remain external Phase 6/7 gates and are not implied by these provider-free tests.
 
 ## 2026-11-07 — Complete live Signal onboarding after a mobile account is available
 
@@ -130,18 +134,19 @@ and a non-contributor completes the shared production authorization through the 
 URLs. Preserve the private qualification application and receipts as test evidence; they do not
 authorize public distribution.
 
-## 2026-11-07 — Invoke Notion OAuth refresh in the long-running native owner
+## 2026-11-08 — Completed: invoke Notion OAuth refresh in the long-running native owner
 
-The onboarding exchange now requires and atomically preserves Notion's access/refresh token pair,
-and restart recovery retains the exact provider-reported workspace binding. The long-running native
-acquisition owner still resolves the access token directly and does not yet exchange and atomically
-replace the pair when Notion requires refresh.
+The production poll owner now resolves Notion's complete versioned OAuth pair and invokes the same
+single-flight credential manager after one authenticated provider failure. The refresh exchange
+uses the deployment-owned Notion client-secret boundary, stages both successor tokens atomically,
+and prevents readers from observing either the old pair during a pending projection or a mixed
+pair. A rejected exchange marks the exact credential version for administrator reconnect without
+changing the reviewed workspace or selected-page authority.
 
-Owner: Notion native acquisition. Completion gate: add one single-flight refresh owner using the
-Fyralis OAuth client secret, rotate both returned tokens atomically, retry only an authenticated
-token failure once, prove concurrent readers never observe a mixed pair, and prove revocation fails
-closed without reauthorizing or widening selected page scope. This does not block the current live
-onboarding qualification, but it blocks a production token-lifecycle claim.
+Fresh pinned PostgreSQL tests prove contention, restart-safe projection and fail-closed revocation;
+connector tests prove exactly one authenticated retry with the rotated token. This completes the
+internal Notion long-running rotation owner. A current-build live Notion refresh/revocation and
+target-deployment run remain Phase 6/7 qualification evidence, not an internal implementation TODO.
 
 ## 2026-11-06 — Bind source adapters and deployed admin custody to the Sources hub
 

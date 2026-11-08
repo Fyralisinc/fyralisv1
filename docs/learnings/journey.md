@@ -41921,3 +41921,18 @@ after verification failure, suspension rejection, group-removal fencing and the 
 This closes the provider-free continuous-authority implementation boundary. A real Workspace-admin
 run on the target deployment, including live permission narrowing and successor reconnect, remains
 qualification evidence rather than something provider-free tests can establish.
+
+## 2026-11-08 — Reconcile Miro and Notion rotating credentials with the production owner
+
+Audit the executable poll composition rather than trusting two stale TODO entries. Miro and Notion
+already instantiate the provider-neutral credential manager under their exact active generation,
+pass its normal resolver into activation and pass forced refresh into the clients' single 401 retry.
+Miro additionally refreshes before its provider-reported expiry; Notion has no reported expiry and
+therefore rotates only after an authenticated failure.
+
+Add direct PostgreSQL proof at the shared manager boundary. A competing worker cannot reuse the
+one-use rotating token and does not incorrectly fence the still-active version. A provider refresh
+rejection marks that version `reconnect_required` and leaves no active credential. All eight
+credential-version tests pass against the digest-pinned PostgreSQL 16/pgvector 0.8.6 image. Update
+the TODOs to completed internal work while retaining live provider and target-deployment refresh,
+revocation and reconnect as honest Phase 6/7 qualification gates.
