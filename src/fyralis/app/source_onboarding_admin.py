@@ -136,6 +136,8 @@ class SourceOnboardingAdminService:
                 current_step=f"Authorization mode: {entry.setup_mode.value.replace('_', ' ')}.",
                 next_action="Install this source's onboarding adapter before connecting it.",
                 generation=1,
+                authorization_ownership=entry.authorization_ownership.value,
+                official_documentation_url=entry.official_documentation_url,
             )
         status, current_step, next_action = self._copy(binding)
         return SourceDetailView(
@@ -147,6 +149,8 @@ class SourceOnboardingAdminService:
             next_action=next_action,
             generation=binding.lifecycle.snapshot.installation_generation,
             actions=binding.adapter.available_actions(binding.lifecycle.snapshot),
+            authorization_ownership=entry.authorization_ownership.value,
+            official_documentation_url=entry.official_documentation_url,
         )
 
     def apply_action(self, *, source_key: str, generation: int, action: str) -> None:

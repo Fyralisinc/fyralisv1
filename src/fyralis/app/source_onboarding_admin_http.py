@@ -48,6 +48,8 @@ class SourceDetailView:
     next_action: str
     generation: int
     actions: tuple[str, ...] = ()
+    authorization_ownership: str | None = None
+    official_documentation_url: str | None = None
 
 
 class SourceOnboardingAdminController(Protocol):
@@ -479,6 +481,21 @@ class SourceOnboardingAdminHttpApp:
             "".join(f"<li>{html.escape(item)}</li>" for item in source.prerequisites)
             or "<li>None</li>"
         )
+        provider_help = ""
+        if source.official_documentation_url is not None:
+            provider_help = (
+                '<p><a href="'
+                + html.escape(source.official_documentation_url, quote=True)
+                + '" target="_blank" rel="noopener noreferrer">Open official provider '
+                "documentation</a></p>"
+            )
+        ownership = (
+            ""
+            if source.authorization_ownership is None
+            else "<p>Authorization ownership: <b>"
+            + html.escape(source.authorization_ownership.replace("_", " "))
+            + "</b>.</p>"
+        )
         fields = (
             f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
             f'<input type="hidden" name="source_key" value="{html.escape(source.key, quote=True)}">'
@@ -501,7 +518,7 @@ class SourceOnboardingAdminHttpApp:
             '<p><a href="/sources">All sources</a></p>'
             f"<h1>{html.escape(source.name)}</h1>"
             f'<p class="status">{html.escape(source.status)}</p>'
-            f"<h2>Prerequisites</h2><ul>{prerequisites}</ul>"
+            f"{ownership}<h2>Prerequisites</h2><ul>{prerequisites}</ul>{provider_help}"
             f"<h2>Current step</h2><p>{html.escape(source.current_step)}</p>"
             f"<h2>Next action</h2><p>{html.escape(source.next_action)}</p>"
             f"{setup}{actions}"

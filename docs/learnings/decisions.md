@@ -20926,3 +20926,22 @@ Keep explicit board review, the disabled bounded native canary and generation-fe
 This supersedes the manual Miro setup form and does not change the native acquisition, raw custody,
 normalization, canonical or schema contracts. Token refresh is a separately owned long-running
 credential-rotation gate; merely retaining a refresh token does not qualify refresh behavior.
+
+## DEC-20261108-BYOC-PROVIDER-AUTHORIZATION-OWNERSHIP — Make app ownership explicit per source
+
+- Status: accepted; catalog validation and operator-page rendering pass
+
+Under the accepted one-company BYOC deployment, provider client secrets and customer content must
+not transit a Fyralis-hosted shared control plane. Slack, Notion, Jira, GitHub, Google Workspace,
+Discord and Miro therefore use a customer/deployment-owned app or service-account registration for
+the current production boundary. Fyralis supplies exact manifests, callbacks, permissions and
+validation in-product; the administrator supplies only irreducible provider credentials after the
+provider has created them. A future Fyralis-owned multi-tenant app may replace a row only after its
+distribution policy, redirect boundary, tenant isolation and secret placement are separately
+accepted and qualified.
+
+Machine-credential sources use customer-owned, least-privilege credentials. Telegram uses a
+customer account session. Signal is externally unsupported because its linked-device path is not an
+official company ingestion API and must remain disabled for design-partner production. Persist this
+decision as validated catalog data and render the official provider documentation on every source
+detail page; do not leave ownership or provider setup implied by prose outside the product.

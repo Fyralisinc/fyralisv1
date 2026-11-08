@@ -29,6 +29,8 @@ class FakeController:
             next_action="Begin the bounded canary",
             generation=7,
             actions=("authorize", "start canary"),
+            authorization_ownership="customer_owned_app",
+            official_documentation_url="https://api.slack.com/authentication/oauth-v2",
         )
 
     def list_sources(self) -> tuple[SourceCardView, ...]:
@@ -156,6 +158,8 @@ def test_source_detail_is_accessible_escaped_and_carries_csrf_action_fields() ->
     assert "A &amp; B" in text
     assert "Authorize the workspace" in text
     assert "Begin the bounded canary" in text
+    assert "Authorization ownership: <b>customer owned app</b>" in text
+    assert 'href="https://api.slack.com/authentication/oauth-v2"' in text
     assert f'name="csrf_token" value="{csrf}"' in text
     assert 'name="source_key" value="slack"' in text
     assert 'name="generation" value="7"' in text
