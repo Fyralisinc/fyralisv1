@@ -62,7 +62,7 @@ def test_role_catalog_is_closed_and_has_no_nominal_think_role() -> None:
     assert think_bearing == {RuntimeRole.ASSIMILATION, RuntimeRole.RECONCILIATION}
     assert {
         spec.role for spec in ROLE_SPECS.values() if spec.runtime_available
-    } == {RuntimeRole.POLL_BACKFILL}
+    } == {RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER}
 
 
 def test_role_policy_separates_gates_credentials_and_database_ceilings() -> None:
@@ -94,12 +94,13 @@ def test_role_policy_separates_gates_credentials_and_database_ceilings() -> None
 
     assert ROLE_SPECS[RuntimeRole.RAW_NORMALIZER].credentials == frozenset(
         {
+            CredentialClass.DATABASE,
             CredentialClass.RAW_CUSTODY,
             CredentialClass.RAW_TRANSPORT,
             CredentialClass.NORMALIZED_TRANSPORT,
         }
     )
-    assert ROLE_SPECS[RuntimeRole.RAW_NORMALIZER].database_connections_per_pod == 0
+    assert ROLE_SPECS[RuntimeRole.RAW_NORMALIZER].database_connections_per_pod == 1
 
     assert ROLE_SPECS[RuntimeRole.EVIDENCE_COORDINATOR].credentials == frozenset(
         {CredentialClass.DATABASE, CredentialClass.NORMALIZED_TRANSPORT}

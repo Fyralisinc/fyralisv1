@@ -73,6 +73,9 @@ class StaticIngestionCapabilitiesV1:
 
 
 class RawNormalizerCapabilitiesV1(Protocol):
+    @property
+    def sources(self) -> tuple[str, ...]: ...
+
     def raw_normalizers(self) -> StaticRawNormalizerRegistry: ...
 
 

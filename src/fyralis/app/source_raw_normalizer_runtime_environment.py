@@ -1,0 +1,234 @@
+"""Production raw-normalizer composition for activated native sources."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, cast
+
+import psycopg
+
+from fyralis.app.commands import RuntimeRole
+from fyralis.app.fireflies_ingestion_capability import (
+    fireflies_document_ingestion_capability_v1,
+)
+from fyralis.app.github_ingestion_capability import (
+    github_v3_raw_normalizer_registration,
+)
+from fyralis.app.github_installation_authority import (
+    PostgresGitHubInstallationAuthorityStore,
+)
+from fyralis.app.ingestion_runtime import (
+    RawNormalizerRuntimeConfigV1,
+    compose_concrete_raw_normalizer_role_process,
+)
+from fyralis.app.jira_ingestion_capability import jira_v3_raw_normalizer_registration
+from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
+from fyralis.app.miro_ingestion_capability import PersistedMiroRawNormalizerV1
+from fyralis.app.raw_normalizer import (
+    RawNormalizerRegistrationV1,
+    StaticRawNormalizerRegistry,
+)
+from fyralis.app.settings import load_role_settings
+from fyralis.app.slack_ingestion_capability import slack_v3_raw_normalizer_registration
+from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_onboarding_machine_runtime import (
+    FirefliesSourceOnboardingRuntimeConfigV1,
+    MiroSourceOnboardingRuntimeConfigV1,
+)
+from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
+from fyralis.app.source_poll_runtime_environment import (
+    _kafka_configuration,
+    _load_enabled_fireflies,
+    _load_enabled_miro,
+    _load_enabled_telegram,
+    _object_configuration,
+    _required,
+)
+from fyralis.app.worker import RoleProcess
+from fyralis.connectors import (
+    FirefliesInstallationConfigV1,
+    NormalizationOutputV1,
+    RawCaptureMessage,
+    RawDeliveryV1,
+    RawNormalizer,
+)
+from fyralis.connectors.miro import MiroInstallationV1
+from fyralis.connectors.telegram.transport import TelegramRawNormalizerV1
+from fyralis.ingestion import ProducerVersionsV1
+
+
+@dataclass(frozen=True, slots=True)
+class _RawCapabilitiesV1:
+    registrations: tuple[RawNormalizerRegistrationV1, ...]
+
+    @property
+    def sources(self) -> tuple[str, ...]:
+        return tuple(item.source for item in self.registrations)
+
+    def raw_normalizers(self) -> StaticRawNormalizerRegistry:
+        return StaticRawNormalizerRegistry(self.registrations)
+
+
+def _versions(source: str, normalizer: str) -> ProducerVersionsV1:
+    return ProducerVersionsV1(
+        connector_version=f"{source}-native-v1",
+        parser_version=f"{source}-parser-v1",
+        normalizer_version=normalizer,
+    )
+
+
+def compose_environment_source_raw_normalizer_role_process(
+    environment: Mapping[str, str],
+    *,
+    now: Callable[[], datetime],
+    shutdown_requested: Callable[[], bool],
+    idle_wait: Callable[[], None],
+    readiness: Callable[[], bool],
+) -> RoleProcess:
+    settings = load_role_settings(RuntimeRole.RAW_NORMALIZER, environment)
+    if not settings.execution_enabled:
+        return RoleProcess(settings=settings)
+
+    runtime = load_source_onboarding_runtime_config_v1(
+        Path(_required(environment, "FYRALIS_SOURCE_ONBOARDING_CONFIG"))
+    )
+    database_url = _required(environment, "FYRALIS_DATABASE_URL")
+    connect_timeout = int(environment.get("FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS", "10"))
+    if not 1 <= connect_timeout <= 120:
+        raise ValueError("database connect timeout is outside its production bound")
+
+    def connect() -> psycopg.Connection[Any]:
+        return psycopg.connect(database_url, connect_timeout=connect_timeout)
+
+    registrations: list[RawNormalizerRegistrationV1] = []
+    if runtime.jira is not None:
+        registrations.append(
+            jira_v3_raw_normalizer_registration(
+                authority_store=PostgresJiraInstallationAuthorityStore(connect),
+                producer_versions=_versions("jira", "jira-normalizer-v1"),
+            )
+        )
+    if runtime.github is not None:
+        registrations.append(
+            github_v3_raw_normalizer_registration(
+                authority_store=PostgresGitHubInstallationAuthorityStore(connect),
+                producer_versions=_versions("github", "github-normalizer-v1"),
+            )
+        )
+    if runtime.slack_notion is not None:
+        registrations.append(
+            slack_v3_raw_normalizer_registration(
+                authority_store=PostgresSlackInstallationAuthorityStore(connect)
+            )
+        )
+    if runtime.telegram is not None:
+        telegram_path = runtime.telegram.active_installation_path
+
+        def normalize_telegram(
+            message: RawCaptureMessage, raw: bytes, delivery: RawDeliveryV1
+        ) -> tuple[NormalizationOutputV1, ...]:
+            configuration = _load_enabled_telegram(telegram_path)
+            if configuration is None or not configuration.enabled:
+                raise ValueError("Telegram normalization authority is unavailable")
+            return TelegramRawNormalizerV1(
+                configuration,
+                producer_versions=_versions("telegram", "telegram-native-v1"),
+            )(message, raw, delivery)
+
+        registrations.append(
+            RawNormalizerRegistrationV1(
+                source="telegram",
+                ingress_kinds=frozenset({"telegram_process"}),
+                normalizer=cast(RawNormalizer, normalize_telegram),
+            )
+        )
+    for machine in runtime.machine_sources:
+        if isinstance(machine, MiroSourceOnboardingRuntimeConfigV1):
+            _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
+
+            def load_miro(path: Path = enabled_path) -> MiroInstallationV1 | None:
+                return _load_enabled_miro(path)
+
+            registrations.append(
+                RawNormalizerRegistrationV1(
+                    source="miro",
+                    ingress_kinds=frozenset({"native_poll"}),
+                    normalizer=PersistedMiroRawNormalizerV1(
+                        connect=connect,
+                        load_authority=load_miro,
+                    ),
+                )
+            )
+        elif isinstance(machine, FirefliesSourceOnboardingRuntimeConfigV1):
+            _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
+
+            def normalize_fireflies(
+                message: RawCaptureMessage,
+                raw: bytes,
+                delivery: RawDeliveryV1,
+                path: Path = enabled_path,
+            ) -> tuple[NormalizationOutputV1, ...]:
+                configuration = _load_enabled_fireflies(path)
+                if configuration is None or not configuration.enabled:
+                    raise ValueError("Fireflies normalization authority is unavailable")
+
+                def current() -> FirefliesInstallationConfigV1:
+                    value = _load_enabled_fireflies(path)
+                    if value is None:
+                        raise ValueError("Fireflies normalization authority is unavailable")
+                    return value
+
+                capability = fireflies_document_ingestion_capability_v1(
+                    configuration=configuration,
+                    producer_versions=_versions(
+                        "fireflies", "fireflies-document-v1"
+                    ),
+                    legacy_normalized_at=now,
+                    projector=lambda _envelope: (_ for _ in ()).throw(
+                        RuntimeError("projection is unavailable in raw-normalizer role")
+                    ),
+                    current_configuration=current,
+                )
+                return capability.raw_normalizer.normalizer(message, raw, delivery)
+
+            registrations.append(
+                RawNormalizerRegistrationV1(
+                    source="fireflies",
+                    ingress_kinds=frozenset({"fireflies_poll", "fireflies_webhook"}),
+                    normalizer=cast(RawNormalizer, normalize_fireflies),
+                )
+            )
+    if not registrations:
+        raise ValueError("raw normalization requires a configured supported native source")
+    raw_kafka = _kafka_configuration(environment)
+    normalized_kafka = raw_kafka.model_copy(
+        update={"client_id": "fyralis-source-normalizer-v1"}
+    )
+    return compose_concrete_raw_normalizer_role_process(
+        environment,
+        capabilities=_RawCapabilitiesV1(tuple(registrations)),
+        configuration=RawNormalizerRuntimeConfigV1(
+            raw_consumer_kafka=raw_kafka,
+            normalized_publisher_kafka=normalized_kafka,
+            raw_objects=_object_configuration(environment),
+            consumer_group_id=environment.get(
+                "FYRALIS_RAW_NORMALIZER_CONSUMER_GROUP", "fyralis-source-normalizer-v1"
+            ),
+        ),
+        raw_transport_password=lambda: environment.get(
+            "FYRALIS_RAW_TRANSPORT_CREDENTIAL"
+        ),
+        normalized_transport_password=lambda: environment.get(
+            "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL",
+            environment.get("FYRALIS_RAW_TRANSPORT_CREDENTIAL"),
+        ),
+        shutdown_requested=shutdown_requested,
+        idle_wait=idle_wait,
+        readiness=readiness,
+    )
+
+
+__all__ = ["compose_environment_source_raw_normalizer_role_process"]

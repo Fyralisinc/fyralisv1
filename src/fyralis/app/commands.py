@@ -73,12 +73,14 @@ _ROLE_SPECS: Final[dict[RuntimeRole, RoleSpec]] = {
         deployment_gate=None,
         credentials=frozenset(
             {
+                CredentialClass.DATABASE,
                 CredentialClass.RAW_CUSTODY,
                 CredentialClass.RAW_TRANSPORT,
                 CredentialClass.NORMALIZED_TRANSPORT,
             }
         ),
-        database_connections_per_pod=0,
+        database_connections_per_pod=1,
+        runtime_available=True,
     ),
     RuntimeRole.EVIDENCE_COORDINATOR: RoleSpec(
         role=RuntimeRole.EVIDENCE_COORDINATOR,

@@ -26,9 +26,7 @@ def _environment(role: RuntimeRole, *, enabled: bool = True) -> dict[str, str]:
         "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
         "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
         "FYRALIS_THINK_ENABLED": "false",
-        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": (
-            "0" if role is RuntimeRole.RAW_NORMALIZER else "1"
-        ),
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": "1",
     }
 
 
@@ -78,15 +76,36 @@ def test_explicit_notion_workload_binds_environment_runtime_and_lifecycle(
     assert observed["clock"].now().tzinfo is not None
 
 
-def test_non_coordinator_roles_keep_the_existing_fail_closed_process() -> None:
-    process = compose_local_role_process(
+def test_raw_normalizer_uses_native_source_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_raw_normalizer_role_process",
+        compose,
+    )
+    environment = _environment(RuntimeRole.RAW_NORMALIZER)
+
+    result = compose_local_role_process(
         RuntimeRole.RAW_NORMALIZER,
-        _environment(RuntimeRole.RAW_NORMALIZER),
-        lifecycle=LocalRoleLifecycle(idle_wait_seconds=0.01),
+        environment,
+        lifecycle=lifecycle,
     )
 
-    with pytest.raises(RoleRuntimeUnavailableError):
-        process.run()
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
+    assert observed["readiness"]() is True
+    assert observed["now"]().tzinfo is not None
 
 
 def test_poll_role_uses_native_source_runtime_and_lifecycle(

@@ -47,9 +47,7 @@ def _environment(role: RuntimeRole, *, enabled: bool) -> dict[str, str]:
         "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
         "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
         "FYRALIS_THINK_ENABLED": "false",
-        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": (
-            "0" if role is RuntimeRole.RAW_NORMALIZER else "1"
-        ),
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": "1",
     }
 
 

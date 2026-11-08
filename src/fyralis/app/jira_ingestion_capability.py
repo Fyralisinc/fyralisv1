@@ -29,26 +29,18 @@ from fyralis.ingestion import (
 JiraDescriptorLoader = Callable[[TrustedJiraAuthorityV1], SourceDescriptor]
 
 
-def jira_v3_ingestion_capability(
+def jira_v3_raw_normalizer_registration(
     *,
     authority_store: PostgresJiraInstallationAuthorityStore,
     producer_versions: ProducerVersionsV1,
-    descriptor_loader: JiraDescriptorLoader,
-    coordinator: IngestionCoordinator,
-    authority_observer: AuthorityObserver | None = None,
-) -> IngestionSourceCapabilityV1:
-    """Build the sole current Jira raw-to-Evidence capability row."""
-
+) -> RawNormalizerRegistrationV1:
     if producer_versions.normalizer_version != "jira-normalizer-v1":
         raise ValueError("Jira V3 capability requires jira-normalizer-v1")
-
-    def load(assertion: AuthorityAssertionV1) -> TrustedJiraAuthorityV1:
-        return authority_store.load(assertion)
 
     def normalize(
         message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
     ) -> tuple[NormalizationOutputV1, ...]:
-        authority = load(
+        authority = authority_store.load(
             AuthorityAssertionV1(
                 tenant_id=message.tenant_id,
                 source_instance_id=message.source_instance_id,
@@ -64,6 +56,24 @@ def jira_v3_ingestion_capability(
             authority=authority,
             producer_versions=producer_versions,
         )
+
+    return RawNormalizerRegistrationV1(
+        source="jira", ingress_kinds=frozenset({"jira_poll"}), normalizer=normalize
+    )
+
+
+def jira_v3_ingestion_capability(
+    *,
+    authority_store: PostgresJiraInstallationAuthorityStore,
+    producer_versions: ProducerVersionsV1,
+    descriptor_loader: JiraDescriptorLoader,
+    coordinator: IngestionCoordinator,
+    authority_observer: AuthorityObserver | None = None,
+) -> IngestionSourceCapabilityV1:
+    """Build the sole current Jira raw-to-Evidence capability row."""
+
+    def load(assertion: AuthorityAssertionV1) -> TrustedJiraAuthorityV1:
+        return authority_store.load(assertion)
 
     def descriptor(authority: TrustedAuthorityV1) -> SourceDescriptor:
         if not isinstance(authority, TrustedJiraAuthorityV1):
@@ -85,10 +95,9 @@ def jira_v3_ingestion_capability(
 
     return IngestionSourceCapabilityV1(
         source="jira",
-        raw_normalizer=RawNormalizerRegistrationV1(
-            source="jira",
-            ingress_kinds=frozenset({"jira_poll"}),
-            normalizer=normalize,
+        raw_normalizer=jira_v3_raw_normalizer_registration(
+            authority_store=authority_store,
+            producer_versions=producer_versions,
         ),
         evidence_capability=EvidenceCapabilityRegistrationV1(
             source="jira",

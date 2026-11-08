@@ -16,6 +16,9 @@ from fyralis.app.notion_aggregate_runtime_environment import (
 from fyralis.app.source_poll_runtime_environment import (
     compose_environment_source_poll_role_process,
 )
+from fyralis.app.source_raw_normalizer_runtime_environment import (
+    compose_environment_source_raw_normalizer_role_process,
+)
 from fyralis.app.worker import RoleProcess, compose_role_process
 from fyralis.foundation import SystemClock
 
@@ -69,6 +72,14 @@ def compose_local_role_process(
         return compose_environment_source_poll_role_process(
             environment,
             clock=SystemClock(),
+            shutdown_requested=lifecycle.shutdown_requested,
+            idle_wait=lifecycle.idle_wait,
+            readiness=lambda: True,
+        )
+    if role is RuntimeRole.RAW_NORMALIZER:
+        return compose_environment_source_raw_normalizer_role_process(
+            environment,
+            now=SystemClock().now,
             shutdown_requested=lifecycle.shutdown_requested,
             idle_wait=lifecycle.idle_wait,
             readiness=lambda: True,

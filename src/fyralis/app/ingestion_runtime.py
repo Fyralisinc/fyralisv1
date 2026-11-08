@@ -17,6 +17,7 @@ from fyralis.app.document_ingestion_composition import (
 )
 from fyralis.app.evidence_coordinator import ControlHandler
 from fyralis.app.ingestion_composition import (
+    RawNormalizerCapabilitiesV1,
     StaticIngestionCapabilitiesV1,
     compose_evidence_coordinator_role_process,
     compose_raw_normalizer_role_process,
@@ -123,7 +124,7 @@ def _combined_readiness(
 def compose_concrete_raw_normalizer_role_process(
     environment: Mapping[str, str],
     *,
-    capabilities: StaticIngestionCapabilitiesV1 | StaticDocumentIngestionCapabilitiesV1,
+    capabilities: RawNormalizerCapabilitiesV1,
     configuration: RawNormalizerRuntimeConfigV1,
     raw_transport_password: SecretValueLoader,
     normalized_transport_password: SecretValueLoader,

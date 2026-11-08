@@ -181,7 +181,7 @@ def test_github_v3_capability_restarts_both_composed_roles_without_duplicate_sta
 
     failed_raw_consumer = _RawConsumer(delivery, fail_commit=True)
     failed_raw_process = compose_raw_normalizer_role_process(
-        _environment(RuntimeRole.RAW_NORMALIZER, database_connections=0),
+        _environment(RuntimeRole.RAW_NORMALIZER, database_connections=1),
         capabilities=capabilities,
         consumer=failed_raw_consumer,
         objects=objects,
@@ -201,7 +201,7 @@ def test_github_v3_capability_restarts_both_composed_roles_without_duplicate_sta
 
     raw_consumer = _RawConsumer(delivery)
     restarted_raw_process = compose_raw_normalizer_role_process(
-        _environment(RuntimeRole.RAW_NORMALIZER, database_connections=0),
+        _environment(RuntimeRole.RAW_NORMALIZER, database_connections=1),
         capabilities=capabilities,
         consumer=raw_consumer,
         objects=objects,

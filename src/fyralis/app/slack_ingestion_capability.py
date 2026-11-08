@@ -32,6 +32,35 @@ from fyralis.ingestion import (
 SlackDescriptorLoader = Callable[[TrustedSlackAuthorityV1], SourceDescriptor]
 
 
+def slack_v3_raw_normalizer_registration(
+    *, authority_store: PostgresSlackInstallationAuthorityStore
+) -> RawNormalizerRegistrationV1:
+    def normalize(
+        message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
+    ) -> tuple[NormalizationOutputV1, ...]:
+        authority = authority_store.load(
+            AuthorityAssertionV1(
+                tenant_id=message.tenant_id,
+                source_instance_id=message.source_instance_id,
+                connector_installation_id=message.connector_installation_id,
+                installation_generation=message.installation_generation,
+                source_type="slack",
+            )
+        )
+        return normalize_slack_raw_v3(
+            message,
+            raw_page,
+            delivery,
+            authority=authority,
+        )
+
+    return RawNormalizerRegistrationV1(
+        source="slack",
+        ingress_kinds=frozenset({"slack_poll", "slack_event", "slack_file"}),
+        normalizer=normalize,
+    )
+
+
 def slack_v3_ingestion_capability(
     *,
     authority_store: PostgresSlackInstallationAuthorityStore,
@@ -48,25 +77,6 @@ def slack_v3_ingestion_capability(
 
     def load_evidence(assertion: AuthorityAssertionV1) -> TrustedSlackAuthorityV1:
         return trusted_slack_authority_v1(load_installation(assertion))
-
-    def normalize(
-        message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
-    ) -> tuple[NormalizationOutputV1, ...]:
-        authority = load_installation(
-            AuthorityAssertionV1(
-                tenant_id=message.tenant_id,
-                source_instance_id=message.source_instance_id,
-                connector_installation_id=message.connector_installation_id,
-                installation_generation=message.installation_generation,
-                source_type="slack",
-            )
-        )
-        return normalize_slack_raw_v3(
-            message,
-            raw_page,
-            delivery,
-            authority=authority,
-        )
 
     def descriptor(authority: TrustedAuthorityV1) -> SourceDescriptor:
         if not isinstance(authority, TrustedSlackAuthorityV1):
@@ -88,10 +98,8 @@ def slack_v3_ingestion_capability(
 
     return IngestionSourceCapabilityV1(
         source="slack",
-        raw_normalizer=RawNormalizerRegistrationV1(
-            source="slack",
-            ingress_kinds=frozenset({"slack_poll", "slack_event", "slack_file"}),
-            normalizer=normalize,
+        raw_normalizer=slack_v3_raw_normalizer_registration(
+            authority_store=authority_store
         ),
         evidence_capability=EvidenceCapabilityRegistrationV1(
             source="slack",
