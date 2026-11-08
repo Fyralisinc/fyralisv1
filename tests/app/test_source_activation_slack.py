@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import cast
 
 import pytest
@@ -9,12 +10,14 @@ from psycopg import Connection
 from pydantic import SecretStr
 
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
-from fyralis.app.source_activation_slack import SlackActivationBindingProviderV1
+from fyralis.app.source_activation_slack import (
+    SlackActivationBindingProviderV1,
+    SlackNativeAcquisitionRunnerV1,
+)
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceSecretReferenceV1,
 )
-from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
     SourceHttpLimitsV1,
@@ -29,7 +32,6 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
-    SlackGovernedAcquisitionWorker,
     SlackInstallationAuthorityV1,
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
@@ -37,6 +39,7 @@ from fyralis.connectors.slack import (
 from fyralis.connectors.slack.types import SlackConversationKind
 from fyralis.foundation import SourceInstanceId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
+from tests.connectors.test_source_http import mock_source
 
 NOW = datetime(2026, 11, 8, tzinfo=UTC)
 
@@ -76,6 +79,11 @@ class State:
         _resource: AcquisitionResourceV1,
     ) -> tuple[object, ...]:
         return (object(),)
+
+    def registered_resources(
+        self, _installation: AcquisitionInstallationV1
+    ) -> tuple[AcquisitionResourceV1, ...]:
+        return tuple(self.resources)
 
 
 class Authorities:
@@ -206,8 +214,8 @@ def test_provider_rejects_review_mismatch_and_artifact_mutation() -> None:
         update={"allowed_channel_ids": frozenset({"C-ONE"})}
     )
     with pytest.raises(SlackAcquisitionError, match="generation changed"):
-        runner = cast(GovernedNativeAcquisitionRunnerV1, binding.runner)
-        cast(SlackGovernedAcquisitionWorker, runner.worker).client.assert_current_authority()
+        runner = cast(SlackNativeAcquisitionRunnerV1, binding.runner)
+        runner.worker.client.assert_current_authority()
 
     with pytest.raises(SlackAcquisitionError, match="reviewed lifecycle authority"):
         _provider(
@@ -250,3 +258,57 @@ def test_provider_records_authority_that_normalization_can_reload(
     )
     assert loaded.workspace_id == "T-ACME"
     assert tuple(item.channel_id for item in loaded.public_channels) == ("C-ONE", "C-TWO")
+
+
+@pytest.mark.postgres
+def test_completed_snapshot_registers_restart_safe_live_windows(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    empty_history = json.dumps(
+        {"ok": True, "messages": [], "has_more": False},
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    responses = [
+        (200, {}, b'{"ok":true,"team_id":"T-ACME","user_id":"U-ADMIN"}'),
+        (200, {}, empty_history),
+        (200, {}, empty_history),
+    ]
+    with mock_source(responses) as (base_url, requests):
+        state = PostgresAcquisitionState(connection_factory)
+        authorities = PostgresSlackInstallationAuthorityStore(connection_factory)
+        artifact = _artifact()
+        clock = [NOW]
+        provider = SlackActivationBindingProviderV1(
+            state=state,
+            authorities=authorities,
+            load_enabled=lambda: artifact,
+            load_lifecycle=lambda _artifact: _lifecycle(),
+            resolve_credential=lambda: SourceRuntimeCredentialV1(
+                secret=SecretStr("slack-access-token")
+            ),
+            credential_reference="secret://kubernetes/fyralis/slack/credential",
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="slack-worker-a",
+            provider_free_base_url=base_url,
+            now=lambda: clock[0],
+        )
+        runner = cast(SlackNativeAcquisitionRunnerV1, provider()[0].runner)
+        completed: list[bool] = []
+        runner.process_once(on_initial_backfill_complete=lambda: completed.append(True))
+        runner.process_once(on_initial_backfill_complete=lambda: completed.append(True))
+        clock[0] = NOW + timedelta(minutes=6)
+        runner.process_once(on_initial_backfill_complete=lambda: completed.append(True))
+
+    resources = state.registered_resources(runner.installation)
+    assert completed
+    assert [item.resource_id for item in resources if "/window/" in item.resource_id] == [
+        "channel/C-ONE/window/1794096000000000/1794096360000000",
+        "channel/C-TWO/window/1794096000000000/1794096360000000",
+    ]
+    assert [path.split("?", 1)[0] for path, _ in requests] == [
+        "/api/auth.test",
+        "/api/conversations.history",
+        "/api/conversations.history",
+    ]

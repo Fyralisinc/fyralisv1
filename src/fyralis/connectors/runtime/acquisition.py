@@ -373,7 +373,25 @@ class PostgresAcquisitionState:
                 ),
             )
             row = cursor.fetchone()
-            return None if row is None else _resource_from_row(cast(dict[str, Any], row))
+            return None if row is None else _resource_from_row(row)
+
+    def registered_resources(
+        self, installation: AcquisitionInstallationV1
+    ) -> tuple[AcquisitionResourceV1, ...]:
+        """Return the exact durable resource set for one current generation."""
+
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                ORDER BY resource_id, lane
+                """,
+                (*_installation_key(installation), installation.installation_generation),
+            )
+            return tuple(_resource_from_row(row) for row in cursor.fetchall())
 
     def acquire_next_lease(
         self,

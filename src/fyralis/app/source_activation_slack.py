@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
@@ -16,11 +17,14 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_native_runner import (
-    GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
 )
 from fyralis.connectors.http import SourceRuntimeCredentialV1
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawBroker
+from fyralis.connectors.runtime import (
+    AcquisitionInstallationV1,
+    PostgresAcquisitionState,
+    RawBroker,
+)
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
     SlackGovernedAcquisitionWorker,
@@ -31,6 +35,7 @@ from fyralis.connectors.slack import (
     SlackRuntimeCredentialV1,
     SlackTrustedChannelV1,
     slack_acquisition_installation_v1,
+    slack_incremental_public_resources_v1,
     slack_initial_public_resources_v1,
 )
 from fyralis.connectors.slack.governed import SlackRawCustody
@@ -41,6 +46,67 @@ LoadSlackLifecycleV1 = Callable[
     [SlackInstallationConfigV1], SourceConnectionLifecycleV1 | None
 ]
 ResolveSlackCredentialV1 = Callable[[], SourceRuntimeCredentialV1]
+
+
+@dataclass
+class SlackNativeAcquisitionRunnerV1:
+    """Finish a bounded snapshot, then register non-overlapping polling windows."""
+
+    state: PostgresAcquisitionState
+    installation: AcquisitionInstallationV1
+    authority: SlackInstallationAuthorityV1
+    worker: SlackGovernedAcquisitionWorker
+    initial_range_end: datetime
+    now: Callable[[], datetime]
+    poll_interval: timedelta = timedelta(minutes=5)
+
+    def __post_init__(self) -> None:
+        if self.poll_interval <= timedelta():
+            raise ValueError("Slack live poll interval must be positive")
+
+    def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
+        installation = self.installation
+        observed_at = self.now()
+        if observed_at.tzinfo is None or observed_at.utcoffset() is None:
+            raise ValueError("Slack activation clock must be timezone-aware")
+        self.worker.process_one(now=observed_at)
+        resources = self.state.registered_resources(installation)
+        initial = tuple(
+            item
+            for item in resources
+            if item.range_end is not None and item.range_end <= self.initial_range_end
+        )
+        if initial and all(
+            durable_cycle_complete_probe_v1(self.state, installation, item)()
+            for item in initial
+        ):
+            on_initial_backfill_complete()
+        if not resources or not all(
+            durable_cycle_complete_probe_v1(self.state, installation, item)()
+            for item in resources
+        ):
+            return
+        completed_ends = [item.range_end for item in resources if item.range_end is not None]
+        if not completed_ends:
+            return
+        latest_end = max(completed_ends)
+        if observed_at < latest_end + self.poll_interval:
+            return
+        for resource in slack_incremental_public_resources_v1(
+            installation,
+            authority=self.authority,
+            range_start=latest_end,
+            range_end=observed_at,
+        ):
+            if (
+                self.state.registered_resource(
+                    installation,
+                    resource_id=resource.resource_id,
+                    lane=resource.lane,
+                )
+                is None
+            ):
+                self.state.register_resource(resource, now=observed_at)
 
 
 class SlackActivationBindingProviderV1:
@@ -75,7 +141,7 @@ class SlackActivationBindingProviderV1:
         self._now = now
         self._provider_free_base_url = provider_free_base_url
         self._generation_key: tuple[str, int] | None = None
-        self._runner: GovernedNativeAcquisitionRunnerV1 | None = None
+        self._runner: SlackNativeAcquisitionRunnerV1 | None = None
 
     def __call__(self) -> Sequence[SourceAcquisitionBindingV1]:
         artifact = self._load_enabled()
@@ -107,7 +173,7 @@ class SlackActivationBindingProviderV1:
 
     def _build_runner(
         self, artifact: SlackInstallationConfigV1
-    ) -> GovernedNativeAcquisitionRunnerV1:
+    ) -> SlackNativeAcquisitionRunnerV1:
         if artifact.conversation_kinds != frozenset({"public_channel"}):
             raise SlackAcquisitionError(
                 "Slack private and direct-message activation requires explicit access labels"
@@ -147,19 +213,14 @@ class SlackActivationBindingProviderV1:
         )
         self._state.register_installation(installation, now=observed_at)
         self._authorities.record(authority, recorded_at=observed_at)
-        backfills = []
         for proposed in slack_initial_public_resources_v1(
             installation, authority=authority, as_of=observed_at
         ):
             existing = self._state.registered_resource(
                 installation, resource_id=proposed.resource_id, lane=proposed.lane
             )
-            resource = proposed
             if existing is None:
                 self._state.register_resource(proposed, now=observed_at)
-            else:
-                resource = existing
-            backfills.append(resource)
 
         def current_authority() -> SlackInstallationAuthorityV1:
             if self._load_enabled() != artifact:
@@ -189,14 +250,14 @@ class SlackActivationBindingProviderV1:
             broker=self._broker,
             owner_id=self._owner_id,
         )
-        return GovernedNativeAcquisitionRunnerV1(
-            worker,
-            tuple(
-                durable_cycle_complete_probe_v1(self._state, installation, resource)
-                for resource in backfills
-            ),
+        return SlackNativeAcquisitionRunnerV1(
+            state=self._state,
+            installation=installation,
+            authority=authority,
+            worker=worker,
+            initial_range_end=observed_at,
             now=self._now,
         )
 
 
-__all__ = ["SlackActivationBindingProviderV1"]
+__all__ = ["SlackActivationBindingProviderV1", "SlackNativeAcquisitionRunnerV1"]
