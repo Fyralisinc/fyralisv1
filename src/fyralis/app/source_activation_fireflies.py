@@ -6,7 +6,10 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
-from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
@@ -47,6 +50,7 @@ class FirefliesActivationBindingProviderV1:
         load_enabled: LoadFirefliesConfigurationV1,
         load_lifecycle: LoadFirefliesLifecycleV1,
         resolve_credential: ResolveFirefliesCredentialV1,
+        credential_reference: str,
         objects: FirefliesRawCustody,
         broker: RawBroker,
         backfill_start: datetime,
@@ -62,12 +66,15 @@ class FirefliesActivationBindingProviderV1:
             or backfill_start >= backfill_end
         ):
             raise ValueError("Fireflies activation requires an ordered aware backfill window")
+        if not credential_reference.startswith("secret://"):
+            raise ValueError("Fireflies activation credential reference must be opaque")
         if not owner_id.strip():
             raise ValueError("Fireflies activation owner cannot be blank")
         self._state = state
         self._load_enabled = load_enabled
         self._load_lifecycle = load_lifecycle
         self._resolve_credential = resolve_credential
+        self._credential_reference = credential_reference
         self._objects = objects
         self._broker = broker
         self._backfill_start = backfill_start
@@ -86,6 +93,23 @@ class FirefliesActivationBindingProviderV1:
         lifecycle = self._load_lifecycle(configuration)
         if lifecycle is None:
             return ()
+        snapshot = lifecycle.snapshot
+        expected_scopes = (f"coverage:{configuration.coverage_mode.value}",)
+        if (
+            snapshot.connector_installation_id
+            != configuration.connector_installation_id
+            or snapshot.installation_generation
+            != configuration.installation_generation
+            or snapshot.secret_reference is None
+            or snapshot.secret_reference.secret_id != self._credential_reference
+            or snapshot.authority_reference != configuration.expected_user_id
+            or snapshot.selected_scope_ids != expected_scopes
+            or snapshot.state
+            not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+        ):
+            raise FirefliesAcquisitionError(
+                "Fireflies activation artifact does not match reviewed lifecycle authority"
+            )
         key = (
             configuration.connector_installation_id,
             configuration.installation_generation,
@@ -114,8 +138,20 @@ class FirefliesActivationBindingProviderV1:
             lane=AcquisitionLaneV1.LIVE,
         )
         self._state.register_installation(installation, now=observed_at)
-        self._state.register_resource(backfill, now=observed_at)
-        self._state.register_resource(live, now=observed_at)
+        persisted_backfill = self._state.registered_resource(
+            installation, resource_id=backfill.resource_id, lane=backfill.lane
+        )
+        if persisted_backfill is None:
+            self._state.register_resource(backfill, now=observed_at)
+        else:
+            backfill = persisted_backfill
+        if (
+            self._state.registered_resource(
+                installation, resource_id=live.resource_id, lane=live.lane
+            )
+            is None
+        ):
+            self._state.register_resource(live, now=observed_at)
 
         def current_configuration() -> FirefliesInstallationConfigV1:
             current = self._load_enabled()

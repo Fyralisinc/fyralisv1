@@ -6,7 +6,10 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
-from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
@@ -39,17 +42,21 @@ class TelegramActivationBindingProviderV1:
         load_enabled: LoadTelegramConfigurationV1,
         load_lifecycle: LoadTelegramLifecycleV1,
         transport: TelegramProcessTransportV1,
+        session_reference: str,
         objects: TelegramRawCustody,
         broker: RawBroker,
         owner_id: str,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
+        if not session_reference.startswith("secret://"):
+            raise ValueError("Telegram activation session reference must be opaque")
         if not owner_id.strip():
             raise ValueError("Telegram activation owner cannot be blank")
         self._state = state
         self._load_enabled = load_enabled
         self._load_lifecycle = load_lifecycle
         self._transport = transport
+        self._session_reference = session_reference
         self._objects = objects
         self._broker = broker
         self._owner_id = owner_id
@@ -66,6 +73,24 @@ class TelegramActivationBindingProviderV1:
         lifecycle = self._load_lifecycle(configuration)
         if lifecycle is None:
             return ()
+        snapshot = lifecycle.snapshot
+        if (
+            snapshot.connector_installation_id
+            != configuration.connector_installation_id
+            or snapshot.installation_generation
+            != configuration.installation_generation
+            or snapshot.secret_reference is None
+            or snapshot.secret_reference.secret_id != self._session_reference
+            or snapshot.authority_reference
+            != str(configuration.expected_account_user_id)
+            or frozenset(snapshot.selected_scope_ids)
+            != frozenset(str(item.chat_id) for item in configuration.selected_dialogs)
+            or snapshot.state
+            not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+        ):
+            raise TelegramAcquisitionError(
+                "Telegram activation artifact does not match reviewed lifecycle authority"
+            )
         key = (
             configuration.connector_installation_id,
             configuration.installation_generation,

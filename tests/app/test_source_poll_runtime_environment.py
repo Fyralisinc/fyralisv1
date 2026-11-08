@@ -9,22 +9,28 @@ from pydantic import SecretStr
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_poll_runtime_environment import (
+    _load_enabled_fireflies,
     _load_enabled_github,
     _load_enabled_jira,
     _load_enabled_miro,
     _load_enabled_notion,
     _load_enabled_slack,
+    _load_enabled_telegram,
     compose_environment_source_poll_role_process,
 )
 from fyralis.app.worker import ProbeKind
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.foundation import SystemClock
+from tests.app.test_source_activation_fireflies import _configuration as _fireflies_artifact
 from tests.app.test_source_activation_github import _artifact as _github_artifact
 from tests.app.test_source_activation_jira import _artifact
 from tests.app.test_source_activation_miro import _artifact as _miro_artifact
 from tests.app.test_source_activation_notion import _artifact as _notion_artifact
 from tests.app.test_source_activation_slack import _artifact as _slack_artifact
 from tests.app.test_source_onboarding_runtime import _config
+from tests.connectors.test_telegram_normalization import (
+    _configuration as _telegram_artifact,
+)
 
 
 def _role_environment(*, enabled: bool) -> dict[str, str]:
@@ -101,6 +107,20 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     github_path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
         _load_enabled_github(github_path)
+
+    fireflies_path = tmp_path / "fireflies-enabled.json"
+    write_private_contract(fireflies_path, _fireflies_artifact())
+    assert _load_enabled_fireflies(fireflies_path) == _fireflies_artifact()
+    fireflies_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_fireflies(fireflies_path)
+
+    telegram_path = tmp_path / "telegram-enabled.json"
+    write_private_contract(telegram_path, _telegram_artifact())
+    assert _load_enabled_telegram(telegram_path) == _telegram_artifact()
+    telegram_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_telegram(telegram_path)
 
 
 def test_enabled_role_composes_jira_provider_with_durable_dependencies(

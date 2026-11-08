@@ -20,6 +20,7 @@ from fyralis.app.notion_installation_authority import (
 )
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_fireflies import FirefliesActivationBindingProviderV1
 from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
 from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
 from fyralis.app.source_activation_miro import MiroActivationBindingProviderV1
@@ -29,6 +30,7 @@ from fyralis.app.source_activation_supervisor import (
     SourceAcquisitionBindingV1,
     SourceActivationSupervisorV1,
 )
+from fyralis.app.source_activation_telegram import TelegramActivationBindingProviderV1
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_credential_projection import (
@@ -48,6 +50,7 @@ from fyralis.app.source_onboarding_jira_oauth import (
 )
 from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    FirefliesSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_miro_oauth import (
@@ -56,6 +59,10 @@ from fyralis.app.source_onboarding_miro_oauth import (
     miro_token_bundle_expiration,
 )
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
+from fyralis.app.source_onboarding_telegram_runtime import (
+    TelegramActiveTransportRuntimeV1,
+    compose_telegram_active_transport_v1,
+)
 from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthCoordinator,
     TrialOAuthStateStore,
@@ -72,7 +79,9 @@ from fyralis.connectors import (
     PostgresAcquisitionState,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
+    SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
 from fyralis.connectors.jira import (
     JiraCloudTrialInstallationConfigV1,
@@ -81,6 +90,7 @@ from fyralis.connectors.jira import (
 from fyralis.connectors.miro import MiroInstallationV1
 from fyralis.connectors.notion import NotionInstallationConfigV1
 from fyralis.connectors.slack import SlackInstallationConfigV1
+from fyralis.connectors.telegram import TelegramInstallationConfigV1
 from fyralis.foundation import Clock
 
 _MAX_ARTIFACT_BYTES = 1_048_576
@@ -254,6 +264,38 @@ def _load_enabled_github(path: Path) -> GitHubInstallationAuthorityV1 | None:
         raise ValueError("GitHub activation artifact is malformed") from error
 
 
+def _load_enabled_fireflies(path: Path) -> FirefliesInstallationConfigV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Fireflies activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("Fireflies activation artifact is not protected")
+    try:
+        return FirefliesInstallationConfigV1.model_validate_json(
+            path.read_bytes(), strict=True
+        )
+    except (OSError, ValidationError) as error:
+        raise ValueError("Fireflies activation artifact is malformed") from error
+
+
+def _load_enabled_telegram(path: Path) -> TelegramInstallationConfigV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Telegram activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("Telegram activation artifact is not protected")
+    try:
+        return TelegramInstallationConfigV1.model_validate_json(
+            path.read_bytes(), strict=True
+        )
+    except (OSError, ValidationError) as error:
+        raise ValueError("Telegram activation artifact is malformed") from error
+
+
 def compose_environment_source_poll_role_process(
     environment: Mapping[str, str],
     *,
@@ -273,13 +315,26 @@ def compose_environment_source_poll_role_process(
     )
     jira = runtime_config.jira
     github = runtime_config.github
+    telegram = runtime_config.telegram
     slack_notion = runtime_config.slack_notion
+    fireflies_configurations = tuple(
+        value
+        for value in runtime_config.machine_sources
+        if isinstance(value, FirefliesSourceOnboardingRuntimeConfigV1)
+    )
     miro_configurations = tuple(
         value
         for value in runtime_config.machine_sources
         if isinstance(value, MiroSourceOnboardingRuntimeConfigV1)
     )
-    if jira is None and github is None and slack_notion is None and not miro_configurations:
+    if (
+        jira is None
+        and github is None
+        and telegram is None
+        and slack_notion is None
+        and not fireflies_configurations
+        and not miro_configurations
+    ):
         raise ValueError("source polling requires a configured native polling source")
     database_url = _required(environment, "FYRALIS_DATABASE_URL")
     owner_id = _required(environment, "FYRALIS_ACQUISITION_OWNER_ID") if environment.get(
@@ -306,6 +361,7 @@ def compose_environment_source_poll_role_process(
         objects.close()
         raise
     providers: list[Callable[[], Sequence[SourceAcquisitionBindingV1]]] = []
+    telegram_transport_runtime: TelegramActiveTransportRuntimeV1 | None = None
     try:
         if jira is not None:
             client_secret = environment.get(
@@ -436,6 +492,28 @@ def compose_environment_source_poll_role_process(
                 return github_provider()
 
             providers.append(github_bindings)
+        if telegram is not None:
+            telegram_transport_runtime = compose_telegram_active_transport_v1(
+                telegram, environment=environment
+            )
+            providers.append(
+                TelegramActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=lambda: _load_enabled_telegram(
+                        telegram.active_installation_path
+                    ),
+                    load_lifecycle=lambda value: store.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
+                    transport=telegram_transport_runtime.transport,
+                    session_reference=telegram.session_secret_reference.secret_id,
+                    objects=objects,
+                    broker=broker,
+                    owner_id=owner_id,
+                    now=clock.now,
+                )
+            )
         if slack_notion is not None:
             slack_path = slack_notion.activation_directory / "slack-installation.json"
             slack_provider: SlackActivationBindingProviderV1 | None = None
@@ -631,6 +709,61 @@ def compose_environment_source_poll_role_process(
                 return notion_provider()
 
             providers.append(notion_bindings)
+        for fireflies in fireflies_configurations:
+            _recovery, _disabled, fireflies_path, _canary = fireflies.artifact_paths()
+            target = fireflies.target()
+            secret_reference = SourceSecretReferenceV1(
+                secret_id=(
+                    f"secret://kubernetes/{target.namespace}/"
+                    f"{target.secret_name}/{target.secret_key}"
+                )
+            )
+            fireflies_resolver = MountedKubernetesSourceCredentialResolverV1(
+                targets={"fireflies": target},
+                mount_roots={"fireflies": fireflies.secret_mount_root},
+            )
+            observed_at = clock.now()
+            backfill_days = _positive_integer(
+                environment,
+                "FYRALIS_FIREFLIES_BACKFILL_DAYS",
+                default=365,
+                maximum=3650,
+            )
+
+            def fireflies_credential(
+                _value: FirefliesInstallationConfigV1,
+                reference: SourceSecretReferenceV1 = secret_reference,
+                credential_resolver: MountedKubernetesSourceCredentialResolverV1 = (
+                    fireflies_resolver
+                ),
+            ) -> SourceRuntimeCredentialV1:
+                return SourceRuntimeCredentialV1(
+                    secret=credential_resolver.resolve(reference)
+                )
+
+            def fireflies_enabled(
+                path: Path = fireflies_path,
+            ) -> FirefliesInstallationConfigV1 | None:
+                return _load_enabled_fireflies(path)
+
+            providers.append(
+                FirefliesActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=fireflies_enabled,
+                    load_lifecycle=lambda value: store.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
+                    resolve_credential=fireflies_credential,
+                    credential_reference=secret_reference.secret_id,
+                    objects=objects,
+                    broker=broker,
+                    backfill_start=observed_at - timedelta(days=backfill_days),
+                    backfill_end=observed_at,
+                    owner_id=owner_id,
+                    now=clock.now,
+                )
+            )
         for miro in miro_configurations:
             _recovery, _disabled, miro_path, _canary = miro.artifact_paths()
             miro_provider: MiroActivationBindingProviderV1 | None = None
@@ -731,6 +864,8 @@ def compose_environment_source_poll_role_process(
 
             providers.append(miro_bindings)
     except Exception:
+        if telegram_transport_runtime is not None:
+            telegram_transport_runtime.close()
         broker.close()
         objects.close()
         raise
@@ -741,6 +876,8 @@ def compose_environment_source_poll_role_process(
     supervisor = SourceActivationSupervisorV1(active_bindings)
 
     def close() -> None:
+        if telegram_transport_runtime is not None:
+            telegram_transport_runtime.close()
         broker.close()
         objects.close()
 

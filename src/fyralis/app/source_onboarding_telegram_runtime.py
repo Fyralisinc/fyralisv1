@@ -269,3 +269,35 @@ class _TelegramActiveTransport:
 
     def exchange(self, request: bytes) -> bytes:
         return self._owner.exchange_active(request)
+
+
+@dataclass(frozen=True)
+class TelegramActiveTransportRuntimeV1:
+    """Dedicated production TDLib owner for one activated poll process."""
+
+    transport: TelegramProcessTransportV1
+    _owner: _TelegramOwner
+
+    def close(self) -> None:
+        self._owner.close()
+
+
+def compose_telegram_active_transport_v1(
+    config: TelegramSourceOnboardingRuntimeConfigV1,
+    *,
+    environment: Mapping[str, str],
+) -> TelegramActiveTransportRuntimeV1:
+    owner = _TelegramOwner(config, environment)
+    return TelegramActiveTransportRuntimeV1(
+        transport=_TelegramActiveTransport(owner),
+        _owner=owner,
+    )
+
+
+__all__ = [
+    "TelegramActiveTransportRuntimeV1",
+    "TelegramSourceOnboardingRuntimeConfigV1",
+    "TelegramSourceOnboardingRuntimeV1",
+    "compose_telegram_active_transport_v1",
+    "compose_telegram_source_onboarding_runtime_v1",
+]

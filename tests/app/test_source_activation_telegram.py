@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import cast
 
+import pytest
+
 from fyralis.app.source_activation_telegram import TelegramActivationBindingProviderV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
@@ -15,6 +17,7 @@ from fyralis.connectors.runtime import (
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
 )
+from fyralis.connectors.telegram import TelegramAcquisitionError
 from tests.connectors.test_telegram_governed import ScriptedProcess
 from tests.connectors.test_telegram_normalization import _configuration
 
@@ -76,6 +79,7 @@ def test_provider_registers_updates_and_every_selected_chat_history() -> None:
         load_enabled=lambda: configuration,
         load_lifecycle=lambda _configuration: lifecycle,
         transport=ScriptedProcess(),
+        session_reference="secret://telegram/session",
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
         owner_id="telegram-worker-a",
@@ -93,3 +97,20 @@ def test_provider_registers_updates_and_every_selected_chat_history() -> None:
         configuration.selected_dialogs
     )
     assert sum(item.resource_id.endswith(":updates") for item in state.resources) == 1
+
+
+def test_provider_rejects_unreviewed_session() -> None:
+    configuration = _configuration()
+    provider = TelegramActivationBindingProviderV1(
+        state=cast(PostgresAcquisitionState, State()),
+        load_enabled=lambda: configuration,
+        load_lifecycle=lambda _configuration: _active_lifecycle(configuration),
+        transport=ScriptedProcess(),
+        session_reference="secret://telegram/other",
+        objects=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+        owner_id="telegram-worker-a",
+    )
+
+    with pytest.raises(TelegramAcquisitionError, match="reviewed lifecycle"):
+        provider()
