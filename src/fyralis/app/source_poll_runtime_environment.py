@@ -11,11 +11,16 @@ import psycopg
 from pydantic import ValidationError
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.github_installation_authority import (
+    PostgresGitHubInstallationAuthorityStore,
+    github_authority_digest_v1,
+)
 from fyralis.app.notion_installation_authority import (
     PostgresNotionInstallationAuthorityStore,
 )
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
 from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
 from fyralis.app.source_activation_miro import MiroActivationBindingProviderV1
 from fyralis.app.source_activation_notion import NotionActivationBindingProviderV1
@@ -68,6 +73,7 @@ from fyralis.connectors import (
     S3RawObjectStore,
     S3RawObjectStoreConfig,
 )
+from fyralis.connectors.github import GitHubInstallationAuthorityV1
 from fyralis.connectors.jira import (
     JiraCloudTrialInstallationConfigV1,
     JiraSecretReferenceV1,
@@ -232,6 +238,22 @@ def _load_enabled_miro(path: Path) -> MiroInstallationV1 | None:
         raise ValueError("Miro activation artifact is malformed") from error
 
 
+def _load_enabled_github(path: Path) -> GitHubInstallationAuthorityV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("GitHub activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("GitHub activation artifact is not protected")
+    try:
+        return GitHubInstallationAuthorityV1.model_validate_json(
+            path.read_bytes(), strict=True
+        )
+    except (OSError, ValidationError) as error:
+        raise ValueError("GitHub activation artifact is malformed") from error
+
+
 def compose_environment_source_poll_role_process(
     environment: Mapping[str, str],
     *,
@@ -250,13 +272,14 @@ def compose_environment_source_poll_role_process(
         Path(_required(environment, "FYRALIS_SOURCE_ONBOARDING_CONFIG"))
     )
     jira = runtime_config.jira
+    github = runtime_config.github
     slack_notion = runtime_config.slack_notion
     miro_configurations = tuple(
         value
         for value in runtime_config.machine_sources
         if isinstance(value, MiroSourceOnboardingRuntimeConfigV1)
     )
-    if jira is None and slack_notion is None and not miro_configurations:
+    if jira is None and github is None and slack_notion is None and not miro_configurations:
         raise ValueError("source polling requires a configured native polling source")
     database_url = _required(environment, "FYRALIS_DATABASE_URL")
     owner_id = _required(environment, "FYRALIS_ACQUISITION_OWNER_ID") if environment.get(
@@ -363,6 +386,56 @@ def compose_environment_source_poll_role_process(
                     now=clock.now,
                 )
             )
+        if github is not None:
+            github_path = github.activation_directory / "github-installation.json"
+            github_provider: GitHubActivationBindingProviderV1 | None = None
+
+            def github_bindings() -> Sequence[SourceAcquisitionBindingV1]:
+                nonlocal github_provider
+                artifact = _load_enabled_github(github_path)
+                if artifact is None:
+                    return ()
+                if github_provider is None:
+                    target = github.private_key_target()
+                    resolver = MountedKubernetesSourceCredentialResolverV1(
+                        targets={"github": target},
+                        mount_roots={"github": github.private_key_mount_root},
+                    )
+                    authority_store = PostgresGitHubInstallationAuthorityStore(connect)
+                    github_provider = GitHubActivationBindingProviderV1(
+                        state=state,
+                        load_enabled=lambda: _load_enabled_github(github_path),
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        resolve_private_key=lambda value: resolver.resolve(
+                            SourceSecretReferenceV1(
+                                secret_id=value.credential_private_key_reference.secret_id
+                            )
+                        ),
+                        record_authority=lambda value, observed_at: authority_store.record(
+                            value, recorded_at=observed_at
+                        ),
+                        expected_authority_reference=(
+                            "github-app:" + github_authority_digest_v1(github.authority)
+                        ),
+                        credential_reference=(
+                            artifact.credential_private_key_reference.secret_id
+                        ),
+                        http_limits=github.http_limits,
+                        objects=objects,
+                        broker=broker,
+                        owner_id=owner_id,
+                        page_size=github.production_page_size,
+                        max_pages=github.production_max_pages,
+                        max_resources=len(artifact.allowed_repository_ids),
+                        max_requests=github.production_max_requests,
+                        now=clock.now,
+                    )
+                return github_provider()
+
+            providers.append(github_bindings)
         if slack_notion is not None:
             slack_path = slack_notion.activation_directory / "slack-installation.json"
             slack_provider: SlackActivationBindingProviderV1 | None = None

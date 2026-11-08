@@ -47,6 +47,9 @@ class GitHubSourceOnboardingRuntimeConfigV1(Contract):
     page_size: int = Field(default=100, ge=1, le=100)
     max_pages: int = Field(default=10, ge=1, le=100)
     max_requests: int = Field(default=20, ge=1, le=1_000)
+    production_page_size: int = Field(default=100, ge=1, le=100)
+    production_max_pages: int = Field(default=100, ge=1, le=1_000)
+    production_max_requests: int = Field(default=1_000, ge=1, le=10_000)
     private_key_namespace: str
     private_key_secret_name: str
     private_key_secret_key: str = "private-key.pem"

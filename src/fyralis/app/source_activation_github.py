@@ -9,7 +9,10 @@ from pydantic import SecretStr
 
 from fyralis.app.github_installation_authority import github_authority_digest_v1
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
-from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
@@ -51,6 +54,7 @@ class GitHubActivationBindingProviderV1:
         load_lifecycle: LoadGitHubLifecycleV1,
         resolve_private_key: ResolveGitHubPrivateKeyV1,
         record_authority: RecordGitHubAuthorityV1,
+        expected_authority_reference: str,
         credential_reference: str,
         http_limits: SourceHttpLimitsV1,
         objects: GitHubRawCustody,
@@ -62,7 +66,10 @@ class GitHubActivationBindingProviderV1:
         max_requests: int = 1_000,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        if not credential_reference.startswith("secret://"):
+        if (
+            not credential_reference.startswith("secret://")
+            or not expected_authority_reference.startswith("github-app:")
+        ):
             raise ValueError("GitHub activation credential reference must be opaque")
         if not owner_id.strip():
             raise ValueError("GitHub activation owner cannot be blank")
@@ -71,6 +78,7 @@ class GitHubActivationBindingProviderV1:
         self._load_lifecycle = load_lifecycle
         self._resolve_private_key = resolve_private_key
         self._record_authority = record_authority
+        self._expected_authority_reference = expected_authority_reference
         self._credential_reference = credential_reference
         self._http_limits = http_limits
         self._objects = objects
@@ -93,6 +101,22 @@ class GitHubActivationBindingProviderV1:
         lifecycle = self._load_lifecycle(authority)
         if lifecycle is None:
             return ()
+        snapshot = lifecycle.snapshot
+        if (
+            snapshot.connector_installation_id != authority.connector_installation_id
+            or snapshot.installation_generation != authority.installation_generation
+            or snapshot.authority_reference != self._expected_authority_reference
+            or snapshot.secret_reference is None
+            or snapshot.secret_reference.secret_id
+            != authority.credential_private_key_reference.secret_id
+            or frozenset(snapshot.selected_scope_ids)
+            != frozenset(str(item) for item in authority.allowed_repository_ids)
+            or snapshot.state
+            not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+        ):
+            raise GitHubAcquisitionError(
+                "GitHub activation artifact does not match reviewed lifecycle authority"
+            )
         key = (authority.connector_installation_id, authority.installation_generation)
         if self._generation_key != key:
             self._runner = self._build_runner(authority)
