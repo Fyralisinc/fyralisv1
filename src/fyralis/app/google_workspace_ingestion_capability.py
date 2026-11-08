@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable
 from datetime import datetime
 
@@ -13,6 +14,11 @@ from fyralis.connectors.google_calendar import GoogleCalendarInstallationConfigV
 from fyralis.connectors.google_calendar.replay import (
     replay_google_calendar_governed_documents_v1,
 )
+from fyralis.connectors.google_drive import (
+    GoogleDriveDocumentAdaptationV1,
+    GoogleDriveProviderFreeConfigV1,
+)
+from fyralis.connectors.google_drive.transport import replay_google_drive_adaptation_v1
 from fyralis.connectors.runtime import RawCaptureMessage, RawCaptureMessageV2, RawDeliveryV1
 from fyralis.foundation import Contract
 from fyralis.ingestion import ProducerVersionsV1
@@ -92,7 +98,62 @@ def google_calendar_raw_normalizer_registration_v1(
     )
 
 
+def google_drive_raw_normalizer_registration_v1(
+    *,
+    load_configuration: Callable[[], GoogleDriveProviderFreeConfigV1 | None],
+    producer_versions: ProducerVersionsV1,
+    legacy_normalized_at: Callable[[], datetime],
+) -> RawNormalizerRegistrationV1:
+    def replay(
+        message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
+    ) -> tuple[Contract, ...]:
+        del delivery
+        configuration = load_configuration()
+        if configuration is None or not configuration.authority.enabled:
+            raise ValueError("Google Drive normalization authority is unavailable")
+        authority = configuration.authority
+        if not isinstance(message, RawCaptureMessageV2) or (
+            message.tenant_id != authority.tenant_id
+            or message.source_instance_id != authority.source_instance_id
+            or message.connector_installation_id != authority.connector_installation_id
+            or message.installation_generation != authority.installation_generation
+            or message.stream_name != "fyralis.v1.raw.google_drive"
+            or message.object_content_digest != hashlib.sha256(raw_page).hexdigest()
+            or message.object_content_length != len(raw_page)
+        ):
+            raise ValueError("Google Drive normalization custody authority mismatch")
+        if message.resource_kind != "google_drive_document_adaptation":
+            return ()
+        return (replay_google_drive_adaptation_v1(message, raw_page, authority=authority)[0],)
+
+    return RawNormalizerRegistrationV1(
+        source="google_drive",
+        ingress_kinds=frozenset(
+            {
+                "google_drive_change_poll",
+                "google_drive_document_read",
+                "google_drive_document_selection",
+                "google_drive_file_read",
+                "google_drive_permission_read",
+                "google_drive_root_crawl",
+            }
+        ),
+        normalizer=DocumentRawNormalizerV1(
+            source="google_drive",
+            replay=replay,
+            projection_contract=lambda adaptation: (
+                "google_drive.document.v1"
+                if isinstance(adaptation, GoogleDriveDocumentAdaptationV1)
+                else "google_drive.mixed_content.v1"
+            ),
+            producer_versions=producer_versions,
+            normalized_at=legacy_normalized_at,
+        ),
+    )
+
+
 __all__ = [
     "gmail_raw_normalizer_registration_v1",
     "google_calendar_raw_normalizer_registration_v1",
+    "google_drive_raw_normalizer_registration_v1",
 ]

@@ -419,7 +419,7 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         if audit.raw_stream_name != ingestion_topic_v1("raw", source):
             raise ValueError("redrive control source does not match its topic")
         return schema
-    if source in {"fireflies", "gmail", "google_calendar"}:
+    if source in {"fireflies", "gmail", "google_calendar", "google_drive"}:
         from fyralis.connectors.document_projection import DocumentNormalizationControlV1
 
         try:

@@ -12,7 +12,11 @@ from fyralis.connectors import (
     PostgresGoogleDriveRootCustody,
     google_drive_acquisition_installation_v1,
 )
-from fyralis.connectors.runtime import PostgresAcquisitionState
+from fyralis.connectors.google_drive.transport import replay_google_drive_adaptation_v1
+from fyralis.connectors.runtime import (
+    PostgresAcquisitionState,
+    deserialize_raw_capture_message_v2,
+)
 from tests.app.test_google_drive_tracked_refresh import _setup
 from tests.connectors.test_google_drive_file_permission_custody import _sheet_permission_fence
 from tests.connectors.test_google_drive_permission_entitlement import _policy
@@ -109,6 +113,14 @@ def test_sheet_acquisition_dispatches_to_exact_mixed_selection(connection_factor
     assert state.current_selection(authority, "sheet-child", objects=objects) == result.selection
     assert replay == result
     assert client.calls == 2
+    adaptation_message = deserialize_raw_capture_message_v2(broker.messages[-1])
+    adaptation, contract = replay_google_drive_adaptation_v1(
+        adaptation_message,
+        objects.read(adaptation_message.object_key),
+        authority=authority,
+    )
+    assert contract == "google_drive.mixed_content.v1"
+    assert adaptation.primary_object_claim.reference_value == "sheet-child"
 
 
 def test_doc_acquisition_preserves_the_existing_selection_path(connection_factory) -> None:
@@ -161,3 +173,11 @@ def test_doc_acquisition_preserves_the_existing_selection_path(connection_factor
     assert result.permission_receipt is None
     assert replay == result
     assert client.calls == 2
+    adaptation_message = deserialize_raw_capture_message_v2(broker.messages[-1])
+    adaptation, contract = replay_google_drive_adaptation_v1(
+        adaptation_message,
+        objects.read(adaptation_message.object_key),
+        authority=authority,
+    )
+    assert contract == "google_drive.document.v1"
+    assert adaptation.primary_object_claim.reference_value == "doc-child"

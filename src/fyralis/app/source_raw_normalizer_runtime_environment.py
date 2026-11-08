@@ -23,6 +23,7 @@ from fyralis.app.github_installation_authority import (
 from fyralis.app.google_workspace_ingestion_capability import (
     gmail_raw_normalizer_registration_v1,
     google_calendar_raw_normalizer_registration_v1,
+    google_drive_raw_normalizer_registration_v1,
 )
 from fyralis.app.ingestion_runtime import (
     RawNormalizerRuntimeConfigV1,
@@ -49,6 +50,7 @@ from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_fireflies,
     _load_enabled_gmail,
     _load_enabled_google_calendar,
+    _load_enabled_google_drive,
     _load_enabled_grafana,
     _load_enabled_miro,
     _load_enabled_telegram,
@@ -120,6 +122,9 @@ def compose_environment_source_raw_normalizer_role_process(
         calendar_path = (
             workspace.calendar_activation_directory / "google-calendar-installation.json"
         )
+        drive_path = (
+            workspace.drive_activation_directory / "google-drive-installation.json"
+        )
         registrations.extend(
             (
                 gmail_raw_normalizer_registration_v1(
@@ -131,6 +136,13 @@ def compose_environment_source_raw_normalizer_role_process(
                     load_configuration=lambda: _load_enabled_google_calendar(calendar_path),
                     producer_versions=_versions(
                         "google_calendar", "google-calendar-document-v1"
+                    ),
+                    legacy_normalized_at=now,
+                ),
+                google_drive_raw_normalizer_registration_v1(
+                    load_configuration=lambda: _load_enabled_google_drive(drive_path),
+                    producer_versions=_versions(
+                        "google_drive", "google-drive-document-v1"
                     ),
                     legacy_normalized_at=now,
                 ),

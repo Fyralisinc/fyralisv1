@@ -781,6 +781,8 @@ DocumentProjectionContractV1 = Literal[
     "fireflies.transcript.document.v1",
     "gmail.message.document.v1",
     "google_calendar.event.document.v1",
+    "google_drive.document.v1",
+    "google_drive.mixed_content.v1",
 ]
 
 
