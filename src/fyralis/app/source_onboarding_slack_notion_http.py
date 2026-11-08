@@ -197,11 +197,27 @@ class SlackNotionSourceOnboardingHttpApp:
         except TrialOnboardingError:
             lifecycle = None
         if lifecycle is None:
+            coverage = (
+                "This member grant discovers only conversations visible to the authorizing "
+                "Slack member; it is not an Enterprise Discovery API grant."
+                if self._provider == "slack"
+                else "Notion exposes only pages and data sources explicitly shared with the "
+                "integration; workspace-owner approval does not grant the whole workspace."
+            )
+            instructions = (
+                "https://api.slack.com/authentication/oauth-v2"
+                if self._provider == "slack"
+                else "https://developers.notion.com/docs/authorization"
+            )
             content = (
                 f"<h1>Connect {html.escape(self._provider.title())}</h1>"
                 "<p>Authorize the provider, then review the exact resources Fyralis discovered.</p>"
+                f"<p>{html.escape(coverage)}</p>"
                 f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
                 f"Connect {html.escape(self._provider.title())}</a></p>"
+                f'<p><a href="{instructions}" target="_blank" rel="noopener noreferrer">'
+                f"Open official {html.escape(self._provider.title())} authorization "
+                "instructions</a>.</p>"
             )
         elif lifecycle.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
             content = self._resource_selection(csrf_token)

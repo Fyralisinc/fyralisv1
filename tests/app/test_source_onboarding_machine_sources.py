@@ -472,7 +472,6 @@ def test_aws_activation_persists_exact_successor_generation(monkeypatch) -> None
         persist_canary_step=lambda _step: None,
     )
     values = {
-        "account_id": "123456789012",
         "role_arn": "arn:aws:iam::123456789012:role/FyralisRead",
         "regions": "us-east-1",
         "resource_types": "ec2:instance",

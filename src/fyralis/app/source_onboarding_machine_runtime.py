@@ -299,8 +299,9 @@ _SOURCE_PRESENTATION = {
     ),
     "aws": (
         "AWS",
-        "Bootstrap credential JSON",
-        "Create a least-privilege cross-account IAM role for Fyralis.",
+        "External ID JSON",
+        "Create a least-privilege cross-account IAM role that trusts this deployment's AWS "
+        "workload identity. Submit only its external ID; access keys are rejected.",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
         AWS_ONBOARDING_FIELDS_V1,
     ),
@@ -603,17 +604,9 @@ def _aws_bootstrap(secret: SecretStr) -> AwsBootstrapCredentialsV1:
         if not raw or len(raw) > 65_536:
             raise ValueError("invalid byte length")
         value = json.loads(raw)
-        if type(value) is not dict or set(value) != {
-            "access_key_id",
-            "secret_access_key",
-            "session_token",
-            "external_id",
-        }:
+        if type(value) is not dict or set(value) != {"external_id"}:
             raise ValueError("invalid fields")
         return AwsBootstrapCredentialsV1(
-            access_key_id=SecretStr(str(value["access_key_id"])),
-            secret_access_key=SecretStr(str(value["secret_access_key"])),
-            session_token=SecretStr(str(value["session_token"])),
             external_id=SecretStr(str(value["external_id"])),
         )
     except Exception as error:

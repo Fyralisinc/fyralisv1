@@ -41,11 +41,11 @@ def test_catalog_uses_the_four_honest_setup_modes() -> None:
     assert by_key["google_workspace"].setup_mode is SourceSetupMode.ENTERPRISE_DELEGATION
     assert by_key["telegram"].setup_mode is SourceSetupMode.DEVICE_AUTHORIZATION
     assert by_key["signal"].setup_mode is SourceSetupMode.DEVICE_AUTHORIZATION
-    assert by_key["jira"].setup_mode is SourceSetupMode.MACHINE_CREDENTIAL
+    assert by_key["jira"].setup_mode is SourceSetupMode.OAUTH_OR_APP_INSTALL
     assert by_key["discord"].setup_mode is SourceSetupMode.OAUTH_OR_APP_INSTALL
     assert by_key["aws"].setup_mode is SourceSetupMode.MACHINE_CREDENTIAL
     assert by_key["figma"].setup_mode is SourceSetupMode.MACHINE_CREDENTIAL
-    assert by_key["miro"].setup_mode is SourceSetupMode.MACHINE_CREDENTIAL
+    assert by_key["miro"].setup_mode is SourceSetupMode.OAUTH_OR_APP_INSTALL
 
 
 def test_entries_expose_operator_requirements_without_mutable_state() -> None:

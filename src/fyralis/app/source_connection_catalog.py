@@ -41,8 +41,10 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
         display_name="Slack",
         setup_mode=SourceSetupMode.OAUTH_OR_APP_INSTALL,
         operator_prerequisites=(
-            "A Slack member allowed to install apps; workspace policy may require admin approval.",
-            "Channels and conversations approved for ingestion.",
+            "A Slack administrator who can approve the Fyralis app, followed by authorization "
+            "from the member whose visible conversations will be discovered.",
+            "This user-token flow is not an Enterprise Discovery API grant: it cannot expose "
+            "private channels or direct messages the authorizing member cannot access.",
         ),
         provider_admin_required=True,
         resource_selection_required=True,
@@ -52,9 +54,9 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
         display_name="Notion",
         setup_mode=SourceSetupMode.OAUTH_OR_APP_INSTALL,
         operator_prerequisites=(
-            "A Notion member allowed to connect integrations; "
-            "workspace policy may require an owner.",
-            "Pages and data sources shared with the integration.",
+            "A Notion workspace owner who can approve the Fyralis public integration.",
+            "Notion does not grant an integration the whole workspace: select and share each "
+            "approved page or data source during authorization.",
         ),
         provider_admin_required=True,
         resource_selection_required=True,
@@ -62,12 +64,13 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
     SourceConnectionCatalogEntry(
         source_key="jira",
         display_name="Jira",
-        setup_mode=SourceSetupMode.MACHINE_CREDENTIAL,
+        setup_mode=SourceSetupMode.OAUTH_OR_APP_INSTALL,
         operator_prerequisites=(
-            "A Jira Cloud account email and API token with read access.",
-            "Projects approved for ingestion.",
+            "A Jira Cloud administrator who can authorize the Fyralis 3LO app.",
+            "The grant remains limited to projects and issues visible to that Atlassian user, "
+            "including issue-security restrictions; choose the exact site and projects.",
         ),
-        provider_admin_required=False,
+        provider_admin_required=True,
         resource_selection_required=True,
     ),
     SourceConnectionCatalogEntry(
@@ -195,10 +198,11 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
     SourceConnectionCatalogEntry(
         source_key="miro",
         display_name="Miro",
-        setup_mode=SourceSetupMode.MACHINE_CREDENTIAL,
+        setup_mode=SourceSetupMode.OAUTH_OR_APP_INSTALL,
         operator_prerequisites=(
-            "A Miro access token with boards:read for the selected team.",
-            "Boards approved for ingestion.",
+            "A Miro team administrator who can install and authorize the Fyralis OAuth app.",
+            "The grant exposes only boards visible to the authorizing user in that team; choose "
+            "the exact boards approved for ingestion.",
         ),
         provider_admin_required=True,
         resource_selection_required=True,

@@ -116,12 +116,26 @@ def trusted_aws_authority_v1(authority: AwsInstallationV1) -> TrustedBoundedSour
 
 
 class AwsBootstrapCredentialsV1(Contract):
-    """Resolved deployment secret: bootstrap principal can assume only the selected role."""
+    """Role external ID plus optional legacy explicit session credentials.
 
-    access_key_id: SecretStr
-    secret_access_key: SecretStr
-    session_token: SecretStr
+    Production BYOC composition uses the workload credential chain and supplies none of the three
+    AWS credential values. The all-or-none legacy shape remains readable for retained artifacts and
+    isolated qualification only.
+    """
+
+    access_key_id: SecretStr | None = None
+    secret_access_key: SecretStr | None = None
+    session_token: SecretStr | None = None
     external_id: SecretStr
+
+    @model_validator(mode="after")
+    def explicit_credentials_are_all_or_none(self) -> AwsBootstrapCredentialsV1:
+        values = (self.access_key_id, self.secret_access_key, self.session_token)
+        if any(value is not None for value in values) != all(value is not None for value in values):
+            raise ValueError("AWS explicit credentials must be complete or omitted")
+        if not self.external_id.get_secret_value():
+            raise ValueError("AWS role external ID is empty")
+        return self
 
 
 class AwsNativeReadPort(Protocol):
@@ -174,28 +188,24 @@ class AwsReadOnlyClientV1:
         if not authority.enabled and not canary:
             raise AwsRejected("AWS installation disabled; explicitly request a bounded canary")
         secret = resolve(authority.credential_reference)
-        if any(
-            not value.get_secret_value()
-            for value in (
-                secret.access_key_id,
-                secret.secret_access_key,
-                secret.session_token,
-                secret.external_id,
-            )
+        explicit = (secret.access_key_id, secret.secret_access_key, secret.session_token)
+        if not secret.external_id.get_secret_value() or any(
+            value is not None and not value.get_secret_value() for value in explicit
         ):
             raise AwsRejected("AWS bootstrap credential is incomplete")
         region = authority.selected_regions[0]
         config = sdk.configuration(
             retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20
         )
-        sts = sdk.client(
-            "sts",
-            region_name=region,
-            config=config,
-            aws_access_key_id=secret.access_key_id.get_secret_value(),
-            aws_secret_access_key=secret.secret_access_key.get_secret_value(),
-            aws_session_token=secret.session_token.get_secret_value(),
-        )
+        credential_arguments = {}
+        if secret.access_key_id is not None:
+            assert secret.secret_access_key is not None and secret.session_token is not None
+            credential_arguments = {
+                "aws_access_key_id": secret.access_key_id.get_secret_value(),
+                "aws_secret_access_key": secret.secret_access_key.get_secret_value(),
+                "aws_session_token": secret.session_token.get_secret_value(),
+            }
+        sts = sdk.client("sts", region_name=region, config=config, **credential_arguments)
         session_name = f"fyralis-{authority.installation_generation}"
         policy = {
             "Version": "2012-10-17",

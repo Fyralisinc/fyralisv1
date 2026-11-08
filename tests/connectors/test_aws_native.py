@@ -456,6 +456,7 @@ def test_real_sdk_broker_failure_stops_before_parse_and_recovers(
 def test_sts_authority_factory_and_secret_safe_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     config = authority()
     calls: list[dict[str, Any]] = []
+    client_calls: list[dict[str, Any]] = []
     secret = AwsBootstrapCredentialsV1(
         access_key_id=SecretStr("access"),
         secret_access_key=SecretStr("private"),
@@ -490,7 +491,11 @@ def test_sts_authority_factory_and_secret_safe_failure(monkeypatch: pytest.Monke
         def client(self, *args: Any, **kwargs: Any) -> STS:
             return STS()
 
-    monkeypatch.setattr(boto3, "client", lambda *args, **kwargs: STS())
+    def sdk_client(*_args: Any, **kwargs: Any) -> STS:
+        client_calls.append(kwargs)
+        return STS()
+
+    monkeypatch.setattr(boto3, "client", sdk_client)
     monkeypatch.setattr(boto3, "Session", Session)
     with pytest.raises(AwsRejected, match="disabled"):
         AwsReadOnlyClientV1.assume_role(config, lambda _: secret, sdk=OfficialSdk())
@@ -501,11 +506,22 @@ def test_sts_authority_factory_and_secret_safe_failure(monkeypatch: pytest.Monke
     assert calls[0]["RoleArn"] == config.role_arn
     assert calls[0]["ExternalId"] == "external"
     assert calls[0]["DurationSeconds"] == 900
+    assert client_calls[0]["aws_access_key_id"] == "access"
     policy = json.loads(calls[0]["Policy"])
     assert policy["Statement"][0]["Action"] == "tag:GetResources"
     assert policy["Statement"][0]["Condition"] == {
         "StringEquals": {"aws:RequestedRegion": ["us-east-1"]}
     }
+    client_calls.clear()
+    workload_secret = AwsBootstrapCredentialsV1(external_id=SecretStr("external"))
+    AwsReadOnlyClientV1.assume_role(
+        config, lambda _: workload_secret, sdk=OfficialSdk(), canary=True
+    )
+    assert not {
+        "aws_access_key_id",
+        "aws_secret_access_key",
+        "aws_session_token",
+    } & set(client_calls[0])
     monkeypatch.setattr(STS, "get_caller_identity", lambda _: {"Account": "210987654321"})
     with pytest.raises(AwsRejected, match="role/identity verification failed") as failure:
         AwsReadOnlyClientV1.assume_role(config, lambda _: secret, sdk=OfficialSdk(), canary=True)

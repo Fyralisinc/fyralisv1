@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import secrets
 from collections.abc import Mapping
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlencode
 
 from pydantic import SecretStr
 
@@ -19,6 +19,29 @@ from fyralis.app.source_onboarding_credential_custody import (
 from fyralis.app.source_onboarding_discord import DiscordSourceOnboardingBridgeV1
 
 _FORM = "application/x-www-form-urlencoded"
+_DISCORD_READ_ONLY_PERMISSIONS = 1024 | 65536  # View Channels | Read Message History
+
+
+def discord_bot_install_url_v1(*, application_id: str, guild_id: str) -> str:
+    """Generate the exact least-privilege customer-owned bot installation URL."""
+
+    if (
+        not application_id.isascii()
+        or not application_id.isdigit()
+        or application_id.startswith("0")
+    ):
+        raise ValueError("Discord application ID is invalid")
+    if not guild_id.isascii() or not guild_id.isdigit() or guild_id.startswith("0"):
+        raise ValueError("Discord guild ID is invalid")
+    return "https://discord.com/oauth2/authorize?" + urlencode(
+        {
+            "client_id": application_id,
+            "disable_guild_select": "true",
+            "guild_id": guild_id,
+            "permissions": str(_DISCORD_READ_ONLY_PERMISSIONS),
+            "scope": "bot",
+        }
+    )
 
 
 class DiscordSourceOnboardingHttpApp:
@@ -29,11 +52,18 @@ class DiscordSourceOnboardingHttpApp:
         installation_generation: int,
         origin: str | None = None,
         credential_entry: SourceOnboardingCredentialEntryV1 | None = None,
+        application_id: str | None = None,
+        guild_id: str | None = None,
     ) -> None:
         self._bridge = bridge
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
         self._credential_entry = credential_entry
+        self._install_url = (
+            discord_bot_install_url_v1(application_id=application_id, guild_id=guild_id)
+            if application_id is not None and guild_id is not None
+            else None
+        )
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -118,21 +148,39 @@ class DiscordSourceOnboardingHttpApp:
                     csrf,
                 )
             else:
+                install = (
+                    '<p><a class="button" href="'
+                    + html.escape(self._install_url, quote=True)
+                    + '" target="_blank" rel="noopener noreferrer">Install the read-only bot '
+                    "in the approved server</a></p>"
+                    if self._install_url is not None
+                    else ""
+                )
                 content = (
                     "<h1>Connect Discord</h1>"
-                    "<p>Create a customer-owned Discord bot, install it in the company server, "
-                    "then submit its token for customer-deployment custody and verification.</p>"
-                    '<p>Create or open the bot in the '
+                    "<p>Fyralis uses a customer-owned Discord application so its bot token stays "
+                    "inside this deployment. Complete these steps, then provide only the bot "
+                    "token for encrypted customer-deployment custody.</p>"
+                    '<ol><li>Create or open the application in the '
                     '<a href="https://discord.com/developers/applications" target="_blank" '
-                    'rel="noopener noreferrer">Discord Developer Portal</a>, then copy its bot '
-                    "token. Enable the Message Content intent and grant only View Channels and "
-                    "Read Message History. Fyralis derives the application and bot identities, "
-                    "then discovers installed servers and selectable channels.</p>"
+                    'rel="noopener noreferrer">Discord Developer Portal</a>.</li>'
+                    "<li>On Bot, create the bot and enable only Message Content under Privileged "
+                    "Gateway Intents. Do not enable Administrator.</li>"
+                    "<li>Use the generated install link below. It is pinned to the configured "
+                    "server and requests only View Channels and Read Message History.</li>"
+                    "<li>Reset and copy the bot token, then submit it once below. Fyralis "
+                    "validates "
+                    "the application, bot, server, intents and readable channel inventory before "
+                    "activation.</li></ol>"
+                    f"{install}"
                     '<form method="post" action="/sources/discord/setup/connect">'
                     f"{self._hidden(csrf)}"
                     '<label>Bot token<input name="bot_token" type="password" '
                     'autocomplete="new-password" required></label>'
                     "<button>Store token and verify Discord</button></form>"
+                    '<p><a href="https://discord.com/developers/docs/topics/oauth2#bots" '
+                    'target="_blank" rel="noopener noreferrer">Open Discord bot installation '
+                    "documentation</a>.</p>"
                 )
         elif snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
             identity = self._bridge.identity
@@ -258,6 +306,9 @@ class DiscordSourceOnboardingHttpApp:
         return SourceOnboardingAdminHttpResponse(
             status=303, headers={"Location": location}, body=b""
         )
+
+
+__all__ = ["DiscordSourceOnboardingHttpApp", "discord_bot_install_url_v1"]
 
 
 __all__ = ["DiscordSourceOnboardingHttpApp"]

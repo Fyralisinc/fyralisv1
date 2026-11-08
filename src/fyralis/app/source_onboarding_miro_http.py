@@ -132,7 +132,9 @@ class MiroSourceOnboardingHttpApp:
             "<title>Fyralis — Miro setup</title></head><body>"
             '<p><a href="/sources/miro">Back to Miro</a></p>'
             f"{error}<h1>Connect Miro</h1>"
-            "<p>Authorize the Miro team and Fyralis will discover the boards you can review.</p>"
+            "<p>Authorize the Miro team and Fyralis will discover the boards visible to the "
+            "authorizing user. Team administrator status does not expose private boards that user "
+            "cannot access.</p>"
             '<p><a class="button" href="/sources/miro/setup/oauth/start">Connect Miro</a></p>'
             '<p><a href="https://developers.miro.com/docs/getting-started-with-oauth" '
             'target="_blank" rel="noopener noreferrer">How Miro authorization works</a>.</p>'

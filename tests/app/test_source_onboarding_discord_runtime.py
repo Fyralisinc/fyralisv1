@@ -14,6 +14,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionTransitionReceiptV1,
 )
 from fyralis.app.source_onboarding import TrialOnboardingError
+from fyralis.app.source_onboarding_discord_http import discord_bot_install_url_v1
 from fyralis.app.source_onboarding_discord_runtime import (
     DiscordSourceOnboardingRuntimeConfigV1,
     compose_discord_source_onboarding_runtime_v1,
@@ -97,6 +98,13 @@ def _config(tmp_path: Path, base_url: str) -> DiscordSourceOnboardingRuntimeConf
 
 def test_config_accepts_the_official_discord_api_base(tmp_path: Path) -> None:
     assert _config(tmp_path, DISCORD_API_BASE).api_base_url == DISCORD_API_BASE
+
+
+def test_customer_owned_bot_install_url_is_guild_bound_and_read_only() -> None:
+    assert discord_bot_install_url_v1(application_id=APP, guild_id=GUILD) == (
+        "https://discord.com/oauth2/authorize?client_id=100000000000000001&"
+        "disable_guild_select=true&guild_id=100000000000000003&permissions=66560&scope=bot"
+    )
 
 
 def test_discord_onboarding_client_accepts_the_official_api_base() -> None:

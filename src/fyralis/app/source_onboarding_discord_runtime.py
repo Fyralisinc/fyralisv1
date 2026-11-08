@@ -237,6 +237,8 @@ def compose_discord_source_onboarding_runtime_v1(
                 store=custody,
                 resolve_credential=resolver.resolve,
             ),
+            application_id=authority.application_id,
+            guild_id=authority.guild_id,
         ),
     )
 

@@ -39,7 +39,6 @@ LoadStep = Callable[[], AwsStepV1]
 PersistStep = Callable[[AwsStepV1], None]
 
 AWS_ONBOARDING_FIELDS_V1 = (
-    MachineCredentialFieldV1("account_id", "AWS account ID"),
     MachineCredentialFieldV1("role_arn", "Read-only IAM role ARN"),
     MachineCredentialFieldV1("regions", "Regions (comma-separated)"),
     MachineCredentialFieldV1(
@@ -236,13 +235,24 @@ class AwsMachineCredentialOperationsV1:
     def _authority_from(
         self, values: Mapping[str, str], regions: tuple[str, ...], resource_types: tuple[str, ...]
     ) -> AwsInstallationV1:
+        role_arn = values["role_arn"]
+        arn_parts = role_arn.split(":", 5)
+        if (
+            len(arn_parts) != 6
+            or arn_parts[:2] != ["arn", "aws"]
+            or arn_parts[2] != "iam"
+            or not arn_parts[4].isdigit()
+            or len(arn_parts[4]) != 12
+            or not arn_parts[5].startswith("role/")
+        ):
+            raise ValueError("AWS read-only role ARN is invalid")
         return AwsInstallationV1(
             tenant_id=TenantId(self._tenant_id),
             source_instance_id=SourceInstanceId(self._source_instance_id),
             connector_installation_id=self._connector_installation_id,
             installation_generation=self._canary_generation,
-            account_id=values["account_id"],
-            role_arn=values["role_arn"],
+            account_id=arn_parts[4],
+            role_arn=role_arn,
             credential_reference=self._native_credential_reference,
             selected_regions=regions,
             selected_resource_types=cast(

@@ -213,8 +213,12 @@ class JiraSourceOnboardingHttpApp:
         return (
             "<h1>Connect Jira</h1>"
             "<p>Authorize the Fyralis app. No Jira URL, email or API token is required.</p>"
+            "<p>The grant reads only Jira sites, projects and issues visible to the authorizing "
+            "Atlassian user; Jira administrator status does not bypass issue security.</p>"
             '<p><a class="button" href="/sources/jira/setup/oauth/start">'
             "Continue with Atlassian</a></p>"
+            '<p><a href="https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/" '
+            'target="_blank" rel="noopener noreferrer">How Atlassian 3LO access works</a>.</p>'
         )
 
     def _site_selection(self, csrf_token: str) -> str:
