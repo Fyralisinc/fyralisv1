@@ -14,6 +14,7 @@ from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_fireflies,
     _load_enabled_github,
     _load_enabled_grafana,
+    _load_enabled_hibob,
     _load_enabled_jira,
     _load_enabled_miro,
     _load_enabled_notion,
@@ -29,6 +30,7 @@ from tests.app.test_source_activation_figma import _authority as _figma_artifact
 from tests.app.test_source_activation_fireflies import _configuration as _fireflies_artifact
 from tests.app.test_source_activation_github import _artifact as _github_artifact
 from tests.app.test_source_activation_grafana import _configuration as _grafana_artifact
+from tests.app.test_source_activation_hibob import _authority as _hibob_artifact
 from tests.app.test_source_activation_jira import _artifact
 from tests.app.test_source_activation_miro import _artifact as _miro_artifact
 from tests.app.test_source_activation_notion import _artifact as _notion_artifact
@@ -106,6 +108,13 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     miro_path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
         _load_enabled_miro(miro_path)
+
+    hibob_path = tmp_path / "hibob-enabled.json"
+    write_private_contract(hibob_path, _hibob_artifact())
+    assert _load_enabled_hibob(hibob_path) == _hibob_artifact()
+    hibob_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_hibob(hibob_path)
 
     ashby_path = tmp_path / "ashby-enabled.json"
     write_private_contract(ashby_path, _ashby_artifact())
@@ -311,6 +320,24 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
                         "required_compartments": ["recruiting-private"],
                         "operator_id": "operator-1",
                         "cycle_id": "0123456789abcdef0123456789abcdef",
+                    },
+                    {
+                        "source_key": "hibob",
+                        "source_instance_id": "hibob:acme",
+                        "connector_installation_id": "hibob-acme",
+                        "installation_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "hibob-token",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "hibob-token"),
+                        "artifact_directory": str(tmp_path / "hibob-artifacts"),
+                        "required_compartments": ["hr-private"],
+                        "native_credential_reference": "secret-ref:hibob/token",
+                        "run_id": "production",
+                        "webhook_secret_namespace": "fyralis",
+                        "webhook_secret_name": "hibob-webhook",
+                        "webhook_secret_mount_root": str(tmp_path / "hibob-webhook"),
                     }
                 ],
             }
@@ -363,6 +390,7 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
         "KafkaConfirmedPublisher": Closeable,
         "FigmaActivationBindingProviderV1": Provider,
         "AshbyActivationBindingProviderV1": Provider,
+        "HiBobActivationBindingProviderV1": Provider,
         "SourceActivationSupervisorV1": Supervisor,
     }.items():
         monkeypatch.setattr(runtime, name, value)
@@ -386,7 +414,7 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
     )
 
     assert process.probe(ProbeKind.READY).status == "ready"
-    assert owners == ["poll-a:figma", "poll-a:ashby"]
+    assert owners == ["poll-a:figma", "poll-a:ashby", "poll-a:hibob"]
     assert observed["state"] == "state"
     assert callable(observed["resolve_credential"])
     process.close()

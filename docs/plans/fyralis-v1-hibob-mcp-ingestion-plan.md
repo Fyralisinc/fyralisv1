@@ -2,6 +2,22 @@
 
 ## 2026-11-06 native replacement — bounded provider-free core
 
+### 2026-11-08 production integration update
+
+The selected-current-profile core is now owned by production polling and raw-normalizer roles, with
+durable PostgreSQL leases/checkpoints and custody-first restart. Bob v2 created/updated webhooks are
+also deployed as signed wakeups over that same polling owner: the exact Ping test is side-effect-free,
+every event requires `Bob-Signature`, custody precedes the resource wake, and webhook raw data emits
+only an audit control. The onboarding page guides the administrator through the callback, validation,
+event selection and generated-secret copy using the official webhook guide; API and webhook secrets
+have distinct Kubernetes targets.
+
+This update supersedes the older statements below that deployment listeners, scheduling, Ping-test
+handling, canonical mapping and production activation were wholly outside the executable core.
+Still open are provider-derived company inventory/minimum-input selection, full employee lifecycle
+and removal semantics, live tenant proof, successor reconnect and target-deployment recovery. The
+historical 2026-11-06 boundary remains intact below as evidence of what was known at that time.
+
 The MCP qualification described below is historical and superseded by native acquisition.
 The replacement is deliberately a selected-current-profile canary, not company-wide HR ingestion.
 No provider or model call, credential, canonical Evidence or production activation is used here.

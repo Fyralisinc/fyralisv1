@@ -14892,3 +14892,17 @@ durable. Normalization must use the former. Using `cursor_after` may decode the 
 page or sync token, turning a correct checkpoint advance into a replay failure—or worse, a false
 semantic interpretation. The shared acquisition attempt already preserves `cursor_before`; source
 normalizers should use it instead of adding another checkpoint store.
+
+## LRN-20261108-WEBHOOK-SETUP-AUTH — Provider setup can precede webhook authority
+
+Some providers validate a callback before they reveal the secret needed to authenticate subsequent
+events. HiBob sends an exact Ping test during that interval. Requiring active source authority for
+the ping makes correct setup impossible; accepting arbitrary unsigned JSON weakens the event path.
+The safe seam is a tiny allowlist of exact, side-effect-free validation bodies that returns success
+without loading credentials, custody or scheduling. Every non-validation body still requires exact
+signature verification and active generation authority before any durable effect.
+
+Signed change payloads should remain scheduling hints when the provider explicitly directs clients
+to fetch full data through its API. Custody the event for audit, wake the already bounded polling
+resource, and normalize the event only to control. This preserves retries and forensic evidence
+without creating a second partial canonical writer.

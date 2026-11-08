@@ -21083,3 +21083,20 @@ cursor version so restart and replay agree before provider I/O.
 Keep signed webhooks as custody-backed wakeups only. They may make the jobs resource eligible for a
 fresh bounded API reconciliation, but must never be interpreted as canonical job content or bypass
 the selected scope, cursor, raw-custody or lifecycle fences.
+
+## DEC-20261108-HIBOB-WAKEUP — Bob events wake one metadata-first API owner
+
+- Status: accepted; provider-free production composition passes
+
+Use one durable `selected-people` resource for HiBob. Each reconciliation cycle must verify current
+field metadata before reading bounded employee batches, and normalization must reconstruct the
+capture attempt's `cursor_before`. The protected enabled artifact, lifecycle company/service-user,
+selected employee/field scope and deployment-owned API credential location must agree exactly.
+
+Treat only signed v2 `employee.created` and `employee.updated` events as wakeups. Accept Bob's exact
+setup Ping test without loading authority because the provider validates the endpoint before it
+reveals the signing secret; the ping is side-effect-free. For events, verify `Bob-Signature` over
+the exact bytes, custody before acknowledgment/wake, reload authority after custody, and wake only
+`selected-people`. Normalize the custodied event to an audit control, never employee content. Store
+the provider-generated signing secret separately from the API token. Deletion and other lifecycle
+events remain rejected until a reviewed tombstone/access-revocation contract exists.

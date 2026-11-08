@@ -3,11 +3,10 @@
 ## 2026-11-08 — Compose enabled bounded machine sources into production ingestion
 
 The source-matrix audit found an internal Phase 4 gap hidden by the older “provider-free handoff
-complete” wording. AWS and HiBob can produce reviewed protected enabled artifacts, and their native
-contracts prove bounded custody and canonical mapping, but the production poll role does not load
-or run those enabled generations. The production raw-normalizer role now composes Miro, Figma and
-Ashby, but not these two sources. A missing live tenant prevents live qualification; it
-does not prevent this internal composition work.
+complete” wording. AWS can produce a reviewed protected enabled artifact and its native contract
+proves bounded custody and canonical mapping, but the production poll role still does not load or
+run that enabled generation. A missing live account prevents live qualification; it does not
+prevent this internal composition work.
 
 Figma's bounded polling path is now internally composed. The production poll role loads the exact
 protected enabled authority, verifies lifecycle generation/scope/credential reference, registers
@@ -30,14 +29,29 @@ poll/raw-normalizer composition. Ashby remains on this TODO only for in-product 
 secret configuration, signature verification ingress, rate-bounded resource wakeup and uninstall/
 revocation recovery, plus unavailable live-tenant qualification.
 
+HiBob's selected-profile owner is now internally composed. One stable `selected-people` resource
+runs metadata first, then bounded selected-employee batches; PostgreSQL owns leases, cursor versions,
+completed cycles and restart-stable capture identities. A prepared people page resumes from object
+custody without another provider call, while normalization reconstructs the exact cursor-before
+checkpoint and emits canonical employee snapshots. The production webhook role accepts Bob's exact
+side-effect-free setup ping, verifies `Bob-Signature` as Base64 HMAC-SHA512, custodies created/updated
+events, and only then wakes the same API reconciliation resource. The webhook raw record normalizes
+to an audit control, never directly to employee content. Onboarding stores Bob's generated signing
+secret separately and contains the callback, event-selection and official-documentation steps.
+Real-PostgreSQL and production-composition tests prove restart, drift fencing, duplicate custody,
+ping-before-secret setup and signed custody-before-wake. HiBob remains open for provider-derived
+company inventory/minimum-input onboarding, deletion/lifecycle/revocation semantics, successor
+reconnect and unavailable live-tenant/deployed transport qualification.
+
 Owner: bounded native production ingestion. Completion gate, per source: load the exact protected
 enabled artifact; match lifecycle authority, scope and credential reference; register durable
 resources/checkpoints; resume custody before network; run bounded periodic reconciliation and any
 supported signed wakeup path; compose the trusted raw normalizer and canonical route; and prove
 restart, duplicate delivery, expired/revoked credential fencing and artifact drift. AWS must assume
 only the reviewed cross-account role without bootstrap-key persistence. Figma's remaining webhook
-path must be a wakeup over the proved polling/reconciliation owner. HiBob must retain the metadata-first
-selected-employee boundary. Ashby's remaining webhook path must treat signed bodies as wakeups and
+path must be a wakeup over the proved polling/reconciliation owner. HiBob must retain the metadata-
+first selected-employee boundary while closing company inventory and employee lifecycle semantics.
+Ashby's remaining webhook path must treat signed bodies as wakeups and
 reconcile jobs through the proved API owner. Only after this internal gate closes may missing
 accounts be the sole blocker.
 

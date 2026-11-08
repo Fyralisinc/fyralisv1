@@ -440,3 +440,25 @@ job snapshot delivery.
 This removes Ashby from the missing poll/raw-normalizer set; AWS and HiBob remain. It does not
 complete Ashby's supported signed-webhook endpoint/secret/wakeup lifecycle or qualify a real tenant,
 permission boundary, revocation, uninstall or target deployment. Those gates remain explicit.
+
+### 2026-11-08 — HiBob selected-profile production polling and signed wakeups complete
+
+The production poll role now binds the exact active HiBob company/service-user authority and
+reviewed employee/field scope to one PostgreSQL-owned `selected-people` resource. Every cycle
+captures and verifies metadata before bounded profile batches. Restart resumes a prepared object
+before provider I/O, initial sync requires a completed cycle, and raw normalization reconstructs
+the attempt's cursor-before checkpoint before canonical employee snapshot delivery.
+
+The production webhook role now implements Bob's setup ping and signed v2 created/updated path.
+It verifies `Bob-Signature`, custodies exact bytes, reloads exact authority, then wakes the same
+bounded API reconciliation owner. Webhook bodies produce audit controls only. The setup page includes
+the exact callback, event subscription, generated-secret and official documentation steps, with the
+signing secret in a distinct mounted target. Focused tests pass against the pinned PostgreSQL image
+and cover custody-before-wake, invalid signatures, duplicate custody, poll restart, authority drift
+and all three production composition roots.
+
+This removes HiBob from the missing poll/raw-normalizer/webhook-composition set; AWS remains. It does
+not turn manually supplied selected employee IDs into company-wide discovery, implement HiBob's
+deletion/join/leave/access-revocation events, or qualify a live administrator tenant, successor
+reconnect or deployed S3/Kafka/PostgreSQL recovery. Those are still internal/external gates exactly
+as classified in the current TODO.

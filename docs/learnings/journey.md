@@ -41992,3 +41992,27 @@ checkpoint/restart behavior, custody-before-advance, periodic reconciliation, cr
 artifact drift fencing, production normalizer composition and the existing sole canonical route.
 Keep the real-tenant gates separate. This prevents “externally blocked” from concealing missing
 runtime ownership and sets the next implementation tranche explicitly.
+
+## 2026-11-08 — Compose HiBob selected profiles and signed wakeups into production
+
+The HiBob production owner now loads only the protected enabled generation, matches the reviewed
+company/service-user, selected employee/field scope and mounted API credential, then registers one
+stable `selected-people` resource. A durable cycle captures metadata before profile batches and
+uses the acquisition ledger's cursor version to derive restart-stable run identity. A broker failure
+after object custody resumes without another provider read; raw normalization replays the exact
+attempt input checkpoint before emitting employee snapshots.
+
+Official documentation review established the remaining webhook details: the header is
+`Bob-Signature`, the digest is Base64 HMAC-SHA512 over exact bytes, endpoint setup sends an initial
+Ping test before the signing secret is available, and v2 delivery retries can continue for three
+days before deactivation. The product route now acknowledges only the two exact side-effect-free
+ping bodies without authority. Every real event reloads active authority, verifies the signature,
+custodies exact bytes, reloads authority again, and wakes the bounded API owner. Its raw record
+becomes an audit control only. Onboarding carries the callback, admitted event set, secret-copy step
+and direct official guide; the generated signing secret has a distinct Kubernetes target.
+
+The focused HiBob connector, onboarding, activation and production-composition run passes 70 tests
+against the pinned PostgreSQL 16/pgvector image, with scoped Ruff and strict mypy clean. This closes
+the selected-profile poll/webhook wiring, not HiBob as a whole: company-wide employee discovery,
+deletion/join/leave/revocation semantics, successor reconnect, a live administrator tenant and
+deployed S3/Kafka/PostgreSQL recovery remain explicit gates.

@@ -201,6 +201,24 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "required_compartments": ["recruiting-private"],
                         "operator_id": "operator-1",
                         "cycle_id": "0123456789abcdef0123456789abcdef",
+                    },
+                    {
+                        "source_key": "hibob",
+                        "source_instance_id": "hibob:acme",
+                        "connector_installation_id": "hibob-acme",
+                        "installation_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "hibob-token",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "hibob-token"),
+                        "artifact_directory": str(tmp_path / "hibob-artifacts"),
+                        "required_compartments": ["hr-private"],
+                        "native_credential_reference": "secret-ref:hibob/token",
+                        "run_id": "production",
+                        "webhook_secret_namespace": "fyralis",
+                        "webhook_secret_name": "hibob-webhook",
+                        "webhook_secret_mount_root": str(tmp_path / "hibob-webhook"),
                     }
                 ],
             }
@@ -234,5 +252,5 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
         readiness=lambda: True,
     )
 
-    assert observed["capabilities"].sources == ("figma", "ashby")
+    assert observed["capabilities"].sources == ("figma", "ashby", "hibob")
     assert callable(observed["bind_raw_object_reader"])

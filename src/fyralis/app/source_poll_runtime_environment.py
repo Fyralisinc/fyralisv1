@@ -28,6 +28,7 @@ from fyralis.app.source_activation_google_workspace import (
     GoogleWorkspaceActivationBindingProviderV1,
 )
 from fyralis.app.source_activation_grafana import GrafanaActivationBindingProviderV1
+from fyralis.app.source_activation_hibob import HiBobActivationBindingProviderV1
 from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
 from fyralis.app.source_activation_miro import MiroActivationBindingProviderV1
 from fyralis.app.source_activation_notion import NotionActivationBindingProviderV1
@@ -60,6 +61,7 @@ from fyralis.app.source_onboarding_machine_runtime import (
     FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
+    HiBobSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_miro_oauth import (
@@ -102,6 +104,7 @@ from fyralis.connectors.google_drive import (
 )
 from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdTokenIssuerV1
 from fyralis.connectors.grafana import GrafanaInstallationConfigV1
+from fyralis.connectors.hibob import HiBobInstallationV1
 from fyralis.connectors.jira import (
     JiraCloudTrialInstallationConfigV1,
     JiraSecretReferenceV1,
@@ -265,6 +268,20 @@ def _load_enabled_miro(path: Path) -> MiroInstallationV1 | None:
         return MiroInstallationV1.model_validate_json(path.read_bytes(), strict=True)
     except (OSError, ValidationError) as error:
         raise ValueError("Miro activation artifact is malformed") from error
+
+
+def _load_enabled_hibob(path: Path) -> HiBobInstallationV1 | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("HiBob activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError("HiBob activation artifact is not protected")
+    try:
+        return HiBobInstallationV1.model_validate_json(path.read_bytes(), strict=True)
+    except (OSError, ValidationError) as error:
+        raise ValueError("HiBob activation artifact is malformed") from error
 
 
 def _load_enabled_ashby(path: Path) -> AshbyAuthorityV1 | None:
@@ -438,6 +455,11 @@ def compose_environment_source_poll_role_process(
         for value in runtime_config.machine_sources
         if isinstance(value, AshbySourceOnboardingRuntimeConfigV1)
     )
+    hibob_configurations = tuple(
+        value
+        for value in runtime_config.machine_sources
+        if isinstance(value, HiBobSourceOnboardingRuntimeConfigV1)
+    )
     if (
         jira is None
         and google_workspace is None
@@ -449,6 +471,7 @@ def compose_environment_source_poll_role_process(
         and not miro_configurations
         and not figma_configurations
         and not ashby_configurations
+        and not hibob_configurations
     ):
         raise ValueError("source polling requires a configured native polling source")
     database_url = _required(environment, "FYRALIS_DATABASE_URL")
@@ -1166,6 +1189,47 @@ def compose_environment_source_poll_role_process(
                     reader=objects,
                     broker=broker,
                     owner_id=f"{owner_id}:ashby",
+                    now=clock.now,
+                )
+            )
+        for hibob in hibob_configurations:
+            _recovery, _disabled, hibob_path, _canary = hibob.artifact_paths()
+            target = hibob.target()
+            mounted = MountedKubernetesSourceCredentialResolverV1(
+                targets={"hibob": target},
+                mount_roots={"hibob": hibob.secret_mount_root},
+            )
+            expected_reference = (
+                "secret://kubernetes/"
+                f"{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+
+            def load_hibob(path: Path = hibob_path) -> HiBobInstallationV1 | None:
+                return _load_enabled_hibob(path)
+
+            def resolve_hibob(
+                _reference: str,
+                resolver: MountedKubernetesSourceCredentialResolverV1 = mounted,
+                secret_reference: str = expected_reference,
+            ) -> SecretStr:
+                return resolver.resolve(
+                    SourceSecretReferenceV1(secret_id=secret_reference)
+                )
+
+            providers.append(
+                HiBobActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=load_hibob,
+                    load_lifecycle=lambda value: store.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
+                    expected_secret_reference=expected_reference,
+                    resolve_credential=resolve_hibob,
+                    objects=objects,
+                    reader=objects,
+                    broker=broker,
+                    owner_id=f"{owner_id}:hibob",
                     now=clock.now,
                 )
             )

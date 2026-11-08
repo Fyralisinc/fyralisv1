@@ -16,12 +16,14 @@ from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
 from fyralis.app.source_fireflies_webhook import FirefliesWebhookCustodyHandlerV1
 from fyralis.app.source_github_webhook import GitHubWebhookWakeHandlerV1
 from fyralis.app.source_grafana_webhook import GrafanaWebhookCustodyHandlerV1
+from fyralis.app.source_hibob_webhook import HiBobWebhookWakeHandlerV1
 from fyralis.app.source_onboarding_credential_custody import (
     MountedKubernetesSourceCredentialResolverV1,
 )
 from fyralis.app.source_onboarding_machine_runtime import (
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
+    HiBobSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.source_onboarding_slack_notion_runtime import (
@@ -32,6 +34,7 @@ from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_fireflies,
     _load_enabled_github,
     _load_enabled_grafana,
+    _load_enabled_hibob,
     _load_enabled_slack,
     _object_configuration,
     _positive_integer,
@@ -80,7 +83,18 @@ def compose_environment_source_webhook_role_process(
         for item in runtime.machine_sources
         if isinstance(item, GrafanaSourceOnboardingRuntimeConfigV1)
     )
-    if github is None and not fireflies and not grafana and slack_notion is None:
+    hibob = tuple(
+        item
+        for item in runtime.machine_sources
+        if isinstance(item, HiBobSourceOnboardingRuntimeConfigV1)
+    )
+    if (
+        github is None
+        and not fireflies
+        and not grafana
+        and not hibob
+        and slack_notion is None
+    ):
         raise ValueError("webhook ingress requires a configured supported webhook source")
     bindings: list[WebhookRouteBindingV1] = []
     closeables: list[Callable[[], None]] = []
@@ -224,6 +238,53 @@ def compose_environment_source_webhook_role_process(
                     replay_guard=lambda configuration: PostgresGrafanaWebhookReplayGuard(
                         connect_grafana, configuration, clock=now
                     ),
+                    objects=raw_objects,
+                    broker=raw_broker,
+                    now=now,
+                ),
+            )
+        )
+
+    if hibob:
+        if len(hibob) != 1:
+            raise ValueError("webhook ingress supports one HiBob installation per tenant")
+        hibob_config = hibob[0]
+        _recovery, _disabled, enabled_path, _canary = hibob_config.artifact_paths()
+        target = hibob_config.webhook_target()
+        resolver = MountedKubernetesSourceCredentialResolverV1(
+            targets={"hibob_webhook": target},
+            mount_roots={"hibob_webhook": hibob_config.webhook_secret_mount_root},
+        )
+        secret_reference = SourceSecretReferenceV1(
+            secret_id=(
+                f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+        )
+        database_url = _required(environment, "FYRALIS_DATABASE_URL")
+        connect_timeout = _positive_integer(
+            environment,
+            "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+            default=10,
+            maximum=120,
+        )
+
+        def connect_hibob() -> psycopg.Connection[Any]:
+            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+
+        def load_hibob():  # type: ignore[no-untyped-def]
+            configuration = _load_enabled_hibob(enabled_path)
+            if configuration is None:
+                raise ValueError("HiBob webhook authority is unavailable")
+            return configuration
+
+        raw_objects, raw_broker = raw_transports()
+        bindings.append(
+            WebhookRouteBindingV1(
+                "/webhooks/hibob",
+                HiBobWebhookWakeHandlerV1(
+                    state=PostgresAcquisitionState(connect_hibob),
+                    load_authority=load_hibob,
+                    resolve_signing_secret=lambda: resolver.resolve(secret_reference),
                     objects=raw_objects,
                     broker=raw_broker,
                     now=now,

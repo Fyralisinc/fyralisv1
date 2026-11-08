@@ -31,25 +31,19 @@ class HiBobWakeupV1(Contract):
     action: Literal["reconcile_selected_profile"] = "reconcile_selected_profile"
 
 
-def capture_employee_wakeup(
-    authority: HiBobInstallationV1,
-    raw: bytes,
-    *,
-    signature: str,
-    secret: SecretStr,
-    received_at: datetime,
-    objects: RawObjectStore,
-    broker: RawBroker,
-) -> HiBobWakeupV1:
-    if not authority.enabled:
-        raise HiBobRejected("HiBob webhook installation is disabled")
-    if not 0 < len(raw) <= 65_536 or not secret.get_secret_value():
-        raise HiBobRejected("HiBob webhook byte bound or secret invalid")
-    expected = base64.b64encode(
-        hmac.digest(secret.get_secret_value().encode(), raw, "sha512")
-    ).decode("ascii")
-    if not signature.isascii() or not hmac.compare_digest(signature, expected):
-        raise HiBobRejected("HiBob webhook signature invalid")
+class HiBobWebhookControlV1(Contract):
+    authority_digest: Text
+    raw_digest: Text
+    employee_id: str
+    event_type: Literal["employee.created", "employee.updated"]
+    disposition: Literal["selected_profile_reconciliation_wakeup"] = (
+        "selected_profile_reconciliation_wakeup"
+    )
+
+
+def _event(
+    authority: HiBobInstallationV1, raw: bytes
+) -> tuple[Literal["employee.created", "employee.updated"], str]:
     event = _object(_json(raw))
     if set(event) != {"companyId", "type", "triggeredBy", "triggeredAt", "version", "data"}:
         raise HiBobRejected("HiBob webhook schema unsupported")
@@ -69,10 +63,10 @@ def capture_employee_wakeup(
         raise HiBobRejected("HiBob webhook timestamp invalid") from error
     data = _object(event["data"])
     allowed = (
-        {"employeeId", "fieldUpdates"} if event["type"] == "employee.updated" else {"employeeId"}
+        {"employeeId", "fieldUpdates"}
+        if event["type"] == "employee.updated"
+        else {"employeeId"}
     )
-    # The official updated schema requires employeeId only. fieldUpdates is optional;
-    # every accepted event wakes the same bounded selected-profile read regardless.
     if "employeeId" not in data or not set(data) <= allowed:
         raise HiBobRejected("HiBob webhook data unsupported")
     employee_id = data["employeeId"]
@@ -86,6 +80,46 @@ def capture_employee_wakeup(
             field = _object(update)
             if set(field) != {"id"} or not isinstance(field["id"], str) or not field["id"]:
                 raise HiBobRejected("HiBob webhook field update unsupported")
+    return event["type"], employee_id
+
+
+def replay_employee_wakeup(
+    authority: HiBobInstallationV1, raw: bytes, *, expected_digest: str
+) -> HiBobWebhookControlV1:
+    """Revalidate a custodied wake-up without ever promoting its partial payload."""
+
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_digest:
+        raise HiBobRejected("HiBob webhook custody digest mismatch")
+    event_type, employee_id = _event(authority, raw)
+    return HiBobWebhookControlV1(
+        authority_digest=authority_digest(authority),
+        raw_digest=digest,
+        employee_id=employee_id,
+        event_type=event_type,
+    )
+
+
+def capture_employee_wakeup(
+    authority: HiBobInstallationV1,
+    raw: bytes,
+    *,
+    signature: str,
+    secret: SecretStr,
+    received_at: datetime,
+    objects: RawObjectStore,
+    broker: RawBroker,
+) -> HiBobWakeupV1:
+    if not authority.enabled:
+        raise HiBobRejected("HiBob webhook installation is disabled")
+    if not 0 < len(raw) <= 65_536 or not secret.get_secret_value():
+        raise HiBobRejected("HiBob webhook byte bound or secret invalid")
+    expected = base64.b64encode(
+        hmac.digest(secret.get_secret_value().encode(), raw, "sha512")
+    ).decode("ascii")
+    if not signature.isascii() or not hmac.compare_digest(signature, expected):
+        raise HiBobRejected("HiBob webhook signature invalid")
+    event_type, employee_id = _event(authority, raw)
     digest = hashlib.sha256(raw).hexdigest()
     if received_at.tzinfo is None or received_at.utcoffset() is None:
         raise HiBobRejected("HiBob webhook receipt time must be aware")
@@ -117,7 +151,7 @@ def capture_employee_wakeup(
     return HiBobWakeupV1(
         wakeup_id=digest,
         employee_id=employee_id,
-        event_type=event["type"],
+        event_type=event_type,
         authority_digest=authority_digest(authority),
         custody=receipt,
     )

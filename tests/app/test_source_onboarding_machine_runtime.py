@@ -387,6 +387,9 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             required_compartments=frozenset({"company"}),
             native_credential_reference="secret-ref:hibob/token",
             run_id="canary",
+            webhook_secret_namespace="fyralis",
+            webhook_secret_name="hibob-webhook",
+            webhook_secret_mount_root=(tmp_path / "hibob-webhook-mount").resolve(),
         ),
         FigmaSourceOnboardingRuntimeConfigV1(
             **common,
@@ -430,7 +433,11 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
         (config.secret_mount_root / config.secret_key).write_text("projected")
         if isinstance(
             config,
-            (FirefliesSourceOnboardingRuntimeConfigV1, GrafanaSourceOnboardingRuntimeConfigV1),
+            (
+                FirefliesSourceOnboardingRuntimeConfigV1,
+                GrafanaSourceOnboardingRuntimeConfigV1,
+                HiBobSourceOnboardingRuntimeConfigV1,
+            ),
         ):
             config.webhook_secret_mount_root.mkdir()
             (config.webhook_secret_mount_root / config.webhook_secret_key).write_text(

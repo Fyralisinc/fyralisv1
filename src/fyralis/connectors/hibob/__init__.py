@@ -11,13 +11,18 @@ from fyralis.connectors.hibob.native import (
     authority_digest,
     capture_next,
     control_output,
+    hibob_batch_ids_v1,
+    hibob_capture_command_v1,
     normalize_people,
     replay_control,
     trusted_hibob_authority_v1,
+    verify_metadata,
 )
 from fyralis.connectors.hibob.webhook import (
     HiBobWakeupV1,
+    HiBobWebhookControlV1,
     capture_employee_wakeup,
+    replay_employee_wakeup,
 )
 
 __all__ = [
@@ -31,11 +36,16 @@ __all__ = [
     "HiBobSelectedFieldV1",
     "HiBobStepV1",
     "HiBobWakeupV1",
+    "HiBobWebhookControlV1",
     "authority_digest",
     "capture_employee_wakeup",
     "capture_next",
     "control_output",
+    "hibob_batch_ids_v1",
+    "hibob_capture_command_v1",
     "normalize_people",
     "replay_control",
+    "replay_employee_wakeup",
     "trusted_hibob_authority_v1",
+    "verify_metadata",
 ]

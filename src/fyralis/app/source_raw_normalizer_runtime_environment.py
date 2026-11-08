@@ -41,11 +41,13 @@ from fyralis.app.slack_ingestion_capability import slack_v3_raw_normalizer_regis
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_ashby import PersistedAshbyRawNormalizerV1
 from fyralis.app.source_activation_figma import PersistedFigmaRawNormalizerV1
+from fyralis.app.source_activation_hibob import PersistedHiBobRawNormalizerV1
 from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
     FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
+    HiBobSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
@@ -58,6 +60,7 @@ from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_google_calendar,
     _load_enabled_google_drive,
     _load_enabled_grafana,
+    _load_enabled_hibob,
     _load_enabled_miro,
     _load_enabled_telegram,
     _object_configuration,
@@ -77,6 +80,7 @@ from fyralis.connectors import (
 )
 from fyralis.connectors.ashby import AshbyAuthorityV1
 from fyralis.connectors.figma import FigmaAuthorityV1
+from fyralis.connectors.hibob import HiBobInstallationV1
 from fyralis.connectors.miro import MiroInstallationV1
 from fyralis.connectors.telegram.transport import TelegramRawNormalizerV1
 from fyralis.ingestion import ProducerVersionsV1
@@ -231,6 +235,23 @@ def compose_environment_source_raw_normalizer_role_process(
                         state=PostgresAcquisitionState(connect),
                         load_authority=load_ashby,
                         producer_versions=_versions("ashby", "ashby-envelope-v1"),
+                    ),
+                )
+            )
+        elif isinstance(machine, HiBobSourceOnboardingRuntimeConfigV1):
+            _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
+
+            def load_hibob(path: Path = enabled_path) -> HiBobInstallationV1 | None:
+                return _load_enabled_hibob(path)
+
+            registrations.append(
+                RawNormalizerRegistrationV1(
+                    source="hibob",
+                    ingress_kinds=frozenset({"native_poll", "native_webhook"}),
+                    normalizer=PersistedHiBobRawNormalizerV1(
+                        state=PostgresAcquisitionState(connect),
+                        load_authority=load_hibob,
+                        producer_versions=_versions("hibob", "hibob-envelope-v1"),
                     ),
                 )
             )

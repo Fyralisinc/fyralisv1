@@ -18,6 +18,7 @@ from fyralis.connectors.http import (
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.runtime.acquisition import AcquisitionInstallationV1
 from fyralis.connectors.runtime.custody import (
     RawBroker,
     RawObjectStore,
@@ -108,6 +109,21 @@ class HiBobInstallationV1(Contract):
         if self.http_limits.minimum_request_interval_milliseconds < 1250:
             raise ValueError("HiBob search requests must stay below 50 per minute")
         return self
+
+    def acquisition_installation(self) -> AcquisitionInstallationV1:
+        ledger_credential_reference = (
+            "secret://native/" + self.credential_reference.removeprefix("secret-ref:")
+        )
+        return AcquisitionInstallationV1(
+            tenant_id=self.tenant_id,
+            source_instance_id=self.source_instance_id,
+            connector_installation_id=self.connector_installation_id,
+            installation_generation=self.installation_generation,
+            source_type="hibob",
+            authority_digest=authority_digest(self),
+            credential_reference=ledger_credential_reference,
+            enabled=self.enabled,
+        )
 
 
 def authority_digest(authority: HiBobInstallationV1) -> str:
@@ -366,9 +382,25 @@ def _command(authority: HiBobInstallationV1, checkpoint: HiBobCheckpointV1) -> R
         captured_at=checkpoint.captured_at,
         ingress_kind="native_poll",
         resource_kind="hibob_metadata" if checkpoint.next_batch == 0 else "hibob_people",
-        resource_id=identity,
+        resource_id="selected-people",
         stream_name="fyralis.v1.raw.hibob",
     )
+
+
+def hibob_capture_command_v1(
+    authority: HiBobInstallationV1, checkpoint: HiBobCheckpointV1
+) -> RawCaptureCommandV3:
+    """Return the exact restart-stable command for one metadata or people batch."""
+
+    return _command(authority, checkpoint)
+
+
+def hibob_batch_ids_v1(
+    authority: HiBobInstallationV1, batch_index: int
+) -> tuple[str, ...]:
+    """Return the selected employee IDs in one bounded production batch."""
+
+    return _batch(authority, batch_index)
 
 
 def replay_control(

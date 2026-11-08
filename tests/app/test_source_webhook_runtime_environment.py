@@ -12,6 +12,7 @@ from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding_credential_custody import KubernetesSecretTargetV1
 from fyralis.app.source_onboarding_machine_runtime import (
     FirefliesSourceOnboardingRuntimeConfigV1,
+    HiBobSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_slack_notion_runtime import SlackNotionTokenTargetV1
 from fyralis.app.source_webhook_runtime_environment import (
@@ -161,6 +162,106 @@ def test_readiness_probe_checks_running_listener_without_rebinding() -> None:
         listener.close()
 
     assert process.probe(ProbeKind.READY).ok is False
+
+
+def test_composes_hibob_signed_wakeup_route_and_closes_transports(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    webhook_mount = (tmp_path / "hibob-webhook").resolve()
+    webhook_mount.mkdir()
+    config = HiBobSourceOnboardingRuntimeConfigV1(
+        source_instance_id="hibob:test",
+        connector_installation_id="hibob-test",
+        installation_generation=3,
+        canary_item_limit=4,
+        secret_namespace="fyralis",
+        secret_name="hibob-api",
+        secret_mount_root=(tmp_path / "api").resolve(),
+        artifact_directory=(tmp_path / "artifacts").resolve(),
+        required_compartments=frozenset({"hr-private"}),
+        native_credential_reference="secret-ref:hibob/token",
+        run_id="canary",
+        webhook_secret_namespace="fyralis",
+        webhook_secret_name="hibob-webhook",
+        webhook_secret_mount_root=webhook_mount,
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
+        lambda path: SimpleNamespace(github=None, machine_sources=(config,)),
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._object_configuration",
+        lambda environment: object(),
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._kafka_configuration",
+        lambda environment: object(),
+    )
+    events: list[str] = []
+    observed: dict[str, Any] = {}
+
+    class Objects:
+        def __init__(self, configuration: object) -> None:
+            events.append("objects-open")
+
+        def close(self) -> None:
+            events.append("objects-close")
+
+    class Broker:
+        def __init__(self, configuration: object, *, sasl_password: object) -> None:
+            events.append("broker-open")
+
+        def close(self) -> None:
+            events.append("broker-close")
+
+    class Handler:
+        def __init__(self, **values: Any) -> None:
+            observed["handler"] = values
+
+        def __call__(self, request: object) -> None:
+            observed["request"] = request
+
+    class Server:
+        timeout: float | None = None
+
+        def handle_request(self) -> None:
+            pass
+
+        def server_close(self) -> None:
+            events.append("server-close")
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Objects
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.KafkaConfirmedPublisher", Broker
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.HiBobWebhookWakeHandlerV1", Handler
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.build_webhook_ingress_server_v1",
+        lambda application, **values: Server(),
+    )
+
+    process = compose_environment_source_webhook_role_process(
+        _environment(),
+        now=lambda: datetime(2026, 11, 8, tzinfo=UTC),
+        shutdown_requested=lambda: True,
+        readiness=lambda: True,
+    )
+
+    assert observed["handler"]["state"].__class__.__name__ == "PostgresAcquisitionState"
+    assert events == ["objects-open", "broker-open"]
+    process.close()
+    assert events == [
+        "objects-open",
+        "broker-open",
+        "server-close",
+        "broker-close",
+        "objects-close",
+    ]
 
 
 def test_composes_fireflies_custody_route_and_closes_transports(
