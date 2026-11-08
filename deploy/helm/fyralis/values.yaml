@@ -54,11 +54,33 @@
     "rawNormalizer": {
       "enabled": false,
       "replicas": 0,
-      "databaseConnectionsPerPod": 0,
+      "databaseConnectionsPerPod": 1,
       "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
       "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
       "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "consumerGroupId": "fyralis-source-normalizer-v1",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""},
+        "normalizedTransportNetwork": {"namespace": "", "podLabel": ""}
+      }
     },
     "evidenceCoordinator": {
       "enabled": false,

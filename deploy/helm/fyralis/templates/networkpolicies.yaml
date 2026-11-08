@@ -1,6 +1,7 @@
 {{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "notion-aggregate" "identity-repair-redrive" "assimilation" "reconciliation" -}}
 {{- range $role := $roles }}
 {{- $pollActive := and (eq $role "poll-backfill") $.Values.roles.pollBackfill.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.pollBackfill.replicas) 0) }}
+{{- $normalizerActive := and (eq $role "raw-normalizer") $.Values.roles.rawNormalizer.enabled (gt (int $.Values.roles.rawNormalizer.replicas) 0) }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -16,7 +17,7 @@ spec:
       fyralis.io/role: {{ $role | quote }}
   policyTypes: ["Ingress", "Egress"]
   ingress: []
-  {{- if $pollActive }}
+  {{- if or $pollActive $normalizerActive }}
   egress:
     - to:
         - namespaceSelector:
@@ -25,6 +26,7 @@ spec:
       ports:
         - {protocol: UDP, port: 53}
         - {protocol: TCP, port: 53}
+    {{- if $pollActive }}
     {{- range $target := list $.Values.roles.pollBackfill.runtime.databaseNetwork $.Values.roles.pollBackfill.runtime.providerNetwork $.Values.roles.pollBackfill.runtime.rawTransportNetwork $.Values.roles.pollBackfill.runtime.rawCustodyNetwork }}
     - to:
         - namespaceSelector:
@@ -33,6 +35,18 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
+    {{- end }}
+    {{- if $normalizerActive }}
+    {{- range $target := list $.Values.roles.rawNormalizer.runtime.databaseNetwork $.Values.roles.rawNormalizer.runtime.rawTransportNetwork $.Values.roles.rawNormalizer.runtime.rawCustodyNetwork $.Values.roles.rawNormalizer.runtime.normalizedTransportNetwork }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $target.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ $target.podLabel | quote }}
+    {{- end }}
     {{- end }}
   {{- else }}
   egress: []

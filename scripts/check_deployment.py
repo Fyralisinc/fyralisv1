@@ -108,6 +108,24 @@ _SOURCE_POLL_OPTIONAL_RUNTIME_ENV = {
     "FYRALIS_RAW_S3_KMS_KEY_ID",
 }
 _SOURCE_POLL_SECRET_ENV = {"JIRA_OAUTH_CLIENT_SECRET"}
+_SOURCE_NORMALIZER_REQUIRED_RUNTIME_ENV = {
+    "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+    "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS",
+    "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL",
+    "FYRALIS_RAW_KAFKA_SASL_MECHANISM",
+    "FYRALIS_RAW_NORMALIZER_CONSUMER_GROUP",
+    "FYRALIS_RAW_S3_BUCKET",
+    "FYRALIS_RAW_S3_REGION",
+    "FYRALIS_RAW_S3_ADDRESSING_STYLE",
+    "FYRALIS_RAW_S3_RETENTION_CLASS",
+    "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+}
+_SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV = {
+    "FYRALIS_RAW_KAFKA_SASL_USERNAME",
+    "FYRALIS_RAW_S3_ENDPOINT_URL",
+    "FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION",
+    "FYRALIS_RAW_S3_KMS_KEY_ID",
+}
 
 
 def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
@@ -1054,7 +1072,7 @@ def validate_rendered_documents(
             "securityContext",
             "containers",
         }
-        if role is RuntimeRole.POLL_BACKFILL and active:
+        if role in {RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER} and active:
             expected_pod_fields.add("volumes")
         if set(pod) != expected_pod_fields:
             violations.append(f"{role.value} PodSpec contains an unapproved field")
@@ -1091,7 +1109,7 @@ def validate_rendered_documents(
             "livenessProbe",
             "readinessProbe",
         }
-        if role is RuntimeRole.POLL_BACKFILL and active:
+        if role in {RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER} and active:
             expected_container_fields.add("volumeMounts")
         if set(container) != expected_container_fields:
             violations.append(f"{role.value} container contains an unapproved field")
@@ -1130,14 +1148,21 @@ def validate_rendered_documents(
         if "envFrom" in container:
             violations.append(f"{role.value} uses forbidden envFrom")
         names = [item.get("name") for item in environment if isinstance(item, dict)]
+        environment_names = {name for name in names if isinstance(name, str)}
         if len(names) != len(set(names)):
             violations.append(f"{role.value} repeats an environment variable")
         by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
-        runtime_environment = (
-            _SOURCE_POLL_REQUIRED_RUNTIME_ENV | _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
-            if role is RuntimeRole.POLL_BACKFILL
-            else set()
-        )
+        if role is RuntimeRole.POLL_BACKFILL:
+            runtime_environment = (
+                _SOURCE_POLL_REQUIRED_RUNTIME_ENV | _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
+            )
+        elif role is RuntimeRole.RAW_NORMALIZER:
+            runtime_environment = (
+                _SOURCE_NORMALIZER_REQUIRED_RUNTIME_ENV
+                | _SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV
+            )
+        else:
+            runtime_environment = set()
         unknown_names = (
             set(names)
             - _PLAIN_ENV
@@ -1178,9 +1203,14 @@ def validate_rendered_documents(
         }
         if role is RuntimeRole.POLL_BACKFILL:
             expected_environment |= _SOURCE_POLL_REQUIRED_RUNTIME_ENV
-            expected_environment |= set(names) & _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
+            expected_environment |= environment_names & _SOURCE_POLL_OPTIONAL_RUNTIME_ENV
             if active:
-                expected_environment |= set(names) & _SOURCE_POLL_SECRET_ENV
+                expected_environment |= environment_names & _SOURCE_POLL_SECRET_ENV
+        elif role is RuntimeRole.RAW_NORMALIZER:
+            expected_environment |= _SOURCE_NORMALIZER_REQUIRED_RUNTIME_ENV
+            expected_environment |= (
+                environment_names & _SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV
+            )
         if set(names) != expected_environment:
             violations.append(f"{role.value} environment does not match its exact role policy")
         if credentials != expected_credentials:
@@ -1340,7 +1370,7 @@ def validate_rendered_documents(
         expected_egress = policy_spec.get("egress")
         egress_is_valid = (
             isinstance(expected_egress, list) and bool(expected_egress)
-            if role is RuntimeRole.POLL_BACKFILL and active
+            if role in {RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER} and active
             else expected_egress == []
         )
         if (

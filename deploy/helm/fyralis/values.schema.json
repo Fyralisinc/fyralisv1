@@ -30,7 +30,7 @@
       "properties": {
         "webhookApi": {"$ref": "#/$defs/noDatabaseRole"},
         "pollBackfill": {"$ref": "#/$defs/sourcePollRole"},
-        "rawNormalizer": {"$ref": "#/$defs/noDatabaseRole"},
+        "rawNormalizer": {"$ref": "#/$defs/sourceNormalizerRole"},
         "evidenceCoordinator": {"$ref": "#/$defs/databaseRole"},
         "notionAggregate": {"$ref": "#/$defs/notionAggregateRole"},
         "identityRepairRedrive": {"$ref": "#/$defs/databaseRole"},
@@ -217,6 +217,84 @@
               }
             }
           }
+        }
+      ]
+    },
+    "sourceNormalizerRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceOnboardingConfigMapName", "sourceOnboardingConfigMapKey", "stateClaimName",
+        "rawKafkaBootstrapServers", "rawKafkaSecurityProtocol", "rawKafkaSaslMechanism",
+        "rawKafkaSaslUsername", "rawS3Bucket", "rawS3EndpointUrl", "rawS3Region",
+        "rawS3AddressingStyle", "rawS3RetentionClass", "rawS3ServerSideEncryption",
+        "rawS3KmsKeyId", "consumerGroupId", "databaseConnectTimeoutSeconds",
+        "databaseNetwork", "rawTransportNetwork", "rawCustodyNetwork",
+        "normalizedTransportNetwork"
+      ],
+      "properties": {
+        "sourceOnboardingConfigMapName": {"type": "string", "maxLength": 253},
+        "sourceOnboardingConfigMapKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "stateClaimName": {"type": "string", "maxLength": 253},
+        "rawKafkaBootstrapServers": {"type": "string", "maxLength": 4096},
+        "rawKafkaSecurityProtocol": {"enum": ["SSL", "SASL_SSL"]},
+        "rawKafkaSaslMechanism": {"enum": ["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"]},
+        "rawKafkaSaslUsername": {"type": "string", "maxLength": 1024},
+        "rawS3Bucket": {"type": "string", "maxLength": 63},
+        "rawS3EndpointUrl": {"type": "string", "maxLength": 2048, "pattern": "^$|^https://"},
+        "rawS3Region": {"type": "string", "maxLength": 256},
+        "rawS3AddressingStyle": {"enum": ["auto", "path", "virtual"]},
+        "rawS3RetentionClass": {"type": "string", "maxLength": 64},
+        "rawS3ServerSideEncryption": {"enum": ["", "AES256", "aws:kms"]},
+        "rawS3KmsKeyId": {"type": "string", "maxLength": 2048},
+        "consumerGroupId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,255}$"},
+        "databaseConnectTimeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 120},
+        "databaseNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "rawTransportNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "rawCustodyNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "normalizedTransportNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"rawKafkaSecurityProtocol": {"const": "SASL_SSL"}}},
+          "then": {"properties": {"rawKafkaSaslUsername": {"minLength": 1, "pattern": "^\\S(?:.*\\S)?$"}}}
+        },
+        {
+          "if": {"properties": {"rawS3ServerSideEncryption": {"const": "aws:kms"}}},
+          "then": {"properties": {"rawS3KmsKeyId": {"minLength": 1}}},
+          "else": {"properties": {"rawS3KmsKeyId": {"const": ""}}}
+        }
+      ]
+    },
+    "sourceNormalizerRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "replicas", "databaseConnectionsPerPod", "resources", "probes", "autoscaling", "podDisruptionBudget", "runtime"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicas": {"type": "integer", "minimum": 0, "maximum": 100},
+        "databaseConnectionsPerPod": {"const": 1},
+        "resources": {"$ref": "#/$defs/resources"},
+        "probes": {"$ref": "#/$defs/probes"},
+        "autoscaling": {"$ref": "#/$defs/autoscaling"},
+        "podDisruptionBudget": {"$ref": "#/$defs/podDisruptionBudget"},
+        "runtime": {"$ref": "#/$defs/sourceNormalizerRuntime"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"enabled": {"const": true}}},
+          "then": {"properties": {"runtime": {"properties": {
+            "sourceOnboardingConfigMapName": {"minLength": 1},
+            "stateClaimName": {"minLength": 1},
+            "rawKafkaBootstrapServers": {"minLength": 1, "pattern": "^\\S(?:.*\\S)?$"},
+            "rawS3Bucket": {"pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"},
+            "rawS3Region": {"minLength": 1, "pattern": "^\\S+$"},
+            "rawS3RetentionClass": {"pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+            "databaseNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
+            "rawTransportNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
+            "rawCustodyNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
+            "normalizedTransportNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}}
+          }}}}
         }
       ]
     },

@@ -126,6 +126,14 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
     assert schema["properties"]["roles"]["properties"]["notionAggregate"] == {
         "$ref": "#/$defs/notionAggregateRole"
     }
+    normalizer = values["roles"]["rawNormalizer"]
+    assert normalizer["databaseConnectionsPerPod"] == 1
+    assert normalizer["runtime"]["consumerGroupId"] == (
+        "fyralis-source-normalizer-v1"
+    )
+    assert schema["properties"]["roles"]["properties"]["rawNormalizer"] == {
+        "$ref": "#/$defs/sourceNormalizerRole"
+    }
 
 
 def test_chart_source_has_no_override_escape_hatch_or_donor_reference() -> None:
@@ -297,6 +305,37 @@ def test_source_poll_chart_mounts_exact_authority_and_bounded_egress() -> None:
     ]
     egress = by_kind["NetworkPolicy"]["spec"]["egress"]
     assert len(egress) == 5
+    assert by_kind["NetworkPolicy"]["spec"]["ingress"] == []
+
+
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_source_normalizer_mounts_read_only_authority_and_bounded_egress() -> None:
+    rendered = render_chart(Path(os.environ["FYRALIS_HELM"]), CHART, ALL_ROLES)
+    documents = parse_rendered_documents(rendered)
+    selected = [
+        item
+        for item in documents
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
+        == "raw-normalizer"
+    ]
+    by_kind = {item["kind"]: item for item in selected}
+    pod = by_kind["Deployment"]["spec"]["template"]["spec"]
+    assert pod["automountServiceAccountToken"] is False
+    assert {item["name"] for item in pod["volumes"]} == {
+        "source-onboarding-configuration",
+        "source-onboarding-state",
+    }
+    container = pod["containers"][0]
+    mounts = {item["name"]: item for item in container["volumeMounts"]}
+    assert mounts["source-onboarding-configuration"]["readOnly"] is True
+    assert mounts["source-onboarding-state"]["readOnly"] is True
+    by_name = {item["name"]: item for item in container["env"]}
+    assert by_name["FYRALIS_DATABASE_CONNECTIONS_PER_POD"]["value"] == "1"
+    assert by_name["FYRALIS_RAW_NORMALIZER_CONSUMER_GROUP"]["value"] == (
+        "fyralis-source-normalizer-v1"
+    )
+    assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+    assert len(by_kind["NetworkPolicy"]["spec"]["egress"]) == 5
     assert by_kind["NetworkPolicy"]["spec"]["ingress"] == []
 
 
