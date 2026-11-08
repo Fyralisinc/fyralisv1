@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Annotated, Any, Protocol
+from typing import Annotated, Any, Literal, Protocol
 
 from pydantic import Field, SecretStr
 
@@ -60,16 +60,20 @@ class JiraResourcePageV1(Contract):
 
 
 class JiraResourceClientV1:
-    """Bounded mock-only Jira resource reader for governed local qualification."""
+    """Bounded Jira resource reader fenced to one reviewed configuration generation."""
 
     def __init__(
         self,
         configuration: JiraInstallationConfigV1,
         credential: JiraRuntimeCredentialV1,
+        *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
+        current_configuration: Callable[[], JiraInstallationConfigV1] | None = None,
     ) -> None:
         self._configuration = configuration
+        self._current_configuration = current_configuration
         runtime_credential = SourceRuntimeCredentialV1(secret=credential.secret)
-        authorization_scheme = "Bearer"
+        authorization_scheme: Literal["Bearer", "Basic"] = "Bearer"
         if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
             if configuration.account_email is None:
                 raise ValueError("Jira Basic compatibility authority is incomplete")
@@ -89,6 +93,7 @@ class JiraResourceClientV1:
                 max_response_bytes=limits.max_response_bytes,
             ),
             authorization_scheme=authorization_scheme,
+            credential_refresh=credential_refresh,
         )
 
     @property
@@ -101,6 +106,13 @@ class JiraResourceClientV1:
         *,
         cursor: str | None,
     ) -> JiraResourcePageV1:
+        if (
+            self._current_configuration is not None
+            and self._current_configuration() != self._configuration
+        ):
+            raise JiraAcquisitionError(
+                "Jira activation generation changed during acquisition"
+            )
         if not self._configuration.enabled:
             raise JiraAcquisitionError("Jira connector is disabled")
         expected = (
@@ -158,7 +170,9 @@ class JiraResourceClientV1:
             )
         if cursor is not None:
             query["nextPageToken"] = cursor
-        response = self._http.get("/rest/api/3/search/jql", query=query)
+        response = self._http.get(
+            self._configuration.provider_path("/rest/api/3/search/jql"), query=query
+        )
         issues = _list(response.payload.get("issues"), "issues")
         is_last = response.payload.get("isLast")
         next_cursor = response.payload.get("nextPageToken")
@@ -195,7 +209,9 @@ class JiraResourceClientV1:
             raise JiraAcquisitionError("Jira comment resource is outside the allowlist")
         offset = int(cursor or "0")
         response = self._http.get(
-            f"/rest/api/3/issue/{issue_id}/comment",
+            self._configuration.provider_path(
+                f"/rest/api/3/issue/{issue_id}/comment"
+            ),
             query={"startAt": offset, "maxResults": self._configuration.limits.page_size},
         )
         comments = _list(response.payload.get("comments"), "comments")

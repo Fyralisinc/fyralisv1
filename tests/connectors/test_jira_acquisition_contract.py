@@ -72,6 +72,27 @@ def test_local_subphase_rejects_non_loopback_or_ambiguous_endpoints(base_url: st
         installation(base_url=base_url)
 
 
+def test_cloud_runtime_accepts_only_exact_oauth_gateway_authority() -> None:
+    configuration = installation(
+        base_url="https://api.atlassian.com",
+        cloud_id="cloud-id-a",
+        account_email=None,
+        auth_mode=JiraAuthModeV1.OAUTH_BEARER,
+    )
+
+    assert configuration.provider_path("/rest/api/3/search/jql") == (
+        "/ex/jira/cloud-id-a/rest/api/3/search/jql"
+    )
+    with pytest.raises(ValidationError, match="OAuth"):
+        installation(base_url="https://api.atlassian.com")
+    with pytest.raises(ValidationError, match="cloud ID"):
+        installation(
+            base_url="https://api.atlassian.com",
+            account_email=None,
+            auth_mode=JiraAuthModeV1.OAUTH_BEARER,
+        )
+
+
 def test_allowlist_and_bounds_reject_ambiguous_or_unbounded_values() -> None:
     with pytest.raises(ValidationError):
         installation(allowed_project_ids=frozenset())

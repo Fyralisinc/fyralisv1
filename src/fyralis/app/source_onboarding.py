@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import tempfile
@@ -102,10 +103,17 @@ def build_jira_cloud_trial_configuration(
     connector_installation_id: str,
     installation_generation: int,
     credential_variable_name: str,
+    account_email: str | None = None,
 ) -> JiraCloudTrialInstallationConfigV1:
     discovered = {item.project_id for item in inventory.projects}
     if not selected_project_ids or not selected_project_ids <= discovered:
         raise TrialOnboardingError("selected resource is outside Jira discovery")
+    if account_email is not None and hashlib.sha256(
+        account_email.encode("utf-8")
+    ).hexdigest() != inventory.account_email_digest:
+        # Compatibility for the retired token-based operator script. The production OAuth
+        # onboarding does not request or persist an email address.
+        raise TrialOnboardingError("Jira account email does not match discovery")
     return JiraCloudTrialInstallationConfigV1(
         tenant_id=TenantId(tenant_id),
         source_instance_id=SourceInstanceId(source_instance_id),

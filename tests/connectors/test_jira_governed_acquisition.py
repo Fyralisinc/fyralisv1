@@ -7,9 +7,11 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 
+from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.jira import (
     JiraAccessOrExistenceUnknown,
     JiraAcquisitionError,
+    JiraAuthModeV1,
     JiraGovernedAcquisitionWorker,
     JiraResourceClientV1,
     JiraRuntimeCredentialV1,
@@ -32,6 +34,43 @@ NOW = datetime(2026, 10, 1, 10, 0, tzinfo=UTC)
 
 def _fixture(name: str) -> bytes:
     return (FIXTURES / name).read_bytes().rstrip(b"\n")
+
+
+def test_oauth_resource_client_rotates_once_after_unauthorized() -> None:
+    with mock_jira(
+        [
+            (401, {}, b'{"message":"expired"}'),
+            (200, {}, _fixture("issues_page_1.json")),
+        ]
+    ) as (base_url, server):
+        configuration = config(
+            base_url,
+            account_email=None,
+            auth_mode=JiraAuthModeV1.OAUTH_BEARER,
+            cloud_id="cloud-a",
+        )
+        installation = jira_acquisition_installation_v1(
+            configuration, authority_digest="0" * 64
+        )
+        refreshes = 0
+
+        def refresh() -> SourceRuntimeCredentialV1:
+            nonlocal refreshes
+            refreshes += 1
+            return SourceRuntimeCredentialV1(secret=SecretStr("rotated-token"))
+
+        page = JiraResourceClientV1(
+            configuration,
+            JiraRuntimeCredentialV1(secret=SecretStr("expired-token")),
+            credential_refresh=refresh,
+        ).fetch(jira_project_resource_v1(installation, project_id="10001"), cursor=None)
+
+    assert page.complete is True
+    assert refreshes == 1
+    assert [request["authorization"] for request in server.requests] == [
+        "Bearer expired-token",
+        "Bearer rotated-token",
+    ]
 
 
 def test_issue_custody_registers_comments_before_cursor_and_resumes(connection_factory) -> None:
