@@ -31,7 +31,7 @@ from fyralis.app.source_onboarding_google_workspace_http import (
 from fyralis.connectors import (
     GoogleCalendarAuthorizationModeV1,
     GoogleCalendarInstallationConfigV1,
-    GoogleDriveProviderFreeConfigV1,
+    GoogleDriveOnboardingTemplateV1,
 )
 from fyralis.foundation import Contract, PrincipalId
 
@@ -41,7 +41,7 @@ class GoogleWorkspaceSourceOnboardingRuntimeConfigV1(Contract):
 
     gmail: GoogleGmailSourceOnboardingRuntimeConfigV1
     calendar: GoogleCalendarInstallationConfigV1
-    drive: GoogleDriveProviderFreeConfigV1
+    drive: GoogleDriveOnboardingTemplateV1
     drive_impersonation_subject: str
     calendar_canary_item_limit: int = Field(ge=1, le=100)
     drive_canary_item_limit: int = Field(ge=1, le=100)
@@ -66,7 +66,7 @@ class GoogleWorkspaceSourceOnboardingRuntimeConfigV1(Contract):
     @model_validator(mode="after")
     def services_share_authority_but_not_installations(self) -> Self:
         authority = self.gmail.authority
-        drive = self.drive.authority
+        drive = self.drive
         installation_ids = {
             self.gmail.gmail.connector_installation_id,
             self.calendar.connector_installation_id,
@@ -77,7 +77,6 @@ class GoogleWorkspaceSourceOnboardingRuntimeConfigV1(Contract):
             or self.calendar.enabled
             or self.calendar.authorization_mode
             is not GoogleCalendarAuthorizationModeV1.DOMAIN_WIDE_DELEGATION
-            or drive.enabled
             or self.calendar.tenant_id != authority.tenant_id
             or drive.tenant_id != authority.tenant_id
             or self.drive_impersonation_subject.casefold() not in authority.allowed_subjects
@@ -160,8 +159,8 @@ def compose_google_workspace_source_onboarding_runtime_v1(
     )
     drive_lifecycle = _lifecycle(
         store=store,
-        connector_installation_id=config.drive.authority.connector_installation_id,
-        installation_generation=config.drive.authority.installation_generation,
+        connector_installation_id=config.drive.connector_installation_id,
+        installation_generation=config.drive.installation_generation,
         canary_item_limit=config.drive_canary_item_limit,
     )
     calendar = GoogleCalendarSourceOnboardingBridgeV1(

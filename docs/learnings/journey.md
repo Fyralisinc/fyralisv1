@@ -41857,3 +41857,25 @@ using the pinned PostgreSQL/pgvector image. Sixty-five migration, wheel, release
 recovery contracts pass, and scoped Ruff plus diff checks are clean. This closes the internal
 release-policy drift recorded earlier today; it does not claim target-cluster recovery or add a new
 tool-execution runtime owner.
+
+## 2026-11-08 — Remove customer-transcribed Drive root and provider identities
+
+Replace the Drive onboarding authority template with a deployment-owned template containing only
+Fyralis installation identity, official service origins, hard crawl/page bounds and one conservative
+root access ceiling. Verification now derives the Google permission ID from `about.user`, resolves
+the real My Drive folder ID through `files.get(fileId=root)`, and pages the acquisition subject's
+visible Shared Drives. Hidden drives are excluded; repeated tokens, over-bound pages, malformed
+roots and duplicate provider IDs fail closed.
+
+The administrator selects exact provider-derived IDs and sees the verified subject → Google
+permission ID → Fyralis principal mapping plus a direct official Shared Drive guide before canary.
+Activation persists the derived root IDs/names and only the selected scope. Update the secret-free
+deployment example to remove placeholder principal/root IDs. Preserve the existing enabled Drive
+artifact, acquisition authority, permission policy, hydration worker, raw/canonical paths and
+historical contracts; no compatibility template or alternate discovery path remains.
+
+Twenty-eight scoped onboarding/runtime/activation tests pass with one PostgreSQL-only test honestly
+skipped, and sixteen Drive contract/client/inventory tests pass. Ruff, strict mypy, example parsing
+and diff checks are clean. This closes provider-derived roots for the selected principal, not
+company-wide coverage: broader Directory user/group bindings and live Workspace-admin evidence
+remain open.

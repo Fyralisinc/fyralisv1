@@ -17,6 +17,7 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.connectors.google_drive import (
     GoogleDrivePermissionBindingV1,
     GoogleDrivePermissionPolicyV1,
+    GoogleDriveTrustedRootV1,
     google_drive_authority_digest_v1,
 )
 from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdTokenIssuerV1
@@ -153,6 +154,26 @@ def _drive_policy(configuration) -> GoogleDrivePermissionPolicyV1:  # type: igno
     )
 
 
+def _enabled_drive(template):  # type: ignore[no-untyped-def]
+    return template.configuration(
+        provider_principal_id="permission-alice",
+        selected_roots=(
+            GoogleDriveTrustedRootV1(
+                root_file_id="root_a",
+                display_name="My Drive",
+                access_ceiling=template.root_access_ceiling,
+            ),
+            GoogleDriveTrustedRootV1(
+                root_file_id="shared_b",
+                shared_drive_id="shared_b",
+                display_name="Team shared root",
+                access_ceiling=template.root_access_ceiling,
+            ),
+        ),
+        enabled=True,
+    )
+
+
 def test_gmail_activation_registers_only_reviewed_selected_mailboxes() -> None:
     template = configuration("https://gmail.googleapis.com").model_copy(
         update={"query": None, "label_ids": ()}
@@ -200,11 +221,7 @@ def test_calendar_and_drive_activation_keep_independent_reviewed_scopes() -> Non
     calendar_template = _calendar_configuration("https://www.googleapis.com")
     calendar_enabled = calendar_template.model_copy(update={"enabled": True})
     drive_template = _drive_configuration("http://127.0.0.1:9999")
-    drive_enabled = drive_template.model_copy(
-        update={
-            "authority": drive_template.authority.model_copy(update={"enabled": True})
-        }
-    )
+    drive_enabled = _enabled_drive(drive_template)
     lifecycles = {
         calendar_enabled.connector_installation_id: _lifecycle(
             calendar_template, calendar_enabled, kind="calendar"
@@ -247,7 +264,7 @@ def test_calendar_and_drive_activation_keep_independent_reviewed_scopes() -> Non
     assert sum(item.startswith("calendar-list:") for item in resource_ids) == 1
     assert sum(item.startswith("events:") for item in resource_ids) == 2
     assert sum(item.startswith("acl:") for item in resource_ids) == 2
-    assert {"root/root_a/metadata", "root/root_b/metadata"} <= resource_ids
+    assert {"root/root_a/metadata", "root/shared_b/metadata"} <= resource_ids
 
 
 def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None:
@@ -255,9 +272,7 @@ def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None
         update={"query": None, "label_ids": ()}
     )
     drive_template = _drive_configuration("http://127.0.0.1:9999")
-    drive_enabled = drive_template.model_copy(
-        update={"authority": drive_template.authority.model_copy(update={"enabled": True})}
-    )
+    drive_enabled = _enabled_drive(drive_template)
     lifecycle = _lifecycle(drive_template, drive_enabled, kind="drive")
 
     def provider(policy):  # type: ignore[no-untyped-def]

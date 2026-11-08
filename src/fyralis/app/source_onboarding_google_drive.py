@@ -21,9 +21,11 @@ from fyralis.app.source_onboarding_credential_bridge import SourceOnboardingCred
 from fyralis.connectors import (
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
+    GoogleDriveOnboardingTemplateV1,
     GoogleDrivePermissionBindingV1,
     GoogleDrivePermissionPolicyV1,
     GoogleDriveProviderFreeConfigV1,
+    GoogleDriveTrustedRootV1,
     GoogleWorkspaceDwdAuthorityV1,
     GoogleWorkspaceDwdTokenIssuerV1,
     SourceHttpClient,
@@ -55,7 +57,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
         authority: GoogleWorkspaceDwdAuthorityV1,
         current_authority: Callable[[], GoogleWorkspaceDwdAuthorityV1],
         resolve_secret: Callable[[SourceSecretReferenceV1], SecretStr],
-        configuration: GoogleDriveProviderFreeConfigV1,
+        configuration: GoogleDriveOnboardingTemplateV1,
         directory_base_url: str,
         directory_customer_id: str,
         administrator_subject: str,
@@ -66,13 +68,11 @@ class GoogleDriveSourceOnboardingBridgeV1:
         directory_max_pages: int = 10,
     ) -> None:
         snapshot = lifecycle.snapshot
-        drive = configuration.authority
         if (
             not authority.enabled
-            or drive.enabled
-            or drive.tenant_id != authority.tenant_id
-            or drive.connector_installation_id != snapshot.connector_installation_id
-            or drive.installation_generation != snapshot.installation_generation
+            or configuration.tenant_id != authority.tenant_id
+            or configuration.connector_installation_id != snapshot.connector_installation_id
+            or configuration.installation_generation != snapshot.installation_generation
             or administrator_subject.casefold() not in authority.allowed_subjects
             or impersonation_subject.casefold() not in authority.allowed_subjects
             or not {GOOGLE_DIRECTORY_USER_READONLY_SCOPE, GOOGLE_DRIVE_READONLY_SCOPE}
@@ -84,7 +84,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
         self.lifecycle = lifecycle
         self._authority = authority
         self._current_authority = current_authority
-        self._configuration = configuration
+        self._template = configuration
         self._reference = SourceSecretReferenceV1(secret_id=authority.key_reference.secret_id)
         self._issuer = GoogleWorkspaceDwdTokenIssuerV1(
             authority,
@@ -103,6 +103,8 @@ class GoogleDriveSourceOnboardingBridgeV1:
         self._enabled_path = activation_directory / "google-drive-installation.json"
         self._enabled_policy_path = activation_directory / "google-drive-permission-policy.json"
         self._available: tuple[str, ...] = ()
+        self._available_roots: dict[str, GoogleDriveTrustedRootV1] = {}
+        self._provider_principal_id: str | None = None
         self._bridge = SourceOnboardingCredentialBridgeV1(
             lifecycle=lifecycle,
             setup_mode=SourceSetupMode.ENTERPRISE_DELEGATION,
@@ -135,8 +137,9 @@ class GoogleDriveSourceOnboardingBridgeV1:
 
     @property
     def available_roots(self) -> tuple[tuple[str, str], ...]:
-        by_id = {root.root_file_id: root for root in self._configuration.authority.selected_roots}
-        return tuple((value, by_id[value].display_name) for value in self._available)
+        return tuple(
+            (value, self._available_roots[value].display_name) for value in self._available
+        )
 
     @property
     def access_mapping(self) -> tuple[str, str, str]:
@@ -144,7 +147,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
 
         return (
             self._subject,
-            self._configuration.authority.provider_principal_id,
+            self._provider_principal(),
             str(self._owner_principal_id),
         )
 
@@ -198,7 +201,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
         raw = (
             self._authority.model_dump_json()
             + "\n"
-            + self._configuration.model_dump_json()
+            + self._template.model_dump_json()
             + "\n"
             + self._subject
             + "\n"
@@ -261,10 +264,10 @@ class GoogleDriveSourceOnboardingBridgeV1:
     def _http(self) -> SourceHttpClient:
         scopes = (GOOGLE_DRIVE_READONLY_SCOPE,)
         return SourceHttpClient(
-            base_url=self._configuration.drive_base_url,
+            base_url=self._template.drive_base_url,
             credential=self._issuer.credential(self._subject, scopes),
             credential_refresh=self._issuer.refreshing_credential(self._subject, scopes),
-            limits=self._configuration.http_limits,
+            limits=self._template.http_limits,
         )
 
     def _verify(self, reference: SourceSecretReferenceV1) -> str:
@@ -291,13 +294,18 @@ class GoogleDriveSourceOnboardingBridgeV1:
                 label="provider identity",
             )
             user = _object(about.get("user"), label="provider user")
-            if _text(user.get("permissionId"), label="provider permission ID") != (
-                self._configuration.authority.provider_principal_id
+            provider_principal_id = _text(
+                user.get("permissionId"), label="provider permission ID"
+            )
+            if (
+                self._provider_principal_id is not None
+                and provider_principal_id != self._provider_principal_id
             ):
                 raise TrialOnboardingError("Google Drive provider principal differs")
-            self._available = tuple(
-                root.root_file_id for root in self._configuration.authority.selected_roots
-            )
+            roots = self._discover_provider_roots()
+            self._provider_principal_id = provider_principal_id
+            self._available_roots = {root.root_file_id: root for root in roots}
+            self._available = tuple(sorted(self._available_roots))
             if not self._available:
                 raise TrialOnboardingError("Google Drive has no deployment-approved root")
             self._assert_current()
@@ -314,9 +322,8 @@ class GoogleDriveSourceOnboardingBridgeV1:
         if not set(scope) <= set(self._available):
             raise TrialOnboardingError("Google Drive selection is no longer approved")
         http = self._http()
-        by_id = {root.root_file_id: root for root in self._configuration.authority.selected_roots}
         for root_id in scope:
-            root = by_id[root_id]
+            root = self._available_roots[root_id]
             fields = "kind,id,name,mimeType,trashed,driveId"
             payload = _object(
                 http.get(
@@ -341,19 +348,10 @@ class GoogleDriveSourceOnboardingBridgeV1:
     def _expected(
         self, scope: tuple[str, ...], *, enabled: bool
     ) -> GoogleDriveProviderFreeConfigV1:
-        return self._configuration.model_copy(
-            update={
-                "authority": self._configuration.authority.model_copy(
-                    update={
-                        "enabled": enabled,
-                        "selected_roots": tuple(
-                            root
-                            for root in self._configuration.authority.selected_roots
-                            if root.root_file_id in scope
-                        ),
-                    }
-                )
-            }
+        return self._template.configuration(
+            provider_principal_id=self._provider_principal(),
+            selected_roots=tuple(self._available_roots[root_id] for root_id in sorted(scope)),
+            enabled=enabled,
         )
 
     def _validate_selected(self) -> None:
@@ -392,12 +390,12 @@ class GoogleDriveSourceOnboardingBridgeV1:
             self._read_exact(self._disabled_path, enabled=False)
             root = next(
                 item
-                for item in self._configuration.authority.selected_roots
+                for item in self._available_roots.values()
                 if item.root_file_id == scope[0]
             )
             query: dict[str, str | int] = {
                 "q": f"'{root.root_file_id}' in parents and trashed = false",
-                "pageSize": min(limit, self._configuration.crawl_limits.page_size),
+                "pageSize": min(limit, self._template.crawl_limits.page_size),
                 "fields": "files(id),nextPageToken",
             }
             if root.shared_drive_id is not None:
@@ -422,6 +420,84 @@ class GoogleDriveSourceOnboardingBridgeV1:
             return len(files)
         except Exception as error:
             raise TrialOnboardingError("Google Drive bounded canary failed safely") from error
+
+    def _provider_principal(self) -> str:
+        if self._provider_principal_id is None:
+            raise TrialOnboardingError("Google Drive provider identity is not verified")
+        return self._provider_principal_id
+
+    def _discover_provider_roots(self) -> tuple[GoogleDriveTrustedRootV1, ...]:
+        http = self._http()
+        fields = "kind,id,name,mimeType,trashed,driveId"
+        mine = _object(
+            http.get(
+                "/drive/v3/files/root",
+                query={"fields": fields, "supportsAllDrives": "true"},
+            ).payload,
+            label="My Drive root",
+        )
+        if (
+            mine.get("kind") != "drive#file"
+            or mine.get("mimeType") != "application/vnd.google-apps.folder"
+            or mine.get("trashed") is not False
+            or mine.get("driveId") is not None
+        ):
+            raise TrialOnboardingError("Google Drive My Drive root is malformed")
+        roots = [
+            GoogleDriveTrustedRootV1(
+                root_file_id=_text(mine.get("id"), label="My Drive root ID"),
+                display_name=_text(mine.get("name"), label="My Drive root name"),
+                access_ceiling=self._template.root_access_ceiling,
+            )
+        ]
+        token: str | None = None
+        seen_tokens: set[str] = set()
+        for _ in range(self._template.max_shared_drive_pages):
+            query: dict[str, str | int] = {
+                "pageSize": 100,
+                "fields": "kind,drives(kind,id,name,hidden),nextPageToken",
+            }
+            if token is not None:
+                query["pageToken"] = token
+            payload = _object(
+                http.get("/drive/v3/drives", query=query).payload,
+                label="Shared Drive list",
+            )
+            if payload.get("kind") != "drive#driveList":
+                raise TrialOnboardingError("Google Drive Shared Drive list is malformed")
+            drives = payload.get("drives", [])
+            if type(drives) is not list or len(drives) > 100:
+                raise TrialOnboardingError("Google Drive Shared Drive page exceeded its bound")
+            for raw in drives:
+                drive = _object(raw, label="Shared Drive")
+                if (
+                    drive.get("kind") != "drive#drive"
+                    or type(drive.get("hidden", False)) is not bool
+                ):
+                    raise TrialOnboardingError("Google Drive Shared Drive is malformed")
+                if drive.get("hidden", False):
+                    continue
+                drive_id = _text(drive.get("id"), label="Shared Drive ID")
+                roots.append(
+                    GoogleDriveTrustedRootV1(
+                        root_file_id=drive_id,
+                        shared_drive_id=drive_id,
+                        display_name=_text(drive.get("name"), label="Shared Drive name"),
+                        access_ceiling=self._template.root_access_ceiling,
+                    )
+                )
+            raw_token = payload.get("nextPageToken")
+            if raw_token is None:
+                break
+            token = _text(raw_token, label="Shared Drive page token")
+            if token in seen_tokens:
+                raise TrialOnboardingError("Google Drive Shared Drive page token repeated")
+            seen_tokens.add(token)
+        else:
+            raise TrialOnboardingError("Google Drive Shared Drive discovery exceeded page bound")
+        if len({root.root_file_id for root in roots}) != len(roots):
+            raise TrialOnboardingError("Google Drive returned duplicate root identities")
+        return tuple(sorted(roots, key=lambda root: root.root_file_id))
 
 
 __all__ = ["GoogleDriveSourceOnboardingBridgeV1"]

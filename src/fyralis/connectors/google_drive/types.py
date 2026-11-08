@@ -136,6 +136,71 @@ class GoogleDriveCrawlLimitsV1(Contract):
     permission_page_size: Annotated[int, Field(ge=1, le=100)] = 100
 
 
+class GoogleDriveOnboardingTemplateV1(Contract):
+    """Deployment-owned Drive identity and safety bounds; provider roots are discovered."""
+
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    root_access_ceiling: AccessLabel
+    drive_base_url: NonBlank
+    docs_base_url: NonBlank
+    sheets_base_url: NonBlank | None = None
+    http_limits: SourceHttpLimitsV1
+    crawl_limits: GoogleDriveCrawlLimitsV1 = Field(default_factory=GoogleDriveCrawlLimitsV1)
+    max_shared_drive_pages: Annotated[int, Field(ge=1, le=1_000)] = 10
+
+    @field_validator("drive_base_url")
+    @classmethod
+    def drive_base_is_exact_or_loopback(cls, value: str) -> str:
+        return _google_service_origin(value, official="https://www.googleapis.com")
+
+    @field_validator("docs_base_url")
+    @classmethod
+    def docs_base_is_exact_or_loopback(cls, value: str) -> str:
+        return _google_service_origin(value, official="https://docs.googleapis.com")
+
+    @field_validator("sheets_base_url")
+    @classmethod
+    def optional_sheets_base_is_exact_or_loopback(cls, value: str | None) -> str | None:
+        return (
+            None
+            if value is None
+            else _google_service_origin(value, official="https://sheets.googleapis.com")
+        )
+
+    @model_validator(mode="after")
+    def access_ceiling_matches_tenant(self) -> GoogleDriveOnboardingTemplateV1:
+        if self.root_access_ceiling.tenant_id != self.tenant_id:
+            raise ValueError("Google Drive onboarding access ceiling must match tenant")
+        return self
+
+    def configuration(
+        self,
+        *,
+        provider_principal_id: str,
+        selected_roots: tuple[GoogleDriveTrustedRootV1, ...],
+        enabled: bool,
+    ) -> GoogleDriveProviderFreeConfigV1:
+        return GoogleDriveProviderFreeConfigV1(
+            authority=GoogleDriveInstallationAuthorityV1(
+                enabled=enabled,
+                tenant_id=self.tenant_id,
+                source_instance_id=self.source_instance_id,
+                connector_installation_id=self.connector_installation_id,
+                installation_generation=self.installation_generation,
+                provider_principal_id=provider_principal_id,
+                selected_roots=selected_roots,
+            ),
+            drive_base_url=self.drive_base_url,
+            docs_base_url=self.docs_base_url,
+            sheets_base_url=self.sheets_base_url,
+            http_limits=self.http_limits,
+            crawl_limits=self.crawl_limits,
+        )
+
+
 class GoogleDriveProviderFreeConfigV1(Contract):
     """Strict Drive/Docs/Sheets origins for provider-free and live qualification."""
 

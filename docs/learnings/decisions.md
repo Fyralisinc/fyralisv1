@@ -1,5 +1,23 @@
 # Decision record
 
+## DEC-20261108-DRIVE-PROVIDER-DERIVED-ROOTS — Discover roots under the exact acquisition subject
+
+- Status: accepted; provider-free onboarding, restart and activation proof passes
+
+Drive deployment input contains installation identity, service origins, bounded crawl limits and
+one conservative Fyralis access ceiling. It does not contain a provider permission ID, root ID,
+Shared Drive ID or provider display name. After verifying the DWD subject, resolve My Drive through
+Google's documented `files.get(fileId=root)` alias and page that subject's visible Shared Drives
+through `drives.list`; the Shared Drive ID is also its top-level folder ID. Exclude hidden drives,
+fail closed on malformed/repeated pagination and require the administrator to select exact derived
+IDs before the bounded canary.
+
+Do not use `useDomainAdminAccess` merely to show every domain Shared Drive when the configured
+content-acquisition subject has not proved it can read those contents. The current authority remains
+selected-principal coverage. Company-wide user/group mapping and any administrator-wide Shared
+Drive coverage require their own acquisition-subject and access proof; they are not inferred from
+resource enumeration.
+
 ## DEC-20261108-DATABASE-INVENTORY-AND-TRIGGER-RIGHTS — Admit every object, grant only executable seams
 
 - Status: accepted; repeated fresh PostgreSQL role and tenant-RLS rehearsal passes

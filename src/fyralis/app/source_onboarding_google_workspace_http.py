@@ -239,6 +239,10 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             rows = self._calendar.available_scopes
             title = "Select calendars for each subject"
             detail = "Only provider-visible calendars in the deployment mapping are shown."
+            provider_help = (
+                "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+                "Review Google's Calendar list API",
+            )
         else:
             field = "root"
             rows = self._drive.available_roots
@@ -252,6 +256,10 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 f" Access for {subject} maps verified Google permission ID {permission_id} "
                 f"to Fyralis principal {principal_id}; unmapped users and groups remain hidden."
             )
+            provider_help = (
+                "https://developers.google.com/workspace/drive/api/guides/manage-shareddrives",
+                "Review Google's Shared Drive discovery rules",
+            )
         options = "".join(
             '<label class="resource"><input type="checkbox" '
             f'name="{field}" value="{html.escape(value, quote=True)}">'
@@ -262,6 +270,8 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             raise TrialOnboardingError("no approved Google Workspace scope is available")
         return (
             f"<h1>{html.escape(title)}</h1><p>{html.escape(detail)}</p>"
+            f'<p><a href="{provider_help[0]}" target="_blank" rel="noopener noreferrer">'
+            f"{html.escape(provider_help[1])}</a>.</p>"
             f'<form method="post" action="{_PREFIX}/{service}/selection">'
             f"{self._hidden(csrf_token, self._generation(service))}{options}"
             f'<button type="submit">Save {html.escape(service.title())} scope</button></form>'

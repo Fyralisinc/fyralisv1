@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261108-DISCOVERY-MUST-USE-THE-ACQUISITION-SUBJECT — Enumeration is not content authority
+
+An administrator API can sometimes enumerate resources that the long-running content credential
+cannot read. Discover selectable roots under the same subject and scope used for acquisition unless
+the provider explicitly proves administrator content access too. Otherwise onboarding can approve a
+convincing resource list that fails only after activation.
+
+Provider aliases are useful only at the discovery boundary. Resolve `root` to the immutable My
+Drive folder ID and persist that returned ID; page Shared Drives with a hard page bound and persist
+their provider IDs. Never keep an alias, display name or customer-transcribed placeholder as the
+durable authority identity.
+
 ## LRN-20261108-INVENTORY-APPROVAL-IS-NOT-RUNTIME-AUTHORITY — Separate admission from grants
 
 An exact database inventory can drift even while each new migration applies cleanly. Admitting a

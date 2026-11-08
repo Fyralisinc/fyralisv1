@@ -79,23 +79,13 @@
       ]
     },
     "drive": {
-      "authority": {
-        "enabled": false,
+      "tenant_id": "tenant-example",
+      "source_instance_id": "drive:example",
+      "connector_installation_id": "drive-example",
+      "installation_generation": 1,
+      "root_access_ceiling": {
         "tenant_id": "tenant-example",
-        "source_instance_id": "drive:example",
-        "connector_installation_id": "drive-example",
-        "installation_generation": 1,
-        "provider_principal_id": "replace-after-verification",
-        "selected_roots": [
-          {
-            "root_file_id": "replace_with_root_id",
-            "display_name": "Company root",
-            "access_ceiling": {
-              "tenant_id": "tenant-example",
-              "required_compartments": ["company"]
-            }
-          }
-        ]
+        "required_compartments": ["company"]
       },
       "drive_base_url": "https://www.googleapis.com",
       "docs_base_url": "https://docs.googleapis.com",
@@ -115,7 +105,8 @@
         "page_size": 100,
         "max_permission_pages": 1000,
         "permission_page_size": 100
-      }
+      },
+      "max_shared_drive_pages": 10
     },
     "drive_impersonation_subject": "alice@example.com",
     "calendar_canary_item_limit": 25,

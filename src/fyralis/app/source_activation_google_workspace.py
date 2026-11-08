@@ -43,6 +43,7 @@ from fyralis.connectors.google_calendar import (
 )
 from fyralis.connectors.google_drive import (
     GoogleDriveGovernedAcquisitionWorker,
+    GoogleDriveOnboardingTemplateV1,
     GoogleDrivePermissionPolicyV1,
     GoogleDriveProviderFreeClientV1,
     GoogleDriveProviderFreeConfigV1,
@@ -107,7 +108,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
         owner_id: str,
         gmail_template: GmailInstallationConfigV1,
         calendar_template: GoogleCalendarInstallationConfigV1,
-        drive_template: GoogleDriveProviderFreeConfigV1,
+        drive_template: GoogleDriveOnboardingTemplateV1,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         if not credential_reference.startswith("secret://"):

@@ -23,6 +23,11 @@ class _ServiceBridge:
         self.available_scopes = (("calendar-scope", "alice@example.com — Team"),)
         self.available_roots = (("root_a", "Executive root"),)
         self.impersonation_subject = "alice@example.com"
+        self.access_mapping = (
+            "alice@example.com",
+            "permission-alice",
+            "principal-alice",
+        )
 
     def connect(self, *, installation_generation: int) -> tuple[str, ...]:
         self.calls.append("connect")
@@ -144,3 +149,4 @@ def test_workspace_selection_pages_expose_subject_calendar_and_drive_ceiling_con
     assert "Select calendars for each subject" in calendar_page
     assert "Reads impersonate alice@example.com" in drive_page
     assert "Each root keeps its deployment-owned access ceiling" in drive_page
+    assert "developers.google.com/workspace/drive/api/guides/manage-shareddrives" in drive_page

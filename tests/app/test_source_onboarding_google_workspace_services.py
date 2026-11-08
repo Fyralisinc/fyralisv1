@@ -37,11 +37,10 @@ from fyralis.connectors.google_calendar.types import (
 )
 from fyralis.connectors.google_drive.types import (
     GoogleDriveCrawlLimitsV1,
-    GoogleDriveInstallationAuthorityV1,
+    GoogleDriveOnboardingTemplateV1,
     GoogleDrivePermissionBindingV1,
     GoogleDrivePermissionPolicyV1,
     GoogleDriveProviderFreeConfigV1,
-    GoogleDriveTrustedRootV1,
 )
 from fyralis.connectors.google_workspace import dwd
 from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdKeyReferenceV1
@@ -194,33 +193,15 @@ def test_calendar_has_independent_scope_canary_activation_and_recovery(
         assert "maxResults=2" in event_request
 
 
-def _drive_configuration(base_url: str) -> GoogleDriveProviderFreeConfigV1:
-    drive_authority = GoogleDriveInstallationAuthorityV1(
+def _drive_configuration(base_url: str) -> GoogleDriveOnboardingTemplateV1:
+    return GoogleDriveOnboardingTemplateV1(
         tenant_id="tenant-atlas",
         source_instance_id="drive:atlas",
         connector_installation_id="drive-atlas",
         installation_generation=1,
-        provider_principal_id="permission-alice",
-        selected_roots=(
-            GoogleDriveTrustedRootV1(
-                root_file_id="root_a",
-                display_name="Executive root",
-                access_ceiling=AccessLabel(
-                    tenant_id="tenant-atlas", required_compartments=frozenset({"executive"})
-                ),
-            ),
-            GoogleDriveTrustedRootV1(
-                root_file_id="root_b",
-                shared_drive_id="shared_b",
-                display_name="Team shared root",
-                access_ceiling=AccessLabel(
-                    tenant_id="tenant-atlas", required_compartments=frozenset({"team"})
-                ),
-            ),
+        root_access_ceiling=AccessLabel(
+            tenant_id="tenant-atlas", required_compartments=frozenset({"company"})
         ),
-    )
-    return GoogleDriveProviderFreeConfigV1(
-        authority=drive_authority,
         drive_base_url=base_url,
         docs_base_url=base_url,
         sheets_base_url=base_url,
@@ -233,13 +214,40 @@ def _about() -> tuple[int, dict[str, str], bytes]:
     return _response({"user": {"permissionId": "permission-alice"}})
 
 
+def _drive_roots() -> tuple[tuple[int, dict[str, str], bytes], ...]:
+    return (
+        _response(
+            {
+                "kind": "drive#file",
+                "id": "root_a",
+                "name": "My Drive",
+                "mimeType": "application/vnd.google-apps.folder",
+                "trashed": False,
+            }
+        ),
+        _response(
+            {
+                "kind": "drive#driveList",
+                "drives": [
+                    {
+                        "kind": "drive#drive",
+                        "id": "shared_b",
+                        "name": "Team shared root",
+                        "hidden": False,
+                    }
+                ],
+            }
+        ),
+    )
+
+
 def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _tokens(monkeypatch)
     root = {
         "kind": "drive#file",
-        "id": "root_b",
+        "id": "shared_b",
         "name": "Team shared root",
         "mimeType": "application/vnd.google-apps.folder",
         "trashed": False,
@@ -247,7 +255,7 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
     }
     responses: list[tuple] = []
     for index in range(4):
-        responses.extend((_directory(), _about()))
+        responses.extend((_directory(), _about(), *_drive_roots()))
         if index == 1:
             responses.append(_response(root))
         if index == 2:
@@ -272,14 +280,14 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
             activation_directory=tmp_path / "active",
         )
         bridge = GoogleDriveSourceOnboardingBridgeV1(lifecycle=lifecycle, **kwargs)
-        assert bridge.connect(installation_generation=1) == ("root_a", "root_b")
-        bridge.select_roots(installation_generation=1, root_file_ids=("root_b",))
+        assert bridge.connect(installation_generation=1) == ("root_a", "shared_b")
+        bridge.select_roots(installation_generation=1, root_file_ids=("shared_b",))
         disabled = GoogleDriveProviderFreeConfigV1.model_validate_json(
             (tmp_path / "drive-disabled.json").read_bytes()
         )
         selected = disabled.authority.selected_roots[0]
         assert selected.shared_drive_id == "shared_b"
-        assert selected.access_ceiling.required_compartments == frozenset({"team"})
+        assert selected.access_ceiling.required_compartments == frozenset({"company"})
         assert bridge.impersonation_subject == "alice@example.com"
         assert bridge.run_canary(installation_generation=1) == 1
         bridge.mark_ready(installation_generation=1)
@@ -300,13 +308,15 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
             ),
         )
         assert any("pageSize=2" in path for path, _headers in requests)
+        assert any(path.startswith("/drive/v3/files/root?") for path, _headers in requests)
+        assert any(path.startswith("/drive/v3/drives?") for path, _headers in requests)
 
 
 def test_drive_changed_impersonation_or_root_template_fails_closed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _tokens(monkeypatch)
-    with mock_source([_directory(), _about()]) as (base_url, _requests):
+    with mock_source([_directory(), _about(), *_drive_roots()]) as (base_url, _requests):
         lifecycle = SourceConnectionLifecycleV1(
             connector_installation_id="drive-atlas",
             installation_generation=1,
