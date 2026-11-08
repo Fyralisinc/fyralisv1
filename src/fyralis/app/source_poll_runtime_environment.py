@@ -21,6 +21,7 @@ from fyralis.app.notion_installation_authority import (
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_ashby import AshbyActivationBindingProviderV1
+from fyralis.app.source_activation_aws import AwsActivationBindingProviderV1
 from fyralis.app.source_activation_figma import FigmaActivationBindingProviderV1
 from fyralis.app.source_activation_fireflies import FirefliesActivationBindingProviderV1
 from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
@@ -58,11 +59,13 @@ from fyralis.app.source_onboarding_jira_oauth import (
 from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
+    AwsSourceOnboardingRuntimeConfigV1,
     FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
     HiBobSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
+    _aws_bootstrap,
 )
 from fyralis.app.source_onboarding_miro_oauth import (
     MiroOAuthCoordinatorV1,
@@ -85,6 +88,7 @@ from fyralis.app.trial_onboarding_oauth import (
 )
 from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
 from fyralis.connectors import (
+    Boto3AwsSdkV1,
     KafkaConfirmedPublisher,
     KafkaRuntimeConfig,
     PostgresAcquisitionState,
@@ -93,6 +97,7 @@ from fyralis.connectors import (
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.ashby import AshbyAuthorityV1
+from fyralis.connectors.aws import AwsBootstrapCredentialsV1, AwsInstallationV1
 from fyralis.connectors.figma import FigmaAuthorityV1
 from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
@@ -284,6 +289,10 @@ def _load_enabled_hibob(path: Path) -> HiBobInstallationV1 | None:
         raise ValueError("HiBob activation artifact is malformed") from error
 
 
+def _load_enabled_aws(path: Path) -> AwsInstallationV1 | None:
+    return _load_private_artifact(path, AwsInstallationV1, "AWS")
+
+
 def _load_enabled_ashby(path: Path) -> AshbyAuthorityV1 | None:
     if not path.exists():
         return None
@@ -460,6 +469,11 @@ def compose_environment_source_poll_role_process(
         for value in runtime_config.machine_sources
         if isinstance(value, HiBobSourceOnboardingRuntimeConfigV1)
     )
+    aws_configurations = tuple(
+        value
+        for value in runtime_config.machine_sources
+        if isinstance(value, AwsSourceOnboardingRuntimeConfigV1)
+    )
     if (
         jira is None
         and google_workspace is None
@@ -472,6 +486,7 @@ def compose_environment_source_poll_role_process(
         and not figma_configurations
         and not ashby_configurations
         and not hibob_configurations
+        and not aws_configurations
     ):
         raise ValueError("source polling requires a configured native polling source")
     database_url = _required(environment, "FYRALIS_DATABASE_URL")
@@ -1230,6 +1245,47 @@ def compose_environment_source_poll_role_process(
                     reader=objects,
                     broker=broker,
                     owner_id=f"{owner_id}:hibob",
+                    now=clock.now,
+                )
+            )
+        for aws in aws_configurations:
+            _recovery, _disabled, aws_path, _canary = aws.artifact_paths()
+            target = aws.target()
+            mounted = MountedKubernetesSourceCredentialResolverV1(
+                targets={"aws": target}, mount_roots={"aws": aws.secret_mount_root}
+            )
+            expected_reference = (
+                "secret://kubernetes/"
+                f"{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+
+            def load_aws(path: Path = aws_path) -> AwsInstallationV1 | None:
+                return _load_enabled_aws(path)
+
+            def resolve_aws(
+                _reference: str,
+                resolver: MountedKubernetesSourceCredentialResolverV1 = mounted,
+                secret_reference: str = expected_reference,
+            ) -> AwsBootstrapCredentialsV1:
+                return _aws_bootstrap(
+                    resolver.resolve(SourceSecretReferenceV1(secret_id=secret_reference))
+                )
+
+            providers.append(
+                AwsActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=load_aws,
+                    load_lifecycle=lambda value: store.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
+                    expected_secret_reference=expected_reference,
+                    resolve_bootstrap=resolve_aws,
+                    sdk=Boto3AwsSdkV1(),
+                    objects=objects,
+                    reader=objects,
+                    broker=broker,
+                    owner_id=f"{owner_id}:aws",
                     now=clock.now,
                 )
             )

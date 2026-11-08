@@ -21100,3 +21100,17 @@ the exact bytes, custody before acknowledgment/wake, reload authority after cust
 `selected-people`. Normalize the custodied event to an audit control, never employee content. Store
 the provider-generated signing secret separately from the API token. Deletion and other lifecycle
 events remain rejected until a reviewed tombstone/access-revocation contract exists.
+
+## DEC-20261108-AWS-CUSTODY-LEDGER — Seal pre-parse bytes before durable publish
+
+- Status: accepted; real-PostgreSQL restart proof passes
+
+Use one durable AWS tagged-resource reconciliation resource. The botocore pre-parse callback writes
+the exact response bytes to immutable object storage but does not publish them yet. Strict replay
+derives and validates the successor, then the shared acquisition transaction prepares the attempt,
+publishes the already sealed object identity, records custody and advances. This preserves pre-parse
+forensics without racing a raw consumer ahead of the PostgreSQL attempt.
+
+Production may use the deployment workload credential chain only to call STS AssumeRole. Persist
+only the customer-generated external ID; keep the 15-minute assumed credentials memory-only and
+constrain the session policy to Tagging API reads in the selected regions.

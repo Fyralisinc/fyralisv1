@@ -10,6 +10,7 @@ from fyralis.app.commands import RuntimeRole
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_ashby,
+    _load_enabled_aws,
     _load_enabled_figma,
     _load_enabled_fireflies,
     _load_enabled_github,
@@ -26,6 +27,7 @@ from fyralis.app.worker import ProbeKind
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.foundation import SystemClock
 from tests.app.test_source_activation_ashby import _authority as _ashby_artifact
+from tests.app.test_source_activation_aws import _authority as _aws_artifact
 from tests.app.test_source_activation_figma import _authority as _figma_artifact
 from tests.app.test_source_activation_fireflies import _configuration as _fireflies_artifact
 from tests.app.test_source_activation_github import _artifact as _github_artifact
@@ -115,6 +117,13 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     hibob_path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
         _load_enabled_hibob(hibob_path)
+
+    aws_path = tmp_path / "aws-enabled.json"
+    write_private_contract(aws_path, _aws_artifact())
+    assert _load_enabled_aws(aws_path) == _aws_artifact()
+    aws_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_aws(aws_path)
 
     ashby_path = tmp_path / "ashby-enabled.json"
     write_private_contract(ashby_path, _ashby_artifact())
@@ -338,6 +347,22 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
                         "webhook_secret_namespace": "fyralis",
                         "webhook_secret_name": "hibob-webhook",
                         "webhook_secret_mount_root": str(tmp_path / "hibob-webhook"),
+                    },
+                    {
+                        "source_key": "aws",
+                        "source_instance_id": "aws:acme",
+                        "connector_installation_id": "aws-acme",
+                        "installation_generation": 2,
+                        "canary_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "aws-bootstrap",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "aws-bootstrap"),
+                        "artifact_directory": str(tmp_path / "aws-artifacts"),
+                        "required_compartments": ["infra-private"],
+                        "native_credential_reference": "secret-ref:aws/bootstrap",
+                        "run_id": "production",
                     }
                 ],
             }
@@ -391,6 +416,8 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
         "FigmaActivationBindingProviderV1": Provider,
         "AshbyActivationBindingProviderV1": Provider,
         "HiBobActivationBindingProviderV1": Provider,
+        "AwsActivationBindingProviderV1": Provider,
+        "Boto3AwsSdkV1": lambda: object(),
         "SourceActivationSupervisorV1": Supervisor,
     }.items():
         monkeypatch.setattr(runtime, name, value)
@@ -414,7 +441,8 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
     )
 
     assert process.probe(ProbeKind.READY).status == "ready"
-    assert owners == ["poll-a:figma", "poll-a:ashby", "poll-a:hibob"]
+    assert owners == ["poll-a:figma", "poll-a:ashby", "poll-a:hibob", "poll-a:aws"]
     assert observed["state"] == "state"
     assert callable(observed["resolve_credential"])
+    assert callable(observed["resolve_bootstrap"])
     process.close()

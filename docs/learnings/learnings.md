@@ -14906,3 +14906,11 @@ Signed change payloads should remain scheduling hints when the provider explicit
 to fetch full data through its API. Custody the event for audit, wake the already bounded polling
 resource, and normalize the event only to control. This preserves retries and forensic evidence
 without creating a second partial canonical writer.
+
+## LRN-20261108-PREPARSE-CUSTODY — Object sealing and broker publication are different boundaries
+
+A provider SDK pre-parse hook is the right place to preserve exact response bytes, but publishing
+the raw message there can race normalization ahead of durable cursor intent. Seal the immutable
+object in the hook, validate the source-owned successor, prepare the database attempt, and only then
+publish. Idempotent object identity lets a crash resume from custody while the acquisition ledger
+remains the authoritative checkpoint and broker-order fence.

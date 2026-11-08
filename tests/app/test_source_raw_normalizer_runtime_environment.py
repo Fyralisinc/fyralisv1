@@ -219,6 +219,22 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "webhook_secret_namespace": "fyralis",
                         "webhook_secret_name": "hibob-webhook",
                         "webhook_secret_mount_root": str(tmp_path / "hibob-webhook"),
+                    },
+                    {
+                        "source_key": "aws",
+                        "source_instance_id": "aws:acme",
+                        "connector_installation_id": "aws-acme",
+                        "installation_generation": 2,
+                        "canary_generation": 1,
+                        "canary_item_limit": 10,
+                        "secret_namespace": "fyralis",
+                        "secret_name": "aws-bootstrap",
+                        "secret_key": "credential",
+                        "secret_mount_root": str(tmp_path / "aws-bootstrap"),
+                        "artifact_directory": str(tmp_path / "aws-artifacts"),
+                        "required_compartments": ["infra-private"],
+                        "native_credential_reference": "secret-ref:aws/bootstrap",
+                        "run_id": "production",
                     }
                 ],
             }
@@ -252,5 +268,5 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
         readiness=lambda: True,
     )
 
-    assert observed["capabilities"].sources == ("figma", "ashby", "hibob")
+    assert observed["capabilities"].sources == ("figma", "ashby", "hibob", "aws")
     assert callable(observed["bind_raw_object_reader"])

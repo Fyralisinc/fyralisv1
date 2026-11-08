@@ -40,10 +40,12 @@ from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_ingestion_capability import slack_v3_raw_normalizer_registration
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_ashby import PersistedAshbyRawNormalizerV1
+from fyralis.app.source_activation_aws import PersistedAwsRawNormalizerV1
 from fyralis.app.source_activation_figma import PersistedFigmaRawNormalizerV1
 from fyralis.app.source_activation_hibob import PersistedHiBobRawNormalizerV1
 from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
+    AwsSourceOnboardingRuntimeConfigV1,
     FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
@@ -54,6 +56,7 @@ from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
     _load_enabled_ashby,
+    _load_enabled_aws,
     _load_enabled_figma,
     _load_enabled_fireflies,
     _load_enabled_gmail,
@@ -79,6 +82,7 @@ from fyralis.connectors import (
     normalize_grafana_raw_capture_v1,
 )
 from fyralis.connectors.ashby import AshbyAuthorityV1
+from fyralis.connectors.aws import AwsInstallationV1
 from fyralis.connectors.figma import FigmaAuthorityV1
 from fyralis.connectors.hibob import HiBobInstallationV1
 from fyralis.connectors.miro import MiroInstallationV1
@@ -235,6 +239,22 @@ def compose_environment_source_raw_normalizer_role_process(
                         state=PostgresAcquisitionState(connect),
                         load_authority=load_ashby,
                         producer_versions=_versions("ashby", "ashby-envelope-v1"),
+                    ),
+                )
+            )
+        elif isinstance(machine, AwsSourceOnboardingRuntimeConfigV1):
+            _recovery, _disabled, enabled_path, _canary = machine.artifact_paths()
+
+            def load_aws(path: Path = enabled_path) -> AwsInstallationV1 | None:
+                return _load_enabled_aws(path)
+
+            registrations.append(
+                RawNormalizerRegistrationV1(
+                    source="aws",
+                    ingress_kinds=frozenset({"native_poll"}),
+                    normalizer=PersistedAwsRawNormalizerV1(
+                        state=PostgresAcquisitionState(connect),
+                        load_authority=load_aws,
                     ),
                 )
             )

@@ -3,10 +3,9 @@
 ## 2026-11-08 — Compose enabled bounded machine sources into production ingestion
 
 The source-matrix audit found an internal Phase 4 gap hidden by the older “provider-free handoff
-complete” wording. AWS can produce a reviewed protected enabled artifact and its native contract
-proves bounded custody and canonical mapping, but the production poll role still does not load or
-run that enabled generation. A missing live account prevents live qualification; it does not
-prevent this internal composition work.
+complete” wording. The bounded Figma, Ashby, HiBob and AWS authorities are now all consumed by the
+production polling/raw-normalizer roles; missing live accounts are no longer concealing that runtime
+composition gap. The source-specific product/lifecycle and external qualification gates below remain.
 
 Figma's bounded polling path is now internally composed. The production poll role loads the exact
 protected enabled authority, verifies lifecycle generation/scope/credential reference, registers
@@ -42,6 +41,17 @@ Real-PostgreSQL and production-composition tests prove restart, drift fencing, d
 ping-before-secret setup and signed custody-before-wake. HiBob remains open for provider-derived
 company inventory/minimum-input onboarding, deletion/lifecycle/revocation semantics, successor
 reconnect and unavailable live-tenant/deployed transport qualification.
+
+AWS's selected tagged-resource owner is now internally composed. One durable resource carries the
+bounded region/page checkpoint and obtains only a 15-minute session by assuming the exact reviewed
+customer role with its external ID; production supplies no persisted access keys. The botocore
+pre-parse callback seals exact response bytes to immutable object custody, strict replay derives the
+successor, PostgreSQL prepares the attempt, and only then does broker publication precede cursor
+advance. A failed publication restarts from custody without another STS/resource read. The production
+normalizer reconstructs `cursor_before` and emits canonical tagged-resource snapshots plus an audit
+control. Real-PostgreSQL tests and composition tests pass. AWS remains open for an in-product generated
+CloudFormation/IAM setup experience, provider-derived region/resource discovery where permissions
+allow it, live cross-account least-privilege/rotation/revocation proof and deployed recovery.
 
 Owner: bounded native production ingestion. Completion gate, per source: load the exact protected
 enabled artifact; match lifecycle authority, scope and credential reference; register durable
@@ -293,8 +303,9 @@ boards/items now also pass the provider-free canonical/access seam and shared to
 Broader source surfaces remain deferred until a current requirement proves them necessary. The
 earlier conclusion that only external qualification remained was superseded by the 2026-11-08
 production-composition audit at the top of this file. Figma bounded polling/raw normalization is now
-composed, and Ashby's bounded API owner is now composed; AWS and HiBob still require internal
-production owners, while Figma and Ashby still require their supported webhook lifecycles. External
+composed, and Ashby, HiBob and AWS now have bounded production owners; Figma and Ashby still require
+their supported webhook lifecycles, while HiBob and AWS retain the internal product/lifecycle gaps
+named above. External
 gates remain real PostgreSQL/Kafka/object-store deployment
 recovery, live Google DWD, live HiBob/Ashby and AWS/Figma/Miro tenant qualification, and current-build
 operator onboarding execution. None of those gates reactivates source MCP or permits broader

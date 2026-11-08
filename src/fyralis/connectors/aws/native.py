@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, SecretStr, model_validator
 
+from fyralis.connectors.runtime.acquisition import AcquisitionInstallationV1
 from fyralis.connectors.runtime.custody import RawBroker, RawObjectStore, capture_raw_page_v3
 from fyralis.connectors.runtime.normalization import RawObjectReader
 from fyralis.connectors.runtime.s3 import RawObjectMissing
@@ -79,6 +80,21 @@ class AwsInstallationV1(Contract):
         if not self.tenant_id.strip() or not self.source_instance_id.strip():
             raise ValueError("AWS authority identities cannot be blank")
         return self
+
+    def acquisition_installation(self) -> AcquisitionInstallationV1:
+        return AcquisitionInstallationV1(
+            tenant_id=self.tenant_id,
+            source_instance_id=self.source_instance_id,
+            connector_installation_id=self.connector_installation_id,
+            installation_generation=self.installation_generation,
+            source_type="aws",
+            authority_digest=authority_digest(self),
+            credential_reference=(
+                "secret://native/aws/"
+                + hashlib.sha256(self.credential_reference.encode()).hexdigest()
+            ),
+            enabled=self.enabled,
+        )
 
 
 def _canonical(value: object) -> bytes:
@@ -381,9 +397,17 @@ def _command(authority: AwsInstallationV1, checkpoint: AwsCheckpointV1) -> RawCa
         captured_at=checkpoint.captured_at,
         ingress_kind="native_poll",
         resource_kind="aws_tagged_resources",
-        resource_id=identity,
+        resource_id="selected-tagged-resources",
         stream_name="fyralis.v1.raw.aws",
     )
+
+
+def aws_capture_command_v1(
+    authority: AwsInstallationV1, checkpoint: AwsCheckpointV1
+) -> RawCaptureCommandV3:
+    """Return the restart-stable command for one selected tagged-resource page."""
+
+    return _command(authority, checkpoint)
 
 
 def _validate_checkpoint(authority: AwsInstallationV1, checkpoint: AwsCheckpointV1) -> None:

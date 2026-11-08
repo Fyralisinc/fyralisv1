@@ -42016,3 +42016,17 @@ against the pinned PostgreSQL 16/pgvector image, with scoped Ruff and strict myp
 the selected-profile poll/webhook wiring, not HiBob as a whole: company-wide employee discovery,
 deletion/join/leave/revocation semantics, successor reconnect, a live administrator tenant and
 deployed S3/Kafka/PostgreSQL recovery remain explicit gates.
+
+## 2026-11-08 — Compose AWS selected tagged resources into production
+
+AWS now has one production `selected-tagged-resources` owner over the reviewed account, cross-account
+role, regions and resource types. The runtime resolves only the mounted external ID, uses the workload
+credential chain to assume the customer role for 15 minutes, and never persists AWS access keys.
+Exact HTTP bytes are sealed by botocore's pre-parse hook; replay derives the successor before the
+ledger publishes and advances. A real-PostgreSQL fault test proves broker failure resumes the object
+without a second STS/resource acquisition and normalization replays `cursor_before` into canonical
+snapshots plus control. The focused 35-test run, Ruff and strict mypy pass.
+
+This closes bounded AWS runtime composition, not design-partner onboarding. Generated IAM/
+CloudFormation setup, provider-derived discovery, live least-privilege/revocation/reconnect and target
+S3/Kafka/PostgreSQL recovery remain classified separately.

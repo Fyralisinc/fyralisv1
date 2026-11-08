@@ -462,3 +462,23 @@ not turn manually supplied selected employee IDs into company-wide discovery, im
 deletion/join/leave/access-revocation events, or qualify a live administrator tenant, successor
 reconnect or deployed S3/Kafka/PostgreSQL recovery. Those are still internal/external gates exactly
 as classified in the current TODO.
+
+### 2026-11-08 — AWS selected tagged-resource production polling complete
+
+The exact enabled account/role/region/resource-type authority is now bound to one PostgreSQL-owned
+`selected-tagged-resources` resource. Production uses the workload credential chain only to assume
+the reviewed customer role with its external ID; temporary session credentials stay memory-only and
+the inline session policy permits only Tagging API reads in selected regions.
+
+The botocore pre-parse callback seals exact bytes to immutable object storage. Strict source replay
+then derives the page/region successor; PostgreSQL prepares the attempt before broker publication and
+advances only after confirmed custody. Restart after publication failure reuses the sealed object
+without another provider call. The production normalizer reconstructs the exact `cursor_before` and
+emits canonical tagged-resource snapshots plus the source audit control. Thirty-five focused AWS,
+activation and composition tests pass with Ruff and strict mypy clean.
+
+This closes the last missing bounded machine-source poll/raw-normalizer owner. It does not complete
+the required generated CloudFormation/IAM onboarding experience, provider-derived discovery, live
+cross-account least-privilege/expiry/revocation/reconnect proof or deployed S3/Kafka/PostgreSQL
+recovery. Those remain explicit internal or external gates and no provider-free result is relabeled
+as live qualification.

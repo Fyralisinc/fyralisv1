@@ -1,5 +1,12 @@
 # Fyralis V1 broad AWS MCP ingestion plan
 
+> Superseded by native cross-account AWS acquisition. On 2026-11-08 the reviewed selected-region,
+> selected-resource-type Tagging API core was composed into production polling and normalization
+> with PostgreSQL checkpoints, botocore pre-parse object custody, workload-identity AssumeRole and
+> custody-first restart. The remaining work is generated IAM/CloudFormation onboarding, broader
+> provider-derived discovery where safely permitted, live cross-account lifecycle qualification and
+> target-deployment recovery—not MCP source acquisition.
+
 - **Date:** 2026-11-04
 - **Status:** provider-free implementation complete; live qualification deferred
 - **Purpose:** replace the obsolete selected-CloudFormation AWS MCP prototype with the broadest
