@@ -33,6 +33,7 @@ class MachineCredentialSourceOnboardingHttpApp:
         fields: Sequence[MachineCredentialFieldV1],
         installation_generation: int,
         origin: str,
+        scope_access_notice: str | None = None,
     ) -> None:
         if (
             not source_key.strip()
@@ -53,6 +54,7 @@ class MachineCredentialSourceOnboardingHttpApp:
         self._fields = tuple(fields)
         self._generation = installation_generation
         self._origin = origin
+        self._scope_access_notice = scope_access_notice
 
     def allows_unauthenticated(self, _method: str, _path: str) -> bool:
         return False
@@ -205,6 +207,11 @@ class MachineCredentialSourceOnboardingHttpApp:
         )
 
     def _selection(self, csrf_token: str) -> str:
+        notice = (
+            f'<p class="scope-access">{html.escape(self._scope_access_notice)}</p>'
+            if self._scope_access_notice
+            else ""
+        )
         controls = "".join(
             '<label class="resource"><input type="checkbox" name="resource_id" '
             f'value="{html.escape(scope.scope_id, quote=True)}">{html.escape(scope.label)}</label>'
@@ -212,6 +219,7 @@ class MachineCredentialSourceOnboardingHttpApp:
         )
         return (
             f"<h1>Select {html.escape(self._source_name)} scope</h1>"
+            f"{notice}"
             f'<form method="post" action="/sources/{self._source_key}/setup/selection">'
             f"{self._hidden(csrf_token)}{controls}"
             '<button type="submit">Save explicit scope</button></form>'

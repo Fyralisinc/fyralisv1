@@ -363,7 +363,7 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
     def replay(_authority, checkpoint, _raw, **_kwargs):  # type: ignore[no-untyped-def]
         kind = "discovery" if checkpoint.kind == "context" else "done"
         successor = checkpoint.model_copy(update={"kind": kind, "page_number": 1})
-        ids = ("board-1",) if checkpoint.kind == "discovery" else ()
+        ids = ("board-1", "board-2") if checkpoint.kind == "discovery" else ()
         return SimpleNamespace(checkpoint=successor, control=SimpleNamespace(resource_ids=ids))
 
     monkeypatch.setattr(source_onboarding_miro, "replay_control", replay)
@@ -408,11 +408,13 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
     )
     values = {"team_id": "team-1", "user_id": "user-1"}
     result = operations.verify(REFERENCE, values)
-    scopes = ("board:board-1",)
+    scopes = ("board:board-1", "board:board-2")
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 4
     operations.activate(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
+    assert disabled[0].selected_board_ids == ("board-1", "board-2")
+    assert disabled[0].maximum_pages == 30
     assert enabled[0].maximum_pages == 1000
 
 

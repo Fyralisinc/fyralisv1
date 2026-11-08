@@ -234,6 +234,12 @@ def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
         patch_secret=patch_secret,
         environment={"MIRO_CLIENT_SECRET": "miro-secret"},
     )
+    setup = first.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"appName: Fyralis" in setup.body
+    assert b"boards:read" in setup.body
+    assert b"https://fyralis.example/oauth/miro/callback" in setup.body
+    assert b"miro-client" in setup.body
+    assert b"Client secret" in setup.body and b"miro-secret" not in setup.body
     started = first.mounted_app.handle("GET", "/oauth/start", {}, b"", csrf_token="csrf")
     state = parse_qs(urlsplit(started.headers["Location"]).query)["state"][0]
 
@@ -304,6 +310,8 @@ def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
     assert restarted.binding.lifecycle.snapshot.state.value == "authority_verified"
     selection = restarted.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
     assert b"board:board-1" in selection.body
+    assert b"restricted to these Fyralis access compartments: company" in selection.body
+    assert b"separate Miro source installation" in selection.body
     assert b"miro-access" not in selection.body
 
 

@@ -179,6 +179,49 @@ def test_disabled_canary_explicit_activation_and_new_authority() -> None:
         run.step()
 
 
+def test_disabled_canary_covers_every_explicit_selected_board() -> None:
+    second = {"id": "board2", "name": "Roadmap", "team": {"id": "10"}}
+    config = authority().model_copy(
+        update={"selected_board_ids": ("board2", "board="), "maximum_pages": 30}
+    )
+    # Model validation keeps selection canonical when produced by onboarding.
+    config = MiroInstallationV1.model_validate(
+        {**config.model_dump(), "selected_board_ids": ("board2", "board=")}
+    )
+    run = Run(config)
+    run.client.responses = [
+        CONTEXT,
+        raw(
+            {
+                "data": [BOARD, second],
+                "total": 2,
+                "size": 2,
+                "offset": 0,
+                "limit": 10,
+            }
+        ),
+        raw(second),
+        raw({"data": [], "size": 0, "limit": 10}),
+        raw(BOARD),
+        raw({"data": [], "size": 0, "limit": 10}),
+    ]
+
+    receipt = run_canary(
+        config,
+        run.initial,
+        client=run.client,
+        objects=run.objects,
+        reader=run.objects,
+        broker=run.broker,
+        checkpoints=run.checkpoints,
+        current_authority=lambda: config,
+    )
+
+    assert receipt.completed_checkpoint.kind == "done"
+    assert receipt.completed_checkpoint.board_index == 2
+    assert len(receipt.raw_digests) == 6
+
+
 @pytest.mark.parametrize("failure", ["objects", "broker", "checkpoint"])
 def test_restart_before_checkpoint_uses_sealed_bytes(failure: str) -> None:
     run = Run()
@@ -624,7 +667,7 @@ def test_oversize_retry_exhaustion_configuration_and_canary_bounds() -> None:
     with pytest.raises(ValidationError):
         MiroInstallationV1.model_validate({**config.model_dump(), "scopes": ("boards:write",)})
     with pytest.raises(MiroRejected, match="canary requires"):
-        Run(authority(maximum_pages=11)).step()
+        Run(authority().model_copy(update={"selected_board_ids": ()})).step()
 
 
 @pytest.mark.parametrize("status", [400, 410])

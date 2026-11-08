@@ -260,9 +260,20 @@ class MiroMachineCredentialOperationsV1:
             or authority_reference != f"team:{installation.team_id}:user:{installation.user_id}"
         ):
             raise ValueError("Miro token authority changed")
-        if len(scope_ids) != 1 or not scope_ids[0].startswith("board:"):
-            raise ValueError("Miro v1 onboarding requires exactly one canary board")
-        return installation.model_copy(update={"selected_board_ids": (scope_ids[0][6:],)})
+        if (
+            not 1 <= len(scope_ids) <= 100
+            or any(not scope_id.startswith("board:") for scope_id in scope_ids)
+        ):
+            raise ValueError("Miro onboarding requires one to 100 explicit boards")
+        board_ids = tuple(sorted(scope_id[6:] for scope_id in scope_ids))
+        # Context + inventory + board metadata and item pagination remain explicitly bounded.
+        canary_pages = min(1000, 10 + 10 * len(board_ids))
+        return installation.model_copy(
+            update={
+                "selected_board_ids": board_ids,
+                "maximum_pages": canary_pages,
+            }
+        )
 
 
 __all__ = ["MIRO_ONBOARDING_FIELDS_V1", "MiroMachineCredentialOperationsV1"]

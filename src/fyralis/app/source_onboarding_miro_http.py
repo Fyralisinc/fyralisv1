@@ -29,12 +29,16 @@ class MiroSourceOnboardingHttpApp:
         *,
         installation_generation: int,
         origin: str,
+        client_id: str,
     ) -> None:
+        if not client_id.strip():
+            raise ValueError("Miro OAuth client ID is required")
         self._bridge = bridge
         self._common = common_app
         self._oauth = oauth
         self._generation = installation_generation
         self._origin = origin.rstrip("/")
+        self._client_id = client_id
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -172,9 +176,17 @@ class MiroSourceOnboardingHttpApp:
             )
         return self._redirect("/sources/miro/setup")
 
-    @staticmethod
-    def _connect_page(failure: str | None = None) -> str:
+    def _connect_page(self, failure: str | None = None) -> str:
         error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
+        callback = f"{self._origin}/oauth/miro/callback"
+        manifest = (
+            "appName: Fyralis\n"
+            "sdkVersion: SDK_V2\n"
+            "redirectUris:\n"
+            f"  - {callback}\n"
+            "scopes:\n"
+            "  - boards:read"
+        )
         return (
             '<!doctype html><html><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -184,6 +196,18 @@ class MiroSourceOnboardingHttpApp:
             "<p>Authorize the Miro team and Fyralis will discover the boards visible to the "
             "authorizing user. Team administrator status does not expose private boards that user "
             "cannot access.</p>"
+            "<details><summary>Customer-owned Miro app configuration</summary>"
+            "<p>This deployment uses a customer-owned app. In Miro Your apps, create or open "
+            "the app, enable expiring user authorization tokens, paste this exact manifest, and "
+            "confirm the Client ID below. Keep the Client secret only in the Fyralis deployment "
+            "secret; never paste it into this page.</p>"
+            '<p><a href="https://miro.com/app/settings/user-profile/apps" target="_blank" '
+            'rel="noopener noreferrer">Open Miro Your apps</a> · '
+            '<a href="https://developers.miro.com/docs/app-manifest" target="_blank" '
+            'rel="noopener noreferrer">Manifest reference</a></p>'
+            f"<pre>{html.escape(manifest)}</pre>"
+            f"<p>Expected Client ID: <code>{html.escape(self._client_id)}</code><br>"
+            f"Exact OAuth callback: <code>{html.escape(callback)}</code></p></details>"
             '<p><a class="button" href="/sources/miro/setup/oauth/start">Connect Miro</a></p>'
             '<p><a href="https://developers.miro.com/docs/getting-started-with-oauth" '
             'target="_blank" rel="noopener noreferrer">How Miro authorization works</a>.</p>'

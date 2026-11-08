@@ -439,10 +439,12 @@ def capture_next(
     if (not authority.enabled and not canary) or client.authority_digest != digest:
         raise MiroRejected("Miro installation disabled or client authority mismatch")
     if canary and (
-        authority.enabled or authority.maximum_pages > 10 or len(authority.selected_board_ids) != 1
+        authority.enabled
+        or authority.maximum_pages > 1000
+        or not 1 <= len(authority.selected_board_ids) <= 100
     ):
         raise MiroRejected(
-            "Miro canary requires disabled authority, one board and at most ten pages"
+            "Miro canary requires disabled explicit board scope within production bounds"
         )
     if authority_digest(current_authority()) != digest:
         raise MiroRejected("Miro current authority changed")

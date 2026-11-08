@@ -485,6 +485,13 @@ def compose_machine_source_onboarding_runtime_v1(
         fields=fields,
         installation_generation=config.installation_generation,
         origin=origin,
+        scope_access_notice=(
+            "Every selected Miro board is restricted to these Fyralis access compartments: "
+            f"{', '.join(sorted(config.required_compartments))}. Use a separate Miro source "
+            "installation when boards require different employee audiences."
+            if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
     )
     mounted_app: Any = common_app
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
@@ -495,6 +502,7 @@ def compose_machine_source_onboarding_runtime_v1(
             miro_oauth,
             installation_generation=config.installation_generation,
             origin=origin,
+            client_id=config.oauth_client_id,
         )
     return MachineSourceOnboardingRuntimeV1(
         binding=SourceOnboardingBinding(lifecycle, _MountedMachineActions()),
