@@ -76,6 +76,41 @@ def test_explicit_notion_workload_binds_environment_runtime_and_lifecycle(
     assert observed["clock"].now().tzinfo is not None
 
 
+def test_explicit_document_projection_binds_environment_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    environment = {
+        **_environment(RuntimeRole.EVIDENCE_COORDINATOR),
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "document-projection",
+    }
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_document_projection_role_process",
+        compose,
+    )
+
+    result = compose_local_role_process(
+        RuntimeRole.EVIDENCE_COORDINATOR,
+        environment,
+        lifecycle=lifecycle,
+    )
+
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
+    assert observed["readiness"]() is True
+    assert observed["clock"].now().tzinfo is not None
+
+
 def test_raw_normalizer_uses_native_source_runtime_and_lifecycle(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

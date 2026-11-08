@@ -13,6 +13,7 @@ _WORKLOAD_ENVIRONMENT_VARIABLE = "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD"
 class EvidenceCoordinatorWorkloadV1(StrEnum):
     NORMALIZED_DELIVERY = "normalized-delivery"
     NOTION_AGGREGATE = "notion-aggregate"
+    DOCUMENT_PROJECTION = "document-projection"
 
 
 class EvidenceCoordinatorProcessSelectionV1(Contract):
@@ -30,7 +31,7 @@ def load_evidence_coordinator_process_selection(
     except ValueError as error:
         raise ValueError(
             f"{_WORKLOAD_ENVIRONMENT_VARIABLE} must be exactly one of "
-            "'normalized-delivery' or 'notion-aggregate'"
+            "'normalized-delivery', 'notion-aggregate', or 'document-projection'"
         ) from error
     return EvidenceCoordinatorProcessSelectionV1(workload=workload)
 
@@ -41,12 +42,15 @@ def compose_selected_evidence_coordinator_process(
     selection: EvidenceCoordinatorProcessSelectionV1,
     normalized_delivery: EvidenceCoordinatorProcessFactory,
     notion_aggregate: EvidenceCoordinatorProcessFactory,
+    document_projection: EvidenceCoordinatorProcessFactory,
 ) -> RoleProcess:
     """Construct exactly one independently supervised evidence-coordinator workload."""
 
     if selection.workload is EvidenceCoordinatorWorkloadV1.NORMALIZED_DELIVERY:
         return normalized_delivery(environment)
-    return notion_aggregate(environment)
+    if selection.workload is EvidenceCoordinatorWorkloadV1.NOTION_AGGREGATE:
+        return notion_aggregate(environment)
+    return document_projection(environment)
 
 
 def compose_configured_evidence_coordinator_process(
@@ -54,12 +58,14 @@ def compose_configured_evidence_coordinator_process(
     *,
     normalized_delivery: EvidenceCoordinatorProcessFactory,
     notion_aggregate: EvidenceCoordinatorProcessFactory,
+    document_projection: EvidenceCoordinatorProcessFactory,
 ) -> RoleProcess:
     return compose_selected_evidence_coordinator_process(
         environment,
         selection=load_evidence_coordinator_process_selection(environment),
         normalized_delivery=normalized_delivery,
         notion_aggregate=notion_aggregate,
+        document_projection=document_projection,
     )
 
 
