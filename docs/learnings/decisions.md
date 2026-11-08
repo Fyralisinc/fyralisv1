@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20261108-DATABASE-INVENTORY-AND-TRIGGER-RIGHTS — Admit every object, grant only executable seams
+
+- Status: accepted; repeated fresh PostgreSQL role and tenant-RLS rehearsal passes
+
+The release database-access policy must inventory every relation, sequence and function produced by
+the immutable migration bundle, including objects with no current process role. Inventory admission
+does not itself authorize a runtime principal. Existing schema-scoped owners retain only their
+reviewed rights; trigger-only functions receive no direct runtime execution grant.
+
+Cross-schema trigger projections remain security-invoker code so tenant RLS is not bypassed. Grant
+their callers only the concrete seams the trigger executes: current object-support reads,
+tenant-scoped goal-gap insertion and that table's sequence. The four identity-visibility functions
+are executable only by the document/object and assimilation roles whose code calls them. All 16
+tool-execution tables receive the same fail-closed tenant policy, while no tool-execution runtime
+rights are invented before a process owner is designed. The policy digest, migration hash lock and
+release count move together.
+
 ## DEC-20261108-DRIVE-INITIAL-HYDRATION — Health follows durable selected-or-parked file work
 
 - Status: accepted; migrated-PostgreSQL restart and lease proof passes

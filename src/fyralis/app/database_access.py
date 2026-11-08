@@ -23,7 +23,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "ded5a046f163a83e774599b36942edf79c254a57fd5bc13983d433e8676683f0"
+_EXPECTED_POLICY_DIGEST = "4dd5ebc5ef056599b58042eb8be539741ae817992d0ec9a8b998472906bcf5df"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -233,7 +233,7 @@ def _specified_principal_policy() -> dict[str, object]:
             "retrieval.proposition_embeddings": ["SELECT"],
         },
         "sequences": {"semantic_runs": ["SELECT", "USAGE"]},
-        "functions": {"evidence": ["EXECUTE"]},
+        "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
         "search_path": ["pg_catalog"],
     }
     policies: dict[str, object] = {
@@ -301,8 +301,10 @@ def _specified_principal_policy() -> dict[str, object]:
                 "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
                 "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
                 "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
+                "objects.evidence_object_postings": ["SELECT"],
+                "semantic_runs.goal_gap_changes": ["INSERT"],
             },
-            "sequences": {},
+            "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
             "functions": {},
             "search_path": ["pg_catalog"],
         },
@@ -338,6 +340,7 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
                 "objects.evidence_binding_objects": ["SELECT", "INSERT"],
                 "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
+                "objects.identity_definition_support": ["SELECT"],
                 "objects.object_aliases": ["SELECT"],
                 "objects.object_command_receipts": ["SELECT", "INSERT"],
                 "objects.object_merges": ["SELECT"],
@@ -345,9 +348,10 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.object_source_refs": ["SELECT", "INSERT"],
                 "objects.objects": ["SELECT", "INSERT"],
                 "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"],
+                "semantic_runs.goal_gap_changes": ["INSERT"],
             },
-            "sequences": {},
-            "functions": {"evidence": ["EXECUTE"]},
+            "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
+            "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
             "search_path": ["pg_catalog"],
         },
         "identity-repair-redrive": {
@@ -386,9 +390,10 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.object_source_refs": ["SELECT"],
                 "objects.objects": ["SELECT"],
                 "objects.registry_versions": ["SELECT"],
+                "semantic_runs.goal_gap_changes": ["INSERT"],
             },
-            "sequences": {},
-            "functions": {"evidence": ["EXECUTE"]},
+            "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
+            "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
             "search_path": ["pg_catalog"],
         },
         "assimilation": read_write,

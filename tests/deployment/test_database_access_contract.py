@@ -68,6 +68,8 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
         "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
         "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
+        "objects.evidence_object_postings": ["SELECT"],
+        "semantic_runs.goal_gap_changes": ["INSERT"],
     }
     assert policy["principals"]["notion-aggregate"] == {
         "database": ["CONNECT"],
@@ -101,6 +103,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
             "objects.evidence_binding_objects": ["SELECT", "INSERT"],
             "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
+            "objects.identity_definition_support": ["SELECT"],
             "objects.object_aliases": ["SELECT"],
             "objects.object_command_receipts": ["SELECT", "INSERT"],
             "objects.object_merges": ["SELECT"],
@@ -108,9 +111,10 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "objects.object_source_refs": ["SELECT", "INSERT"],
             "objects.objects": ["SELECT", "INSERT"],
             "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"],
+            "semantic_runs.goal_gap_changes": ["INSERT"],
         },
-        "sequences": {},
-        "functions": {"evidence": ["EXECUTE"]},
+        "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
+        "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
         "search_path": ["pg_catalog"],
     }
     document_projection = policy["principals"]["document-projection"]
@@ -167,8 +171,12 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "objects.object_source_refs": ["SELECT"],
         "objects.objects": ["SELECT"],
         "objects.registry_versions": ["SELECT"],
+        "semantic_runs.goal_gap_changes": ["INSERT"],
     }
-    assert policy["principals"]["identity-repair-redrive"]["functions"] == {"evidence": ["EXECUTE"]}
+    assert policy["principals"]["identity-repair-redrive"]["functions"] == {
+        "evidence": ["EXECUTE"],
+        "objects": ["EXECUTE"],
+    }
     assert policy["principals"]["backup"]["tables"] == {"*": ["SELECT"]}
     assert policy["principals"]["backup"]["sequences"] == {"*": ["SELECT"]}
     assert policy["principals"]["assimilation"] == policy["principals"]["reconciliation"]
@@ -185,7 +193,10 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "INSERT",
         "UPDATE",
     ]
-    assert policy["principals"]["assimilation"]["functions"] == {"evidence": ["EXECUTE"]}
+    assert policy["principals"]["assimilation"]["functions"] == {
+        "evidence": ["EXECUTE"],
+        "objects": ["EXECUTE"],
+    }
     assert policy["principals"]["assimilation"]["search_path"] == ["pg_catalog"]
     code_objects = {
         item["name"]
@@ -242,6 +253,42 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
                 "requested_groups text[], requested_catalog_version bigint, "
                 "requested_entitlement_version bigint"
             ),
+        },
+        {
+            "schema": "objects",
+            "name": "identity_alias_visible",
+            "arguments": (
+                "tenant text, object_key text, alias_key text, viewer text, "
+                "compartments text[]"
+            ),
+        },
+        {
+            "schema": "objects",
+            "name": "identity_reference_visible",
+            "arguments": (
+                "tenant text, source_key text, namespace_key text, value_key text, "
+                "viewer text, compartments text[]"
+            ),
+        },
+        {
+            "schema": "objects",
+            "name": "identity_support_visible",
+            "arguments": "tenant text, ids text[], viewer text, compartments text[]",
+        },
+        {
+            "schema": "objects",
+            "name": "identity_visible",
+            "arguments": "tenant text, object_key text, viewer text, compartments text[]",
+        },
+        {
+            "schema": "semantic_runs",
+            "name": "project_goal_gap_change",
+            "arguments": "",
+        },
+        {
+            "schema": "workflow_assimilation",
+            "name": "project_gap_processing_change",
+            "arguments": "",
         },
     ]
     assert len(database_access_policy_digest(POLICY)) == 64

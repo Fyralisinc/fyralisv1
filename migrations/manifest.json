@@ -270,7 +270,8 @@
         "security/016_slack_mcp_projection_rls.sql",
         "security/017_github_mcp_ingestion_rls.sql",
         "security/018_mcp_near_live_runtime_rls.sql",
-        "security/019_google_drive_initial_hydration_rls.sql"
+        "security/019_google_drive_initial_hydration_rls.sql",
+        "security/020_tool_execution_rls.sql"
       ]
     }
   ]

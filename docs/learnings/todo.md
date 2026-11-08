@@ -1,6 +1,6 @@
 # Explicitly deferred work
 
-## 2026-11-08 — Reconcile the complete migrated database inventory with the release access policy
+## 2026-11-08 — Completed: reconcile the complete migrated database inventory with the release access policy
 
 The Drive hydration table is now present in the approved database-object inventory and its policy
 digest is pinned. A fresh production-role rehearsal also proved that the repository had already
@@ -8,11 +8,16 @@ accumulated a larger unrelated mismatch: previously merged source lifecycle, Mir
 retrieval, semantic-run and workflow-assimilation migrations created tables/functions absent from
 the exact release access-policy inventory. The policy correctly fails closed on that drift.
 
-Owner: deployment and database least privilege. Completion gate: review every reported object and
-function, add only intended objects to the sorted approved inventory, assign no runtime privilege
-without an evidenced owner, rotate the pinned policy digest, and pass the full database-access and
-tenant-RLS PostgreSQL suites twice against the pinned PostgreSQL image. This is internal Phase 4/6
-work and must not be represented as an external provider block.
+Completed locally on 2026-11-08. All 228 relations/sequences and ten functions across the eleven
+application schemas are now explicit in the sorted policy inventory. Runtime privileges changed
+only for evidenced identity-function callers and the security-invoker goal-gap trigger seam.
+Tool-execution received fail-closed RLS on all 16 tenant tables but no invented process-role grant.
+The pinned policy digest, 219-migration bundle/hash lock and release fixtures advance together.
+
+The full database-access and tenant-RLS suite passed twice against separately created databases on
+the pinned PostgreSQL/pgvector image. Target-cluster deployment and runtime-role expansion remain
+governed by Phase 6 and require their own explicit owners; they are not reopened by this completed
+inventory correction.
 
 ## 2026-11-08 — Complete Drive root discovery and company directory permission mappings
 

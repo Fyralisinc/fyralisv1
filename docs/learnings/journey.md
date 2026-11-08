@@ -41837,3 +41837,23 @@ rehearsal additionally exposed older release-policy inventory drift across previ
 subsystems. That remains an internal deployment gate and is recorded explicitly rather than hidden
 as a provider limitation. Initial selected-root hydration is complete; provider-derived root
 discovery, broader Directory permission mappings and live Workspace-admin evidence remain open.
+
+## 2026-11-08 — Reconcile the complete release database inventory and tenant boundary
+
+Turn the fail-closed database-policy rehearsal discovered during Drive hydration into an exact
+release correction. Review the fresh migrated catalog and admit all 228 relations/sequences and ten
+functions across eleven application schemas. Preserve inventory admission separately from runtime
+authority: existing schema owners keep their reviewed grants, identity-visibility execution is
+limited to the object/document and assimilation callers, and trigger projections receive only the
+specific cross-schema reads, goal-gap insert and sequence rights their security-invoker paths use.
+
+Add a forward-only security migration enabling the standard tenant isolation policy on all 16
+tool-execution tenant tables. Do not grant any role tool-execution access merely because the schema
+is now recognized. Advance the database-policy digest, migration manifest/hash lock and all release
+count/inventory fixtures to the exact 219-migration bundle; preserve every historical migration.
+
+The eleven-test database-access and tenant-RLS suite passes twice on separately created databases
+using the pinned PostgreSQL/pgvector image. Sixty-five migration, wheel, release and upgrade-
+recovery contracts pass, and scoped Ruff plus diff checks are clean. This closes the internal
+release-policy drift recorded earlier today; it does not claim target-cluster recovery or add a new
+tool-execution runtime owner.

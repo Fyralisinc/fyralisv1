@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261108-INVENTORY-APPROVAL-IS-NOT-RUNTIME-AUTHORITY — Separate admission from grants
+
+An exact database inventory can drift even while each new migration applies cleanly. Admitting a
+relation or function to the release policy proves that the object is expected; it must not silently
+grant a process role access. Reconcile the whole migrated inventory first, then trace executable
+callers and add only the table, sequence and function rights required by those call paths.
+
+Trigger functions are especially easy to miss because they execute during an otherwise authorized
+write. Keeping them security-invoker preserves tenant RLS, but every cross-schema read/write and
+sequence they use must belong to the invoking role. Rehearse the actual high-level operation under
+the non-owner role; catalog equality alone cannot prove the trigger completes.
+
 ## LRN-20261108-INITIAL-HEALTH-MUST-FOLLOW-DERIVED-WORK — A root checkpoint is not a backfill checkpoint
 
 An inventory or root receipt proves discovery custody, not hydration of the files it names. Initial
