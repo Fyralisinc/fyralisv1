@@ -156,7 +156,11 @@ def build_webhook_ingress_server_v1(
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
-            raw_length = self.headers.get("Content-Length", "")
+            headers = self._headers()
+            if headers is None:
+                self._send(application._response(431))
+                return
+            raw_length = headers.get("Content-Length", "")
             if not raw_length.isascii() or not raw_length.isdigit():
                 self._send(application._response(400))
                 return
@@ -164,22 +168,36 @@ def build_webhook_ingress_server_v1(
             if length > application._limits.max_body_bytes:
                 self._send(application._response(413))
                 return
-            self._dispatch(self.rfile.read(length))
+            self._dispatch(self.rfile.read(length), headers)
 
         def do_GET(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
         def do_DELETE(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
         def do_PATCH(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
         def do_PUT(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
-        def _dispatch(self, body: bytes) -> None:
-            self._send(application.handle(self.command, self.path, dict(self.headers), body))
+        def _headers(self) -> dict[str, str] | None:
+            values: dict[str, str] = {}
+            seen: set[str] = set()
+            for name, value in self.headers.items():
+                folded = name.casefold()
+                if folded in seen:
+                    return None
+                seen.add(folded)
+                values[name] = value
+            return values
+
+        def _dispatch(self, body: bytes, headers: dict[str, str] | None) -> None:
+            if headers is None:
+                self._send(application._response(431))
+                return
+            self._send(application.handle(self.command, self.path, headers, body))
 
         def _send(self, response: WebhookIngressResponseV1) -> None:
             self.send_response(response.status)

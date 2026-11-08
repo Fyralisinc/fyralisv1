@@ -166,6 +166,40 @@ def test_loopback_http_server_exposes_only_the_exact_dispatcher() -> None:
     assert [request.body for request in handled] == [b'{"exact":true}']
 
 
+def test_http_server_rejects_duplicate_signature_and_content_length_headers() -> None:
+    handled: list[WebhookIngressRequestV1] = []
+    application = WebhookIngressV1(
+        (WebhookRouteBindingV1("/webhooks/github", handled.append),)
+    )
+    server = build_webhook_ingress_server_v1(application)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for name, first, second in (
+            ("X-Hub-Signature-256", "sha256=first", "sha256=second"),
+            ("Content-Length", "0", "0"),
+        ):
+            connection = http.client.HTTPConnection(
+                "127.0.0.1", server.server_port, timeout=2
+            )
+            connection.putrequest("POST", "/webhooks/github", skip_host=False)
+            connection.putheader(name, first)
+            connection.putheader(name, second)
+            if name != "Content-Length":
+                connection.putheader("Content-Length", "0")
+            connection.endheaders()
+            response = connection.getresponse()
+            assert response.status == 431
+            response.read()
+            connection.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+    assert handled == []
+
+
 def test_webhook_http_server_rejects_non_loopback_binding() -> None:
     application = WebhookIngressV1(
         (WebhookRouteBindingV1("/webhooks/github", lambda request: None),)
