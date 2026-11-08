@@ -25,8 +25,12 @@ GOOGLE_DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly"
 GOOGLE_DIRECTORY_USER_READONLY_SCOPE = (
     "https://www.googleapis.com/auth/admin.directory.user.readonly"
 )
+GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE = (
+    "https://www.googleapis.com/auth/admin.directory.group.readonly"
+)
 GOOGLE_WORKSPACE_DWD_READONLY_SCOPES = frozenset(
     (
+        GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
         GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
         GMAIL_READONLY_SCOPE,
         GOOGLE_DRIVE_READONLY_SCOPE,

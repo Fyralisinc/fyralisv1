@@ -24,9 +24,12 @@ class _ServiceBridge:
         self.available_roots = (("root_a", "Executive root"),)
         self.impersonation_subject = "alice@example.com"
         self.access_mapping = (
-            "alice@example.com",
-            "permission-alice",
-            "principal-alice",
+            (
+                "alice@example.com",
+                "user",
+                "permission-alice",
+                "principal-alice",
+            ),
         )
 
     def connect(self, *, installation_generation: int) -> tuple[str, ...]:
@@ -150,3 +153,5 @@ def test_workspace_selection_pages_expose_subject_calendar_and_drive_ceiling_con
     assert "Reads impersonate alice@example.com" in drive_page
     assert "Each root keeps its deployment-owned access ceiling" in drive_page
     assert "developers.google.com/workspace/drive/api/guides/manage-shareddrives" in drive_page
+    assert "admin/directory/v1/guides/authorizing" in drive_page
+    assert "permissions/getIdForEmail" in drive_page

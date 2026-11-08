@@ -208,18 +208,36 @@ class GoogleWorkspaceActivationBindingProviderV1:
         else:
             assert isinstance(configuration, GoogleDriveProviderFreeConfigV1)
             policy = self._load_drive_policy()
-            if policy is None or len(policy.bindings) != 1:
+            if policy is None or not policy.bindings:
                 raise ValueError("Google Drive reviewed permission policy is unavailable")
-            binding = policy.bindings[0]
             authority = configuration.authority
+            expected_bindings = {
+                (binding.email_address, binding.grantee_type, binding.fyralis_subject_id)
+                for binding in self._drive_template.directory_bindings
+            }
+            actual_bindings = {
+                (
+                    binding.provider_email_address,
+                    binding.grantee_type,
+                    binding.fyralis_subject_id,
+                )
+                for binding in policy.bindings
+            }
+            subject_bindings = tuple(
+                binding
+                for binding in policy.bindings
+                if binding.permission_id == authority.provider_principal_id
+                and binding.grantee_type == "user"
+                and binding.provider_email_address == self._drive_subject
+            )
             if (
                 policy.authority_digest != google_drive_authority_digest_v1(authority)
                 or policy.tenant_id != authority.tenant_id
                 or policy.source_instance_id != authority.source_instance_id
                 or policy.connector_installation_id != authority.connector_installation_id
                 or policy.installation_generation != authority.installation_generation
-                or binding.permission_id != authority.provider_principal_id
-                or binding.grantee_type != "user"
+                or len(subject_bindings) != 1
+                or actual_bindings != expected_bindings
             ):
                 raise ValueError("Google Drive permission policy does not match activation")
             raw = (
@@ -228,8 +246,6 @@ class GoogleWorkspaceActivationBindingProviderV1:
                 + self._drive_template.model_dump_json()
                 + "\n"
                 + self._drive_subject
-                + "\n"
-                + binding.fyralis_subject_id
             )
             scopes = tuple(item.root_file_id for item in configuration.authority.selected_roots)
         return (

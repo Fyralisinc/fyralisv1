@@ -36,6 +36,7 @@ from fyralis.connectors.google_drive import (
     GoogleDriveTrustedRootV1,
 )
 from fyralis.connectors.google_workspace import (
+    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
     GoogleWorkspaceDirectoryClientV1,
@@ -134,6 +135,7 @@ def authority(**changes: object) -> GoogleWorkspaceDwdAuthorityV1:
         "granted_scopes": tuple(
             sorted(
                 (
+                    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
                     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
                     GMAIL_READONLY_SCOPE,
                     GOOGLE_DRIVE_READONLY_SCOPE,

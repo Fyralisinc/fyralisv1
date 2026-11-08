@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261108-DIRECTORY-IDS-ARE-NOT-DRIVE-PERMISSION-IDS — Join identities through provider APIs
+
+Workspace Directory user/group IDs and Drive ACL permission IDs are different namespaces. Never
+place a Directory ID into a Drive permission policy or infer the join from an ACL display name.
+Validate the reviewed email against the exact Directory customer, then ask Drive for its opaque
+permission ID under the acquisition credential and retain the email only as review provenance.
+
+Provider discovery cannot invent the application's authorization identity. A company email can be
+derived, but the matching Fyralis principal or group is irreducible deployment-owned authority and
+must be explicit and administrator-reviewed. Keep group expansion in the central identity system;
+duplicating membership inside a source connector creates stale, competing authorization state.
+
 ## LRN-20261108-DISCOVERY-MUST-USE-THE-ACQUISITION-SUBJECT — Enumeration is not content authority
 
 An administrator API can sometimes enumerate resources that the long-running content credential

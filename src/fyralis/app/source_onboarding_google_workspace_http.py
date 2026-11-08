@@ -251,14 +251,19 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 f"Reads impersonate {self._drive.impersonation_subject}. Each root keeps its "
                 "deployment-owned access ceiling."
             )
-            subject, permission_id, principal_id = self._drive.access_mapping
+            mappings = self._drive.access_mapping
             detail += (
-                f" Access for {subject} maps verified Google permission ID {permission_id} "
-                f"to Fyralis principal {principal_id}; unmapped users and groups remain hidden."
+                f" {len(mappings)} active Directory user/group binding(s) have verified Google "
+                "permission IDs and reviewed Fyralis access subjects; unmapped users, groups, "
+                "domains and public links remain hidden."
             )
             provider_help = (
                 "https://developers.google.com/workspace/drive/api/guides/manage-shareddrives",
                 "Review Google's Shared Drive discovery rules",
+            )
+            detail += (
+                " Directory bindings require Google's read-only users and groups scopes; Drive "
+                "permission IDs are resolved from each reviewed company email."
             )
         options = "".join(
             '<label class="resource"><input type="checkbox" '
@@ -268,10 +273,20 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         )
         if not options:
             raise TrialOnboardingError("no approved Google Workspace scope is available")
+        identity_help = (
+            '<p><a href="https://developers.google.com/workspace/admin/directory/v1/guides/'
+            'authorizing" target="_blank" rel="noopener noreferrer">Review Google Directory '
+            'read-only scopes</a> and <a href="https://developers.google.com/workspace/drive/'
+            'api/reference/rest/v2/permissions/getIdForEmail" target="_blank" '
+            'rel="noopener noreferrer">Drive permission-ID resolution</a>.</p>'
+            if service == "drive"
+            else ""
+        )
         return (
             f"<h1>{html.escape(title)}</h1><p>{html.escape(detail)}</p>"
             f'<p><a href="{provider_help[0]}" target="_blank" rel="noopener noreferrer">'
             f"{html.escape(provider_help[1])}</a>.</p>"
+            f"{identity_help}"
             f'<form method="post" action="{_PREFIX}/{service}/selection">'
             f"{self._hidden(csrf_token, self._generation(service))}{options}"
             f'<button type="submit">Save {html.escape(service.title())} scope</button></form>'

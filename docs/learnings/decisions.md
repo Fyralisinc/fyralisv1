@@ -1,5 +1,23 @@
 # Decision record
 
+## DEC-20261108-DRIVE-DIRECTORY-PERMISSION-IDENTITIES — Join reviewed company identities through provider IDs
+
+- Status: accepted; provider-free user/group discovery, onboarding, restart and activation proof passes
+
+Drive access input contains only administrator-reviewed company email → Fyralis principal/group
+bindings. Validate every user as active in the Workspace Directory and every group as present in the
+same customer. Resolve each opaque Drive permission ID through the read-only v2
+`permissions.getIdForEmail` endpoint; also require the acquisition subject's resolved ID to match
+v3 `about.user.permissionId`. Persist the provider email as audit provenance, but authorize content
+only by the exact permission ID and reviewed Fyralis subject.
+
+Request the Directory user-readonly, group-readonly and Drive-readonly scopes. Group membership is
+not expanded by this connector: the provider group permission maps to an existing Fyralis group,
+whose current employee membership remains the identity system's responsibility. Reject absent or
+suspended users, absent groups, duplicate permission IDs, changed mappings and incomplete policy
+artifacts. Domain and `anyone` permissions remain unavailable. Provider-free proof does not replace
+live administrator qualification or continuous post-activation Directory reassessment.
+
 ## DEC-20261108-DRIVE-PROVIDER-DERIVED-ROOTS — Discover roots under the exact acquisition subject
 
 - Status: accepted; provider-free onboarding, restart and activation proof passes
@@ -50,12 +68,13 @@ root has such a durable result. A process restart reuses completed checkpoints; 
 lease until expiry and may then safely reacquire through the idempotent current-selection boundary.
 Unsupported files remain outside the hydration set rather than becoming false failures. This adds
 one content-free tenant-scoped work table and no alternate provider reader, raw contract,
-normalizer or canonical writer. Provider-derived root discovery and company-wide Directory
-permission mapping remain independent gates.
+normalizer or canonical writer. Provider-derived root and Directory permission discovery remain
+separate onboarding authorities from hydration.
 
 ## DEC-20261108-DRIVE-REVIEWED-PERMISSION-POLICY — Bind provider identity to an existing Fyralis owner
 
-- Status: accepted; onboarding-to-poll-runtime provider-free proof passes
+- Status: superseded by `DEC-20261108-DRIVE-DIRECTORY-PERMISSION-IDENTITIES`; retained as the
+  single-principal precursor
 
 For the first production Drive hydration boundary, do not ask the administrator to transcribe a
 Google permission ID or a Fyralis principal ID. Verify the impersonated subject through Directory

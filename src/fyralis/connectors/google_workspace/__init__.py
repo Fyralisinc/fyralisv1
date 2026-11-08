@@ -7,10 +7,13 @@ from fyralis.connectors.google_workspace.composition import (
 from fyralis.connectors.google_workspace.directory import (
     GoogleWorkspaceDirectoryClientV1,
     GoogleWorkspaceDirectoryError,
+    GoogleWorkspaceDirectoryGroupInventoryV1,
+    GoogleWorkspaceDirectoryGroupV1,
     GoogleWorkspaceDirectoryInventoryV1,
     GoogleWorkspaceDirectoryUserV1,
 )
 from fyralis.connectors.google_workspace.dwd import (
+    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
     GOOGLE_WORKSPACE_DWD_READONLY_SCOPES,
@@ -21,11 +24,14 @@ from fyralis.connectors.google_workspace.dwd import (
 )
 
 __all__ = [
+    "GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE",
     "GOOGLE_DIRECTORY_USER_READONLY_SCOPE",
     "GOOGLE_DRIVE_READONLY_SCOPE",
     "GOOGLE_WORKSPACE_DWD_READONLY_SCOPES",
     "GoogleWorkspaceDirectoryClientV1",
     "GoogleWorkspaceDirectoryError",
+    "GoogleWorkspaceDirectoryGroupInventoryV1",
+    "GoogleWorkspaceDirectoryGroupV1",
     "GoogleWorkspaceDirectoryInventoryV1",
     "GoogleWorkspaceDirectoryUserV1",
     "GoogleWorkspaceDwdAuthorityV1",

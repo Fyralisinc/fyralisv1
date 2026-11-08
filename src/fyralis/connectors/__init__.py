@@ -284,6 +284,7 @@ from fyralis.connectors.google_drive import (
     GoogleDriveCurrentFileSelectionV1,
     GoogleDriveCustodiedPageV1,
     GoogleDriveCustodiedPermissionPageV1,
+    GoogleDriveDirectoryBindingV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveDocumentAuthorizationError,
@@ -357,6 +358,7 @@ from fyralis.connectors.google_workspace.composition import (
     google_workspace_directory_dwd_client_v1,
 )
 from fyralis.connectors.google_workspace.dwd import (
+    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
     GoogleWorkspaceDwdAuthorityV1,
@@ -734,6 +736,7 @@ __all__ = [
     "GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_LIST_READONLY_SCOPE",
     "GOOGLE_CALENDAR_READONLY_SCOPES",
+    "GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE",
     "GOOGLE_DIRECTORY_USER_READONLY_SCOPE",
     "GOOGLE_DRIVE_READONLY_SCOPE",
     "GRAFANA_ALERT_NAMESPACE_V1",
@@ -928,6 +931,7 @@ __all__ = [
     "GoogleDriveCurrentFileSelectionV1",
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveCustodiedPermissionPageV1",
+    "GoogleDriveDirectoryBindingV1",
     "GoogleDriveDiscoveredFileV1",
     "GoogleDriveDocumentAdaptationV1",
     "GoogleDriveDocumentAuthorizationError",

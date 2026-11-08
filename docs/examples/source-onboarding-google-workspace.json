@@ -16,6 +16,7 @@
         },
         "allowed_subjects": ["admin@example.com", "alice@example.com"],
         "granted_scopes": [
+          "https://www.googleapis.com/auth/admin.directory.group.readonly",
           "https://www.googleapis.com/auth/admin.directory.user.readonly",
           "https://www.googleapis.com/auth/calendar.acls.readonly",
           "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
@@ -87,6 +88,18 @@
         "tenant_id": "tenant-example",
         "required_compartments": ["company"]
       },
+      "directory_bindings": [
+        {
+          "email_address": "alice@example.com",
+          "grantee_type": "user",
+          "fyralis_subject_id": "principal-alice"
+        },
+        {
+          "email_address": "engineering@example.com",
+          "grantee_type": "group",
+          "fyralis_subject_id": "group-engineering"
+        }
+      ],
       "drive_base_url": "https://www.googleapis.com",
       "docs_base_url": "https://docs.googleapis.com",
       "sheets_base_url": "https://sheets.googleapis.com",

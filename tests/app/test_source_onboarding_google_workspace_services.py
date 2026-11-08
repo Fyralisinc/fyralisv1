@@ -37,6 +37,7 @@ from fyralis.connectors.google_calendar.types import (
 )
 from fyralis.connectors.google_drive.types import (
     GoogleDriveCrawlLimitsV1,
+    GoogleDriveDirectoryBindingV1,
     GoogleDriveOnboardingTemplateV1,
     GoogleDrivePermissionBindingV1,
     GoogleDrivePermissionPolicyV1,
@@ -202,6 +203,18 @@ def _drive_configuration(base_url: str) -> GoogleDriveOnboardingTemplateV1:
         root_access_ceiling=AccessLabel(
             tenant_id="tenant-atlas", required_compartments=frozenset({"company"})
         ),
+        directory_bindings=(
+            GoogleDriveDirectoryBindingV1(
+                email_address="alice@example.com",
+                grantee_type="user",
+                fyralis_subject_id="principal-alice",
+            ),
+            GoogleDriveDirectoryBindingV1(
+                email_address="engineering@example.com",
+                grantee_type="group",
+                fyralis_subject_id="group-engineering",
+            ),
+        ),
         drive_base_url=base_url,
         docs_base_url=base_url,
         sheets_base_url=base_url,
@@ -212,6 +225,30 @@ def _drive_configuration(base_url: str) -> GoogleDriveOnboardingTemplateV1:
 
 def _about() -> tuple[int, dict[str, str], bytes]:
     return _response({"user": {"permissionId": "permission-alice"}})
+
+
+def _groups() -> tuple[int, dict[str, str], bytes]:
+    return _response(
+        {
+            "kind": "admin#directory#groups",
+            "groups": [
+                {
+                    "kind": "admin#directory#group",
+                    "id": "group-engineering-id",
+                    "email": "engineering@example.com",
+                    "name": "Engineering",
+                    "adminCreated": True,
+                }
+            ],
+        }
+    )
+
+
+def _permission_ids() -> tuple[tuple[int, dict[str, str], bytes], ...]:
+    return (
+        _response({"kind": "drive#permissionId", "id": "permission-engineering"}),
+        _response({"kind": "drive#permissionId", "id": "permission-alice"}),
+    )
 
 
 def _drive_roots() -> tuple[tuple[int, dict[str, str], bytes], ...]:
@@ -255,7 +292,9 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
     }
     responses: list[tuple] = []
     for index in range(4):
-        responses.extend((_directory(), _about(), *_drive_roots()))
+        responses.extend(
+            (_directory(), _groups(), _about(), *_permission_ids(), *_drive_roots())
+        )
         if index == 1:
             responses.append(_response(root))
         if index == 2:
@@ -275,7 +314,6 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
             directory_customer_id="C-atlas",
             administrator_subject="alice@example.com",
             impersonation_subject="alice@example.com",
-            owner_principal_id="principal-alice",
             disabled_configuration_path=tmp_path / "drive-disabled.json",
             activation_directory=tmp_path / "active",
         )
@@ -305,6 +343,13 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
                 permission_id="permission-alice",
                 grantee_type="user",
                 fyralis_subject_id="principal-alice",
+                provider_email_address="alice@example.com",
+            ),
+            GoogleDrivePermissionBindingV1(
+                permission_id="permission-engineering",
+                grantee_type="group",
+                fyralis_subject_id="group-engineering",
+                provider_email_address="engineering@example.com",
             ),
         )
         assert any("pageSize=2" in path for path, _headers in requests)
@@ -316,7 +361,9 @@ def test_drive_changed_impersonation_or_root_template_fails_closed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _tokens(monkeypatch)
-    with mock_source([_directory(), _about(), *_drive_roots()]) as (base_url, _requests):
+    with mock_source(
+        [_directory(), _groups(), _about(), *_permission_ids(), *_drive_roots()]
+    ) as (base_url, _requests):
         lifecycle = SourceConnectionLifecycleV1(
             connector_installation_id="drive-atlas",
             installation_generation=1,
@@ -331,7 +378,6 @@ def test_drive_changed_impersonation_or_root_template_fails_closed(
             directory_customer_id="C-atlas",
             administrator_subject="alice@example.com",
             impersonation_subject="alice@example.com",
-            owner_principal_id="principal-alice",
             disabled_configuration_path=tmp_path / "drive-disabled.json",
             activation_directory=tmp_path / "active",
         )
@@ -339,8 +385,45 @@ def test_drive_changed_impersonation_or_root_template_fails_closed(
         bridge.connect(installation_generation=1)
         changed = dict(kwargs)
         changed["impersonation_subject"] = "bob@example.com"
-        with pytest.raises(TrialOnboardingError, match="authority changed"):
+        with pytest.raises(TrialOnboardingError, match="reviewed user binding"):
             GoogleDriveSourceOnboardingBridgeV1(lifecycle=lifecycle, **changed)
+
+
+def test_drive_rejects_absent_group_and_duplicate_permission_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _tokens(monkeypatch)
+    missing_group = _response({"kind": "admin#directory#groups"})
+    duplicate_permissions = (
+        _response({"kind": "drive#permissionId", "id": "permission-alice"}),
+        _response({"kind": "drive#permissionId", "id": "permission-alice"}),
+    )
+    cases = (
+        [_directory(), missing_group],
+        [_directory(), _groups(), _about(), *duplicate_permissions],
+    )
+    for index, responses in enumerate(cases):
+        with mock_source(responses) as (base_url, _requests):
+            lifecycle = SourceConnectionLifecycleV1(
+                connector_installation_id="drive-atlas",
+                installation_generation=1,
+                canary_item_limit=2,
+            )
+            bridge = GoogleDriveSourceOnboardingBridgeV1(
+                lifecycle=lifecycle,
+                authority=authority(),
+                current_authority=authority,
+                resolve_secret=_resolve,
+                configuration=_drive_configuration(base_url),
+                directory_base_url=base_url,
+                directory_customer_id="C-atlas",
+                administrator_subject="alice@example.com",
+                impersonation_subject="alice@example.com",
+                disabled_configuration_path=tmp_path / f"drive-disabled-{index}.json",
+                activation_directory=tmp_path / f"active-{index}",
+            )
+            with pytest.raises(TrialOnboardingError, match="verification failed safely"):
+                bridge.connect(installation_generation=1)
 
 
 class _EmptyStore:
@@ -416,7 +499,7 @@ def test_workspace_runtime_composes_three_distinct_service_lifecycles(tmp_path: 
     assert b"activate independently" in page.body
 
 
-def test_workspace_runtime_requires_drive_subject_owner_mapping(tmp_path: Path) -> None:
+def test_workspace_runtime_uses_drive_identity_binding_independent_of_gmail(tmp_path: Path) -> None:
     secret_root = tmp_path / "secrets"
     secret_root.mkdir()
     secret_id = "secret://kubernetes/fyralis/google-workspace/service-account.json"
@@ -450,16 +533,16 @@ def test_workspace_runtime_requires_drive_subject_owner_mapping(tmp_path: Path) 
         disabled_configuration_path=tmp_path / "gmail-disabled.json",
         activation_directory=tmp_path / "gmail-active",
     )
-    with pytest.raises(ValueError, match="do not match DWD authority"):
-        GoogleWorkspaceSourceOnboardingRuntimeConfigV1(
-            gmail=gmail_runtime,
-            calendar=_calendar_configuration("http://127.0.0.1:43210"),
-            drive=_drive_configuration("http://127.0.0.1:43210"),
-            drive_impersonation_subject="alice@example.com",
-            calendar_canary_item_limit=2,
-            drive_canary_item_limit=2,
-            calendar_disabled_configuration_path=tmp_path / "calendar-disabled.json",
-            calendar_activation_directory=tmp_path / "calendar-active",
-            drive_disabled_configuration_path=tmp_path / "drive-disabled.json",
-            drive_activation_directory=tmp_path / "drive-active",
-        )
+    value = GoogleWorkspaceSourceOnboardingRuntimeConfigV1(
+        gmail=gmail_runtime,
+        calendar=_calendar_configuration("http://127.0.0.1:43210"),
+        drive=_drive_configuration("http://127.0.0.1:43210"),
+        drive_impersonation_subject="alice@example.com",
+        calendar_canary_item_limit=2,
+        drive_canary_item_limit=2,
+        calendar_disabled_configuration_path=tmp_path / "calendar-disabled.json",
+        calendar_activation_directory=tmp_path / "calendar-active",
+        drive_disabled_configuration_path=tmp_path / "drive-disabled.json",
+        drive_activation_directory=tmp_path / "drive-active",
+    )
+    assert value.drive.directory_bindings[0].fyralis_subject_id == "group-engineering"

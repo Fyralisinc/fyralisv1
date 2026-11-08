@@ -19,6 +19,7 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.source_onboarding import TrialOnboardingError, write_private_contract
 from fyralis.app.source_onboarding_credential_bridge import SourceOnboardingCredentialBridgeV1
 from fyralis.connectors import (
+    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
     GoogleDriveOnboardingTemplateV1,
@@ -32,7 +33,6 @@ from fyralis.connectors import (
     google_drive_authority_digest_v1,
     google_workspace_directory_dwd_client_v1,
 )
-from fyralis.foundation import PrincipalId
 
 
 def _object(value: object, *, label: str) -> dict[str, object]:
@@ -62,7 +62,6 @@ class GoogleDriveSourceOnboardingBridgeV1:
         directory_customer_id: str,
         administrator_subject: str,
         impersonation_subject: str,
-        owner_principal_id: PrincipalId,
         disabled_configuration_path: Path,
         activation_directory: Path,
         directory_max_pages: int = 10,
@@ -75,7 +74,11 @@ class GoogleDriveSourceOnboardingBridgeV1:
             or configuration.installation_generation != snapshot.installation_generation
             or administrator_subject.casefold() not in authority.allowed_subjects
             or impersonation_subject.casefold() not in authority.allowed_subjects
-            or not {GOOGLE_DIRECTORY_USER_READONLY_SCOPE, GOOGLE_DRIVE_READONLY_SCOPE}
+            or not {
+                GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
+                GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
+                GOOGLE_DRIVE_READONLY_SCOPE,
+            }
             <= set(authority.granted_scopes)
         ):
             raise TrialOnboardingError("Google Drive setup authority does not match configuration")
@@ -97,7 +100,15 @@ class GoogleDriveSourceOnboardingBridgeV1:
         self._customer_id = directory_customer_id
         self._administrator = administrator_subject.casefold()
         self._subject = impersonation_subject.casefold()
-        self._owner_principal_id = PrincipalId(owner_principal_id)
+        matching_subject = tuple(
+            binding
+            for binding in self._template.directory_bindings
+            if binding.grantee_type == "user" and binding.email_address == self._subject
+        )
+        if len(matching_subject) != 1:
+            raise TrialOnboardingError(
+                "Google Drive impersonation subject needs one reviewed user binding"
+            )
         self._directory_max_pages = directory_max_pages
         self._disabled_path = disabled_configuration_path
         self._enabled_path = activation_directory / "google-drive-installation.json"
@@ -105,6 +116,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
         self._available: tuple[str, ...] = ()
         self._available_roots: dict[str, GoogleDriveTrustedRootV1] = {}
         self._provider_principal_id: str | None = None
+        self._provider_bindings: tuple[GoogleDrivePermissionBindingV1, ...] = ()
         self._bridge = SourceOnboardingCredentialBridgeV1(
             lifecycle=lifecycle,
             setup_mode=SourceSetupMode.ENTERPRISE_DELEGATION,
@@ -142,13 +154,21 @@ class GoogleDriveSourceOnboardingBridgeV1:
         )
 
     @property
-    def access_mapping(self) -> tuple[str, str, str]:
-        """Provider subject, derived permission ID and reviewed Fyralis principal."""
+    def access_mapping(self) -> tuple[tuple[str, str, str, str], ...]:
+        """Reviewed email/type, provider permission ID and Fyralis access subject."""
 
-        return (
-            self._subject,
-            self._provider_principal(),
-            str(self._owner_principal_id),
+        by_subject = {
+            (item.grantee_type, item.fyralis_subject_id): item.permission_id
+            for item in self._permission_bindings()
+        }
+        return tuple(
+            (
+                binding.email_address,
+                binding.grantee_type,
+                by_subject[(binding.grantee_type, binding.fyralis_subject_id)],
+                binding.fyralis_subject_id,
+            )
+            for binding in self._template.directory_bindings
         )
 
     def connect(self, *, installation_generation: int) -> tuple[str, ...]:
@@ -204,8 +224,6 @@ class GoogleDriveSourceOnboardingBridgeV1:
             + self._template.model_dump_json()
             + "\n"
             + self._subject
-            + "\n"
-            + str(self._owner_principal_id)
         )
         return "google-dwd-drive:" + hashlib.sha256(raw.encode()).hexdigest()
 
@@ -220,13 +238,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
             connector_installation_id=authority.connector_installation_id,
             installation_generation=authority.installation_generation,
             policy_version=f"workspace-dwd-generation-{authority.installation_generation}",
-            bindings=(
-                GoogleDrivePermissionBindingV1(
-                    permission_id=authority.provider_principal_id,
-                    grantee_type="user",
-                    fyralis_subject_id=str(self._owner_principal_id),
-                ),
-            ),
+            bindings=self._permission_bindings(),
         )
 
     def _read_exact_policy(self) -> GoogleDrivePermissionPolicyV1:
@@ -281,14 +293,32 @@ class GoogleDriveSourceOnboardingBridgeV1:
                 administrator_subject=self._administrator,
                 issuer=self._issuer,
                 max_pages=self._directory_max_pages,
-            ).discover_users()
+                include_groups=True,
+            )
+            users = inventory.discover_users()
+            groups = inventory.discover_groups()
             active = {
                 user.primary_email
-                for user in inventory.users
+                for user in users.users
                 if not user.suspended and not user.archived
             }
             if self._administrator not in active or self._subject not in active:
                 raise TrialOnboardingError("Google Drive DWD subject is not active")
+            available_groups = {group.primary_email for group in groups.groups}
+            requested_users = {
+                binding.email_address
+                for binding in self._template.directory_bindings
+                if binding.grantee_type == "user"
+            }
+            requested_groups = {
+                binding.email_address
+                for binding in self._template.directory_bindings
+                if binding.grantee_type == "group"
+            }
+            if not requested_users <= active or not requested_groups <= available_groups:
+                raise TrialOnboardingError(
+                    "Google Drive reviewed identity is inactive or absent from Directory"
+                )
             about = _object(
                 self._http().get("/drive/v3/about", query={"fields": "user(permissionId)"}).payload,
                 label="provider identity",
@@ -302,8 +332,22 @@ class GoogleDriveSourceOnboardingBridgeV1:
                 and provider_principal_id != self._provider_principal_id
             ):
                 raise TrialOnboardingError("Google Drive provider principal differs")
+            bindings = self._resolve_permission_bindings()
+            subject_binding = next(
+                binding
+                for template_binding, binding in zip(
+                    self._template.directory_bindings, bindings, strict=True
+                )
+                if template_binding.email_address == self._subject
+                and template_binding.grantee_type == "user"
+            )
+            if subject_binding.permission_id != provider_principal_id:
+                raise TrialOnboardingError("Google Drive subject permission identity differs")
+            if self._provider_bindings and bindings != self._provider_bindings:
+                raise TrialOnboardingError("Google Drive provider permission mapping differs")
             roots = self._discover_provider_roots()
             self._provider_principal_id = provider_principal_id
+            self._provider_bindings = bindings
             self._available_roots = {root.root_file_id: root for root in roots}
             self._available = tuple(sorted(self._available_roots))
             if not self._available:
@@ -425,6 +469,36 @@ class GoogleDriveSourceOnboardingBridgeV1:
         if self._provider_principal_id is None:
             raise TrialOnboardingError("Google Drive provider identity is not verified")
         return self._provider_principal_id
+
+    def _permission_bindings(self) -> tuple[GoogleDrivePermissionBindingV1, ...]:
+        if not self._provider_bindings:
+            raise TrialOnboardingError("Google Drive permission identities are not verified")
+        return self._provider_bindings
+
+    def _resolve_permission_bindings(self) -> tuple[GoogleDrivePermissionBindingV1, ...]:
+        http = self._http()
+        values: list[GoogleDrivePermissionBindingV1] = []
+        for binding in self._template.directory_bindings:
+            payload = _object(
+                http.get(
+                    f"/drive/v2/permissionIds/{quote(binding.email_address, safe='')}"
+                ).payload,
+                label="permission identity",
+            )
+            if set(payload) != {"kind", "id"} or payload.get("kind") != "drive#permissionId":
+                raise TrialOnboardingError("Google Drive permission identity is malformed")
+            values.append(
+                GoogleDrivePermissionBindingV1(
+                    permission_id=_text(payload.get("id"), label="permission ID"),
+                    grantee_type=binding.grantee_type,
+                    fyralis_subject_id=binding.fyralis_subject_id,
+                    provider_email_address=binding.email_address,
+                )
+            )
+        resolved = tuple(values)
+        if len({item.permission_id for item in resolved}) != len(resolved):
+            raise TrialOnboardingError("Google Drive permission identities are not unique")
+        return resolved
 
     def _discover_provider_roots(self) -> tuple[GoogleDriveTrustedRootV1, ...]:
         http = self._http()

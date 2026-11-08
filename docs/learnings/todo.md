@@ -19,25 +19,26 @@ the pinned PostgreSQL/pgvector image. Target-cluster deployment and runtime-role
 governed by Phase 6 and require their own explicit owners; they are not reopened by this completed
 inventory correction.
 
-## 2026-11-08 — Complete Drive company directory permission mappings
+## 2026-11-08 — Live-qualify and continuously reassess Drive company permission mappings
 
-Drive activation now carries one protected, administrator-visible permission policy derived from
-the verified impersonated user's Google permission ID and its existing Fyralis mailbox owner. The
-long-running poll owner rejects a missing or altered mapping. This is sufficient to fail closed for
-the first selected principal, but it is not company-wide Drive access coverage.
+Provider-free implementation now discovers active Directory users and company groups under the
+administrator, resolves each reviewed email to an opaque Drive permission ID, verifies the
+impersonated subject independently, and carries the complete protected user/group policy into
+activation. The UI shows the mapping count and provider documentation. Missing/suspended users,
+missing groups, duplicate permission IDs, changed policy and unmapped ACLs fail closed; domain and
+`anyone` grants remain unavailable.
 
 My Drive and visible Shared Drive identities, names and Shared Drive top-level IDs are now derived
 from the provider under the exact acquisition subject. The deployment no longer supplies those IDs
 or the provider permission ID; the administrator reviews the derived candidates and their
 deployment-owned conservative access ceiling before canary.
 
-Owner: Google Drive production onboarding. Completion gate: derive active Directory user permission
-IDs under approved DWD subjects; discover groups and bind only administrator-reviewed Fyralis group
-identities; version the complete selected mapping with the installation; prove suspension, group
-removal, permission narrowing and successor-generation rescope. Domain and `anyone` grants remain
-unavailable unless a later explicit company policy safely defines them. Until this closes, the UI
-and readiness matrix must describe Drive as selected-principal coverage, not company-wide private-
-resource coverage.
+Owner: Google Drive production onboarding. Remaining gate: qualify the Directory and v2 permission-
+ID calls with a real Workspace administrator; add a durable post-activation reassessment owner that
+rechecks suspension/group removal and fences acquisition until a changed mapping is approved in a
+successor generation; prove permission narrowing and successor-generation rescope end to end.
+Until this closes, the readiness matrix must describe Drive as reviewed user/group coverage, not
+continuously reconciled company-wide private-resource coverage.
 
 ## 2026-11-07 — Invoke Miro OAuth refresh in the long-running native owner
 

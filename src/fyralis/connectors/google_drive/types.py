@@ -136,6 +136,35 @@ class GoogleDriveCrawlLimitsV1(Contract):
     permission_page_size: Annotated[int, Field(ge=1, le=100)] = 100
 
 
+class GoogleDriveDirectoryBindingV1(Contract):
+    """Administrator-reviewed company identity mapped to one Fyralis access subject."""
+
+    email_address: Annotated[str, Field(min_length=3, max_length=320)]
+    grantee_type: Literal["user", "group"]
+    fyralis_subject_id: Identity
+
+    @field_validator("email_address")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value).casefold()
+        if (
+            normalized.count("@") != 1
+            or normalized.startswith("@")
+            or normalized.endswith("@")
+            or any(character.isspace() or ord(character) < 32 for character in normalized)
+        ):
+            raise ValueError("Google Drive directory binding email is malformed")
+        return normalized
+
+    @field_validator("fyralis_subject_id")
+    @classmethod
+    def normalize_subject_id(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Google Drive Fyralis subject identity cannot be blank")
+        return normalized
+
+
 class GoogleDriveOnboardingTemplateV1(Contract):
     """Deployment-owned Drive identity and safety bounds; provider roots are discovered."""
 
@@ -144,12 +173,27 @@ class GoogleDriveOnboardingTemplateV1(Contract):
     connector_installation_id: NonBlank
     installation_generation: PositiveInteger
     root_access_ceiling: AccessLabel
+    directory_bindings: Annotated[
+        tuple[GoogleDriveDirectoryBindingV1, ...], Field(min_length=1, max_length=100_000)
+    ]
     drive_base_url: NonBlank
     docs_base_url: NonBlank
     sheets_base_url: NonBlank | None = None
     http_limits: SourceHttpLimitsV1
     crawl_limits: GoogleDriveCrawlLimitsV1 = Field(default_factory=GoogleDriveCrawlLimitsV1)
     max_shared_drive_pages: Annotated[int, Field(ge=1, le=1_000)] = 10
+
+    @field_validator("directory_bindings")
+    @classmethod
+    def directory_bindings_are_unique_and_sorted(
+        cls, values: tuple[GoogleDriveDirectoryBindingV1, ...]
+    ) -> tuple[GoogleDriveDirectoryBindingV1, ...]:
+        ordered = tuple(sorted(values, key=lambda item: (item.grantee_type, item.email_address)))
+        emails = tuple(item.email_address for item in ordered)
+        subjects = tuple((item.grantee_type, item.fyralis_subject_id) for item in ordered)
+        if len(emails) != len(set(emails)) or len(subjects) != len(set(subjects)):
+            raise ValueError("Google Drive directory bindings must be one-to-one")
+        return ordered
 
     @field_validator("drive_base_url")
     @classmethod
@@ -629,6 +673,7 @@ class GoogleDrivePermissionBindingV1(Contract):
     permission_id: Identity
     grantee_type: GoogleDriveBindablePermissionGranteeV1
     fyralis_subject_id: Identity
+    provider_email_address: Annotated[str, Field(min_length=3, max_length=320)] | None = None
 
     @field_validator("permission_id", "fyralis_subject_id")
     @classmethod
@@ -636,6 +681,21 @@ class GoogleDrivePermissionBindingV1(Contract):
         normalized = unicodedata.normalize("NFC", value)
         if not normalized.strip():
             raise ValueError("Google Drive permission binding identity cannot be blank")
+        return normalized
+
+    @field_validator("provider_email_address")
+    @classmethod
+    def normalize_provider_email(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = unicodedata.normalize("NFC", value).casefold()
+        if (
+            normalized.count("@") != 1
+            or normalized.startswith("@")
+            or normalized.endswith("@")
+            or any(character.isspace() or ord(character) < 32 for character in normalized)
+        ):
+            raise ValueError("Google Drive permission binding email is malformed")
         return normalized
 
 

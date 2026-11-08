@@ -41879,3 +41879,24 @@ skipped, and sixteen Drive contract/client/inventory tests pass. Ruff, strict my
 and diff checks are clean. This closes provider-derived roots for the selected principal, not
 company-wide coverage: broader Directory user/group bindings and live Workspace-admin evidence
 remain open.
+
+## 2026-11-08 — Resolve reviewed Workspace users and groups to exact Drive permission identities
+
+Extend the Workspace DWD boundary with Google's read-only Directory group scope. Discover bounded,
+paginated company groups alongside active users, then validate every deployment-owned company email
+→ Fyralis principal/group binding against that exact customer. Resolve the separate opaque Drive
+permission namespace through the official read-only v2 `permissions.getIdForEmail` endpoint and
+cross-check the acquisition subject against v3 `about.user.permissionId`.
+
+Persist the provider email only as audit provenance in the generation-bound permission policy;
+authorization still keys exclusively on the opaque permission ID. Activation compares the full
+reviewed email/type/Fyralis-subject set, rejects changed or incomplete policy, and continues to hide
+unmapped, domain and public ACLs. The Drive setup page links the official Directory scope and
+permission-ID documentation, while the deployment example contains the exact additional DWD scope
+and irreducible Fyralis identity bindings.
+
+Forty-seven focused Directory, DWD, Drive contract/client/ACL, onboarding, UI and activation tests
+pass. The suite includes group pagination, cross-domain/duplicate rejection, absent groups,
+duplicate Drive permission IDs and changed activation policy. Ruff, strict mypy and strict example
+parsing pass. This is provider-free production implementation evidence, not live Workspace-admin
+qualification; durable post-activation suspension/group-removal reassessment remains Phase 4 work.

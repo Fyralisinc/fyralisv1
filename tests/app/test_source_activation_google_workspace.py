@@ -108,7 +108,7 @@ def _lifecycle(
         connector_id = enabled.authority.connector_installation_id
         generation = enabled.authority.installation_generation
         scopes = tuple(item.root_file_id for item in enabled.authority.selected_roots)
-        raw += "\nalice@example.com\nprincipal-alice"
+        raw += "\nalice@example.com"
     value = SourceConnectionLifecycleV1(
         connector_installation_id=connector_id,
         installation_generation=generation,
@@ -149,6 +149,13 @@ def _drive_policy(configuration) -> GoogleDrivePermissionPolicyV1:  # type: igno
                 permission_id=drive.provider_principal_id,
                 grantee_type="user",
                 fyralis_subject_id="principal-alice",
+                provider_email_address="alice@example.com",
+            ),
+            GoogleDrivePermissionBindingV1(
+                permission_id="permission-engineering",
+                grantee_type="group",
+                fyralis_subject_id="group-engineering",
+                provider_email_address="engineering@example.com",
             ),
         ),
     )
@@ -308,11 +315,12 @@ def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None
                     permission_id=drive_enabled.authority.provider_principal_id,
                     grantee_type="user",
                     fyralis_subject_id="principal-mallory",
+                    provider_email_address="alice@example.com",
                 ),
             )
         }
     )
-    with pytest.raises(ValueError, match="reviewed lifecycle authority"):
+    with pytest.raises(ValueError, match="permission policy does not match activation"):
         provider(changed)()
 
 
