@@ -20,6 +20,10 @@ from fyralis.app.github_ingestion_capability import (
 from fyralis.app.github_installation_authority import (
     PostgresGitHubInstallationAuthorityStore,
 )
+from fyralis.app.google_workspace_ingestion_capability import (
+    gmail_raw_normalizer_registration_v1,
+    google_calendar_raw_normalizer_registration_v1,
+)
 from fyralis.app.ingestion_runtime import (
     RawNormalizerRuntimeConfigV1,
     compose_concrete_raw_normalizer_role_process,
@@ -43,6 +47,8 @@ from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
     _load_enabled_fireflies,
+    _load_enabled_gmail,
+    _load_enabled_google_calendar,
     _load_enabled_grafana,
     _load_enabled_miro,
     _load_enabled_telegram,
@@ -108,6 +114,28 @@ def compose_environment_source_raw_normalizer_role_process(
         return psycopg.connect(database_url, connect_timeout=connect_timeout)
 
     registrations: list[RawNormalizerRegistrationV1] = []
+    if runtime.google_workspace is not None:
+        workspace = runtime.google_workspace
+        gmail_path = workspace.gmail.activation_directory / "gmail-installation.json"
+        calendar_path = (
+            workspace.calendar_activation_directory / "google-calendar-installation.json"
+        )
+        registrations.extend(
+            (
+                gmail_raw_normalizer_registration_v1(
+                    load_configuration=lambda: _load_enabled_gmail(gmail_path),
+                    producer_versions=_versions("gmail", "gmail-document-v1"),
+                    legacy_normalized_at=now,
+                ),
+                google_calendar_raw_normalizer_registration_v1(
+                    load_configuration=lambda: _load_enabled_google_calendar(calendar_path),
+                    producer_versions=_versions(
+                        "google_calendar", "google-calendar-document-v1"
+                    ),
+                    legacy_normalized_at=now,
+                ),
+            )
+        )
     if runtime.jira is not None:
         registrations.append(
             jira_v3_raw_normalizer_registration(

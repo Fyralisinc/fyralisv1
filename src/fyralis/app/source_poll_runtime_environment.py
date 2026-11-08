@@ -22,6 +22,9 @@ from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_fireflies import FirefliesActivationBindingProviderV1
 from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
+from fyralis.app.source_activation_google_workspace import (
+    GoogleWorkspaceActivationBindingProviderV1,
+)
 from fyralis.app.source_activation_grafana import GrafanaActivationBindingProviderV1
 from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
 from fyralis.app.source_activation_miro import MiroActivationBindingProviderV1
@@ -85,6 +88,10 @@ from fyralis.connectors import (
 )
 from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
+from fyralis.connectors.gmail import GmailInstallationConfigV1
+from fyralis.connectors.google_calendar import GoogleCalendarInstallationConfigV1
+from fyralis.connectors.google_drive import GoogleDriveProviderFreeConfigV1
+from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdTokenIssuerV1
 from fyralis.connectors.grafana import GrafanaInstallationConfigV1
 from fyralis.connectors.jira import (
     JiraCloudTrialInstallationConfigV1,
@@ -299,6 +306,32 @@ def _load_enabled_grafana(path: Path) -> GrafanaInstallationConfigV1 | None:
         raise ValueError("Grafana activation artifact is malformed") from error
 
 
+def _load_enabled_gmail(path: Path) -> GmailInstallationConfigV1 | None:
+    return _load_private_artifact(path, GmailInstallationConfigV1, "Gmail")
+
+
+def _load_enabled_google_calendar(path: Path) -> GoogleCalendarInstallationConfigV1 | None:
+    return _load_private_artifact(path, GoogleCalendarInstallationConfigV1, "Google Calendar")
+
+
+def _load_enabled_google_drive(path: Path) -> GoogleDriveProviderFreeConfigV1 | None:
+    return _load_private_artifact(path, GoogleDriveProviderFreeConfigV1, "Google Drive")
+
+
+def _load_private_artifact(path: Path, contract: Any, label: str) -> Any | None:
+    if not path.exists():
+        return None
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError(f"{label} activation artifact is unavailable")
+    stat = path.stat()
+    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
+        raise ValueError(f"{label} activation artifact is not protected")
+    try:
+        return contract.model_validate_json(path.read_bytes(), strict=True)
+    except (OSError, ValidationError) as error:
+        raise ValueError(f"{label} activation artifact is malformed") from error
+
+
 def _load_enabled_telegram(path: Path) -> TelegramInstallationConfigV1 | None:
     if not path.exists():
         return None
@@ -333,6 +366,7 @@ def compose_environment_source_poll_role_process(
         Path(_required(environment, "FYRALIS_SOURCE_ONBOARDING_CONFIG"))
     )
     jira = runtime_config.jira
+    google_workspace = runtime_config.google_workspace
     github = runtime_config.github
     telegram = runtime_config.telegram
     slack_notion = runtime_config.slack_notion
@@ -353,6 +387,7 @@ def compose_environment_source_poll_role_process(
     )
     if (
         jira is None
+        and google_workspace is None
         and github is None
         and telegram is None
         and slack_notion is None
@@ -388,6 +423,63 @@ def compose_environment_source_poll_role_process(
     providers: list[Callable[[], Sequence[SourceAcquisitionBindingV1]]] = []
     telegram_transport_runtime: TelegramActiveTransportRuntimeV1 | None = None
     try:
+        if google_workspace is not None:
+            target = google_workspace.gmail.target()
+            secret_reference = SourceSecretReferenceV1(
+                secret_id=(
+                    f"secret://kubernetes/{target.namespace}/"
+                    f"{target.secret_name}/{target.secret_key}"
+                )
+            )
+            google_resolver = MountedKubernetesSourceCredentialResolverV1(
+                targets={"google_workspace": target},
+                mount_roots={
+                    "google_workspace": google_workspace.gmail.secret_mount_root
+                },
+            )
+            issuer = GoogleWorkspaceDwdTokenIssuerV1(
+                google_workspace.gmail.authority,
+                key_loader=lambda reference: google_resolver.resolve(
+                    SourceSecretReferenceV1(secret_id=reference.secret_id)
+                ),
+                current_authority=lambda: google_workspace.gmail.authority,
+                clock=clock,
+            )
+            gmail_path = (
+                google_workspace.gmail.activation_directory / "gmail-installation.json"
+            )
+            calendar_path = (
+                google_workspace.calendar_activation_directory
+                / "google-calendar-installation.json"
+            )
+            drive_path = (
+                google_workspace.drive_activation_directory
+                / "google-drive-installation.json"
+            )
+            providers.append(
+                GoogleWorkspaceActivationBindingProviderV1(
+                    state=state,
+                    connect=connect,
+                    authority=google_workspace.gmail.authority,
+                    issuer=issuer,
+                    load_gmail=lambda: _load_enabled_gmail(gmail_path),
+                    load_calendar=lambda: _load_enabled_google_calendar(calendar_path),
+                    load_drive=lambda: _load_enabled_google_drive(drive_path),
+                    load_lifecycle=lambda connector_id, generation: store.load(
+                        connector_installation_id=connector_id,
+                        installation_generation=generation,
+                    ),
+                    credential_reference=secret_reference.secret_id,
+                    drive_subject=google_workspace.drive_impersonation_subject,
+                    objects=objects,
+                    broker=broker,
+                    owner_id=owner_id,
+                    gmail_template=google_workspace.gmail.gmail,
+                    calendar_template=google_workspace.calendar,
+                    drive_template=google_workspace.drive,
+                    now=clock.now,
+                )
+            )
         if jira is not None:
             client_secret = environment.get(
                 jira.oauth_client_secret_reference.variable_name
