@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from fyralis.app.source_connection_lifecycle import (
@@ -253,12 +253,20 @@ class SlackNotionSourceOnboardingBridgeV1:
         *,
         installation_generation: int,
         conversation_ids: frozenset[str],
+        restricted_compartments: Mapping[str, frozenset[str]] | None = None,
     ) -> TrialOnboardingSaveResultV1:
         lifecycle = self._selection_lifecycle("slack", installation_generation)
-        result = self._service.save_selection(
-            slack_conversation_ids=conversation_ids,
-            notion_page_ids=frozenset(),
-        )
+        if not restricted_compartments:
+            result = self._service.save_selection(
+                slack_conversation_ids=conversation_ids,
+                notion_page_ids=frozenset(),
+            )
+        else:
+            result = self._service.save_selection(
+                slack_conversation_ids=conversation_ids,
+                notion_page_ids=frozenset(),
+                slack_restricted_compartments=restricted_compartments,
+            )
         if result.slack_configuration_path is None:
             raise TrialOnboardingError("Slack selection returned no disabled configuration")
         lifecycle.record_scope_selected(

@@ -33,13 +33,12 @@ from fyralis.connectors.slack import (
     SlackProviderFreeAcquisitionConfigV1,
     SlackResourceClientV1,
     SlackRuntimeCredentialV1,
-    SlackTrustedChannelV1,
     slack_acquisition_installation_v1,
     slack_incremental_public_resources_v1,
     slack_initial_public_resources_v1,
+    slack_restricted_resources_v1,
 )
 from fyralis.connectors.slack.governed import SlackRawCustody
-from fyralis.foundation import AccessLabel
 
 LoadSlackConfigurationV1 = Callable[[], SlackInstallationConfigV1 | None]
 LoadSlackLifecycleV1 = Callable[
@@ -107,6 +106,22 @@ class SlackNativeAcquisitionRunnerV1:
                 is None
             ):
                 self.state.register_resource(resource, now=observed_at)
+        if self.authority.restricted_conversations:
+            for resource in slack_restricted_resources_v1(
+                installation,
+                authority=self.authority,
+                range_start=latest_end,
+                range_end=observed_at,
+            ):
+                if (
+                    self.state.registered_resource(
+                        installation,
+                        resource_id=resource.resource_id,
+                        lane=resource.lane,
+                    )
+                    is None
+                ):
+                    self.state.register_resource(resource, now=observed_at)
 
 
 class SlackActivationBindingProviderV1:
@@ -174,9 +189,9 @@ class SlackActivationBindingProviderV1:
     def _build_runner(
         self, artifact: SlackInstallationConfigV1
     ) -> SlackNativeAcquisitionRunnerV1:
-        if artifact.conversation_kinds != frozenset({"public_channel"}):
+        if not artifact.selected_conversations:
             raise SlackAcquisitionError(
-                "Slack private and direct-message activation requires explicit access labels"
+                "Slack activation requires persisted per-conversation access authority"
             )
         observed_at = self._now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
@@ -195,14 +210,17 @@ class SlackActivationBindingProviderV1:
             connector_installation_id=artifact.connector_installation_id,
             installation_generation=artifact.installation_generation,
             workspace_id=artifact.expected_workspace_id,
+            authorized_user_id=artifact.authorized_user_id,
             approved_history_start=history_start,
             public_channels=tuple(
-                SlackTrustedChannelV1(
-                    channel_id=channel_id,
-                    display_name=channel_id,
-                    access=AccessLabel(tenant_id=artifact.tenant_id),
-                )
-                for channel_id in sorted(artifact.allowed_channel_ids)
+                item
+                for item in artifact.selected_conversations
+                if item.conversation_kind == "public_channel"
+            ),
+            restricted_conversations=tuple(
+                item
+                for item in artifact.selected_conversations
+                if item.conversation_kind != "public_channel"
             ),
         )
         digest = slack_authority_digest_v1(authority)
@@ -221,6 +239,18 @@ class SlackActivationBindingProviderV1:
             )
             if existing is None:
                 self._state.register_resource(proposed, now=observed_at)
+        if authority.restricted_conversations:
+            for proposed in slack_restricted_resources_v1(
+                installation,
+                authority=authority,
+                range_start=history_start,
+                range_end=observed_at,
+            ):
+                existing = self._state.registered_resource(
+                    installation, resource_id=proposed.resource_id, lane=proposed.lane
+                )
+                if existing is None:
+                    self._state.register_resource(proposed, now=observed_at)
 
         def current_authority() -> SlackInstallationAuthorityV1:
             if self._load_enabled() != artifact:

@@ -35,9 +35,10 @@ from fyralis.connectors.slack import (
     SlackInstallationAuthorityV1,
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
+    SlackTrustedChannelV1,
 )
 from fyralis.connectors.slack.types import SlackConversationKind
-from fyralis.foundation import SourceInstanceId, TenantId
+from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
 from tests.connectors.test_source_http import mock_source
 
@@ -100,6 +101,25 @@ def _artifact(
     enabled: bool = True,
     conversation_kinds: frozenset[SlackConversationKind] = frozenset({"public_channel"}),
 ) -> SlackInstallationConfigV1:
+    restricted = "private_channel" in conversation_kinds
+    selected = (
+        SlackTrustedChannelV1(
+            channel_id="C-ONE",
+            display_name="#one",
+            access=AccessLabel(tenant_id="tenant-a"),
+        ),
+        SlackTrustedChannelV1(
+            channel_id="C-TWO",
+            display_name="#two",
+            conversation_kind="private_channel" if restricted else "public_channel",
+            access=AccessLabel(
+                tenant_id="tenant-a",
+                required_compartments=(
+                    frozenset({"team:private"}) if restricted else frozenset()
+                ),
+            ),
+        ),
+    )
     return SlackInstallationConfigV1(
         tenant_id=TenantId("tenant-a"),
         source_instance_id=SourceInstanceId("trial-slack-T-ACME"),
@@ -112,6 +132,8 @@ def _artifact(
             variable_name="SLACK_OAUTH_BUNDLE"
         ),
         allowed_channel_ids=frozenset({"C-ONE", "C-TWO"}),
+        authorized_user_id="U-ADMIN",
+        selected_conversations=selected,
         conversation_kinds=conversation_kinds,
         oldest_timestamp="1735689600.000000",
         http_limits=SourceHttpLimitsV1(),
@@ -191,16 +213,23 @@ def test_provider_registers_typed_public_authority_and_bounded_history() -> None
     ]
 
 
-def test_provider_rejects_restricted_scope_without_explicit_access_labels() -> None:
-    with pytest.raises(SlackAcquisitionError, match="explicit access labels"):
-        _provider(
-            State(),
-            Authorities(),
-            lambda: _artifact(
-                conversation_kinds=frozenset({"public_channel", "private_channel"})
-            ),
-            lifecycle=_lifecycle(),
-        )()
+def test_provider_preserves_restricted_scope_access_labels() -> None:
+    state = State()
+    authorities = Authorities()
+    provider = _provider(
+        state,
+        authorities,
+        lambda: _artifact(
+            conversation_kinds=frozenset({"public_channel", "private_channel"})
+        ),
+        lifecycle=_lifecycle(),
+    )
+
+    assert len(provider()) == 1
+    restricted = authorities.values[0].restricted_conversations
+    assert len(restricted) == 1
+    assert restricted[0].access.required_compartments == frozenset({"team:private"})
+    assert state.resources[1].resource_id.startswith("channel/C-TWO/window/")
 
 
 def test_provider_rejects_review_mismatch_and_artifact_mutation() -> None:

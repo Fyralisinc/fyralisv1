@@ -168,6 +168,15 @@ class TrialOnboardingService:
                     )
                 slack_path = None
                 if selected_scope_ids:
+                    slack_path = self._configuration.output_directory / "slack-installation.json"
+                    actual_slack = self._read_configuration(
+                        slack_path, SlackInstallationConfigV1
+                    )
+                    restricted_compartments = {
+                        item.channel_id: item.access.required_compartments
+                        for item in actual_slack.selected_conversations
+                        if item.conversation_kind != "public_channel"
+                    }
                     expected_slack = build_slack_trial_configuration(
                         slack_inventory,
                         selected_conversation_ids=selected_scope_ids,
@@ -178,9 +187,8 @@ class TrialOnboardingService:
                         credential_variable_name=SLACK_TOKEN_VARIABLE,
                         oldest_timestamp=self._configuration.slack_oldest_timestamp,
                         base_url=self._configuration.oauth.slack_api_origin,
+                        restricted_compartments=restricted_compartments,
                     )
-                    slack_path = self._configuration.output_directory / "slack-installation.json"
-                    actual_slack = self._read_configuration(slack_path, SlackInstallationConfigV1)
                     if actual_slack != expected_slack:
                         raise TrialOnboardingError(
                             "Slack restart configuration does not match durable authority"
@@ -241,6 +249,7 @@ class TrialOnboardingService:
         *,
         slack_conversation_ids: frozenset[str],
         notion_page_ids: frozenset[str],
+        slack_restricted_compartments: Mapping[str, frozenset[str]] | None = None,
     ) -> TrialOnboardingSaveResultV1:
         snapshot = self.snapshot()
         slack_path: Path | None = None
@@ -258,6 +267,7 @@ class TrialOnboardingService:
                 credential_variable_name=SLACK_TOKEN_VARIABLE,
                 oldest_timestamp=self._configuration.slack_oldest_timestamp,
                 base_url=self._configuration.oauth.slack_api_origin,
+                restricted_compartments=slack_restricted_compartments,
             )
             slack_path = self._configuration.output_directory / "slack-installation.json"
             write_private_contract(slack_path, slack)

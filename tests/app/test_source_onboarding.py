@@ -63,6 +63,7 @@ def test_builds_disabled_secret_reference_only_configurations() -> None:
         credential_variable_name="FYRALIS_COMPANY_SLACK_USER_TOKEN",
         oldest_timestamp="1.000000",
         base_url="https://slack.com",
+        restricted_compartments={"D-PRIVATE": frozenset({"employee:U-CONSENTING"})},
     )
     notion = build_notion_trial_configuration(
         notion_inventory(),

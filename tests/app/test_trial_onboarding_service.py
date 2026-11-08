@@ -115,6 +115,10 @@ def test_slack_callback_discovers_private_and_direct_resources_then_writes_disab
         result = service.save_selection(
             slack_conversation_ids=frozenset({"G-PRIVATE", "D-DM"}),
             notion_page_ids=frozenset(),
+            slack_restricted_compartments={
+                "G-PRIVATE": frozenset({"team:leadership"}),
+                "D-DM": frozenset({"employee:U-ADMIN", "employee:U-OTHER"}),
+            },
         )
 
     assert snapshot.slack is not None

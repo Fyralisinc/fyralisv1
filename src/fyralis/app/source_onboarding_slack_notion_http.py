@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import secrets
 from collections.abc import Mapping
 from urllib.parse import parse_qs, urlsplit
@@ -21,6 +22,7 @@ from fyralis.app.trial_onboarding_oauth import (
 
 _MAX_FORM_BYTES = 1_048_576
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
+_COMPARTMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 
 
 class SlackNotionSourceOnboardingHttpApp:
@@ -157,12 +159,16 @@ class SlackNotionSourceOnboardingHttpApp:
             return self._text(415, "form content type required\n")
         try:
             form = self._form(body)
-            expected_fields = (
-                {"csrf_token", "generation", "resource_id"}
-                if path == "/selection"
-                else {"csrf_token", "generation"}
-            )
-            if set(form) != expected_fields:
+            expected_fields = {"csrf_token", "generation"}
+            actual_fields = set(form)
+            if path == "/selection":
+                expected_fields.add("resource_id")
+                invalid = actual_fields - expected_fields
+                if any(not name.startswith("access.") for name in invalid):
+                    raise ValueError("source selection fields are invalid")
+            elif actual_fields != expected_fields:
+                raise ValueError("source selection fields are invalid")
+            if path == "/selection" and not expected_fields <= actual_fields:
                 raise ValueError("source selection fields are invalid")
             if not secrets.compare_digest(self._one(form, "csrf_token"), csrf_token):
                 return self._text(403, "csrf token required\n")
@@ -190,9 +196,15 @@ class SlackNotionSourceOnboardingHttpApp:
             if not resource_ids:
                 raise ValueError("at least one source resource is required")
             if self._provider == "slack":
+                restricted_compartments = {
+                    name.removeprefix("access."): self._compartments(values)
+                    for name, values in form.items()
+                    if name.startswith("access.")
+                }
                 self._bridge.save_slack_selection(
                     installation_generation=self._generation,
                     conversation_ids=resource_ids,
+                    restricted_compartments=restricted_compartments,
                 )
             else:
                 self._bridge.save_notion_selection(
@@ -351,20 +363,48 @@ class SlackNotionSourceOnboardingHttpApp:
             options = tuple(
                 (item.page_id, item.display_name, "page") for item in snapshot.notion.pages
             )
-        resources = "".join(
-            '<label class="resource"><input type="checkbox" name="resource_id" '
-            f'value="{html.escape(resource_id, quote=True)}"> '
-            f"<b>{html.escape(display_name)}</b> · {html.escape(kind)}</label>"
-            for resource_id, display_name, kind in options
+        resources = ""
+        for resource_id, display_name, kind in options:
+            resources += (
+                '<label class="resource"><input type="checkbox" name="resource_id" '
+                f'value="{html.escape(resource_id, quote=True)}"> '
+                f"<b>{html.escape(display_name)}</b> · {html.escape(kind)}</label>"
+            )
+            if self._provider == "slack" and kind != "public_channel":
+                resources += (
+                    '<label>Access compartments (comma-separated employee/team IDs) '
+                    f'<input name="access.{html.escape(resource_id, quote=True)}" '
+                    'placeholder="team:engineering,employee:U123"></label>'
+                )
+        access_copy = (
+            "<p>Public channels are company-wide. Every selected private channel or direct "
+            "message requires explicit employee/team compartments; Fyralis will preserve them "
+            "on every normalized record.</p>"
+            if self._provider == "slack"
+            else ""
         )
         return (
             f"<h1>Choose {html.escape(self._provider.title())} resources</h1>"
             f"<p>Verified authority: <b>{html.escape(authority)}</b></p>"
+            f"{access_copy}"
             f'<form method="post" action="/sources/{self._provider}/setup/selection">'
             f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
             f'<input type="hidden" name="generation" value="{self._generation}">'
             f"{resources}<button>Save disabled scope</button></form>"
         )
+
+    @staticmethod
+    def _compartments(values: list[str]) -> frozenset[str]:
+        if len(values) != 1:
+            raise ValueError("Slack access compartments must be supplied once")
+        result = frozenset(item.strip() for item in values[0].split(",") if item.strip())
+        if (
+            not result
+            or len(result) > 100
+            or any(_COMPARTMENT.fullmatch(item) is None for item in result)
+        ):
+            raise ValueError("Slack access compartment is malformed")
+        return result
 
     def _step(self, title: str, copy: str, path: str, action: str, csrf_token: str) -> str:
         return (

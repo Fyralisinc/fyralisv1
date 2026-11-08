@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
 
 from fyralis.connectors import (
@@ -14,10 +15,11 @@ from fyralis.connectors import (
     SlackDiscoveryResultV1,
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
+    SlackTrustedChannelV1,
     SourceHttpLimitsV1,
 )
 from fyralis.connectors.jira import JiraAuthModeV1
-from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 
 class TrialOnboardingError(Exception):
@@ -35,10 +37,36 @@ def build_slack_trial_configuration(
     credential_variable_name: str,
     oldest_timestamp: str,
     base_url: str,
+    restricted_compartments: Mapping[str, frozenset[str]] | None = None,
 ) -> SlackInstallationConfigV1:
-    discovered = {item.conversation_id for item in inventory.conversations}
-    if not selected_conversation_ids or not selected_conversation_ids <= discovered:
+    discovered = {item.conversation_id: item for item in inventory.conversations}
+    if not selected_conversation_ids or not selected_conversation_ids <= set(discovered):
         raise TrialOnboardingError("selected resource is outside Slack discovery")
+    labels = dict(restricted_compartments or {})
+    if set(labels) - selected_conversation_ids:
+        raise TrialOnboardingError("Slack access label is outside selected scope")
+    selected = []
+    for conversation_id in sorted(selected_conversation_ids):
+        conversation = discovered[conversation_id]
+        compartments = labels.get(conversation_id, frozenset())
+        if conversation.kind == "public_channel":
+            if compartments:
+                raise TrialOnboardingError("public Slack channels cannot be restricted here")
+        elif not compartments:
+            raise TrialOnboardingError(
+                "restricted Slack conversations require explicit access compartments"
+            )
+        selected.append(
+            SlackTrustedChannelV1(
+                channel_id=conversation.conversation_id,
+                display_name=conversation.display_name,
+                conversation_kind=conversation.kind,
+                access=AccessLabel(
+                    tenant_id=TenantId(tenant_id),
+                    required_compartments=compartments,
+                ),
+            )
+        )
     return SlackInstallationConfigV1(
         tenant_id=TenantId(tenant_id),
         source_instance_id=SourceInstanceId(source_instance_id),
@@ -49,6 +77,8 @@ def build_slack_trial_configuration(
         expected_workspace_id=inventory.workspace_id,
         credential_reference=EnvironmentSecretReferenceV1(variable_name=credential_variable_name),
         allowed_channel_ids=selected_conversation_ids,
+        authorized_user_id=inventory.authorizing_user_id,
+        selected_conversations=tuple(selected),
         conversation_kinds=frozenset(
             item.kind
             for item in inventory.conversations

@@ -106,6 +106,10 @@ class SlackInstallationConfigV1(Contract):
     expected_workspace_id: NonBlank
     credential_reference: EnvironmentSecretReferenceV1
     allowed_channel_ids: Annotated[frozenset[NonBlank], Field(min_length=1, max_length=10_000)]
+    authorized_user_id: NonBlank | None = None
+    selected_conversations: Annotated[
+        tuple[SlackTrustedChannelV1, ...], Field(max_length=10_000)
+    ] = ()
     conversation_kinds: Annotated[frozenset[SlackConversationKind], Field(min_length=1)] = (
         PUBLIC_SLACK_CONVERSATION_KINDS
     )
@@ -137,6 +141,27 @@ class SlackInstallationConfigV1(Contract):
         if Decimal(value) <= 0:
             raise ValueError("Slack oldest timestamp must be greater than zero")
         return value
+
+    @model_validator(mode="after")
+    def selected_authority_matches_scope(self) -> "SlackInstallationConfigV1":
+        if not self.selected_conversations:
+            return self
+        identifiers = frozenset(item.channel_id for item in self.selected_conversations)
+        kinds = frozenset(item.conversation_kind for item in self.selected_conversations)
+        if identifiers != self.allowed_channel_ids or kinds != self.conversation_kinds:
+            raise ValueError("Slack selected conversation authority differs from reviewed scope")
+        if any(item.access.tenant_id != self.tenant_id for item in self.selected_conversations):
+            raise ValueError("Slack selected conversation access differs from tenant")
+        restricted = tuple(
+            item
+            for item in self.selected_conversations
+            if item.conversation_kind != "public_channel"
+        )
+        if restricted and self.authorized_user_id is None:
+            raise ValueError("Slack restricted scope requires its authorizing user")
+        if any(not item.access.required_compartments for item in restricted):
+            raise ValueError("Slack restricted scope requires explicit access compartments")
+        return self
 
 
 class SlackCaptureSummaryV1(Contract):
