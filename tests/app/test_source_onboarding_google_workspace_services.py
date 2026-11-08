@@ -398,9 +398,16 @@ def test_drive_rejects_absent_group_and_duplicate_permission_identity(
         _response({"kind": "drive#permissionId", "id": "permission-alice"}),
         _response({"kind": "drive#permissionId", "id": "permission-alice"}),
     )
+    suspended_subject = _response(
+        {
+            "kind": "admin#directory#users",
+            "users": [user("alice-id", "alice@example.com", suspended=True)],
+        }
+    )
     cases = (
         [_directory(), missing_group],
         [_directory(), _groups(), _about(), *duplicate_permissions],
+        [suspended_subject, _groups()],
     )
     for index, responses in enumerate(cases):
         with mock_source(responses) as (base_url, _requests):

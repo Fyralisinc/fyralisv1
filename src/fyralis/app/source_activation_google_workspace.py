@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Protocol, cast
 
 from fyralis.app.google_drive_current_file_acquisition import (
@@ -15,6 +15,10 @@ from fyralis.app.google_drive_current_file_acquisition import (
 from fyralis.app.google_drive_initial_hydration import (
     GoogleDriveInitialHydrationWorker,
     PostgresGoogleDriveInitialHydrationWork,
+)
+from fyralis.app.google_drive_permission_authority import (
+    GoogleDrivePermissionReassessmentWorkerV1,
+    verify_google_drive_permission_authority_v1,
 )
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
 from fyralis.app.source_connection_lifecycle import (
@@ -103,16 +107,28 @@ class GoogleWorkspaceActivationBindingProviderV1:
         load_lifecycle: LoadLifecycle,
         credential_reference: str,
         drive_subject: str,
+        directory_base_url: str,
+        directory_customer_id: str,
+        directory_administrator_subject: str,
+        directory_max_pages: int,
         objects: RawObjectStore,
         broker: RawBroker,
         owner_id: str,
         gmail_template: GmailInstallationConfigV1,
         calendar_template: GoogleCalendarInstallationConfigV1,
         drive_template: GoogleDriveOnboardingTemplateV1,
+        drive_reassessment_interval_seconds: int = 300,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         if not credential_reference.startswith("secret://"):
             raise ValueError("Google Workspace credential reference must be opaque")
+        if (
+            type(directory_max_pages) is not int
+            or not 1 <= directory_max_pages <= 100_000
+            or type(drive_reassessment_interval_seconds) is not int
+            or not 1 <= drive_reassessment_interval_seconds <= 86_400
+        ):
+            raise ValueError("Google Workspace reassessment bounds are invalid")
         self._state = state
         self._connect = connect
         self._authority = authority
@@ -124,12 +140,19 @@ class GoogleWorkspaceActivationBindingProviderV1:
         self._load_lifecycle = load_lifecycle
         self._credential_reference = credential_reference
         self._drive_subject = drive_subject.casefold()
+        self._directory_base_url = directory_base_url
+        self._directory_customer_id = directory_customer_id
+        self._directory_administrator = directory_administrator_subject.casefold()
+        self._directory_max_pages = directory_max_pages
         self._objects = objects
         self._broker = broker
         self._owner_id = owner_id
         self._gmail_template = gmail_template
         self._calendar_template = calendar_template
         self._drive_template = drive_template
+        self._drive_reassessment_interval = timedelta(
+            seconds=drive_reassessment_interval_seconds
+        )
         self._now = now
         self._runners: dict[tuple[str, int], GovernedNativeAcquisitionRunnerV1] = {}
 
@@ -256,6 +279,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
     def _build(self, kind: str, configuration: object) -> GovernedNativeAcquisitionRunnerV1:
         observed_at = self._now()
         workers: tuple[object, ...]
+        reassess_drive: Callable[[], None] | None = None
         if kind == "gmail":
             assert isinstance(configuration, GmailInstallationConfigV1)
             installation = gmail_acquisition_installation_v1(configuration)
@@ -377,6 +401,28 @@ class GoogleWorkspaceActivationBindingProviderV1:
             )
             policy = self._load_drive_policy()
             assert policy is not None
+
+            def reassess_drive() -> None:
+                if self._load_drive() != configuration or self._load_drive_policy() != policy:
+                    raise ValueError("Drive reviewed authority changed during reassessment")
+                verified = verify_google_drive_permission_authority_v1(
+                    issuer=self._issuer,
+                    template=self._drive_template,
+                    directory_base_url=self._directory_base_url,
+                    directory_customer_id=self._directory_customer_id,
+                    administrator_subject=self._directory_administrator,
+                    impersonation_subject=self._drive_subject,
+                    directory_max_pages=self._directory_max_pages,
+                )
+                if (
+                    verified.provider_principal_id != authority.provider_principal_id
+                    or tuple(
+                        sorted(verified.bindings, key=lambda item: item.permission_id)
+                    )
+                    != policy.bindings
+                ):
+                    raise ValueError("Drive provider permission authority changed")
+
             hydration = GoogleDriveInitialHydrationWorker(
                 authority=authority,
                 permission_policy=policy,
@@ -405,8 +451,15 @@ class GoogleWorkspaceActivationBindingProviderV1:
 
             probes = tuple(root_probe(root.root_file_id) for root in authority.selected_roots)
             probes = (*probes, hydration.initial_sync_complete)
+        worker: object = _RoundRobinWorker(workers)
+        if reassess_drive is not None:
+            worker = GoogleDrivePermissionReassessmentWorkerV1(
+                worker=cast(_Worker, worker),
+                verify_current=reassess_drive,
+                interval=self._drive_reassessment_interval,
+            )
         return GovernedNativeAcquisitionRunnerV1(
-            _RoundRobinWorker(workers), probes, now=self._now
+            cast(_Worker, worker), probes, now=self._now
         )
 
     def _register(self, installation, resources, now: datetime) -> None:  # type: ignore[no-untyped-def]

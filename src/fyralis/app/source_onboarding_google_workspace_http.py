@@ -229,6 +229,23 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 f"<h1>Google Workspace {name} connected</h1>"
                 f"<p>{name} is active. Other Workspace services retain their own states.</p>"
             )
+        elif state is SourceConnectionStateV1.ACTION_REQUIRED and service == "drive":
+            content = (
+                "<h1>Google Workspace Drive acquisition is fenced</h1>"
+                "<p>Fyralis stopped Drive reads because the reviewed credential, Directory "
+                "identity mapping or provider permission authority could not be revalidated. "
+                "No further content is acquired in this generation.</p>"
+                "<p>Confirm the administrator and service-account delegation in Google Admin, "
+                "update the deployment-owned <code>directory_bindings</code> if company users or "
+                "groups changed, increment <code>installation_generation</code>, redeploy, and "
+                "complete discovery, canary and approval for the successor generation. Do not "
+                "edit the active installation or permission-policy files.</p>"
+                '<p><a href="https://support.google.com/a/answer/162106" target="_blank" '
+                'rel="noopener noreferrer">Review domain-wide delegation</a> and '
+                '<a href="https://developers.google.com/workspace/admin/directory/v1/guides/'
+                'authorizing" target="_blank" rel="noopener noreferrer">Directory read-only '
+                "scope requirements</a>.</p>"
+            )
         else:
             content = f"<h1>Google Workspace {name} needs attention</h1>"
         return self._document(f"{failure_html}{content}")

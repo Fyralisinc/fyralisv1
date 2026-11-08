@@ -487,6 +487,12 @@ def compose_environment_source_poll_role_process(
                     ),
                     credential_reference=secret_reference.secret_id,
                     drive_subject=google_workspace.drive_impersonation_subject,
+                    directory_base_url=google_workspace.gmail.directory_base_url,
+                    directory_customer_id=google_workspace.gmail.directory_customer_id,
+                    directory_administrator_subject=(
+                        google_workspace.gmail.administrator_subject
+                    ),
+                    directory_max_pages=google_workspace.gmail.directory_max_pages,
                     objects=objects,
                     broker=broker,
                     owner_id=owner_id,

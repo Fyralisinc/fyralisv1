@@ -10,8 +10,10 @@ from pydantic import SecretStr
 from fyralis.app.source_activation_google_workspace import (
     GoogleWorkspaceActivationBindingProviderV1,
 )
+from fyralis.app.source_activation_supervisor import SourceActivationSupervisorV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
     SourceSecretReferenceV1,
 )
 from fyralis.connectors.google_drive import (
@@ -32,9 +34,12 @@ from fyralis.connectors.runtime import (
 from tests.app.test_source_onboarding_google_gmail import configuration
 from tests.app.test_source_onboarding_google_workspace_services import (
     _calendar_configuration,
+    _directory,
     _drive_configuration,
+    _response,
 )
 from tests.connectors.test_google_workspace_dwd import authority
+from tests.connectors.test_source_http import mock_source
 
 NOW = datetime(2026, 11, 8, tzinfo=UTC)
 SECRET = "secret://kubernetes/fyralis/google-workspace/service-account.json"
@@ -74,6 +79,10 @@ class State:
 
 
 class Issuer:
+    @property
+    def authority(self):  # type: ignore[no-untyped-def]
+        return authority()
+
     def credential(self, subject: str, scopes: tuple[str, ...]) -> SourceRuntimeCredentialV1:
         assert subject == "alice@example.com"
         assert scopes
@@ -202,6 +211,10 @@ def test_gmail_activation_registers_only_reviewed_selected_mailboxes() -> None:
         load_lifecycle=lambda _connector, _generation: lifecycle,
         credential_reference=SECRET,
         drive_subject="alice@example.com",
+        directory_base_url="http://127.0.0.1:9999",
+        directory_customer_id="C-atlas",
+        directory_administrator_subject="alice@example.com",
+        directory_max_pages=10,
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
         owner_id="workspace-worker",
@@ -250,6 +263,10 @@ def test_calendar_and_drive_activation_keep_independent_reviewed_scopes() -> Non
         load_lifecycle=lambda connector, _generation: lifecycles[connector],
         credential_reference=SECRET,
         drive_subject="alice@example.com",
+        directory_base_url="http://127.0.0.1:9999",
+        directory_customer_id="C-atlas",
+        directory_administrator_subject="alice@example.com",
+        directory_max_pages=10,
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
         owner_id="workspace-worker",
@@ -295,6 +312,10 @@ def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None
             load_lifecycle=lambda _connector, _generation: lifecycle,
             credential_reference=SECRET,
             drive_subject="alice@example.com",
+            directory_base_url="http://127.0.0.1:9999",
+            directory_customer_id="C-atlas",
+            directory_administrator_subject="alice@example.com",
+            directory_max_pages=10,
             objects=InMemoryRawObjectStore(),
             broker=InMemoryRawBroker(),
             owner_id="workspace-worker",
@@ -324,6 +345,51 @@ def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None
         provider(changed)()
 
 
+def test_drive_group_removal_fences_active_acquisition() -> None:
+    gmail_template = configuration("https://gmail.googleapis.com").model_copy(
+        update={"query": None, "label_ids": ()}
+    )
+    with mock_source(
+        [_directory(), _response({"kind": "admin#directory#groups"})]
+    ) as (base_url, requests):
+        drive_template = _drive_configuration(base_url)
+        drive_enabled = _enabled_drive(drive_template)
+        lifecycle = _lifecycle(drive_template, drive_enabled, kind="drive")
+        provider = GoogleWorkspaceActivationBindingProviderV1(
+            state=cast(PostgresAcquisitionState, State()),
+            connect=lambda: object(),
+            authority=authority(),
+            issuer=cast(GoogleWorkspaceDwdTokenIssuerV1, Issuer()),
+            load_gmail=lambda: None,
+            load_calendar=lambda: None,
+            load_drive=lambda: drive_enabled,
+            load_drive_policy=lambda: _drive_policy(drive_enabled),
+            load_lifecycle=lambda _connector, _generation: lifecycle,
+            credential_reference=SECRET,
+            drive_subject="alice@example.com",
+            directory_base_url=base_url,
+            directory_customer_id="C-atlas",
+            directory_administrator_subject="alice@example.com",
+            directory_max_pages=10,
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="workspace-worker",
+            gmail_template=gmail_template,
+            calendar_template=_calendar_configuration("https://www.googleapis.com"),
+            drive_template=drive_template,
+            drive_reassessment_interval_seconds=300,
+            now=lambda: NOW,
+        )
+        supervisor = SourceActivationSupervisorV1(provider)
+
+        assert supervisor.process_once() == 1
+
+    assert lifecycle.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+    assert len(requests) == 2
+    assert requests[0][0].startswith("/admin/directory/v1/users?")
+    assert requests[1][0].startswith("/admin/directory/v1/groups?")
+
+
 def test_activation_rejects_scope_drift_after_review() -> None:
     template = configuration("https://gmail.googleapis.com").model_copy(
         update={"query": None, "label_ids": ()}
@@ -345,6 +411,10 @@ def test_activation_rejects_scope_drift_after_review() -> None:
         load_lifecycle=lambda _connector, _generation: lifecycle,
         credential_reference=SECRET,
         drive_subject="alice@example.com",
+        directory_base_url="http://127.0.0.1:9999",
+        directory_customer_id="C-atlas",
+        directory_administrator_subject="alice@example.com",
+        directory_max_pages=10,
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
         owner_id="workspace-worker",
@@ -376,6 +446,10 @@ def test_activation_rejects_unqualified_filtered_gmail_lifecycle() -> None:
         load_lifecycle=lambda _connector, _generation: lifecycle,
         credential_reference=SECRET,
         drive_subject="alice@example.com",
+        directory_base_url="http://127.0.0.1:9999",
+        directory_customer_id="C-atlas",
+        directory_administrator_subject="alice@example.com",
+        directory_max_pages=10,
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
         owner_id="workspace-worker",

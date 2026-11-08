@@ -10,7 +10,8 @@ surface; activated polling, raw normalization and canonical document projection 
 for the available mature sources. Google Drive carries a reviewed provider-derived user/group
 permission policy into activation and restartable initial file hydration is production-composed.
 My Drive, visible Shared Drive roots and Directory-backed Drive permission IDs are now reviewed in-
-product; live Workspace-admin qualification and durable post-activation identity reassessment
+product. The active owner revalidates that authority before content after restart and periodically,
+with durable action-required fencing; live Workspace-admin and target-deployment qualification
 remain open before its Phase 4 exit. The exact
 migrated database inventory, production-role grants and tenant RLS now pass fresh pinned-PostgreSQL
 rehearsal; target-cluster recovery remains a later Phase 6 gate.

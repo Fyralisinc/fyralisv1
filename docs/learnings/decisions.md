@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20261108-DRIVE-CONTINUOUS-PERMISSION-REASSESSMENT — Verify authority before content work
+
+- Status: accepted; provider-free restart, interval and durable-fence proof passes
+
+The active Drive owner must use the same Directory and Drive permission-ID verifier as onboarding.
+Run it before the first content unit after every process start and at a bounded five-minute interval
+thereafter. A successful check confirms active reviewed users, present reviewed groups, the exact
+opaque permission-ID mapping and the acquisition subject's independent provider identity. Only then
+may the round-robin root/hydration worker process content.
+
+An exhausted provider/credential failure or identity drift raises inside the governed runner, where
+the activation supervisor durably transitions the generation to `ACTION_REQUIRED`. That generation
+does no further work. Recovery requires reviewing the company bindings and completing discovery,
+canary and approval under a successor installation generation; active artifacts must never be
+edited in place. The in-memory interval checkpoint is intentionally conservative: restart causes an
+immediate extra verification rather than extending an unverifiable stale interval.
+
 ## DEC-20261108-DRIVE-DIRECTORY-PERMISSION-IDENTITIES — Join reviewed company identities through provider IDs
 
 - Status: accepted; provider-free user/group discovery, onboarding, restart and activation proof passes

@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261108-REASSESS-INSIDE-THE-RUNNER — Binding discovery cannot persist a source fence
+
+Activation binding discovery is retried as an operational read and its failures do not belong to a
+particular lifecycle. Authority reassessment must therefore execute inside the source runner, before
+the content worker. The supervisor can then attach failure to the exact active generation and
+persist `ACTION_REQUIRED` before another acquisition unit runs.
+
+Do not persist a “next verification” timestamp merely to avoid provider calls after restart. An
+in-memory successful timestamp bounds steady-state traffic, while a new process verifies
+immediately. This fail-safe duplication is preferable to restoring a stale success across credential
+rotation, employee suspension or group removal.
+
 ## LRN-20261108-DIRECTORY-IDS-ARE-NOT-DRIVE-PERMISSION-IDS — Join identities through provider APIs
 
 Workspace Directory user/group IDs and Drive ACL permission IDs are different namespaces. Never

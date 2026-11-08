@@ -41900,3 +41900,24 @@ pass. The suite includes group pagination, cross-domain/duplicate rejection, abs
 duplicate Drive permission IDs and changed activation policy. Ruff, strict mypy and strict example
 parsing pass. This is provider-free production implementation evidence, not live Workspace-admin
 qualification; durable post-activation suspension/group-removal reassessment remains Phase 4 work.
+
+## 2026-11-08 — Fence active Drive acquisition on company identity drift
+
+Extract the Directory user/group and Drive permission-ID checks from onboarding into one shared
+provider verifier. Wrap the active root/hydration round robin with a reassessment worker that runs
+before its first content unit after process start and every five minutes after a successful check.
+Keep the interval checkpoint process-local so restart verifies immediately rather than restoring a
+possibly stale success.
+
+Reassessment compares the complete provider result with the protected generation-bound permission
+policy and enabled installation. An exhausted credential/provider failure, suspended mapped user,
+removed group or changed opaque permission ID raises inside the governed runner; the existing
+activation supervisor then persists `ACTION_REQUIRED` and does not schedule that generation again.
+The action-required Drive page explains the exact successor-generation redeploy, discovery, canary
+and approval procedure and links Google's delegation and Directory scope documentation.
+
+Focused tests prove immediate and interval verification, restart recheck, no delegated content work
+after verification failure, suspension rejection, group-removal fencing and the recovery guidance.
+This closes the provider-free continuous-authority implementation boundary. A real Workspace-admin
+run on the target deployment, including live permission narrowing and successor reconnect, remains
+qualification evidence rather than something provider-free tests can establish.

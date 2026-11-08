@@ -19,7 +19,7 @@ the pinned PostgreSQL/pgvector image. Target-cluster deployment and runtime-role
 governed by Phase 6 and require their own explicit owners; they are not reopened by this completed
 inventory correction.
 
-## 2026-11-08 — Live-qualify and continuously reassess Drive company permission mappings
+## 2026-11-08 — Live-qualify Drive permission reassessment and successor reconnect
 
 Provider-free implementation now discovers active Directory users and company groups under the
 administrator, resolves each reviewed email to an opaque Drive permission ID, verifies the
@@ -28,17 +28,23 @@ activation. The UI shows the mapping count and provider documentation. Missing/s
 missing groups, duplicate permission IDs, changed policy and unmapped ACLs fail closed; domain and
 `anyone` grants remain unavailable.
 
+The production poll owner now runs that same verifier before the first content unit after every
+restart and at a bounded five-minute interval. Failure occurs inside the governed runner, so the
+supervisor durably fences the exact generation in `ACTION_REQUIRED` before further content work.
+The Drive page documents the successor-generation recovery flow and provider links. Tests prove
+restart-immediate verification, interval throttling, no content-before-verification, suspension,
+group removal and the durable lifecycle fence.
+
 My Drive and visible Shared Drive identities, names and Shared Drive top-level IDs are now derived
 from the provider under the exact acquisition subject. The deployment no longer supplies those IDs
 or the provider permission ID; the administrator reviews the derived candidates and their
 deployment-owned conservative access ceiling before canary.
 
 Owner: Google Drive production onboarding. Remaining gate: qualify the Directory and v2 permission-
-ID calls with a real Workspace administrator; add a durable post-activation reassessment owner that
-rechecks suspension/group removal and fences acquisition until a changed mapping is approved in a
-successor generation; prove permission narrowing and successor-generation rescope end to end.
-Until this closes, the readiness matrix must describe Drive as reviewed user/group coverage, not
-continuously reconciled company-wide private-resource coverage.
+ID calls, periodic reassessment and a successor-generation reconnect with a real Workspace
+administrator on the target deployment; prove live permission narrowing through canonical access
+delivery. Until this closes, the readiness matrix must describe Drive as implemented continuous
+user/group coverage without live-provider qualification.
 
 ## 2026-11-07 — Invoke Miro OAuth refresh in the long-running native owner
 
