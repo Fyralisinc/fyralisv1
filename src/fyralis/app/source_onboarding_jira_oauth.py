@@ -4,16 +4,20 @@ from __future__ import annotations
 
 import json
 import secrets
-import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from pydantic import SecretStr
 
+from fyralis.app.source_oauth_state import (
+    MemorySourceOAuthStateStoreV1,
+    SourceOAuthStateError,
+    SourceOAuthStateStoreV1,
+)
 from fyralis.foundation import Clock, SystemClock
 
 JIRA_OAUTH_SCOPES = ("offline_access", "read:jira-user", "read:jira-work")
@@ -55,6 +59,7 @@ class JiraOAuthCoordinatorV1:
         authorize_origin: str = "https://auth.atlassian.com",
         api_origin: str = "https://api.atlassian.com",
         state_ttl: timedelta = timedelta(minutes=10),
+        states: SourceOAuthStateStoreV1 | None = None,
     ) -> None:
         if not public_base_url.startswith("https://") or not client_id.strip():
             raise ValueError("Jira OAuth settings are invalid")
@@ -66,18 +71,15 @@ class JiraOAuthCoordinatorV1:
         self._authorize_origin = authorize_origin.rstrip("/")
         self._api_origin = api_origin.rstrip("/")
         self._state_ttl = state_ttl
-        self._states: dict[str, datetime] = {}
-        self._issued: set[str] = set()
-        self._lock = threading.Lock()
+        self._states = states or MemorySourceOAuthStateStoreV1()
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
     def begin(self) -> str:
         state = self._token_factory()
-        with self._lock:
-            if not state or len(state) > 1024 or state in self._issued:
-                raise JiraOAuthError("could not issue unique Jira OAuth state")
-            self._issued.add(state)
-            self._states[state] = self._clock.now() + self._state_ttl
+        try:
+            self._states.issue(state, expires_at=self._clock.now() + self._state_ttl)
+        except SourceOAuthStateError as error:
+            raise JiraOAuthError("could not issue unique Jira OAuth state") from error
         query = {
             "audience": "api.atlassian.com",
             "client_id": self._client_id,
@@ -159,12 +161,10 @@ class JiraOAuthCoordinatorV1:
         return f"{self._public_base_url}/oauth/jira/callback"
 
     def _consume_state(self, state: str) -> None:
-        with self._lock:
-            expires_at = self._states.pop(state, None)
-        if expires_at is None:
-            raise JiraOAuthError("Jira OAuth state is invalid or already used")
-        if self._clock.now() >= expires_at:
-            raise JiraOAuthError("Jira OAuth state expired")
+        try:
+            self._states.consume(state, now=self._clock.now())
+        except SourceOAuthStateError as error:
+            raise JiraOAuthError("Jira OAuth state is invalid or already used") from error
 
     def _json_request(
         self,

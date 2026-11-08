@@ -368,6 +368,7 @@ class SourceOnboardingAdminHttpApp:
     def _oauth_callback_alias(path: str) -> str | None:
         aliases = {
             "/oauth/jira/callback": "jira",
+            "/oauth/miro/callback": "miro",
             "/oauth/slack/callback": "slack",
             "/oauth/notion/callback": "notion",
         }

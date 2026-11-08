@@ -323,6 +323,11 @@ def _compose_jira(
             resolve_client_secret=lambda: environment.get(
                 jira.oauth_client_secret_reference.variable_name, ""
             ),
+            states=store.oauth_state_store(
+                source_key="jira",
+                connector_installation_id=jira.connector_installation_id,
+                installation_generation=jira.installation_generation,
+            ),
         ),
         persist_setup_context=store.save_jira_setup_context,
         load_setup_context=store.load_jira_setup_context,

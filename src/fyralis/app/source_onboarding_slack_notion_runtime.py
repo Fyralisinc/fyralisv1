@@ -323,7 +323,23 @@ class SlackNotionSourceOnboardingRuntimeV1:
             configuration.trial_configuration(tenant_id, origin),
             TrialOAuthCoordinator(
                 settings,
-                TrialOAuthStateStore(),
+                TrialOAuthStateStore(
+                    durable_stores={
+                        provider: store.oauth_state_store(
+                            source_key=provider,
+                            connector_installation_id=(
+                                f"trial-{provider}-{workspace}"
+                                if workspace is not None
+                                else f"pending-{provider}-oauth"
+                            ),
+                            installation_generation=configuration.installation_generation,
+                        )
+                        for provider, workspace in (
+                            ("slack", configuration.expected_slack_workspace_id),
+                            ("notion", configuration.expected_notion_workspace_id),
+                        )
+                    }
+                ),
                 tokens,
                 resolve_client_secret=resolve_client_secret,
             ),

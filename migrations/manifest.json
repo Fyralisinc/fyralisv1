@@ -77,7 +77,8 @@
         "connector_runtime/022_slack_mcp_observations.sql",
         "connector_runtime/023_github_mcp_ingestion.sql",
         "connector_runtime/024_mcp_near_live_runtime.sql",
-        "connector_runtime/025_source_connection_lifecycle.sql"
+        "connector_runtime/025_source_connection_lifecycle.sql",
+        "connector_runtime/026_source_oauth_authorization_states.sql"
       ]
     },
     {

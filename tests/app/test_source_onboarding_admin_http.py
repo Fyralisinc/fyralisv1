@@ -322,6 +322,36 @@ def test_mounted_html_inherits_hub_security_headers_and_accessible_styles() -> N
     assert b":focus-visible" in response.body
 
 
+def test_miro_provider_callback_reaches_mounted_app_without_hub_session() -> None:
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return method == "GET" and path == "/oauth/callback?state=valid&code=code"
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            del headers, body
+            assert (method, path, csrf_token) == (
+                "GET",
+                "/oauth/callback?state=valid&code=code",
+                "",
+            )
+            return SourceOnboardingAdminHttpResponse(200, {}, b"Miro connected")
+
+    app = _app(FakeController(), mounted_apps={"miro": Mounted()})
+
+    response = app.handle("GET", "/oauth/miro/callback?state=valid&code=code", {}, b"")
+
+    assert response.status == 200
+    assert response.body == b"Miro connected"
+
+
 def test_responses_have_secure_headers_body_bounds_and_loopback_server_default() -> None:
     app = _app(FakeController())
     cookie, _csrf = _login(app)

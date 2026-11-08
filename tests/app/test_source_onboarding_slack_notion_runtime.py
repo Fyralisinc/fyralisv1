@@ -15,6 +15,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin import SourceOnboardingAdminService
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpApp
@@ -61,6 +62,11 @@ class MemoryStore:
 
     def __init__(self):
         self.rows = {}
+        self.oauth_states = {}
+
+    def oauth_state_store(self, **identity):
+        key = tuple(sorted(identity.items()))
+        return self.oauth_states.setdefault(key, MemorySourceOAuthStateStoreV1())
 
     def load(self, *, connector_installation_id, installation_generation):
         row = self.rows.get((connector_installation_id, installation_generation))
@@ -274,6 +280,10 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
         assert lifecycle.snapshot.state is SourceConnectionStateV1.SETUP
         start = composed.bridge.begin_oauth(provider, installation_generation=3)
         state = parse_qs(urlsplit(start).query)["state"][0]
+        # The administrator may return after a pod restart; authorization state must
+        # remain consumable exactly once across composition instances.
+        composed = compose()
+        lifecycle = composed.bindings[provider].lifecycle
         composed.bridge.complete_oauth(
             provider, installation_generation=3, state=state, code="code"
         )

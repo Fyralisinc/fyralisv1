@@ -9,6 +9,7 @@ import pytest
 
 from fyralis.app import source_onboarding_fireflies
 from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
+from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
 from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
     AwsSourceOnboardingRuntimeConfigV1,
@@ -26,6 +27,7 @@ class LifecycleStore:
     def __init__(self) -> None:
         self.snapshot = None
         self.receipts = []
+        self.oauth_states = MemorySourceOAuthStateStoreV1()
 
     def load(self, **_identity):  # type: ignore[no-untyped-def]
         if self.snapshot is None:
@@ -41,6 +43,9 @@ class LifecycleStore:
             raise ValueError("stale lifecycle")
         self.snapshot = successor
         self.receipts.append(receipt)
+
+    def oauth_state_store(self, **_identity):  # type: ignore[no-untyped-def]
+        return self.oauth_states
 
 
 def _post(app, path: str, values):  # type: ignore[no-untyped-def]

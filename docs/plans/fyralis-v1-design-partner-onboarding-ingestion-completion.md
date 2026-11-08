@@ -1,0 +1,122 @@
+# Fyralis V1 design-partner onboarding and ingestion completion
+
+Status: active  
+Started: 2026-11-08  
+Baseline: `eff069427c1a2ea0889b2bec4d23ef9c655c6159`  
+Branch: `codex/design-partner-ingestion-v1`
+
+## Objective
+
+Complete the native source onboarding and ingestion backbone so a company administrator can
+authorize a bounded source scope and Fyralis can backfill and continuously ingest that scope through
+immutable raw custody, deterministic normalization and the source's sole canonical pre-Think owner.
+The completion claim is limited to sources that have fresh live-provider and target-deployment
+proof. A source unavailable because of a provider plan, account or approval must be disabled and
+recorded as externally blocked; provider-free proof never substitutes for that live evidence.
+
+The governing deployment model remains the accepted BYOC architecture in
+`DEC-20260917-314`: one company administers one customer-hosted Fyralis data plane and customer
+content does not pass through a Fyralis-hosted shared control plane. A Fyralis-owned provider app is
+preferred only when the provider can install it into that BYOC data plane without distributing a
+shared client secret or routing customer credentials/content through Fyralis infrastructure.
+
+## Executable baseline
+
+The content-free source ledger is
+`docs/reports/artifacts/design-partner-source-readiness-baseline-20261108.json`.
+
+- The committed provider-free report covers 17 source capabilities and explicitly authorizes
+  neither live providers nor production.
+- PR 20 recorded a broad local run but did not have a real PostgreSQL qualification environment.
+- A fresh focused run on this branch passed 35 tests, skipped 20 environment-dependent tests and
+  deselected four PostgreSQL-marked tests.
+- Live onboarding evidence exists for ten source families, but no source has a fresh proof from
+  company-admin authorization through real live update and canonical pre-Think delivery.
+- Exact-generation activation providers currently exist only for Fireflies, GitHub and Telegram.
+
+## Required phases and gates
+
+1. **Baseline and provider contract.** Reconcile code, migrations, tests and live receipts for all
+   17 capabilities. Decide public app versus generated customer-owned app for the accepted BYOC
+   model, pin provider permissions/callbacks/events and start external approval work. Exit when
+   every source has one executable authority model and one named canonical owner.
+2. **Shared production control plane.** Bind every mutation to a company administrator identity,
+   persist durable one-use authorization state, add credential versions and refresh leases, and
+   implement successor generations for rotation, reconnect, rescope and reinstall. Exit when
+   restart, revocation and stale-generation tests pass against PostgreSQL.
+3. **Provider onboarding UX.** Request only irreducible inputs, derive provider IDs, show exact
+   coverage limits, link official instructions, generate manifests/templates, validate provider
+   configuration, discover resources, run a fixed bounded canary and require explicit approval.
+   Exit when all 15 source-family browser flows pass and manual provider steps are in-product.
+4. **Activation and live acquisition.** Compose the exact reviewed generation into a long-running
+   worker for all non-blocked capabilities. Own webhook/event creation, verification, renewal,
+   uninstall and reconciliation where supported; otherwise own bounded polling. Exit when every
+   enabled source has independent backfill/live checkpoints and continuous health.
+5. **Canonical pre-Think spine.** Prove custody before checkpoint, confirmed broker handoff,
+   deterministic replay, normalization/control/DLQ and sole-writer canonical projection including
+   access and lifecycle changes. Exit per source on exact bounded backfill plus one genuine live
+   update with duplicate and out-of-order replay.
+6. **Deployment and recovery.** Qualify the target cluster, callback ingress, secret projection,
+   database roles/RLS, session persistence, outage recovery, backup/restore, observability and
+   representative load. Exit with no silent-loss crash boundary and tested pause/disconnect/restore.
+7. **Fresh live-provider qualification.** Run the complete UI-to-canonical flow, then expire or
+   revoke credentials, reconnect with a successor generation and preserve sanitized machine-readable
+   receipts. Exit when each source is either live-qualified or safely disabled with only an exact
+   external block.
+8. **Design-partner certification and merge.** Run a consented bounded shadow intake with Think
+   disabled for partner-selected sources, reconcile at a pinned watermark, update repository
+   records, review the final matrix, merge the PR and enable only qualified rows.
+
+## Significant-change lifecycle accounting
+
+### Add
+
+- a versioned provider-production policy catalog with official links and coverage limitations;
+- durable authorization attempts, credential-version metadata, refresh leases and webhook/event
+  subscription state, without storing provider secret bytes in PostgreSQL;
+- company-administrator authentication adapter and immutable operator audit;
+- successor-generation workflows and exact-generation activation bindings;
+- versioned live-qualification receipts and final per-source readiness matrix.
+
+### Modify
+
+- source lifecycle/store, onboarding composition, source-owned HTTP pages, provider credential
+  custody, activation supervisor, webhook ingress, deployment configuration and focused tests;
+- provider raw contracts only where immutable replay lacks capture time or stable ordering;
+- source capability registries only where current deployed composition is absent.
+
+### Supersede
+
+- stale Jira API-token and Miro access-token catalog copy;
+- Discord bot-token paste and AWS bootstrap-access-key onboarding;
+- process-local OAuth state and non-refreshing token bundles in active provider flows;
+- the one-use bootstrap token as the production company-administrator identity.
+
+### Retire
+
+- temporary duplicate onboarding/trial paths only after the production path has deployed
+  equivalence and their named tests have moved;
+- production activation for Signal unless an explicitly accepted supported-provider boundary
+  replaces the unofficial linked-device dependency.
+
+### Preserve
+
+- historical migrations, qualification artifacts, failed-run receipts and provider-free fixtures;
+- custody-first checkpoint ordering, canonical ownership, current access/lifecycle contracts and
+  the accepted single-company BYOC deployment boundary;
+- the bootstrap route as a bounded installation or break-glass mechanism until a deployed company
+  identity boundary is qualified, with no use as ordinary production login.
+
+### No change
+
+- Think/model execution remains out of scope and disabled during qualification;
+- raw provider content remains excluded from operational receipts and Fyralis-hosted telemetry;
+- provider-free/spammer evidence remains useful local proof but cannot authorize live or production
+  claims.
+
+## Completion rule
+
+The backbone is design-partner-testable only when every partner-selected source is implemented,
+target-deployed and freshly live-qualified, and every other catalog source is either equivalently
+qualified or disabled behind an exact external block. No row may carry an internal engineering
+TODO while being shown as available to the design partner.

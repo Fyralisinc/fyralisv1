@@ -15,6 +15,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
     SourceConnectionTransitionReceiptV1,
 )
+from fyralis.app.source_oauth_state import PostgresSourceOAuthStateStoreV1
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 
@@ -90,6 +91,23 @@ class PostgresSourceConnectionStoreV1:
             raise SourceConnectionStoreError(
                 "stored source connection lifecycle is invalid"
             ) from error
+
+    def oauth_state_store(
+        self,
+        *,
+        source_key: str,
+        connector_installation_id: str,
+        installation_generation: int,
+    ) -> PostgresSourceOAuthStateStoreV1:
+        """Bind one provider's OAuth attempts to this store's exact tenant and generation."""
+
+        return PostgresSourceOAuthStateStoreV1(
+            self._connection_factory,
+            tenant_id=self._tenant_id,
+            source_key=source_key,
+            connector_installation_id=connector_installation_id,
+            installation_generation=installation_generation,
+        )
 
     def load_single_with_prefix(
         self,

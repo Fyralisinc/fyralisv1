@@ -18,6 +18,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from pydantic import Field, SecretStr, field_validator
 
+from fyralis.app.source_oauth_state import SourceOAuthStateError, SourceOAuthStateStoreV1
 from fyralis.connectors import EnvironmentSecretReferenceV1, validate_trial_base_url
 from fyralis.foundation import Clock, Contract, SystemClock
 
@@ -108,15 +109,28 @@ class TrialOAuthStateStore:
         *,
         clock: Clock | None = None,
         token_factory: Callable[[], str] | None = None,
+        durable_stores: Mapping[TrialOAuthProvider, SourceOAuthStateStoreV1] | None = None,
     ) -> None:
         self._clock = clock or SystemClock()
         self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
         self._states: dict[str, _OAuthState] = {}
         self._issued: set[str] = set()
         self._lock = threading.Lock()
+        self._durable_stores = dict(durable_stores or {})
+        if self._durable_stores and set(self._durable_stores) != {"slack", "notion"}:
+            raise ValueError("durable OAuth state stores must cover Slack and Notion")
 
     def issue(self, provider: TrialOAuthProvider, *, ttl: timedelta) -> str:
         token = self._token_factory()
+        durable = self._durable_stores.get(provider)
+        if durable is not None:
+            if not token or len(token) > 1024:
+                raise TrialOAuthError("could not issue unique OAuth state")
+            try:
+                durable.issue(state=token, expires_at=self._clock.now() + ttl)
+            except SourceOAuthStateError as error:
+                raise TrialOAuthError("could not issue unique OAuth state") from error
+            return token
         with self._lock:
             if not token or len(token) > 1024 or token in self._issued:
                 raise TrialOAuthError("could not issue unique OAuth state")
@@ -125,6 +139,13 @@ class TrialOAuthStateStore:
         return token
 
     def consume(self, provider: TrialOAuthProvider, token: str) -> None:
+        durable = self._durable_stores.get(provider)
+        if durable is not None:
+            try:
+                durable.consume(state=token, now=self._clock.now())
+            except SourceOAuthStateError as error:
+                raise TrialOAuthError("OAuth state is invalid, expired, or already used") from error
+            return
         with self._lock:
             state = self._states.get(token)
             if state is None:

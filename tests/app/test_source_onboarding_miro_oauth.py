@@ -38,7 +38,7 @@ def test_miro_oauth_uses_one_use_state_and_preserves_refresh_bundle(expires_in: 
     assert destination.geturl().startswith("https://miro.com/oauth/authorize?")
     assert query == {
         "client_id": ["client-id"],
-        "redirect_uri": ["https://localhost:8790/sources/miro/setup/oauth/callback"],
+        "redirect_uri": ["https://localhost:8790/oauth/miro/callback"],
         "response_type": ["code"],
         "state": ["one-use-state"],
     }
@@ -82,7 +82,7 @@ def test_miro_oauth_uses_one_use_state_and_preserves_refresh_bundle(expires_in: 
             "client_secret": ["client-secret"],
             "code": ["authorization-code"],
             "grant_type": ["authorization_code"],
-            "redirect_uri": ["https://localhost:8790/sources/miro/setup/oauth/callback"],
+            "redirect_uri": ["https://localhost:8790/oauth/miro/callback"],
         },
         "body": None,
     }

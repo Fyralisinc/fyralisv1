@@ -426,6 +426,11 @@ def compose_machine_source_onboarding_runtime_v1(
                 public_base_url=origin,
                 client_id=config.oauth_client_id,
                 resolve_client_secret=lambda: values.get(variable, ""),
+                states=store.oauth_state_store(
+                    source_key="miro",
+                    connector_installation_id=config.connector_installation_id,
+                    installation_generation=config.installation_generation,
+                ),
             ),
             installation_generation=config.installation_generation,
         )

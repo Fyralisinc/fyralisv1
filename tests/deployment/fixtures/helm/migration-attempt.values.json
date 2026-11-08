@@ -11,7 +11,7 @@
   "migration": {
     "enabled": true,
     "attemptId": "0123456789abcdef0123456789abcdef",
-    "migrationSetDigest": "31770f6d67f60816acc6759be50988787f7be8980ca3292276cc755e90df633e",
+    "migrationSetDigest": "54be60d469df1fd536b58787cfbc188f8b0590a0cdb0f03b2e11db594c1ff356",
     "databaseNetwork": {
       "namespace": "fyralis-database-proof",
       "podLabel": "fyralis-postgresql-proof"
