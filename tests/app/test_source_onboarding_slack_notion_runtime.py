@@ -3,12 +3,14 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from psycopg import Connection
 from pydantic import SecretStr
 
 from fyralis.app import source_onboarding_slack_notion_runtime as runtime
@@ -455,3 +457,81 @@ def test_factory_resumes_partial_authorization_commit_without_duplicate_receipt(
     second.verify_authority("slack", installation_generation=3)
     assert restored.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
     assert len(saved.rows[("trial-slack-T-ACME", 3)][1]) == 2
+
+
+@pytest.mark.postgres
+def test_postgres_callback_restart_confirms_projection_without_storing_slack_tokens(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    config = configuration(tmp_path)
+    for name in ("slack", "notion"):
+        (tmp_path / name).mkdir()
+    exchange, discovery, _, _ = provider_responses("slack")
+    with mock_source(
+        [(200, {}, json.dumps(value).encode()) for value in (exchange, *discovery)]
+    ) as (base_url, _):
+        original = runtime.SlackNotionSourceOnboardingRuntimeConfigV1.oauth_settings
+        monkeypatch.setattr(
+            runtime.SlackNotionSourceOnboardingRuntimeConfigV1,
+            "oauth_settings",
+            lambda self, origin: original(self, origin).model_copy(
+                update={"slack_api_origin": base_url}
+            ),
+        )
+        store = PostgresSourceConnectionStoreV1(
+            connection_factory, tenant_id="tenant-slack-postgres"
+        )
+
+        def patch(*, target, merge_patch):
+            credential = base64.b64decode(json.loads(merge_patch)["data"]["credential"])
+            (tmp_path / target.secret_name.removesuffix("-token") / "credential").write_bytes(
+                credential
+            )
+
+        def compose() -> runtime.SlackNotionSourceOnboardingRuntimeV1:
+            return runtime.SlackNotionSourceOnboardingRuntimeV1(
+                config,
+                tenant_id="tenant-slack-postgres",
+                origin="https://fyralis.example",
+                environment={
+                    "SLACK_CLIENT_SECRET": "client-secret",
+                    "NOTION_CLIENT_SECRET": "client-secret",
+                },
+                store=store,
+                patch_secret=patch,
+            )
+
+        first = compose()
+        authorization = first.bridge.begin_oauth("slack", installation_generation=3)
+        state = parse_qs(urlsplit(authorization).query)["state"][0]
+        first.bridge.complete_oauth("slack", installation_generation=3, state=state, code="code")
+        assert (
+            first.bindings["slack"].lifecycle.snapshot.state
+            is SourceConnectionStateV1.AUTHORIZATION_READY
+        )
+
+        restarted = compose()
+        restarted.bridge.verify_authority("slack", installation_generation=3)
+        assert (
+            restarted.bindings["slack"].lifecycle.snapshot.state
+            is SourceConnectionStateV1.AUTHORITY_VERIFIED
+        )
+
+    with connection_factory() as connection:
+        persisted = connection.execute(
+            """
+            SELECT snapshots.snapshot, versions.credential_digest, versions.state
+            FROM connector_runtime.source_connection_snapshots AS snapshots
+            JOIN connector_runtime.source_credential_versions AS versions
+              USING (tenant_id, connector_installation_id, installation_generation)
+            WHERE snapshots.tenant_id = 'tenant-slack-postgres'
+              AND versions.source_key = 'slack'
+            """
+        ).fetchone()
+    assert persisted is not None
+    assert persisted[2] == "active"
+    serialized = json.dumps(persisted[0]) + str(persisted[1])
+    assert "synthetic-token" not in serialized
+    assert "synthetic-refresh-token" not in serialized
