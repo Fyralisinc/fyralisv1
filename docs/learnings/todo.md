@@ -1,5 +1,24 @@
 # Explicitly deferred work
 
+## 2026-11-08 — Compose enabled bounded machine sources into production ingestion
+
+The source-matrix audit found an internal Phase 4 gap hidden by the older “provider-free handoff
+complete” wording. AWS, Figma, HiBob and Ashby can produce reviewed protected enabled artifacts,
+and their native contracts prove bounded custody and canonical mapping, but the production poll
+role does not load or run those enabled generations. The production raw-normalizer role likewise
+composes Miro but not these four sources. A missing live tenant prevents live qualification; it does
+not prevent this internal composition work.
+
+Owner: bounded native production ingestion. Completion gate, per source: load the exact protected
+enabled artifact; match lifecycle authority, scope and credential reference; register durable
+resources/checkpoints; resume custody before network; run bounded periodic reconciliation and any
+supported signed wakeup path; compose the trusted raw normalizer and canonical route; and prove
+restart, duplicate delivery, expired/revoked credential fencing and artifact drift. AWS must assume
+only the reviewed cross-account role without bootstrap-key persistence. Figma must treat webhooks
+as wakeups and preserve selected-root custody dependencies. HiBob must retain the metadata-first
+selected-employee boundary. Ashby must treat signed webhook bodies as wakeups and reconcile jobs
+through the API. Only after this internal gate closes may missing accounts be the sole blocker.
+
 ## 2026-11-08 — Completed: reconcile the complete migrated database inventory with the release access policy
 
 The Drive hydration table is now present in the approved database-object inventory and its policy

@@ -7,7 +7,10 @@ Branch: `codex/design-partner-ingestion-v1`
 
 Current position: Phase 4 is active. All 15 onboarding families have a production-composed setup
 surface; activated polling, raw normalization and canonical document projection are now composed
-for the available mature sources. Google Drive carries a reviewed provider-derived user/group
+for the available mature sources. The matrix audit found that AWS, Figma, HiBob and Ashby still
+stop at protected enabled artifacts and provider-free canonical seams: their exact generations are
+not yet owned by the production poll and normalization roles. This is internal Phase 4 work, not an
+external-account block. Google Drive carries a reviewed provider-derived user/group
 permission policy into activation and restartable initial file hydration is production-composed.
 My Drive, visible Shared Drive roots and Directory-backed Drive permission IDs are now reviewed in-
 product. The active owner revalidates that authority before content after restart and periodically,
@@ -45,8 +48,11 @@ The content-free source ledger is
   company-admin authorization through real live update and canonical pre-Think delivery.
 - Exact-generation production poll composition now exists for Jira, Slack, Notion, Miro, GitHub,
   Telegram, Fireflies, Grafana and the independently reviewed Gmail, Calendar and Drive services.
-  The remaining source capabilities stay unavailable until their named live/account or deployment
-  gates close; provider-free connector proof does not silently enable them.
+- AWS, Figma, HiBob and Ashby have enabled-artifact and provider-free canonical contracts but still
+  require durable production acquisition and raw-normalizer composition. Discord and Signal retain
+  separate supported-provider decisions plus activation gaps. None may be shown as externally
+  blocked until its remaining internal work is either completed or deliberately removed from the
+  available catalog.
 
 ## Required phases and gates
 

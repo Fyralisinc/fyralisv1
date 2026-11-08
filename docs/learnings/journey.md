@@ -41936,3 +41936,18 @@ rejection marks that version `reconnect_required` and leaves no active credentia
 credential-version tests pass against the digest-pinned PostgreSQL 16/pgvector 0.8.6 image. Update
 the TODOs to completed internal work while retaining live provider and target-deployment refresh,
 revocation and reconnect as honest Phase 6/7 qualification gates.
+
+## 2026-11-08 — Reopen bounded machine-source production composition from executable evidence
+
+Compare the frozen readiness baseline, current production role composition and normalizer runtime
+instead of inheriting the older handoff report's stop point. AWS, Figma, HiBob and Ashby each have
+provider-free onboarding, protected enabled artifacts and canonical seam tests, but none has a
+production activation binding. The production raw-normalizer role includes Miro only among the five
+bounded machine sources. Therefore these four rows still contain internal Phase 4 work even when no
+live provider account is available.
+
+Record one shared completion gate that requires exact-generation lifecycle matching, durable
+checkpoint/restart behavior, custody-before-advance, periodic reconciliation, credential and
+artifact drift fencing, production normalizer composition and the existing sole canonical route.
+Keep the real-tenant gates separate. This prevents “externally blocked” from concealing missing
+runtime ownership and sets the next implementation tranche explicitly.
