@@ -247,6 +247,11 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 f"Reads impersonate {self._drive.impersonation_subject}. Each root keeps its "
                 "deployment-owned access ceiling."
             )
+            subject, permission_id, principal_id = self._drive.access_mapping
+            detail += (
+                f" Access for {subject} maps verified Google permission ID {permission_id} "
+                f"to Fyralis principal {principal_id}; unmapped users and groups remain hidden."
+            )
         options = "".join(
             '<label class="resource"><input type="checkbox" '
             f'name="{field}" value="{html.escape(value, quote=True)}">'

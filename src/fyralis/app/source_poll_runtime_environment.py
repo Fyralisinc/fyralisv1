@@ -90,7 +90,10 @@ from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
 from fyralis.connectors.gmail import GmailInstallationConfigV1
 from fyralis.connectors.google_calendar import GoogleCalendarInstallationConfigV1
-from fyralis.connectors.google_drive import GoogleDriveProviderFreeConfigV1
+from fyralis.connectors.google_drive import (
+    GoogleDrivePermissionPolicyV1,
+    GoogleDriveProviderFreeConfigV1,
+)
 from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdTokenIssuerV1
 from fyralis.connectors.grafana import GrafanaInstallationConfigV1
 from fyralis.connectors.jira import (
@@ -318,6 +321,12 @@ def _load_enabled_google_drive(path: Path) -> GoogleDriveProviderFreeConfigV1 | 
     return _load_private_artifact(path, GoogleDriveProviderFreeConfigV1, "Google Drive")
 
 
+def _load_google_drive_permission_policy(path: Path) -> GoogleDrivePermissionPolicyV1 | None:
+    return _load_private_artifact(
+        path, GoogleDrivePermissionPolicyV1, "Google Drive permission policy"
+    )
+
+
 def _load_private_artifact(path: Path, contract: Any, label: str) -> Any | None:
     if not path.exists():
         return None
@@ -456,6 +465,10 @@ def compose_environment_source_poll_role_process(
                 google_workspace.drive_activation_directory
                 / "google-drive-installation.json"
             )
+            drive_policy_path = (
+                google_workspace.drive_activation_directory
+                / "google-drive-permission-policy.json"
+            )
             providers.append(
                 GoogleWorkspaceActivationBindingProviderV1(
                     state=state,
@@ -465,6 +478,9 @@ def compose_environment_source_poll_role_process(
                     load_gmail=lambda: _load_enabled_gmail(gmail_path),
                     load_calendar=lambda: _load_enabled_google_calendar(calendar_path),
                     load_drive=lambda: _load_enabled_google_drive(drive_path),
+                    load_drive_policy=lambda: _load_google_drive_permission_policy(
+                        drive_policy_path
+                    ),
                     load_lifecycle=lambda connector_id, generation: store.load(
                         connector_installation_id=connector_id,
                         installation_generation=generation,

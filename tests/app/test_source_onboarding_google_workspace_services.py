@@ -38,6 +38,8 @@ from fyralis.connectors.google_calendar.types import (
 from fyralis.connectors.google_drive.types import (
     GoogleDriveCrawlLimitsV1,
     GoogleDriveInstallationAuthorityV1,
+    GoogleDrivePermissionBindingV1,
+    GoogleDrivePermissionPolicyV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveTrustedRootV1,
 )
@@ -265,6 +267,7 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
             directory_customer_id="C-atlas",
             administrator_subject="alice@example.com",
             impersonation_subject="alice@example.com",
+            owner_principal_id="principal-alice",
             disabled_configuration_path=tmp_path / "drive-disabled.json",
             activation_directory=tmp_path / "active",
         )
@@ -286,6 +289,16 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
         )
         assert enabled.authority.enabled is True
         assert enabled.authority.selected_roots == (selected,)
+        policy = GoogleDrivePermissionPolicyV1.model_validate_json(
+            (tmp_path / "active/google-drive-permission-policy.json").read_bytes()
+        )
+        assert policy.bindings == (
+            GoogleDrivePermissionBindingV1(
+                permission_id="permission-alice",
+                grantee_type="user",
+                fyralis_subject_id="principal-alice",
+            ),
+        )
         assert any("pageSize=2" in path for path, _headers in requests)
 
 
@@ -308,6 +321,7 @@ def test_drive_changed_impersonation_or_root_template_fails_closed(
             directory_customer_id="C-atlas",
             administrator_subject="alice@example.com",
             impersonation_subject="alice@example.com",
+            owner_principal_id="principal-alice",
             disabled_configuration_path=tmp_path / "drive-disabled.json",
             activation_directory=tmp_path / "active",
         )
@@ -390,3 +404,52 @@ def test_workspace_runtime_composes_three_distinct_service_lifecycles(tmp_path: 
     page = runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
     assert page.status == 200
     assert b"activate independently" in page.body
+
+
+def test_workspace_runtime_requires_drive_subject_owner_mapping(tmp_path: Path) -> None:
+    secret_root = tmp_path / "secrets"
+    secret_root.mkdir()
+    secret_id = "secret://kubernetes/fyralis/google-workspace/service-account.json"
+    workspace_authority = authority().model_copy(
+        update={"key_reference": GoogleWorkspaceDwdKeyReferenceV1(secret_id=secret_id)}
+    )
+    gmail_runtime = GoogleGmailSourceOnboardingRuntimeConfigV1(
+        authority=workspace_authority,
+        gmail=GmailInstallationConfigV1(
+            tenant_id="tenant-atlas",
+            source_instance_id="gmail:atlas",
+            connector_installation_id="gmail-atlas",
+            installation_generation=1,
+            api_url="http://127.0.0.1:43210",
+            credential_reference=EnvironmentSecretReferenceV1(variable_name="GMAIL_DWD_KEY"),
+            authorization_mode=GmailAuthorizationModeV1.DOMAIN_WIDE_DELEGATION,
+            granted_scopes=(GMAIL_READONLY_SCOPE,),
+            selected_mailboxes=(
+                GmailMailboxV1(
+                    email_address="carol@example.com", owner_principal_id="principal-carol"
+                ),
+            ),
+        ),
+        directory_base_url="http://127.0.0.1:43210",
+        directory_customer_id="C-atlas",
+        administrator_subject="alice@example.com",
+        canary_item_limit=2,
+        secret_namespace="fyralis",
+        secret_name="google-workspace",
+        secret_mount_root=secret_root,
+        disabled_configuration_path=tmp_path / "gmail-disabled.json",
+        activation_directory=tmp_path / "gmail-active",
+    )
+    with pytest.raises(ValueError, match="do not match DWD authority"):
+        GoogleWorkspaceSourceOnboardingRuntimeConfigV1(
+            gmail=gmail_runtime,
+            calendar=_calendar_configuration("http://127.0.0.1:43210"),
+            drive=_drive_configuration("http://127.0.0.1:43210"),
+            drive_impersonation_subject="alice@example.com",
+            calendar_canary_item_limit=2,
+            drive_canary_item_limit=2,
+            calendar_disabled_configuration_path=tmp_path / "calendar-disabled.json",
+            calendar_activation_directory=tmp_path / "calendar-active",
+            drive_disabled_configuration_path=tmp_path / "drive-disabled.json",
+            drive_activation_directory=tmp_path / "drive-active",
+        )

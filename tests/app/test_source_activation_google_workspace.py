@@ -14,6 +14,11 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceSecretReferenceV1,
 )
+from fyralis.connectors.google_drive import (
+    GoogleDrivePermissionBindingV1,
+    GoogleDrivePermissionPolicyV1,
+    google_drive_authority_digest_v1,
+)
 from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdTokenIssuerV1
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
@@ -102,7 +107,7 @@ def _lifecycle(
         connector_id = enabled.authority.connector_installation_id
         generation = enabled.authority.installation_generation
         scopes = tuple(item.root_file_id for item in enabled.authority.selected_roots)
-        raw += "\nalice@example.com"
+        raw += "\nalice@example.com\nprincipal-alice"
     value = SourceConnectionLifecycleV1(
         connector_installation_id=connector_id,
         installation_generation=generation,
@@ -129,6 +134,25 @@ def _lifecycle(
     return value
 
 
+def _drive_policy(configuration) -> GoogleDrivePermissionPolicyV1:  # type: ignore[no-untyped-def]
+    drive = configuration.authority
+    return GoogleDrivePermissionPolicyV1(
+        authority_digest=google_drive_authority_digest_v1(drive),
+        tenant_id=drive.tenant_id,
+        source_instance_id=drive.source_instance_id,
+        connector_installation_id=drive.connector_installation_id,
+        installation_generation=drive.installation_generation,
+        policy_version="workspace-dwd-generation-1",
+        bindings=(
+            GoogleDrivePermissionBindingV1(
+                permission_id=drive.provider_principal_id,
+                grantee_type="user",
+                fyralis_subject_id="principal-alice",
+            ),
+        ),
+    )
+
+
 def test_gmail_activation_registers_only_reviewed_selected_mailboxes() -> None:
     template = configuration("https://gmail.googleapis.com").model_copy(
         update={"query": None, "label_ids": ()}
@@ -146,6 +170,7 @@ def test_gmail_activation_registers_only_reviewed_selected_mailboxes() -> None:
         load_gmail=lambda: enabled,
         load_calendar=lambda: None,
         load_drive=lambda: None,
+        load_drive_policy=lambda: None,
         load_lifecycle=lambda _connector, _generation: lifecycle,
         credential_reference=SECRET,
         drive_subject="alice@example.com",
@@ -197,6 +222,7 @@ def test_calendar_and_drive_activation_keep_independent_reviewed_scopes() -> Non
         load_gmail=lambda: None,
         load_calendar=lambda: calendar_enabled,
         load_drive=lambda: drive_enabled,
+        load_drive_policy=lambda: _drive_policy(drive_enabled),
         load_lifecycle=lambda connector, _generation: lifecycles[connector],
         credential_reference=SECRET,
         drive_subject="alice@example.com",
@@ -224,6 +250,57 @@ def test_calendar_and_drive_activation_keep_independent_reviewed_scopes() -> Non
     assert {"root/root_a/metadata", "root/root_b/metadata"} <= resource_ids
 
 
+def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None:
+    gmail_template = configuration("https://gmail.googleapis.com").model_copy(
+        update={"query": None, "label_ids": ()}
+    )
+    drive_template = _drive_configuration("http://127.0.0.1:9999")
+    drive_enabled = drive_template.model_copy(
+        update={"authority": drive_template.authority.model_copy(update={"enabled": True})}
+    )
+    lifecycle = _lifecycle(drive_template, drive_enabled, kind="drive")
+
+    def provider(policy):  # type: ignore[no-untyped-def]
+        return GoogleWorkspaceActivationBindingProviderV1(
+            state=cast(PostgresAcquisitionState, State()),
+            connect=lambda: object(),
+            authority=authority(),
+            issuer=cast(GoogleWorkspaceDwdTokenIssuerV1, Issuer()),
+            load_gmail=lambda: None,
+            load_calendar=lambda: None,
+            load_drive=lambda: drive_enabled,
+            load_drive_policy=lambda: policy,
+            load_lifecycle=lambda _connector, _generation: lifecycle,
+            credential_reference=SECRET,
+            drive_subject="alice@example.com",
+            objects=InMemoryRawObjectStore(),
+            broker=InMemoryRawBroker(),
+            owner_id="workspace-worker",
+            gmail_template=gmail_template,
+            calendar_template=_calendar_configuration("https://www.googleapis.com"),
+            drive_template=drive_template,
+            now=lambda: NOW,
+        )
+
+    import pytest
+
+    with pytest.raises(ValueError, match="permission policy is unavailable"):
+        provider(None)()
+    changed = _drive_policy(drive_enabled).model_copy(
+        update={
+            "bindings": (
+                GoogleDrivePermissionBindingV1(
+                    permission_id=drive_enabled.authority.provider_principal_id,
+                    grantee_type="user",
+                    fyralis_subject_id="principal-mallory",
+                ),
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="reviewed lifecycle authority"):
+        provider(changed)()
+
+
 def test_activation_rejects_scope_drift_after_review() -> None:
     template = configuration("https://gmail.googleapis.com").model_copy(
         update={"query": None, "label_ids": ()}
@@ -241,6 +318,7 @@ def test_activation_rejects_scope_drift_after_review() -> None:
         load_gmail=lambda: narrowed,
         load_calendar=lambda: None,
         load_drive=lambda: None,
+        load_drive_policy=lambda: None,
         load_lifecycle=lambda _connector, _generation: lifecycle,
         credential_reference=SECRET,
         drive_subject="alice@example.com",
@@ -271,6 +349,7 @@ def test_activation_rejects_unqualified_filtered_gmail_lifecycle() -> None:
         load_gmail=lambda: enabled,
         load_calendar=lambda: None,
         load_drive=lambda: None,
+        load_drive_policy=lambda: None,
         load_lifecycle=lambda _connector, _generation: lifecycle,
         credential_reference=SECRET,
         drive_subject="alice@example.com",

@@ -33,7 +33,7 @@ from fyralis.connectors import (
     GoogleCalendarInstallationConfigV1,
     GoogleDriveProviderFreeConfigV1,
 )
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, PrincipalId
 
 
 class GoogleWorkspaceSourceOnboardingRuntimeConfigV1(Contract):
@@ -81,9 +81,21 @@ class GoogleWorkspaceSourceOnboardingRuntimeConfigV1(Contract):
             or self.calendar.tenant_id != authority.tenant_id
             or drive.tenant_id != authority.tenant_id
             or self.drive_impersonation_subject.casefold() not in authority.allowed_subjects
+            or sum(
+                mailbox.email_address == self.drive_impersonation_subject.casefold()
+                for mailbox in self.gmail.gmail.selected_mailboxes
+            )
+            != 1
         ):
             raise ValueError("Google Workspace service installations do not match DWD authority")
         return self
+
+    def drive_owner_principal_id(self) -> PrincipalId:
+        return next(
+            mailbox.owner_principal_id
+            for mailbox in self.gmail.gmail.selected_mailboxes
+            if mailbox.email_address == self.drive_impersonation_subject.casefold()
+        )
 
 
 class _MountedGoogleServiceActions:
@@ -176,6 +188,7 @@ def compose_google_workspace_source_onboarding_runtime_v1(
         directory_customer_id=config.gmail.directory_customer_id,
         administrator_subject=config.gmail.administrator_subject,
         impersonation_subject=config.drive_impersonation_subject,
+        owner_principal_id=config.drive_owner_principal_id(),
         disabled_configuration_path=config.drive_disabled_configuration_path,
         activation_directory=config.drive_activation_directory,
         directory_max_pages=config.gmail.directory_max_pages,

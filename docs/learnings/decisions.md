@@ -1,5 +1,24 @@
 # Decision record
 
+## DEC-20261108-DRIVE-REVIEWED-PERMISSION-POLICY — Bind provider identity to an existing Fyralis owner
+
+- Status: accepted; onboarding-to-poll-runtime provider-free proof passes
+
+For the first production Drive hydration boundary, do not ask the administrator to transcribe a
+Google permission ID or a Fyralis principal ID. Verify the impersonated subject through Directory
+and Drive `about.user.permissionId`, then derive its Fyralis principal from the already-reviewed
+Gmail mailbox ownership mapping in the same Workspace deployment configuration. Show that exact
+subject → permission ID → principal mapping during Drive scope review and write it as a protected,
+generation-bound permission-policy artifact beside the enabled installation.
+
+The poll owner must load and revalidate that artifact against the exact Drive authority and durable
+onboarding lifecycle before registering work. Missing, changed, multi-binding or type-mismatched
+policy fails closed. This first mapping deliberately grants no inferred domain, `anyone`, other-user
+or group access; unresolved permissions remain unavailable. Provider-derived root discovery and
+administrator-reviewed expansion to additional Directory users/groups remain separate work before
+company-wide Drive coverage can be claimed. No schema, migration, credential format, canonical
+writer or historical artifact changes in this boundary.
+
 ## DEC-20261107-DISCORD-BYOC-DISCOVERY — Derive provider identity; ask only for the customer token
 
 - Status: accepted; provider-free onboarding proof passes, live bot pending

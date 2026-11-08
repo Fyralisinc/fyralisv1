@@ -41793,3 +41793,24 @@ claiming a clean global baseline. Tomorrow’s explicit continuation is the whol
 connect available sources from a fresh UI run, execute bounded backfill and live updates, and verify
 raw custody, normalization and canonical delivery immediately before Think while polishing setup
 instructions and failure UX from the observed provider flows.
+
+## 2026-11-08 — Carry reviewed Drive permission identity into activation
+
+Close the first missing seam between Drive onboarding and production hydration. The Workspace setup
+now derives the Drive owner's Fyralis principal from the existing reviewed Gmail mailbox ownership
+mapping, pairs it with the permission ID returned by Drive's authenticated provider identity, and
+shows that exact mapping during root review. Activation writes a mode-protected, generation-bound
+`google-drive-permission-policy.json` beside the enabled installation. Poll-runtime discovery loads
+and revalidates both artifacts plus the durable lifecycle authority before registering Drive work;
+a missing, changed or unrelated policy fails closed on restart.
+
+Added the permission-policy artifact and access review copy; modified Drive authority-reference and
+poll binding validation; preserved the existing root inventory/change worker, content custody,
+normalization, canonical writer, schemas, migrations and credentials. No fallback or second access
+architecture was added. Fourteen focused onboarding/activation/environment tests pass, including
+missing/changed policy and missing owner mapping, with scoped Ruff and strict mypy clean.
+
+This is selected-principal access proof, not company-wide Drive coverage or live Google evidence.
+Provider-derived root discovery, additional Directory user/group mapping and initial content
+hydration remain the next Phase 4 work; the explicit external Workspace-admin qualification gate
+remains unchanged.

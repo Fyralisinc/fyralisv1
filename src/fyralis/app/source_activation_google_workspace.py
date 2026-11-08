@@ -36,6 +36,7 @@ from fyralis.connectors.google_calendar import (
 )
 from fyralis.connectors.google_drive import (
     GoogleDriveGovernedAcquisitionWorker,
+    GoogleDrivePermissionPolicyV1,
     GoogleDriveProviderFreeClientV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveSecretReferenceV1,
@@ -51,6 +52,7 @@ from fyralis.connectors.runtime import PostgresAcquisitionState, RawBroker, RawO
 LoadGmail = Callable[[], GmailInstallationConfigV1 | None]
 LoadCalendar = Callable[[], GoogleCalendarInstallationConfigV1 | None]
 LoadDrive = Callable[[], GoogleDriveProviderFreeConfigV1 | None]
+LoadDrivePolicy = Callable[[], GoogleDrivePermissionPolicyV1 | None]
 LoadLifecycle = Callable[[str, int], SourceConnectionLifecycleV1 | None]
 
 
@@ -88,6 +90,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
         load_gmail: LoadGmail,
         load_calendar: LoadCalendar,
         load_drive: LoadDrive,
+        load_drive_policy: LoadDrivePolicy,
         load_lifecycle: LoadLifecycle,
         credential_reference: str,
         drive_subject: str,
@@ -108,6 +111,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
         self._load_gmail = load_gmail
         self._load_calendar = load_calendar
         self._load_drive = load_drive
+        self._load_drive_policy = load_drive_policy
         self._load_lifecycle = load_lifecycle
         self._credential_reference = credential_reference
         self._drive_subject = drive_subject.casefold()
@@ -194,12 +198,29 @@ class GoogleWorkspaceActivationBindingProviderV1:
             )
         else:
             assert isinstance(configuration, GoogleDriveProviderFreeConfigV1)
+            policy = self._load_drive_policy()
+            if policy is None or len(policy.bindings) != 1:
+                raise ValueError("Google Drive reviewed permission policy is unavailable")
+            binding = policy.bindings[0]
+            authority = configuration.authority
+            if (
+                policy.authority_digest != google_drive_authority_digest_v1(authority)
+                or policy.tenant_id != authority.tenant_id
+                or policy.source_instance_id != authority.source_instance_id
+                or policy.connector_installation_id != authority.connector_installation_id
+                or policy.installation_generation != authority.installation_generation
+                or binding.permission_id != authority.provider_principal_id
+                or binding.grantee_type != "user"
+            ):
+                raise ValueError("Google Drive permission policy does not match activation")
             raw = (
                 self._authority.model_dump_json()
                 + "\n"
                 + self._drive_template.model_dump_json()
                 + "\n"
                 + self._drive_subject
+                + "\n"
+                + binding.fyralis_subject_id
             )
             scopes = tuple(item.root_file_id for item in configuration.authority.selected_roots)
         return (

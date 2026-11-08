@@ -5,6 +5,12 @@ Started: 2026-11-08
 Baseline: `eff069427c1a2ea0889b2bec4d23ef9c655c6159`  
 Branch: `codex/design-partner-ingestion-v1`
 
+Current position: Phase 4 is active. All 15 onboarding families have a production-composed setup
+surface; activated polling, raw normalization and canonical document projection are now composed
+for the available mature sources. Google Drive carries one reviewed selected-principal permission
+policy into activation, while provider-derived roots, broader Directory mappings and initial file
+hydration remain open before its Phase 4 exit.
+
 ## Objective
 
 Complete the native source onboarding and ingestion backbone so a company administrator can

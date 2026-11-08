@@ -21,12 +21,16 @@ from fyralis.app.source_onboarding_credential_bridge import SourceOnboardingCred
 from fyralis.connectors import (
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
+    GoogleDrivePermissionBindingV1,
+    GoogleDrivePermissionPolicyV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleWorkspaceDwdAuthorityV1,
     GoogleWorkspaceDwdTokenIssuerV1,
     SourceHttpClient,
+    google_drive_authority_digest_v1,
     google_workspace_directory_dwd_client_v1,
 )
+from fyralis.foundation import PrincipalId
 
 
 def _object(value: object, *, label: str) -> dict[str, object]:
@@ -56,6 +60,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
         directory_customer_id: str,
         administrator_subject: str,
         impersonation_subject: str,
+        owner_principal_id: PrincipalId,
         disabled_configuration_path: Path,
         activation_directory: Path,
         directory_max_pages: int = 10,
@@ -92,9 +97,11 @@ class GoogleDriveSourceOnboardingBridgeV1:
         self._customer_id = directory_customer_id
         self._administrator = administrator_subject.casefold()
         self._subject = impersonation_subject.casefold()
+        self._owner_principal_id = PrincipalId(owner_principal_id)
         self._directory_max_pages = directory_max_pages
         self._disabled_path = disabled_configuration_path
         self._enabled_path = activation_directory / "google-drive-installation.json"
+        self._enabled_policy_path = activation_directory / "google-drive-permission-policy.json"
         self._available: tuple[str, ...] = ()
         self._bridge = SourceOnboardingCredentialBridgeV1(
             lifecycle=lifecycle,
@@ -120,6 +127,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
                     SourceConnectionStateV1.HEALTHY,
                 }:
                     self._read_exact(self._enabled_path, enabled=True)
+                    self._read_exact_policy()
 
     @property
     def impersonation_subject(self) -> str:
@@ -129,6 +137,16 @@ class GoogleDriveSourceOnboardingBridgeV1:
     def available_roots(self) -> tuple[tuple[str, str], ...]:
         by_id = {root.root_file_id: root for root in self._configuration.authority.selected_roots}
         return tuple((value, by_id[value].display_name) for value in self._available)
+
+    @property
+    def access_mapping(self) -> tuple[str, str, str]:
+        """Provider subject, derived permission ID and reviewed Fyralis principal."""
+
+        return (
+            self._subject,
+            self._configuration.authority.provider_principal_id,
+            str(self._owner_principal_id),
+        )
 
     def connect(self, *, installation_generation: int) -> tuple[str, ...]:
         self._check_generation(installation_generation)
@@ -169,6 +187,7 @@ class GoogleDriveSourceOnboardingBridgeV1:
                 update={"authority": configuration.authority.model_copy(update={"enabled": True})}
             ),
         )
+        write_private_contract(self._enabled_policy_path, self._permission_policy())
         self.lifecycle.activate(installation_generation=installation_generation)
 
     def _check_generation(self, generation: int) -> None:
@@ -182,8 +201,50 @@ class GoogleDriveSourceOnboardingBridgeV1:
             + self._configuration.model_dump_json()
             + "\n"
             + self._subject
+            + "\n"
+            + str(self._owner_principal_id)
         )
         return "google-dwd-drive:" + hashlib.sha256(raw.encode()).hexdigest()
+
+    def _permission_policy(self) -> GoogleDrivePermissionPolicyV1:
+        authority = self._expected(
+            self.lifecycle.snapshot.selected_scope_ids, enabled=True
+        ).authority
+        return GoogleDrivePermissionPolicyV1(
+            authority_digest=google_drive_authority_digest_v1(authority),
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            policy_version=f"workspace-dwd-generation-{authority.installation_generation}",
+            bindings=(
+                GoogleDrivePermissionBindingV1(
+                    permission_id=authority.provider_principal_id,
+                    grantee_type="user",
+                    fyralis_subject_id=str(self._owner_principal_id),
+                ),
+            ),
+        )
+
+    def _read_exact_policy(self) -> GoogleDrivePermissionPolicyV1:
+        try:
+            if (
+                self._enabled_policy_path.is_symlink()
+                or not self._enabled_policy_path.is_file()
+                or self._enabled_policy_path.stat().st_mode & 0o077
+                or self._enabled_policy_path.stat().st_size > 1_048_576
+            ):
+                raise ValueError("unprotected permission policy")
+            policy = GoogleDrivePermissionPolicyV1.model_validate_json(
+                self._enabled_policy_path.read_bytes(), strict=True
+            )
+            if policy != self._permission_policy():
+                raise ValueError("changed permission policy")
+            return policy
+        except Exception as error:
+            raise TrialOnboardingError(
+                "Google Drive permission mapping does not match reviewed authority"
+            ) from error
 
     def _assert_current(self) -> None:
         snapshot = self.lifecycle.snapshot
