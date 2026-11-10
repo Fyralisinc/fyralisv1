@@ -1,5 +1,14 @@
 # Implementation journey
 
+## Current position — 2026-11-10 — Contextual company learning and saved reading implemented
+
+The isolated branch passes final native gates and the unchanged-source Learning audit. Seven
+settled real-model contacts evolved a grounded inquiry and improved a cited colleague account.
+The company/process authority boundary and historical saved-reading boundary now have native
+success/correction/recovery proof. Employee delivery and fresh-process saved reads pass with models
+blocked. The final independent reviewer awaits its one-contact approval; practitioner/plant and
+production qualification remain open. [Actual scope, failures and evidence](../reports/contextual-company-learning-20261110.md).
+
 ## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs
 
 The follow-on plan sequences contextual saving/correction, sparse-input native walkthrough proof,
@@ -30307,3 +30316,21 @@ team processing within their native owners. Work integration remains human-defer
 adapters and prospective plant qualification require their selected workflow and authority.
 Documentation only; local-link/text/scoped-diff review, no application tests or model calls.
 [Implementation plan](../plans/work-context-and-walkthroughs-20261110.md).
+
+
+## 2026-11-10 — Implement contextual company learning on the isolated human-inquiry branch
+
+Reused Evidence/event custody, identity/Assimilation, State, Scientific Learning and canonical inquiry
+matching for artifact-free explanations, context/correction, typed holds and a derived reading view.
+Added small employee controls, original-source admission, agreed attention windows and finite team
+composition; preserved native outcomes and the newer Work hold. No schema or migration added.
+
+Seven bounded model contacts produced a worthwhile question, an attributed conditional prerequisite,
+same-inquiry revision and a better cited colleague account. Real execution caught company/process
+scope confusion; the saved-inquiry recovery and stricter native fixture now pass. Cold proof then
+caught misuse of research replay for saved reading; the contextual historical reader and native
+before/update/saved-GET regression close that boundary. Both original model ledgers remain closed.
+Final-04 passes all six native gates and the 374-case unchanged-source Learning audit. Model-blocked
+cold saved readings and employee delivery pass. Final independent review awaits its fresh one-contact
+approval; actual practitioner/plant/hosting and performance qualification stay open.
+[Requirement → paths → proof → remaining gaps](../reports/contextual-company-learning-20261110.md).

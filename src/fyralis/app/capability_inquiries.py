@@ -102,10 +102,30 @@ class HumanReferralSaved(CapabilityAnswerReceipt):
     state: Literal["answered"] = "answered"
 
 
+class HumanContextOption(Contract):
+    object_id: ObjectId
+    name: str
+
+
+class HumanContextOptions(Contract):
+    owners: tuple[HumanContextOption, ...]
+    subjects: tuple[HumanContextOption, ...] = ()
+
+
+class HumanProcessingHold(Contract):
+    kind: Literal["needs_context"] = "needs_context"
+    message: str = "Your report is saved. Add a concrete example or select a supported subject, then request review."
+
+
+class HumanReportNeedsContext(ValueError):
+    pass
+
+
 class HumanReportStatus(Contract):
     evidence_id: EvidenceId
     status: Literal["none", "pending", "blocked", "complete"]
     review: CapabilityInquiryReview | None = None
+    issue: HumanProcessingHold | None = None
     current: tuple[CurrentInquiry, ...] = ()
 
 
@@ -115,6 +135,10 @@ class HumanContribution(Contract):
     question_id: str | None = None
     status: Literal["none", "pending", "blocked", "complete"]
     current: tuple[CurrentInquiry, ...] = ()
+    issue: HumanProcessingHold | None = None
+    owner_object_id: ObjectId | None = None
+    subject_object_ids: tuple[ObjectId, ...] = ()
+    occurred_at: str | None = None
 
 
 class HumanInquiryService:
@@ -394,7 +418,9 @@ class HumanInquiryService:
             or str(evidence.candidate.source_instance_id) != "fyralis:human-feedback:v1"
         ):
             raise PermissionError("Observation unavailable")
-        owner = ObjectId(dict(evidence.candidate.attributes)["owner_object_id"])
+        attrs = self.authorize_report(principal, evidence_id)
+        owner = ObjectId(attrs["owner_object_id"])
+        subjects = tuple(ObjectId(i) for i in json.loads(attrs.get("subject_object_ids", "[]")))
         command = "observation:" + str(evidence_id)
         prior = self._saved_requests(principal, self._review_run_id(principal, command))
         if prior is not None:
@@ -405,22 +431,31 @@ class HumanInquiryService:
                 principal.tenant_id, principal, self._review_run_id(principal, command)
             )
             states = self._loop._object_states.load(
-                principal.tenant_id, principal, snapshot, (owner,)
+                principal.tenant_id, principal, snapshot, tuple(dict.fromkeys((*subjects, owner)))
             )
-            anchors = tuple(
-                sorted(
-                    {
-                        e.entry_version_id
-                        for t in states.targets
-                        if t.current is not None
-                        for e in t.current.active_entries
-                        if e.formation_mode == "observed"
-                    }
+            entries = [
+                e
+                for t in states.targets
+                if t.current is not None
+                for e in t.current.active_entries
+                if e.formation_mode == "observed"
+                and (
+                    not subjects
+                    or t.object_id in subjects
+                    or set(subjects).intersection(e.grounded_object_ids)
+                    or evidence_id in e.basis_evidence_ids
                 )
-            )[:64]
+            ]
+            entries.sort(
+                key=lambda e: (evidence_id not in e.basis_evidence_ids, e.entry_version_id)
+            )
+            anchors = tuple(sorted({e.entry_version_id for e in entries[:64]}))
             if not anchors:
-                raise PermissionError("Observation needs an accessible company State anchor")
+                raise HumanReportNeedsContext(
+                    "Observation needs an accessible company State anchor"
+                )
             need = HumanInquiryNeed(
+                report_owner_object_id=owner,
                 requested_outcome=(
                     "Understand what this attributed observation changes about company work."
                 ),
@@ -429,10 +464,115 @@ class HumanInquiryService:
                     "or identify a useful direction."
                 ),
                 source_entry_version_ids=anchors,
-                focus_object_ids=(owner,),
+                focus_object_ids=tuple(sorted(subjects or (owner,))),
+                resume_investigation_id=self._open_report_inquiry(
+                    principal, attrs.get("investigation_id")
+                ),
                 answer_evidence_id=evidence_id,
             )
         return self.review(principal, need, command)
+
+    def context_options(
+        self,
+        principal: PrincipalContext,
+        owners: frozenset[ObjectId],
+        query: str = "",
+        selected: str | None = None,
+        *,
+        reporting: bool = True,
+    ) -> HumanContextOptions:
+        from fyralis.objects import ObjectRegistry
+
+        if len(query) > 200:
+            raise ValueError("Narrow the subject name to 200 characters")
+        objects = ObjectRegistry(self._connect, self._evidence)
+        permitted = []
+        for identifier in sorted(owners):
+            grant = self._authorizer(principal, identifier) if self._authorizer else None
+            obj = (
+                objects.get(principal.tenant_id, identifier, principal)
+                if (grant or not reporting)
+                else None
+            )
+            if obj is not None and (
+                not reporting
+                or (grant is not None and grant.required_compartments <= principal.compartments)
+            ):
+                permitted.append(HumanContextOption(object_id=identifier, name=obj.canonical_name))
+        candidates = []
+        if query.strip() and permitted:
+            with self._connect() as c:
+                rows = c.execute(
+                    "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                    "AND strpos(lower(canonical_name),lower(%s))>0 ORDER BY canonical_name,object_id LIMIT 20",
+                    (str(principal.tenant_id), query.strip()),
+                ).fetchall()
+            for (identifier,) in rows:
+                obj = objects.get(principal.tenant_id, ObjectId(identifier), principal)
+                if obj is not None:
+                    candidates.append(
+                        HumanContextOption(object_id=obj.object_id, name=obj.canonical_name)
+                    )
+        if selected and permitted:
+            obj = objects.get(principal.tenant_id, ObjectId(selected), principal)
+            if obj is not None and all(c.object_id != obj.object_id for c in candidates):
+                candidates.insert(
+                    0, HumanContextOption(object_id=obj.object_id, name=obj.canonical_name)
+                )
+        return HumanContextOptions(owners=tuple(permitted), subjects=tuple(candidates[:20]))
+
+    def authorize_report(
+        self, principal: PrincipalContext, identifier: EvidenceId
+    ) -> dict[str, str]:
+        item = self._evidence.get(principal.tenant_id, identifier, principal)
+        if item is None:
+            raise PermissionError("Report unavailable")
+        attrs = dict(item.candidate.attributes)
+        refs = tuple(EvidenceId(i) for i in json.loads(attrs.get("related_evidence_ids", "[]")))
+        if len(self._evidence.get_many(principal.tenant_id, refs, principal)) != len(refs):
+            raise PermissionError("Report context source is unavailable")
+        from fyralis.objects import ObjectRegistry
+
+        objects = ObjectRegistry(self._connect, self._evidence)
+        subjects = json.loads(attrs.get("subject_object_ids", "[]"))
+        if any(objects.get(principal.tenant_id, ObjectId(i), principal) is None for i in subjects):
+            raise PermissionError("Report subject is unavailable")
+        if attrs.get("investigation_id"):
+            self._open_report_inquiry(principal, attrs["investigation_id"])
+        return attrs
+
+    def _open_report_inquiry(
+        self, principal: PrincipalContext, identifier: str | None
+    ) -> str | None:
+        if not identifier:
+            return None
+        items = self._loop._investigations.read_current(principal, (identifier,))
+        if not items or items[0].status == "unavailable":
+            raise PermissionError("Report inquiry unavailable")
+        return identifier if items[0].status == "open" else None
+
+    def reconsider_report(
+        self, principal: PrincipalContext, identifier: EvidenceId
+    ) -> HumanReportStatus:
+        attrs = self.authorize_report(principal, identifier)
+        owner = ObjectId(attrs.get("owner_object_id", ""))
+        grant = self._authorizer(principal, owner) if self._authorizer else None
+        if (
+            grant is None
+            or not grant.required_compartments <= principal.compartments
+            or attrs.get("authenticated_principal_id") != str(principal.principal_id)
+            or attrs.get("actor_object_id") != str(grant.actor_object_id)
+        ):
+            raise PermissionError("Review reconsideration requires your current reporting grant")
+        with self._connect() as c:
+            c.execute(
+                "UPDATE semantic_runs.human_request_events SET processing_state='pending',result=NULL "
+                "WHERE tenant_id=%s AND principal_id=%s AND evidence_id=%s AND processing_state='blocked'",
+                (str(principal.tenant_id), str(principal.principal_id), str(identifier)),
+            )
+        return HumanReportStatus.model_validate_json(
+            json.dumps(self.report_status(principal, identifier))
+        )
 
     def discover(self, principal: PrincipalContext, command_id: str) -> NativeLearningPassOutcome:
         run = self._review_run_id(principal, "discovery:" + command_id)
@@ -520,6 +660,15 @@ class HumanInquiryService:
                                 "question_id": dict(item.candidate.attributes).get("question_id"),
                                 "status": status["status"],
                                 "current": status["current"],
+                                "issue": status["issue"],
+                                "owner_object_id": dict(item.candidate.attributes).get(
+                                    "owner_object_id"
+                                ),
+                                "subject_object_ids": json.loads(
+                                    dict(item.candidate.attributes).get("subject_object_ids", "[]")
+                                ),
+                                "occurred_at": dict(item.candidate.attributes).get("occurred_at")
+                                or None,
                             }
                         )
                     ).model_dump(mode="json")
@@ -543,7 +692,7 @@ class HumanInquiryService:
         item = self._evidence.get(principal.tenant_id, evidence_id, principal)
         if item is None:
             raise PermissionError("Report unavailable")
-        attrs = dict(item.candidate.attributes)
+        attrs = self.authorize_report(principal, evidence_id)
         if "question_id" in attrs:
             self.get_question(principal, attrs["question_id"])
         elif str(item.candidate.source_instance_id) != "fyralis:human-feedback:v1":
@@ -560,6 +709,10 @@ class HumanInquiryService:
         if row is None:
             raise PermissionError("Report unavailable")
         result = row[1]
+        issue = None
+        if row[0] == "blocked" and result is not None:
+            issue = HumanProcessingHold.model_validate(result)
+            result = None
         if result is not None:
             result = CapabilityInquiryReview.model_validate_json(json.dumps(result)).model_dump(
                 mode="json"
@@ -586,6 +739,7 @@ class HumanInquiryService:
                     "evidence_id": str(evidence_id),
                     "status": row[0],
                     "review": result,
+                    "issue": issue.model_dump(mode="json") if issue else None,
                     "current": [item.model_dump(mode="json") for item in current],
                 }
             )
@@ -629,7 +783,17 @@ class HumanInquiryService:
                 principal, context.capability_need.capability, review=False
             ).record.provider_object_id
         if context.human_need is not None:
-            return context.human_need.focus_object_ids[0]
+            need = context.human_need
+            if need.report_owner_object_id is not None:
+                return need.report_owner_object_id
+            # Immutable pre-extension report requests already contain their exact original.
+            # Read its declared reporting owner; never infer authority from reasoning focus.
+            if need.answer_evidence_id is not None:
+                original = self._evidence.get(principal.tenant_id, need.answer_evidence_id, principal)
+                if original is not None and str(original.candidate.source_instance_id) == "fyralis:human-feedback:v1":
+                    attrs = self.authorize_report(principal, need.answer_evidence_id)
+                    return ObjectId(attrs["owner_object_id"])
+            return need.focus_object_ids[0]
         owner = next(
             (
                 o
@@ -1036,6 +1200,11 @@ class HumanInquiryService:
                     "answer_evidence_id": evidence_id,
                 }
             )
+            if isinstance(need, HumanInquiryNeed):
+                need = HumanInquiryNeed.model_validate_json(json.dumps({
+                    **need.model_dump(mode="json"),
+                    "report_owner_object_id": self._question_owner(principal, context),
+                }))
         return self.review(principal, need, command)
 
 

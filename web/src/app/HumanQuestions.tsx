@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { HumanReportComposer } from "./HumanReportComposer";
+import { contribution, type Contribution } from "../api/humanReports";
+import { z } from "zod";
 import { request } from "../api/client";
 import { useGoalDraft } from "./GoalDrafts";
 import "../design/human-questions.css";
@@ -209,7 +212,42 @@ function QuestionReply({
     </article>
   );
 }
-export function HumanQuestions() {
+export function HumanQuestions({
+  showAttention = false,
+}: {
+  showAttention?: boolean;
+}) {
+  const [attention, setAttention] = useState(0);
+  useEffect(() => {
+    if (!showAttention) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function refreshAttention() {
+      setAttention(0);
+      try {
+        const r = await request<{ count: number; refresh_at: string | null }>(
+          "/human-questions/attention",
+        );
+        if (!active) return;
+        setAttention(r.count);
+        if (r.refresh_at)
+          timer = setTimeout(
+            () => {
+              setAttention(0);
+              void refreshAttention();
+            },
+            Math.max(1000, new Date(r.refresh_at).getTime() - Date.now()),
+          );
+      } catch {
+        if (active) setAttention(0);
+      }
+    }
+    void refreshAttention();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [showAttention]);
   const [items, setItems] = useState<Question[]>([]);
   const [state, setState] = useState("loading");
   async function refresh() {
@@ -240,7 +278,10 @@ export function HumanQuestions() {
   }, []);
   return (
     <details className="human-questions">
-      <summary>Questions for you</summary>
+      <summary>
+        Questions for you
+        {attention > 0 ? ` · ${attention} ready during your agreed window` : ""}
+      </summary>
       {state === "loading" && <p role="status">Loading your questions…</p>}
       {state === "error" && (
         <p role="alert">
@@ -264,69 +305,19 @@ export function HumanQuestions() {
 }
 
 function VoluntaryObservation() {
-  const [draft, setDraft] = useGoalDraft(
-    "human-observation",
-    { text: "", command: crypto.randomUUID() },
-    (v) => !!v.text,
-  );
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [opened, setOpened] = useState(false);
   return (
-    <details>
-      <summary>Share an observation</summary>
-      <label>
-        Your observation
-        <textarea
-          maxLength={20000}
-          value={draft.text}
-          disabled={busy}
-          onChange={(e) =>
-            setDraft({ text: e.target.value, command: crypto.randomUUID() })
-          }
-        />
-      </label>
-      <button
-        disabled={busy || !draft.text.trim()}
-        aria-busy={busy}
-        onClick={async () => {
-          setBusy(true);
-          try {
-            await request("/ask/feedback", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                command_id: draft.command,
-                text: draft.text,
-                kind: "update",
-              }),
-            });
-            setDraft({ text: "", command: crypto.randomUUID() });
-            setMessage("Your observation is saved for review.");
-          } catch {
-            setMessage(
-              "Saving could not be confirmed. Your writing is here; retry the same submission.",
-            );
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        Save observation
-      </button>
-      <p role="status">{message}</p>
+    <details onToggle={(e) => setOpened(e.currentTarget.open)}>
+      <summary>Explain this work or share an observation</summary>
+      {opened && <HumanReportComposer />}
     </details>
   );
 }
 function SavedContributions() {
-  const [items, setItems] = useState<
-    {
-      evidence_id: string;
-      text: string;
-      status: string;
-      question_id?: string | null;
-      current: Understanding[];
-    }[]
-  >([]);
+  const [items, setItems] = useState<Contribution[]>([]);
+  const [reportCorrection, setReportCorrection] = useState<Contribution | null>(
+    null,
+  );
   const [message, setMessage] = useState("");
   const [correction, setCorrection] = useState<{
     card: Question;
@@ -341,7 +332,7 @@ function SavedContributions() {
             const result = await request<{ items: typeof items }>(
               "/human-reports",
             );
-            setItems(result.items);
+            setItems(z.array(contribution).parse(result.items));
             setMessage(
               result.items.length
                 ? ""
@@ -361,9 +352,39 @@ function SavedContributions() {
             {item.text}
           </p>
           <p>
-            {item.status === "complete" ? "Reviewed" : "Saved; review pending"}
+            {item.status === "complete"
+              ? "Reviewed"
+              : item.issue
+                ? item.issue.message
+                : "Saved; review pending"}
           </p>
           <CurrentUnderstanding items={item.current ?? []} />
+          {!item.question_id && item.owner_object_id && (
+            <button onClick={() => setReportCorrection(item)}>
+              Correct this report
+            </button>
+          )}
+          {item.issue && (
+            <button
+              onClick={async () => {
+                try {
+                  await request(
+                    `/human-reports/${encodeURIComponent(item.evidence_id)}/reconsider`,
+                    { method: "POST" },
+                  );
+                  setMessage(
+                    "Review requested. Completed intake will be reused.",
+                  );
+                } catch {
+                  setMessage(
+                    "Review is unavailable. Your saved report remains unchanged.",
+                  );
+                }
+              }}
+            >
+              Request review again
+            </button>
+          )}
           {item.question_id && (
             <button
               onClick={async () => {
@@ -384,6 +405,12 @@ function SavedContributions() {
           )}
         </article>
       ))}
+      {reportCorrection && (
+        <HumanReportComposer
+          key={reportCorrection.evidence_id}
+          correction={reportCorrection}
+        />
+      )}
       {correction && (
         <QuestionReply
           key={correction.evidenceId}

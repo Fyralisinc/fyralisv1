@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-10 — Contextual learning implemented; native and model loop read back
+
+The isolated learning-from-people branch now carries explicit report scope/subject/time/correction,
+sparse-input inquiry review, actionable context holds, typed current reading/Ask, employee controls,
+agreed attention windows and one finite team processing owner. Final native/preservation/type/UI
+checks and the unchanged-source 374-case Learning audit pass. Seven real-model contacts added a
+conditional readiness prerequisite, evolved the same inquiry and improved a colleague’s cited
+account. Scope and historical-reader faults were corrected with native success/replay proof; both
+saved accounts and employee delivery recover with models blocked. Independent value review is the
+only pending model step; actual employee/plant/deployment value remains unqualified. All old ledgers,
+pauses, original sources and migrations stay intact. [Changes, actual evidence and remaining gates](../reports/contextual-company-learning-20261110.md).
+
 ## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs
 
 The branch-specific follow-on plan reuses native human inquiry, State/capabilities, Ask and

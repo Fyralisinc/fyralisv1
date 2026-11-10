@@ -272,14 +272,14 @@ from fyralis.app.workflow_authoring import (
     WorkflowCommand,
 )
 
-__all__ += ['WorkflowAuthoringService', 'WorkflowCommand']
+__all__ += ["WorkflowAuthoringService", "WorkflowCommand"]
 
 from fyralis.app.workflow_authoring_store import (
     AuthoringConflict,
     AuthoringNotFound,
 )
 
-__all__ += ['AuthoringConflict', 'AuthoringNotFound']
+__all__ += ["AuthoringConflict", "AuthoringNotFound"]
 
 from fyralis.app.runtime_settings import (
     RuntimeSettings,
@@ -294,7 +294,22 @@ from .capability_inquiries import HumanAnswer, HumanInquiryService, HumanInquiry
 from .human_requests import HumanInteraction
 from .human_inquiry_worker import HumanInquiryWorker
 
-__all__ += ['HumanAnswer', 'HumanInquiryService', 'HumanInquiryReview', 'HumanInteraction', 'HumanInquiryWorker']
+__all__ += [
+    "HumanAnswer",
+    "HumanInquiryService",
+    "HumanInquiryReview",
+    "HumanInteraction",
+    "HumanInquiryWorker",
+]
 
 from .capability_inquiries import HumanQuestionCard
+
 __all__ += ["HumanQuestionCard"]
+
+from .understanding import UnderstandingContext, WorkUnderstanding, read_understanding
+
+__all__ += ["UnderstandingContext", "WorkUnderstanding", "read_understanding"]
+
+from .human_contact import ContactPolicy, ContactWindow
+
+__all__ += ["ContactPolicy", "ContactWindow"]

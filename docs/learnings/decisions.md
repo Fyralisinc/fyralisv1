@@ -15170,3 +15170,42 @@ inputs check current cumulative support/access; active inputs retain the exact c
 State/source closure remains sealed and independently checked. Expected access loss uses the
 existing SemanticInputDenied subclass; no schema, stored record, or allowance is rewritten.
 [Native reproduction and restoration](../reports/simulated-founder-live-20261109.md).
+
+## 2026-11-10 — Extend the native inquiry loop with context and a finite team owner
+
+Keep human explanation as immutable Evidence, then reuse native identity/Assimilation, observed
+State, Scientific Learning and canonical inquiry matching. Optional context/correction uses existing
+Evidence attributes and event payloads; retain the exact old request digest when it is absent.
+Reuse the existing blocked event state for a typed needs-context result and explicit author-owned
+reconsideration. Current-understanding reading is a typed projection, not another facts/SOP store.
+Persist selected Ask owner scope in its existing native receipt so pending/recovered reads cannot
+outlive current host admission. Source reading for a reporting profile is independent of Goal grants.
+
+Team processing is one explicit identity, owner scope, shared source cohort and finite allowance,
+using the existing timer and worker in reports-only mode. Preserve the NoModel employee default,
+separate per-person attribution, source disclosure, Work deferral and old pauses. Native qualification
+records both the full checkout closure and the exact installed release closure; packaged dispatch
+must match the latter without distributing company-bearing test/evaluation fixtures. Both proofs
+require the same passing checks and separately granted spend. [Implementation and proof](../reports/contextual-company-learning-20261110.md).
+
+## 2026-11-10 — Reporting authority is distinct from the inquiry's reasoning focus
+
+The first model walkthrough correctly selected Maya, but question delivery treated its process
+focus (Packing Line 2) as the reporting grant owner (CementCo). Carry the explicit report owner
+as optional host metadata in `HumanInquiryNeed`, preserve it into new reply reviews, and use that
+owner for authorization while retaining the original semantic focus. Pre-extension immutable
+report requests can recover that owner from their exact authorized original Evidence; do not
+rewrite their frozen requests, broaden an employee grant or regenerate a correct question.
+Legacy non-report needs keep their original scope rule. A corrected native regression restricts
+grants to the company while focusing the inquiry on a distinct system. The saved live inquiry
+also passes provider-blocked review/delivery replay. No allowance is reopened by this correction.
+
+
+## 2026-11-10 — A saved contextual account is historical reading, not renewed research
+
+Preserve the native research replay guard when an inquiry has evolved. A product Ask receipt with
+an explicitly admitted understanding owner is instead an as-answered account: reauthorize its
+complete frozen inputs under current access, while the HTTP host separately rechecks that current
+owner grant. Ordinary non-contextual assessment behavior remains unchanged. The canary now issues
+saved native release receipts at answer time; recovery of an older study uses its exact acknowledged
+journal output and the same historical reader, never a rewritten context or a regenerated answer.

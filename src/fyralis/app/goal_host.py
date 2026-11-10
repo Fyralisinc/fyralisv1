@@ -13,6 +13,7 @@ from fyralis.app.capability_requests import CapabilityOperationGrant
 from fyralis.app.compose import RuntimeApplication
 from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
 from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.human_contact import ContactPolicy
 from fyralis.app.goal_gap_http import GoalGapHttpApp
 from fyralis.app.shared_identity_batch import SharedBatchModel, SharedIdentityBatchRunner
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, parse_bearer_authorization
@@ -37,6 +38,7 @@ class GoalHostPolicy(Contract):
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
     human_report_owner_object_ids: frozenset[ObjectId] = frozenset()
+    human_contact_policy: ContactPolicy | None = None
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
     review_owner_object_ids: frozenset[ObjectId] = frozenset()
     consolidate_owner_object_ids: frozenset[ObjectId] = frozenset()

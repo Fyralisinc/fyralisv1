@@ -18,6 +18,7 @@ Text = Annotated[str, Field(min_length=1, max_length=2_000)]
 class HumanInquiryNeed(Contract):
     """A host-selected company question anchored in observed State, without a capability."""
 
+    report_owner_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
     requested_outcome: Text
     materiality: Text
     source_entry_version_ids: Annotated[tuple[str, ...], Field(min_length=1, max_length=64)]

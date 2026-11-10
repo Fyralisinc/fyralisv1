@@ -1,0 +1,79 @@
+{
+  "models": 0,
+  "worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_725f02957454c5fc40d0c24dcd2d4cab",
+        "status": "complete"
+      }
+    ]
+  },
+  "employee_status": {
+    "evidence_id": "ev_725f02957454c5fc40d0c24dcd2d4cab",
+    "status": "complete",
+    "review": {
+      "learning_run_id": "capability-review:9f5134217a80977601eb9544ac3e0ed1",
+      "result": {
+        "learning_run_id": "capability-review:9f5134217a80977601eb9544ac3e0ed1",
+        "outcomes": [
+          {
+            "capability_writes": [
+              {
+                "capability_id": "capability:6c2c4f4d5d6825ad262bab1d1805e02d5e0a3117",
+                "version": 1
+              }
+            ],
+            "tenant_id": "synthetic-contextual-walkthrough",
+            "seed_id": "capability-review:9f5134217a80977601eb9544ac3e0ed1:seed:1:9471a1a6db1b",
+            "disposition": "investigation",
+            "provider_calls": 0,
+            "search_count": 1,
+            "admission_receipt": null,
+            "state_write": null,
+            "investigation_ids": [
+              "inv_e065492fc13852aee153369889c3529c"
+            ],
+            "reason": "Working explanation (provisional):\nThe issued observed State attributes to Maya a Packing Line 2 handover preparation practice: she reads the output sheet and maintenance board, then speaks with the outgoing operator (S2). This supports a bounded operating map of those inputs and actions, without establishing that a particular handover succeeded or that Maya makes readiness decisions. Maya also reports that output-sheet completion sometimes differs from next-shift readiness and that the sheet omits both the remaining need and decision maker (S1). The two observations suggest that information beyond the sheet may matter, but they do not establish whether the maintenance board, operator conversation, another source, or a separate decision rule supplies it. The original human feedback is a single attributed account, not independent validation. A focused source search returned that same feedback and no run-level record; this bounded retrieval does not prove that no other company record exists. The useful next evidence is one concrete affected run or handover showing the sheet mark, what remained, who decided readiness, and how the next shift learned the decision. The question can be directed to Maya because she reports preparing this handover, while allowing correction or referral.\n\nPublication assessment:\nThe reported mismatch remains consequential to the handover's readiness decision. Maya's preparation sequence adds a possible path for obtaining context beyond the sheet, but neither it nor the focused source search identifies a particular outstanding need, decision maker, or handoff of the decision. Maintenance information, the outgoing operator, and another decision process remain possible explanations; the retrieved report does not distinguish them. Preserve the existing inquiry and seek one concrete affected run.\n\nRead coverage (bounded):\nAssessment uses the two complete issued observations and one attributed human feedback source returned by the focused search; it does not claim exhaustive company-record coverage.",
+            "completed_at": "2026-11-10T12:00:00Z",
+            "replayed": true
+          }
+        ],
+        "provider_sessions": 1,
+        "replayed": true
+      },
+      "assessment": null,
+      "question_id": "capability-review:9f5134217a80977601eb9544ac3e0ed1:seed:1:9471a1a6db1b",
+      "investigation_id": "inv_e065492fc13852aee153369889c3529c",
+      "question": "Can you recall one Packing Line 2 run marked complete on the output sheet that was still not ready for the next shift? What remained before it was ready, and who made that readiness call? Please correct the premise or point me to someone who would know if needed.",
+      "resolution_need": "A specific Packing Line 2 run or handover marked complete on the output sheet but not ready for the next shift, identifying what remained and who made the readiness decision; then check how that decision reached the next shift.",
+      "human_question": {
+        "question": "Can you recall one Packing Line 2 run marked complete on the output sheet that was still not ready for the next shift? What remained before it was ready, and who made that readiness call? Please correct the premise or point me to someone who would know if needed.",
+        "condition": "A specific Packing Line 2 run or handover marked complete on the output sheet but not ready for the next shift, identifying what remained and who made the readiness decision; then check how that decision reached the next shift.",
+        "recipient_object_id": "obj_05581965663a8835f534abde84955af1",
+        "routing_reason": "Maya reports preparing this handover and identifying the sheet/readiness mismatch; she may know a concrete example or the right person to ask.",
+        "routing_observations": [
+          {
+            "entry_version_id": "olstev_59ebd00d175da975bf5289da34bdd9ed",
+            "quote": "Maya reports that she prepares the Packing Line 2 shift handover by reading the output sheet and maintenance board, then speaking with the outgoing operator."
+          },
+          {
+            "entry_version_id": "olstev_45e0ac45c70dc2590e275c3d2b4a6168",
+            "quote": "Maya reports that a packing run marked complete on the output sheet is sometimes not ready for the next shift."
+          }
+        ]
+      }
+    },
+    "issue": null,
+    "current": [
+      {
+        "investigation_id": "inv_e065492fc13852aee153369889c3529c",
+        "status": "open",
+        "question": "For Packing Line 2 runs marked complete on the output sheet but not ready for the next shift, what remains needed and who decides readiness?",
+        "working_state": "Working explanation (provisional):\nThe issued observed State attributes to Maya a Packing Line 2 handover preparation practice: she reads the output sheet and maintenance board, then speaks with the outgoing operator (S2). This supports a bounded operating map of those inputs and actions, without establishing that a particular handover succeeded or that Maya makes readiness decisions. Maya also reports that output-sheet completion sometimes differs from next-shift readiness and that the sheet omits both the remaining need and decision maker (S1). The two observations suggest that information beyond the sheet may matter, but they do not establish whether the maintenance board, operator conversation, another source, or a separate decision rule supplies it. The original human feedback is a single attributed account, not independent validation. A focused source search returned that same feedback and no run-level record; this bounded retrieval does not prove that no other company record exists. The useful next evidence is one concrete affected run or handover showing the sheet mark, what remained, who decided readiness, and how the next shift learned the decision. The question can be directed to Maya because she reports preparing this handover, while allowing correction or referral.\n\nPublication assessment:\nThe reported mismatch remains consequential to the handover's readiness decision. Maya's preparation sequence adds a possible path for obtaining context beyond the sheet, but neither it nor the focused source search identifies a particular outstanding need, decision maker, or handoff of the decision. Maintenance information, the outgoing operator, and another decision process remain possible explanations; the retrieved report does not distinguish them. Preserve the existing inquiry and seek one concrete affected run.\n\nRead coverage (bounded):\nAssessment uses the two complete issued observations and one attributed human feedback source returned by the focused search; it does not claim exhaustive company-record coverage.",
+        "next_needed": "A specific Packing Line 2 run or handover marked complete on the output sheet but not ready for the next shift, identifying what remained and who made the readiness decision; then check how that decision reached the next shift."
+      }
+    ]
+  },
+  "role": "normal native delivery recovery of an already completed review; no journal or State rewrite"
+}

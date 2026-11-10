@@ -13830,3 +13830,27 @@ State/source closure remains independently sealed and authorized. Active authori
 strict. Expected Inquiry denial uses SemanticInputDenied; journal corruption and host faults remain
 faults. Native later-progress -> successful historical read -> access denial -> restoration and the
 actual saved model replies prove the correction. No Inquiry/source bytes or migrations change.
+
+## 2026-11-10 — Exercise the actual employee scope, not an all-owner fixture grant
+
+A report can be authorized for a company while its useful inquiry is about a machine, process or
+person. The first real-model walkthrough produced the right question for the right employee, then
+hit a native permission denial because reasoning focus was reused as authorization scope. The
+previous authored fixture granted every owner and could not reveal the mismatch. Restrict the
+fixture to the real company grant and select a different subject through intake, issuance, reply,
+same-inquiry review and replay. Preserve the explicit owner separately; do not repair this by
+broadening access or changing the model's correct recipient. The original two model contacts and
+closed allowance remain evidence; correct saved native reads with models disabled first.
+
+A related browser boundary required source-reader admission for reporting-only profiles. A typed
+read projection and source IDs alone do not prove the intended original-source click/return flow.
+
+
+## 2026-11-10 — Change the inquiry before proving saved-answer recovery
+
+Cold replay with an unchanged world did not exercise the real handover. Capture a before account,
+update the same native inquiry with later evidence, then read that exact saved account through its
+historical receipt under current source/owner access. Do not rerun its old research controller or
+silently substitute today’s context. The native team regression now executes this transition.
+The real-model study’s exact acknowledged answers were recovered and reauthorized without inference;
+future harnesses must save the normal release receipt when the answer is first issued.

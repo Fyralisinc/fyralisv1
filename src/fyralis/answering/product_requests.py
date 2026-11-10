@@ -369,7 +369,10 @@ class PostgresProductRequests:
                     principal, ReleasedQuestionAnswer(answer=answer, receipt=receipt),
                     # A conversation preserves its as-answered reply after its own report
                     # changes processing coverage. Full current input access is still checked.
-                    require_current_coverage=receipt.request.user_message is None,
+                    require_current_coverage=(
+                        receipt.request.user_message is None
+                        and receipt.request.context_owner_object_id is None
+                    ),
                 )
             except RetrievalError as error:
                 raise QuestionNotAnswered("Saved answer inputs are no longer available") from error

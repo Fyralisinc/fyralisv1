@@ -1,0 +1,31 @@
+{
+  "databases": [
+    {
+      "database": "fyralis_human_live_8eedd7706756",
+      "oid": 635931112,
+      "label": "provider-free browser acceptance; temporary owned synthetic database",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "free_bytes": 29744697344,
+  "scope": "Provider-free changed report/read/source/correction flow only",
+  "model_contacts": 0,
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "document_scroll_width": 390
+  },
+  "assertions": [
+    "explanation saved without model",
+    "same DB recovered in fresh host process",
+    "original opened by reporting-only profile",
+    "unsaved correction exact after source return",
+    "original and correction visible after explicit refresh"
+  ],
+  "known_limits": [
+    "No whole-application UX qualification",
+    "Existing Goal/Home panel requires its separate Goal-read scope"
+  ]
+}

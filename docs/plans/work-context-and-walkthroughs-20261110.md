@@ -1,6 +1,8 @@
 # Contextual company learning and plant-pilot implementation plan
 
-Date: 2026-11-10. Status: proposed implementation; documentation only.
+Date: 2026-11-10. Status: P1–P6 implementation and native qualification complete;
+real-model learning/read and cold proof complete; independent value review pending.
+P7 requires the selected plant environment, sources and participants.
 Branch: `codex/learning-from-people-20261109`.
 Starting revision: `61d671b4` (clean before this planning work).
 
@@ -445,3 +447,14 @@ private model transcripts from Git. Do not deploy or push merely because a stage
 Start with P0 and P1 only: two authorized reporting scopes, one equipment/process subject,
 an original explanation and one exact correction, all through the actual HTTP/native save boundary.
 Then complete P2's no-prior-State and same-inquiry value gate before expanding the product surface.
+
+
+## Implementation position — 2026-11-10
+
+The contextual native loop, typed current reading/Ask, employee contribution controls, attention
+windows, existing outcome links and finite verified team composition are implemented on this
+branch. The first real-model episode generated a grounded question for the correct employee and
+exposed an application scope mismatch. Explicit reporting authority is now distinct from reasoning
+focus, with immutable legacy-request recovery. New source-bound native/audit proof and separately
+authorized continuation are required before claiming the full semantic episode. All original
+receipts, pauses and closed allowances remain intact. See [actual changes, failures and proof](../reports/contextual-company-learning-20261110.md).

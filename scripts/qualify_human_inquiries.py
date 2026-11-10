@@ -17,6 +17,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     before = source_files(ROOT)
+    installed_before = source_files(ROOT, installed=True)
     commands = {
         "native_loop": [
             sys.executable,
@@ -24,6 +25,20 @@ def main() -> int:
             "pytest",
             "-q",
             "tests/capabilities/test_human_inquiry_loop.py",
+            "tests/capabilities/test_contextual_walkthrough.py",
+            "tests/app/test_contextual_reports.py",
+            "tests/app/test_understanding.py",
+            "tests/product/test_ask_feedback.py",
+            "tests/product/test_ask_delivery_authority.py::test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun[events-stored_state]",
+            "tests/product/test_ask_delivery_authority.py::test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun[events-synthesis]",
+            "tests/product/test_ask_delivery_authority.py::test_disconnected_sse_stops_socket_writes_without_cancelling_durable_task",
+            "tests/product/test_work_context_ask.py",
+            "tests/app/test_human_contact.py",
+            "tests/app/test_team_human_processing.py",
+            "tests/product/test_company_operator_host.py",
+            "tests/product/test_company_release.py",
+            "tests/app/test_pilot_automation.py",
+            "tests/goals/test_goal_outcome_source_flow.py",
             "tests/capabilities/test_inquiry_loop.py",
             "tests/providers/test_learning_instruction_owner.py",
             "tests/app/test_human_inquiry_qualification.py",
@@ -41,6 +56,9 @@ def main() -> int:
             "src/fyralis/app/human_inquiry_worker.py",
             "src/fyralis/product/human_inquiries.py",
             "src/fyralis/app/capability_inquiries.py",
+            "src/fyralis/app/understanding.py",
+            "src/fyralis/app/human_contact.py",
+            "src/fyralis/product/ask.py",
         ],
         "frontend": [
             "npm",
@@ -50,6 +68,8 @@ def main() -> int:
             "test",
             "--",
             "src/app/HumanQuestions.test.tsx",
+            "src/app/HumanReportComposer.test.tsx",
+            "src/app/WorkUnderstanding.test.tsx",
         ],
     }
     results = {}
@@ -70,7 +90,7 @@ def main() -> int:
         }
         print(name + ": " + ("PASS" if results[name] else "FAIL"), flush=True)
     after = source_files(ROOT)
-    if before != after:
+    if before != after or installed_before != source_files(ROOT, installed=True):
         results["native_loop"] = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
@@ -79,6 +99,7 @@ def main() -> int:
                 "schema_version": "human-inquiry-native-proof-v1",
                 "checks": results,
                 "source_files": before,
+                "installed_source_files": installed_before,
                 "logs": logs,
                 "qualification": (
                     "Provider-free mechanics; autonomous semantic and production quality unverified"

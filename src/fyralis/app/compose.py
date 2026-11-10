@@ -202,6 +202,7 @@ def compose_runtime(
     capability_inquiry_authorizer: GoalDeclarationAuthorizer | None = None,
     human_intake_model: "SharedBatchModel | None" = None,
     human_processing_authorized: bool = False,
+    human_processing_owner_object_ids: frozenset[ObjectId] | None = None,
     human_processing_gate: "HumanInquiryDispatchGate | None" = None,
     capability_operation_authorizer: OperationAuthorizer | None = None,
     capability_operation_learning_principal: PrincipalContext | None = None,
@@ -793,6 +794,7 @@ def compose_runtime(
                 runner,
                 authorized=True,
                 dispatch_gate=human_processing_gate,
+                owner_object_ids=human_processing_owner_object_ids,
             ),
         )
         runner.app = application

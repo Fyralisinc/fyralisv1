@@ -2,6 +2,8 @@
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from datetime import datetime
+import json
 from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
@@ -77,6 +79,29 @@ class HumanFeedbackRequest(Contract):
     goal_id: str | None = Field(default=None, min_length=1, max_length=200)
     goal_version_id: str | None = Field(default=None, min_length=1, max_length=200)
     context: str | None = Field(default=None, max_length=4000)
+    owner_object_id: ObjectId | None = None
+    subject_object_ids: tuple[ObjectId, ...] = Field(default=(), max_length=8)
+    occurred_at: datetime | None = None
+    related_evidence_ids: tuple[EvidenceId, ...] = Field(default=(), max_length=16)
+    investigation_id: str | None = Field(default=None, min_length=1, max_length=200)
+    corrects_evidence_id: EvidenceId | None = None
+
+    def request_digest(self) -> str:
+        payload = self.model_dump(mode="json")
+        additions = {
+            key: payload.pop(key)
+            for key in (
+                "owner_object_id",
+                "subject_object_ids",
+                "occurred_at",
+                "related_evidence_ids",
+                "investigation_id",
+                "corrects_evidence_id",
+            )
+        }
+        if not any(additions.values()):
+            return goal_digest(payload)
+        return goal_digest({"version": 2, "request": payload, "context": additions})
 
     @model_validator(mode="after")
     def meaningful(self) -> "HumanFeedbackRequest":
@@ -84,6 +109,15 @@ class HumanFeedbackRequest(Contract):
             raise ValueError("Report and command ID must not be blank")
         if self.goal_version_id is not None and self.goal_id is None:
             raise ValueError("A Goal version requires a Goal")
+        if self.occurred_at is not None and self.occurred_at.tzinfo is None:
+            raise ValueError("Event time requires a timezone")
+        if any(
+            len(values) != len(set(values))
+            for values in (self.subject_object_ids, self.related_evidence_ids)
+        ):
+            raise ValueError("Report references must be unique")
+        if self.corrects_evidence_id is not None and self.kind != "correction":
+            raise ValueError("An exact correction target requires correction kind")
         return self
 
 
@@ -144,7 +178,7 @@ class GoalClarificationService:
                 attributes = [
                     ("authenticated_principal_id", str(principal.principal_id)),
                     ("feedback_kind", request.kind),
-                    ("feedback_request_digest", goal_digest(request)),
+                    ("feedback_request_digest", request.request_digest()),
                 ]
                 if request.goal_id:
                     goals = (
@@ -156,6 +190,10 @@ class GoalClarificationService:
                         raise GoalClarificationDenied("Goal is absent or inaccessible")
                     goal = goals[0]
                     owner = goal.owner_object_id
+                    if request.owner_object_id is not None and request.owner_object_id != owner:
+                        raise GoalClarificationConflict(
+                            "Selected reporting scope disagrees with the Goal"
+                        )
                     grant = self._grant(principal, owner)
                     if not prior and request.goal_version_id != goal.version_id:
                         raise GoalClarificationConflict(
@@ -183,12 +221,58 @@ class GoalClarificationService:
                             )
                         )
                 else:
-                    if len(owner_object_ids) != 1:
-                        raise GoalClarificationConflict(
-                            "Choose a Goal so this report has an authorized scope."
-                        )
-                    owner = next(iter(owner_object_ids))
+                    if request.owner_object_id is None and len(owner_object_ids) != 1:
+                        raise GoalClarificationConflict("Choose an authorized reporting scope")
+                    owner = request.owner_object_id or next(iter(owner_object_ids))
+                    if owner not in owner_object_ids:
+                        raise GoalClarificationDenied("Reporting scope is not authorized")
                     grant = self._grant(principal, owner)
+                from fyralis.objects import ObjectRegistry
+
+                objects = ObjectRegistry(connect, EvidenceLedger(connect))
+                if any(
+                    objects.get(principal.tenant_id, obj, principal) is None
+                    for obj in (owner, *request.subject_object_ids)
+                ):
+                    raise GoalClarificationDenied("Report subject is unavailable")
+                references = tuple(
+                    dict.fromkeys(
+                        (
+                            *request.related_evidence_ids,
+                            *(
+                                (request.corrects_evidence_id,)
+                                if request.corrects_evidence_id
+                                else ()
+                            ),
+                        )
+                    )
+                )
+                originals = EvidenceLedger(connect).get_many(
+                    principal.tenant_id, references, principal
+                )
+                if len(originals) != len(references):
+                    raise GoalClarificationDenied("Related report source is unavailable")
+                if request.corrects_evidence_id:
+                    corrected = next(
+                        i for i in originals if i.evidence_id == request.corrects_evidence_id
+                    )
+                    original = dict(corrected.candidate.attributes)
+                    if (
+                        str(corrected.candidate.source_instance_id) != "fyralis:human-feedback:v1"
+                        or original.get("authenticated_principal_id") != str(principal.principal_id)
+                        or original.get("owner_object_id") != str(owner)
+                    ):
+                        raise GoalClarificationDenied(
+                            "Correction requires your original report in this scope"
+                        )
+                if request.investigation_id:
+                    from fyralis.semantic_loop import PostgresInvestigationStore
+
+                    inquiries = PostgresInvestigationStore(connect).read_current(
+                        principal, (request.investigation_id,)
+                    )
+                    if not inquiries or inquiries[0].status == "unavailable":
+                        raise GoalClarificationDenied("Related inquiry is unavailable")
                 if prior:
                     saved = dict(prior[1])
                     if (
@@ -198,7 +282,7 @@ class GoalClarificationService:
                         is None
                     ):
                         raise GoalClarificationDenied("Report is no longer accessible")
-                    if saved.get("feedback_request_digest") != goal_digest(request):
+                    if saved.get("feedback_request_digest") != request.request_digest():
                         raise GoalClarificationConflict(
                             "Report command payload changed; submit a new report."
                         )
@@ -215,6 +299,32 @@ class GoalClarificationService:
                         ("owner_object_id", str(owner)),
                     )
                 )
+                if any(
+                    (
+                        request.owner_object_id,
+                        request.subject_object_ids,
+                        request.occurred_at,
+                        request.related_evidence_ids,
+                        request.investigation_id,
+                        request.corrects_evidence_id,
+                    )
+                ):
+                    attributes.extend(
+                        (
+                            ("feedback_digest_version", "2"),
+                            (
+                                "subject_object_ids",
+                                json.dumps(list(map(str, request.subject_object_ids))),
+                            ),
+                            ("related_evidence_ids", json.dumps(list(map(str, references)))),
+                            (
+                                "occurred_at",
+                                request.occurred_at.isoformat() if request.occurred_at else "",
+                            ),
+                            ("investigation_id", request.investigation_id or ""),
+                            ("corrects_evidence_id", str(request.corrects_evidence_id or "")),
+                        )
+                    )
                 # Keep the user's text verbatim. Context has a separate, explicitly quoted label.
                 text = request.text
                 if request.context:
@@ -232,8 +342,8 @@ class GoalClarificationService:
                     command=command,
                     text=text,
                     attributes=tuple(attributes),
-                    evidence_ids=(),
-                    object_ids=(owner,),
+                    evidence_ids=references,
+                    object_ids=tuple(dict.fromkeys((owner, *request.subject_object_ids))),
                     snapshot=snapshot,
                 )
                 connection.execute(
@@ -244,7 +354,7 @@ class GoalClarificationService:
                         str(principal.tenant_id),
                         str(principal.principal_id),
                         command,
-                        goal_digest(request),
+                        request.request_digest(),
                         Jsonb(request.model_dump(mode="json")),
                         str(appended.evidence.evidence_id),
                         self._clock.now(),

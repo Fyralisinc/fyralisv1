@@ -20,15 +20,24 @@ class PilotAutomationLoop:
         *,
         authorized: bool,
         record: Callable[[dict[str, Any]], None],
+        human_reports_only: bool = False,
     ) -> None:
         if not authorized:
             raise PermissionError("Automatic pilot work needs an explicit host grant")
         if not settings.enabled:
             raise ValueError("Automatic pilot work is disabled in the active settings")
-        if settings.run_learning and runtime.learning_worker is None:
+        if human_reports_only and (
+            settings.run_work
+            or not settings.run_learning
+            or getattr(runtime, "human_inquiry_worker", None) is None
+        ):
+            raise ValueError("Reports-only processing requires its installed worker and no Work")
+        self.human_reports_only = human_reports_only
+        if not human_reports_only and settings.run_learning and runtime.learning_worker is None:
             raise ValueError("Automatic Learning requires its configured native model and worker")
         if (
-            settings.run_learning
+            not human_reports_only
+            and settings.run_learning
             and getattr(runtime.learning_worker, "_goal_review", None) is not None
         ):
             raise ValueError("Automatic Learning requires a worker without a separate reviewer")
@@ -83,6 +92,14 @@ class PilotAutomationLoop:
                 human_worker = getattr(self.runtime, "human_inquiry_worker", None)
                 if human_worker is not None:
                     result["human_replies"] = human_worker.run_once(self.principal, limit=1)
+                if self.human_reports_only:
+                    if any(
+                        item.get("status") not in {"complete", "blocked"}
+                        for item in result["human_replies"].get("items", [])
+                    ):
+                        result["status"] = "needs_attention"
+                        self.stopping.set()
+                    return self._save(result)
                 learning = self.runtime.learning_worker.run_once(
                     self.principal,
                     max_passes=self.settings.learning_max_passes_per_cycle,

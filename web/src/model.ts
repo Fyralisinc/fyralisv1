@@ -38,6 +38,8 @@ export interface GoalIntervention {
 
 export type ProductOperation =
   | "human_reports"
+  | "understanding"
+  | "human_attention"
   | "runtime_settings"
   | "work"
   | "capability_requests"

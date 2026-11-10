@@ -58,6 +58,7 @@ class QuestionRequest(Contract):
         default=(), exclude_if=lambda value: not value
     )
     state_candidate_version_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda v: not v)
+    context_owner_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
     context_evidence_ids: tuple[EvidenceId, ...] = Field(default=(), exclude_if=lambda v: not v)
     context_object_ids: tuple[ObjectId, ...] = Field(default=(), exclude_if=lambda v: not v)
     actor_context: str | None = Field(default=None, exclude_if=lambda v: v is None)

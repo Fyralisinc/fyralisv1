@@ -1,3 +1,4 @@
+import { WorkUnderstanding } from "./WorkUnderstanding";
 import { HumanQuestions } from "./HumanQuestions";
 import { HomeWorkAttention } from "./HomeWorkAttention";
 import { WorkHub } from "./WorkHub";
@@ -2012,14 +2013,14 @@ function ProductApp() {
               </div>
               <small>{displayPersonName ?? "Your session"}</small>
               {session.data?.operations?.runtime_settings === true && (
-                <button onClick={() => setShowRuntimeSettings(true)}>Pilot settings</button>
+                <button onClick={() => setShowRuntimeSettings(true)}>
+                  Pilot settings
+                </button>
               )}
               <button
                 className="sign-out-entry"
                 onClick={() =>
-                  unsavedDrafts
-                    ? setConfirmSignOut(true)
-                    : logout.mutate()
+                  unsavedDrafts ? setConfirmSignOut(true) : logout.mutate()
                 }
                 disabled={logout.isPending}
               >
@@ -2034,7 +2035,24 @@ function ProductApp() {
           </details>
         </div>
       </header>
-      {session.data?.operations?.human_reports && <div className="human-questions-slot"><HumanQuestions key={sessionIdentity(session.data)} /></div>}
+      {session.data?.operations?.human_reports && (
+        <div className="human-questions-slot">
+          <HumanQuestions
+            key={sessionIdentity(session.data)}
+            showAttention={session.data.operations.human_attention === true}
+          />
+        </div>
+      )}
+      {session.data?.operations?.understanding && (
+        <div className="human-questions-slot">
+          <WorkUnderstanding
+            key={sessionIdentity(session.data)}
+            onOpenEvidence={openSource}
+            canAsk={session.data.operations.ask === true}
+            canReport={session.data.operations.human_reports === true}
+          />
+        </div>
+      )}
       {session.data?.operations?.runtime_settings === true && (
         <RuntimeSettingsDialog
           key={session.data.actor_object_id ?? "operator"}

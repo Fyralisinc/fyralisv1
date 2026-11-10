@@ -2043,6 +2043,7 @@ class ProductGoalService:
         *,
         owner_object_ids: frozenset[ObjectId],
         company_name: str = "Company",
+        evidence_owner_object_ids: frozenset[ObjectId] = frozenset(),
         cursor: str | None = None,
         limit: int = 20,
         include_state: bool = True,
@@ -2505,9 +2506,11 @@ class ProductGoalHttpApp:
         authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
         owner_object_ids: frozenset[ObjectId],
         company_name: str = "Company",
+        evidence_owner_object_ids: frozenset[ObjectId] = frozenset(),
     ) -> None:
         self._service, self._authenticate, self._owners = service, authenticate, owner_object_ids
         self._company_name = company_name
+        self._evidence_owners = owner_object_ids | evidence_owner_object_ids
 
     async def __call__(
         self,
@@ -2608,7 +2611,7 @@ class ProductGoalHttpApp:
                 await self._send(send, 200, {"notification_id": notification_id, "unread": False})
                 return
             if route == "evidence":
-                if not self._owners:
+                if not self._evidence_owners:
                     raise GoalGapDenied("Product company reading is not configured")
                 assert evidence_id is not None
                 source = await asyncio.to_thread(self._service.evidence, principal, evidence_id)
@@ -2772,11 +2775,15 @@ class ProductGoalApiHttpApp:
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
+
         self._settings = ProductRuntimeSettingsHttpApp(
             runtime.runtime_settings, self._legacy.authenticate
         )
         from fyralis.product.workflow_authoring import ProductWorkflowAuthoringHttpApp
-        self._workflow_authoring = ProductWorkflowAuthoringHttpApp(runtime.workflow_authoring, authenticate=self._legacy.authenticate)
+
+        self._workflow_authoring = ProductWorkflowAuthoringHttpApp(
+            runtime.workflow_authoring, authenticate=self._legacy.authenticate
+        )
         self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
         installation = runtime.work_installation
         self._work.context = (
@@ -2797,8 +2804,12 @@ class ProductGoalApiHttpApp:
             capture=installation.capture if installation else None,
             authorize_read=installation.authorize_artifact_read if installation else None,
         )
-        self._goal_work = ProductGoalWorkHttpApp(runtime.goal_next, runtime.capability_execution, authenticate=self._legacy.authenticate)
-        self._demonstrations = ProductDemonstrationHttpApp(runtime.demonstrations, authenticate=self._legacy.authenticate)
+        self._goal_work = ProductGoalWorkHttpApp(
+            runtime.goal_next, runtime.capability_execution, authenticate=self._legacy.authenticate
+        )
+        self._demonstrations = ProductDemonstrationHttpApp(
+            runtime.demonstrations, authenticate=self._legacy.authenticate
+        )
         goal_service = ProductGoalService(
             retrieval=runtime.retrieval,
             goals=runtime.goals,
@@ -2815,6 +2826,7 @@ class ProductGoalApiHttpApp:
             authenticate=self._legacy.authenticate,
             owner_object_ids=policy.product_goal_owner_object_ids,
             company_name=policy.company_name,
+            evidence_owner_object_ids=policy.human_report_owner_object_ids,
         )
         self._graph = GoalGraphHttpApp(
             runtime.goal_graphs,
@@ -2851,22 +2863,51 @@ class ProductGoalApiHttpApp:
             actor_object_id=policy.actor_object_id,
         )
         from fyralis.product.human_inquiries import ProductHumanInquiryHttpApp
-        self._human_inquiries = ProductHumanInquiryHttpApp(runtime.human_inquiries, authenticate=self._legacy.authenticate)
+
+        self._human_inquiries = ProductHumanInquiryHttpApp(
+            runtime.human_inquiries,
+            authenticate=self._legacy.authenticate,
+            report_owner_object_ids=policy.human_report_owner_object_ids
+            | policy.clarification_owner_object_ids,
+            contact_policy=policy.human_contact_policy,
+        )
+        from fyralis.app import read_understanding
+        from fyralis.product.human_inquiries import ProductUnderstandingHttpApp
+
+        read_owners = policy.product_goal_owner_object_ids | policy.human_report_owner_object_ids
+        self._understanding = ProductUnderstandingHttpApp(
+            lambda p, context: read_understanding(runtime, p, context, read_owners),
+            lambda p, query, selected: runtime.human_inquiries.context_options(
+                p, read_owners, query, selected, reporting=False
+            ),
+            authenticate=self._legacy.authenticate,
+        )
         self._feedback = ProductFeedbackHttpApp(
-            runtime.goal_clarifications, authenticate=self._legacy.authenticate,
-            owner_object_ids=policy.clarification_owner_object_ids | policy.human_report_owner_object_ids,
+            runtime.goal_clarifications,
+            authenticate=self._legacy.authenticate,
+            owner_object_ids=policy.clarification_owner_object_ids
+            | policy.human_report_owner_object_ids,
         )
         from fyralis.product.conversation import ProductConversation
+
         self._ask = ProductAskHttpApp(
             runtime.answering,
-            question_config=(runtime.answering.product_config if runtime.runtime_settings else None),
+            understanding_reader=lambda p, context: read_understanding(
+                runtime, p, context, read_owners
+            ),
+            understanding_owner_object_ids=read_owners,
+            question_config=(
+                runtime.answering.product_config if runtime.runtime_settings else None
+            ),
             allow_execution=ask_enabled,
             work=runtime.work,
             conversation=ProductConversation(
                 runtime.goal_clarifications,
                 work=runtime.work,
                 workflow_authoring=runtime.workflow_authoring,
-                workflow_references=runtime.workflow_authoring.conversation_references if runtime.workflow_authoring else (lambda p, r: frozenset()),
+                workflow_references=runtime.workflow_authoring.conversation_references
+                if runtime.workflow_authoring
+                else (lambda p, r: frozenset()),
                 owners=policy.clarification_owner_object_ids | policy.human_report_owner_object_ids,
                 goal_reader=lambda principal, goal_id: goal_service.focus(
                     principal, goal_id, include_state=False
@@ -2908,13 +2949,21 @@ class ProductGoalApiHttpApp:
         if scope["type"] == "http" and path == "/runtime-settings":
             await self._settings(scope, receive, send)
             return
-        if scope["type"] == "http" and len(parts) == 5 and parts[0] == "goals" and parts[2] == "next" and parts[4] == "work":
+        if (
+            scope["type"] == "http"
+            and len(parts) == 5
+            and parts[0] == "goals"
+            and parts[2] == "next"
+            and parts[4] == "work"
+        ):
             await self._goal_work(scope, receive, send)
             return
         if scope["type"] == "http" and path.startswith("/workflows/authoring/"):
             await self._workflow_authoring(scope, receive, send)
             return
-        if scope["type"] == "http" and (path == "/demonstrations" or path.startswith("/demonstrations/")):
+        if scope["type"] == "http" and (
+            path == "/demonstrations" or path.startswith("/demonstrations/")
+        ):
             await self._demonstrations(scope, receive, send)
             return
         if scope["type"] == "http" and (path == "/work" or path.startswith("/work/")):
@@ -2923,7 +2972,14 @@ class ProductGoalApiHttpApp:
         if scope["type"] == "http" and (path == "/artifacts" or path.startswith("/artifacts/")):
             await self._artifacts(scope, receive, send)
             return
-        if scope["type"] == "http" and (path == "/human-questions" or path.startswith("/human-questions/") or (path == "/human-reports" or path.startswith("/human-reports/"))):
+        if scope["type"] == "http" and path in {"/understanding", "/understanding/context"}:
+            await self._understanding(scope, receive, send)
+            return
+        if scope["type"] == "http" and (
+            path == "/human-questions"
+            or path.startswith("/human-questions/")
+            or (path == "/human-reports" or path.startswith("/human-reports/"))
+        ):
             await self._human_inquiries(scope, receive, send)
             return
         if scope["type"] == "http" and path == "/ask/feedback":

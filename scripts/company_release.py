@@ -26,6 +26,7 @@ SOURCE_FILES = (
     "scripts/serve_company_preview.py",
     "scripts/browser_origin.py",
     "scripts/company_host_config.py",
+    "scripts/company_human_processing.py",
     "scripts/company_release.py",
     "scripts/prepare_company_release.py",
     "scripts/company_work_preview.py",

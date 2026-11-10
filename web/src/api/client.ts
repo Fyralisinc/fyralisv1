@@ -616,6 +616,11 @@ export const api = {
       goal_version_id?: string;
       state_entry_version_id?: string;
       work_id?: string;
+      understanding_context?: {
+        owner_object_id: string;
+        subject_object_id?: string;
+        since?: string;
+      };
       visual_type?: "model_diff" | "goal_attention";
       action?:
         | { type: "set_goal_pin"; pinned: boolean }

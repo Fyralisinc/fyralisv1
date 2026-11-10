@@ -1,0 +1,55 @@
+{
+  "models": 0,
+  "worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_42412f0c062708cfca403697ef43b2ce",
+        "status": "complete"
+      }
+    ]
+  },
+  "employee_reports": [
+    {
+      "evidence_id": "ev_42412f0c062708cfca403697ef43b2ce",
+      "text": "I can\u2019t confirm a specific Packing Line 2 run that was marked complete but unready. In my experience, \u201ccomplete\u201d on the output sheet means the target quantity was recorded. Last Tuesday, we caught a label mismatch in conversation that the sheet did not mention. After a product-grade change, Noor, the quality lead, must reconcile the label with the approved order before I hand over. I don\u2019t know whether Noor made a formal readiness call for that run; she would be the person to ask.",
+      "question_id": "capability-review:9f5134217a80977601eb9544ac3e0ed1:seed:1:9471a1a6db1b",
+      "status": "complete",
+      "current": [
+        {
+          "investigation_id": "inv_e065492fc13852aee153369889c3529c",
+          "status": "open",
+          "question": "For Packing Line 2 runs marked complete on the output sheet but not ready for the next shift, what remains needed and who decides readiness?",
+          "working_state": "Working explanation (provisional):\nThe available observed State consists of Maya's initial and follow-up reports. S2 says she reads the output sheet and maintenance board and speaks with the outgoing operator; after a grade change Noor must reconcile the label against the approved order before handover. S3 independently maps that attributed responsibility to Noor but is from the same reply, not another occurrence; Maya does not know if Noor made a formal readiness call. S4 narrows the sheet's complete mark to recorded target quantity, says the sheet lacks outstanding needs and decision maker, and reports a label mismatch caught in conversation last Tuesday but absent from the sheet. She cannot confirm that this run was both marked complete and unready. A quality prerequisite could explain a gap between quantity completion and readiness, but the mismatch may have been corrected before handover and may not be an instance of the proposed run-level mismatch. Search returned only the two Maya source reports, with no run sheet, quality record or handover decision. The existing Maya handover capability remains supported and is refined to include the conditional prerequisite; Noor's check is a useful separate documented procedure, not demonstrated performance. The case cannot establish whether formal readiness is Noor's decision or how the decision reaches the next shift. Next evidence should come from Noor or a specific run's sheet, reconciliation and handover records.\n\nPublication assessment:\nThe reply supports a narrower account of the sheet mark and a conditional quality check, but neither confirms a complete-but-unready run nor identifies who decides readiness. A separate quality gate is plausible; the Tuesday mismatch could also have been corrected before handover. The source search recovered no run-level record or Noor account, so the existing question remains consequential for what the next shift may infer from completion.",
+          "next_needed": "Determine whether Noor made a readiness call for the run with last Tuesday's label mismatch, and identify the run record needed to compare that call with the sheet's completion mark and next-shift communication."
+        }
+      ],
+      "issue": null,
+      "owner_object_id": null,
+      "subject_object_ids": [],
+      "occurred_at": null
+    },
+    {
+      "evidence_id": "ev_725f02957454c5fc40d0c24dcd2d4cab",
+      "text": "CementCo: I am Maya and prepare the shift handover for Packing Line 2. I read the output sheet and maintenance board, then speak with the outgoing operator. A packing run marked complete on the output sheet sometimes is not ready for the next shift. The sheet does not record what is still needed or who makes that decision.\n\nQuoted reading context (not independently verified):\nI want to explain how this work happens, including unwritten cues, choices and exceptions.",
+      "question_id": null,
+      "status": "complete",
+      "current": [
+        {
+          "investigation_id": "inv_e065492fc13852aee153369889c3529c",
+          "status": "open",
+          "question": "For Packing Line 2 runs marked complete on the output sheet but not ready for the next shift, what remains needed and who decides readiness?",
+          "working_state": "Working explanation (provisional):\nThe available observed State consists of Maya's initial and follow-up reports. S2 says she reads the output sheet and maintenance board and speaks with the outgoing operator; after a grade change Noor must reconcile the label against the approved order before handover. S3 independently maps that attributed responsibility to Noor but is from the same reply, not another occurrence; Maya does not know if Noor made a formal readiness call. S4 narrows the sheet's complete mark to recorded target quantity, says the sheet lacks outstanding needs and decision maker, and reports a label mismatch caught in conversation last Tuesday but absent from the sheet. She cannot confirm that this run was both marked complete and unready. A quality prerequisite could explain a gap between quantity completion and readiness, but the mismatch may have been corrected before handover and may not be an instance of the proposed run-level mismatch. Search returned only the two Maya source reports, with no run sheet, quality record or handover decision. The existing Maya handover capability remains supported and is refined to include the conditional prerequisite; Noor's check is a useful separate documented procedure, not demonstrated performance. The case cannot establish whether formal readiness is Noor's decision or how the decision reaches the next shift. Next evidence should come from Noor or a specific run's sheet, reconciliation and handover records.\n\nPublication assessment:\nThe reply supports a narrower account of the sheet mark and a conditional quality check, but neither confirms a complete-but-unready run nor identifies who decides readiness. A separate quality gate is plausible; the Tuesday mismatch could also have been corrected before handover. The source search recovered no run-level record or Noor account, so the existing question remains consequential for what the next shift may infer from completion.",
+          "next_needed": "Determine whether Noor made a readiness call for the run with last Tuesday's label mismatch, and identify the run record needed to compare that call with the sheet's completion mark and next-shift communication."
+        }
+      ],
+      "issue": null,
+      "owner_object_id": "obj_2394d2d4bffd570ebbbfd359a8e823cc",
+      "subject_object_ids": [
+        "obj_6206e1c56fafc01c916a0bead5a8d2c8"
+      ],
+      "occurred_at": null
+    }
+  ],
+  "repeated_worker_items": []
+}

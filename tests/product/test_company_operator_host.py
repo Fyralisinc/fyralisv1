@@ -188,7 +188,8 @@ def test_two_native_profiles_isolate_sources_correct_access_and_survive_restart(
         BrowserSessionView.model_validate_json(json.dumps(view))
         assert view["identity"]["principal_id"] == str(readers[i].principal_id)
         assert view["actor_object_id"] == str(people[i].object_id)
-        assert view["context_required"] and not any(view["operations"].values())
+        assert view["context_required"] and view["operations"]["understanding"]
+        assert not any(value for key, value in view["operations"].items() if key != "understanding")
         for path in (
             "/api/goals",
             f"/api/goals/{goal.goal_id}/focus",
@@ -449,7 +450,8 @@ def test_explicit_saved_next_read_scope_does_not_enable_native_writes(maintained
     )
     assert code == 200, body
     assert json.loads(body)["latest_next"]["status"] == "completed"
-    assert not any(session["operations"].values())
+    assert session["operations"]["understanding"]
+    assert not any(value for key, value in session["operations"].items() if key != "understanding")
     assert (
         http_invoke(
             app,

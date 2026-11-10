@@ -512,6 +512,21 @@
       "status": "qualification_only",
       "owner": "app composition maintainers",
       "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_human_inquiry_live.py": {
+      "status": "qualification_only",
+      "owner": "human inquiry qualification",
+      "purpose": "Explicit bounded native/model qualification; never selected by the product host"
+    },
+    "scripts/run_alpen_human_inquiry.py": {
+      "status": "qualification_only",
+      "owner": "human inquiry qualification",
+      "purpose": "Explicit bounded native/model qualification; never selected by the product host"
+    },
+    "scripts/run_contextual_walkthrough.py": {
+      "status": "qualification_only",
+      "owner": "human inquiry qualification",
+      "purpose": "Explicit fresh eight-contact synthetic walkthrough; source-bound proof and audit required"
     }
   },
   "current_bindings": {

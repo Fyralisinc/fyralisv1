@@ -283,13 +283,21 @@ class AskCalls:
                     )
 
 
-def preview_host(product: Any, static_root: Path, *, company_writes: bool = False,
-                 work_writes: bool = False, settings_writes: bool = False,
-                 human_report_writes: bool = False,
-                 on_shutdown: Callable[[], None] | None = None,
-                 release_manifest: Path | None = None, runtime_root: Path | None = None) -> Any:
+def preview_host(
+    product: Any,
+    static_root: Path,
+    *,
+    company_writes: bool = False,
+    work_writes: bool = False,
+    settings_writes: bool = False,
+    human_report_writes: bool = False,
+    on_shutdown: Callable[[], None] | None = None,
+    release_manifest: Path | None = None,
+    runtime_root: Path | None = None,
+) -> Any:
     if release_manifest is not None:
         from scripts.company_release import verify_release
+
         verify_release(release_manifest, static_root=static_root, runtime_root=runtime_root)
     files = {
         "/": ("index.html", "text/html; charset=utf-8"),
@@ -316,8 +324,13 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
     # A single admitted bulk read leaves room for a Goal, original source and Ask.
     bulk_reads = asyncio.Semaphore(1)
     bulk_paths = {
-        "/goals", "/company/home", "/company/projection", "/company/cards",
-        "/company/personal-goals", "/company/review-queue", "/company/context",
+        "/goals",
+        "/company/home",
+        "/company/projection",
+        "/company/cards",
+        "/company/personal-goals",
+        "/company/review-queue",
+        "/company/context",
         "/company/assessment-coverage",
     }
 
@@ -349,6 +362,7 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
 
     async def host(scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] != "http":
+
             async def lifecycle_receive() -> Any:
                 message = await receive()
                 if message["type"] == "lifespan.shutdown" and on_shutdown is not None:
@@ -356,27 +370,59 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                     # in-use transaction keeps its connection until it returns it.
                     on_shutdown()
                 return message
+
             await product(scope, lifecycle_receive, send)
             return
         path, method = scope["path"], scope["method"]
         if path.startswith("/api/"):
             api_path = path[4:]
             route = api_path.strip("/").split("/")
-            admitted_work_write = work_writes and method == "POST" and (
-                api_path == "/work" or api_path.startswith("/work/")
-                or api_path == "/artifacts" or api_path.startswith("/artifacts/")
-                or api_path == "/demonstrations" or api_path.startswith("/demonstrations/")
-                or (len(route) == 5 and route[0] == "goals" and route[2] == "next"
-                    and route[4] == "work" and bool(route[1]) and bool(route[3]))
-                or (len(route) == 3 and route[0] == "capability-requests"
-                    and route[2] == "work" and bool(route[1]))
+            admitted_work_write = (
+                work_writes
+                and method == "POST"
+                and (
+                    api_path == "/work"
+                    or api_path.startswith("/work/")
+                    or api_path == "/artifacts"
+                    or api_path.startswith("/artifacts/")
+                    or api_path == "/demonstrations"
+                    or api_path.startswith("/demonstrations/")
+                    or (
+                        len(route) == 5
+                        and route[0] == "goals"
+                        and route[2] == "next"
+                        and route[4] == "work"
+                        and bool(route[1])
+                        and bool(route[3])
+                    )
+                    or (
+                        len(route) == 3
+                        and route[0] == "capability-requests"
+                        and route[2] == "work"
+                        and bool(route[1])
+                    )
+                )
             )
             if (
                 not company_writes
                 and not admitted_work_write
-                and not (human_report_writes and method == "POST" and (
-                    api_path == "/ask/feedback" or (len(route) == 3 and route[0] == "human-questions"
-                    and route[2] in {"replies", "actions"})))
+                and not (
+                    human_report_writes
+                    and method == "POST"
+                    and (
+                        api_path == "/ask/feedback"
+                        or (
+                            len(route) == 3
+                            and route[0] == "human-questions"
+                            and route[2] in {"replies", "actions"}
+                        )
+                        or (
+                            len(route) == 3
+                            and route[0] == "human-reports"
+                            and route[2] == "reconsider"
+                        )
+                    )
+                )
                 and not (settings_writes and api_path == "/runtime-settings" and method == "PATCH")
                 and method not in {"GET", "HEAD"}
                 and api_path != "/session"
@@ -411,15 +457,21 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                     )
                     operations = body.get("operations", {})
                     body["operations"] = {
-                        key: value if key == "ask" or (work_writes and key == "work")
+                        key: value
+                        if key == "ask"
+                        or (work_writes and key == "work")
                         or (settings_writes and key == "runtime_settings")
-                        or (human_report_writes and key == "human_reports") else False
+                        or key in {"understanding", "human_attention"}
+                        or (human_report_writes and key == "human_reports")
+                        else False
                         for key, value in operations.items()
                     } | {"company_write": False}
                     body["goal_owner_options"] = []
-                    encoded = BrowserSessionView.model_validate_json(
-                        json.dumps(body)
-                    ).model_dump_json().encode()
+                    encoded = (
+                        BrowserSessionView.model_validate_json(json.dumps(body))
+                        .model_dump_json()
+                        .encode()
+                    )
                     headers = [
                         (key, value)
                         for key, value in messages[0].get("headers", ())
@@ -467,28 +519,47 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
 
 
 def compose_company_profile(
-    connect: Any, model: Any, policy: GoalHostPolicy, *,
+    connect: Any,
+    model: Any,
+    policy: GoalHostPolicy,
+    *,
     semantic_config: SemanticExecutionConfig,
     goal_gap_config: SemanticExecutionConfig,
-    question_embeddings: Any = None, scientific_learning_model: Any = None,
-    identity_model: Any = None, learning_principal: Any = None, reviewed_work: Any = None,
-    runtime_settings: Any = None, learning_semantic_config: Any = None,
-    human_intake_model: Any = None, human_processing_gate: Any = None,
+    question_embeddings: Any = None,
+    scientific_learning_model: Any = None,
+    identity_model: Any = None,
+    learning_principal: Any = None,
+    reviewed_work: Any = None,
+    runtime_settings: Any = None,
+    learning_semantic_config: Any = None,
+    human_intake_model: Any = None,
+    human_processing_gate: Any = None,
     human_processing_authorized: bool = False,
+    human_processing_owner_object_ids: frozenset[ObjectId] | None = None,
 ) -> Any:
     """The single and team launcher use exactly the same complete policy wiring."""
     runtime = compose_runtime(
-        connect, model, runtime_settings=runtime_settings, learning_semantic_config=learning_semantic_config,
+        connect,
+        model,
+        runtime_settings=runtime_settings,
+        learning_semantic_config=learning_semantic_config,
         question_embedding_transport=question_embeddings,
-        scientific_learning_model=scientific_learning_model, identity_model=identity_model,
-        human_intake_model=human_intake_model, human_processing_gate=human_processing_gate,
+        scientific_learning_model=scientific_learning_model,
+        identity_model=identity_model,
+        human_intake_model=human_intake_model,
+        human_processing_gate=human_processing_gate,
         human_processing_authorized=human_processing_authorized,
+        human_processing_owner_object_ids=human_processing_owner_object_ids,
         normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
-        if policy.capability_provider_object_id else None,
-        capability_inquiry_authorizer=policy.human_inquiry_authorizer if policy.human_report_owner_object_ids else None,
+        if policy.capability_provider_object_id
+        else None,
+        capability_inquiry_authorizer=policy.human_inquiry_authorizer
+        if policy.human_report_owner_object_ids
+        else None,
         capability_operation_authorizer=policy.capability_operation_authorizer,
         capability_operation_learning_principal=learning_principal,
-        semantic_config=semantic_config, goal_gap_config=goal_gap_config,
+        semantic_config=semantic_config,
+        goal_gap_config=goal_gap_config,
         goal_gap_reader_authorizer=policy.product_goal_authorizer,
         goal_gap_authorizer=policy.gap_authorizer,
         goal_gap_worker_authorizer=policy.worker_authorizer,
@@ -529,12 +600,14 @@ def main() -> None:
     parser.add_argument("--operators-config", type=Path)
     parser.add_argument("--release-manifest", type=Path)
     parser.add_argument(
-        "--direct-local-access", action="store_true",
+        "--direct-local-access",
+        action="store_true",
         help="Open the loopback preview directly using an automatic local browser session",
     )
     parser.add_argument("--port", type=int, default=5174)
     parser.add_argument(
-        "--origin", type=https_origin,
+        "--origin",
+        type=https_origin,
         help="Public HTTPS origin behind a local reverse proxy; enables Secure cookies",
     )
     parser.add_argument("--authorize-ask", action="store_true")
@@ -543,8 +616,11 @@ def main() -> None:
     parser.add_argument("--manage-runtime-settings", action="store_true")
     parser.add_argument("--authorize-automation", action="store_true")
     parser.add_argument("--work-config", type=Path)
-    parser.add_argument("--work-worker-seconds", type=int,
-                        help="Explicitly poll eligible saved work for 1 to 3600 seconds")
+    parser.add_argument(
+        "--work-worker-seconds",
+        type=int,
+        help="Explicitly poll eligible saved work for 1 to 3600 seconds",
+    )
     parser.add_argument(
         "--authorize-company",
         action="store_true",
@@ -552,7 +628,13 @@ def main() -> None:
     )
     parser.add_argument("--authorize-human-processing", action="store_true")
     parser.add_argument("--human-inquiry-proof", type=Path)
-    parser.add_argument("--authorize-human-reports", action="store_true", help="Enable explicitly scoped team factual submissions; models remain separately controlled")
+    parser.add_argument("--team-processing-config", type=Path)
+    parser.add_argument("--human-inquiry-audit-proof", type=Path)
+    parser.add_argument(
+        "--authorize-human-reports",
+        action="store_true",
+        help="Enable explicitly scoped team factual submissions; models remain separately controlled",
+    )
     parser.add_argument("--write-owner-object-id", action="append", default=[])
     parser.add_argument("--capability-provider-object-id")
     parser.add_argument(
@@ -573,14 +655,47 @@ def main() -> None:
     parser.add_argument("--timeout-seconds", type=float, default=240)
     args = parser.parse_args()
     human_gate = None
+    team_processing = None
+    if args.team_processing_config is not None:
+        if not (
+            args.operators_config
+            and args.authorize_human_reports
+            and args.authorize_human_processing
+            and args.human_inquiry_proof
+            and args.human_inquiry_audit_proof
+            and args.max_calls
+            and args.receipts
+        ):
+            parser.error(
+                "Team processing requires roster, report/processing authority, matching native/audit proofs and a finite fresh allowance"
+            )
+        if args.max_calls <= 0:
+            parser.error("Team processing requires a positive finite --max-calls")
+        from scripts.company_human_processing import TeamHumanProcessing
+
+        team_processing = TeamHumanProcessing.model_validate_json(
+            args.team_processing_config.read_bytes()
+        )
     if args.authorize_human_processing:
-        if not (args.authorize_automation and args.authorize_ask and args.authorize_company and args.human_inquiry_proof):
-            parser.error("Human processing requires authorized automation, Ask, company scope and --human-inquiry-proof")
+        if team_processing is None and not (
+            args.authorize_automation
+            and args.authorize_ask
+            and args.authorize_company
+            and args.human_inquiry_proof
+        ):
+            parser.error(
+                "Human processing requires authorized automation, Ask, company scope and --human-inquiry-proof"
+            )
         from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
-        human_gate = HumanInquiryDispatchGate(args.human_inquiry_proof, Path(__file__).resolve().parents[1])
+
+        human_gate = HumanInquiryDispatchGate(
+            args.human_inquiry_proof, Path(__file__).resolve().parents[1], installed=team_processing is not None
+        )
         human_gate()
-    elif args.human_inquiry_proof:
-        parser.error("Proof does not authorize human processing; select --authorize-human-processing")
+    elif args.human_inquiry_proof or args.human_inquiry_audit_proof:
+        parser.error(
+            "Proof does not authorize human processing; select --authorize-human-processing"
+        )
     if args.authorize_human_reports and args.operators_config is None:
         parser.error("--authorize-human-reports requires an explicit team roster")
     if args.manage_runtime_settings and args.runtime_settings is None:
@@ -593,24 +708,55 @@ def main() -> None:
         parser.error("Single-operator mode requires --principal and --token-file")
     release = None
     if args.release_manifest is not None:
-        if any((args.authorize_ask, args.authorize_work, args.authorize_company,
-                args.question_embeddings, args.resume_ask, args.max_calls is not None,
-                args.receipts is not None, args.embedding_receipts is not None,
-                args.capability_provider_object_id, args.work_config, args.work_worker_seconds,
-                args.runtime_settings, args.manage_runtime_settings, args.authorize_automation)):
-            parser.error("Verified release keeps models, embeddings, Work and company writes disabled")
+        if any(
+            (
+                args.authorize_ask,
+                args.authorize_work,
+                args.authorize_company,
+                args.question_embeddings,
+                args.resume_ask and team_processing is None,
+                args.max_calls is not None and team_processing is None,
+                args.receipts is not None and team_processing is None,
+                args.embedding_receipts is not None,
+                args.capability_provider_object_id,
+                args.work_config,
+                args.work_worker_seconds,
+                args.runtime_settings,
+                args.manage_runtime_settings,
+                args.authorize_automation,
+            )
+        ):
+            parser.error(
+                "Verified release keeps models, embeddings, Work and company writes disabled"
+            )
         from scripts.company_release import verify_release
 
         release = verify_release(args.release_manifest, static_root=args.static_root)
     if args.operators_config is not None:
-        if any((args.principal, args.token_file, args.actor_object_id, args.direct_local_access,
-                args.write_owner_object_id, args.capability_role,
-                args.capability_resource_object_id, args.capability_learning_principal)):
-            parser.error("Team config cannot be combined with single-operator identity or grant flags")
+        if any(
+            (
+                args.principal,
+                args.token_file,
+                args.actor_object_id,
+                args.direct_local_access,
+                args.write_owner_object_id,
+                args.capability_role,
+                args.capability_resource_object_id,
+                args.capability_learning_principal,
+            )
+        ):
+            parser.error(
+                "Team config cannot be combined with single-operator identity or grant flags"
+            )
         from scripts.company_host_config import read_operators
 
         try:
-            operators = read_operators(args.operators_config, tenant=args.tenant, company=args.company, allow_human_reports=args.authorize_human_reports)
+            operators = read_operators(
+                args.operators_config,
+                tenant=args.tenant,
+                company=args.company,
+                allow_human_reports=args.authorize_human_reports,
+            )
         except (ValueError, OSError) as error:
             parser.error(str(error))
     else:
@@ -621,7 +767,9 @@ def main() -> None:
     if args.authorize_ask:
         if args.max_calls is None or args.max_calls <= 0 or args.receipts is None:
             parser.error("--authorize-ask requires a positive --max-calls and fresh --receipts")
-    elif args.max_calls is not None or args.receipts is not None or args.resume_ask:
+    elif team_processing is None and (
+        args.max_calls is not None or args.receipts is not None or args.resume_ask
+    ):
         parser.error("Ask allowance requires --authorize-ask")
     work_config = None
     work_config_digest = None
@@ -675,7 +823,7 @@ def main() -> None:
             # explicit owner admission; Question retains only Search/Answer capabilities.
             "options": (
                 "-c statement_timeout=30000"
-                if args.authorize_ask or args.authorize_human_reports
+                if args.authorize_ask or args.authorize_human_reports or team_processing is not None
                 else "-c default_transaction_read_only=on -c statement_timeout=30000"
             ),
         },
@@ -688,31 +836,99 @@ def main() -> None:
     if operators:
         from scripts.company_host_config import validate_operator_records
 
+        team_calls = automatic = None
         try:
             with connect() as connection:
                 assert_preview_schema(connection)
             validate_operator_records(connect, operators)
             signal_type_catalog()
+            team_model = None
+            if team_processing is not None:
+                from scripts.company_human_processing import validate_processing, start_processing
+
+                validate_processing(team_processing, operators, tenant=args.tenant)
+                team_calls, team_model, automatic = start_processing(
+                    connect,
+                    team_processing,
+                    gate=human_gate,
+                    audit_proof=args.human_inquiry_audit_proof,
+                    receipts=args.receipts,
+                    max_calls=args.max_calls,
+                    resume=args.resume_ask,
+                    release=release,
+                    operators=operators,
+                    model_name=args.model,
+                    effort=args.reasoning_effort,
+                    database=args.database,
+                )
             profiles = []
             for operator, secret in operators:
                 policy = operator.policy
                 disabled = SemanticExecutionConfig(provider_id="disabled", model_version="disabled")
-                runtime = compose_company_profile(
-                    connect, NoModel(), policy, semantic_config=disabled, goal_gap_config=disabled,
+                allowed_ask = (
+                    team_processing is not None
+                    and policy.principal.principal_id in team_processing.ask_principal_ids
                 )
-                profiles.append((secret, ProductGoalBrowserHttpApp(
-                    runtime, bearer_secret=secret, policy=policy, origin=origin,
-                    secure_cookie=args.origin is not None, operation_availability={"ask": False, "human_reports": args.authorize_human_reports},
-                    require_session_context=True, release_id=release.release_id,
-                )))
+                runtime = compose_company_profile(
+                    connect,
+                    team_model if allowed_ask else NoModel(),
+                    policy,
+                    semantic_config=SemanticExecutionConfig(
+                        provider_id="codex-cli",
+                        model_version=f"{args.model}:{args.reasoning_effort}",
+                    )
+                    if allowed_ask
+                    else disabled,
+                    goal_gap_config=disabled,
+                )
+                profiles.append(
+                    (
+                        secret,
+                        ProductGoalBrowserHttpApp(
+                            runtime,
+                            bearer_secret=secret,
+                            policy=policy,
+                            origin=origin,
+                            secure_cookie=args.origin is not None,
+                            operation_availability={
+                                "ask": allowed_ask,
+                                "human_reports": args.authorize_human_reports,
+                            },
+                            require_session_context=True,
+                            release_id=release.release_id,
+                        ),
+                    )
+                )
+
+            def close_team() -> None:
+                if automatic is not None:
+                    automatic.close()
+                if team_calls is not None:
+                    team_calls.close()
+                pool.close(timeout=0)
+
+            if automatic is not None:
+                automatic.start()
             uvicorn.run(
-                preview_host(ProductOperatorRouter(tuple(profiles)), args.static_root,
-                             human_report_writes=args.authorize_human_reports,
-                             on_shutdown=lambda: pool.close(timeout=0)),
-                host="127.0.0.1", port=args.port, timeout_graceful_shutdown=10,
-                access_log=False, proxy_headers=False, server_header=False, log_level="warning",
+                preview_host(
+                    ProductOperatorRouter(tuple(profiles)),
+                    args.static_root,
+                    human_report_writes=args.authorize_human_reports,
+                    on_shutdown=close_team,
+                ),
+                host="127.0.0.1",
+                port=args.port,
+                timeout_graceful_shutdown=10,
+                access_log=False,
+                proxy_headers=False,
+                server_header=False,
+                log_level="warning",
             )
         finally:
+            if automatic is not None:
+                automatic.close()
+            if team_calls is not None:
+                team_calls.close()
             pool.close()
         return
 
@@ -774,14 +990,19 @@ def main() -> None:
             RuntimeSettingsService,
             WorkSettings,
         )
+
         defaults = RuntimeSettings(
             provider=ProviderSettings(timeout_seconds=args.timeout_seconds),
-            work=WorkSettings(max_model_calls=work_config.max_model_calls,
-                              max_tool_calls=work_config.max_tool_calls)
-            if work_config is not None else WorkSettings(),
+            work=WorkSettings(
+                max_model_calls=work_config.max_model_calls,
+                max_tool_calls=work_config.max_tool_calls,
+            )
+            if work_config is not None
+            else WorkSettings(),
         )
         runtime_settings = RuntimeSettingsService(
-            args.runtime_settings, policy.principal.tenant_id,
+            args.runtime_settings,
+            policy.principal.tenant_id,
             lambda p: args.manage_runtime_settings and p == policy.principal,
             defaults=defaults,
         )
@@ -793,12 +1014,18 @@ def main() -> None:
         config = CodexCliConfig(
             model=args.model,
             reasoning_effort=args.reasoning_effort,
-            timeout_seconds=active_settings.provider.timeout_seconds if active_settings else args.timeout_seconds,
-            **({
-                "native_context_characters": active_settings.provider.native_context_characters,
-                "native_tool_calls": active_settings.provider.native_tool_calls,
-                "response_bytes": active_settings.provider.response_bytes,
-            } if active_settings else {}),
+            timeout_seconds=active_settings.provider.timeout_seconds
+            if active_settings
+            else args.timeout_seconds,
+            **(
+                {
+                    "native_context_characters": active_settings.provider.native_context_characters,
+                    "native_tool_calls": active_settings.provider.native_tool_calls,
+                    "response_bytes": active_settings.provider.response_bytes,
+                }
+                if active_settings
+                else {}
+            ),
         )
         host_settings = {
             "database": args.database,
@@ -809,7 +1036,11 @@ def main() -> None:
             "reasoning_effort": args.reasoning_effort,
             "transport": f"codex-cli:{config.reasoning_effort}",
             "timeout_seconds": config.timeout_seconds,
-            **({"runtime_settings": active_settings.model_dump(mode="json")} if active_settings else {}),
+            **(
+                {"runtime_settings": active_settings.model_dump(mode="json")}
+                if active_settings
+                else {}
+            ),
             **({"browser_origin": origin} if args.origin is not None else {}),
             **({"work_config_sha256": work_config_digest} if args.authorize_work else {}),
             **(
@@ -834,9 +1065,19 @@ def main() -> None:
             and json.loads((args.receipts / "host.json").read_text()) != host_settings
         ):
             parser.error("Ask restart must preserve database, principal and provider settings")
-        calls = AskCalls(args.receipts, calls=args.max_calls, resume=args.resume_ask,
-            **({"input_bytes": active_settings.provider.input_bytes,
-                "input_tokens": active_settings.provider.input_tokens} if active_settings else {}))
+        calls = AskCalls(
+            args.receipts,
+            calls=args.max_calls,
+            resume=args.resume_ask,
+            **(
+                {
+                    "input_bytes": active_settings.provider.input_bytes,
+                    "input_tokens": active_settings.provider.input_tokens,
+                }
+                if active_settings
+                else {}
+            ),
+        )
         if not args.resume_ask:
             calls.save("host.json", host_settings)
         model = ProductAskCliProvider(
@@ -857,7 +1098,8 @@ def main() -> None:
         from fyralis.providers.openai_embeddings import OpenAIEmbeddingTransport
 
         question_embeddings = EmbeddingReceipts(
-            OpenAIEmbeddingTransport(timeout_seconds=2), args.embedding_receipts,
+            OpenAIEmbeddingTransport(timeout_seconds=2),
+            args.embedding_receipts,
             resume=args.resume_ask and args.embedding_receipts.exists(),
         )
     reviewed_work = None
@@ -867,31 +1109,44 @@ def main() -> None:
         from scripts.company_work_preview import ReviewedCompanyWork
 
         reviewed_work = ReviewedCompanyWork(
-            connect, work_config, policy, CodexWorkModel(config, runner=calls.invoke),
+            connect,
+            work_config,
+            policy,
+            CodexWorkModel(config, runner=calls.invoke),
             workflow_authoring_model=CodexWorkflowAuthoringModel(config, runner=calls.invoke)
-            if work_config.workflow_authoring else None,
+            if work_config.workflow_authoring
+            else None,
         )
     runtime = compose_company_profile(
-        connect, model, policy,
+        connect,
+        model,
+        policy,
         question_embeddings=question_embeddings,
         scientific_learning_model=model
         if args.authorize_ask and (args.authorize_company or args.capability_provider_object_id)
         else None,
-        identity_model=model if (
-            args.capability_provider_object_id or (args.authorize_ask and args.authorize_company)
-        ) else None,
-        learning_principal=policy.principal.model_copy(update={
-            "principal_id": PrincipalId(args.capability_learning_principal or args.principal)
-        }) if args.capability_provider_object_id else None,
+        identity_model=model
+        if (args.capability_provider_object_id or (args.authorize_ask and args.authorize_company))
+        else None,
+        learning_principal=policy.principal.model_copy(
+            update={
+                "principal_id": PrincipalId(args.capability_learning_principal or args.principal)
+            }
+        )
+        if args.capability_provider_object_id
+        else None,
         semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
-            **({
-                "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
-                "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
-            } if args.authorize_ask and (
-                args.authorize_company or args.capability_provider_object_id
-            ) else {}),
+            **(
+                {
+                    "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                    "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+                }
+                if args.authorize_ask
+                and (args.authorize_company or args.capability_provider_object_id)
+                else {}
+            ),
         ),
         goal_gap_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
@@ -905,7 +1160,9 @@ def main() -> None:
         learning_semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
-        ) if active_settings is not None else None,
+        )
+        if active_settings is not None
+        else None,
     )
     if reviewed_work is not None:
         reviewed_work.bind(runtime)
@@ -924,13 +1181,23 @@ def main() -> None:
     )
     automatic = None
     if runtime_settings is not None:
-        runtime_settings.automation_status = lambda: {"status": "disabled" if not active_settings.automation.enabled else "not_authorized"}
-    if args.authorize_automation and active_settings is not None and active_settings.automation.enabled:
+        runtime_settings.automation_status = lambda: {
+            "status": "disabled" if not active_settings.automation.enabled else "not_authorized"
+        }
+    if (
+        args.authorize_automation
+        and active_settings is not None
+        and active_settings.automation.enabled
+    ):
         from fyralis.app.pilot_worker import PilotAutomationLoop
+
         if args.work_worker_seconds is not None and active_settings.automation.run_work:
             parser.error("Choose configured automatic Work or the separate legacy Work loop")
         automatic = PilotAutomationLoop(
-            runtime, policy.principal, active_settings.automation, authorized=True,
+            runtime,
+            policy.principal,
+            active_settings.automation,
+            authorized=True,
             record=lambda value: calls.save("automation-status.json", value),
         )
         runtime_settings.automation_status = lambda: automatic.last
@@ -941,7 +1208,9 @@ def main() -> None:
 
         assert reviewed_work is not None
         worker = FiniteWorkLoop(
-            reviewed_work.installation, policy.principal, seconds=args.work_worker_seconds,
+            reviewed_work.installation,
+            policy.principal,
+            seconds=args.work_worker_seconds,
             join_timeout=args.timeout_seconds + 30,
         )
         worker.start()
@@ -961,23 +1230,28 @@ def main() -> None:
             preview_host(
                 product,
                 args.static_root,
-                company_writes=bool(
-                    args.authorize_company or args.capability_provider_object_id
-                ),
+                company_writes=bool(args.authorize_company or args.capability_provider_object_id),
                 work_writes=args.authorize_work,
                 settings_writes=args.manage_runtime_settings,
                 on_shutdown=shutdown,
             ),
-            host="127.0.0.1", port=args.port,
+            host="127.0.0.1",
+            port=args.port,
             timeout_graceful_shutdown=10,
-            access_log=False, proxy_headers=False, server_header=False, log_level="warning",
+            access_log=False,
+            proxy_headers=False,
+            server_header=False,
+            log_level="warning",
         )
     finally:
         if automatic is not None:
-            automatic.close(timeout=(
-                max(config.timeout_seconds, config.learning_goal_timeout_seconds)
-                * active_settings.automation.learning_max_passes_per_cycle + 30
-            ))
+            automatic.close(
+                timeout=(
+                    max(config.timeout_seconds, config.learning_goal_timeout_seconds)
+                    * active_settings.automation.learning_max_passes_per_cycle
+                    + 30
+                )
+            )
         if worker is not None:
             worker.close()
         if question_embeddings is not None:

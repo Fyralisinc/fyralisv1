@@ -4174,6 +4174,18 @@
             "title": "Context Object Ids",
             "type": "array"
           },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
+          },
           "goal_feedback_context": {
             "anyOf": [
               {
@@ -7761,6 +7773,18 @@
             },
             "title": "Context Object Ids",
             "type": "array"
+          },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
           },
           "goal_feedback_context": {
             "anyOf": [
@@ -12883,6 +12907,18 @@
             "title": "Context Object Ids",
             "type": "array"
           },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
+          },
           "goal_feedback_context": {
             "anyOf": [
               {
@@ -16494,6 +16530,18 @@
             },
             "title": "Context Object Ids",
             "type": "array"
+          },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
           },
           "goal_feedback_context": {
             "anyOf": [
@@ -21814,6 +21862,18 @@
             },
             "title": "Context Object Ids",
             "type": "array"
+          },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
           },
           "goal_feedback_context": {
             "anyOf": [
@@ -29579,6 +29639,18 @@
             "title": "Context Object Ids",
             "type": "array"
           },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
+          },
           "goal_feedback_context": {
             "anyOf": [
               {
@@ -33103,6 +33175,18 @@
             },
             "title": "Context Object Ids",
             "type": "array"
+          },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
           },
           "goal_feedback_context": {
             "anyOf": [
@@ -44958,6 +45042,18 @@
             "title": "Context Object Ids",
             "type": "array"
           },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
+          },
           "goal_feedback_context": {
             "anyOf": [
               {
@@ -48864,6 +48960,18 @@
         },
         "title": "Context Object Ids",
         "type": "array"
+      },
+      "context_owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Context Owner Object Id"
       },
       "goal_feedback_context": {
         "anyOf": [
@@ -53558,6 +53666,18 @@
             },
             "title": "Context Object Ids",
             "type": "array"
+          },
+          "context_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Context Owner Object Id"
           },
           "goal_feedback_context": {
             "anyOf": [
@@ -58535,6 +58655,18 @@
         "default": null,
         "title": "Context"
       },
+      "corrects_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Evidence Id"
+      },
       "goal_id": {
         "anyOf": [
           {
@@ -58563,6 +58695,20 @@
         "default": null,
         "title": "Goal Version Id"
       },
+      "investigation_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Investigation Id"
+      },
       "kind": {
         "default": "update",
         "enum": [
@@ -58572,6 +58718,49 @@
         ],
         "title": "Kind",
         "type": "string"
+      },
+      "occurred_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Occurred At"
+      },
+      "owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Owner Object Id"
+      },
+      "related_evidence_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Related Evidence Ids",
+        "type": "array"
+      },
+      "subject_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 8,
+        "title": "Subject Object Ids",
+        "type": "array"
       },
       "text": {
         "maxLength": 20000,
@@ -67062,6 +67251,59 @@
   },
   "fyralis.app.goal_host.GoalHostPolicy": {
     "$defs": {
+      "ContactPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/$defs/ContactWindow"
+            },
+            "maxItems": 14,
+            "minItems": 1,
+            "title": "Windows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "timezone",
+          "windows"
+        ],
+        "title": "ContactPolicy",
+        "type": "object"
+      },
+      "ContactWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weekdays",
+          "start",
+          "end"
+        ],
+        "title": "ContactWindow",
+        "type": "object"
+      },
       "PrincipalContext": {
         "additionalProperties": false,
         "properties": {
@@ -67215,6 +67457,17 @@
         "type": "array",
         "uniqueItems": true
       },
+      "human_contact_policy": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ContactPolicy"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "human_report_owner_object_ids": {
         "default": [],
         "items": {
@@ -67302,6 +67555,86 @@
     },
     "required": [
       "principal"
+    ]
+  },
+  "fyralis.app.human_contact.ContactPolicy": {
+    "$defs": {
+      "ContactWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weekdays",
+          "start",
+          "end"
+        ],
+        "title": "ContactWindow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "timezone": {
+        "title": "Timezone",
+        "type": "string"
+      },
+      "windows": {
+        "items": {
+          "$ref": "#/$defs/ContactWindow"
+        },
+        "maxItems": 14,
+        "minItems": 1,
+        "title": "Windows",
+        "type": "array"
+      }
+    },
+    "required": [
+      "timezone",
+      "windows"
+    ]
+  },
+  "fyralis.app.human_contact.ContactWindow": {
+    "additionalProperties": false,
+    "properties": {
+      "end": {
+        "title": "End",
+        "type": "string"
+      },
+      "start": {
+        "title": "Start",
+        "type": "string"
+      },
+      "weekdays": {
+        "items": {
+          "type": "integer"
+        },
+        "maxItems": 7,
+        "minItems": 1,
+        "title": "Weekdays",
+        "type": "array"
+      }
+    },
+    "required": [
+      "weekdays",
+      "start",
+      "end"
     ]
   },
   "fyralis.app.human_requests.HumanInteraction": {
@@ -73338,6 +73671,594 @@
       "evidence_count",
       "assimilation_batch_size",
       "corpus_digest"
+    ]
+  },
+  "fyralis.app.understanding.UnderstandingContext": {
+    "additionalProperties": false,
+    "properties": {
+      "offset": {
+        "default": 0,
+        "maximum": 1024,
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "owner_object_id": {
+        "title": "Owner Object Id",
+        "type": "string"
+      },
+      "since": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Since"
+      },
+      "subject_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Subject Object Id"
+      }
+    },
+    "required": [
+      "owner_object_id"
+    ]
+  },
+  "fyralis.app.understanding.WorkUnderstanding": {
+    "$defs": {
+      "CapabilityEpisode": {
+        "additionalProperties": false,
+        "description": "Authored episode; unversioned immutable legacy records have unknown provenance.",
+        "properties": {
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "step_status": {
+            "additionalProperties": {
+              "enum": [
+                "reported_done",
+                "blocked",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Step Status",
+            "type": "object"
+          },
+          "summary": {
+            "description": "Dated actions and material later progress, attributed to their actual actors. Distinguish reported progress, verified results and unproven causal/accepted handoff links; do not turn them into a reusable procedure.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/$defs/CapabilitySupport"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Support",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "summary",
+          "step_status",
+          "support"
+        ],
+        "title": "CapabilityEpisode",
+        "type": "object"
+      },
+      "CapabilityHandoff": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "source_step": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Source Step",
+            "type": "string"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/$defs/CapabilitySupport"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Support",
+            "type": "array"
+          },
+          "target_step": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Target Step",
+            "type": "string"
+          },
+          "transferred": {
+            "description": "Source-supported resource, information or decision connecting these operating steps; shared actor/date alone establishes no handoff.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Transferred",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_step",
+          "target_step",
+          "condition",
+          "transferred",
+          "support"
+        ],
+        "title": "CapabilityHandoff",
+        "type": "object"
+      },
+      "CapabilityReference": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version"
+        ],
+        "title": "CapabilityReference",
+        "type": "object"
+      },
+      "CapabilityStep": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Underlying work performed or described, not a retelling of its evidence. Use reporting when producing a report is itself the supported work.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Action",
+            "type": "string"
+          },
+          "component": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use null for a local action. For separately useful supported sub-work, reference its exact issued capability/version. To compose new capabilities in one batch, name its change with capability_id='new:<child change key>', version=1. A macro may be partial; its outcome need not complete a Goal."
+          },
+          "inputs": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Inputs",
+            "type": "array"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "outputs": {
+            "default": [],
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Outputs",
+            "type": "array"
+          },
+          "role": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/$defs/CapabilitySupport"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Support",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "role",
+          "support"
+        ],
+        "title": "CapabilityStep",
+        "type": "object"
+      },
+      "CapabilitySupport": {
+        "additionalProperties": false,
+        "description": "Exact issued observed-State selection; old quoted support stays unchanged.\n\nA reference establishes provenance, not entailment. Scientific observations keep\ntheir independent mandatory quotation/case admission contract.",
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Quote"
+          }
+        },
+        "required": [
+          "entry_version_id"
+        ],
+        "title": "CapabilitySupport",
+        "type": "object"
+      },
+      "CurrentInquiry": {
+        "additionalProperties": false,
+        "description": "Derived authorized present meaning; never replaces an as-assessed receipt.",
+        "properties": {
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "next_needed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Needed"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Question"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved",
+              "rejected",
+              "expired",
+              "superseded",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "working_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Working State"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "status"
+        ],
+        "title": "CurrentInquiry",
+        "type": "object"
+      },
+      "OperatingKnowledge": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "episodes": {
+            "items": {
+              "$ref": "#/$defs/CapabilityEpisode"
+            },
+            "title": "Episodes",
+            "type": "array"
+          },
+          "exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Exclusions",
+            "type": "array"
+          },
+          "handoffs": {
+            "items": {
+              "$ref": "#/$defs/CapabilityHandoff"
+            },
+            "title": "Handoffs",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs_review": {
+            "title": "Needs Review",
+            "type": "boolean"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/$defs/CapabilityStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "unknowns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknowns",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "version",
+          "name",
+          "outcome",
+          "conditions",
+          "exclusions",
+          "unknowns",
+          "steps",
+          "handoffs",
+          "episodes",
+          "needs_review"
+        ],
+        "title": "OperatingKnowledge",
+        "type": "object"
+      },
+      "UnderstandingContext": {
+        "additionalProperties": false,
+        "properties": {
+          "offset": {
+            "default": 0,
+            "maximum": 1024,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "owner_object_id": {
+            "title": "Owner Object Id",
+            "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Since"
+          },
+          "subject_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subject Object Id"
+          }
+        },
+        "required": [
+          "owner_object_id"
+        ],
+        "title": "UnderstandingContext",
+        "type": "object"
+      },
+      "UnderstandingEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective At"
+          },
+          "entry_version_id": {
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "formation": {
+            "enum": [
+              "observed",
+              "synthesized"
+            ],
+            "title": "Formation",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "statement",
+          "formation",
+          "updated_at",
+          "effective_at",
+          "evidence_ids"
+        ],
+        "title": "UnderstandingEntry",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "$ref": "#/$defs/UnderstandingContext"
+      },
+      "coverage": {
+        "title": "Coverage",
+        "type": "string"
+      },
+      "entries": {
+        "items": {
+          "$ref": "#/$defs/UnderstandingEntry"
+        },
+        "title": "Entries",
+        "type": "array"
+      },
+      "inquiries": {
+        "items": {
+          "$ref": "#/$defs/CurrentInquiry"
+        },
+        "title": "Inquiries",
+        "type": "array"
+      },
+      "next_offset": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next Offset"
+      },
+      "owner_object_id": {
+        "title": "Owner Object Id",
+        "type": "string"
+      },
+      "practices": {
+        "items": {
+          "$ref": "#/$defs/OperatingKnowledge"
+        },
+        "title": "Practices",
+        "type": "array"
+      },
+      "subject_name": {
+        "title": "Subject Name",
+        "type": "string"
+      },
+      "subject_object_id": {
+        "title": "Subject Object Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "owner_object_id",
+      "subject_object_id",
+      "subject_name",
+      "context",
+      "entries",
+      "practices",
+      "inquiries",
+      "next_offset",
+      "coverage"
     ]
   },
   "fyralis.app.workflow_authoring.WorkflowCommand": {
@@ -162283,6 +163204,18 @@
         "title": "Materiality",
         "type": "string"
       },
+      "report_owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Report Owner Object Id"
+      },
       "requested_outcome": {
         "maxLength": 2000,
         "minLength": 1,
@@ -175378,6 +176311,18 @@
             "title": "Materiality",
             "type": "string"
           },
+          "report_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Report Owner Object Id"
+          },
           "requested_outcome": {
             "maxLength": 2000,
             "minLength": 1,
@@ -178837,6 +179782,18 @@
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
+          },
+          "report_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Report Owner Object Id"
           },
           "requested_outcome": {
             "maxLength": 2000,
@@ -183113,6 +184070,18 @@
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
+          },
+          "report_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Report Owner Object Id"
           },
           "requested_outcome": {
             "maxLength": 2000,
@@ -188008,6 +188977,18 @@
             "minLength": 1,
             "title": "Materiality",
             "type": "string"
+          },
+          "report_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Report Owner Object Id"
           },
           "requested_outcome": {
             "maxLength": 2000,

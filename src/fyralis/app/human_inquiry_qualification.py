@@ -8,38 +8,43 @@ from typing import Any
 CHECKS = ("native_loop", "contracts", "architecture", "typing", "frontend", "preservation")
 
 
-def source_files(root: Path) -> dict[str, str]:
-    paths: list[Path] = []
-    for directory in ("src/fyralis", "migrations", "web/src", "tests", "fyralis_evaluation"):
-        paths.extend(
-            p
-            for p in (root / directory).rglob("*")
-            if p.is_file() and p.suffix in {".py", ".sql", ".json", ".ts", ".tsx", ".css"}
-        )
-    paths.extend(
-        root / p
-        for p in (
-            "tests/capabilities/test_human_inquiry_loop.py",
-            "tests/capabilities/test_inquiry_loop.py",
-            "scripts/qualify_human_inquiries.py",
-            "scripts/serve_company_preview.py",
-            "scripts/company_host_config.py",
-            "scripts/check_consolidation_preservation.py",
-            "scripts/consolidation_guarantees.json",
-            "pyproject.toml",
-            "architecture/public_api_snapshot.json",
-            "architecture/dependencies.json",
-            "deploy/release/migrations.sha256",
-        )
+def source_files(root: Path, *, installed: bool = False) -> dict[str, str]:
+    # A verified installation ships runtime resources, not company-bearing test/evaluation
+    # fixtures. Qualification records both closures; development canaries require the full one.
+    paths: set[Path] = set()
+    for directory in ("src/fyralis", "migrations", "web/src", "web/public", "deploy/release"):
+        for p in (root / directory).rglob("*"):
+            if not p.is_file() or "__pycache__" in p.parts or p.suffix in {".pyc", ".pyo"} or p.name == ".DS_Store":
+                continue
+            relative = p.relative_to(root)
+            if installed and relative.parts[:2] == ("web", "src") and (
+                "prototypes" in relative.parts[2:] or "test" in relative.parts[2:] or ".test." in p.name
+            ):
+                continue
+            paths.add(p)
+    runtime_inputs = (
+        "README.md", "pyproject.toml", "uv.lock", "web/package.json", "web/package-lock.json",
+        "web/index.html", "web/vite.config.ts", "web/tsconfig.json", "web/tsconfig.app.json", "web/tsconfig.node.json",
+        "scripts/serve_company_preview.py", "scripts/browser_origin.py", "scripts/company_host_config.py",
+        "scripts/company_human_processing.py", "scripts/company_release.py", "scripts/prepare_company_release.py",
+        "scripts/company_work_preview.py", "scripts/migrate.py", "scripts/check_package.py",
     )
-    return {
-        str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)
-    }
+    paths.update(root / p for p in runtime_inputs)
+    if not installed:
+        for directory in ("tests", "fyralis_evaluation"):
+            paths.update(p for p in (root / directory).rglob("*") if p.is_file() and p.suffix in {".py", ".sql", ".json"})
+        paths.update(root / p for p in (
+            "scripts/qualify_human_inquiries.py", "scripts/run_contextual_walkthrough.py",
+            "scripts/run_alpen_human_inquiry.py", "scripts/run_human_inquiry_live.py",
+            "architecture/runtime_paths.json", "scripts/check_consolidation_preservation.py",
+            "scripts/consolidation_guarantees.json", "architecture/public_api_snapshot.json", "architecture/dependencies.json",
+        ))
+    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
 class HumanInquiryDispatchGate:
-    def __init__(self, proof: Path, runtime_root: Path):
-        self.proof, self.root = proof, runtime_root
+    def __init__(self, proof: Path, runtime_root: Path, *, installed: bool = False):
+        self.proof, self.root, self.installed = proof, runtime_root, installed
 
     def __call__(self) -> None:
         try:
@@ -48,7 +53,7 @@ class HumanInquiryDispatchGate:
                 raise ValueError("unknown proof version")
             if any(data.get("checks", {}).get(key) is not True for key in CHECKS):
                 raise ValueError("missing or failed native qualification")
-            if data.get("source_files") != source_files(self.root):
+            if data.get("installed_source_files" if self.installed else "source_files") != source_files(self.root, installed=self.installed):
                 raise ValueError("stale or foreign source proof")
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise PermissionError("Human inquiry dispatch refused: " + str(error)) from error

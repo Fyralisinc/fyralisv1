@@ -5,10 +5,10 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
-from fyralis.foundation import EvidenceId, PrincipalContext
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 from fyralis.semantic_loop import state_access_scope_digest
 
-from .capability_inquiries import HumanInquiryService
+from .capability_inquiries import HumanInquiryService, HumanProcessingHold, HumanReportNeedsContext
 from .human_inquiry_qualification import HumanInquiryDispatchGate
 from .shared_identity_batch import SharedIdentityBatchRunner
 
@@ -21,6 +21,7 @@ class HumanInquiryWorker:
         *,
         authorized: bool,
         dispatch_gate: HumanInquiryDispatchGate | None,
+        owner_object_ids: frozenset[ObjectId] | None = None,
     ) -> None:
         if not authorized or not isinstance(dispatch_gate, HumanInquiryDispatchGate):
             raise PermissionError(
@@ -29,6 +30,7 @@ class HumanInquiryWorker:
         if dispatch_gate.root.resolve() != Path(__file__).resolve().parents[3]:
             raise PermissionError("Dispatch proof must bind the installed runtime")
         self.service, self.runner, self.gate = service, runner, dispatch_gate
+        self.owner_object_ids = owner_object_ids
 
     def run_once(self, principal: PrincipalContext, *, limit: int = 4) -> dict[str, Any]:
         if not 1 <= limit <= 20:
@@ -51,12 +53,25 @@ class HumanInquiryWorker:
                         "semantic_runs.human_request_events e "
                         "LEFT JOIN semantic_runs.human_requests r USING(tenant_id,question_id) "
                         "WHERE e.tenant_id=%s AND e.processing_state='pending' AND "
+                        "(%s::text[] IS NULL OR (e.payload->>'owner_object_id'=ANY(%s::text[]) OR EXISTS ("
+                        "SELECT 1 FROM semantic_runs.human_request_events original "
+                        "WHERE original.tenant_id=e.tenant_id AND original.result->>'investigation_id'=r.investigation_id "
+                        "AND original.payload->>'owner_object_id'=ANY(%s::text[])))) AND "
                         "(r.seed_request IS NULL OR "
                         "(r.seed_request->'principal'->>'principal_id'=%s "
                         "AND r.seed_request->'snapshot'->>'access_scope_digest'=%s)) "
                         "ORDER BY e.created_at,e.command_id LIMIT %s",
                         (
                             str(principal.tenant_id),
+                            sorted(self.owner_object_ids)
+                            if self.owner_object_ids is not None
+                            else None,
+                            sorted(self.owner_object_ids)
+                            if self.owner_object_ids is not None
+                            else None,
+                            sorted(self.owner_object_ids)
+                            if self.owner_object_ids is not None
+                            else None,
                             str(principal.principal_id),
                             state_access_scope_digest(principal),
                             limit,
@@ -74,7 +89,21 @@ class HumanInquiryWorker:
                         ):
                             continue
                         service.ingest_report(principal, EvidenceId(evidence), runner=self.runner)
-                        review = service.review_report(principal, EvidenceId(evidence))
+                        try:
+                            review = service.review_report(principal, EvidenceId(evidence))
+                        except HumanReportNeedsContext:
+                            with service._connect() as c:
+                                c.execute(
+                                    "UPDATE semantic_runs.human_request_events SET processing_state='blocked',result=%s "
+                                    "WHERE tenant_id=%s AND evidence_id=%s AND processing_state='pending'",
+                                    (
+                                        Jsonb(HumanProcessingHold().model_dump(mode="json")),
+                                        str(principal.tenant_id),
+                                        evidence,
+                                    ),
+                                )
+                            results.append({"evidence_id": evidence, "status": "blocked"})
+                            continue
                         result_json = review.model_dump(mode="json")
                         status = review.result.status
                     else:

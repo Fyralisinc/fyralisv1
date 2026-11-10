@@ -1,0 +1,7 @@
+{
+  "baseline": "8467cca9",
+  "target": "tests/product/test_ask_delivery_authority.py::test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun[post-synthesis]",
+  "reproduced_using": "Exact baseline ProductAskHttpApp loaded in separate temporary module against the same fixture",
+  "failure": "Store stub reports a pending existing row without body_digest; failure occurs before delivery/answer reader, both before and after this implementation",
+  "disposition": "Unchanged test retained; no infrastructure repair. Final qualifier names its working events/disconnection nodes and actual native contextual HTTP POST/current-scope/replay tests."
+}
