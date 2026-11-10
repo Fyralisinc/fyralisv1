@@ -1,7 +1,8 @@
 # Contextual company learning and plant-pilot implementation plan
 
 Date: 2026-11-10. Status: P1–P6 implementation and native qualification complete;
-real-model learning/read and cold proof complete; independent value review pending.
+real-model learning/read, cold proof and independent value review complete for one synthetic case.
+Two observed precision findings remain open; practitioner/production quality is unqualified.
 P7 requires the selected plant environment, sources and participants.
 Branch: `codex/learning-from-people-20261109`.
 Starting revision: `61d671b4` (clean before this planning work).
@@ -458,3 +459,13 @@ exposed an application scope mismatch. Explicit reporting authority is now disti
 focus, with immutable legacy-request recovery. New source-bound native/audit proof and separately
 authorized continuation are required before claiming the full semantic episode. All original
 receipts, pauses and closed allowances remain intact. See [actual changes, failures and proof](../reports/contextual-company-learning-20261110.md).
+
+
+## Final bounded review — 2026-11-10
+
+The separately approved eighth contact confirms worthwhile inquiry and supported knowledge gain.
+It flags two precision findings: do not infer a reported occurrence’s line from the selected focus,
+and do not promote a single attributed account to documented procedure. Keep these open in pilot
+review; neither broad semantic reliability nor employee usefulness is established by this case.
+All eight contacts are settled, all ledgers closed, cold saved reading passes and the owned study
+database is retired. No further models or runtime/prompt changes were made. [Final verdict](../reports/contextual-company-learning-20261110.md#final-independent-verdict-and-cleanup--2026-11-10).

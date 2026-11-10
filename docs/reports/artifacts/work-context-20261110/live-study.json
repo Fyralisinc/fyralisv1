@@ -1,8 +1,8 @@
 {
   "scope": "One synthetic artifact-free manufacturing episode; not real employees or production",
   "model": "gpt-6-sol:medium",
-  "model_contacts": 7,
-  "reported_input_tokens": 822430,
+  "model_contacts": 8,
+  "reported_input_tokens": 841460,
   "unknown_input_calls": 0,
   "in_flight_calls": 0,
   "question": "Can you recall one Packing Line 2 run marked complete on the output sheet that was still not ready for the next shift? What remained before it was ready, and who made that readiness call? Please correct the premise or point me to someone who would know if needed.",
@@ -249,6 +249,14 @@
   "original_stopped_receipt_files_unchanged": true,
   "cold_saved_reading": "Passed in a fresh model-blocked process using exact acknowledged outcomes and native historical input authorization",
   "employee_delivery": "Both original contribution and reply complete through native model-blocked worker recovery; repeat worker empty",
-  "independent_value_review": "Pending separate final one-contact approval",
-  "owned_database": "Retained for the pending final review and immediate exact-OID retirement afterward"
+  "independent_value_review": {
+    "useful_inquiry": true,
+    "supported_gain": true,
+    "reasons": "The original question sought a concrete example, remaining work, and the readiness decision, while inviting correction of its premise. The simulated reply added consequential detail absent from the initial account: Maya says the sheet\u2019s \u201ccomplete\u201d mark records target quantity, describes a label check after grade changes, and recalls a mismatch missing from the sheet. The after account cites the reply, attributes these claims to Maya, and preserves the unresolved run-level question.",
+    "unsupported_claims": "The reply does not establish that Tuesday\u2019s run was on Packing Line 2, was marked complete, or was unready. It does not establish an approved policy, a formal readiness decision by Noor, causation of a delayed handover, a rule for every run, or a measured benefit. The new question assumes Tuesday\u2019s mismatch was on Packing Line 2; the working state\u2019s phrase \u201cdocumented procedure\u201d overstates a single attributed report.",
+    "next_direction": "Ask Noor about the Tuesday mismatch without assuming the line or a readiness call. Compare any identified run\u2019s output sheet, label reconciliation, and handover record to determine what remained, who decided, and how the next shift learned it.",
+    "limitations": "This is one simulated employee reply, not real employee elicitation or independent corroboration. The original inquiry remains open. Technical permission and reader recovery do not establish semantic quality."
+  },
+  "owned_database": "Retired after final cold proof and review; exact OID/client check and final absence receipt recorded",
+  "semantic_value_passed": true
 }

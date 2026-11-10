@@ -5,11 +5,13 @@
 The isolated learning-from-people branch now carries explicit report scope/subject/time/correction,
 sparse-input inquiry review, actionable context holds, typed current reading/Ask, employee controls,
 agreed attention windows and one finite team processing owner. Final native/preservation/type/UI
-checks and the unchanged-source 374-case Learning audit pass. Seven real-model contacts added a
+checks and the unchanged-source 374-case Learning audit pass. The eight-contact study added a
 conditional readiness prerequisite, evolved the same inquiry and improved a colleague’s cited
 account. Scope and historical-reader faults were corrected with native success/replay proof; both
-saved accounts and employee delivery recover with models blocked. Independent value review is the
-only pending model step; actual employee/plant/deployment value remains unqualified. All old ledgers,
+saved accounts and employee delivery recover with models blocked. Independent review confirms
+useful new knowledge and a better account, while flagging an assumed line assignment and
+overstated procedure provenance. Actual employee/plant/deployment
+value remains unqualified. The study database is retired. All old ledgers,
 pauses, original sources and migrations stay intact. [Changes, actual evidence and remaining gates](../reports/contextual-company-learning-20261110.md).
 
 ## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs

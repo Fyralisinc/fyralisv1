@@ -1,10 +1,10 @@
 # Contextual company learning
 
 Date: 2026-11-10. Branch: `codex/learning-from-people-20261109`.
-Implementation baseline: `8467cca9`. Implementation and final native qualification pass. Seven
-real-model contacts completed the learning/read loop; model-blocked saved reading now passes.
-The independent final value reviewer is awaiting separate approval. Employee usefulness and
-production operation remain prospective gates.
+Implementation: `382d47bc`, from baseline `8467cca9`. Native qualification and the bounded
+real-model value review pass for this synthetic episode. Model-blocked saved reading passes.
+The reviewer identified two precision findings; actual employee usefulness and production
+operation remain prospective gates.
 
 ## Result and requirement
 
@@ -92,8 +92,8 @@ The scope correction keeps explicit reporting owner separate from semantic focus
 new reply reviews and reads the exact original owner for pre-extension frozen report requests.
 A restricted-grant native regression now traverses the separate company/process path. The exact
 saved model inquiry and review replay with models disabled; frozen requests were not rewritten.
-The original allowance is closed at two contacts with six unused retired. The retained synthetic
-DB has a concrete consumer: finishing the missing answer/read/cold proof after fresh authority.
+The original allowance is closed at two contacts with six unused retired. At that checkpoint the synthetic
+DB was retained for the missing answer/read/cold proof; it is now retired after final qualification.
 The approved continuation used five contacts and 488,476 reported input tokens, reusing that
 exact episode and question. The reply added the meaning of the completion mark and a conditional
 quality prerequisite; the same inquiry retained missing run-level/approval evidence and a concrete
@@ -153,11 +153,40 @@ both inquiry reviews and saved accounts. The native worker then settles both exi
 rows as complete, with no duplicate effects: [employee-visible native delivery](artifacts/work-context-20261110/complete-worker-delivery.json).
 
 Future canaries now issue/save `ask_with_receipt` results at answer time and cold-read those receipts,
-rather than replaying the historical research controller. The last independent evaluation, if
-approved, is exactly one contact / 100k reported-input threshold / five minutes, bringing the study
-to at most eight contacts; it does not repeat learning or regenerate either account.
+rather than replaying the historical research controller. The separately approved final review
+used one contact and 19,030 reported input tokens, within its 100k threshold and five-minute window.
+It repeated no learning and regenerated neither account.
 
 No migration, actual plant/account activation, external employee message, deployment, old allowance
 change or human-pause resumption occurred. `todo.md` did not need an empty edit: existing Work
 holds remain, and unexecuted practitioner/deployment requirements are gates rather than invented
 agreements to defer work.
+
+
+## Final independent verdict and cleanup — 2026-11-10
+
+[Independent review](artifacts/work-context-20261110/final-value-review.json): worthwhile inquiry
+and supported improvement both **pass**. The question invited a concrete example and correction.
+The reply added that the sheet records target quantity, a reported grade-change label check and an
+unrecorded mismatch. The after account cites the new source, attributes its claims to Maya and
+preserves the unresolved run-level question.
+
+The verdict also flags two open precision findings: a follow-up should not assume Tuesday’s
+mismatch occurred on Packing Line 2, and one attributed report should not be called a documented
+procedure. The better next inquiry asks Noor which line/run was involved and whether a readiness
+decision occurred, then compares the identified sheet, reconciliation and handover records.
+No approved policy, universal rule, causal explanation or measured benefit was established.
+These findings remain open quality requirements; a positive value verdict does not prove flawless
+inquiries. No prompt/runtime change or extra model contact was made after this bounded review.
+
+The full study used **8 CLI model contacts / 841,460 reported input tokens**, with zero unknown or
+in-flight contacts. All three ledgers are closed; original stopped receipts remain unchanged.
+[Final fresh-process, model-blocked reading](artifacts/work-context-20261110/final-value-review-cold.log)
+passed before the reviewer ran. [Database retirement](artifacts/work-context-20261110/study-database-retirement.json)
+checks exact OID 637446436, no active clients, successful retirement and final catalog absence.
+Free space recorded at retirement: 29,105,246,208 bytes. No owned study database remains.
+
+This demonstrates native mechanics and useful semantic improvement in one simulated employee
+case. It does not qualify real employee elicitation, sustained reliability, scale or unreviewed
+plant operation. Keep the precision findings visible in prospective pilot review; actual plant
+sources, participants, environment, restore and support gates remain as described above.

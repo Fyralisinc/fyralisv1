@@ -2,12 +2,12 @@
 
 ## Current position — 2026-11-10 — Contextual company learning and saved reading implemented
 
-The isolated branch passes final native gates and the unchanged-source Learning audit. Seven
-settled real-model contacts evolved a grounded inquiry and improved a cited colleague account.
+The isolated branch passes final native gates and the unchanged-source Learning audit. An
+eight-contact study evolved a grounded inquiry and improved a cited colleague account.
 The company/process authority boundary and historical saved-reading boundary now have native
 success/correction/recovery proof. Employee delivery and fresh-process saved reads pass with models
-blocked. The final independent reviewer awaits its one-contact approval; practitioner/plant and
-production qualification remain open. [Actual scope, failures and evidence](../reports/contextual-company-learning-20261110.md).
+blocked. The independent reviewer confirms supported gain and flags two precision findings; the study
+database is retired. Practitioner/plant and production qualification remain open. [Actual scope, failures and evidence](../reports/contextual-company-learning-20261110.md).
 
 ## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs
 
@@ -30334,3 +30334,14 @@ Final-04 passes all six native gates and the 374-case unchanged-source Learning 
 cold saved readings and employee delivery pass. Final independent review awaits its fresh one-contact
 approval; actual practitioner/plant/hosting and performance qualification stay open.
 [Requirement → paths → proof → remaining gaps](../reports/contextual-company-learning-20261110.md).
+
+
+## 2026-11-10 — Complete the approved eighth review and retire the study database
+
+The separate-context reviewer judged the question worthwhile and the after account better
+supported, while flagging an assumed Line 2 assignment and overstated “documented procedure”
+provenance. Preserved both findings as open quality requirements; no further prompt/model/runtime
+change. Final contact used 19,030 input tokens; total eight contacts / 841,460 reported input,
+zero unknown/in flight. Fresh-process model-blocked saved reading passed again. Retired the sole
+owned study DB after exact OID/no-client checks; final catalog confirms absence. Original ledgers,
+receipts, company data and pauses remain unchanged. [Verdict, boundaries and cleanup](../reports/contextual-company-learning-20261110.md).

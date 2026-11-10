@@ -13854,3 +13854,13 @@ historical receipt under current source/owner access. Do not rerun its old resea
 silently substitute today’s context. The native team regression now executes this transition.
 The real-model study’s exact acknowledged answers were recovered and reauthorized without inference;
 future harnesses must save the normal release receipt when the answer is first issued.
+
+
+## 2026-11-10 — Separate useful gain from complete premise and provenance precision
+
+The independent final reviewer found consequential new knowledge and a better cited account, but
+also an assumed line assignment in the next question and “documented procedure” wording stronger
+than one person’s report. A selected reasoning focus does not establish which line/run an occurrence
+belongs to; recorded testimony does not itself establish an approved/documented procedure. Preserve
+these qualifications and the missing evidence direction. One positive simulated value verdict is
+not proof of real employee usefulness or a zero-mistake prompt. [Actual review](../reports/artifacts/work-context-20261110/final-value-review.json).
