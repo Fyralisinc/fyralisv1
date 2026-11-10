@@ -1,5 +1,15 @@
 # Current implementation context
 
+## Current position — 2026-11-10 — Archived real-Alpen inquiry/update/read/replay passes
+
+Six bounded real-model contacts completed a source-anchored inquiry over 54 actual originals,
+9 observed State entries and 3 prior learned programs. A held later original passed native intake;
+the same inquiry and another reader's cited answer improved without inventing artifact continuity.
+Fresh-process model-blocked review/answer replay passes. Independent evaluation finds the question
+worthwhile but only partly answered by the later report. This is curated archived-evidence proof,
+not employee elicitation, exhaustive ingestion or deployment. All trial DBs retired; old pauses and
+allowances intact. [Actual value, boundaries and coverage warnings](../reports/alpen-human-inquiry-live-20261110.md).
+
 ## Current position — 2026-11-10 — Real-model human inquiry adds knowledge; full loop held
 
 One synthetic episode produced a grounded question for Maya, recovered an unrecorded acceptance

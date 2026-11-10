@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## 2026-11-10 — Later real evidence can improve an inquiry without answering it completely
+
+The Alpen report established reported Testnet deployment and release divergence, but did not bind
+the deployed artifact to the earlier branch request or settle a release rule. Preserve that
+partial contribution and narrow the next discriminating question; chronology is not artifact
+continuity. A naturally written archived report can assess relevance and reinterpretation, but
+cannot prove the question elicited its answer or measure employee burden. Verify persisted inquiry
+meaning, the colleague's cited account and model-blocked restart, not only model prose or receipts.
+An archived State restore also needs an explicit coverage boundary: unprocessed support routes are
+not proof of exhaustive fresh intake. [Executed example](../reports/alpen-human-inquiry-live-20261110.md).
+
 ## 2026-11-10 — Useful semantic output can precede an unqualified terminal handoff
 
 A real-model inquiry recovered an undocumented requirement and native intake retained it with

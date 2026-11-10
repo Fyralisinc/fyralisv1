@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-10 — Archived real-Alpen inquiry/update/read/replay passes
+
+Six bounded real-model contacts completed a source-anchored inquiry over 54 actual originals,
+9 observed State entries and 3 prior learned programs. A held later original passed native intake;
+the same inquiry and another reader's cited answer improved without inventing artifact continuity.
+Fresh-process model-blocked review/answer replay passes. Independent evaluation finds the question
+worthwhile but only partly answered by the later report. This is curated archived-evidence proof,
+not employee elicitation, exhaustive ingestion or deployment. All trial DBs retired; old pauses and
+allowances intact. [Actual value, boundaries and coverage warnings](../reports/alpen-human-inquiry-live-20261110.md).
+
 ## Current position — 2026-11-10 — Real-model human inquiry adds knowledge; full loop held
 
 One synthetic episode produced a grounded question for Maya, recovered an unrecorded acceptance
@@ -30265,3 +30275,16 @@ of paying again. Six contacts reported 1,206,924 input tokens; late usage interr
 review after acknowledged effects. Stopped all further models and kept the full-loop claim open.
 Owned synthetic DBs retired; original company data/pauses/allowances untouched. No runtime/prompt
 change or deployment. [Executed boundaries and failures](../reports/human-inquiry-live-20261110.md).
+
+## 2026-11-10 — Prove the archived Alpen inquiry loop with actual source, State and prior Learning
+
+Verified exact initial/held evidence and State against the read-only source. Restored prior programs
+unchanged, excluded the retrospective Goal, and let current native Learning choose the gap/person.
+The real later report added reported Testnet/release/Mainnet divergence; native intake and same-ID
+review narrowed the missing branch/build link. A distinct reader received a source-cited update;
+fresh model-disabled replay completed both reviews and the answer. Independent evaluator judged
+worthwhile inquiry, partial answer and useful remaining direction. Six contacts/2.446M reported
+input/~413 seconds live, 0 unknown/inflight; all owned trial/rehearsal DBs retired. Kept employee
+elicitation, archive coverage warnings and production qualification distinct. No app/prompt change,
+customer writes, external messages, old-pause resumption or deployment.
+[Evidence and limits](../reports/alpen-human-inquiry-live-20261110.md).
