@@ -2,6 +2,9 @@
 
 Date: 2026-11-10. Status: design review; proposed changes are not implemented.
 
+Follow-on: [branch-specific implementation plan](../plans/work-context-and-walkthroughs-20261110.md)
+with contracts, sequence, native/model/participant gates and compatibility accounting.
+
 ## Finding
 
 Fyralis already has most of the semantic foundations behind the seven proposed features.

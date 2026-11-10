@@ -1,5 +1,13 @@
 # Current implementation context
 
+## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs
+
+The branch-specific follow-on plan reuses native human inquiry, State/capabilities, Ask and
+outcomes. It sequences explicit report context/correction, sparse-input walkthrough proof,
+work-centered reading, contact policy and verified bounded team composition. This is planning
+only: no runtime, schema, model allowance, company data, deployment or Work pause changed.
+[Detailed contracts, stages and acceptance gates](../plans/work-context-and-walkthroughs-20261110.md).
+
 ## Current position — 2026-11-10 — Archived real-Alpen inquiry/update/read/replay passes
 
 Six bounded real-model contacts completed a source-anchored inquiry over 54 actual originals,

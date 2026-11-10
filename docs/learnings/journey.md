@@ -1,5 +1,13 @@
 # Implementation journey
 
+## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs
+
+The follow-on plan sequences contextual saving/correction, sparse-input native walkthrough proof,
+work-centered reading, selected contact policy, existing outcomes and verified bounded team
+composition. It is proposed implementation on this branch; runtime behavior and all existing
+company/model/Work holds remain unchanged.
+[Contracts, dependencies, compatibility and acceptance](../plans/work-context-and-walkthroughs-20261110.md).
+
 ## Current position — 2026-11-10 — Archived real-Alpen inquiry/update/read/replay passes
 
 Six bounded real-model contacts completed a source-anchored inquiry over 54 actual originals,
@@ -30288,3 +30296,14 @@ input/~413 seconds live, 0 unknown/inflight; all owned trial/rehearsal DBs retir
 elicitation, archive coverage warnings and production qualification distinct. No app/prompt change,
 customer writes, external messages, old-pause resumption or deployment.
 [Evidence and limits](../reports/alpen-human-inquiry-live-20261110.md).
+
+## 2026-11-10 — Plan contextual company learning on the human-inquiry branch
+
+Pinned the clean 61d671b4 baseline and mapped the reviewed foundations into ordered implementation
+stages. Specified explicit report scope/subject/time/correction, legacy digest preservation,
+actual-intake-derived anchors, typed needs-context holds, same-inquiry continuation and a derived
+understanding view. Kept contact timing, current prompt quality, existing outcomes and bounded
+team processing within their native owners. Work integration remains human-deferred; capture
+adapters and prospective plant qualification require their selected workflow and authority.
+Documentation only; local-link/text/scoped-diff review, no application tests or model calls.
+[Implementation plan](../plans/work-context-and-walkthroughs-20261110.md).
