@@ -190,3 +190,7 @@ This demonstrates native mechanics and useful semantic improvement in one simula
 case. It does not qualify real employee elicitation, sustained reliability, scale or unreviewed
 plant operation. Keep the precision findings visible in prospective pilot review; actual plant
 sources, participants, environment, restore and support gates remain as described above.
+
+Follow-on: [the two precision policy fixes and focused native regressions](inquiry-precision-20261110.md)
+are now implemented. This preserves the study's original outputs and verdict; autonomous accuracy
+of the changed prompts remains a separate unexecuted qualification.

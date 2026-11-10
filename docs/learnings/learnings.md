@@ -13864,3 +13864,10 @@ than one person’s report. A selected reasoning focus does not establish which 
 belongs to; recorded testimony does not itself establish an approved/documented procedure. Preserve
 these qualifications and the missing evidence direction. One positive simulated value verdict is
 not proof of real employee usefulness or a zero-mistake prompt. [Actual review](../reports/artifacts/work-context-20261110/final-value-review.json).
+
+Follow-on executable guardrail: check the actual emitted native policy, compact/stateless paths
+and bounded repair turns as well as the general guide. Native atomic intake has its own policy;
+editing only the ordinary prompt misses it. The focused regression first failed on absent policy,
+then the native scenario exercised same-inquiry lookup/correction and recovery with source
+qualifications intact. Prompt-delivery checks and authored successful flows still do not score
+autonomous model judgment. [Precision implementation and proof](../reports/inquiry-precision-20261110.md).

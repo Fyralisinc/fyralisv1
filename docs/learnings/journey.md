@@ -1,13 +1,14 @@
 # Implementation journey
 
-## Current position — 2026-11-10 — Contextual company learning and saved reading implemented
+## Current position — 2026-11-10 — Inquiry precision policy and native correction loop
 
-The isolated branch passes final native gates and the unchanged-source Learning audit. An
-eight-contact study evolved a grounded inquiry and improved a cited colleague account.
-The company/process authority boundary and historical saved-reading boundary now have native
-success/correction/recovery proof. Employee delivery and fresh-process saved reads pass with models
-blocked. The independent reviewer confirms supported gain and flags two precision findings; the study
-database is retired. Practitioner/plant and production qualification remain open. [Actual scope, failures and evidence](../reports/contextual-company-learning-20261110.md).
+The isolated branch adds shared guidance for the two independent-review findings: selected context
+does not identify an incident, and saved testimony does not establish a documented/approved
+procedure. Emitted-policy and native report/reply/correction/read/recovery checks cover the changed
+paths. Historical completed receipts retain current authority checks; unfinished old requests stay
+held. The earlier eight-contact study remains evidence for its original prompts, not semantic
+qualification of this revision. No new model call or production change occurred.
+[Actual scope, proof and remaining gaps](../reports/inquiry-precision-20261110.md).
 
 ## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs
 
@@ -30345,3 +30346,14 @@ change. Final contact used 19,030 input tokens; total eight contacts / 841,460 r
 zero unknown/in flight. Fresh-process model-blocked saved reading passed again. Retired the sole
 owned study DB after exact OID/no-client checks; final catalog confirms absence. Original ledgers,
 receipts, company data and pauses remain unchanged. [Verdict, boundaries and cleanup](../reports/contextual-company-learning-20261110.md).
+
+## 2026-11-10 — Implement the two observed precision fixes without another subsystem
+
+One shared source-claim policy reaches native and ordinary intake, inquiry selection/review,
+bounded correction and cited Ask. It separates selected focus from incident identity and reported
+practice from documentation/approval. A new native case preserves an unassigned incident, accepts
+the author's exact correction to Line 3, advances the same inquiry and cold-replays the cited
+account. Current prompt pins change; completed v5 intake remains readable under fresh access and
+unfinished old requests remain held. Existing assertions and 106 preservation obligations remain.
+No new model contact, migration, UI, company copy, allowance or pause change.
+[Requirement → paths → executed proof → remaining semantic gates](../reports/inquiry-precision-20261110.md).

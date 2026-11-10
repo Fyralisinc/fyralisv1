@@ -1306,3 +1306,20 @@ test-simulated-founder-journey: consolidation-check
 .PHONY: test-human-inquiries
 test-human-inquiries:
 	PYTHONPATH=src:. $(PILOT_PYTHON) scripts/qualify_human_inquiries.py --output docs/reports/artifacts/learning-from-people-20261109/native-proof.json
+
+# Prompt precision plus the affected native inquiry/reply/correction/read/recovery lifecycle.
+# Provider-free; this does not renew a model allowance or qualify autonomous semantic quality.
+.PHONY: test-inquiry-precision
+test-inquiry-precision: consolidation-check architecture contracts
+	PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	  tests/providers/test_source_claim_precision.py \
+	  tests/providers/test_learning_instruction_owner.py \
+	  tests/semantic_loop/test_semantic_topology_prompt.py \
+	  tests/semantic_loop/test_runtime_loop.py::test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence \
+	  tests/capabilities/test_inquiry_precision.py \
+	  tests/capabilities/test_human_inquiry_loop.py \
+	  tests/capabilities/test_contextual_walkthrough.py \
+	  tests/app/test_host_owned_author_version.py \
+	  tests/app/test_native_author_contract.py::test_author_contract_is_frozen_only_for_native_atomic_staging \
+	  tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay \
+	  tests/app/test_human_inquiry_qualification.py

@@ -1,4 +1,4 @@
-"""Saved v35/v4 receipts remain readable; unfinished old wire requires reassessment."""
+"""Saved v35/v4-v5 receipts remain readable; unfinished old wire requires reassessment."""
 
 import pytest
 from psycopg.types.json import Jsonb
@@ -9,8 +9,12 @@ from tests.app.test_native_author_contract import _case, _cold, _unchanged_rows
 
 
 @pytest.mark.parametrize("pending", (False, True))
+@pytest.mark.parametrize("author", (
+    "native-subject-state-v4-single-admission",
+    "native-subject-state-v5-host-owned-selections",
+))
 def test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire(
-    connection_factory, tenant, pending,
+    connection_factory, tenant, pending, author,
 ):
     def hold(stage):
         if pending and stage == "after_state_commit":
@@ -28,7 +32,7 @@ def test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire(
         ).fetchone()
         assert spec["contract"] == "shared-identity-batch-v35-single-admission"
         assert spec["native_author_contract"] == VERSION
-        spec["native_author_contract"] = "native-subject-state-v4-single-admission"
+        spec["native_author_contract"] = author
         connection.execute(
             "UPDATE workflow_assimilation.shared_identity_sessions SET request_json=%s "
             "WHERE batch_id=%s", (Jsonb(spec), batch_id),
@@ -64,7 +68,7 @@ def test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire(
 
 
 def test_current_author_policy_names_the_host_owned_wire_boundary():
-    assert VERSION == "native-subject-state-v5-host-owned-selections"
+    assert VERSION == "native-subject-state-v6-source-claim-precision"
     assert "retains unchanged draft siblings" in SEMANTIC_POLICY
     assert "Do not reconstruct sibling lists" in SEMANTIC_POLICY
     assert "draft digests" in SEMANTIC_POLICY

@@ -15209,3 +15209,15 @@ complete frozen inputs under current access, while the HTTP host separately rech
 owner grant. Ordinary non-contextual assessment behavior remains unchanged. The canary now issues
 saved native release receipts at answer time; recovery of an older study uses its exact acknowledged
 journal output and the same historical reader, never a rewritten context or a regenerated answer.
+
+## 2026-11-10 — Share claim-precision policy and preserve versioned historical reading
+
+Use one semantic guidance block for incident identity and practice/documentation/approval
+distinctions across current intake, Learning, correction and Ask. The host's existing reference
+and authority validation remains mechanical; do not add a keyword-based semantic validator or a
+second knowledge store. Fresh authoring uses new prompt pins/native v6. Reuse the existing
+historical lookup to read completed v5 receipts exactly with fresh source access; pending v5 stays
+held for reassessment instead of silently adopting new instructions. Historical receipt support
+is deliberate, not a temporary fresh-authoring path. Provider-free emitted-policy and full native
+correction/replay checks qualify mechanics; revised autonomous accuracy needs its own authorized
+model evidence. [Implementation and acceptance](../reports/inquiry-precision-20261110.md).

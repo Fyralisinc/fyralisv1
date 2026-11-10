@@ -1,5 +1,15 @@
 # Current implementation context
 
+## Current position — 2026-11-10 — Inquiry precision policy implemented
+
+The human-learning branch now shares explicit incident-scope and procedure-provenance guidance
+across intake, Learning, correction and Ask. A focused provider-free gate covers the emitted policy
+and report → inquiry → reply → explicit correction → cited reading → model-blocked recovery.
+Fresh prompts are versioned; completed prior-v5 intake remains readable with current authority and
+unfinished requests stay held. Autonomous accuracy of the revised prompts remains unqualified;
+no model allowance, company data, pause or deployment changed.
+[Changes, executed proof and limits](../reports/inquiry-precision-20261110.md).
+
 ## Current position — 2026-11-10 — Contextual learning implemented; native and model loop read back
 
 The isolated learning-from-people branch now carries explicit report scope/subject/time/correction,

@@ -158,7 +158,7 @@ from .learning_reference_repair import (
     prepare_reference_repair,
     validate_repair_preserves_content,
 )
-from .prompts import INQUIRY_SELECTION_GUIDANCE
+from .prompts import INQUIRY_SELECTION_GUIDANCE, SOURCE_CLAIM_PRECISION_GUIDANCE
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
@@ -166,8 +166,8 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v51"] = "scientific-learning-v51"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v75"] = (
-    "scientific-learning-prompt-v75"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v76"] = (
+    "scientific-learning-prompt-v76"
 )
 
 
@@ -9297,7 +9297,8 @@ def render_learning_hypothesis_batch_prompt(request: LearningHypothesisBatchRequ
         for row, single in zip(payload["seeds"], request.individual_requests(), strict=True)
     ]
     return (
-        _LEARNING_HYPOTHESIS_INSTRUCTIONS
+        SOURCE_CLAIM_PRECISION_GUIDANCE
+        + _LEARNING_HYPOTHESIS_INSTRUCTIONS
         + """
 
 BATCH COMPATIBILITY CONTRACT

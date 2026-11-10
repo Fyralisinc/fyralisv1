@@ -2,10 +2,13 @@
 
 Date: 2026-11-10. Status: P1–P6 implementation and native qualification complete;
 real-model learning/read, cold proof and independent value review complete for one synthetic case.
-Two observed precision findings remain open; practitioner/production quality is unqualified.
+The two observed precision findings have prompt-policy and provider-free regression fixes;
+autonomous accuracy of the revised prompts and practitioner/production quality are unqualified.
 P7 requires the selected plant environment, sources and participants.
 Branch: `codex/learning-from-people-20261109`.
 Starting revision: `61d671b4` (clean before this planning work).
+
+Follow-on implementation: [inquiry precision policy, lifecycle and executed gate](../reports/inquiry-precision-20261110.md).
 
 This extends the implemented [human inquiry loop](learning-from-people-implementation-20261109.md)
 and follows the [source review](../reports/plant-pilot-foundations-review-20261110.md).

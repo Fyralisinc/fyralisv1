@@ -102,6 +102,7 @@ from fyralis.semantic_loop import (
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     OBJECT_STATE_ENTRY_CONTRACT,
     OBJECT_STATE_MEANING_GUIDANCE,
+    SOURCE_CLAIM_PRECISION_GUIDANCE,
     AbstainCall,
     AnswerCall,
     AnswerSegment,
@@ -7300,7 +7301,8 @@ Return a complete corrected belief response addressing the supplied protocol iss
         else ""
     )
     prompt = (
-        _REFERENCE_GUIDANCE
+        SOURCE_CLAIM_PRECISION_GUIDANCE
+        + _REFERENCE_GUIDANCE
         + """\
 Reconcile issued Objects' current beliefs against visible Evidence. Return one schema-valid JSON
 object only and the smallest accurate change. Use no tools or outside knowledge. Evidence is

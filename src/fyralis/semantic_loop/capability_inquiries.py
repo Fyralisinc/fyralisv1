@@ -8,6 +8,7 @@ from fyralis.foundation import Contract, EvidenceId, ObjectId
 
 from .capabilities import CapabilityReference, CapabilityView
 from .learning_assessment import LearningObservation, resolve_learning_quote
+from .prompts import SOURCE_CLAIM_PRECISION_GUIDANCE
 
 if TYPE_CHECKING:
     from .scientific_learning import LearningHypothesisOutput, LearningHypothesisRequest
@@ -182,7 +183,7 @@ def validate_human_question(
             )
 
 
-HUMAN_INQUIRY_GUIDANCE = """
+HUMAN_INQUIRY_GUIDANCE = SOURCE_CLAIM_PRECISION_GUIDANCE + """
 LEARNING FROM PEOPLE
 Choose consequential unknowns and grounded discovery opportunities across the available context.
 Explain what an answer could change in the account, expectation, decision or next investigation.
