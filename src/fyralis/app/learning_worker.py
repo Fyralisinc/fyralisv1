@@ -48,11 +48,13 @@ class BackgroundLearningWorker:
         identity_review: IdentityReviewTask | None = None,
         goal_review: Callable[[PrincipalContext], dict[str, Any]] | None = None,
         batches_per_learning: int = BATCHES_PER_LEARNING,
+        on_pass_completed: Callable[..., None] | None = None,
         min_transitions: int | None = None,
         max_transitions: int | None = None,
         execution_profile: dict[str, Any] | None = None,
     ) -> None:
         self._connect, self._loop, self._retrieval = connect, loop, retrieval
+        self._on_pass_completed = on_pass_completed
         self._clock = clock or SystemClock()
         self._identity_review = identity_review
         self._goal_review = goal_review
@@ -700,6 +702,8 @@ class BackgroundLearningWorker:
                 **({"resume_publication_review": True} if resume_publication_review else {}),
                 **({"goal_reasoning": goal_reasoning} if goal_reasoning is not None else {}),
             )
+            if self._on_pass_completed is not None:
+                self._on_pass_completed(frontier_request, seed_request, outcome)
             result["learning_pass"] = outcome.model_dump(mode="json")
         except BaseException as error:
             failure = error

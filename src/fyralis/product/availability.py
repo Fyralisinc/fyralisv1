@@ -30,6 +30,7 @@ def product_availability(
             owner_options.append({"object_id": str(owner_id), "name": owner.canonical_name})
     human = policy.actor_object_id is not None
     operations = {
+        "human_reports": human and bool(policy.human_report_owner_object_ids),
         "company_write": bool(policy.product_goal_owner_object_ids),
         "ask": True,
         "work": getattr(runtime, "work", None) is not None,

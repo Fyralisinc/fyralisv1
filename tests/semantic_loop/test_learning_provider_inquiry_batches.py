@@ -16,6 +16,68 @@ from tests.semantic_loop.test_learning_authorization_batching import (
 )
 
 
+def test_completed_context_accepts_later_inquiry_progress_but_rechecks_its_access(
+    graph_with_inquiry_inputs, connection_factory, instant, evidence_ledger, tenant
+):
+    from fyralis.semantic_loop import InvestigationDecisionEffect, InvestigationDisposition
+
+    (loop, _frontier, request, _model, _originals), _source, ids, context = (
+        graph_with_inquiry_inputs
+    )
+    later = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="later-inquiry-progress",
+        item="later",
+        content="The approval was withdrawn; revised scope still needs confirmation.",
+    )
+    current = _run(
+        loop._retrieval,
+        PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+        tenant,
+        request.principal,
+        later,
+        RunId("later-inquiry-progress"),
+    )
+    loop._investigations.apply_effects(
+        tenant,
+        RunId("later-inquiry-progress"),
+        (),
+        (
+            InvestigationDecisionEffect(
+                effect_ordinal=1,
+                investigation_id=ids[0],
+                disposition=InvestigationDisposition.KEEP_OPEN,
+                reason="Later progress updates this inquiry.",
+                evidence_ids=(later.evidence_id,),
+                matched_evidence_sequence=later.evidence_sequence,
+                working_state="The approval was withdrawn.",
+                next_needed="Confirm revised scope.",
+            ),
+        ),
+        principal=request.principal,
+        snapshot=current.snapshot,
+        max_open=1000,
+        inactivity_window=10000,
+    )
+    loop._authorize_resumed_learning_context(request, context, completed=True)
+    with pytest.raises(scientific.SemanticInputDenied, match="inquiry.*authorized"):
+        loop._authorize_resumed_learning_context(request, context, completed=False)
+    with connection_factory() as c:
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] WHERE tenant_id=%s AND evidence_id=%s",
+            (tenant, later.evidence_id),
+        )
+    with pytest.raises(scientific.SemanticInputDenied, match="inquiry.*authorized"):
+        loop._authorize_resumed_learning_context(request, context, completed=True)
+    with connection_factory() as c:
+        c.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] WHERE tenant_id=%s AND evidence_id=%s",
+            (tenant, later.evidence_id),
+        )
+    loop._authorize_resumed_learning_context(request, context, completed=True)
+
+
 @pytest.fixture
 def graph_with_inquiry_inputs(
     connection_factory, instant, evidence_ledger, object_registry, tenant, request

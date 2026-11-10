@@ -58,32 +58,71 @@ class ConnectedAuthor(BASE_AUTHOR):
                 "source_entry_version_ids": [r["entry_version_id"] for r in rows],
                 "focus_object_ids": list(dict.fromkeys(r["object_id"] for r in rows)),
             }
-            previous = next((i for i in frontier["resumable_investigations"]
-                             if i["question"] == LEARNED_QUESTION), None)
+            previous = next(
+                (
+                    i
+                    for i in frontier["resumable_investigations"]
+                    if i["question"] == LEARNED_QUESTION
+                ),
+                None,
+            )
             if previous is not None:
                 seed["resume_investigation_id"] = previous["investigation_id"]
-            selected = await sdk.call_tool("select_learning_questions", {"result": {"seeds": [seed]}})
+            selected = await sdk.call_tool(
+                "select_learning_questions", {"result": {"seeds": [seed]}}
+            )
             packet = selected.structured_content
             assert not selected.is_error and packet.get("prepared_question"), packet
             view = packet["prepared_question"]
             seed = view["seed_id"]
-            material = (await sdk.call_tool("read_learning_material", {
-                "seed_id": seed, "entry_version_ids": view["eligible_entry_version_ids"],
-            })).structured_content
-            entries = material["entries"]
+            entries = []
+            eligible = view["eligible_entry_version_ids"]
+            for offset in range(0, len(eligible), 6):
+                material = await sdk.call_tool(
+                    "read_learning_material",
+                    {
+                        "seed_id": seed,
+                        "entry_version_ids": eligible[offset : offset + 6],
+                    },
+                )
+                assert not material.is_error, material
+                entries.extend(material.structured_content["entries"])
             assert entries and any("Atlas" in row["statement"] for row in entries)
+            reuse = None
             if view["inquiry"] is None:
-                lookup = (await sdk.call_tool("lookup_investigations", {"query": {
-                    "seed_id": seed, "question": LEARNED_QUESTION, "resolution_need": RESOLUTION,
-                }})).structured_content
-                assert lookup.get("items") == [], lookup
+                lookup = (
+                    await sdk.call_tool(
+                        "lookup_investigations",
+                        {
+                            "query": {
+                                "seed_id": seed,
+                                "question": LEARNED_QUESTION,
+                                "resolution_need": RESOLUTION,
+                            }
+                        },
+                    )
+                ).structured_content
+                items = lookup.get("items", [])
+                reuse = next(
+                    (
+                        item
+                        for item in items
+                        if item["question"] == LEARNED_QUESTION
+                        and item["resolution_need"] == RESOLUTION
+                    ),
+                    None,
+                )
+                assert not items or reuse is not None, lookup
             effect = {
                 "decision": "investigation",
                 "reason": "The reported scope is supported; actual launch readiness is unverified.",
                 "observations": [{"entry_version_id": r["entry_version_id"]} for r in entries],
-                "related_entry_version_ids": [], "next_needed": RESOLUTION,
+                "related_entry_version_ids": [],
+                "next_needed": RESOLUTION,
             }
-            if view["inquiry"] is None:
+            if reuse is not None:
+                effect["reuse_investigation_id"] = reuse["investigation_id"]
+            elif view["inquiry"] is None:
                 effect["novelty_reason"] = "The authorized lookup issued no equivalent inquiry."
             if "capability_review" in json.dumps(view["submission_schema"]):
                 effect["capability_review"] = {
@@ -93,18 +132,32 @@ class ConnectedAuthor(BASE_AUTHOR):
                     "capabilities": [],
                 }
             # A real mistaken field must receive feedback, then the same meaning completes.
-            rejected = await sdk.call_tool("submit_learning_result", {
-                "seed_id": seed, "explanation": effect["reason"],
-                "result": {**effect, "host_completion": True},
-            })
+            rejected = await sdk.call_tool(
+                "submit_learning_result",
+                {
+                    "seed_id": seed,
+                    "explanation": effect["reason"],
+                    "result": {**effect, "host_completion": True},
+                },
+            )
             assert rejected.structured_content["status"] == "rejected"
-            accepted = await sdk.call_tool("submit_learning_result", {
-                "seed_id": seed, "explanation": effect["reason"], "result": effect,
-            })
+            accepted = await sdk.call_tool(
+                "submit_learning_result",
+                {
+                    "seed_id": seed,
+                    "explanation": effect["reason"],
+                    "result": effect,
+                },
+            )
             assert accepted.structured_content["status"] == "accepted", accepted
-            self.phases.append({"kind": "learning", "material": entries,
-                                "feedback": rejected.structured_content,
-                                "accepted": accepted.structured_content})
+            self.phases.append(
+                {
+                    "kind": "learning",
+                    "material": entries,
+                    "feedback": rejected.structured_content,
+                    "accepted": accepted.structured_content,
+                }
+            )
 
     async def choose_next(self, sdk, view, recommendation):
         candidates = view.context["question_uncertainties"]

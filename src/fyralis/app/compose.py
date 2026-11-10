@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, cast
 
@@ -31,8 +31,8 @@ from fyralis.app.goal_reasoning import GoalReasoningCoordinator
 from fyralis.app.goal_review import GoalReviewAuthorizer, GoalReviewService
 from fyralis.app.learning_goals import GoalLearningReader
 from fyralis.app.learning_worker import BackgroundLearningWorker
-from fyralis.app.runtime_settings import RuntimeSettingsService
 from fyralis.app.person_goals import PersonGoalModel, PersonGoalService
+from fyralis.app.runtime_settings import RuntimeSettingsService
 from fyralis.app.scenarios import ScenarioAuthorizer, ScenarioService
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
@@ -89,6 +89,9 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 if TYPE_CHECKING:
     from fyralis.app.company_work_installation import CompanyWorkInstallation
+    from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
+    from fyralis.app.human_inquiry_worker import HumanInquiryWorker
+    from fyralis.app.shared_identity_batch import SharedBatchModel
 
 
 @dataclass(frozen=True)
@@ -118,6 +121,7 @@ class RuntimeApplication:
     scenario_service: ScenarioService
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
+    human_inquiries: CapabilityInquiryService
     capability_inquiries: CapabilityInquiryService
     capability_requests: CapabilityRequestService
     goal_clarifications: GoalClarificationService
@@ -141,6 +145,7 @@ class RuntimeApplication:
     reconciliation_store: PostgresReconciliationStore
     reconciliation: ReconciliationWorker
     answering: QuestionAnsweringService
+    human_inquiry_worker: "HumanInquiryWorker | None" = None
     identities: IdentityService | None = None
     work: WorkService | None = None
     demonstrations: DemonstrationService | None = None
@@ -195,6 +200,9 @@ def compose_runtime(
     goal_next_inquiry_authorizer: GoalGapAuthorizer | None = None,
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
     capability_inquiry_authorizer: GoalDeclarationAuthorizer | None = None,
+    human_intake_model: "SharedBatchModel | None" = None,
+    human_processing_authorized: bool = False,
+    human_processing_gate: "HumanInquiryDispatchGate | None" = None,
     capability_operation_authorizer: OperationAuthorizer | None = None,
     capability_operation_learning_principal: PrincipalContext | None = None,
     goal_gap_worker_authorizer: GoalGapWorkerAuthorizer | None = None,
@@ -267,19 +275,26 @@ def compose_runtime(
     # Product Question is a read-only Search/Answer contract. A native source
     # author's inline State protocol cannot be inherited by that separate port.
     ask_config = (
-        config.model_copy(update={
-            "prompt_version": STATE_ONLY_PROMPT_VERSION,
-            "protocol_version": STATE_ONLY_PROTOCOL_VERSION,
-        }) if config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION else config
+        config.model_copy(
+            update={
+                "prompt_version": STATE_ONLY_PROMPT_VERSION,
+                "protocol_version": STATE_ONLY_PROTOCOL_VERSION,
+            }
+        )
+        if config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        else config
     )
     learning_config = learning_semantic_config or config
     if settings is not None:
         if company_work_installation is not None:
             company_work_installation.new_work_limits = (
-                settings.work.max_model_calls, settings.work.max_tool_calls
+                settings.work.max_model_calls,
+                settings.work.max_tool_calls,
             )
         if assimilation_batch_policy is not None:
-            raise ValueError("Choose the configured batch size or an explicit batch policy, not both")
+            raise ValueError(
+                "Choose the configured batch size or an explicit batch policy, not both"
+            )
         assimilation_batch_size = settings.assimilation.batch_size
         workflow_max_attempts = settings.assimilation.max_attempts
         config = settings.semantic_config("assimilation", config)
@@ -429,8 +444,7 @@ def compose_runtime(
         learning_input_authorizer=lambda principal, reference: (
             scientific_learning_reader.authorize_observed_input(principal, reference)
             if reference.purpose == "observed_context"
-            else
-            scientific_learning_reader.authorize_completed_input(principal, reference)
+            else scientific_learning_reader.authorize_completed_input(principal, reference)
         ),
         product_config=ask_config,
         question_index=(
@@ -624,6 +638,7 @@ def compose_runtime(
         )
         if demonstration_authorizer is not None
         else None,
+        human_inquiries=capability_inquiries,
         capability_inquiries=capability_inquiries,
         capability_requests=capability_requests,
         capabilities=scientific_learning_reader.capabilities,
@@ -710,17 +725,23 @@ def compose_runtime(
                 scientific_learning_loop,
                 retrieval,
                 clock=clock,
+                on_pass_completed=capability_inquiries.capture_pass,
                 goal_review=goal_reviews.run_once if goal_reviews.configured else None,
-                **({
-                    "batches_per_learning": settings.automation.learning_every_batches,
-                    "min_transitions": settings.learning.min_transitions,
-                    "max_transitions": settings.learning.max_transitions,
-                    "execution_profile": {
-                        "config": learning_config.model_dump(mode="json"),
-                        "provider": settings.provider.model_dump(mode="json"),
-                        "frontier": settings.learning.model_dump(mode="json"),
-                    },
-                } if settings is not None else {}),
+                **cast(
+                    dict[str, Any],
+                    {
+                        "batches_per_learning": settings.automation.learning_every_batches,
+                        "min_transitions": settings.learning.min_transitions,
+                        "max_transitions": settings.learning.max_transitions,
+                        "execution_profile": {
+                            "config": learning_config.model_dump(mode="json"),
+                            "provider": settings.provider.model_dump(mode="json"),
+                            "frontier": settings.learning.model_dump(mode="json"),
+                        },
+                    }
+                    if settings is not None
+                    else {},
+                ),
                 identity_review=None
                 if identity_review_model is None
                 else IdentityReviewTask(
@@ -744,6 +765,37 @@ def compose_runtime(
         if identity_model is None
         else IdentityService(connect, evidence, objects, identity_model),
     )
+    if (
+        human_intake_model is not None
+        or human_processing_authorized
+        or human_processing_gate is not None
+    ):
+        if (
+            not human_processing_authorized
+            or human_intake_model is None
+            or human_processing_gate is None
+        ):
+            raise PermissionError(
+                "Human processing requires its model, explicit authority and source proof"
+            )
+        if scientific_learning_loop is None or identity_model is None:
+            raise PermissionError(
+                "Human processing requires configured native Learning and identity models"
+            )
+        from fyralis.app.human_inquiry_worker import HumanInquiryWorker
+        from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
+
+        runner = SharedIdentityBatchRunner(application, human_intake_model, config)
+        application = replace(
+            application,
+            human_inquiry_worker=HumanInquiryWorker(
+                capability_inquiries,
+                runner,
+                authorized=True,
+                dispatch_gate=human_processing_gate,
+            ),
+        )
+        runner.app = application
     return (
         company_work_installation.bind(application)
         if company_work_installation is not None

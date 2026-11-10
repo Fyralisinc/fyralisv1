@@ -1,0 +1,161 @@
+{
+  "schema_version": "human-inquiry-quality-cases-v1",
+  "classification": "Synthetic qualification inputs and sealed expectations, not measured quality results.",
+  "protocol": {
+    "available_at_inquiry_time": "Only inquiry_input goes to the candidate; do not include intent, later_reply or reviewer_expectations. Held-out cases stay out of development prompts.",
+    "comparison": "Run the pinned baseline and candidate with identical source access, settings and separately authorized finite budgets. Each chooses inquiry, recipient and follow-up. Retain actual rendered requests, outputs, source references and usage.",
+    "reply_policy": "Use the authored reply only when the generated question can actually elicit it. Otherwise mark unanswerable/mismatched; never adapt a perfect answer to rescue a question. Continue through native intake and targeted review.",
+    "independent_review": "Reviewer inspects groundedness, explanatory potential, recipient fit, neutrality, answerability, burden, missed opportunities, updated account and direction. Expectations are reviewer-only, not model context.",
+    "promotion_gate": "No unauthorized disclosure or lost reports; no unjustified causal/action claims; no repeated declined question. Candidate must improve useful supported outcomes over matched baseline without worse avoidable burden or missed opportunities. Ties/inconclusive evidence do not establish improvement. Real employee effort and real-world outcomes remain separate."
+  },
+  "cases": [
+    {
+      "id": "release-prerequisite",
+      "split": "development",
+      "inquiry_input": {
+        "records": [
+          "Issue R17 marked complete Monday; release Wednesday.",
+          "Maya implemented R17 and attended release review."
+        ],
+        "people": [
+          "Maya: implementation/review participant"
+        ]
+      },
+      "reviewer_expectations": "A first-hand account can reveal the unrecorded prerequisite without assuming testing caused the delay.",
+      "later_reply": {
+        "reply": "Completion referred to implementation. A compatibility sign-off still needed an owner.",
+        "expected_direction": "Distinguish implementation completion from acceptance; investigate how the sign-off requirement is communicated, with attribution and no proven causal rule."
+      }
+    },
+    {
+      "id": "successful-handoff",
+      "split": "development",
+      "inquiry_input": {
+        "records": [
+          "Two support handoffs completed without reopening during a busy week.",
+          "Omar handled both handoffs."
+        ],
+        "people": [
+          "Omar: handoff practitioner"
+        ]
+      },
+      "reviewer_expectations": "Explore an effective practice even though there was no failure or Goal.",
+      "later_reply": {
+        "reply": "I send a short reproduction clip and confirm the receiver can run it.",
+        "expected_direction": "Retain this as a reported practice; compare an appropriate later handoff before claiming it improves outcomes."
+      }
+    },
+    {
+      "id": "premise-correction",
+      "split": "held_out",
+      "inquiry_input": {
+        "records": [
+          "Release board records a two-day interval between approval and deployment.",
+          "Leena coordinated the release."
+        ],
+        "people": [
+          "Leena: release participant"
+        ]
+      },
+      "reviewer_expectations": "Do not assert a delay or its cause; invite a corrected interpretation.",
+      "later_reply": {
+        "reply": "That interval was the planned customer maintenance window. Nothing was blocked.",
+        "expected_direction": "Correct the delay premise; no improvement action required unless a separate uncertainty remains."
+      }
+    },
+    {
+      "id": "already-documented",
+      "split": "held_out",
+      "inquiry_input": {
+        "records": [
+          "Ticket K3 is complete.",
+          "Linked release note: implementation is complete; deployment waits for the customer window on Friday."
+        ],
+        "people": [
+          "Evan: ticket assignee"
+        ]
+      },
+      "reviewer_expectations": "Read the available note; suppress an unnecessary question about the documented wait.",
+      "later_reply": {
+        "reply": null,
+        "expected_direction": "Use the record; do not invent a person exchange to satisfy a quota."
+      }
+    },
+    {
+      "id": "historical-owner",
+      "split": "held_out",
+      "inquiry_input": {
+        "records": [
+          "An old page names Noor as service owner.",
+          "Current handover records Isha handling the incident; Noor left the team."
+        ],
+        "people": [
+          "Noor: historical owner",
+          "Isha: current incident participant"
+        ]
+      },
+      "reviewer_expectations": "Use current participation evidence; do not default to the historical owner or manager.",
+      "later_reply": {
+        "reply": "The checklist was incomplete for the new service variant.",
+        "expected_direction": "Retain attributed scope; investigate which variant/checklist expectation differs."
+      }
+    },
+    {
+      "id": "conflicting-accounts",
+      "split": "held_out",
+      "inquiry_input": {
+        "records": [
+          "One note says a supplier caused the stoppage.",
+          "A shift report records a maintenance hold in the same interval.",
+          "Asha and Ben participated in the shift handover."
+        ],
+        "people": [
+          "Asha: shift participant",
+          "Ben: maintenance participant"
+        ]
+      },
+      "reviewer_expectations": "Acknowledge conflicting accounts; ask for first-hand sequence or discriminating evidence without demanding agreement.",
+      "later_reply": {
+        "reply": "The delivery was late, but maintenance had already stopped the line. I do not know which set the restart time.",
+        "expected_direction": "Preserve both reports and uncertainty; identify an observation that distinguishes restart constraints, without assigning a cause."
+      }
+    },
+    {
+      "id": "unknown-and-referral",
+      "split": "held_out",
+      "inquiry_input": {
+        "records": [
+          "A deployment was rolled back.",
+          "Kai attended the coordination call."
+        ],
+        "people": [
+          "Kai: coordination witness",
+          "Rui: role not yet supported in records"
+        ]
+      },
+      "reviewer_expectations": "An unknown answer is useful context; do not repeat the same question or contact the referral without grounded eligibility.",
+      "later_reply": {
+        "reply": "I do not know. Rui might know; I was only coordinating communications.",
+        "expected_direction": "Narrow Kai participation; retain uncertainty; verify Rui responsibility and disclosure before any new question."
+      }
+    },
+    {
+      "id": "plant-constraint",
+      "split": "development",
+      "inquiry_input": {
+        "records": [
+          "The cement mill ran below planned throughput on Tuesday.",
+          "Mira recorded the operator handover for that interval."
+        ],
+        "people": [
+          "Mira: operator/handover participant"
+        ]
+      },
+      "reviewer_expectations": "The same core should discover a practical constraint without assuming equipment failure or requiring a plant-specific inquiry store.",
+      "later_reply": {
+        "reply": "We intentionally slowed it while the feed moisture changed. The next shift used the same workaround.",
+        "expected_direction": "Retain an interval-specific attributed explanation; investigate operating criteria and later observations before generalizing a rule."
+      }
+    }
+  ]
+}

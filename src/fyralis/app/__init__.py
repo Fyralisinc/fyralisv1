@@ -289,3 +289,12 @@ from fyralis.app.runtime_settings import (
 )
 
 __all__ += ["RuntimeSettings", "RuntimeSettingsService", "SettingsConflict", "SettingsUpdate"]
+
+from .capability_inquiries import HumanAnswer, HumanInquiryService, HumanInquiryReview
+from .human_requests import HumanInteraction
+from .human_inquiry_worker import HumanInquiryWorker
+
+__all__ += ['HumanAnswer', 'HumanInquiryService', 'HumanInquiryReview', 'HumanInteraction', 'HumanInquiryWorker']
+
+from .capability_inquiries import HumanQuestionCard
+__all__ += ["HumanQuestionCard"]

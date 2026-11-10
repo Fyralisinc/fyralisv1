@@ -1,0 +1,29 @@
+{
+  "base": "ae2281306215f63fe6c274b6ef5c2bc850fd8264",
+  "source": "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1",
+  "patch_sha256": "6272da41aad44f4241c6f9ff46b2343b15dd589e7e1450ab6862e038de8a6f91",
+  "preserved_paths": {
+    "Makefile": "b5e954adb79ff74ad828fe2eeadbfecf61e91cf12099fb39260a915211510027",
+    "docs/learnings/current.md": "1902c202a68fbaddf24f915a41be041e72583bbcd60290a0b54130d5f0d8fb09",
+    "docs/learnings/decisions.md": "d959b8b80509265e279ecff244ab294f05c3d3ff75cf86b7c50c13b9a832947c",
+    "docs/learnings/journey.md": "061cb8c54f852cc0c34f3b84fe42178155baa5752a3c3d72a2a1e5f48d4e3956",
+    "docs/learnings/learnings.md": "e68ab653c69a9c61981e883214833ce282e38669a45516b981ffc7afe24c7a6a",
+    "scripts/check_consolidation_preservation.py": "d6bc40676c0e668395ae0526fe7c63ac180875c4dcfe43a48251c42bbe1a7841",
+    "scripts/consolidation_guarantees.json": "50733f5421e0d3f9e59ed117d109895f77092b05c64858055f5047363807d228",
+    "src/fyralis/answering/service.py": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+    "src/fyralis/evidence/postgres.py": "7ea09eb9dd32fcc22f2629309453b432bd0985b5c45502ad4f7359c0576c7eec",
+    "src/fyralis/evidence/signal_types.md": "14d7d3b6dbee4c4bf3e53374e0c973fc48da33efe8f61e4ada009327a40c8b8b",
+    "src/fyralis/evidence/signal_types.py": "3405cbe2e880103e1f169cb1b7ef5af55d1b6b072e99572dc1cfc5e3df63b83e",
+    "src/fyralis/retrieval/postgres.py": "c009af7d3acc4e44ee92be7b6c5596baff8a7bef6dfba90ed46093c2f31d4d40",
+    "src/fyralis/semantic_loop/investigations.py": "7386b7e89f1340446825cb0f75b5cbae5efd6f82ea6a06b8865bfb84887254c2",
+    "src/fyralis/semantic_loop/runtime.py": "f9c07068d0289294d516b2131e98ded2ab41c1ee782d5ffacee2a37f83eb89f4",
+    "src/fyralis/semantic_loop/scientific_learning.py": "5b5776d8863cedcf951c9fa9aac5063eb9aff9ca6edecf0bb8bdb7ab456376c9",
+    "tests/app/test_grafana_authorization.py": "9e39124b6820a1a0e00316c0c17d8ae48e36b9db93212b391cf96c96c63162d1",
+    "tests/evidence/test_signal_types.py": "c6e9eb577b70c4f9334688a2ee8aa7fb947a5c18fa988db832db59edabdf2fe1",
+    "tests/goals/test_human_signal_projection.py": "09d57351cde1187a9a48273a50cb41de172f116183031706284e03bbba48c59b",
+    "tests/semantic_loop/test_learning_provider_inquiry_batches.py": "fb0883246b47b88071f378c3ea2381893b45aa61982eeb165239b30ed8252700",
+    "tests/semantic_loop/test_question_inquiry_authorization_work.py": "8e33938f6974312353d16e2a9f4e48a1c4f2881a6f4faa26936a37f2c2f69a41",
+    "tests/semantic_loop/test_runtime_loop.py": "19fb72e02fa176746420a4788837a8bb5655cf3b670613a5f84322e2ec70f9cb",
+    "tests/system/test_connected_company_flow.py": "eafca8adbe14c69789ab95b1e03cc6038263e066dd8b93532b2d551c893ab9c8"
+  }
+}

@@ -1,4 +1,4 @@
-"""Single-operator Goal API host with explicit server-owned authority."""
+"Single-operator Goal API host with explicit server-owned authority."
 
 import json
 import re
@@ -36,6 +36,7 @@ class GoalHostPolicy(Contract):
     capability_resource_object_ids: frozenset[ObjectId] = frozenset()
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
+    human_report_owner_object_ids: frozenset[ObjectId] = frozenset()
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
     review_owner_object_ids: frozenset[ObjectId] = frozenset()
     consolidate_owner_object_ids: frozenset[ObjectId] = frozenset()
@@ -56,6 +57,7 @@ class GoalHostPolicy(Contract):
             self.capability_provider_object_id
             or self.declaration_owner_object_ids
             or self.clarification_owner_object_ids
+            or self.human_report_owner_object_ids
             or self.outcome_observation_owner_object_ids
             or self.graph_owner_object_ids
             or self.authority_binding_owner_object_ids
@@ -104,10 +106,19 @@ class GoalHostPolicy(Contract):
     ) -> GoalDeclarationGrant | None:
         return self._grant(principal, owner, self.declaration_owner_object_ids)
 
+    def human_inquiry_authorizer(
+        self, principal: PrincipalContext, owner: ObjectId
+    ) -> GoalDeclarationGrant | None:
+        return self._grant(principal, owner, self.human_report_owner_object_ids)
+
     def clarification_authorizer(
         self, principal: PrincipalContext, owner: ObjectId
     ) -> GoalDeclarationGrant | None:
-        return self._grant(principal, owner, self.clarification_owner_object_ids)
+        return self._grant(
+            principal,
+            owner,
+            self.clarification_owner_object_ids | self.human_report_owner_object_ids,
+        )
 
     def gap_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
         return (
@@ -270,7 +281,7 @@ class GoalApiHttpApp:
         return self._policy.principal
 
     def authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:
-        """Expose the host's server-owned authentication to an outer product transport."""
+        "Expose the host's server-owned authentication to an outer product transport."
         return self._authenticate(headers)
 
     async def __call__(

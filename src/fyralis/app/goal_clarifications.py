@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
+from psycopg.types.json import Jsonb
 from pydantic import Field, model_validator
 
 from fyralis.answering import (
@@ -234,6 +235,20 @@ class GoalClarificationService:
                     evidence_ids=(),
                     object_ids=(owner,),
                     snapshot=snapshot,
+                )
+                connection.execute(
+                    "INSERT INTO semantic_runs.human_request_events(tenant_id,principal_id,command_id,"
+                    "question_id,payload_digest,action,payload,evidence_id,processing_state,created_at) "
+                    "VALUES(%s,%s,%s,NULL,%s,'observation',%s,%s,'pending',%s) ON CONFLICT DO NOTHING",
+                    (
+                        str(principal.tenant_id),
+                        str(principal.principal_id),
+                        command,
+                        goal_digest(request),
+                        Jsonb(request.model_dump(mode="json")),
+                        str(appended.evidence.evidence_id),
+                        self._clock.now(),
+                    ),
                 )
                 if self._grant(principal, owner) != grant:
                     raise GoalClarificationDenied("Report permission changed")

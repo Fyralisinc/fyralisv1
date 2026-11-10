@@ -2850,9 +2850,11 @@ class ProductGoalApiHttpApp:
             authenticate=self._legacy.authenticate,
             actor_object_id=policy.actor_object_id,
         )
+        from fyralis.product.human_inquiries import ProductHumanInquiryHttpApp
+        self._human_inquiries = ProductHumanInquiryHttpApp(runtime.human_inquiries, authenticate=self._legacy.authenticate)
         self._feedback = ProductFeedbackHttpApp(
             runtime.goal_clarifications, authenticate=self._legacy.authenticate,
-            owner_object_ids=policy.clarification_owner_object_ids,
+            owner_object_ids=policy.clarification_owner_object_ids | policy.human_report_owner_object_ids,
         )
         from fyralis.product.conversation import ProductConversation
         self._ask = ProductAskHttpApp(
@@ -2865,7 +2867,7 @@ class ProductGoalApiHttpApp:
                 work=runtime.work,
                 workflow_authoring=runtime.workflow_authoring,
                 workflow_references=runtime.workflow_authoring.conversation_references if runtime.workflow_authoring else (lambda p, r: frozenset()),
-                owners=policy.clarification_owner_object_ids,
+                owners=policy.clarification_owner_object_ids | policy.human_report_owner_object_ids,
                 goal_reader=lambda principal, goal_id: goal_service.focus(
                     principal, goal_id, include_state=False
                 ),
@@ -2920,6 +2922,9 @@ class ProductGoalApiHttpApp:
             return
         if scope["type"] == "http" and (path == "/artifacts" or path.startswith("/artifacts/")):
             await self._artifacts(scope, receive, send)
+            return
+        if scope["type"] == "http" and (path == "/human-questions" or path.startswith("/human-questions/") or (path == "/human-reports" or path.startswith("/human-reports/"))):
+            await self._human_inquiries(scope, receive, send)
             return
         if scope["type"] == "http" and path == "/ask/feedback":
             await self._feedback(scope, receive, send)

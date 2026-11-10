@@ -1,5 +1,17 @@
 # Decision record
 
+## 2026-11-09 — One native inquiry, independent capture and processing authorities
+
+Use the existing Investigation/State/Evidence/identity/Assimilation/Learning loop for questions
+outside CapabilityNeed. `HumanInquiryService` is the one implementation; the old service name is
+an alias. Interaction tables own attention and delivery, not semantic conclusions. Saving commits
+an attributed report and pending event without inference. Explicitly authorized finite processing
+requires installed-source proof plus the existing native allowance and pause boundaries. A raw
+report is reconsidered even without a State delta. The contributor reads canonical current inquiry
+meaning; Ask retains its existing cited source path. Prompt v75 adds human-question judgment at the
+actual active renderers; authored correctness and live answer value remain separate qualifications.
+[Implementation rationale and lifecycle](../reports/learning-from-people-20261109.md).
+
 ## 2026-11-06 — A clean early contact end records interruption, not research completion
 
 Use existing native question_yield custody with truthful contact_ended pending-tool identity when
@@ -15140,3 +15152,21 @@ saved assessment. If it differs from the authorized current Goal, ordinary Ask c
 saved-assessment enrichment; report admission retains needs-review and requires explicit correction.
 Do not relabel the message or regenerate the answer to repair a saved report. Native successful
 correction and host-loss replay retain one report and the same answer. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+## 2026-11-09 — Historical founder replies survive restored source access
+
+Keep fresh inference snapshot checks strict. Saved conversational/Goal receipts instead use the
+existing historical input verifier and exact historical Evidence hydration, with today's complete
+input access independently checked. A changed global document ACL epoch alone does not erase a
+saved reply after explicit restoration. Never rewrite signed answer/source bytes or reuse an
+ingestion authorization for a different reader/policy. Qualification remains isolated from original
+human-paused company runs. [Scope and lifecycle](../plans/simulated-founder-live-20261109.md).
+
+## 2026-11-09 — Historical learned inputs use current cumulative Inquiry access
+
+Inquiry support grows monotonically. Authorizing a completed publication against its old cutoff
+must not reject merely newer progress. Batch completed and active contexts separately: completed
+inputs check current cumulative support/access; active inputs retain the exact cutoff. Original
+State/source closure remains sealed and independently checked. Expected access loss uses the
+existing SemanticInputDenied subclass; no schema, stored record, or allowance is rewritten.
+[Native reproduction and restoration](../reports/simulated-founder-live-20261109.md).

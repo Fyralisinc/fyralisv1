@@ -524,14 +524,17 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT item.*, auth_head.authorized AS current_authorized
+                SELECT item.*, (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
                 FROM evidence.items AS item
                 LEFT JOIN evidence.evidence_authorization_heads AS auth_head
                   ON auth_head.tenant_id = item.tenant_id
                  AND auth_head.evidence_id = item.evidence_id
                 WHERE item.tenant_id = %s AND item.evidence_id = %s
                 """,
-                (str(tenant_id), str(evidence_id)),
+                (str(principal.principal_id), principal.policy_version,
+                 sorted(principal.compartments), str(tenant_id), str(evidence_id)),
             )
             row = cursor.fetchone()
             if row is None:
@@ -562,10 +565,50 @@ class EvidenceLedger:
     def visible_ids(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> frozenset[EvidenceId]:
-        """Return IDs visible under the same current checks as ``get_many``."""
-        return frozenset(
-            evidence.evidence_id for evidence in self.get_many(tenant_id, evidence_ids, principal)
-        )
+        """Apply the current content-reader access rules without loading source bodies."""
+        if principal.tenant_id != tenant_id or not evidence_ids:
+            return frozenset()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT item.evidence_id, item.access_compartments, item.attributes,
+                       (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
+                FROM evidence.items AS item
+                LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                  ON auth_head.tenant_id = item.tenant_id
+                 AND auth_head.evidence_id = item.evidence_id
+                WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
+                  AND (
+                      NOT EXISTS (
+                          SELECT 1 FROM evidence.document_revision_sections AS section
+                          WHERE section.tenant_id=item.tenant_id
+                            AND section.evidence_id=item.evidence_id
+                      )
+                      OR evidence.current_document_evidence_visible(
+                          item.tenant_id, item.evidence_id, %s, %s::text[]
+                      )
+                  )
+                ORDER BY item.evidence_id
+                """,
+                (
+                    str(principal.principal_id), principal.policy_version,
+                    sorted(principal.compartments), str(tenant_id),
+                    list(map(str, evidence_ids)),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            visible = set()
+            for row in cursor.fetchall():
+                required = frozenset(row["access_compartments"])
+                if required <= principal.compartments or (
+                    _custody_fenced_access(row["attributes"], required)
+                    and row["current_authorized"] is True
+                ):
+                    visible.add(EvidenceId(row["evidence_id"]))
+            return frozenset(visible)
 
     def source_locators(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
@@ -603,7 +646,9 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT item.*, auth_head.authorized AS current_authorized
+                SELECT item.*, (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
                 FROM evidence.items AS item
                 LEFT JOIN evidence.evidence_authorization_heads AS auth_head
                   ON auth_head.tenant_id = item.tenant_id
@@ -622,7 +667,8 @@ class EvidenceLedger:
                 ORDER BY item.evidence_id
                 """,
                 (
-                    str(tenant_id),
+                    str(principal.principal_id), principal.policy_version,
+                    sorted(principal.compartments), str(tenant_id),
                     list(map(str, evidence_ids)),
                     str(principal.principal_id),
                     sorted(principal.compartments),
@@ -647,7 +693,9 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                    SELECT item.*, auth_head.authorized AS current_authorized
+                    SELECT item.*, (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
                     FROM evidence.items AS item
                     LEFT JOIN evidence.evidence_authorization_heads AS auth_head
                       ON auth_head.tenant_id = item.tenant_id
@@ -659,7 +707,8 @@ class EvidenceLedger:
                     ORDER BY item.evidence_sequence
                     """,
                 (
-                    str(tenant_id),
+                    str(principal.principal_id), principal.policy_version,
+                    sorted(principal.compartments), str(tenant_id),
                     maximum_sequence,
                     str(principal.principal_id),
                     sorted(principal.compartments),
@@ -1487,12 +1536,14 @@ def _optional_evidence_id(value: str | None) -> EvidenceId | None:
 
 
 def _custody_fenced(candidate: EvidenceCandidate) -> bool:
+    return _custody_fenced_access(candidate.attributes, candidate.access.required_compartments)
+
+
+def _custody_fenced_access(
+    attributes: tuple[tuple[str, str], ...], required: frozenset[str]
+) -> bool:
     return (
-        dict(candidate.attributes).get("ingestion_access_mode")
-        == "grafana_pending_authorization_custody_v1"
-        and bool(candidate.access.required_compartments)
-        and all(
-            value.startswith("grafana-pending-authorization:")
-            for value in candidate.access.required_compartments
-        )
+        dict(attributes).get("ingestion_access_mode") == "grafana_pending_authorization_custody_v1"
+        and bool(required)
+        and all(value.startswith("grafana-pending-authorization:") for value in required)
     )

@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from fyralis.semantic_loop import (
     GOAL_LEARNING_GUIDANCE,
+    HUMAN_INQUIRY_GUIDANCE,
     CapabilityHumanQuestion,
     CapabilityRequestAssessment,
     CapabilityReview,
@@ -348,8 +349,12 @@ def learning_effect_schema(
             ("human_question", CapabilityHumanQuestion),
         ):
             if context is None or (
-                context.capability_need is not None
-                and (name == "request_assessment" or decisions == ["investigation"])
+                (name == "request_assessment" and context.capability_need is not None)
+                or (
+                    name == "human_question"
+                    and decisions == ["investigation"]
+                    and (context.capability_need is not None or bool(context.question_recipients))
+                )
             ):
                 cast(dict[str, object], schema["properties"])[name] = capability_schema(model)
                 if name == "request_assessment":
@@ -828,7 +833,8 @@ def learning_effect_instructions(
 ) -> str:
     """Issue the current native policy without rewriting a historical protocol."""
     instructions = (
-        (_NATIVE_CAPABILITY_NEED_GUIDANCE if context is None or context.capability_need else "")
+        (HUMAN_INQUIRY_GUIDANCE if context is not None else "")
+        + (_NATIVE_CAPABILITY_NEED_GUIDANCE if context is None or context.capability_need else "")
         + GOAL_LEARNING_GUIDANCE
         + (_NATIVE_EXPLORATION_POLICY if exploratory else _NATIVE_PUBLICATION_POLICY)
     )
@@ -973,8 +979,10 @@ def decode_learning_effect(
             }
         ]
     if context.capability_need is None:
-        allowed[decision] -= {"request_assessment", "human_question"}
-    elif decision != "investigation":
+        allowed[decision] -= {"request_assessment"}
+    if decision != "investigation" or (
+        context.capability_need is None and not context.question_recipients
+    ):
         allowed[decision] -= {"human_question"}
     if decision == "no_candidate" and context.target_entry_version_id is not None:
         return None, [

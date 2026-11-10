@@ -1,0 +1,31 @@
+.human-questions-slot {
+  width: min(calc(100% - 2rem), 72rem);
+  margin: 1rem auto;
+  min-width: 0;
+}
+.human-questions {
+  padding: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+.human-questions summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.human-questions article,
+.human-questions > details {
+  margin-block: 1rem;
+}
+.human-questions textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6rem;
+  margin-block: 0.5rem;
+  resize: vertical;
+}
+.human-questions button {
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+.human-questions label {
+  display: block;
+}

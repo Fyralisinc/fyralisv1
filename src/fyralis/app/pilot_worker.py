@@ -80,18 +80,24 @@ class PilotAutomationLoop:
             if self.deadline is not None and time.monotonic() >= self.deadline:
                 self.stopping.set()
             if self.settings.run_learning and not self.stopping.is_set():
+                human_worker = getattr(self.runtime, "human_inquiry_worker", None)
+                if human_worker is not None:
+                    result["human_replies"] = human_worker.run_once(self.principal, limit=1)
                 learning = self.runtime.learning_worker.run_once(
                     self.principal,
                     max_passes=self.settings.learning_max_passes_per_cycle,
                     hold_on_failure=True,
                 )
                 result["learning"] = learning
-                ordinary_checkpoint = (
-                    learning["status"] == "budget_paused"
-                    and learning.get("checkpoint_reason") in {"question_yield", "time_budget"}
-                )
+                ordinary_checkpoint = learning["status"] == "budget_paused" and learning.get(
+                    "checkpoint_reason"
+                ) in {"question_yield", "time_budget"}
                 if not ordinary_checkpoint and learning["status"] not in {
-                    "completed", "not_due", "busy", "running", "publication_pending"
+                    "completed",
+                    "not_due",
+                    "busy",
+                    "running",
+                    "publication_pending",
                 }:
                     result["status"] = "needs_attention"
                     self.stopping.set()

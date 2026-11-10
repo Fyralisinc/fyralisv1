@@ -485,6 +485,8 @@ from .capabilities import (
 from .capability_inquiries import (
     CapabilityHumanQuestion,
     CapabilityNeed,
+    HumanInquiryNeed,
+    HUMAN_INQUIRY_GUIDANCE,
     CapabilityRequestAssessment,
 )
 from .capability_store import PostgresCapabilityStore
@@ -968,3 +970,5 @@ __all__ += [
     "rank_open_inquiries",
     "raw_question",
 ]
+
+__all__ += ['HumanInquiryNeed', 'HUMAN_INQUIRY_GUIDANCE']

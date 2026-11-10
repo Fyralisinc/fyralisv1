@@ -20,7 +20,7 @@ class CompanyOperators(Contract):
 
 
 def read_operators(
-    path: Path, *, tenant: str, company: str
+    path: Path, *, tenant: str, company: str, allow_human_reports: bool = False
 ) -> tuple[tuple[CompanyOperator, SecretStr], ...]:
     config = CompanyOperators.model_validate_json(path.read_bytes())
     principals: set[str] = set()
@@ -44,6 +44,7 @@ def read_operators(
                 value
                 for key, value in grants.items()
                 if key.endswith("owner_object_ids")
+                and not (allow_human_reports and key == "human_report_owner_object_ids")
                 and key
                 not in {
                     "product_goal_owner_object_ids",
@@ -92,7 +93,7 @@ def validate_operator_records(
             ).fetchone()
             if actor is None or actor[0] != "person":
                 raise ValueError("Every team actor must identify an existing Person in this tenant")
-            for owner in policy.product_goal_owner_object_ids:
+            for owner in policy.product_goal_owner_object_ids | policy.human_report_owner_object_ids:
                 if (
                     connection.execute(
                         "SELECT 1 FROM objects.objects WHERE tenant_id=%s AND object_id=%s",

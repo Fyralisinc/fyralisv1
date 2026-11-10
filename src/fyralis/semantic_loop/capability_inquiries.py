@@ -1,8 +1,8 @@
 """Request-specific uncertainty on existing Learning records, without another truth store."""
 
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract, EvidenceId, ObjectId
 
@@ -13,6 +13,26 @@ if TYPE_CHECKING:
     from .scientific_learning import LearningHypothesisOutput, LearningHypothesisRequest
 
 Text = Annotated[str, Field(min_length=1, max_length=2_000)]
+
+
+class HumanInquiryNeed(Contract):
+    """A host-selected company question anchored in observed State, without a capability."""
+
+    requested_outcome: Text
+    materiality: Text
+    source_entry_version_ids: Annotated[tuple[str, ...], Field(min_length=1, max_length=64)]
+    focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
+    resume_investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    answer_evidence_id: EvidenceId | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def issued_scope(self) -> Self:
+        for values in (self.source_entry_version_ids, self.focus_object_ids):
+            if tuple(sorted(set(values))) != values:
+                raise ValueError("Human inquiry references must be sorted and unique")
+        if not self.requested_outcome.strip() or not self.materiality.strip():
+            raise ValueError("Human inquiry purpose must not be blank")
+        return self
 
 
 class CapabilityNeed(Contract):
@@ -66,13 +86,10 @@ class CapabilityRequestAssessment(Contract):
 def validate_capability_need_result(
     context: "LearningHypothesisRequest", output: "LearningHypothesisOutput"
 ) -> None:
-    need, assessment, question = (
-        context.capability_need,
-        output.request_assessment,
-        output.human_question,
-    )
+    need, assessment = context.capability_need, output.request_assessment
+    validate_human_question(context, output)
     if need is None:
-        if assessment is not None or question is not None:
+        if assessment is not None:
             raise ValueError("Request assessment requires an issued capability need")
         return
     if output.decision == "search":
@@ -97,7 +114,8 @@ def validate_capability_need_result(
             f"(received version {assessment.capability.version})"
         )
     if issued[assessment.capability].status == "retired" and assessment.status not in {
-        "blocked", "unknown"
+        "blocked",
+        "unknown",
     }:
         raise ValueError(
             "A retired capability cannot support prospective fulfillment; "
@@ -105,6 +123,14 @@ def validate_capability_need_result(
         )
     if assessment.status == "supported" and assessment.missing_conditions:
         raise ValueError("A supported request cannot retain missing conditions")
+
+
+def validate_human_question(
+    context: "LearningHypothesisRequest", output: "LearningHypothesisOutput"
+) -> None:
+    question, assessment = output.human_question, output.request_assessment
+    if question is None and assessment is None:
+        return
     entries = {
         e.entry_version_id: e
         for t in (
@@ -113,15 +139,21 @@ def validate_capability_need_result(
         )
         for e in t.entries
     }
-    refs = (*assessment.observations, *(question.routing_observations if question else ()))
+    refs = (
+        *(assessment.observations if assessment else ()),
+        *(question.routing_observations if question else ()),
+    )
     for ref in refs:
         entry = entries.get(ref.entry_version_id)
         if entry is None or resolve_learning_quote(ref.quote, entry.statement) is None:
             raise ValueError("Request assessment and routing require exact issued State quotes")
     if question is not None:
-        if output.decision != "investigation" or question.condition not in (
+        conditions = (
             assessment.missing_conditions
-        ):
+            if assessment
+            else ((output.proposal.resolution_test,) if output.proposal else ())
+        )
+        if output.decision != "investigation" or question.condition not in conditions:
             raise ValueError("A human question must address an unresolved inquiry condition")
         # Old immutable contexts contain only owners. Preserve their original owned-State
         # eligibility without granting a new recipient or rewriting a historical receipt.
@@ -147,3 +179,27 @@ def validate_capability_need_result(
                 "or responsibility; State ownership is not required. If responsibility "
                 "is historical, ask them to confirm the current role and capacity."
             )
+
+
+HUMAN_INQUIRY_GUIDANCE = """
+LEARNING FROM PEOPLE
+Choose consequential unknowns and grounded discovery opportunities across the available context.
+Explain what an answer could change in the account, expectation, decision or next investigation.
+Do not invent immediate financial value or select a quota. Effective practices and unexpected
+connections can be worth understanding without an existing failure, Goal or capability request.
+Use available records where they answer the question; retrieval failure alone does not establish
+that only a person knows. Choose the next useful evidence step: a source, firsthand experience,
+a future observation or a bounded experiment.
+A human_question is one answerable evidence request within the current investigation. Quote
+issued participation or responsibility evidence for the recipient. Ask one primary question,
+anchored in a specific qualified observation. Do not assume its cause, demand an entire analysis,
+or bundle every uncertainty into a questionnaire. Invite premise correction and unexpected accounts.
+For ordinary investigations, condition must equal the proposal's resolution_test. Preserve the
+inquiry's broader meaning while choosing the smallest human question that advances it.
+After a reply, state what it supports, contradicts or leaves unknown. Revise working_state and
+next_needed; retain source attribution and uncertainty. Adapt a follow-up to the actual reply,
+including correction, referral or 'I do not know'. Stop or wait when contact is not worthwhile.
+A useful direction may be another investigation, an improvement hypothesis with an observable
+test, or justified no action. A reported cause is not a verified causal rule; a suggested change
+is not an instruction or authorization to act. Do not force every answer into a recommendation.
+"""

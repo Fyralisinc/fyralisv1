@@ -243,3 +243,50 @@ def test_exact_replay_preserves_partial_focus_and_frozen_merge_cutoff(scene):
         _reauthorize(scene, (normal,), snapshot=after.model_copy(update={
             "evidence_cutoff_sequence": 0,
         }))
+
+
+def test_historical_question_denial_translates_and_restores_without_model(scene):
+    from fyralis.app import compose_runtime
+    from fyralis.answering import QuestionNotAnswered
+    from fyralis.retrieval import BootstrapMode, BootstrapRequest
+    from fyralis.semantic_loop import RunCapability, RunMode, SemanticRunRequest
+    from fyralis.semantic_loop.types import QuestionInputClosure
+    from scripts.serve_company_preview import NoModel
+
+    app = compose_runtime(scene.connect, NoModel())
+    context = app.retrieval.bootstrap(
+        scene.tenant, scene.viewer,
+        BootstrapRequest(mode=BootstrapMode.ANSWER, scope_id=scene.snapshot.scope_id,
+                         question="Atlas scope approval", snapshot=scene.snapshot),
+    ).model_copy(update={
+        "resolved_objects": (), "visible_evidence": (), "source_context": (),
+        "current_propositions": (), "historical_predecessors": (),
+        "directly_affected_propositions": (), "counterevidence_candidates": (),
+        "why_retrieved": (), "evidence_candidates": (),
+    })
+    context = context.model_copy(update={
+        "retrieval_coverage": context.retrieval_coverage.model_copy(update={"searched_sources": ()})
+    })
+    inputs = QuestionInputClosure(
+        evidence_ids=(), object_ids=(), contexts=(context,), inquiries=scene.receipts,
+        exposure=app.retrieval.expose_historical(scene.tenant, scene.viewer, context),
+    )
+    request = SemanticRunRequest(
+        tenant_id=scene.tenant, principal=scene.viewer, mode=RunMode.QUESTION,
+        semantic_run_id=scene.snapshot.scope_id, context=context,
+        capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
+    )
+    app.answering._reauthorize_inputs(request, inputs, historical=True)
+    with scene.connect() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
+            "WHERE tenant_id=%s AND evidence_id=%s", (scene.tenant, scene.support.evidence_id),
+        )
+    with pytest.raises(QuestionNotAnswered, match="inaccessible"):
+        app.answering._reauthorize_inputs(request, inputs, historical=True)
+    with scene.connect() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
+            "WHERE tenant_id=%s AND evidence_id=%s", (scene.tenant, scene.support.evidence_id),
+        )
+    app.answering._reauthorize_inputs(request, inputs, historical=True)

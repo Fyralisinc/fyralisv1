@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## 2026-11-09 — A saved report needs a semantic trigger and an end-to-end host boundary
+
+An answer can be valuable without creating a new State entry. Use the original report as native
+source material in targeted reconsideration instead of relying on an ordinary frontier delta.
+Likewise, enabling an inner authenticated save handler does not enable a read-only outer gateway:
+prove session + CSRF + scoped gateway + atomic save with models disabled. Include restart after
+native review commits but before delivery acknowledgement, and a colleague's cited read. These
+checks prove custody and lifecycle, not autonomous inquiry quality or real employee effort.
+[Concrete proof and failed preparations](../reports/learning-from-people-20261109.md).
+
 ## 2026-11-06 — Normal physical termination needs explicit unfinished-work custody
 
 Provider exit0 plus valid final{} does not prove semantic completion. Cover clean early terminal,
@@ -13777,3 +13787,24 @@ OAuth projection correction and frozen artifact consumers. Migrate retained scri
 the schema actually issued to them; do not weaken the current runtime to accept retired fields.
 Public connector rewiring retained exact imported object identity and passed actual coordinator/
 source-control flows. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+## 2026-11-09 — Native intake success does not establish usable or recoverable understanding
+
+A mixed-source batch exposed document Evidence without governed semantic projection despite
+successful canonical intake. Derive its type from authorized pinned source metadata and canonical
+document membership; changing immutable producer bytes breaks replay. Also test withdrawal and
+explicit restoration through saved replies: current access may recover while an overly strict
+snapshot check still erases the conversation. ID-only read optimizations must preserve the actual
+reader/policy authorization, including fenced ingestion custody. Native success, authored semantic
+controls and autonomous real-model usefulness remain separate proof. [Gate](../plans/simulated-founder-live-20261109.md).
+
+## 2026-11-09 — Completed Inquiry inputs require current support access, not an obsolete cutoff
+
+A real saved correction reply consumed a learned capability whose Inquiry later gained another
+source. Historical capability authorization checked that cumulative current support against the
+reply's older Evidence cutoff and returned500 despite unchanged access. Separate completed versus
+active context batches: completed input checks all current cumulative support/access; original
+State/source closure remains independently sealed and authorized. Active authoring stays snapshot
+strict. Expected Inquiry denial uses SemanticInputDenied; journal corruption and host faults remain
+faults. Native later-progress -> successful historical read -> access denial -> restoration and the
+actual saved model replies prove the correction. No Inquiry/source bytes or migrations change.

@@ -1,3 +1,4 @@
+import { HumanQuestions } from "./HumanQuestions";
 import { HomeWorkAttention } from "./HomeWorkAttention";
 import { WorkHub } from "./WorkHub";
 import { CapabilityRequests } from "./CapabilityRequests";
@@ -2033,6 +2034,7 @@ function ProductApp() {
           </details>
         </div>
       </header>
+      {session.data?.operations?.human_reports && <div className="human-questions-slot"><HumanQuestions key={sessionIdentity(session.data)} /></div>}
       {session.data?.operations?.runtime_settings === true && (
         <RuntimeSettingsDialog
           key={session.data.actor_object_id ?? "operator"}

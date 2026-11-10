@@ -1577,10 +1577,32 @@ class PostgresRetrieval:
             tenant_id, principal, snapshot, evidence_ids,
         )[0]
 
-    def _prepare_evidence_hydration(
-        self, tenant_id: TenantId, principal: PrincipalContext, snapshot: RetrievalSnapshot,
+    def hydrate_historical_evidence(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
         evidence_ids: tuple[EvidenceId, ...],
-        *, previous: _PreparedEvidenceHydration | None = None,
+    ) -> EvidenceHydration:
+        """Read frozen originals with today's access; never admit a fresh model request."""
+        return self._prepare_evidence_hydration(
+            tenant_id,
+            principal,
+            snapshot,
+            evidence_ids,
+            historical=True,
+        )[0]
+
+
+    def _prepare_evidence_hydration(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        evidence_ids: tuple[EvidenceId, ...],
+        *,
+        previous: _PreparedEvidenceHydration | None = None,
+        historical: bool = False,
     ) -> tuple[EvidenceHydration, _PreparedEvidenceHydration]:
         """Extend exact originals only after the caller's fresh canonical/access check.
 
@@ -1594,7 +1616,8 @@ class PostgresRetrieval:
         if len(evidence_ids) != len(set(evidence_ids)):
             raise RetrievalHandleError("exact Evidence hydration IDs must be unique")
         if previous is not None and (
-            previous.tenant_id != tenant_id or previous.principal != principal
+            previous.tenant_id != tenant_id
+            or previous.principal != principal
             or previous.snapshot != snapshot
             or not set(previous.state.evidence) <= set(evidence_ids)
         ):
@@ -1611,7 +1634,7 @@ class PostgresRetrieval:
             connection.cursor(row_factory=dict_row) as cursor,
         ):
             self._prepare_read(cursor)
-            _validate_snapshot(cursor, tenant_id, principal, snapshot)
+            _validate_snapshot(cursor, tenant_id, principal, snapshot, historical=historical)
             state = _load_candidate_state(
                 cursor,
                 tenant_id,
@@ -1620,13 +1643,15 @@ class PostgresRetrieval:
                 proposition_ids=frozenset(),
                 evidence_ids=frozenset(missing),
                 required_object_ids=frozenset(),
-                include_historical=False,
+                include_historical=historical,
             )
         if set(state.evidence) != set(missing):
             raise RetrievalHandleError("exact Evidence hydration is incomplete or unauthorized")
         state = _State(
-            {**old.evidence, **state.evidence}, {**old.objects, **state.objects},
-            {**old.sources, **state.sources}, {},
+            {**old.evidence, **state.evidence},
+            {**old.objects, **state.objects},
+            {**old.sources, **state.sources},
+            {},
         )
         return _hydrate_state_evidence(
             tenant_id,
@@ -1969,6 +1994,9 @@ class PostgresRetrieval:
                     request.snapshot,
                     state.evidence[item],
                     visible_object_ids=set(payload.object_ids),
+                    source_type=state.sources[
+                        (state.evidence[item].source_id, state.evidence[item].descriptor_version)
+                    ].source_type,
                 )
                 for item in payload.evidence_ids
             ),
@@ -2681,6 +2709,12 @@ def _assemble_context(
             snapshot,
             state.evidence[evidence_id],
             visible_object_ids=frozenset(selected_objects) & set(state.objects),
+            source_type=state.sources[
+                (
+                    state.evidence[evidence_id].source_id,
+                    state.evidence[evidence_id].descriptor_version,
+                )
+            ].source_type,
         )
         for evidence_id in sorted(
             selected_evidence,
@@ -2753,7 +2787,8 @@ def _assemble_context(
         truncated=bool(omitted_results),
     )
     coverage_truncated = (
-        bool(omitted_results) or DOCUMENT_SECTION_CAP_OMISSION in omissions
+        bool(omitted_results)
+        or DOCUMENT_SECTION_CAP_OMISSION in omissions
         or "Slack thread context omitted older replies outside its bounded window" in omissions
     )
     retrieval_coverage = CoverageLimitations(
@@ -3200,7 +3235,13 @@ def _hydrate_state_evidence(
     source_keys = {(item.source_id, item.descriptor_version) for item in records}
     return EvidenceHydration(
         evidence=tuple(
-            _context_evidence(tenant_id, snapshot, item, visible_object_ids=object_ids)
+            _context_evidence(
+                tenant_id,
+                snapshot,
+                item,
+                visible_object_ids=object_ids,
+                source_type=state.sources[(item.source_id, item.descriptor_version)].source_type,
+            )
             for item in records
         ),
         objects=tuple(
@@ -5406,6 +5447,7 @@ def _context_evidence(
     evidence: _EvidenceRecord,
     *,
     visible_object_ids: set[ObjectId] | frozenset[ObjectId],
+    source_type: str | None = None,
 ) -> ContextEvidence:
     attributes = dict(evidence.attributes)
     thread_timestamp = attributes.get("slack_thread_timestamp")
@@ -5422,7 +5464,12 @@ def _context_evidence(
         content=evidence.content,
         source_handle=_source_handle(tenant_id, snapshot, evidence),
         source_locator=evidence.source_locator,
-        signal_type=resolve_native_signal_type(evidence.source_id, evidence.attributes),
+        signal_type=resolve_native_signal_type(
+            evidence.source_id,
+            evidence.attributes,
+            source_type=source_type,
+            document_key=evidence.document_key,
+        ),
         surface=dict(evidence.attributes).get("surface"),
         parent_item_id=attributes.get("parent_item_id")
         or (thread_timestamp if parent_locator else None),

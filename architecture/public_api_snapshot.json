@@ -55486,6 +55486,18 @@
         "title": "Command Id",
         "type": "string"
       },
+      "corrects_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Evidence Id"
+      },
       "question_id": {
         "minLength": 1,
         "title": "Question Id",
@@ -56277,6 +56289,122 @@
       "question",
       "resolution_need",
       "human_question"
+    ]
+  },
+  "fyralis.app.capability_inquiries.HumanQuestionCard": {
+    "$defs": {
+      "CapabilityHumanQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Condition",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "title": "Recipient Object Id",
+            "type": "string"
+          },
+          "routing_observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Routing Observations",
+            "type": "array"
+          },
+          "routing_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Routing Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "condition",
+          "recipient_object_id",
+          "routing_reason",
+          "routing_observations"
+        ],
+        "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "human_question": {
+        "$ref": "#/$defs/CapabilityHumanQuestion"
+      },
+      "investigation_id": {
+        "title": "Investigation Id",
+        "type": "string"
+      },
+      "next_eligible_at": {
+        "title": "Next Eligible At",
+        "type": "string"
+      },
+      "question": {
+        "title": "Question",
+        "type": "string"
+      },
+      "question_id": {
+        "title": "Question Id",
+        "type": "string"
+      },
+      "resolution_need": {
+        "title": "Resolution Need",
+        "type": "string"
+      },
+      "revision": {
+        "title": "Revision",
+        "type": "integer"
+      },
+      "state": {
+        "title": "State",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question_id",
+      "investigation_id",
+      "question",
+      "resolution_need",
+      "human_question",
+      "state",
+      "revision",
+      "next_eligible_at"
     ]
   },
   "fyralis.app.capability_requests.CapabilityOperationGrant": {
@@ -67087,6 +67215,15 @@
         "type": "array",
         "uniqueItems": true
       },
+      "human_report_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Human Report Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
       "next_inquiry_owner_object_ids": {
         "default": [],
         "items": {
@@ -67165,6 +67302,56 @@
     },
     "required": [
       "principal"
+    ]
+  },
+  "fyralis.app.human_requests.HumanInteraction": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "snooze",
+          "decline",
+          "referral"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_revision": {
+        "minimum": 1,
+        "title": "Expected Revision",
+        "type": "integer"
+      },
+      "hours": {
+        "default": 8,
+        "maximum": 168,
+        "minimum": 1,
+        "title": "Hours",
+        "type": "integer"
+      },
+      "referral": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Referral"
+      }
+    },
+    "required": [
+      "command_id",
+      "expected_revision",
+      "action"
     ]
   },
   "fyralis.app.improvement.AdoptionFact": {
@@ -162066,6 +162253,71 @@
       "observations"
     ]
   },
+  "fyralis.semantic_loop.capability_inquiries.HumanInquiryNeed": {
+    "additionalProperties": false,
+    "properties": {
+      "answer_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Answer Evidence Id"
+      },
+      "focus_object_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Focus Object Ids",
+        "type": "array"
+      },
+      "materiality": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Materiality",
+        "type": "string"
+      },
+      "requested_outcome": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Requested Outcome",
+        "type": "string"
+      },
+      "resume_investigation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Resume Investigation Id"
+      },
+      "source_entry_version_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Source Entry Version Ids",
+        "type": "array"
+      }
+    },
+    "required": [
+      "requested_outcome",
+      "materiality",
+      "source_entry_version_ids",
+      "focus_object_ids"
+    ]
+  },
   "fyralis.semantic_loop.capability_operations.AcceptanceInput": {
     "additionalProperties": false,
     "properties": {
@@ -175095,6 +175347,74 @@
         "title": "CapabilityView",
         "type": "object"
       },
+      "HumanInquiryNeed": {
+        "additionalProperties": false,
+        "description": "A host-selected company question anchored in observed State, without a capability.",
+        "properties": {
+          "answer_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Evidence Id"
+          },
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "requested_outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Requested Outcome",
+            "type": "string"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          },
+          "source_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Source Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requested_outcome",
+          "materiality",
+          "source_entry_version_ids",
+          "focus_object_ids"
+        ],
+        "title": "HumanInquiryNeed",
+        "type": "object"
+      },
       "InquiryReadReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -175930,6 +176250,17 @@
         "anyOf": [
           {
             "$ref": "#/$defs/LearningGoalContext"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "human_need": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/HumanInquiryNeed"
           },
           {
             "type": "null"
@@ -178476,6 +178807,74 @@
         "title": "HandleKind",
         "type": "string"
       },
+      "HumanInquiryNeed": {
+        "additionalProperties": false,
+        "description": "A host-selected company question anchored in observed State, without a capability.",
+        "properties": {
+          "answer_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Evidence Id"
+          },
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "requested_outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Requested Outcome",
+            "type": "string"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          },
+          "source_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Source Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requested_outcome",
+          "materiality",
+          "source_entry_version_ids",
+          "focus_object_ids"
+        ],
+        "title": "HumanInquiryNeed",
+        "type": "object"
+      },
       "InformationNeedCoverage": {
         "additionalProperties": false,
         "properties": {
@@ -179013,6 +179412,17 @@
             },
             "title": "History Read Receipts",
             "type": "array"
+          },
+          "human_need": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanInquiryNeed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "hypothesis": {
             "maxLength": 1000,
@@ -182673,6 +183083,74 @@
         "title": "HandleKind",
         "type": "string"
       },
+      "HumanInquiryNeed": {
+        "additionalProperties": false,
+        "description": "A host-selected company question anchored in observed State, without a capability.",
+        "properties": {
+          "answer_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Evidence Id"
+          },
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "requested_outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Requested Outcome",
+            "type": "string"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          },
+          "source_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Source Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requested_outcome",
+          "materiality",
+          "source_entry_version_ids",
+          "focus_object_ids"
+        ],
+        "title": "HumanInquiryNeed",
+        "type": "object"
+      },
       "InformationNeedCoverage": {
         "additionalProperties": false,
         "properties": {
@@ -184485,6 +184963,17 @@
         },
         "title": "History Read Receipts",
         "type": "array"
+      },
+      "human_need": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/HumanInquiryNeed"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "hypothesis": {
         "maxLength": 1000,
@@ -187489,6 +187978,74 @@
         "title": "CapabilityReference",
         "type": "object"
       },
+      "HumanInquiryNeed": {
+        "additionalProperties": false,
+        "description": "A host-selected company question anchored in observed State, without a capability.",
+        "properties": {
+          "answer_evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Answer Evidence Id"
+          },
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "requested_outcome": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Requested Outcome",
+            "type": "string"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          },
+          "source_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Source Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requested_outcome",
+          "materiality",
+          "source_entry_version_ids",
+          "focus_object_ids"
+        ],
+        "title": "HumanInquiryNeed",
+        "type": "object"
+      },
       "PrincipalContext": {
         "additionalProperties": false,
         "properties": {
@@ -187651,6 +188208,17 @@
         "anyOf": [
           {
             "$ref": "#/$defs/RetrievalSnapshot"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "human_need": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/HumanInquiryNeed"
           },
           {
             "type": "null"

@@ -52,7 +52,7 @@ def assert_native_projection(app, reader, evidence_id, expected):
     )
     packet = reconciliation_request(turn, identity_pending=True)
     assert next(e for e in packet.evidence if e.handle == item.handle).signal_type == expected
-    assert packet.signal_type_catalog_version == "signal-types-v14"
+    assert packet.signal_type_catalog_version == "signal-types-v15"
     assert (
         _admit_state_epistemic_form(
             StateEntryEpistemicForm.ATTRIBUTED_REPORT,

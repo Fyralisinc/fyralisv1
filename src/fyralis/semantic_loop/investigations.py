@@ -105,6 +105,10 @@ class InvestigationStoreConflict(InvestigationStoreError):
     """A replay or concurrent effect disagreed with durable frontier state."""
 
 
+class InvestigationReadDenied(InvestigationStoreConflict):
+    """A historical Inquiry's captured inputs are no longer visible to its reader."""
+
+
 class InvestigationReviewRequired(InvestigationStoreConflict):
     """No opening committed; current candidate review is required before publication."""
 
@@ -242,6 +246,10 @@ class InvestigationDecisionEffect(Contract):
 
 
 class InvestigationStore(Protocol):
+    def read_current(
+        self, principal: PrincipalContext, investigation_ids: tuple[str, ...]
+    ) -> tuple[CurrentInquiry, ...]: ...
+
     def open_count(self, tenant_id: TenantId, principal: PrincipalContext) -> int: ...
 
     def activate(
@@ -812,7 +820,7 @@ class PostgresInvestigationStore:
                 for receipt in receipts:
                     row = current.get(receipt.investigation_id)
                     if row is None:
-                        raise InvestigationStoreConflict("historical inquiry input is inaccessible")
+                        raise InvestigationReadDenied("historical inquiry input is inaccessible")
                     frozen_rows.append(
                         {
                             **row,
@@ -825,7 +833,7 @@ class PostgresInvestigationStore:
                 if len(
                     _visible_inquiry_rows(cursor, tenant_id, principal, frozen_rows, snapshot)
                 ) != len(frozen_rows):
-                    raise InvestigationStoreConflict("historical inquiry input is inaccessible")
+                    raise InvestigationReadDenied("historical inquiry input is inaccessible")
             return
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             rows = _visible_inquiry_rows(

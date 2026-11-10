@@ -285,6 +285,7 @@ class AskCalls:
 
 def preview_host(product: Any, static_root: Path, *, company_writes: bool = False,
                  work_writes: bool = False, settings_writes: bool = False,
+                 human_report_writes: bool = False,
                  on_shutdown: Callable[[], None] | None = None,
                  release_manifest: Path | None = None, runtime_root: Path | None = None) -> Any:
     if release_manifest is not None:
@@ -373,6 +374,9 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
             if (
                 not company_writes
                 and not admitted_work_write
+                and not (human_report_writes and method == "POST" and (
+                    api_path == "/ask/feedback" or (len(route) == 3 and route[0] == "human-questions"
+                    and route[2] in {"replies", "actions"})))
                 and not (settings_writes and api_path == "/runtime-settings" and method == "PATCH")
                 and method not in {"GET", "HEAD"}
                 and api_path != "/session"
@@ -408,7 +412,8 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                     operations = body.get("operations", {})
                     body["operations"] = {
                         key: value if key == "ask" or (work_writes and key == "work")
-                        or (settings_writes and key == "runtime_settings") else False
+                        or (settings_writes and key == "runtime_settings")
+                        or (human_report_writes and key == "human_reports") else False
                         for key, value in operations.items()
                     } | {"company_write": False}
                     body["goal_owner_options"] = []
@@ -468,14 +473,19 @@ def compose_company_profile(
     question_embeddings: Any = None, scientific_learning_model: Any = None,
     identity_model: Any = None, learning_principal: Any = None, reviewed_work: Any = None,
     runtime_settings: Any = None, learning_semantic_config: Any = None,
+    human_intake_model: Any = None, human_processing_gate: Any = None,
+    human_processing_authorized: bool = False,
 ) -> Any:
     """The single and team launcher use exactly the same complete policy wiring."""
     runtime = compose_runtime(
         connect, model, runtime_settings=runtime_settings, learning_semantic_config=learning_semantic_config,
         question_embedding_transport=question_embeddings,
         scientific_learning_model=scientific_learning_model, identity_model=identity_model,
+        human_intake_model=human_intake_model, human_processing_gate=human_processing_gate,
+        human_processing_authorized=human_processing_authorized,
         normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
         if policy.capability_provider_object_id else None,
+        capability_inquiry_authorizer=policy.human_inquiry_authorizer if policy.human_report_owner_object_ids else None,
         capability_operation_authorizer=policy.capability_operation_authorizer,
         capability_operation_learning_principal=learning_principal,
         semantic_config=semantic_config, goal_gap_config=goal_gap_config,
@@ -540,6 +550,9 @@ def main() -> None:
         action="store_true",
         help="Enable existing native product writes in the explicitly selected owner scope",
     )
+    parser.add_argument("--authorize-human-processing", action="store_true")
+    parser.add_argument("--human-inquiry-proof", type=Path)
+    parser.add_argument("--authorize-human-reports", action="store_true", help="Enable explicitly scoped team factual submissions; models remain separately controlled")
     parser.add_argument("--write-owner-object-id", action="append", default=[])
     parser.add_argument("--capability-provider-object-id")
     parser.add_argument(
@@ -559,6 +572,17 @@ def main() -> None:
     parser.add_argument("--reasoning-effort", default="xhigh")
     parser.add_argument("--timeout-seconds", type=float, default=240)
     args = parser.parse_args()
+    human_gate = None
+    if args.authorize_human_processing:
+        if not (args.authorize_automation and args.authorize_ask and args.authorize_company and args.human_inquiry_proof):
+            parser.error("Human processing requires authorized automation, Ask, company scope and --human-inquiry-proof")
+        from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
+        human_gate = HumanInquiryDispatchGate(args.human_inquiry_proof, Path(__file__).resolve().parents[1])
+        human_gate()
+    elif args.human_inquiry_proof:
+        parser.error("Proof does not authorize human processing; select --authorize-human-processing")
+    if args.authorize_human_reports and args.operators_config is None:
+        parser.error("--authorize-human-reports requires an explicit team roster")
     if args.manage_runtime_settings and args.runtime_settings is None:
         parser.error("Settings management requires a private --runtime-settings file")
     if args.authorize_automation and (args.runtime_settings is None or not args.authorize_ask):
@@ -586,7 +610,7 @@ def main() -> None:
         from scripts.company_host_config import read_operators
 
         try:
-            operators = read_operators(args.operators_config, tenant=args.tenant, company=args.company)
+            operators = read_operators(args.operators_config, tenant=args.tenant, company=args.company, allow_human_reports=args.authorize_human_reports)
         except (ValueError, OSError) as error:
             parser.error(str(error))
     else:
@@ -651,7 +675,7 @@ def main() -> None:
             # explicit owner admission; Question retains only Search/Answer capabilities.
             "options": (
                 "-c statement_timeout=30000"
-                if args.authorize_ask
+                if args.authorize_ask or args.authorize_human_reports
                 else "-c default_transaction_read_only=on -c statement_timeout=30000"
             ),
         },
@@ -678,11 +702,12 @@ def main() -> None:
                 )
                 profiles.append((secret, ProductGoalBrowserHttpApp(
                     runtime, bearer_secret=secret, policy=policy, origin=origin,
-                    secure_cookie=args.origin is not None, operation_availability={"ask": False},
+                    secure_cookie=args.origin is not None, operation_availability={"ask": False, "human_reports": args.authorize_human_reports},
                     require_session_context=True, release_id=release.release_id,
                 )))
             uvicorn.run(
                 preview_host(ProductOperatorRouter(tuple(profiles)), args.static_root,
+                             human_report_writes=args.authorize_human_reports,
                              on_shutdown=lambda: pool.close(timeout=0)),
                 host="127.0.0.1", port=args.port, timeout_graceful_shutdown=10,
                 access_log=False, proxy_headers=False, server_header=False, log_level="warning",
@@ -873,6 +898,9 @@ def main() -> None:
             model_version=f"{args.model}:{args.reasoning_effort}",
         ),
         reviewed_work=reviewed_work,
+        human_intake_model=model if args.authorize_human_processing else None,
+        human_processing_gate=human_gate,
+        human_processing_authorized=args.authorize_human_processing,
         runtime_settings=runtime_settings,
         learning_semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",

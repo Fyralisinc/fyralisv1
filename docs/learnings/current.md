@@ -1,5 +1,27 @@
 # Current implementation context
 
+## Current position — 2026-11-09 — Learning from people implemented on isolated fork
+
+`codex/learning-from-people-20261109` adds ordinary grounded human questions, save-only replies,
+corrections/observations, bounded explicitly authorized native review and current-result return.
+No CapabilityNeed or Goal is required. Prompt v75 improves inquiry selection, neutral wording and
+reply-to-direction guidance. The new synthetic full loop includes source intake, a distinct named
+employee, no-State-change review, native colleague Ask and restart replay. Live model quality,
+actual employees/sources and deployment remain unqualified; no old allowance or pause changed.
+[Implementation, proof and limits](../reports/learning-from-people-20261109.md).
+
+## Current position — 2026-11-09 — Simulated-source real-model founder journey qualified
+
+The isolated pilot candidate passes one fictional-company native source -> State/Learning ->
+Goal/Next -> contextual Ask -> report/update/withdrawal -> saved-data recovery scenario. Real
+model results reflect withdrawn scope confirmation and unknown launch; 22 sessions are settled,
+0 unknown / 0 in flight. Six replies hide on source withdrawal and restore exactly across restart and
+backup restore with no further models. Native document meaning, historical reads, reader custody and
+Inquiry progress/denial boundaries are repaired. Original company data, requests/drafts, old
+allowances and human pauses remain untouched. Work stays deferred. This is not real-source,
+browser, deployment or production qualification. [Executed proof and limits](../reports/simulated-founder-live-20261109.md).
+
+
 ## Current position — 2026-11-09 — Isolated pilot consolidation candidate
 
 `codex/pilot-understand-ask-20261109` combines accepted Home/Goals/contextual Ask with native

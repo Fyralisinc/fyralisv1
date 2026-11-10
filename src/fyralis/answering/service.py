@@ -1074,12 +1074,16 @@ class QuestionAnsweringService:
                 raise QuestionCoverageChanged(
                     "Question processing coverage changed since assessment"
                 )
-            self._bootstrapper.freeze_snapshot(
-                request.tenant_id,
-                principal,
-                receipt.bootstrap.scope_id,
-                snapshot=receipt.bootstrap.snapshot,
-            )
+            if require_current_coverage:
+                self._bootstrapper.freeze_snapshot(
+                    request.tenant_id,
+                    principal,
+                    receipt.bootstrap.scope_id,
+                    snapshot=receipt.bootstrap.snapshot,
+                )
+            # Historical input verification below validates the frozen snapshot and
+            # today's complete access. A global ACL epoch change alone must not erase
+            # a conversation after access has been explicitly restored.
             self._reauthorize_inputs(
                 SemanticRunRequest(
                     tenant_id=request.tenant_id,
@@ -1102,6 +1106,8 @@ class QuestionAnsweringService:
                 if visible_objects != frozenset(receipt.object_ids):
                     raise QuestionNotAnswered("Question input Object is inaccessible")
             hydrator = getattr(self._bootstrapper, "hydrate_evidence", None)
+            if not require_current_coverage:
+                hydrator = getattr(self._bootstrapper, "hydrate_historical_evidence", hydrator)
             if receipt.evidence_ids:
                 if hydrator is None:
                     raise QuestionNotAnswered("Frozen question input authorization is unavailable")

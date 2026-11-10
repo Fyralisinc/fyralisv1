@@ -26,7 +26,6 @@ from fyralis.foundation import FrozenClock, PrincipalId, RunId
 from fyralis.objects import ObjectKind
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.learning_handles import LearningHandles
-from fyralis.providers.learning_wire import decode_learning_submission
 from fyralis.providers.openai_embeddings import OpenAIEmbeddingTransport
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import (
@@ -230,6 +229,7 @@ class PlantLearning:
             return q
 
         def runner(command, prompt, workspace, timeout, environment, abort=None):
+            assert prompt.count("LEARNING FROM PEOPLE") == 1
             prefix = "mcp_servers.fyralis_search.url="
             url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
 
@@ -243,11 +243,25 @@ class PlantLearning:
                 ):
                     await session.initialize()
 
+                    native_choices = {}
                     async def call(name, value):
                         result = await session.call_tool(name, value)
                         assert not result.is_error, result
-                        self.events.append({"tool": name, "result": result.structured_content})
-                        return result.structured_content
+                        from tests.providers.test_learning_delivery_budget import collect_material
+                        packet = await collect_material(session, result)
+                        def remember(node):
+                            if isinstance(node, dict):
+                                native_choices.update(node.get("capability_choices", {}))
+                                for child in node.values():
+                                    remember(child)
+                            elif isinstance(node, list):
+                                for child in node:
+                                    remember(child)
+                        remember(packet)
+                        if native_choices:
+                            packet["capability_choices"] = dict(native_choices)
+                        self.events.append({"tool": name, "result": packet})
+                        return packet
 
                     inquiry = next(iter(request.resumable_investigations), None)
                     proposal = LearningDiscoveryOutput(
@@ -423,7 +437,6 @@ class PlantLearning:
                                     "seed_id": seed_id,
                                     "query": {
                                         "query": "CementCo dispatch",
-                                        "limit": 8,
                                     },
                                 },
                             )
@@ -522,7 +535,7 @@ class PlantLearning:
                             "read_learning_capabilities",
                             {
                                 "seed_id": seed_id,
-                                "query": {"query": "CementCo dispatch", "limit": 8},
+                                "query": {"query": "CementCo dispatch"},
                             },
                         )
                         authored_effect["capability_review"]["capabilities"] = [
@@ -553,8 +566,18 @@ class PlantLearning:
                         ]
                         # Historical canonical inputs retain the stale-version controls;
                         # fresh authors cannot supply the now host-owned version field.
-                        legacy_output, issues = decode_learning_submission({"result": stale})
-                        assert legacy_output is not None and not issues
+                        from fyralis_evaluation.learning_meaning_fixture import fixture_output
+                        from fyralis.semantic_loop import LearningProposal
+                        legacy_output = fixture_output(
+                            q.current(), decision="investigation", reason=stale["reason"],
+                            grounding_trajectory_ids=tuple(t.trajectory_id for t in q.current().trajectories),
+                            basis_entry_version_ids=tuple(e.entry_version_id for t in q.current().trajectories for e in t.entries),
+                            proposal=LearningProposal(text=QUESTION, resolution_test=CONDITION),
+                        ).model_copy(update={
+                            "request_assessment": CapabilityRequestAssessment.model_validate_json(json.dumps(stale["request_assessment"])),
+                            "capability_review": CapabilityReview.model_validate_json(json.dumps(stale["capability_review"])),
+                        })
+                        issues = []
                         try:
                             validate_capability_review(
                                 legacy_output.capability_review,

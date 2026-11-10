@@ -218,7 +218,8 @@
         "semantic_runs/102_transaction_local_read_versions.sql",
         "semantic_runs/103_host_owned_learning_interfaces.sql",
         "semantic_runs/104_learning_execution_profile.sql",
-        "semantic_runs/105_configured_learning_cadence.sql"
+        "semantic_runs/105_configured_learning_cadence.sql",
+        "semantic_runs/106_human_requests.sql"
       ]
     },
     {

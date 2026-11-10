@@ -81,6 +81,7 @@ from fyralis.semantic_loop.errors import (
     ReferenceAdmissionError,
     SemanticAdmissionError,
     SemanticHostDefect,
+    SemanticInputDenied,
     SemanticModelPreflightError,
     SemanticModelProtocolError,
     SemanticRunConflict,
@@ -115,6 +116,7 @@ from fyralis.semantic_loop.investigations import (
     InvestigationActivation,
     InvestigationDecisionEffect,
     InvestigationOpenEffect,
+    InvestigationReadDenied,
     InvestigationStore,
     InvestigationStoreConflict,
 )
@@ -3949,6 +3951,8 @@ class SemanticLoop:
                     snapshot=request.context.snapshot,
                     historical=historical,
                 )
+            except InvestigationReadDenied as error:
+                raise SemanticInputDenied(str(error)) from error
             except InvestigationStoreConflict as error:
                 raise SemanticRunConflict(str(error)) from error
 

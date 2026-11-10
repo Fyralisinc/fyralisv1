@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v14`
+Catalog-Version: `signal-types-v15`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -482,3 +482,53 @@ not execution; reported completion is not verification; authorized acceptance is
 person’s acceptance under the recorded criteria, not independent measurement or causal benefit.
 Explicit corrected reports supersede their named report without erasing history. Model
 assessments and generated capability descriptions are not original human operational evidence.
+
+## `gmail.message.document`
+
+Epistemic-Ceiling: `attributed_report`
+
+A section of one authorized Gmail message occurrence: captured headers, authored body and marked
+quoted material. Preserve the named sender, recipient, date and quotation boundaries. A customer
+request is not acceptance; draft or quoted text does not establish that a message was sent or work
+completed. Mailbox access is checked independently of this content description.
+
+## `fireflies.analysis.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+Provider-generated meeting analysis tied to an identified transcript revision. It is derived
+summary or interpretation, not a participant's verbatim statement, independent corroboration or
+proof that a proposed action occurred. Verify important claims against the original transcript.
+
+## `google_calendar.event.snapshot`
+
+Epistemic-Ceiling: `attributed_report`
+
+A captured calendar-event copy with organizer, participant, schedule and authored description.
+Preserve the captured response and cancellation state. An invitation, accepted RSVP or scheduled
+slot does not establish attendance, a completed meeting, approval or delivered work.
+
+## `google_drive.file.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+Authorized content extracted from a captured Drive file revision, including native documents,
+spreadsheets or supported binary formats. Keep the file, section/page and extraction scope. Text
+may describe plans, policy, reports or third-party material; preserve its attribution and uncertainty.
+Document presence or a stated plan does not establish actual execution.
+
+## `slack.message.authored_content`
+
+Epistemic-Ceiling: `attributed_report`
+
+The authored text of one current native Slack message with its captured author and conversation
+context. Preserve reported uncertainty and quotations. A proposed action, mentioned owner or
+reported outcome is not independent proof of assignment, acceptance or execution.
+
+## `human_inquiry_answer.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An authenticated person's exact answer or correction to an issued company inquiry. Preserve the
+speaker, question, event scope and uncertainty. It is an attributed source claim, not independent
+verification, a causal rule, an instruction to execute work or revised company intent.

@@ -50,8 +50,9 @@ def selected_learning_references(value: object) -> tuple[tuple[str, ...], tuple[
         if isinstance(item, dict):
             for key, child in item.items():
                 if key == "related_entry_version_ids" and isinstance(child, list):
-                    related.update((reference, None) for reference in child
-                                   if isinstance(reference, str))
+                    related.update(
+                        (reference, None) for reference in child if isinstance(reference, str)
+                    )
                 if key in {"observations", "routing_observations", "support"} and isinstance(
                     child, list
                 ):
@@ -133,6 +134,7 @@ def material_page_units(packet: dict[str, Any], limit: int) -> list[dict[str, An
         "max_questions",
         "required_challenges",
         "capability_need",
+        "human_need",
         "remaining_new_investigations",
         "submission_schema",
         "capability_publication_schema",
@@ -265,6 +267,7 @@ class MaterialContext(BaseModel):
     capability_answer: SourceReadPage | None = Field(default=None, exclude_if=lambda v: v is None)
     model_config = ConfigDict(extra="forbid", frozen=True)
     capability_need: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
+    human_need: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     read_coverage: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     selected_entries: tuple[MaterialEntry, ...] = Field(default=(), exclude_if=lambda v: not v)
@@ -412,6 +415,8 @@ def material_context(
     *,
     _entries: dict[str, MaterialEntry] | None = None,
 ) -> MaterialContext:
+    answer_need = request.capability_need or request.human_need
+    answer_id = answer_need.answer_evidence_id if answer_need is not None else None
     entries = material_entries(request) if _entries is None else _entries
     before = material_entries(previous) if previous else {}
     index = tuple(
@@ -426,12 +431,12 @@ def material_context(
             request.read_coverage.model_dump(mode="json") if request.read_coverage else None
         ),
         question_recipients=request.question_recipients,
+        human_need=request.human_need.model_dump(mode="json") if request.human_need else None,
         capability_answer=next(
             (
                 p
                 for p in request.source_read_pages
-                if request.capability_need
-                and request.capability_need.answer_evidence_id in p.evidence_ids
+                if answer_id is not None and answer_id in p.evidence_ids
             ),
             None,
         ),
@@ -553,7 +558,9 @@ class LearningMaterialDelivery:
         """Rollback only delivery bookkeeping; immutable projection is not read authority."""
         index, sources = dict(self._index), dict(self._source_counts)
         goal, delivered, capabilities = (
-            self._goal_context, self._goal_delivered, self._capability_context
+            self._goal_context,
+            self._goal_delivered,
+            self._capability_context,
         )
 
         def rollback() -> None:

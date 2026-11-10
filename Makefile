@@ -1288,3 +1288,21 @@ test-pilot-source-onboarding: consolidation-check pilot-runtime-names-check
 	  tests/deployment/test_release_contract.py \
 	  tests/deployment/test_release_build.py \
 	  tests/deployment/test_upgrade_recovery_contract.py
+
+# Fictional source content; actual native intake, Learning, Goal, Ask, correction and recovery.
+# This gate never contacts a real model or a source account.
+.PHONY: test-simulated-founder-journey
+test-simulated-founder-journey: consolidation-check
+	PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	  tests/system/test_simulated_founder_sources.py \
+	  tests/system/test_simulated_founder_journey.py \
+	  tests/app/test_learning_normal_terminal.py \
+	  tests/semantic_loop/test_learning_provider_inquiry_batches.py \
+	  tests/evidence/test_signal_types.py \
+	  tests/product/test_focus_read_authorization.py \
+	  tests/app/test_grafana_authorization.py
+
+# Source-bound provider-free human inquiry acceptance; never activates processing.
+.PHONY: test-human-inquiries
+test-human-inquiries:
+	PYTHONPATH=src:. $(PILOT_PYTHON) scripts/qualify_human_inquiries.py --output docs/reports/artifacts/learning-from-people-20261109/native-proof.json

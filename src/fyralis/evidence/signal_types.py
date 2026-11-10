@@ -57,6 +57,7 @@ class SignalTypeCatalog(Contract):
 
 
 _BUILTIN_SIGNAL_TYPES = {
+    "fyralis:human-inquiry-answers:v1": "human_inquiry_answer.event.content",
     "fyralis:human-company-demonstrations:v1": "human_demonstration.event.content",
     "fyralis:human-feedback:v1": "human_feedback.event.content",
     "fyralis:human-goal-declarations:v1": "human_goal_declaration.event.content",
@@ -67,13 +68,47 @@ _BUILTIN_SIGNAL_TYPES = {
 
 
 def resolve_native_signal_type(
-    source_instance_id: SourceInstanceId, attributes: tuple[tuple[str, str], ...]
+    source_instance_id: SourceInstanceId,
+    attributes: tuple[tuple[str, str], ...],
+    *,
+    source_type: str | None = None,
+    document_key: str | None = None,
 ) -> str | None:
     """Project built-in v1 canonical formats without changing immutable Evidence payloads."""
     values = tuple(value for key, value in attributes if key == "native_signal_type")
     if len(values) > 1:
         raise ValueError("Evidence has duplicate native signal types")
-    return values[0] if values else _BUILTIN_SIGNAL_TYPES.get(str(source_instance_id))
+    if values:
+        return values[0]
+    builtin = _BUILTIN_SIGNAL_TYPES.get(str(source_instance_id))
+    if builtin is not None:
+        return builtin
+    # Document writers intentionally preserve immutable Evidence bytes. Resolve only
+    # a governed native document format from its authorized descriptor and catalog
+    # membership; arbitrary source IDs or similarly named unregistered documents do
+    # not acquire a meaning. This adds no storage write or source permission.
+    if source_type is None or document_key is None:
+        return None
+    formats = {
+        "gmail": ((r"gmail:message:v1:[a-f0-9]{64}", "gmail.message.document"),),
+        "fireflies": (
+            (r"fireflies:meeting:.+", "fireflies.transcript.sentences"),
+            (r"fireflies:analysis:.+", "fireflies.analysis.content"),
+        ),
+        "google_calendar": (
+            (r"google-calendar:event-copy:v1:[a-f0-9]{64}", "google_calendar.event.snapshot"),
+        ),
+        "google_drive": ((r"google-drive:file:.+", "google_drive.file.content"),),
+        "notion": ((r"notion:page:.+", "notion.page.blocks"),),
+    }
+    return next(
+        (
+            key
+            for pattern, key in formats.get(source_type, ())
+            if re.fullmatch(pattern, document_key)
+        ),
+        None,
+    )
 
 
 def native_signal_type_key(source_key: str, object_type: str, content_path: str) -> str:

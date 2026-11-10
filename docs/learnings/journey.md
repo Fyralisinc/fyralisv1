@@ -1,5 +1,27 @@
 # Implementation journey
 
+## Current position — 2026-11-09 — Learning from people implemented on isolated fork
+
+`codex/learning-from-people-20261109` adds ordinary grounded human questions, save-only replies,
+corrections/observations, bounded explicitly authorized native review and current-result return.
+No CapabilityNeed or Goal is required. Prompt v75 improves inquiry selection, neutral wording and
+reply-to-direction guidance. The new synthetic full loop includes source intake, a distinct named
+employee, no-State-change review, native colleague Ask and restart replay. Live model quality,
+actual employees/sources and deployment remain unqualified; no old allowance or pause changed.
+[Implementation, proof and limits](../reports/learning-from-people-20261109.md).
+
+## Current position — 2026-11-09 — Simulated-source real-model founder journey qualified
+
+The isolated pilot candidate passes one fictional-company native source -> State/Learning ->
+Goal/Next -> contextual Ask -> report/update/withdrawal -> saved-data recovery scenario. Real
+model results reflect withdrawn scope confirmation and unknown launch;22 sessions are settled,
+0unknown/0inflight. Six replies hide on source withdrawal and restore exactly across restart and
+backup restore with0further models. Native document meaning, historical reads, reader custody and
+Inquiry progress/denial boundaries are repaired. Original company data, requests/drafts, old
+allowances and human pauses remain untouched. Work stays deferred. This is not real-source,
+browser, deployment or production qualification. [Executed proof and limits](../reports/simulated-founder-live-20261109.md).
+
+
 ## Current position — 2026-11-09 — Pilot integration qualified locally
 
 Accepted founder reading/Ask and native source setup are consolidated in an isolated candidate;
@@ -30200,3 +30222,25 @@ Frozen224-migration artifact passes actual two-user HTTP restart/isolation/saved
 saved-company browser GET journey passes desktop/phone with unsent drafts retained. Both fresh
 owned synthetic DBs retired with exact OID/zero-client and final absence proof; owned hosts stopped.
 No company DB/model/provider activation, remote push or deployment. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+
+## 2026-11-09 — Close the bounded founder canary with actual model outputs
+
+Run the native20+2 source cohort, Learning/Goal/Next and six contextual/report/correction replies.
+Fix native intake-to-meaning, historical ACL recovery, current reader custody, cumulative Inquiry
+access and expected-denial mapping; correct the driver's actual app context and cooperative
+continuation. All22 real sessions settle known usage. Later-current read fixes qualify against
+the exact saved outputs without regenerating them. Two-principal withdrawal/restoration, fresh
+read-only process and synthetic restore pass; original/source bytes and Work remain preserved.
+The single-case runtime transition and all failed approaches/charges remain evidence.
+[Requirement, affected paths, proof and unverified gates](../reports/simulated-founder-live-20261109.md).
+
+## 2026-11-09 — Implement shared learning from people without a parallel semantic system
+
+Forked the current consolidated pilot and preserved its independent source/authority/history fixes.
+Generalized the existing native question/reply loop, then added minimal interaction projection,
+explicit processing composition, scoped session/CSRF capture and current-result feedback. The native
+ordinary and specialized capability paths retain one service and existing journals. Added versioned
+prompt guidance and separated development/held-out review cases. Scoped receipts and remaining
+semantic/company/deployment gates are in the [implementation report](../reports/learning-from-people-20261109.md).
+No customer run, paid inference, company DB copy, deployment or pause resumption was performed.

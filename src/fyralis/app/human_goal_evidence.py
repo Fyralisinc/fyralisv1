@@ -41,7 +41,7 @@ def append_human_report(
     grant: GoalDeclarationGrant,
     *,
     clock: Clock,
-    kind: Literal["clarification", "outcome", "feedback", "capability_clarification", "demonstration", "capability_operation"],
+    kind: Literal["inquiry_answer", "clarification", "outcome", "feedback", "capability_clarification", "demonstration", "capability_operation"],
     command: str,
     text: str,
     attributes: tuple[tuple[str, str], ...],
@@ -79,9 +79,9 @@ def append_human_report(
         ),
     ).fetchone():
         raise PermissionError("Named-document source access cannot be preserved")
-    suffix = {"clarification": "clarifications", "outcome": "outcomes",
+    suffix = {"inquiry_answer": "answers", "clarification": "clarifications", "outcome": "outcomes",
               "feedback": "feedback", "capability_clarification": "clarifications", "demonstration": "demonstrations", "capability_operation": "operations"}[kind]
-    domain = "company" if kind == "demonstration" else "capability" if kind in {"capability_clarification", "capability_operation"} else "goal"
+    domain = "inquiry" if kind == "inquiry_answer" else "company" if kind == "demonstration" else "capability" if kind in {"capability_clarification", "capability_operation"} else "goal"
     source = SourceInstanceId("fyralis:human-feedback:v1" if kind == "feedback"
                               else f"fyralis:human-{domain}-{suffix}:v1")
     ledger.register_source(

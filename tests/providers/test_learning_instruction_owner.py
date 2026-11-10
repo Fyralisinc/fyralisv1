@@ -5,6 +5,7 @@ import hashlib
 import pytest
 
 from fyralis.providers.learning_wire import learning_effect_instructions
+from fyralis.semantic_loop import HUMAN_INQUIRY_GUIDANCE
 from tests.providers.test_learning_effect_phase_contract import _context
 
 
@@ -22,4 +23,8 @@ from tests.providers.test_learning_effect_phase_contract import _context
 def test_current_native_policy_preserves_each_existing_phase(exploratory, published, expected):
     context = _context(published=published) if published is not None else None
     emitted = learning_effect_instructions(exploratory=exploratory, context=context)
-    assert hashlib.sha256(emitted.encode()).hexdigest() == expected
+    # Prompt v75 deliberately adds one shared guide in concrete effect contexts.
+    # Preserve the pre-existing phase policy byte for byte underneath that addition.
+    assert emitted.count(HUMAN_INQUIRY_GUIDANCE) == (1 if context is not None else 0)
+    previous_policy = emitted.replace(HUMAN_INQUIRY_GUIDANCE, "", 1)
+    assert hashlib.sha256(previous_policy.encode()).hexdigest() == expected
